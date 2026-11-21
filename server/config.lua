@@ -83,7 +83,7 @@ classicEquipmentSlots = false
 
 -- Rates
 -- NOTE: rateExp is not used if you have enabled stages in data/XML/stages.xml
-rateExp = stages
+rateExp = 1
 rateSkill = 50
 rateLoot = 4
 rateMagic = 10

@@ -1,0 +1,402 @@
+# OTServer Docker Compose Setup
+
+Documentação completa para executar o OTServer em Docker Compose.
+
+## 📋 Visão Geral
+
+Este projeto containeriza o OTServer em um ambiente Docker Compose com:
+
+- **otserver-game**: Servidor de jogo (compilado a partir das fontes)
+- **otserver-web**: Website PHP + Nginx
+- **otserver-db**: Banco de dados MySQL 8.0
+- **otserver-net**: Rede Docker para comunicação entre containers
+
+## 🚀 Quick Start
+
+### Pré-requisitos
+
+- Docker 20.10+
+- Docker Compose 1.29+
+- 4GB RAM mínimo (recomendado 8GB)
+- 10GB espaço livre em disco
+
+### Instalação Rápida
+
+```bash
+# 1. Clone ou navegue para o diretório do projeto
+cd /caminho/para/OtServer
+
+# 2. Build das imagens (primeira vez, leva alguns minutos)
+make build
+
+# 3. Iniciar todos os serviços
+make up
+
+# 4. Verificar status
+make status
+
+# 5. Ver logs
+make logs
+```
+
+**Pronto!** Acesse:
+- 🎮 **Game Server**: localhost:7171 (login), localhost:7172 (game)
+- 🌐 **Website**: http://localhost
+- 🗄️ **Database**: localhost:3306
+
+## 📁 Estrutura de Diretórios
+
+```
+OtServer/
+├── docker/
+│   ├── Dockerfile.game          # Build image do servidor
+│   ├── Dockerfile.web           # Build image do website
+│   ├── game/
+│   │   ├── entrypoint.sh       # Script de inicialização do game
+│   │   ├── config.template.lua # Template de config com variáveis
+│   │   └── config.lua          # Config gerada dinamicamente
+│   ├── web/
+│   │   ├── entrypoint.sh       # Script de inicialização web
+│   │   ├── nginx.conf          # Configuração Nginx
+│   │   ├── php.ini             # Configuração PHP
+│   │   └── config.php          # Config do website
+│   └── mysql/
+│       └── my.cnf              # Configuração MySQL
+├── sources/                     # Código-fonte do servidor
+├── server/                      # Binário + dados do servidor
+│   ├── data/                   # Arquivos de dados (mapa, etc)
+│   └── database_otserv.sql     # Schema do banco
+├── web_site/                    # Arquivo do website
+├── .env                         # Variáveis de ambiente
+├── docker-compose.yml          # Orquestração dos containers
+├── Makefile                    # Comandos úteis
+└── README.DOCKER               # Esta documentação
+```
+
+## ⚙️ Configuração
+
+### Arquivo .env
+
+Edite `.env` para customizar:
+
+```bash
+# MySQL Database
+MYSQL_ROOT_PASSWORD=deluxe50
+MYSQL_USER=root
+MYSQL_PASSWORD=deluxe50
+MYSQL_DATABASE=otserv
+MYSQL_PORT=3306
+
+# Game Server
+GAME_IP=0.0.0.0
+GAME_LOGIN_PORT=7171
+GAME_PROTOCOL_PORT=7172
+GAME_STATUS_PORT=7171
+GAME_CAST_PORT=7173
+GAME_MAX_PLAYERS=2100
+GAME_MOTD=Bem vindo ao melhor global_forgotten!
+GAME_SERVER_NAME=forgotten
+GAME_WORLD_TYPE=pvp
+
+# Website
+WEB_PORT=80
+WEB_PORT_SSL=443
+```
+
+### Comunicação Entre Containers
+
+Os containers se comunicam pela rede `otserver-net`:
+
+- **Game Server**: Acessa DB via `otserver-db:3306`
+- **Website**: Acessa DB via `otserver-db:3306`
+- **Configuração Dinâmica**: Variáveis de ambiente injetadas em tempo real
+
+## 🎮 Comandos do Makefile
+
+### Iniciar/Parar
+
+```bash
+make up              # Iniciar tudo
+make down            # Parar tudo
+make restart         # Reiniciar tudo
+make stop            # Parar sem remover
+make start           # Iniciar containers parados
+```
+
+### Build
+
+```bash
+make build           # Build de todas as imagens (sem cache)
+make build-fast      # Build com cache
+make build-game      # Build apenas do servidor
+make build-web       # Build apenas do website
+```
+
+### Logs e Status
+
+```bash
+make status          # Mostrar status dos containers
+make logs            # Ver logs de tudo (follow mode)
+make logs-game       # Logs do servidor
+make logs-web        # Logs do website
+make logs-db         # Logs do banco
+```
+
+### Utilitários
+
+```bash
+make shell-game      # Acessar bash do container de game
+make shell-web       # Acessar shell do container web
+make shell-db        # Acessar MySQL shell
+
+make validate        # Validar docker-compose.yml
+make test            # Executar health checks
+make clean           # Limpar containers/imagens não usados
+```
+
+### Banco de Dados
+
+```bash
+make init            # Inicializar banco com schema
+make db-backup       # Fazer backup do banco
+make db-restore BACKUP=arquivo.sql  # Restaurar backup
+```
+
+### Quickstart
+
+```bash
+make quickstart      # Executar: validate → build → up → init → status
+```
+
+## 🔧 Troubleshooting
+
+### Erro: "Cannot connect to MySQL"
+
+1. Verifique se o container DB está rodando:
+```bash
+make status
+```
+
+2. Veja os logs do banco:
+```bash
+make logs-db
+```
+
+3. Aguarde mais tempo para inicialização:
+```bash
+# Espere 10-15 segundos antes de tentar conectar
+sleep 15
+make test
+```
+
+### Erro: "Port already in use"
+
+Mude as portas em `.env`:
+```bash
+GAME_LOGIN_PORT=7171     # Mude para 7271
+GAME_PROTOCOL_PORT=7172  # Mude para 7272
+WEB_PORT=8080            # Mude para 8080
+```
+
+Depois reinicie:
+```bash
+make down
+make up
+```
+
+### Game Server não inicia
+
+1. Verifique os logs:
+```bash
+make logs-game
+```
+
+2. Valide a configuração:
+```bash
+make validate
+```
+
+3. Recompile o servidor:
+```bash
+make build-game
+```
+
+### Website retorna erro 503
+
+1. Verifique conectividade com DB:
+```bash
+make shell-web
+# Dentro do container:
+mysql -h otserver-db -u root -p
+```
+
+2. Verifique permissões do volume:
+```bash
+make shell-web
+ls -la /var/www/html
+```
+
+## 📊 Monitoramento
+
+### Ver recursos utilizados
+
+```bash
+docker stats otserver-game
+docker stats otserver-web
+docker stats otserver-db
+```
+
+### Ver detalhes da rede
+
+```bash
+make network-inspect
+```
+
+### Inspecionar imagem
+
+```bash
+docker image inspect otserver:latest
+```
+
+## 🛠️ Manutenção
+
+### Backup completo
+
+```bash
+make db-backup
+# Arquivo salvo em: backups/otserver-backup-YYYYMMDD-HHMMSS.sql
+```
+
+### Restaurar backup
+
+```bash
+make db-restore BACKUP=otserver-backup-20240101-120000.sql
+```
+
+### Limpar volumes (⚠️ Deleta dados!)
+
+```bash
+make clean-volumes
+```
+
+### Destruir setup completo
+
+```bash
+make destroy
+```
+
+## 🔐 Segurança
+
+### Recomendações
+
+1. **Mude as senhas padrão** em `.env`:
+```bash
+MYSQL_ROOT_PASSWORD=sua_senha_forte_aqui
+MYSQL_PASSWORD=outra_senha_forte
+```
+
+2. **Use HTTPS em produção**:
+   - Coloque certificados em `docker/web/`
+   - Configure SSL em `docker/web/nginx.conf`
+
+3. **Restrinja acesso à rede**:
+```bash
+docker network inspect otserver-net
+# Remova containers desnecessários da rede
+```
+
+4. **Faça backups regulares**:
+```bash
+make db-backup  # Diariamente
+```
+
+## 📈 Performance
+
+### Ajuste de recursos
+
+Edite `docker-compose.yml`:
+
+```yaml
+services:
+  otserver-game:
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 1G
+```
+
+### Monitoramento de banco
+
+```bash
+make shell-db
+# Dentro do MySQL:
+SHOW PROCESSLIST;
+SHOW STATUS;
+```
+
+## 🐛 Debug
+
+### Habilitar log detalhado
+
+Edite `.env`:
+```bash
+LOG_LEVEL=debug
+```
+
+### Executar servidor em modo debug
+
+```bash
+make shell-game
+./forgottenserver --debug
+```
+
+### Validar schema SQL
+
+```bash
+make shell-db
+USE otserv;
+SHOW TABLES;
+DESC accounts;  # Verificar estrutura
+```
+
+## 📚 Referências
+
+- [Docker Compose Documentation](https://docs.docker.com/compose/)
+- [MySQL 8.0 Documentation](https://dev.mysql.com/doc/)
+- [PHP-FPM Documentation](https://www.php.net/manual/en/install.fpm.php)
+- [Nginx Documentation](https://nginx.org/en/docs/)
+
+## 🤝 Suporte
+
+Para problemas:
+
+1. Verifique logs: `make logs`
+2. Valide config: `make validate`
+3. Execute testes: `make test`
+4. Consulte [Troubleshooting](#-troubleshooting)
+
+## 📝 Notas
+
+- As imagens são buildadas localmente
+- Dados persistem em volumes Docker
+- Conexões entre containers usam hostnames Docker
+- Recompilação do servidor leva ~5-10 minutos
+- MySQL inicializa em ~10 segundos
+- Website fica pronto em ~5 segundos
+
+## 🎯 Próximos Passos
+
+1. Customize `docker/game/config.lua` conforme necessário
+2. Ajuste database schema em `server/database_otserv.sql`
+3. Modifique website em `web_site/`
+4. Configure emails em `docker/web/config.php`
+5. Faça deploy em produção com seu próprio setup
+
+---
+
+**Última atualização**: 2024
+**Versão**: 1.0

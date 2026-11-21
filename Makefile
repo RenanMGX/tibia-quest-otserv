@@ -1,0 +1,219 @@
+.PHONY: help build up down restart logs logs-game logs-web logs-db \
+	status ps clean build-game build-web build-db stop start shell-game \
+	shell-web shell-db validate test init destroy
+
+# Color output
+RESET = \033[0m
+GREEN = \033[32m
+YELLOW = \033[33m
+RED = \033[31m
+BLUE = \033[34m
+
+# Variables
+COMPOSE = docker-compose
+PROJECT_NAME = otserver
+DOCKER_NETWORK = otserver-net
+
+help: ## Show this help message
+	@echo "$(BLUE)OTServer Docker Compose Makefile$(RESET)"
+	@echo "$(BLUE)=================================$(RESET)"
+	@echo ""
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "$(GREEN)%-20s$(RESET) %s\n", $$1, $$2}'
+	@echo ""
+	@echo "$(YELLOW)Usage Examples:$(RESET)"
+	@echo "  make build        - Build all docker images"
+	@echo "  make up           - Start all services"
+	@echo "  make down         - Stop all services"
+	@echo "  make restart      - Restart all services"
+	@echo "  make logs         - Show logs from all services"
+	@echo "  make status       - Show services status"
+	@echo ""
+
+# Docker Compose Commands
+up: ## Start all services (docker-compose up -d)
+	@echo "$(GREEN)Starting OTServer services...$(RESET)"
+	$(COMPOSE) up -d
+	@echo "$(GREEN)✓ Services started$(RESET)"
+	@make status
+
+down: ## Stop all services (docker-compose down)
+	@echo "$(YELLOW)Stopping OTServer services...$(RESET)"
+	$(COMPOSE) down
+	@echo "$(GREEN)✓ Services stopped$(RESET)"
+
+stop: ## Stop services without removing containers
+	@echo "$(YELLOW)Stopping services...$(RESET)"
+	$(COMPOSE) stop
+	@echo "$(GREEN)✓ Services stopped$(RESET)"
+
+start: ## Start stopped services
+	@echo "$(GREEN)Starting services...$(RESET)"
+	$(COMPOSE) start
+	@echo "$(GREEN)✓ Services started$(RESET)"
+
+restart: ## Restart all services
+	@echo "$(YELLOW)Restarting services...$(RESET)"
+	$(COMPOSE) restart
+	@echo "$(GREEN)✓ Services restarted$(RESET)"
+
+# Build Commands
+build: ## Build all docker images
+	@echo "$(GREEN)Building docker images...$(RESET)"
+	$(COMPOSE) build --no-cache
+	@echo "$(GREEN)✓ Images built$(RESET)"
+
+build-fast: ## Build docker images using cache
+	@echo "$(GREEN)Building docker images (fast)...$(RESET)"
+	$(COMPOSE) build
+	@echo "$(GREEN)✓ Images built$(RESET)"
+
+build-game: ## Build only game server image
+	@echo "$(GREEN)Building game server image...$(RESET)"
+	$(COMPOSE) build otserver-game
+	@echo "$(GREEN)✓ Game server image built$(RESET)"
+
+build-web: ## Build only website image
+	@echo "$(GREEN)Building website image...$(RESET)"
+	$(COMPOSE) build otserver-web
+	@echo "$(GREEN)✓ Website image built$(RESET)"
+
+build-db: ## Build only database image (pulls from Docker Hub)
+	@echo "$(BLUE)MySQL image uses official Docker Hub image (no build needed)$(RESET)"
+
+# Logs Commands
+logs: ## Show logs from all services
+	$(COMPOSE) logs -f
+
+logs-game: ## Show game server logs
+	$(COMPOSE) logs -f otserver-game
+
+logs-web: ## Show website logs
+	$(COMPOSE) logs -f otserver-web
+
+logs-db: ## Show database logs
+	$(COMPOSE) logs -f otserver-db
+
+# Status Commands
+status: ps ## Show services status (alias for ps)
+
+ps: ## List running containers
+	@echo "$(BLUE)OTServer Services Status:$(RESET)"
+	$(COMPOSE) ps
+
+ps-detailed: ## Show detailed container info
+	@echo "$(BLUE)Detailed Container Information:$(RESET)"
+	docker ps -a --filter "label=com.docker.compose.project=$(PROJECT_NAME)"
+
+# Shell Access
+shell-game: ## Open bash shell in game server container
+	$(COMPOSE) exec otserver-game bash
+
+shell-web: ## Open bash shell in website container
+	$(COMPOSE) exec otserver-web sh
+
+shell-db: ## Open MySQL shell in database container
+	$(COMPOSE) exec otserver-db mysql -u root -p"$${MYSQL_ROOT_PASSWORD}"
+
+# Validation & Testing
+validate: ## Validate docker-compose.yml
+	@echo "$(GREEN)Validating docker-compose.yml...$(RESET)"
+	$(COMPOSE) config > /dev/null && echo "$(GREEN)✓ Configuration is valid$(RESET)" || echo "$(RED)✗ Configuration has errors$(RESET)"
+
+test: ## Run health checks on services
+	@echo "$(GREEN)Running health checks...$(RESET)"
+	@echo "$(BLUE)Checking database connection...$(RESET)"
+	$(COMPOSE) exec -T otserver-db mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} || echo "$(RED)Database health check failed$(RESET)"
+	@echo "$(BLUE)Checking game server...$(RESET)"
+	$(COMPOSE) exec -T otserver-game nc -zv localhost 7171 2>&1 || echo "$(YELLOW)Game server not ready yet$(RESET)"
+	@echo "$(BLUE)Checking website...$(RESET)"
+	$(COMPOSE) exec -T otserver-web curl -f http://localhost/index.php 2>/dev/null && echo "$(GREEN)✓ Website is responding$(RESET)" || echo "$(YELLOW)Website not ready yet$(RESET)"
+
+# Database Commands
+init: ## Initialize database with schema
+	@echo "$(GREEN)Initializing database...$(RESET)"
+	@if [ -f server/database_otserv.sql ]; then \
+		echo "$(BLUE)Loading database schema...$(RESET)"; \
+		$(COMPOSE) exec -T otserver-db mysql -u root -p$${MYSQL_ROOT_PASSWORD} otserv < server/database_otserv.sql && echo "$(GREEN)✓ Database initialized$(RESET)"; \
+	else \
+		echo "$(RED)Error: database_otserv.sql not found$(RESET)"; \
+	fi
+
+db-backup: ## Create database backup
+	@echo "$(GREEN)Creating database backup...$(RESET)"
+	mkdir -p backups
+	$(COMPOSE) exec -T otserver-db mysqldump -u root -p$${MYSQL_ROOT_PASSWORD} --all-databases > backups/otserver-backup-$$(date +%Y%m%d-%H%M%S).sql
+	@echo "$(GREEN)✓ Backup created$(RESET)"
+
+db-restore: ## Restore database from backup (use: make db-restore BACKUP=filename)
+	@if [ -z "$(BACKUP)" ]; then \
+		echo "$(RED)Error: Please specify backup file with BACKUP=filename$(RESET)"; \
+		exit 1; \
+	fi
+	@echo "$(YELLOW)Restoring from $(BACKUP)...$(RESET)"
+	$(COMPOSE) exec -T otserver-db mysql -u root -p$${MYSQL_ROOT_PASSWORD} < backups/$(BACKUP)
+	@echo "$(GREEN)✓ Restore completed$(RESET)"
+
+# Cleanup Commands
+clean: ## Remove stopped containers and unused images
+	@echo "$(YELLOW)Cleaning up Docker resources...$(RESET)"
+	docker system prune -f
+	@echo "$(GREEN)✓ Cleanup completed$(RESET)"
+
+clean-volumes: ## Remove all volumes (WARNING: deletes data!)
+	@echo "$(RED)WARNING: This will delete all data in volumes!$(RESET)"
+	@read -p "Are you sure? [y/N] " -n 1 -r; \
+	echo; \
+	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
+		$(COMPOSE) down -v; \
+		echo "$(GREEN)✓ Volumes removed$(RESET)"; \
+	else \
+		echo "$(YELLOW)Cancelled$(RESET)"; \
+	fi
+
+destroy: clean-volumes ## Completely remove all containers, networks, and volumes
+	@echo "$(RED)Destroying entire OTServer Docker setup...$(RESET)"
+	$(COMPOSE) down -v
+	docker network rm $(DOCKER_NETWORK) 2>/dev/null || true
+	@echo "$(GREEN)✓ Complete destruction done$(RESET)"
+
+# Network Commands
+network-inspect: ## Inspect docker network
+	@echo "$(BLUE)OTServer Network Details:$(RESET)"
+	docker network inspect $(DOCKER_NETWORK)
+
+network-create: ## Create docker network (if not exists)
+	@docker network create $(DOCKER_NETWORK) 2>/dev/null && echo "$(GREEN)✓ Network created$(RESET)" || echo "$(BLUE)Network already exists$(RESET)"
+
+# Utility Commands
+env: ## Show environment variables from .env
+	@echo "$(BLUE)OTServer Environment Variables:$(RESET)"
+	@cat .env | grep -v '^#' | grep -v '^$$'
+
+config: ## Show current docker-compose configuration
+	$(COMPOSE) config
+
+version: ## Show Docker and docker-compose versions
+	@echo "$(BLUE)Docker Versions:$(RESET)"
+	docker --version
+	docker-compose --version
+
+info: ## Show full system information
+	@echo "$(BLUE)OTServer System Information:$(RESET)"
+	@echo "Project Name: $(PROJECT_NAME)"
+	@echo "Network: $(DOCKER_NETWORK)"
+	@echo ""
+	@make version
+	@echo ""
+	@make status
+
+# Quick Start Sequence
+quickstart: validate build up init status ## Quick start: validate, build, up, init, status
+	@echo "$(GREEN)✓ OTServer is ready!$(RESET)"
+	@echo ""
+	@echo "$(YELLOW)Access your server:$(RESET)"
+	@echo "  Game Server: localhost:7171 (login), localhost:7172 (game)"
+	@echo "  Website: http://localhost"
+	@echo "  Database: localhost:3306"
+
+# Default target
+.DEFAULT_GOAL := help

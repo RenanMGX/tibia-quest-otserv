@@ -302,7 +302,7 @@ else
 					$new_rec_key = NULL;
 					// 10 = number of chars in generated key
 					for($i=0; $i < 10; $i++) {
-						$cnum[$i] = $acceptedChars{mt_rand(0, $max)};
+						$cnum[$i] = $acceptedChars[mt_rand(0, $max)];
 						$new_rec_key .= $cnum[$i];
 					}
 					$account_logged->set("key", $new_rec_key);
@@ -384,7 +384,7 @@ else
 							$new_rec_key = NULL;
 							// 10 = number of chars in generated key
 							for($i=0; $i < 10; $i++) {
-								$cnum[$i] = $acceptedChars{mt_rand(0, $max)};
+								$cnum[$i] = $acceptedChars[mt_rand(0, $max)];
 								$new_rec_key .= $cnum[$i];
 							}
 							$main_content .= '<div class="TableContainer" >  <table class="Table1" cellpadding="0" cellspacing="0" >    <div class="CaptionContainer" >      <div class="CaptionInnerContainer" >        <span class="CaptionEdgeLeftTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></span>        <span class="CaptionEdgeRightTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></span>        <span class="CaptionBorderTop" style="background-image:url('.$layout_name.'/images/content/table-headline-border.gif);" ></span>        <span class="CaptionVerticalLeft" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);" /></span>        <div class="Text" >Account Registered</div>        <span class="CaptionVerticalRight" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);" /></span>        <span class="CaptionBorderBottom" style="background-image:url('.$layout_name.'/images/content/table-headline-border.gif);" ></span>        <span class="CaptionEdgeLeftBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></span>        <span class="CaptionEdgeRightBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></span>      </div>    </div>    <tr>      <td>        <div class="InnerTableContainer" >          <table style="width:100%;" ><ul>';
@@ -734,10 +734,10 @@ function NameStateChanged()
 					$check_name_in_database = new Player();
 					$check_name_in_database->find($newchar_name);
 					if($check_name_in_database->isLoaded())
-						$newchar_errors[] .= 'This name is already used. Please choose another name!';
+						$newchar_errors[] = 'This name is already used. Please choose another name!';
 					$number_of_players_on_account = $account_logged->getPlayersList()->count();
 					if($number_of_players_on_account >= $config['site']['max_players_per_account'])
-						$newchar_errors[] .= 'You have too many characters on your account <b>('.$number_of_players_on_account.'/'.$config['site']['max_players_per_account'].')</b>!';
+						$newchar_errors[] = 'You have too many characters on your account <b>('.$number_of_players_on_account.'/'.$config['site']['max_players_per_account'].')</b>!';
 				}
 				if(empty($newchar_errors))
 				{
@@ -745,7 +745,7 @@ function NameStateChanged()
 					$char_to_copy = new Player();
 					$char_to_copy->find($char_to_copy_name);
 					if(!$char_to_copy->isLoaded())
-						$newchar_errors[] .= 'Wrong characters configuration. Try again or contact with admin. ADMIN: Edit file config/config.php and set valid characters to copy names. Character to copy <b>'.htmlspecialchars($char_to_copy_name).'</b> doesn\'t exist.';
+						$newchar_errors[] = 'Wrong characters configuration. Try again or contact with admin. ADMIN: Edit file config/config.php and set valid characters to copy names. Character to copy <b>'.htmlspecialchars($char_to_copy_name).'</b> doesn\'t exist.';
 				}
 				if(empty($newchar_errors))
 				{

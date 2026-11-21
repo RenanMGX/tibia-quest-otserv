@@ -1,0 +1,67 @@
+# Dockerfile para OTServer Game Server
+FROM ubuntu:22.04
+
+LABEL maintainer="OTServer Docker"
+LABEL description="Game server for OTServer"
+
+# Set environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+ENV OTSERVER_PATH=/opt/otserver
+
+# Install dependencies for compilation and runtime
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    git \
+    libboost-all-dev \
+    libgmp-dev \
+    libxml2-dev \
+    libmysqlclient-dev \
+    libmysql++-dev \
+    lua5.1 \
+    liblua5.1-0-dev \
+    pkg-config \
+    curl \
+    netcat-openbsd \
+    libpugixml-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create OTServer directory
+WORKDIR ${OTSERVER_PATH}
+
+# Copy source code
+COPY sources /tmp/otserver-src
+
+# Compile OTServer
+WORKDIR /tmp/otserver-src
+RUN mkdir -p build && cd build && \
+    cmake -DCMAKE_BUILD_TYPE=Release .. && \
+    cmake --build . --target tfs -j $(nproc)
+
+# Setup runtime directory
+RUN mkdir -p ${OTSERVER_PATH}/data \
+    ${OTSERVER_PATH}/logs \
+    && cp /tmp/otserver-src/build/tfs ${OTSERVER_PATH}/forgottenserver
+
+# Copy entrypoint script
+COPY docker/game/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Copy data directories if they exist
+COPY server/data ${OTSERVER_PATH}/data/ 2>/dev/null || true
+
+# Cleanup
+RUN rm -rf /tmp/otserver-src
+
+WORKDIR ${OTSERVER_PATH}
+
+# Expose game ports
+EXPOSE 7171 7172 7173
+
+# Health check
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 \
+    CMD nc -zv localhost 7171 || exit 1
+
+# Start server
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["./forgottenserver"]
