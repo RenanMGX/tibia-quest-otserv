@@ -1,3 +1,11 @@
 {
-    "cmake.sourceDirectory": "C:/OTServer/OtServer/sources"
+    "cmake.sourceDirectory": "C:/OTServer/OtServer/sources",
+    "copilot.disablePromptCompletion": true,
+    "copilot.disableInlineCompletion": false,
+    "[markdown]": {
+        "editor.defaultFormatter": null
+    },
+    "files.exclude": {
+        "**/*.md": false
+    }
 }
