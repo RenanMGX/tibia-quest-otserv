@@ -14,7 +14,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - otserver-db-data:/var/lib/mysql
+      # ⚠️ BIND MOUNT: Dados salvos em pasta do HOST (C:\OTServer\OtServer\data\mysql)
+      # Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
+      - ./data/mysql:/var/lib/mysql
       - ./server/database_otserv.sql:/docker-entrypoint-initdb.d/init.sql
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
     networks:
@@ -164,16 +166,16 @@ networks:
     driver: bridge
 
 volumes:
-  # Database volume - EXTERNAL
-  # This volume persists data even when docker-compose is torn down
-  # To preserve data: docker volume ls (verify otserver-db-data exists)
-  # To delete with caution: docker volume rm otserver-db-data
-  otserver-db-data:
-    driver: local
-    # Using default local driver - data stored on host machine
-    
+  # Game server logs (pode ser deletado sem problema)
   otserver-game-logs:
     driver: local
+  # Web server logs (pode ser deletado sem problema)
   otserver-web-logs:
     driver: local
+
+# ⚠️ IMPORTANTE:
+# Os dados do MySQL agora estão em ./data/mysql (pasta do host)
+# Mesmo com 'docker-compose down -v', os dados PERMANECEM!
+# Isso é 100% seguro contra perda acidental de dados!
+
 

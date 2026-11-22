@@ -1,0 +1,54 @@
+# ============================================================
+# DOCKER COMPOSE SEPARADO PARA BANCO DE DADOS
+# ============================================================
+# Use este arquivo SEPARADO para melhor proteção do banco
+# 
+# Para INICIAR o banco (separado):
+#   docker-compose -f docker-compose.db.yml up -d
+#
+# Para PARAR o banco (SEM deletar dados):
+#   docker-compose -f docker-compose.db.yml down
+#
+# Para DELETAR TUDO (cuidado!):
+#   docker-compose -f docker-compose.db.yml down -v
+#   (Mesmo assim, dados em ./data/mysql permanecem!)
+# ============================================================
+
+version: '3.8'
+
+services:
+  otserver-db:
+    image: mysql:8.0
+    container_name: otserver-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_INITDB_SKIP_TZINFO: "yes"
+    ports:
+      - "3306:3306"
+    volumes:
+      # ⚠️ PROTEÇÃO: Dados salvos em pasta do HOST
+      # Mesmo com 'docker-compose down -v', dados PERMANECEM!
+      - ./data/mysql:/var/lib/mysql
+      - ./server/database_otserv.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    networks:
+      - otserver-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${MYSQL_USER}", "-p${MYSQL_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+networks:
+  otserver-net:
+    driver: bridge
+
+# ============================================================
+# NOTA: Use este arquivo quando quiser trabalhar APENAS
+# com o banco de dados, mantendo-o protegido.
+# ============================================================

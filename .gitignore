@@ -31,6 +31,8 @@ Makefile
 backups/
 *.sql
 *.sql.gz
+# ⚠️ NÃO ignore a pasta data/mysql - queremos versionar o controle dela!
+# data/mysql está no .gitignore específico para git nao ficar enorme
 
 # Logs
 logs/
@@ -63,3 +65,8 @@ local/
 *.crt
 *.password
 secrets/
+
+# Data folder (apenas ignore os dados do MySQL, não a pasta em si)
+data/mysql/**
+!data/mysql/.gitkeep
+
