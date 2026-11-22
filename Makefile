@@ -28,6 +28,8 @@ help: ## Show this help message
 	@echo "  make restart      - Restart all services"
 	@echo "  make logs         - Show logs from all services"
 	@echo "  make status       - Show services status"
+	@echo "  make build-web-fast        - Fast build for website changes"
+	@echo "  make build-web-fast-nocache - Fastest build for website changes (no cache)"
 	@echo ""
 
 # Docker Compose Commands
@@ -76,6 +78,22 @@ build-fast: ## Build docker images using cache
 	@echo "$(GREEN)Building docker images (fast)...$(RESET)"
 	$(COMPOSE) build
 	@echo "$(GREEN)✓ Images built$(RESET)"
+
+build-web-fast: ## Build only website image using cache (faster development)
+	@echo "$(GREEN)Building website image (fast)...$(RESET)"
+	$(COMPOSE) build otserver-web
+	@echo "$(GREEN)✓ Website image built$(RESET)"
+	@echo "$(GREEN)Restarting website service...$(RESET)"
+	$(COMPOSE) up -d otserver-web
+	@echo "$(GREEN)✓ Website service restarted$(RESET)"
+
+build-web-fast-nocache: ## Build only website image without cache (fastest for development)
+	@echo "$(GREEN)Building website image (no cache)...$(RESET)"
+	$(COMPOSE) build --no-cache otserver-web
+	@echo "$(GREEN)✓ Website image built$(RESET)"
+	@echo "$(GREEN)Restarting website service...$(RESET)"
+	$(COMPOSE) up -d otserver-web
+	@echo "$(GREEN)✓ Website service restarted$(RESET)"
 
 build-game: ## Build only game server image
 	@echo "$(GREEN)Building game server image...$(RESET)"
@@ -224,6 +242,18 @@ quickstart: validate build up init status ## Quick start: validate, build, up, i
 	@echo "  Game Server: localhost:7171 (login), localhost:7172 (game)"
 	@echo "  Website: http://localhost"
 	@echo "  Database: localhost:3306"
+
+# Development Commands
+dev-web: build-web-fast ## Fast development build for website changes
+	@echo "$(GREEN)✓ Website updated with fast build$(RESET)"
+
+dev-web-nocache: build-web-fast-nocache ## Fastest development build for website changes (no cache)
+	@echo "$(GREEN)✓ Website updated with nocache build$(RESET)"
+
+dev-restart-web: ## Restart only the web service (fastest for code changes)
+	@echo "$(GREEN)Restarting website service...$(RESET)"
+	$(COMPOSE) restart otserver-web
+	@echo "$(GREEN)✓ Website service restarted$(RESET)"
 
 # Default target
 .DEFAULT_GOAL := help
