@@ -32,6 +32,13 @@ COPY docker/game/config.lua.template ${OTSERVER_PATH}/config.lua.template
 COPY docker/game/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
+# Copy and install admin CLI
+COPY docker/game/admin-cli.sh /usr/local/bin/admin
+RUN chmod +x /usr/local/bin/admin
+
+# Install mysql-client for admin CLI
+RUN apt-get update && apt-get install -y mysql-client && rm -rf /var/lib/apt/lists/*
+
 EXPOSE 7171 7172 7173
 
 HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD ps aux | grep -q "[f]orgottenserver" || exit 1

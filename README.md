@@ -45,213 +45,116 @@ Pronto! Seu servidor OTServer está rodando.
 
 ## 🔐 Gerenciamento de Admin via Docker
 
-O sistema de gerenciamento de admin permite criar, modificar, deletar e listar contas administrativas **diretamente do terminal**, sem necessidade de acessar interfaces web ou banco de dados manualmente.
+Gerencie contas de administrador usando comandos simples direto no terminal Docker.
 
-### ⚙️ Variáveis Importantes no `.env`
-
-```bash
-# Credenciais MySQL (ALTERE EM PRODUÇÃO!)
-MYSQL_HOST=otserver-db
-MYSQL_PORT=3306
-MYSQL_USER=otserver
-MYSQL_PASSWORD=deluxe50
-MYSQL_DATABASE=otserv
-
-# Configurações de Admin
-ADMIN_TYPE=5                      # Tipo de admin (não altere)
-MIN_PASSWORD_LENGTH=10            # Senha mínima
-ADMIN_AUDIT_LOG_ENABLED=true      # Registrar alterações
-```
-
-### 🛠️ Usando o Script de Gerenciamento
-
-#### Linux/Mac
+### ⚡ Uso Rápido (MAIS SIMPLES!)
 
 ```bash
-# Dentro da pasta do projeto OTServer
-chmod +x docker/scripts/admin-manage.sh
+# Criar admin
+docker exec otserver-game admin create godadmin "P@ssw0rd123!" admin@example.com
+
+# Listar admins
+docker exec otserver-game admin list
+
+# Alterar senha
+docker exec otserver-game admin change-password godadmin "NovaSenha456!"
+
+# Deletar admin
+docker exec otserver-game admin delete godadmin
+
+# Ver informações
+docker exec otserver-game admin info godadmin
 
 # Ver ajuda
-./docker/scripts/admin-manage.sh help
-
-# Ou use direto com bash
-bash docker/scripts/admin-manage.sh help
+docker exec otserver-game admin help
 ```
 
-#### Windows (PowerShell)
+### 🖥️ OU Entre no Container e Execute Direto
 
-```powershell
-# Dentro da pasta do projeto OTServer
-# Pode ser necessário ativar execução de scripts:
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```bash
+# Entrar no container
+docker exec -it otserver-game bash
+
+# Dentro do container, use os comandos simples:
+admin create godadmin "P@ssw0rd123!" admin@example.com
+admin list
+admin change-password godadmin "NovaSenha456!"
+admin delete godadmin
+admin info godadmin
+```
+
+### ⚙️ Variáveis de Ambiente
+
+As variáveis estão definidas em `.env`:
+
+```bash
+MYSQL_HOST=otserver-db              # Host do MySQL
+MYSQL_PORT=3306                     # Porta (padrão)
+MYSQL_USER=otserver                 # Usuário
+MYSQL_PASSWORD=deluxe50             # Senha (ALTERE!)
+MYSQL_DATABASE=otserv               # Banco de dados
+
+ADMIN_TYPE=5                         # Tipo de admin (não altere)
+MIN_PASSWORD_LENGTH=10               # Comprimento mínimo de senha
+```
+
+---
+
+## 📌 Referência de Comandos Rápida
+
+**Todos os comandos funcionam assim:**
+
+```bash
+docker exec otserver-game admin <comando> [argumentos]
+```
+
+### ⚡ Comandos Básicos
+
+```bash
+# Criar admin
+docker exec otserver-game admin create godadmin "P@ssw0rd123!" admin@example.com
+
+# Listar admins
+docker exec otserver-game admin list
+
+# Ver informações
+docker exec otserver-game admin info godadmin
+
+# Alterar senha
+docker exec otserver-game admin change-password godadmin "NovaSenha456!"
+
+# Deletar admin
+docker exec otserver-game admin delete godadmin
 
 # Ver ajuda
-.\docker\scripts\admin-manage.ps1 help
-
-# Ou
-powershell -ExecutionPolicy Bypass -File .\docker\scripts\admin-manage.ps1 help
+docker exec otserver-game admin help
 ```
+
+### 🖥️ OU Entre no Container
+
+Se quiser executar vários comandos:
+
+```bash
+docker exec -it otserver-game bash
+
+# Dentro do container:
+admin create godadmin "P@ssw0rd123!" admin@example.com
+admin list
+admin info godadmin
+admin change-password godadmin "NovaSenha456!"
+admin delete godadmin
+exit
+```
+
+### 📋 Requisitos
+
+- **Nome**: 3-32 caracteres (apenas letras, números, underscore)
+- **Senha**: Mínimo 10 caracteres, não pode conter o nome
+- **Email**: Opcional
 
 ---
 
-## 📌 Comandos Disponíveis
-
-### 1️⃣ CRIAR ADMIN
-
-Cria uma nova conta de administrador.
-
-**Linux/Mac:**
-```bash
-./docker/scripts/admin-manage.sh create <nome> <senha> [email]
-```
-
-**Windows:**
-```powershell
-.\docker\scripts\admin-manage.ps1 create <nome> <senha> [email]
-```
-
-**Exemplos:**
-
-```bash
-# Linux/Mac
-./docker/scripts/admin-manage.sh create godadmin MinhaSenh@123 admin@example.com
-
-# Windows
-.\docker\scripts\admin-manage.ps1 create godadmin MinhaSenh@123 admin@example.com
-```
-
-**Requisitos:**
-- Nome: 3-32 caracteres (apenas letras, números, underscore)
-- Senha: Mínimo 10 caracteres, não pode conter o nome
-- Email: Opcional
-
-**Resposta esperada:**
-```
-[✓] Admin 'godadmin' criado com sucesso!
-[INFO] Email: admin@example.com
-[!] ⚠️ Guarde a senha em local seguro!
-```
-
----
-
-### 2️⃣ ALTERAR SENHA
-
-Altera a senha de uma conta de admin.
-
-**Linux/Mac:**
-```bash
-./docker/scripts/admin-manage.sh change-password <nome> <nova_senha>
-```
-
-**Windows:**
-```powershell
-.\docker\scripts\admin-manage.ps1 change-password <nome> <nova_senha>
-```
-
-**Exemplo:**
-
-```bash
-# Linux/Mac
-./docker/scripts/admin-manage.sh change-password godadmin NovaSenh@456
-
-# Windows
-.\docker\scripts\admin-manage.ps1 change-password godadmin NovaSenh@456
-```
-
-**Resposta esperada:**
-```
-[✓] Senha de 'godadmin' alterada com sucesso!
-[!] ⚠️ Nova senha: Não esqueça de guardar em local seguro!
-```
-
----
-
-### 3️⃣ DELETAR ADMIN
-
-Remove uma conta de administrador (com confirmação de segurança).
-
-**Linux/Mac:**
-```bash
-./docker/scripts/admin-manage.sh delete <nome>
-```
-
-**Windows:**
-```powershell
-.\docker\scripts\admin-manage.ps1 delete <nome>
-```
-
-**Exemplo:**
-
-```bash
-# Linux/Mac
-./docker/scripts/admin-manage.sh delete godadmin
-
-# Windows
-.\docker\scripts\admin-manage.ps1 delete godadmin
-```
-
-**Resposta esperada:**
-```
-[!] ⚠️ CUIDADO: Você está prestes a deletar a conta admin 'godadmin'
-Digite 'SIM' para confirmar: SIM
-Deletar personagens associados também? (s/n): s
-[✓] Admin 'godadmin' deletado com sucesso!
-```
-
----
-
-### 4️⃣ LISTAR ADMINS
-
-Lista todas as contas de administrador.
-
-**Linux/Mac:**
-```bash
-./docker/scripts/admin-manage.sh list
-```
-
-**Windows:**
-```powershell
-.\docker\scripts\admin-manage.ps1 list
-```
-
-**Resposta esperada:**
-```
-[INFO] Admins registrados:
-
-id  name       type  email                 creation
-1   godadmin   5     admin@example.com     1700000000
-2   superadmin 5     super@example.com     1700001000
-```
-
----
-
-### 5️⃣ INFORMAÇÕES DE ADMIN
-
-Mostra detalhes de uma conta específica.
-
-**Linux/Mac:**
-```bash
-./docker/scripts/admin-manage.sh info <nome>
-```
-
-**Windows:**
-```powershell
-.\docker\scripts\admin-manage.ps1 info <nome>
-```
-
-**Exemplo:**
-
-```bash
-# Linux/Mac
-./docker/scripts/admin-manage.sh info godadmin
-
-# Windows
-.\docker\scripts\admin-manage.ps1 info godadmin
-```
-
----
-
-## Comandos Docker Diretos (Avançado)
+## 🔧 Comandos Avançados (SQL Direto)
 
 Se preferir usar SQL diretamente:
 
