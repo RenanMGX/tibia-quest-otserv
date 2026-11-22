@@ -43,7 +43,7 @@ bool Database::connect()
 	}
 
 	// automatic reconnect
-	my_bool reconnect = true;
+	unsigned char reconnect = 1;
 	mysql_options(handle, MYSQL_OPT_RECONNECT, &reconnect);
 
 	// connects to database

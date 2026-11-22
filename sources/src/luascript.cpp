@@ -9674,7 +9674,7 @@ int32_t LuaScriptInterface::luaPlayerGetSpectators(lua_State* L)
 	lua_createtable(L, spectators.size(), 0);
 
 	int idx = 0, anonymous = 0;
-	for (const auto spectator : spectators) {
+	for (const auto& spectator : spectators) {
 		std::string specName = spectator->getName();
 		if (specName.empty()) {
 			anonymous += 1;

@@ -59,7 +59,6 @@ services:
     volumes:
       - ./server/data:/opt/otserver/data
       - otserver-game-logs:/opt/otserver/logs
-      - ./docker/game/config.lua:/opt/otserver/config.lua
     networks:
       - otserver-net
     restart: unless-stopped
@@ -94,6 +93,8 @@ services:
       - ./docker/web/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
       - ./docker/web/config.php:/var/www/html/config/config.php
       - otserver-web-logs:/var/log/nginx
+      - ./server/config.lua:/opt/otserver/config.lua:ro
+      - ./server/data:/opt/otserver/data:ro
     networks:
       - otserver-net
     restart: unless-stopped
