@@ -1,0 +1,261 @@
+<?php
+if(!defined('INITIALIZED'))
+	exit;
+
+/**
+ * AdminPanel - Base class for admin panel functionality
+ * Handles permission checks, logging, and common admin operations
+ */
+class AdminPanel
+{
+	// Permission levels
+	const PERM_SUPER_ADMIN = 9999;
+	const PERM_ADMIN = 100;
+	const PERM_MODERATOR = 50;
+	
+	private $account;
+	private $permissionLevel;
+	private $isAdmin = false;
+	private $accessibleModules = array();
+
+	public function __construct($account = null)
+	{
+		if($account === null)
+			$account = Visitor::getAccount();
+		
+		$this->account = $account;
+		$this->permissionLevel = $account->getPageAccess();
+		$this->initializeAccess();
+	}
+
+	/**
+	 * Check if the account is an admin
+	 */
+	public function isAdmin()
+	{
+		return $this->isAdmin;
+	}
+
+	/**
+	 * Initialize admin access and determine which modules are accessible
+	 */
+	private function initializeAccess()
+	{
+		// Check if account is logged in and has admin access
+		if(!$this->account->isLoaded())
+		{
+			$this->isAdmin = false;
+			return;
+		}
+
+		// Use page_access field to check admin status
+		// Config defines PERM_SUPER_ADMIN = 9999
+		global $config;
+		if($this->permissionLevel >= $config['site']['access_admin_panel'])
+		{
+			$this->isAdmin = true;
+		}
+	}
+
+	/**
+	 * Get the account associated with this admin
+	 */
+	public function getAccount()
+	{
+		return $this->account;
+	}
+
+	/**
+	 * Get permission level
+	 */
+	public function getPermissionLevel()
+	{
+		return $this->permissionLevel;
+	}
+
+	/**
+	 * Check if admin has permission for a specific action
+	 */
+	public function hasPermission($action)
+	{
+		if(!$this->isAdmin())
+			return false;
+
+		// For now, super admin (9999) has all permissions
+		if($this->permissionLevel >= self::PERM_SUPER_ADMIN)
+			return true;
+
+		// Can be extended with more granular permissions
+		return false;
+	}
+
+	/**
+	 * Log an admin action to database
+	 */
+	public static function logAction($adminId, $action, $details, $targetId = null, $success = true)
+	{
+		global $SQL;
+
+		try
+		{
+			// Create audit_log table if it doesn't exist
+			$SQL->query("CREATE TABLE IF NOT EXISTS `z_admin_audit_log` (
+				`id` INT AUTO_INCREMENT PRIMARY KEY,
+				`admin_id` INT NOT NULL,
+				`admin_name` VARCHAR(255) NOT NULL,
+				`action` VARCHAR(100) NOT NULL,
+				`details` TEXT,
+				`target_id` INT,
+				`target_type` VARCHAR(50),
+				`ip_address` VARCHAR(45),
+				`success` TINYINT(1) DEFAULT 1,
+				`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+				INDEX idx_admin(admin_id),
+				INDEX idx_action(action),
+				INDEX idx_created(created_at)
+			);");
+
+			$adminId = (int)$adminId;
+			$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+			
+			$SQL->query("INSERT INTO z_admin_audit_log 
+				(admin_id, admin_name, action, details, target_id, ip_address, success) 
+				VALUES 
+				(".$SQL->quote($adminId).", ".$SQL->quote(Visitor::getAccount()->getName()).", ".$SQL->quote($action).", ".$SQL->quote($details).", ".$SQL->quote($targetId).", ".$SQL->quote($ip).", ".$SQL->quote($success ? 1 : 0).");");
+		}
+		catch(PDOException $e)
+		{
+			// Log to error handler but don't throw
+			new Error('Admin Audit Log', 'Failed to log action: ' . $e->getMessage());
+		}
+	}
+
+	/**
+	 * Get audit log entries
+	 */
+	public static function getAuditLog($limit = 50, $offset = 0, $filters = array())
+	{
+		global $SQL;
+
+		try
+		{
+			$query = "SELECT * FROM z_admin_audit_log WHERE 1=1";
+
+			if(isset($filters['admin_id']) && !empty($filters['admin_id']))
+				$query .= " AND admin_id = ".$SQL->quote((int)$filters['admin_id']);
+
+			if(isset($filters['action']) && !empty($filters['action']))
+				$query .= " AND action = ".$SQL->quote($filters['action']);
+
+			if(isset($filters['from_date']) && !empty($filters['from_date']))
+				$query .= " AND created_at >= ".$SQL->quote($filters['from_date']);
+
+			if(isset($filters['to_date']) && !empty($filters['to_date']))
+				$query .= " AND created_at <= ".$SQL->quote($filters['to_date']);
+
+			$query .= " ORDER BY created_at DESC LIMIT ".(int)$offset.", ".(int)$limit;
+
+			$result = $SQL->query($query)->fetchAll();
+			return $result ? $result : array();
+		}
+		catch(PDOException $e)
+		{
+			new Error('Audit Log Query', 'Failed to fetch audit log: ' . $e->getMessage());
+			return array();
+		}
+	}
+
+	/**
+	 * Check CSRF token
+	 */
+	public static function validateCSRFToken($token = null)
+	{
+		if($token === null)
+			$token = isset($_POST['_csrf_token']) ? $_POST['_csrf_token'] : null;
+
+		if(!isset($_SESSION['csrf_token']))
+			return false;
+
+		return hash_equals($_SESSION['csrf_token'], $token);
+	}
+
+	/**
+	 * Generate CSRF token for forms
+	 */
+	public static function getCSRFToken()
+	{
+		if(!isset($_SESSION['csrf_token']))
+		{
+			$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+		}
+		return $_SESSION['csrf_token'];
+	}
+
+	/**
+	 * Get list of all available admin modules
+	 */
+	public function getAvailableModules()
+	{
+		return array(
+			'dashboard' => array('name' => 'Dashboard', 'icon' => 'dashboard', 'access' => self::PERM_ADMIN),
+			'accounts' => array('name' => 'Gerenciar Contas', 'icon' => 'people', 'access' => self::PERM_ADMIN),
+			'characters' => array('name' => 'Gerenciar Personagens', 'icon' => 'person', 'access' => self::PERM_ADMIN),
+			'news' => array('name' => 'Gerenciar Notícias', 'icon' => 'newspaper', 'access' => self::PERM_ADMIN),
+			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
+			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
+		);
+	}
+
+	/**
+	 * Check if a specific module is accessible by this admin
+	 */
+	public function canAccessModule($module)
+	{
+		if(!$this->isAdmin())
+			return false;
+
+		$modules = $this->getAvailableModules();
+		if(!isset($modules[$module]))
+			return false;
+
+		return $this->permissionLevel >= $modules[$module]['access'];
+	}
+
+	/**
+	 * Get all accessible modules for sidebar
+	 */
+	public function getAccessibleModules()
+	{
+		if(!$this->isAdmin())
+			return array();
+
+		$modules = $this->getAvailableModules();
+		$accessible = array();
+
+		foreach($modules as $key => $module)
+		{
+			if($this->canAccessModule($key))
+				$accessible[$key] = $module;
+		}
+
+		return $accessible;
+	}
+
+	/**
+	 * Sanitize input string for database
+	 */
+	public static function sanitizeInput($input)
+	{
+		return htmlspecialchars(trim($input), ENT_QUOTES, 'UTF-8');
+	}
+
+	/**
+	 * Sanitize input for SQL queries
+	 */
+	public static function sanitizeSQL($input)
+	{
+		global $SQL;
+		return $SQL->quote($input);
+	}
+}
+?>

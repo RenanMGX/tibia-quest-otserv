@@ -1,4 +1,4 @@
-.PHONY: help build up down restart logs logs-game logs-web logs-db \
+.PHONY: help build up build-up down restart logs logs-game logs-web logs-db \
 	status ps clean build-game build-web build-db stop start shell-game \
 	shell-web shell-db validate test init destroy
 
@@ -22,6 +22,7 @@ help: ## Show this help message
 	@echo ""
 	@echo "$(YELLOW)Usage Examples:$(RESET)"
 	@echo "  make build        - Build all docker images"
+	@echo "  make build-up     - Build and start all services"
 	@echo "  make up           - Start all services"
 	@echo "  make down         - Stop all services"
 	@echo "  make restart      - Restart all services"
@@ -30,6 +31,15 @@ help: ## Show this help message
 	@echo ""
 
 # Docker Compose Commands
+build-up: ## Build all docker images and start services
+	@echo "$(GREEN)Building and starting OTServer services...$(RESET)"
+	$(COMPOSE) build --no-cache
+	@echo "$(GREEN)✓ Images built$(RESET)"
+	@echo "$(GREEN)Starting OTServer services...$(RESET)"
+	$(COMPOSE) up -d
+	@echo "$(GREEN)✓ Services started$(RESET)"
+	@make status
+
 up: ## Start all services (docker-compose up -d)
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
 	$(COMPOSE) up -d
