@@ -29,8 +29,24 @@ echo "========================================"
 echo "OTServer Configuration:"
 echo "MySQL Host: ${MYSQL_HOST}:${MYSQL_PORT}"
 echo "MySQL Database: ${MYSQL_DATABASE}"
-echo "Game Ports: Login=${GAME_LOGIN_PORT}, Protocol=${GAME_PROTOCOL_PORT}"
+echo "Game Server: ${GAME_SERVER_NAME}"
+echo "World Type: ${GAME_WORLD_TYPE}"
+echo "Max Players: ${GAME_MAX_PLAYERS}"
+echo "Game Ports: Login=${GAME_LOGIN_PORT}, Protocol=${GAME_PROTOCOL_PORT}, Status=${GAME_STATUS_PORT}, Cast=${GAME_CAST_PORT}"
 echo "========================================"
+
+# Generate config.lua from template using envsubst
+echo "Generating config.lua from template..."
+envsubst < /opt/otserver/config.lua.template > /opt/otserver/config.lua
+
+# Verify config file was generated
+if [ ! -f /opt/otserver/config.lua ]; then
+    echo "ERROR: Failed to generate config.lua"
+    exit 1
+fi
+
+echo "config.lua generated successfully"
 
 # Start the server
 exec "$@"
+

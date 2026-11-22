@@ -1,0 +1,65 @@
+# Environment variables and sensitive data
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.code-workspace
+
+# Build artifacts
+build/
+dist/
+cmake_install.cmake
+CMakeCache.txt
+CMakeFiles/
+Makefile
+*.o
+*.a
+*.so
+*.exe
+*.out
+
+# Database and backups
+backups/
+*.sql
+*.sql.gz
+
+# Logs
+logs/
+*.log
+docker/*/logs/
+
+# Node modules (if used)
+node_modules/
+package-lock.json
+
+# Docker
+docker/mysql/my.cnf
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+
+# OS specific
+Thumbs.db
+.DS_Store
+
+# Local development
+local/
+.local/
+
+# Sensitive files
+*.key
+*.pem
+*.crt
+*.password
+secrets/

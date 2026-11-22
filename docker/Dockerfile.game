@@ -23,64 +23,19 @@ RUN mkdir -p build && cd build && \
 RUN mkdir -p ${OTSERVER_PATH}/data ${OTSERVER_PATH}/logs \
     && cp /tmp/otserver-src/build/tfs ${OTSERVER_PATH}/forgottenserver
 
-RUN echo '#!/bin/bash' > /entrypoint.sh \
-    && echo 'set -e' >> /entrypoint.sh \
-    && echo '' >> /entrypoint.sh \
-    && echo 'echo "Starting OTServer Game Server..."' >> /entrypoint.sh \
-    && echo 'echo "Waiting for MySQL connection..."' >> /entrypoint.sh \
-    && echo 'max_attempts=30' >> /entrypoint.sh \
-    && echo 'attempt=0' >> /entrypoint.sh \
-    && echo 'while [ $attempt -lt $max_attempts ]; do' >> /entrypoint.sh \
-    && echo '    if nc -z "${MYSQL_HOST}" "${MYSQL_PORT}" 2>/dev/null; then' >> /entrypoint.sh \
-    && echo '        echo "MySQL is ready!"' >> /entrypoint.sh \
-    && echo '        break' >> /entrypoint.sh \
-    && echo '    fi' >> /entrypoint.sh \
-    && echo '    attempt=$((attempt + 1))' >> /entrypoint.sh \
-    && echo '    echo "Attempt $attempt/$max_attempts: Waiting for MySQL..."' >> /entrypoint.sh \
-    && echo '    sleep 2' >> /entrypoint.sh \
-    && echo 'done' >> /entrypoint.sh \
-    && echo '' >> /entrypoint.sh \
-    && echo 'if [ $attempt -eq $max_attempts ]; then' >> /entrypoint.sh \
-    && echo '    echo "ERROR: Could not connect to MySQL after $max_attempts attempts"' >> /entrypoint.sh \
-    && echo '    exit 1' >> /entrypoint.sh \
-    && echo 'fi' >> /entrypoint.sh \
-    && echo '' >> /entrypoint.sh \
-    && echo 'echo "========================================"' >> /entrypoint.sh \
-    && echo 'echo "OTServer Configuration:"' >> /entrypoint.sh \
-    && echo 'echo "MySQL Host: ${MYSQL_HOST}:${MYSQL_PORT}"' >> /entrypoint.sh \
-    && echo 'echo "MySQL Database: ${MYSQL_DATABASE}"' >> /entrypoint.sh \
-    && echo 'echo "Game Ports: Login=${GAME_LOGIN_PORT}, Protocol=${GAME_PROTOCOL_PORT}"' >> /entrypoint.sh \
-    && echo 'echo "========================================"' >> /entrypoint.sh \
-    && echo '' >> /entrypoint.sh \
-    && echo 'echo "Configuring game server..."' >> /entrypoint.sh \
-    && echo 'cd ${OTSERVER_PATH}' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${MYSQL_HOST}|${MYSQL_HOST}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${MYSQL_PORT}|${MYSQL_PORT}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${MYSQL_USER}|${MYSQL_USER}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${MYSQL_PASSWORD}|${MYSQL_PASSWORD}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${MYSQL_DATABASE}|${MYSQL_DATABASE}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_IP}|${GAME_IP}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_LOGIN_PORT}|${GAME_LOGIN_PORT}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_PROTOCOL_PORT}|${GAME_PROTOCOL_PORT}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_STATUS_PORT}|${GAME_STATUS_PORT}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_CAST_PORT}|${GAME_CAST_PORT}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_MAX_PLAYERS}|${GAME_MAX_PLAYERS}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_MOTD}|${GAME_MOTD}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_SERVER_NAME}|${GAME_SERVER_NAME}|g" config.lua' >> /entrypoint.sh \
-    && echo 'sed -i "s|\${GAME_WORLD_TYPE}|${GAME_WORLD_TYPE}|g" config.lua' >> /entrypoint.sh \
-    && echo '' >> /entrypoint.sh \
-    && echo 'echo "Starting game server..."' >> /entrypoint.sh \
-    && echo 'exec ./forgottenserver "$@"' >> /entrypoint.sh \
-    && chmod +x /entrypoint.sh
-
-COPY docker/game/config.lua ${OTSERVER_PATH}/config.lua
-
 RUN mkdir -p ${OTSERVER_PATH}/data && rm -rf /tmp/otserver-src
 
 WORKDIR ${OTSERVER_PATH}
 
-EXPOSE 7171 7172
+# Copy the config template and entrypoint script
+COPY docker/game/config.lua.template ${OTSERVER_PATH}/config.lua.template
+COPY docker/game/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+EXPOSE 7171 7172 7173
 
 HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD ps aux | grep -q "[f]orgottenserver" || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]
+CMD ["./forgottenserver"]
+

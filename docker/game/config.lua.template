@@ -1,0 +1,113 @@
+-- Combat settings
+-- NOTE: valid values for worldType are: "pvp", "no-pvp" and "pvp-enforced"
+worldType = "${GAME_WORLD_TYPE}"
+hotkeyAimbotEnabled = ${GAME_HOTKEY_AIMBOT_ENABLED}
+protectionLevel = ${GAME_PROTECTION_LEVEL}
+killsToRedSkull = ${GAME_KILLS_TO_RED_SKULL}
+killsToBlackSkull = ${GAME_KILLS_TO_BLACK_SKULL}
+pzLocked = ${GAME_PZ_LOCKED}
+removeChargesFromRunes = ${GAME_REMOVE_CHARGES_FROM_RUNES}
+timeToDecreaseFrags = ${GAME_TIME_TO_DECREASE_FRAGS}
+whiteSkullTime = ${GAME_WHITE_SKULL_TIME}
+stairJumpExhaustion = ${GAME_STAIR_JUMP_EXHAUSTION}
+experienceByKillingPlayers = ${GAME_EXPERIENCE_BY_KILLING_PLAYERS}
+expFromPlayersLevelRange = ${GAME_EXP_FROM_PLAYERS_LEVEL_RANGE}
+
+freeDepotLimit = ${GAME_FREE_DEPOT_LIMIT}
+premiumDepotLimit = ${GAME_PREMIUM_DEPOT_LIMIT}
+depotBoxes = ${GAME_DEPOT_BOXES}
+
+storeImagesUrl = "${GAME_STORE_IMAGES_URL}"
+storeCoinsPacketSize = ${GAME_STORE_COINS_PACKET_SIZE}
+
+-- Connection Config
+-- NOTE: maxPlayers set to 0 means no limit
+ip = "${GAME_IP}"
+bindOnlyGlobalAddress = false
+loginProtocolPort = ${GAME_LOGIN_PORT}
+gameProtocolPort = ${GAME_PROTOCOL_PORT}
+statusProtocolPort = ${GAME_STATUS_PORT}
+maxPlayers = "${GAME_MAX_PLAYERS}"
+motd = "${GAME_MOTD}"
+onePlayerOnlinePerAccount = ${GAME_ONE_PLAYER_ONLINE_PER_ACCOUNT}
+allowClones = ${GAME_ALLOW_CLONES}
+serverName = "${GAME_SERVER_NAME}"
+statusTimeout = ${GAME_STATUS_TIMEOUT}
+replaceKickOnLogin = ${GAME_REPLACE_KICK_ON_LOGIN}
+maxPacketsPerSecond = ${GAME_MAX_PACKETS_PER_SECOND}
+
+enableLiveCasting = ${GAME_ENABLE_LIVE_CASTING}
+liveCastPort = ${GAME_CAST_PORT}
+-- Deaths
+-- NOTE: Leave deathLosePercent as -1 if you want to use the default
+-- death penalty formula. For the old formula, set it to 10. For
+-- no skill/experience loss, set it to 0.
+deathLosePercent = ${GAME_DEATH_LOSE_PERCENT}
+
+-- Houses
+-- NOTE: set housePriceEachSQM to -1 to disable the ingame buy house functionality
+housePriceEachSQM = ${GAME_HOUSE_PRICE_EACH_SQM}
+houseRentPeriod = "${GAME_HOUSE_RENT_PERIOD}"
+
+-- Item Usage
+timeBetweenActions = ${GAME_TIME_BETWEEN_ACTIONS}
+timeBetweenExActions = ${GAME_TIME_BETWEEN_EX_ACTIONS}
+
+-- Map
+-- NOTE: set mapName WITHOUT .otbm at the end
+mapName = "${GAME_MAP_NAME}"
+mapAuthor = "${GAME_MAP_AUTHOR}"
+
+-- Market
+marketOfferDuration = ${GAME_MARKET_OFFER_DURATION}
+premiumToCreateMarketOffer = ${GAME_PREMIUM_TO_CREATE_MARKET_OFFER}
+checkExpiredMarketOffersEachMinutes = ${GAME_CHECK_EXPIRED_MARKET_OFFERS_EACH_MINUTES}
+maxMarketOffersAtATimePerPlayer = ${GAME_MAX_MARKET_OFFERS_AT_A_TIME_PER_PLAYER}
+
+-- MySQL
+mysqlHost = "${MYSQL_HOST}"
+mysqlUser = "${MYSQL_USER}"
+mysqlPass = "${MYSQL_PASSWORD}"
+mysqlDatabase = "${MYSQL_DATABASE}"
+mysqlPort = "${MYSQL_PORT}"
+passwordType = "sha1"
+mysqlSock = ""
+
+-- Misc.
+allowChangeOutfit = ${GAME_ALLOW_CHANGE_OUTFIT}
+freePremium = ${GAME_FREE_PREMIUM}
+kickIdlePlayerAfterMinutes = ${GAME_KICK_IDLE_PLAYER_AFTER_MINUTES}
+maxMessageBuffer = ${GAME_MAX_MESSAGE_BUFFER}
+emoteSpells = ${GAME_EMOTE_SPELLS}
+classicEquipmentSlots = ${GAME_CLASSIC_EQUIPMENT_SLOTS}
+
+-- Rates
+-- NOTE: rateExp is not used if you have enabled stages in data/XML/stages.xml
+rateExp = ${GAME_RATE_EXP}
+rateSkill = ${GAME_RATE_SKILL}
+rateLoot = ${GAME_RATE_LOOT}
+rateMagic = ${GAME_RATE_MAGIC}
+rateSpawn = ${GAME_RATE_SPAWN}
+
+-- Monsters
+deSpawnRange = ${GAME_DE_SPAWN_RANGE}
+deSpawnRadius = ${GAME_DE_SPAWN_RADIUS}
+
+-- Stamina
+staminaSystem = ${GAME_STAMINA_SYSTEM}
+
+-- Scripts
+warnUnsafeScripts = ${GAME_WARN_UNSAFE_SCRIPTS}
+convertUnsafeScripts = ${GAME_CONVERT_UNSAFE_SCRIPTS}
+
+-- Startup
+-- NOTE: defaultPriority only works on Windows and sets process
+-- priority, valid values are: "normal", "above-normal", "high"
+defaultPriority = "${GAME_DEFAULT_PRIORITY}"
+startupDatabaseOptimization = ${GAME_STARTUP_DATABASE_OPTIMIZATION}
+
+-- Status server information
+ownerName = "${GAME_OWNER_NAME}"
+ownerEmail = "${GAME_OWNER_EMAIL}"
+url = "${GAME_URL}"
+location = "${GAME_LOCATION}"
