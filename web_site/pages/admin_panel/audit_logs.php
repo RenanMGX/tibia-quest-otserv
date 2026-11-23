@@ -35,7 +35,7 @@ $main_content .= '<div class="admin-container">
 
 				<div class="filter-group">
 					<button type="submit" class="btn btn-secondary">Filtrar</button>
-					<a href="?subtopic=admin_panel&admin_module=audit_logs" class="btn btn-secondary">Limpar</a>
+									<a href="?subtopic=adminpanel&admin_module=audit_logs" class="btn btn-secondary">Limpar</a>
 				</div>
 			</form>
 		</div>
@@ -132,7 +132,7 @@ $main_content .= '<div class="admin-container">
 			if($page > 1)
 			{
 				$prev_page = $page - 1;
-				$query_string = '?subtopic=admin_panel&admin_module=audit_logs&page=' . $prev_page;
+							$query_string = '?subtopic=adminpanel&admin_module=audit_logs&page=' . $prev_page;
 				foreach($filters as $key => $value)
 					$query_string .= '&filter_' . htmlspecialchars($key) . '=' . urlencode($value);
 				$main_content .= '<a href="' . $query_string . '" class="page-link">« Anterior</a>';
@@ -145,7 +145,7 @@ $main_content .= '<div class="admin-container">
 					$main_content .= '<span class="page-link active">' . $i . '</span>';
 				else
 				{
-					$query_string = '?subtopic=admin_panel&admin_module=audit_logs&page=' . $i;
+								$query_string = '?subtopic=adminpanel&admin_module=audit_logs&page=' . $i;
 					foreach($filters as $key => $value)
 						$query_string .= '&filter_' . htmlspecialchars($key) . '=' . urlencode($value);
 					$main_content .= '<a href="' . $query_string . '" class="page-link">' . $i . '</a>';
@@ -155,7 +155,7 @@ $main_content .= '<div class="admin-container">
 			if($page < $total_pages)
 			{
 				$next_page = $page + 1;
-				$query_string = '?subtopic=admin_panel&admin_module=audit_logs&page=' . $next_page;
+							$query_string = '?subtopic=adminpanel&admin_module=audit_logs&page=' . $next_page;
 				foreach($filters as $key => $value)
 					$query_string .= '&filter_' . htmlspecialchars($key) . '=' . urlencode($value);
 				$main_content .= '<a href="' . $query_string . '" class="page-link">Próximo »</a>';

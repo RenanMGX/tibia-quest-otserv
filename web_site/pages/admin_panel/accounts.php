@@ -117,7 +117,7 @@ if($account_action === 'create' && !isset($_REQUEST['action_confirm']))
 
 			<div class="form-actions">
 				<button type="submit" name="action_confirm" value="1" class="btn btn-success">Criar Conta</button>
-				<a href="?subtopic=admin_panel&admin_module=accounts" class="btn btn-secondary">Cancelar</a>
+							<a href="?subtopic=adminpanel&admin_module=accounts" class="btn btn-secondary">Cancelar</a>
 			</div>
 		</form>
 	</div>';
@@ -126,7 +126,7 @@ else if($account_action === '')
 {
 	// List all accounts
 	$main_content .= '<div class="actions-bar">
-		<a href="?subtopic=admin_panel&admin_module=accounts&account_action=create" class="btn btn-primary">+ Criar Conta</a>
+			<a href="?subtopic=adminpanel&admin_module=accounts&account_action=create" class="btn btn-primary">+ Criar Conta</a>
 	</div>
 
 	<div class="table-section">
@@ -162,8 +162,8 @@ else if($account_action === '')
 					<td>' . htmlspecialchars($creation_date) . '</td>
 					<td>' . htmlspecialchars($access_level) . '</td>
 					<td>
-						<a href="?subtopic=admin_panel&admin_module=accounts&account_action=edit&account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a> |
-						<a href="?subtopic=admin_panel&admin_module=accounts&account_action=delete&account_id=' . (int)$acc['id'] . '" class="action-link" onclick="return confirm(\'Tem certeza?\');">Deletar</a>
+											<a href="?subtopic=adminpanel&admin_module=accounts&account_action=edit&account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a> |
+											<a href="?subtopic=adminpanel&admin_module=accounts&account_action=delete&account_id=' . (int)$acc['id'] . '" class="action-link" onclick="return confirm(\'Tem certeza?\');">Deletar</a>
 					</td>
 				</tr>';
 			}

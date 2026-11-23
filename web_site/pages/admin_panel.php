@@ -4,16 +4,16 @@ if(!defined('INITIALIZED'))
 
 // Admin Panel Dashboard
 // Check if user has admin access
-if($group_id_of_acc_logged < $config['site']['access_admin_panel'])
+if($group_id_of_acc_logged < $config['site']['access_adminpanel'])
 {
 	$main_content .= '<h2>Acesso Negado</h2>Você não tem permissão para acessar o painel administrativo.';
 	exit;
 }
 
 // Initialize admin panel
-$admin_panel = new AdminPanel($account_logged);
+$adminpanel = new AdminPanel($account_logged);
 
-if(!$admin_panel->isAdmin())
+if(!$adminpanel->isAdmin())
 {
 	$main_content .= '<h2>Acesso Negado</h2>Você não tem permissão para acessar o painel administrativo.';
 	exit;
@@ -27,14 +27,14 @@ if(!preg_match('/^[a-z_]+$/', $admin_module))
 	$admin_module = 'dashboard';
 
 // Check if module is accessible
-if(!$admin_panel->canAccessModule($admin_module))
+if(!$adminpanel->canAccessModule($admin_module))
 {
 	$main_content .= '<h2>Módulo Não Acessível</h2>Você não tem permissão para acessar este módulo.';
 	exit;
 }
 
 // Include the appropriate module
-$module_path = Website::getBasePath() . 'pages/admin_panel/' . $admin_module . '.php';
+$module_path = Website::getBasePath() . 'pages/adminpanel/' . $admin_module . '.php';
 
 if(Website::fileExists('pages/admin_panel/' . $admin_module . '.php'))
 {

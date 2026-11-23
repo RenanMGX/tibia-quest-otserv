@@ -51,7 +51,7 @@ $accessible_modules = $admin_panel->getAccessibleModules();
 foreach($accessible_modules as $module_key => $module_info)
 {
 	$main_content .= '<li>
-						<a href="?subtopic=admin_panel&admin_module=' . htmlspecialchars($module_key) . '" class="action-link">
+						<a href="?subtopic=adminpanel&admin_module=' . htmlspecialchars($module_key) . '" class="action-link">
 							<span class="action-icon">🔗</span>
 							<span class="action-text">' . htmlspecialchars($module_info['name']) . '</span>
 						</a>
@@ -135,8 +135,8 @@ $main_content .= '</tbody>
 				</div>
 				<div class="card-body">
 					<ul class="settings-list">
-						<li><a href="?subtopic=admin_panel&admin_module=permissions">Gerenciar Permissões</a></li>
-						<li><a href="?subtopic=admin_panel&admin_module=audit_logs">Ver Logs Completos</a></li>
+											<li><a href="?subtopic=adminpanel&admin_module=permissions">Gerenciar Permissões</a></li>
+											<li><a href="?subtopic=adminpanel&admin_module=audit_logs">Ver Logs Completos</a></li>
 						<li><a href="?page=accountmanagement">Minha Conta</a></li>
 					</ul>
 				</div>
