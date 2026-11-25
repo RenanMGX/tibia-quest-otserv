@@ -234,7 +234,7 @@ function showSpoiler(obj)
   </div>
 </a>
 <?PHP if($logged && $group_id_of_acc_logged >= $config['site']['access_admin_panel']): ?>
-<a href='?subtopic=admin_panel'>
+<a href='?subtopic=adminpanel'>
   <div id='submenu_admin_panel' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(<?PHP echo $layout_name; ?>/images/general/chain.gif);'></div>
     <div id='ActiveSubmenuItemIcon_admin_panel' class='ActiveSubmenuItemIcon' style='background-image:url(<?PHP echo $layout_name; ?>/images/menu/icon-activesubmenu.gif);'></div>

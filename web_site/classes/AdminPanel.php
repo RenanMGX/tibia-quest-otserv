@@ -27,6 +27,45 @@ class AdminPanel
 		$this->permissionLevel = $account->getPageAccess();
 		$this->initializeAccess();
 	}
+	
+	/**
+	 * Initialize access based on account permissions
+	 */
+	private function initializeAccess()
+	{
+		if($this->permissionLevel >= self::PERM_ADMIN)
+		{
+			$this->isAdmin = true;
+			// Define accessible modules for admin users
+			$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'user_activity');
+		}
+		elseif($this->permissionLevel >= self::PERM_MODERATOR)
+		{
+			// Define accessible modules for moderators
+			$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'news', 'user_activity');
+		}
+		else
+		{
+			$this->accessibleModules = array();
+		}
+	}
+	
+	/**
+	 * Check if user has access to a specific module
+	 */
+	public function hasModuleAccess($module)
+	{
+		return in_array($module, $this->accessibleModules);
+	}
+	
+	/**
+	 * Get the list of accessible modules
+	 */
+	public function getAccessibleModules()
+	{
+		return $this->accessibleModules;
+	}
+}
 
 	/**
 	 * Check if the account is an admin
@@ -51,7 +90,7 @@ class AdminPanel
 		// Use page_access field to check admin status
 		// Config defines PERM_SUPER_ADMIN = 9999
 		global $config;
-		if($this->permissionLevel >= $config['site']['access_admin_panel'])
+		if($this->permissionLevel >= $config['site']['access_adminpanel'])
 		{
 			$this->isAdmin = true;
 		}
@@ -203,6 +242,9 @@ class AdminPanel
 			'news' => array('name' => 'Gerenciar Notícias', 'icon' => 'newspaper', 'access' => self::PERM_ADMIN),
 			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
 			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
+			'user_activity' => array('name' => 'Monitorar Atividade', 'icon' => 'activity', 'access' => self::PERM_SUPER_ADMIN),
+			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_ADMIN),
+			'user_activity' => array('name' => 'Monitorar Atividade', 'icon' => 'activity', 'access' => self::PERM_SUPER_ADMIN),
 		);
 	}
 
@@ -256,6 +298,58 @@ class AdminPanel
 	{
 		global $SQL;
 		return $SQL->quote($input);
+	}
+
+	/**
+	 * Get server statistics for dashboard
+	 */
+	public static function getServerStats()
+	{
+		global $SQL;
+		
+		try
+		{
+			$stats = array();
+			
+			// Total accounts
+			$result = $SQL->query('SELECT COUNT(*) as total FROM accounts;')->fetch();
+			$stats['total_accounts'] = $result ? (int)$result['total'] : 0;
+			
+			// Total characters
+			$result = $SQL->query('SELECT COUNT(*) as total FROM players;')->fetch();
+			$stats['total_characters'] = $result ? (int)$result['total'] : 0;
+			
+			// Online players (if you have an online table or logic)
+			$stats['online_players'] = 0;
+			
+			return $stats;
+		}
+		catch(PDOException $e)
+		{
+			return array();
+		}
+	}
+
+	/**
+	 * Get recent server activity
+	 */
+	public static function getRecentActivity($limit = 5)
+	{
+		global $SQL;
+		
+		try
+		{
+			$query = "SELECT * FROM z_admin_audit_log 
+					  ORDER BY created_at DESC 
+					  LIMIT ".(int)$limit;
+			
+			$result = $SQL->query($query)->fetchAll();
+			return $result ? $result : array();
+		}
+		catch(PDOException $e)
+		{
+			return array();
+		}
 	}
 }
 ?>

@@ -137,7 +137,7 @@ $main_content .= '</tbody>
 					<ul class="settings-list">
 											<li><a href="?subtopic=adminpanel&admin_module=permissions">Gerenciar Permissões</a></li>
 											<li><a href="?subtopic=adminpanel&admin_module=audit_logs">Ver Logs Completos</a></li>
-						<li><a href="?page=accountmanagement">Minha Conta</a></li>
+						<li><a href="?subtopic=accountmanagement">Minha Conta</a></li>
 					</ul>
 				</div>
 			</div>

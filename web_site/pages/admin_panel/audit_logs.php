@@ -15,7 +15,7 @@ $main_content .= '<div class="admin-container">
 		<div class="filter-section">
 			<h3>Filtros</h3>
 			<form method="GET" class="filter-form">
-				<input type="hidden" name="subtopic" value="admin_panel">
+				<input type="hidden" name="subtopic" value="adminpanel">
 				<input type="hidden" name="admin_module" value="audit_logs">
 				
 				<div class="filter-group">

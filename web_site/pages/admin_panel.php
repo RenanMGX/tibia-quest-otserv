@@ -11,9 +11,9 @@ if($group_id_of_acc_logged < $config['site']['access_adminpanel'])
 }
 
 // Initialize admin panel
-$adminpanel = new AdminPanel($account_logged);
+$admin_panel = new AdminPanel($account_logged);
 
-if(!$adminpanel->isAdmin())
+if(!$admin_panel->isAdmin())
 {
 	$main_content .= '<h2>Acesso Negado</h2>Você não tem permissão para acessar o painel administrativo.';
 	exit;
@@ -27,28 +27,23 @@ if(!preg_match('/^[a-z_]+$/', $admin_module))
 	$admin_module = 'dashboard';
 
 // Check if module is accessible
-if(!$adminpanel->canAccessModule($admin_module))
+if(!$admin_panel->canAccessModule($admin_module))
 {
 	$main_content .= '<h2>Módulo Não Acessível</h2>Você não tem permissão para acessar este módulo.';
 	exit;
 }
 
 // Include the appropriate module
-$module_path = Website::getBasePath() . 'pages/adminpanel/' . $admin_module . '.php';
+$module_path = 'pages/admin_panel/' . $admin_module . '.php';
 
-if(Website::fileExists('pages/admin_panel/' . $admin_module . '.php'))
+if(file_exists($module_path))
 {
 	include($module_path);
 }
 else
 {
 	// Default to dashboard if module not found
-	if($admin_module !== 'dashboard')
-	{
-		$admin_module = 'dashboard';
-		include(Website::getBasePath() . 'pages/admin_panel/dashboard.php');
-	}
-	else
-		$main_content .= '<h2>Módulo Não Encontrado</h2>';
+	$admin_module = 'dashboard';
+	include('pages/admin_panel/dashboard.php');
 }
 ?>

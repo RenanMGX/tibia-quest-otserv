@@ -33,10 +33,13 @@ help: ## Show this help message
 	@echo ""
 
 # Docker Compose Commands
-build-up: ## Build all docker images and start services
+build-up: ## Build all docker images (removing old ones) and start services
+	@echo "$(GREEN)Removing old dangling images...$(RESET)"
+	docker image prune -f
 	@echo "$(GREEN)Building and starting OTServer services...$(RESET)"
-	$(COMPOSE) build --no-cache
-	@echo "$(GREEN)✓ Images built$(RESET)"
+	$(COMPOSE) build
+	docker image prune -f
+	@echo "$(GREEN)✓ Images built (old images removed)$(RESET)"
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
 	$(COMPOSE) up -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
@@ -69,20 +72,25 @@ restart: ## Restart all services
 	@echo "$(GREEN)✓ Services restarted$(RESET)"
 
 # Build Commands
-build: ## Build all docker images
+build: ## Build all docker images (removes old images)
+	@echo "$(GREEN)Removing old dangling images...$(RESET)"
+	docker image prune -f
 	@echo "$(GREEN)Building docker images...$(RESET)"
-	$(COMPOSE) build --no-cache
-	@echo "$(GREEN)✓ Images built$(RESET)"
+	$(COMPOSE) build
+	docker image prune -f
+	@echo "$(GREEN)✓ Images built (old images removed)$(RESET)"
 
-build-fast: ## Build docker images using cache
+build-fast: ## Build docker images using cache (removes old images)
 	@echo "$(GREEN)Building docker images (fast)...$(RESET)"
 	$(COMPOSE) build
-	@echo "$(GREEN)✓ Images built$(RESET)"
+	docker image prune -f
+	@echo "$(GREEN)✓ Images built (old images removed)$(RESET)"
 
 build-web-fast: ## Build only website image using cache (faster development)
 	@echo "$(GREEN)Building website image (fast)...$(RESET)"
 	$(COMPOSE) build otserver-web
-	@echo "$(GREEN)✓ Website image built$(RESET)"
+	docker image prune -f
+	@echo "$(GREEN)✓ Website image built (old images removed)$(RESET)"
 	@echo "$(GREEN)Restarting website service...$(RESET)"
 	$(COMPOSE) up -d otserver-web
 	@echo "$(GREEN)✓ Website service restarted$(RESET)"
@@ -90,7 +98,8 @@ build-web-fast: ## Build only website image using cache (faster development)
 build-web-fast-nocache: ## Build only website image without cache (fastest for development)
 	@echo "$(GREEN)Building website image (no cache)...$(RESET)"
 	$(COMPOSE) build --no-cache otserver-web
-	@echo "$(GREEN)✓ Website image built$(RESET)"
+	docker image prune -f
+	@echo "$(GREEN)✓ Website image built (old images removed)$(RESET)"
 	@echo "$(GREEN)Restarting website service...$(RESET)"
 	$(COMPOSE) up -d otserver-web
 	@echo "$(GREEN)✓ Website service restarted$(RESET)"
@@ -98,12 +107,14 @@ build-web-fast-nocache: ## Build only website image without cache (fastest for d
 build-game: ## Build only game server image
 	@echo "$(GREEN)Building game server image...$(RESET)"
 	$(COMPOSE) build otserver-game
-	@echo "$(GREEN)✓ Game server image built$(RESET)"
+	docker image prune -f
+	@echo "$(GREEN)✓ Game server image built (old images removed)$(RESET)"
 
 build-web: ## Build only website image
 	@echo "$(GREEN)Building website image...$(RESET)"
 	$(COMPOSE) build otserver-web
-	@echo "$(GREEN)✓ Website image built$(RESET)"
+	docker image prune -f
+	@echo "$(GREEN)✓ Website image built (old images removed)$(RESET)"
 
 build-db: ## Build only database image (pulls from Docker Hub)
 	@echo "$(BLUE)MySQL image uses official Docker Hub image (no build needed)$(RESET)"

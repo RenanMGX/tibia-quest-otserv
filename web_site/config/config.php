@@ -146,3 +146,6 @@ $config['site']['shop_categories'] = array(
 	#Montarias
     "Montarias" => array("id" => 4, "description" => "Torne-se diferenciado.","new" => 0, "enabled" => true),
 );
+
+# Admin Panel Config
+include 'config/admin_panel_config.php';

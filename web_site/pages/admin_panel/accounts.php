@@ -29,6 +29,8 @@ if($account_action === 'create' && isset($_REQUEST['action_confirm']))
 	$account_name = isset($_REQUEST['account_name']) ? AdminPanel::sanitizeInput($_REQUEST['account_name']) : '';
 	$account_email = isset($_REQUEST['account_email']) ? AdminPanel::sanitizeInput($_REQUEST['account_email']) : '';
 	$account_password = isset($_REQUEST['account_password']) ? $_REQUEST['account_password'] : '';
+	$account_premdays = isset($_REQUEST['account_premdays']) ? (int)$_REQUEST['account_premdays'] : 0;
+	$account_access_level = isset($_REQUEST['account_access_level']) ? (int)$_REQUEST['account_access_level'] : 0;
 
 	// Validation
 	$errors = array();
@@ -67,11 +69,13 @@ if($account_action === 'create' && isset($_REQUEST['action_confirm']))
 			{
 				// Create account
 				$password_hash = sha1($account_password);
-				$SQL->query('INSERT INTO accounts (name, password, email, creation) VALUES (
+				$SQL->query('INSERT INTO accounts (name, password, email, creation, premdays, page_access) VALUES (
 					' . $SQL->quote($account_name) . ',
 					' . $SQL->quote($password_hash) . ',
 					' . $SQL->quote($account_email) . ',
-					' . time() . '
+					' . time() . ',
+					' . $account_premdays . ',
+					' . $account_access_level . '
 				);');
 
 				AdminPanel::logAction($account_logged->getId(), 'CREATE_ACCOUNT', 'Conta criada: ' . $account_name, null, true);
@@ -115,6 +119,23 @@ if($account_action === 'create' && !isset($_REQUEST['action_confirm']))
 				<small>Mínimo 6 caracteres</small>
 			</div>
 
+			<div class="form-group">
+				<label for="account_premdays">Dias de Premium:</label>
+				<input type="number" id="account_premdays" name="account_premdays" placeholder="3065" value="3065" min="0" class="form-control">
+				<small>Número de dias premium (0 para não premium)</small>
+			</div>
+
+			<div class="form-group">
+				<label for="account_access_level">Nível de Acesso:</label>
+				<select id="account_access_level" name="account_access_level" class="form-control">
+					<option value="0">Usuário Normal</option>
+					<option value="50">Moderador</option>
+					<option value="100">Admin</option>
+					<option value="9999">Super Admin</option>
+				</select>
+				<small>Defina o nível de acesso da conta</small>
+			</div>
+
 			<div class="form-actions">
 				<button type="submit" name="action_confirm" value="1" class="btn btn-success">Criar Conta</button>
 							<a href="?subtopic=adminpanel&admin_module=accounts" class="btn btn-secondary">Cancelar</a>
@@ -124,20 +145,26 @@ if($account_action === 'create' && !isset($_REQUEST['action_confirm']))
 }
 else if($account_action === '')
 {
-	// List all accounts
+	// List all accounts with enhanced features
 	$main_content .= '<div class="actions-bar">
 			<a href="?subtopic=adminpanel&admin_module=accounts&account_action=create" class="btn btn-primary">+ Criar Conta</a>
+			
+			<div class="search-box">
+				<input type="text" id="account_search" placeholder="Buscar contas..." class="form-control" onkeyup="filterAccounts()">
+				<button class="btn btn-secondary" onclick="clearSearch()">Limpar</button>
+			</div>
 	</div>
 
 	<div class="table-section">
 		<h2>Contas Registradas</h2>
-		<table class="admin-table">
+		<table class="admin-table" id="accounts_table">
 			<thead>
 				<tr>
 					<th>ID</th>
 					<th>Nome</th>
 					<th>Email</th>
 					<th>Criação</th>
+					<th>Premium</th>
 					<th>Acesso</th>
 					<th>Ações</th>
 				</tr>
@@ -146,7 +173,7 @@ else if($account_action === '')
 
 	try
 	{
-		$accounts = $SQL->query('SELECT id, name, email, creation, page_access FROM accounts ORDER BY creation DESC LIMIT 100;')->fetchAll();
+		$accounts = $SQL->query('SELECT id, name, email, creation, premdays, page_access FROM accounts ORDER BY creation DESC LIMIT 100;')->fetchAll();
 		
 		if(!empty($accounts))
 		{
@@ -155,12 +182,19 @@ else if($account_action === '')
 				$creation_date = date('d/m/Y H:i', $acc['creation']);
 				$access_level = !empty($acc['page_access']) ? htmlspecialchars($acc['page_access']) : '0';
 				
+				// Determine access level text
+				$access_text = 'Usuário';
+				if($acc['page_access'] >= 9999) $access_text = 'Super Admin';
+				elseif($acc['page_access'] >= 100) $access_text = 'Admin';
+				elseif($acc['page_access'] >= 50) $access_text = 'Moderador';
+
 				$main_content .= '<tr>
 					<td>' . htmlspecialchars($acc['id']) . '</td>
 					<td><strong>' . htmlspecialchars($acc['name']) . '</strong></td>
 					<td>' . htmlspecialchars($acc['email'] ? $acc['email'] : '-') . '</td>
 					<td>' . htmlspecialchars($creation_date) . '</td>
-					<td>' . htmlspecialchars($access_level) . '</td>
+					<td>' . htmlspecialchars($acc['premdays']) . ' dias</td>
+					<td><span class="access-level ' . ($acc['page_access'] >= 9999 ? 'super-admin' : ($acc['page_access'] >= 100 ? 'admin' : ($acc['page_access'] >= 50 ? 'moderator' : 'user'))) . '">' . htmlspecialchars($access_text) . '</span></td>
 					<td>
 											<a href="?subtopic=adminpanel&admin_module=accounts&account_action=edit&account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a> |
 											<a href="?subtopic=adminpanel&admin_module=accounts&account_action=delete&account_id=' . (int)$acc['id'] . '" class="action-link" onclick="return confirm(\'Tem certeza?\');">Deletar</a>
@@ -170,12 +204,12 @@ else if($account_action === '')
 		}
 		else
 		{
-			$main_content .= '<tr><td colspan="6" class="text-center">Nenhuma conta encontrada</td></tr>';
+			$main_content .= '<tr><td colspan="7" class="text-center">Nenhuma conta encontrada</td></tr>';
 		}
 	}
 	catch(PDOException $e)
 	{
-		$main_content .= '<tr><td colspan="6" class="text-center alert alert-error">Erro ao carregar contas</td></tr>';
+		$main_content .= '<tr><td colspan="7" class="text-center alert alert-error">Erro ao carregar contas</td></tr>';
 	}
 
 	$main_content .= '</tbody>
@@ -288,6 +322,16 @@ $main_content .= '</div>
 
 .actions-bar {
 	margin-bottom: 20px;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 15px;
+}
+
+.search-box {
+	display: flex;
+	gap: 10px;
 }
 
 .table-section {
@@ -338,5 +382,70 @@ $main_content .= '</div>
 	border-left-color: #28a745;
 	color: #155724;
 }
+
+.access-level {
+	padding: 4px 8px;
+	border-radius: 4px;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+.access-level.user { background-color: #e9ecef; color: #333; }
+.access-level.moderator { background-color: #ffc107; color: #333; }
+.access-level.admin { background-color: #007bff; color: white; }
+.access-level.super-admin { background-color: #dc3545; color: white; }
+
+@media (max-width: 768px) {
+	.actions-bar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	
+	.search-box {
+		width: 100%;
+	}
+	
+	#accounts_table {
+		font-size: 12px;
+	}
+	
+	#accounts_table th, #accounts_table td {
+		padding: 6px 8px;
+	}
+}
+
 </style>';
+
+// Add JavaScript for search functionality
+$main_content .= '<script>
+function filterAccounts() {
+	var input, filter, table, tr, td, i, txtValue;
+	input = document.getElementById("account_search");
+	filter = input.value.toUpperCase();
+	table = document.getElementById("accounts_table");
+	tr = table.getElementsByTagName("tr");
+
+	for (i = 1; i < tr.length; i++) {
+		td = tr[i].getElementsByTagName("td")[1]; // Name column
+		if (td) {
+			txtValue = td.textContent || td.innerText;
+			if (txtValue.toUpperCase().indexOf(filter) > -1) {
+				tr[i].style.display = "";
+			} else {
+				tr[i].style.display = "none";
+			}
+		}
+	}
+}
+
+function clearSearch() {
+	document.getElementById("account_search").value = "";
+	var table = document.getElementById("accounts_table");
+	var tr = table.getElementsByTagName("tr");
+
+	for (i = 1; i < tr.length; i++) {
+		tr[i].style.display = "";
+	}
+}
+</script>';
 ?>

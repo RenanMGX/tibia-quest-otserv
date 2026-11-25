@@ -1,4 +1,27 @@
 <?php
+// Check if user has admin access
+if($group_id_of_acc_logged < $config['site']['access_admin_panel'])
+{
+	$main_content .= '<h2>Acesso Negado</h2>Você não tem permissão para acessar o painel administrativo.';
+	exit;
+}
+
+// If accessing ?subtopic=adminpanel without admin_module parameter, use new dashboard
+if(isset($_REQUEST['subtopic']) && $_REQUEST['subtopic'] == 'adminpanel' && !isset($_REQUEST['action']) && empty($_REQUEST['admin_module']))
+{
+	// Use the new dashboard - force redirect to ensure we get the right page
+	$redirect_url = '/?subtopic=adminpanel&admin_module=dashboard';
+	if (!headers_sent()) {
+		header('Location: ' . $redirect_url);
+		exit;
+	} else {
+		// If headers already sent, use JavaScript redirect
+		$main_content .= '<script type="text/javascript">window.location.href="' . $redirect_url . '";</script>';
+		$main_content .= '<noscript><meta http-equiv="refresh" content="0;url=' . $redirect_url . '"></noscript>';
+		exit;
+	}
+}
+
 if($group_id_of_acc_logged >= $config['site']['access_admin_panel']) {
 $main_content .= '
 <script type="text/javascript">

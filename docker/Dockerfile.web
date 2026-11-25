@@ -20,11 +20,8 @@ COPY docker/web/nginx.conf /etc/nginx/nginx.conf
 # Create directories
 RUN mkdir -p /var/www/html /var/log/nginx /var/log/supervisor /run/nginx /etc/supervisor/conf.d
 
-# Copy website files
-COPY web_site /var/www/html
-
-# Set permissions
-RUN chown -R nobody:nobody /var/www/html
+# Copy website files with correct ownership
+COPY --chown=nobody:nobody web_site /var/www/html
 
 # Configure supervisor to manage PHP-FPM and Nginx
 RUN printf '[supervisord]\nnodaemon=true\nlogfile=/var/log/supervisor/supervisord.log\npidfile=/var/run/supervisord.pid\n\n[program:php-fpm]\ncommand=/usr/local/sbin/php-fpm\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/supervisor/php-fpm.err.log\nstdout_logfile=/var/log/supervisor/php-fpm.out.log\n\n[program:nginx]\ncommand=/usr/sbin/nginx -g "daemon off;"\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/supervisor/nginx.err.log\nstdout_logfile=/var/log/supervisor/nginx.out.log\n' > /etc/supervisor/conf.d/supervisord.conf
