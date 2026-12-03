@@ -3,6 +3,27 @@ if(!defined('INITIALIZED'))
 	exit;
 
 AdminPanel::ensureTutorHistoryTable();
+$SQL->query("CREATE TABLE IF NOT EXISTS z_tutor_weekly_salary (
+	account_id INT NOT NULL,
+	account_name VARCHAR(32) NOT NULL,
+	week_key VARCHAR(10) NOT NULL,
+	seconds_online INT UNSIGNED NOT NULL DEFAULT 0,
+	paid TINYINT(1) NOT NULL DEFAULT 0,
+	coins_paid INT UNSIGNED NOT NULL DEFAULT 0,
+	updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY (account_id, week_key)
+) ENGINE=InnoDB");
+$SQL->query("CREATE TABLE IF NOT EXISTS z_tutor_salary_history (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	account_id INT NOT NULL,
+	account_name VARCHAR(32) NOT NULL,
+	week_key VARCHAR(10) NOT NULL,
+	seconds_online INT UNSIGNED NOT NULL,
+	coins_paid INT UNSIGNED NOT NULL,
+	paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	INDEX idx_tutor_salary_account(account_id),
+	INDEX idx_tutor_salary_week(week_key)
+) ENGINE=InnoDB");
 $csrf_token = AdminPanel::getCSRFToken();
 $notice = '';
 $actor_level = $admin_panel->getPermissionLevel();
@@ -156,6 +177,57 @@ try
 catch(PDOException $e)
 {
 	$main_content .= '<tr><td colspan="5" class="alert alert-error">Erro ao carregar Tutores.</td></tr>';
+}
+$main_content .= '</tbody></table></div>';
+
+$main_content .= '<div class="table-section"><h2>Salário semanal dos Tutores</h2><p>Meta: 30 horas acumuladas na semana. Pagamento: 25 Premium Coins no domingo às 23:50.</p><table class="admin-table"><thead><tr><th>Conta</th><th>Tempo acumulado</th><th>Meta</th><th>Pagamento</th></tr></thead><tbody>';
+try
+{
+	$week_key = date('Y-W');
+	$salary_rows = $SQL->query("SELECT w.account_name, w.seconds_online, w.paid, w.coins_paid FROM z_tutor_weekly_salary w WHERE w.week_key = " . $SQL->quote($week_key) . " ORDER BY w.seconds_online DESC")->fetchAll();
+	if(!empty($salary_rows))
+	{
+		foreach($salary_rows as $row)
+		{
+			$hours = floor((int)$row['seconds_online'] / 3600);
+			$minutes = floor(((int)$row['seconds_online'] % 3600) / 60);
+			$progress = $row['seconds_online'] >= 108000 ? '<span class="status-success">Meta atingida</span>' : '<span class="status-error">Em progresso</span>';
+			$payment = $row['paid'] ? 'Pago: ' . (int)$row['coins_paid'] . ' coins' : 'Pendente';
+			$main_content .= '<tr><td><strong>' . htmlspecialchars($row['account_name']) . '</strong></td><td>' . $hours . 'h ' . $minutes . 'm</td><td>' . $progress . '</td><td>' . $payment . '</td></tr>';
+		}
+	}
+	else
+	{
+		$main_content .= '<tr><td colspan="4" class="text-center">Nenhum tempo registrado nesta semana.</td></tr>';
+	}
+}
+catch(PDOException $e)
+{
+	$main_content .= '<tr><td colspan="4" class="alert alert-error">Erro ao carregar salário semanal.</td></tr>';
+}
+$main_content .= '</tbody></table></div>';
+
+$main_content .= '<div class="table-section"><h2>Pagamentos semanais realizados</h2><table class="admin-table"><thead><tr><th>Conta</th><th>Semana</th><th>Tempo online</th><th>Coins pagas</th><th>Data</th></tr></thead><tbody>';
+try
+{
+	$salary_history = $SQL->query('SELECT account_name, week_key, seconds_online, coins_paid, paid_at FROM z_tutor_salary_history ORDER BY paid_at DESC LIMIT 300')->fetchAll();
+	if(!empty($salary_history))
+	{
+		foreach($salary_history as $row)
+		{
+			$hours = floor((int)$row['seconds_online'] / 3600);
+			$minutes = floor(((int)$row['seconds_online'] % 3600) / 60);
+			$main_content .= '<tr><td><strong>' . htmlspecialchars($row['account_name']) . '</strong></td><td>' . htmlspecialchars($row['week_key']) . '</td><td>' . $hours . 'h ' . $minutes . 'm</td><td>' . (int)$row['coins_paid'] . '</td><td>' . htmlspecialchars(date('d/m/Y H:i', strtotime($row['paid_at']))) . '</td></tr>';
+		}
+	}
+	else
+	{
+		$main_content .= '<tr><td colspan="5" class="text-center">Nenhum pagamento registrado.</td></tr>';
+	}
+}
+catch(PDOException $e)
+{
+	$main_content .= '<tr><td colspan="5" class="alert alert-error">Erro ao carregar pagamentos.</td></tr>';
 }
 $main_content .= '</tbody></table></div>';
 

@@ -52,8 +52,8 @@ $config['admin_panel'] = array(
 $config['admin_access_levels'] = array(
 	'0' => 'Usuário Normal',
 	'50' => 'Moderador',
-	'100' => 'Admin',
-	'9999' => 'Super Admin'
+	'100' => 'Administrador Staff / GM',
+	'9999' => 'Administrador Dono'
 );
 
 ?>

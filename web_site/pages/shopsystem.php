@@ -3,6 +3,8 @@
 <?php
 if ($logged) {
     $user_premium_points = $account_logged->getCustomField('premium_points');
+    $staff_account = $SQL->query('SELECT type, page_access FROM accounts WHERE id = ' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
+    $staff_free_shop = $staff_account && ((int)$staff_account['type'] >= 4 || (int)$staff_account['page_access'] >= 100);
 
     function isInteger($input) {
         return(ctype_digit(strval($input)));
@@ -603,7 +605,7 @@ if ($logged) {
             $ServiceOffer = getItemByID($ServiceID);
 
             if (isset($ServiceOffer['id'])) { //item exist in database
-                if ($user_premium_points >= $ServiceOffer['points']) {
+                if ($staff_free_shop || $user_premium_points >= $ServiceOffer['points']) {
                     $main_content .= '
 													<tr class="Odd">
 														<td style="font-weight:bold; width: 1%;">';
@@ -861,7 +863,7 @@ if ($logged) {
                 }
 
                 if ($errorcode == 0) {
-                    if ($user_premium_points >= $ServiceOffer['points']) {
+                    if ($staff_free_shop || $user_premium_points >= $ServiceOffer['points']) {
                         $main_content .= '<tr><td style="padding: 5px; line-height: 20px;">
                         <form action="" method="POST" style="margin: 0px;">
                         <b style="width: 150px; display: inline-block;">Item name:</b> ' . $ServiceOffer['name'] . '<br/>
@@ -1096,7 +1098,7 @@ if ($logged) {
 
                 $buy_offer = getItemByID($buy_id);
                 if (isset($buy_offer['id'])) { //item exist in database
-                    if ($user_premium_points >= $buy_offer['points']) {
+                    if ($staff_free_shop || $user_premium_points >= $buy_offer['points']) {
                         if (check_name($buy_name)) {
                             $buy_player = new OTS_Player();
                             $buy_player->find($buy_name);
@@ -1127,14 +1129,15 @@ if ($logged) {
                                     $SQL->query($sql);
                                     $save_transaction = 'INSERT INTO ' . $SQL->tableName('z_shop_history_item') . ' (' . $SQL->fieldName('id') . ',' . $SQL->fieldName('to_name') . ',' . $SQL->fieldName('to_account') . ',' . $SQL->fieldName('from_nick') . ',' . $SQL->fieldName('from_account') . ',' . $SQL->fieldName('price') . ',' . $SQL->fieldName('offer_id') . ',' . $SQL->fieldName('trans_state') . ',' . $SQL->fieldName('trans_start') . ',' . $SQL->fieldName('trans_real') . ') VALUES (' . $SQL->lastInsertId() . ', ' . $SQL->quote($buy_player->getName()) . ', ' . $SQL->quote($buy_player_account->getId()) . ', ' . $SQL->quote($buy_from) . ',  ' . $SQL->quote($account_logged->getId()) . ', ' . $SQL->quote($buy_offer['points']) . ', ' . $SQL->quote($buy_offer['name']) . ', ' . $SQL->quote('wait') . ', ' . $SQL->quote(time()) . ', ' . $SQL->quote(0) . ');';
                                     $SQL->query($save_transaction);
-                                    $account_logged->setCustomField('premium_points', (int) $user_premium_points - (int) $totalP);
-                                    $user_premium_points = $user_premium_points - $totalP;
+                                    if (!$staff_free_shop) {
+                                        $account_logged->setCustomField('premium_points', (int) $user_premium_points - (int) $totalP);
+                                        $user_premium_points = $user_premium_points - $totalP;
+                                    }
                                     $main_content .= '<TR style="padding: 5px; line-height: 20px;">>
 						<TD BGCOLOR="' . $config['site']['darkborder'] . '" ALIGN=left>																		
 					<b>' . htmlspecialchars($buy_offer['name']) . '</b> foi enviado ao player <b>' . htmlspecialchars($buy_player->getName()) . '</b>.<br/>
 							Aguarde alguns segundos para receber.<br/> 
-							Foram debitados <b>' . $totalP . ' TP$</b> da sua conta.<br/>
-							Saldo disponível: <b>' . $user_premium_points . ' TP$</b>.
+							' . ($staff_free_shop ? '<b>Compra gratuita - benefício ativo da Staff.</b><br/>' : 'Foram debitados <b>' . $totalP . ' TP$</b> da sua conta.<br/>Saldo disponível: <b>' . $user_premium_points . ' TP$</b>.') . '
 							Obrigado por colaborar! Lembramos que convertemos todo o dinheiro arrecadado em recursos para o próprio servidor. 
 						</TD>
                                                         <td style="font-weight:bold; width: 1%;">

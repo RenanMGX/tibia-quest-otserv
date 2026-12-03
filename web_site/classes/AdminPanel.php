@@ -287,7 +287,6 @@ class AdminPanel
 			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
 			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
 			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_ADMIN),
-			'premium_coins' => array('name' => 'Premium Coins', 'icon' => 'coins', 'access' => self::PERM_SUPER_ADMIN),
 			'staff_management' => array('name' => 'Administradores do Jogo', 'icon' => 'shield', 'access' => self::PERM_ADMIN),
 			'tutors' => array('name' => 'Tutores', 'icon' => 'book', 'access' => self::PERM_ADMIN),
 		);

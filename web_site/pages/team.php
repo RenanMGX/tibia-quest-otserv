@@ -1,72 +1,105 @@
-<img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-team.gif" alt="Contentbox headline">
 <?php
 if(!defined('INITIALIZED'))
 	exit;
 
-$list = $SQL->query('SELECT ' . $SQL->fieldName('name') . ', ' . $SQL->fieldName('id') . ', ' . $SQL->fieldName('group_id') . ' FROM ' . $SQL->tableName('players') . ' WHERE ' . $SQL->fieldName('group_id') . ' IN (' . implode(',', $config['site']['groups_support']) . ') ORDER BY ' . $SQL->fieldName('group_id') . ' DESC');
+$SQL->query("CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
+	account_id INT PRIMARY KEY,
+	hidden TINYINT(1) NOT NULL DEFAULT 0,
+	updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB");
 
+$main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white"><b>Equipe oficial do servidor</b></td></tr>
+	<tr bgcolor="' . $config['site']['darkborder'] . '"><td>Somente contas verificadas aparecem nesta página. Nenhuma localização ou coordenada é exibida.</td></tr>
+</table><br>';
 
-$main_content .= "<table border=0 cellpadding=4 cellspacing=1 width=100%>
-
-<tr><td class=\"white\" align=\"center\" bgcolor=\"#505050\"><b>Contact Information</b></td></tr>
-
-<tr><td bgcolor=\"#D4C0A1\"><table border=\"0\" cellpadding=\"8\">
-<tr><td>Support Skype:</td><td><a>SEM SKYPE NO MOMENTO</a></td></tr>
-<tr><td>Support Email:</td><td><a>materiaotglobal@gmail.com</a></td></tr>
-</td></tr></table></td></tr>";
-
-$main_content .= "<br>";
-$main_content .= "<table border=0 cellpadding=4 cellspacing=1 width=100%>
-
-<tr><td class=\"white\" align=\"center\" bgcolor=\"#505050\"><b>Disclaimer</b></td></tr>
-
-<tr><td bgcolor=\"#D4C0A1\"><table border=\"0\" cellpadding=\"8\"><tr><td>
-Materia é um servidor alternativo, copiando em sua grande maioria o conteúdo disponibilizado na internet, da pioneira CipSoft.
-Não nos responsabilizamos por perda de lucros ou má aplicação dos nossos clientes.
-Se algum de nossos clientes forem pegos fazendo algo ilegal, que prejudique ao servidor, ou outros clientes, será punido; com ou sem aviso prévio.
-</td></tr><tr><td>
-(MAteria is a mirror , copying mostly content available on the Internet , the pioneer CipSoft.
-Not responsible for lost profits or misapplication of our customers.
-If any of our customers are caught doing something illegal , detrimental to the server, or other customers , will be punished ; with or without notice).
-</td></tr><tr><td>
-Hoje, a equipe Materia está subdividida da seguinte maneira, e seus horarios são estes:
-<tr><td class=\"white\" align=\"center\" bgcolor=\"#505050\"><b>TEAM</b></td></tr>
-</td></tr><tr><td>
-*[ADM] Folks. 
-</td></tr><tr><td>
-All time (ON GAME, EMAIL AND FORUM)
-</td></tr><tr><td>
-</td></tr><tr><td>
-</td></tr><tr><td>
-*[GOD] Muffyn. 
-</td></tr><tr><td>
-All time on email and forum
-</td></tr><tr><td>
-</td></tr><tr><td>
-</td></tr><tr><td>
->>GAME MASTER:
-</td></tr><tr><td>
-*SEM GM NO MOMENTO.
-</td></tr><tr><td> 
-(19:00-00:00) ON GAME
-</td></tr><tr><td>
-</td></tr><tr><td>
-</td></tr><tr><td>
-*Tutores:
-(SEM TUTORES)
-</td></tr></table></td></tr>";
-$main_content .= "<br><br>";
-
-
-$main_content .= "<table border=0 cellspacing=1 cellpadding=4 width=100%>
-	<td class=\"white\" colspan=\"3\" align=\"center\" bgcolor=\"#505050\"><b>Support Team</b></td>
-	 <tr bgcolor=\"#D4C0A1\"><td width=\"100%\"><b>Name</b></td><td><b>Group</b></td></tr>";
-
-foreach($list as $i => $supporter)
+try
 {
-	$bgcolor = (($i++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
-	$main_content .= '<tr bgcolor="'.$bgcolor.'"><td>'.htmlspecialchars($supporter['name']).'</a></td><td>' . htmlspecialchars(Website::getGroupName($supporter['group_id'])) . '</td></tr>';
-}
+	$members = $SQL->query("
+		SELECT p.id, p.name, p.level, p.looktype, p.lookaddons, p.lookhead, p.lookbody, p.looklegs, p.lookfeet,
+			a.id AS account_id, a.type AS account_type, a.page_access,
+			EXISTS(SELECT 1 FROM players_online po WHERE po.player_id=p.id) AS is_online
+		FROM players p
+		JOIN accounts a ON a.id=p.account_id
+		WHERE p.deleted=0
+			AND p.name NOT LIKE '%Sample%'
+			AND (
+				p.group_id=3 OR p.group_id=2 OR p.group_id=4
+				OR a.type>=4 OR a.page_access>=100 OR a.type=2
+			)
+			AND NOT EXISTS(SELECT 1 FROM z_staff_web_visibility v WHERE v.account_id=a.id AND v.hidden=1)
+		ORDER BY CASE
+			WHEN a.page_access>=9999 OR p.group_id=3 THEN 1
+			WHEN a.type>=4 OR a.page_access>=100 OR p.group_id=2 THEN 2
+			WHEN a.type=2 OR p.group_id=4 THEN 3
+			ELSE 4
+		END, p.name ASC
+	")->fetchAll();
 
-$main_content .= "<br><br>";
-$main_content .= "</table>";
+	$roles = array();
+	foreach($members as $member)
+	{
+		if((int)$member['page_access'] >= 9999)
+			$role = 'Administrador Dono';
+		elseif((int)$member['account_type'] >= 4 || (int)$member['page_access'] >= 100)
+			$role = 'Staff / Gamemaster';
+		else
+			$role = 'Tutor';
+		$roles[$role][] = $member;
+	}
+
+	foreach(array('Administrador Dono', 'Staff / Gamemaster', 'Tutor') as $role)
+	{
+		if(empty($roles[$role]))
+			continue;
+
+		$main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%">
+			<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white" colspan="5"><b>' . htmlspecialchars($role) . '</b></td></tr>
+			<tr bgcolor="' . $config['site']['darkborder'] . '"><td><b>Nome</b></td><td><b>Status</b></td><td><b>Nivel</b></td><td><b>Aparencia</b></td><td><b>Equipamentos</b></td></tr>';
+
+		foreach($roles[$role] as $index => $member)
+		{
+			$bgcolor = ($index % 2 == 0) ? $config['site']['lightborder'] : $config['site']['darkborder'];
+			$status = $member['is_online'] ? '<span style="color:#287a3d;font-weight:bold;">Online</span>' : '<span style="color:#777;">Offline</span>';
+			$display_name = $member['name'];
+			$outfit = '<img src="' . htmlspecialchars($config['site']['outfit_images_url']) .
+				'?id=' . (int)$member['looktype'] .
+				'&addons=' . (int)$member['lookaddons'] .
+				'&head=' . (int)$member['lookhead'] .
+				'&body=' . (int)$member['lookbody'] .
+				'&legs=' . (int)$member['looklegs'] .
+				'&feet=' . (int)$member['lookfeet'] . '" height="64" alt="">';
+
+			$equipment = '';
+			try
+			{
+				$items = $SQL->query('SELECT itemtype FROM player_items WHERE player_id=' . (int)$member['id'] . ' AND pid BETWEEN 1 AND 10 ORDER BY pid LIMIT 10')->fetchAll();
+				foreach($items as $item)
+					$equipment .= '<img src="' . htmlspecialchars($config['site']['item_images_url'] . $item['itemtype'] . $config['site']['item_images_extension']) . '" width="32" height="32" style="margin:1px;" alt="">';
+			}
+			catch(PDOException $e)
+			{
+				$equipment = '-';
+			}
+			if($equipment === '')
+				$equipment = '-';
+
+			$main_content .= '<tr bgcolor="' . $bgcolor . '">
+				<td><a href="?subtopic=characters&amp;name=' . urlencode($display_name) . '"><b>' . htmlspecialchars($display_name) . '</b></a></td>
+				<td>' . $status . '</td>
+				<td>' . (int)$member['level'] . '</td>
+				<td>' . $outfit . '</td>
+				<td>' . $equipment . '</td>
+			</tr>';
+		}
+		$main_content .= '</table><br>';
+	}
+
+	if(empty($members))
+		$main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%"><tr bgcolor="' . $config['site']['lightborder'] . '"><td>Nenhum membro público da equipe foi encontrado.</td></tr></table>';
+}
+catch(PDOException $e)
+{
+	$main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%"><tr bgcolor="' . $config['site']['lightborder'] . '"><td>Erro ao carregar a equipe.</td></tr></table>';
+}
+?>

@@ -87,6 +87,16 @@ class Visitor
 
 	public static function getIP()
 	{
-		return ip2long($_SERVER['REMOTE_ADDR']);
+		$address = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+		if(!filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4))
+			return 0;
+
+		$ip = ip2long($address);
+		if($ip === false)
+			return 0;
+		if($ip > 2147483647)
+			$ip -= 4294967296;
+
+		return (int) $ip;
 	}
 }

@@ -265,7 +265,11 @@ function parseBuyStoreOffer(player, msg)
 		-- Removing coins
 		player:removeCoinsBalance(offer.price)
 		-- We add this purchase to history!
-		GameStore.insertHistory(player:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, offerCountStr .. offer.name, offer.price * -1)
+		if player:getAccountType() >= 4 then
+			GameStore.insertHistory(player:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, offerCountStr .. offer.name .. " [Staff - gratis]", 0)
+		else
+			GameStore.insertHistory(player:getAccountId(), GameStore.HistoryTypes.HISTORY_TYPE_NONE, offerCountStr .. offer.name, offer.price * -1)
+		end
 		-- Send to client that purchase is successful!
 		return addPlayerEvent(sendStorePurchaseSuccessful, 650, player, message)
 	end
@@ -667,12 +671,18 @@ function Player.setCoinsBalance(self, coins)
 	return true
 end
 function Player.canRemoveCoins(self, coins)
+	if self:getAccountType() >= 4 then
+		return true
+	end
 	if self:getCoinsBalance() < coins then
 		return false
 	end
 	return true
 end
 function Player.removeCoinsBalance(self, coins)
+	if self:getAccountType() >= 4 then
+		return true
+	end
 	if self:canRemoveCoins(coins) then
 		return self:setCoinsBalance(self:getCoinsBalance() - coins)
 	end

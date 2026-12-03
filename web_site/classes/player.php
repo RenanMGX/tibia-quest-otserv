@@ -4,6 +4,7 @@ if(!defined('INITIALIZED'))
 
 class Player extends ObjectData
 {
+	public $saveError = '';
 	const LOADTYPE_ID = 'id';
 	const LOADTYPE_NAME = 'name';
 	const LOADTYPE_ACCOUNT_ID = 'account_id';
@@ -49,6 +50,7 @@ class Player extends ObjectData
 
 	public function save($forceInsert = false)
 	{
+		$this->saveError = '';
 		if(!isset($this->data['id']) || $forceInsert)
 		{
 			$keys = array();
@@ -59,15 +61,35 @@ class Player extends ObjectData
 					$keys[] = $this->getDatabaseHandler()->fieldName($key);
 					$values[] = $this->getDatabaseHandler()->quote($this->data[$key]);
 				}
-			$this->getDatabaseHandler()->query('INSERT INTO ' . $this->getDatabaseHandler()->tableName(self::$table) . ' (' . implode(', ', $keys) . ') VALUES (' . implode(', ', $values) . ')');
-			$this->setID($this->getDatabaseHandler()->lastInsertId());
+			$result = $this->getDatabaseHandler()->query('INSERT INTO ' . $this->getDatabaseHandler()->tableName(self::$table) . ' (' . implode(', ', $keys) . ') VALUES (' . implode(', ', $values) . ')');
+			if($result === false)
+			{
+				$errorInfo = $this->getDatabaseHandler()->errorInfo();
+				$this->saveError = isset($errorInfo[2]) ? $errorInfo[2] : 'Unknown database error.';
+				return false;
+			}
+			$insert_id = (int) $this->getDatabaseHandler()->lastInsertId();
+			if($insert_id > 0)
+				$this->setID($insert_id);
+			elseif(isset($this->data['name']))
+			{
+				$this->loadByName($this->data['name']);
+			}
+			return $this->isLoaded() && (int) $this->getID() > 0;
 		}
 		else
 		{
 			$updates = array();
 			foreach(self::$fields as $key)
 				$updates[] = $this->getDatabaseHandler()->fieldName($key) . ' = ' . $this->getDatabaseHandler()->quote($this->data[$key]);
-			$this->getDatabaseHandler()->query('UPDATE ' . $this->getDatabaseHandler()->tableName(self::$table) . ' SET ' . implode(', ', $updates) . ' WHERE ' . $this->getDatabaseHandler()->fieldName('id') . ' = ' . $this->getDatabaseHandler()->quote($this->data['id']));
+			$result = $this->getDatabaseHandler()->query('UPDATE ' . $this->getDatabaseHandler()->tableName(self::$table) . ' SET ' . implode(', ', $updates) . ' WHERE ' . $this->getDatabaseHandler()->fieldName('id') . ' = ' . $this->getDatabaseHandler()->quote($this->data['id']));
+			if($result === false)
+			{
+				$errorInfo = $this->getDatabaseHandler()->errorInfo();
+				$this->saveError = isset($errorInfo[2]) ? $errorInfo[2] : 'Unknown database error.';
+				return false;
+			}
+			return true;
 		}
 	}
 
@@ -83,12 +105,16 @@ class Player extends ObjectData
 	{
 		if(isset($this->items))
 		{
+			$player_id = (int) $this->getID();
+			if($player_id <= 0)
+				return false;
 			// if any script changed ID of player, function should save items with new player id
-			$this->items->setPlayerId($this->getID());
-			$this->items->save();
+			$this->items->setPlayerId($player_id);
+			return $this->items->save();
 		}
 		else
 			new Error_Critic('', 'Player::saveItems() - items not loaded, cannot save');
+		return false;
 	}
 
 	public function loadStorages()

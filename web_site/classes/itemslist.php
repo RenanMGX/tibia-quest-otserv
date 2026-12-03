@@ -60,11 +60,15 @@ class ItemsList extends DatabaseList
 							$fieldValues[] = $this->getDatabaseHandler()->quote($this->player_id);
 					$items[] = '(' . implode(', ', $fieldValues) . ')';
 				}
-				$this->getDatabaseHandler()->query($query . implode(', ', $items));
+				$result = $this->getDatabaseHandler()->query($query . implode(', ', $items));
+				if($result === false)
+					return false;
 			}
+			return true;
 		}
 		else
 			new Error_Critic('Cannot save ItemsList. Player ID not set.');
+		return false;
 	}
 
 	public function setPlayerId($value)

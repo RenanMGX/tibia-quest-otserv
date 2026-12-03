@@ -45,6 +45,7 @@
         <talkaction words="/looktype" separator=" " script="looktype.lua" />
         <talkaction words="/ghost1" script="ghost1.lua" />
         <talkaction words="/mute" script="mute.lua" />
+        <talkaction words="/hidewebsite" level="gm" script="hidewebsite.lua" />
 
  
 

@@ -57,8 +57,10 @@ $main_content .= '<b><center>Select a character to buy first/b>';
 
 $user_premium_points = $account_logged->getCustomField('premium_points');
 $user_id = $account_logged->getCustomField('id');
+$staff_account = $SQL->query('SELECT type, page_access FROM accounts WHERE id = ' . (int)$user_id . ' LIMIT 1')->fetch();
+$staff_free_shop = $staff_account && ((int)$staff_account['type'] >= 4 || (int)$staff_account['page_access'] >= 100);
 
-if ($user_premium_points >= $price) {
+if ($staff_free_shop || $user_premium_points >= $price) {
 
 $check = $SQL->query("SELECT * FROM `sellchar` WHERE `name` = '$name'") or die(mysql_error());
 $check1 = $SQL->query("SELECT * FROM `players` WHERE `name` = '$name'") or die(mysql_error());
@@ -71,7 +73,9 @@ $oid = $ress['oldid'];
 $main_content .= '<center>You bought<b> '.$name.' ( '.$res['level'].' ) </b>for <b>'.$result['price'].' points.</b><br></center>';
 $main_content .= '<br>';
 $main_content .= '<center><b>The character is in your account, have fun!</b></center>';
+if (!$staff_free_shop) {
 $execute1 = $SQL->query("UPDATE `accounts` SET `premium_points` = `premium_points` - '$price' WHERE `id` = '$user_id'");
+}
 $execute2 = $SQL->query("UPDATE `players` SET `account_id` = '$user_id' WHERE `name` = '$name'");
 $execute2 = $SQL->query("UPDATE `accounts` SET `premium_points` = `premium_points` + '$price' WHERE `id` = '$oid'");
 $execute3 = $SQL->query("DELETE FROM `sellchar` WHERE `name` = '$name'");

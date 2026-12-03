@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <globalevents>
 <globalevent name="text" interval="4550" script="text.lua"/> 
+<globalevent name="TutorSalary" interval="60000" script="tutor_salary.lua"/>
 
 <!-- CONFIGURAR COM 3 HORAS A MENOS SEMPRE -->
 <globalevent name="shopguild" interval="30000" script="others/shopguild.lua"/>
