@@ -29,10 +29,10 @@ Makefile
 
 # Database and backups
 backups/
-*.sql
 *.sql.gz
-# ⚠️ NÃO ignore a pasta data/mysql - queremos versionar o controle dela!
-# data/mysql está no .gitignore específico para git nao ficar enorme
+database-dumps/
+*.dump.sql
+*.backup.sql
 
 # Logs
 logs/

@@ -199,14 +199,14 @@ function Execute-Test {
 
 function Execute-Init {
     Write-Host "Initializing database..." -ForegroundColor Green
-    if (Test-Path "server\database_otserv.sql") {
-        Write-Host "Loading database schema..." -ForegroundColor Blue
+    if (Test-Path "sources\schema.sql") {
+        Write-Host "Loading database schema only..." -ForegroundColor Blue
         $env_content = Get-Content .env -ErrorAction SilentlyContinue
         $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
-        Get-Content "server\database_otserv.sql" | & $COMPOSE exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
-        Write-Host "[OK] Database initialized" -ForegroundColor Green
+        Get-Content "sources\schema.sql" | & $COMPOSE exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
+        Write-Host "[OK] Database schema initialized" -ForegroundColor Green
     } else {
-        Write-Host "[ERROR] database_otserv.sql not found" -ForegroundColor Red
+        Write-Host "[ERROR] sources\schema.sql not found" -ForegroundColor Red
     }
 }
 

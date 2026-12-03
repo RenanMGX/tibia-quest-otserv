@@ -15,7 +15,7 @@ services:
       # ⚠️ BIND MOUNT: Dados salvos em pasta do HOST (C:\OTServer\OtServer\data\mysql)
       # Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
       - ./data/mysql:/var/lib/mysql
-      - ./server/database_otserv.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./sources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
     networks:
       - otserver-net
