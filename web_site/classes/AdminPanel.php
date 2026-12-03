@@ -86,6 +86,30 @@ class AdminPanel
 		return $this->isAdmin;
 	}
 
+	public static function isOwnerAccount($accountId, $accountName = null)
+	{
+		global $config;
+		if((int)$accountId === 0)
+			return false;
+
+		$ownerName = isset($config['admin_panel']['owner_account_name'])
+			? $config['admin_panel']['owner_account_name']
+			: 'admin';
+		if($accountName !== null)
+			return strcasecmp((string)$accountName, $ownerName) === 0;
+
+		global $SQL;
+		try
+		{
+			$row = $SQL->query('SELECT name, page_access FROM accounts WHERE id = ' . (int)$accountId . ' LIMIT 1')->fetch();
+			return $row && (strcasecmp((string)$row['name'], $ownerName) === 0 || (int)$row['page_access'] >= self::PERM_SUPER_ADMIN);
+		}
+		catch(PDOException $e)
+		{
+			return false;
+		}
+	}
+
 	/**
 	 * Get the account associated with this admin
 	 */
@@ -139,6 +163,24 @@ class AdminPanel
 			INDEX idx_admin(admin_id),
 			INDEX idx_action(action),
 			INDEX idx_created(created_at)
+		);");
+	}
+
+	public static function ensureTutorHistoryTable()
+	{
+		global $SQL;
+		$SQL->query("CREATE TABLE IF NOT EXISTS `z_admin_tutor_history` (
+			`id` INT AUTO_INCREMENT PRIMARY KEY,
+			`account_id` INT NOT NULL,
+			`account_name` VARCHAR(32) NOT NULL,
+			`action` VARCHAR(20) NOT NULL,
+			`reason` TEXT NOT NULL,
+			`staff_account_id` INT NOT NULL,
+			`staff_name` VARCHAR(32) NOT NULL,
+			`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			INDEX idx_tutor_account(account_id),
+			INDEX idx_tutor_action(action),
+			INDEX idx_tutor_created(created_at)
 		);");
 	}
 
@@ -245,6 +287,9 @@ class AdminPanel
 			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
 			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
 			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_ADMIN),
+			'premium_coins' => array('name' => 'Premium Coins', 'icon' => 'coins', 'access' => self::PERM_SUPER_ADMIN),
+			'staff_management' => array('name' => 'Administradores do Jogo', 'icon' => 'shield', 'access' => self::PERM_ADMIN),
+			'tutors' => array('name' => 'Tutores', 'icon' => 'book', 'access' => self::PERM_ADMIN),
 		);
 	}
 

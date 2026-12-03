@@ -28,6 +28,19 @@
 #include "player.h"
 
 #include "configmanager.h"
+
+static std::string getDisplayedCreatureName(const Creature* creature)
+{
+	if (!creature) {
+		return "";
+	}
+
+	const Player* player = creature->getPlayer();
+	if (player && player->getAccountType() == ACCOUNT_TYPE_TUTOR) {
+		return "[Tutor] " + creature->getName();
+	}
+	return creature->getName();
+}
 #include "actions.h"
 #include "game.h"
 #include "iologindata.h"
@@ -1890,7 +1903,7 @@ void ProtocolGame::sendCreatureSay(const Creature* creature, SpeakClasses type, 
 	static uint32_t statementId = 0;
 	msg.add<uint32_t>(++statementId);
 
-	msg.addString(creature->getName());
+	msg.addString(getDisplayedCreatureName(creature));
 
 	//Add level only for players
 	if (const Player* speaker = creature->getPlayer()) {
@@ -1923,7 +1936,7 @@ void ProtocolGame::sendToChannel(const Creature* creature, SpeakClasses type, co
 		msg.add<uint32_t>(0x00);
 		type = TALKTYPE_CHANNEL_R1;
 	} else {
-		msg.addString(creature->getName());
+		msg.addString(getDisplayedCreatureName(creature));
 		//Add level only for players
 		if (const Player* speaker = creature->getPlayer()) {
 			msg.add<uint16_t>(speaker->getLevel());
@@ -1945,7 +1958,7 @@ void ProtocolGame::sendPrivateMessage(const Player* speaker, SpeakClasses type, 
 	static uint32_t statementId = 0;
 	msg.add<uint32_t>(++statementId);
 	if (speaker) {
-		msg.addString(speaker->getName());
+		msg.addString(getDisplayedCreatureName(speaker));
 		msg.add<uint16_t>(speaker->getLevel());
 	} else {
 		msg.add<uint32_t>(0x00);

@@ -35,6 +35,8 @@ if($account_action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST')
 		$errors[] = 'A senha deve ter no mínimo 6 caracteres.';
 	if($access > 9999)
 		$errors[] = 'O nível de acesso é inválido.';
+	if($access >= AdminPanel::PERM_SUPER_ADMIN)
+		$errors[] = 'Super Admin 9999 só pode ser criado diretamente no banco ou por terminal.';
 	if($access >= 100 && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
 		$errors[] = 'Apenas Super Admin pode criar contas com acesso administrativo.';
 
@@ -75,6 +77,13 @@ if($account_action === 'edit' && $_SERVER['REQUEST_METHOD'] === 'POST')
 	$password = (string)$_POST['account_password'];
 
 	$errors = array();
+	$target_account = $SQL->query('SELECT id, name, page_access FROM accounts WHERE id = ' . $id . ' LIMIT 1')->fetch();
+	if($access >= AdminPanel::PERM_SUPER_ADMIN)
+		$errors[] = 'Super Admin 9999 só pode ser atribuído diretamente no banco ou por terminal.';
+	if($target_account && AdminPanel::isOwnerAccount((int)$target_account['id'], (string)$target_account['name']))
+		$errors[] = 'A conta do Administrador Dono é protegida e não pode ser editada.';
+	if($target_account && (int)$target_account['page_access'] >= AdminPanel::PERM_SUPER_ADMIN && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
+		$errors[] = 'Contas Super Admin não podem ser editadas.';
 	if($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))
 		$errors[] = 'O email informado é inválido.';
 	if($password !== '' && strlen($password) < 6)
@@ -114,9 +123,18 @@ if($account_action === 'edit' && $_SERVER['REQUEST_METHOD'] === 'POST')
 if(($account_action === 'ban' || $account_action === 'unban') && $_SERVER['REQUEST_METHOD'] === 'POST')
 {
 	$id = (int)$_POST['account_id'];
+	$target_account = $SQL->query('SELECT id, name, page_access FROM accounts WHERE id = ' . $id . ' LIMIT 1')->fetch();
 	if($id === (int)$account_logged->getId())
 	{
 		$notice = '<div class="alert alert-error">Não é permitido banir a própria conta administrativa.</div>';
+	}
+	elseif($target_account && AdminPanel::isOwnerAccount((int)$target_account['id'], (string)$target_account['name']))
+	{
+		$notice = '<div class="alert alert-error">A conta do Administrador Dono é protegida e não pode ser banida.</div>';
+	}
+	elseif($target_account && (int)$target_account['page_access'] >= AdminPanel::PERM_SUPER_ADMIN)
+	{
+		$notice = '<div class="alert alert-error">Contas Super Admin não podem ser banidas pelo painel.</div>';
 	}
 	else
 	{
@@ -166,7 +184,7 @@ if($account_action === 'create')
 		<div class="form-group"><label>Dias premium</label><input name="account_premdays" type="number" min="0" value="0" class="form-control"></div>
 		<div class="form-group"><label>Nível de acesso</label><select name="account_access_level" class="form-control"><option value="0">Usuário</option><option value="50">Moderador</option>';
 	if($admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN)
-		$main_content .= '<option value="100">Admin</option><option value="9999">Super Admin</option>';
+		$main_content .= '<option value="100">Admin do Jogo</option>';
 	$main_content .= '</select></div>
 		<div class="form-actions"><button type="submit" class="btn btn-success">Criar conta</button><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">Cancelar</a></div>
 	</form></div>';
@@ -187,7 +205,7 @@ elseif($account_action === 'edit')
 		if($admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN)
 		{
 			$main_content .= '<div class="form-group"><label>Nível de acesso</label><select name="account_access_level" class="form-control">';
-			foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin', 9999 => 'Super Admin') as $level => $label)
+			foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin do Jogo') as $level => $label)
 				$main_content .= '<option value="' . $level . '"' . ((int)$account['page_access'] === $level ? ' selected' : '') . '>' . $label . '</option>';
 			$main_content .= '</select></div>';
 		}
@@ -235,13 +253,17 @@ else
 		{
 			foreach($accounts as $acc)
 			{
+				$is_owner = AdminPanel::isOwnerAccount((int)$acc['id'], (string)$acc['name']);
 				$access_text = 'Usuário';
-				if((int)$acc['page_access'] >= 9999) $access_text = 'Super Admin';
+				if($is_owner) $access_text = 'Administrador Dono';
+				elseif((int)$acc['page_access'] >= 9999) $access_text = 'Super Admin';
 				elseif((int)$acc['page_access'] >= 100) $access_text = 'Admin';
 				elseif((int)$acc['page_access'] >= 50) $access_text = 'Moderador';
 
 				$status = $acc['banned'] ? '<span class="status-error">Banida</span>' : '<span class="status-success">Ativa</span>';
-				$actions = '<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a>';
+				$actions = $is_owner
+					? '<span class="status-error">Protegida</span>'
+					: '<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a>';
 				if((int)$acc['id'] !== (int)$account_logged->getId())
 				{
 					if($acc['banned'])

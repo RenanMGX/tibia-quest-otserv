@@ -3,6 +3,8 @@
 // This file contains configuration settings for the enhanced admin panel
 
 $config['admin_panel'] = array(
+	'owner_account_name' => 'admin',
+	'owner_display_name' => 'Administrador Dono',
 	// Dashboard settings
 	'dashboard' => array(
 		'show_stats' => true,

@@ -19,7 +19,7 @@ try
 	$total_pages = max(1, (int)ceil($total / $per_page));
 
 	$characters = $SQL->query(
-		'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, a.name AS account_name,
+		'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, a.name AS account_name, a.type AS account_type,
 		 EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id) AS online_status
 		 FROM players p
 		 JOIN accounts a ON a.id = p.account_id' . $where . '
@@ -77,7 +77,7 @@ elseif(!empty($characters))
 		$lastlogin = $character['lastlogin'] ? date('d/m/Y H:i', $character['lastlogin']) : 'Nunca';
 		$vocation = isset($vocations[$character['vocation']]) ? $vocations[$character['vocation']] : (string)$character['vocation'];
 		$main_content .= '<tr>
-			<td><strong>' . htmlspecialchars($character['name']) . '</strong></td>
+			<td><strong>' . ($character['account_type'] == 2 ? '[Tutor] ' : '') . htmlspecialchars($character['name']) . '</strong></td>
 			<td>' . htmlspecialchars($character['account_name']) . '</td>
 			<td>' . (int)$character['level'] . '</td>
 			<td>' . htmlspecialchars($vocation) . '</td>

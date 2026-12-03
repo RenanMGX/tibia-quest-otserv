@@ -20,7 +20,7 @@ $main_content .= '<div class="admin-shell">
 	<aside class="admin-sidebar">
 		<div class="admin-brand">
 			<span class="admin-brand-mark">A</span>
-			<div><strong>Administração</strong><small>Controle do servidor</small></div>
+			<div><strong>Administração</strong><small>' . htmlspecialchars(isset($config['admin_panel']['owner_display_name']) ? $config['admin_panel']['owner_display_name'] : 'Controle do servidor') . '</small></div>
 		</div>
 		<nav class="admin-nav" aria-label="Menu administrativo">';
 

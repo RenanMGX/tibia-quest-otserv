@@ -19,9 +19,18 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 	{
 		$id = (int)$_POST['account_id'];
 		$access = (int)$_POST['page_access'];
+		$target = $SQL->query('SELECT id, name, page_access FROM accounts WHERE id = ' . $id . ' LIMIT 1')->fetch();
 		if(!in_array($access, array(0, 50, 100, 9999), true))
 		{
 			$notice = '<div class="alert alert-error">Nível de acesso inválido.</div>';
+		}
+		elseif($target && AdminPanel::isOwnerAccount((int)$target['id'], (string)$target['name']))
+		{
+			$notice = '<div class="alert alert-error">A conta do Administrador Dono é protegida.</div>';
+		}
+		elseif($access >= AdminPanel::PERM_SUPER_ADMIN)
+		{
+			$notice = '<div class="alert alert-error">O cargo Super Admin 9999 só pode ser criado diretamente no banco ou por terminal.</div>';
 		}
 		elseif($id === (int)$account_logged->getId())
 		{
@@ -54,8 +63,10 @@ try
 	{
 		foreach($admins as $admin)
 		{
+			$is_owner = AdminPanel::isOwnerAccount((int)$admin['id'], (string)$admin['name']);
 			$access_text = 'Moderador';
-			if((int)$admin['page_access'] >= 9999) $access_text = 'Super Admin';
+			if($is_owner) $access_text = 'Administrador Dono';
+			elseif((int)$admin['page_access'] >= 9999) $access_text = 'Super Admin';
 			elseif((int)$admin['page_access'] >= 100) $access_text = 'Admin';
 
 			$control = '<span class="status-error">Conta atual</span>';
@@ -65,7 +76,7 @@ try
 					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
 					<input type="hidden" name="account_id" value="' . (int)$admin['id'] . '">
 					<select name="page_access" class="form-control-small">';
-				foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin', 9999 => 'Super Admin') as $level => $label)
+				foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin do Jogo') as $level => $label)
 					$control .= '<option value="' . $level . '"' . ((int)$admin['page_access'] === $level ? ' selected' : '') . '>' . $label . '</option>';
 				$control .= '</select><button type="submit" class="btn btn-secondary">Salvar</button></form>';
 			}
