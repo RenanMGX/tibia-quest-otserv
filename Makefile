@@ -1,4 +1,4 @@
-.PHONY: help build up build-up down restart logs logs-game logs-web logs-db \
+.PHONY: help prune-docker build up run build-up down restart logs logs-game logs-web logs-db \
 	status ps clean build-game build-web build-db stop start shell-game \
 	shell-web shell-db validate test init destroy
 
@@ -10,7 +10,7 @@ RED = \033[31m
 BLUE = \033[34m
 
 # Variables
-COMPOSE = docker-compose
+COMPOSE = docker compose
 PROJECT_NAME = otserver
 DOCKER_NETWORK = otserver-net
 
@@ -24,6 +24,7 @@ help: ## Show this help message
 	@echo "  make build        - Build all docker images"
 	@echo "  make build-up     - Build and start all services"
 	@echo "  make up           - Start all services"
+	@echo "  make run          - Start all services (live web updates)"
 	@echo "  make down         - Stop all services"
 	@echo "  make restart      - Restart all services"
 	@echo "  make logs         - Show logs from all services"
@@ -34,12 +35,10 @@ help: ## Show this help message
 
 # Docker Compose Commands
 build-up: ## Build all docker images (removing old ones) and start services
-	@echo "$(GREEN)Removing old dangling images...$(RESET)"
-	docker image prune -f
 	@echo "$(GREEN)Building and starting OTServer services...$(RESET)"
 	$(COMPOSE) build
-	docker image prune -f
-	@echo "$(GREEN)✓ Images built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Images built and unused Docker resources removed$(RESET)"
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
 	$(COMPOSE) up -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
@@ -50,6 +49,10 @@ up: ## Start all services (docker-compose up -d)
 	$(COMPOSE) up -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
 	@make status
+
+run: up ## Start all services with live web file updates
+	@echo "$(BLUE)Website live directory: ./web_site -> /var/www/html$(RESET)"
+	@echo "$(BLUE)Edit PHP, HTML, CSS or JS and refresh the browser$(RESET)"
 
 down: ## Stop all services (docker-compose down)
 	@echo "$(YELLOW)Stopping OTServer services...$(RESET)"
@@ -72,25 +75,31 @@ restart: ## Restart all services
 	@echo "$(GREEN)✓ Services restarted$(RESET)"
 
 # Build Commands
+prune-docker: ## Remove unused Docker images, containers, networks and build cache (preserves volumes)
+	@echo "$(YELLOW)Removing unused Docker resources...$(RESET)"
+	docker container prune -f
+	docker image prune -a -f
+	docker network prune -f
+	docker builder prune -a -f
+	@echo "$(GREEN)✓ Unused Docker resources removed; volumes preserved$(RESET)"
+
 build: ## Build all docker images (removes old images)
-	@echo "$(GREEN)Removing old dangling images...$(RESET)"
-	docker image prune -f
 	@echo "$(GREEN)Building docker images...$(RESET)"
 	$(COMPOSE) build
-	docker image prune -f
-	@echo "$(GREEN)✓ Images built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Images built and unused Docker resources removed$(RESET)"
 
 build-fast: ## Build docker images using cache (removes old images)
 	@echo "$(GREEN)Building docker images (fast)...$(RESET)"
 	$(COMPOSE) build
-	docker image prune -f
-	@echo "$(GREEN)✓ Images built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Images built and unused Docker resources removed$(RESET)"
 
 build-web-fast: ## Build only website image using cache (faster development)
 	@echo "$(GREEN)Building website image (fast)...$(RESET)"
 	$(COMPOSE) build otserver-web
-	docker image prune -f
-	@echo "$(GREEN)✓ Website image built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Website image built and unused Docker resources removed$(RESET)"
 	@echo "$(GREEN)Restarting website service...$(RESET)"
 	$(COMPOSE) up -d otserver-web
 	@echo "$(GREEN)✓ Website service restarted$(RESET)"
@@ -98,8 +107,8 @@ build-web-fast: ## Build only website image using cache (faster development)
 build-web-fast-nocache: ## Build only website image without cache (fastest for development)
 	@echo "$(GREEN)Building website image (no cache)...$(RESET)"
 	$(COMPOSE) build --no-cache otserver-web
-	docker image prune -f
-	@echo "$(GREEN)✓ Website image built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Website image built and unused Docker resources removed$(RESET)"
 	@echo "$(GREEN)Restarting website service...$(RESET)"
 	$(COMPOSE) up -d otserver-web
 	@echo "$(GREEN)✓ Website service restarted$(RESET)"
@@ -107,14 +116,14 @@ build-web-fast-nocache: ## Build only website image without cache (fastest for d
 build-game: ## Build only game server image
 	@echo "$(GREEN)Building game server image...$(RESET)"
 	$(COMPOSE) build otserver-game
-	docker image prune -f
-	@echo "$(GREEN)✓ Game server image built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Game server image built and unused Docker resources removed$(RESET)"
 
 build-web: ## Build only website image
 	@echo "$(GREEN)Building website image...$(RESET)"
 	$(COMPOSE) build otserver-web
-	docker image prune -f
-	@echo "$(GREEN)✓ Website image built (old images removed)$(RESET)"
+	@make prune-docker
+	@echo "$(GREEN)✓ Website image built and unused Docker resources removed$(RESET)"
 
 build-db: ## Build only database image (pulls from Docker Hub)
 	@echo "$(BLUE)MySQL image uses official Docker Hub image (no build needed)$(RESET)"
@@ -195,7 +204,8 @@ db-restore: ## Restore database from backup (use: make db-restore BACKUP=filenam
 # Cleanup Commands
 clean: ## Remove stopped containers and unused images
 	@echo "$(YELLOW)Cleaning up Docker resources...$(RESET)"
-	docker system prune -f
+	docker system prune -a -f
+	docker builder prune -a -f
 	@echo "$(GREEN)✓ Cleanup completed$(RESET)"
 
 clean-volumes: ## Remove all volumes (WARNING: deletes data!)
@@ -234,7 +244,7 @@ config: ## Show current docker-compose configuration
 version: ## Show Docker and docker-compose versions
 	@echo "$(BLUE)Docker Versions:$(RESET)"
 	docker --version
-	docker-compose --version
+	docker compose version
 
 info: ## Show full system information
 	@echo "$(BLUE)OTServer System Information:$(RESET)"

@@ -33,19 +33,39 @@ class AdminPanel
 	 */
 	private function initializeAccess()
 	{
-		if($this->permissionLevel >= self::PERM_ADMIN)
+		// Check if account is logged in and has admin access
+		if(!$this->account->isLoaded())
+		{
+			$this->isAdmin = false;
+			return;
+		}
+
+		// Use page_access field to check admin status
+		// Config defines PERM_SUPER_ADMIN = 9999
+		global $config;
+		if($this->permissionLevel >= $config['site']['access_admin_panel'])
 		{
 			$this->isAdmin = true;
-			// Define accessible modules for admin users
-			$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'user_activity');
-		}
-		elseif($this->permissionLevel >= self::PERM_MODERATOR)
-		{
-			// Define accessible modules for moderators
-			$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'news', 'user_activity');
+			
+			// Define accessible modules based on permission level
+			if($this->permissionLevel >= self::PERM_ADMIN)
+			{
+				// Define accessible modules for admin users
+				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'user_activity');
+			}
+			elseif($this->permissionLevel >= self::PERM_MODERATOR)
+			{
+				// Define accessible modules for moderators
+				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'news', 'user_activity');
+			}
+			else
+			{
+				$this->accessibleModules = array();
+			}
 		}
 		else
 		{
+			$this->isAdmin = false;
 			$this->accessibleModules = array();
 		}
 	}
@@ -59,41 +79,11 @@ class AdminPanel
 	}
 	
 	/**
-	 * Get the list of accessible modules
-	 */
-	public function getAccessibleModules()
-	{
-		return $this->accessibleModules;
-	}
-}
-
-	/**
 	 * Check if the account is an admin
 	 */
 	public function isAdmin()
 	{
 		return $this->isAdmin;
-	}
-
-	/**
-	 * Initialize admin access and determine which modules are accessible
-	 */
-	private function initializeAccess()
-	{
-		// Check if account is logged in and has admin access
-		if(!$this->account->isLoaded())
-		{
-			$this->isAdmin = false;
-			return;
-		}
-
-		// Use page_access field to check admin status
-		// Config defines PERM_SUPER_ADMIN = 9999
-		global $config;
-		if($this->permissionLevel >= $config['site']['access_adminpanel'])
-		{
-			$this->isAdmin = true;
-		}
 	}
 
 	/**
@@ -129,6 +119,30 @@ class AdminPanel
 	}
 
 	/**
+	 * Ensure the audit table exists before any audit operation.
+	 */
+	public static function ensureAuditTable()
+	{
+		global $SQL;
+
+		$SQL->query("CREATE TABLE IF NOT EXISTS `z_admin_audit_log` (
+			`id` INT AUTO_INCREMENT PRIMARY KEY,
+			`admin_id` INT NOT NULL,
+			`admin_name` VARCHAR(255) NOT NULL,
+			`action` VARCHAR(100) NOT NULL,
+			`details` TEXT,
+			`target_id` INT,
+			`target_type` VARCHAR(50),
+			`ip_address` VARCHAR(45),
+			`success` TINYINT(1) DEFAULT 1,
+			`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			INDEX idx_admin(admin_id),
+			INDEX idx_action(action),
+			INDEX idx_created(created_at)
+		);");
+	}
+
+	/**
 	 * Log an admin action to database
 	 */
 	public static function logAction($adminId, $action, $details, $targetId = null, $success = true)
@@ -137,22 +151,7 @@ class AdminPanel
 
 		try
 		{
-			// Create audit_log table if it doesn't exist
-			$SQL->query("CREATE TABLE IF NOT EXISTS `z_admin_audit_log` (
-				`id` INT AUTO_INCREMENT PRIMARY KEY,
-				`admin_id` INT NOT NULL,
-				`admin_name` VARCHAR(255) NOT NULL,
-				`action` VARCHAR(100) NOT NULL,
-				`details` TEXT,
-				`target_id` INT,
-				`target_type` VARCHAR(50),
-				`ip_address` VARCHAR(45),
-				`success` TINYINT(1) DEFAULT 1,
-				`created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-				INDEX idx_admin(admin_id),
-				INDEX idx_action(action),
-				INDEX idx_created(created_at)
-			);");
+			self::ensureAuditTable();
 
 			$adminId = (int)$adminId;
 			$ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
@@ -178,13 +177,14 @@ class AdminPanel
 
 		try
 		{
+			self::ensureAuditTable();
 			$query = "SELECT * FROM z_admin_audit_log WHERE 1=1";
 
 			if(isset($filters['admin_id']) && !empty($filters['admin_id']))
 				$query .= " AND admin_id = ".$SQL->quote((int)$filters['admin_id']);
 
 			if(isset($filters['action']) && !empty($filters['action']))
-				$query .= " AND action = ".$SQL->quote($filters['action']);
+				$query .= " AND action LIKE ".$SQL->quote('%' . $filters['action'] . '%');
 
 			if(isset($filters['from_date']) && !empty($filters['from_date']))
 				$query .= " AND created_at >= ".$SQL->quote($filters['from_date']);
@@ -194,7 +194,10 @@ class AdminPanel
 
 			$query .= " ORDER BY created_at DESC LIMIT ".(int)$offset.", ".(int)$limit;
 
-			$result = $SQL->query($query)->fetchAll();
+			$result = $SQL->query($query);
+			if(!$result)
+				return array();
+			$result = $result->fetchAll();
 			return $result ? $result : array();
 		}
 		catch(PDOException $e)
@@ -238,13 +241,10 @@ class AdminPanel
 		return array(
 			'dashboard' => array('name' => 'Dashboard', 'icon' => 'dashboard', 'access' => self::PERM_ADMIN),
 			'accounts' => array('name' => 'Gerenciar Contas', 'icon' => 'people', 'access' => self::PERM_ADMIN),
-			'characters' => array('name' => 'Gerenciar Personagens', 'icon' => 'person', 'access' => self::PERM_ADMIN),
 			'news' => array('name' => 'Gerenciar Notícias', 'icon' => 'newspaper', 'access' => self::PERM_ADMIN),
 			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
 			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
-			'user_activity' => array('name' => 'Monitorar Atividade', 'icon' => 'activity', 'access' => self::PERM_SUPER_ADMIN),
 			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_ADMIN),
-			'user_activity' => array('name' => 'Monitorar Atividade', 'icon' => 'activity', 'access' => self::PERM_SUPER_ADMIN),
 		);
 	}
 
@@ -319,8 +319,13 @@ class AdminPanel
 			$result = $SQL->query('SELECT COUNT(*) as total FROM players;')->fetch();
 			$stats['total_characters'] = $result ? (int)$result['total'] : 0;
 			
-			// Online players (if you have an online table or logic)
-			$stats['online_players'] = 0;
+			// Online players
+			$result = $SQL->query('SELECT COUNT(*) as total FROM players_online;')->fetch();
+			$stats['online_players'] = $result ? (int)$result['total'] : 0;
+
+			// Active bans
+			$result = $SQL->query('SELECT COUNT(*) as total FROM account_bans WHERE expires_at = 0 OR expires_at > UNIX_TIMESTAMP();')->fetch();
+			$stats['active_bans'] = $result ? (int)$result['total'] : 0;
 			
 			return $stats;
 		}

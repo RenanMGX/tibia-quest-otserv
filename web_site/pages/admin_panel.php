@@ -4,7 +4,7 @@ if(!defined('INITIALIZED'))
 
 // Admin Panel Dashboard
 // Check if user has admin access
-if($group_id_of_acc_logged < $config['site']['access_adminpanel'])
+if($group_id_of_acc_logged < $config['site']['access_admin_panel'])
 {
 	$main_content .= '<h2>Acesso Negado</h2>Você não tem permissão para acessar o painel administrativo.';
 	exit;
@@ -38,6 +38,22 @@ $module_path = 'pages/admin_panel/' . $admin_module . '.php';
 
 if(file_exists($module_path))
 {
+	$available_modules = $admin_panel->getAccessibleModules();
+	$module_names = array();
+	foreach($available_modules as $module_key => $module_info)
+		$module_names[$module_key] = $module_info['name'];
+
+	$main_content .= '<nav class="admin-module-nav" aria-label="Navegação do painel">
+		<a class="admin-module-brand" href="?subtopic=adminpanel&amp;admin_module=dashboard"><span>A</span> Painel Administrativo</a>
+		<div class="admin-module-links">';
+
+	foreach($module_names as $module_key => $module_name)
+	{
+		$active = $admin_module === $module_key ? ' active' : '';
+		$main_content .= '<a class="' . $active . '" href="?subtopic=adminpanel&amp;admin_module=' . htmlspecialchars($module_key) . '">' . htmlspecialchars($module_name) . '</a>';
+	}
+
+	$main_content .= '</div></nav>';
 	include($module_path);
 }
 else

@@ -2,407 +2,156 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-// Admin Panel - News Management
-// Manage server news and announcements
-
-$main_content .= '<div class="admin-container">
-	<div class="admin-header">
-		<h1>Gerenciar Notícias</h1>
-		<p class="subtitle">Criar, editar e gerenciar notícias do servidor</p>
-	</div>
-
-	<div class="admin-content">';
-
-// Handle news actions
 $news_action = isset($_REQUEST['news_action']) ? (string)$_REQUEST['news_action'] : '';
+$csrf_token = AdminPanel::getCSRFToken();
+$notice = '';
 
-// Validate CSRF token for POST actions
 if($_SERVER['REQUEST_METHOD'] === 'POST' && !AdminPanel::validateCSRFToken())
 {
-	$main_content .= '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>';
+	$notice = '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>';
 	$news_action = '';
 }
 
-// CREATE NEWS
-if($news_action === 'create' && isset($_REQUEST['action_confirm']))
+if($news_action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	$news_title = isset($_REQUEST['news_title']) ? AdminPanel::sanitizeInput($_REQUEST['news_title']) : '';
-	$news_content = isset($_REQUEST['news_content']) ? $_REQUEST['news_content'] : '';
-	$news_author = $account_logged->getName();
-	$news_published = isset($_REQUEST['news_published']) ? (int)$_REQUEST['news_published'] : 0;
-
-	// Validation
+	$title = trim((string)$_POST['news_title']);
+	$content = trim((string)$_POST['news_content']);
 	$errors = array();
-	
-	if(empty($news_title) || strlen($news_title) < 3)
-		$errors[] = 'Título deve ter no mínimo 3 caracteres.';
-	
-	if(empty($news_content) || strlen($news_content) < 10)
-		$errors[] = 'Conteúdo deve ter no mínimo 10 caracteres.';
+	if(strlen($title) < 3 || strlen($title) > 80)
+		$errors[] = 'O título deve ter entre 3 e 80 caracteres.';
+	if(strlen($content) < 10)
+		$errors[] = 'O conteúdo deve ter no mínimo 10 caracteres.';
 
-	if(!empty($errors))
-	{
-		$main_content .= '<div class="alert alert-error"><ul>';
-		foreach($errors as $error)
-			$main_content .= '<li>' . htmlspecialchars($error) . '</li>';
-		$main_content .= '</ul></div>';
-	}
-	else
+	if(empty($errors))
 	{
 		try
 		{
-			// Create news item
-			$SQL->query('INSERT INTO z_news (title, content, author, created_at, published) VALUES (
-				' . $SQL->quote($news_title) . ',
-				' . $SQL->quote($news_content) . ',
-				' . $SQL->quote($news_author) . ',
-				' . time() . ',
-				' . $news_published . '
-			);');
-
-			AdminPanel::logAction($account_logged->getId(), 'CREATE_NEWS', 'Notícia criada: ' . $news_title, null, true);
-			$main_content .= '<div class="alert alert-success">Notícia criada com sucesso!</div>';
+			$character = $SQL->query('SELECT id FROM players WHERE account_id = ' . (int)$account_logged->getId() . ' ORDER BY id ASC LIMIT 1')->fetch();
+			$author_guid = $character ? (int)$character['id'] : 0;
+			$now = time();
+			$SQL->query('INSERT INTO z_forum (first_post, last_post, section, replies, views, author_aid, author_guid, post_text, post_topic, post_smile, post_date, last_edit_aid, edit_date, post_ip, icon_id)
+				VALUES (0, ' . $now . ', 1, 0, 0, ' . (int)$account_logged->getId() . ', ' . $author_guid . ', ' . $SQL->quote($content) . ', ' . $SQL->quote($title) . ', 0, ' . $now . ', 0, 0, ' . $SQL->quote($_SERVER['REMOTE_ADDR']) . ', 0);');
+			$id = $SQL->lastInsertId();
+			$SQL->query('UPDATE z_forum SET first_post = ' . (int)$id . ' WHERE id = ' . (int)$id);
+			AdminPanel::logAction($account_logged->getId(), 'CREATE_NEWS', 'Notícia criada: ' . $title, $id, true);
+			$notice = '<div class="alert alert-success">Notícia criada com sucesso.</div>';
 			$news_action = '';
 		}
 		catch(PDOException $e)
 		{
-			AdminPanel::logAction($account_logged->getId(), 'CREATE_NEWS', 'Erro ao criar notícia: ' . $e->getMessage(), null, false);
-			$main_content .= '<div class="alert alert-error">Erro ao criar notícia: ' . htmlspecialchars($e->getMessage()) . '</div>';
+			AdminPanel::logAction($account_logged->getId(), 'CREATE_NEWS', 'Erro ao criar notícia', null, false);
+			$errors[] = 'Não foi possível criar a notícia.';
 		}
 	}
+
+	if(!empty($errors))
+		$notice .= '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $errors)) . '</li></ul></div>';
 }
 
-// Show create news form
-if($news_action === 'create' && !isset($_REQUEST['action_confirm']))
+if($news_action === 'edit' && $_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	$csrf_token = AdminPanel::getCSRFToken();
-	$main_content .= '<div class="form-section">
-		<h2>Criar Nova Notícia</h2>
-		<form method="POST" class="admin-form">
-			<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
-			<input type="hidden" name="news_action" value="create">
-			
-			<div class="form-group">
-				<label for="news_title">Título:</label>
-				<input type="text" id="news_title" name="news_title" placeholder="Título da notícia" required minlength="3" class="form-control">
-				<small>Mínimo 3 caracteres</small>
-			</div>
+	$id = (int)$_POST['news_id'];
+	$title = trim((string)$_POST['news_title']);
+	$content = trim((string)$_POST['news_content']);
+	$errors = array();
+	if(strlen($title) < 3 || strlen($title) > 80)
+		$errors[] = 'O título deve ter entre 3 e 80 caracteres.';
+	if(strlen($content) < 10)
+		$errors[] = 'O conteúdo deve ter no mínimo 10 caracteres.';
 
-			<div class="form-group">
-				<label for="news_content">Conteúdo:</label>
-				<textarea id="news_content" name="news_content" placeholder="Conteúdo da notícia" required minlength="10" class="form-control" rows="10"></textarea>
-				<small>Mínimo 10 caracteres</small>
-			</div>
-
-			<div class="form-group">
-				<label for="news_published">Publicar:</label>
-				<select id="news_published" name="news_published" class="form-control">
-					<option value="1">Sim, publicar agora</option>
-					<option value="0">Não, manter como rascunho</option>
-				</select>
-				<small>Escolha se a notícia deve ser publicada imediatamente ou mantida como rascunho</small>
-			</div>
-
-			<div class="form-actions">
-				<button type="submit" name="action_confirm" value="1" class="btn btn-success">Criar Notícia</button>
-							<a href="?subtopic=adminpanel&admin_module=news" class="btn btn-secondary">Cancelar</a>
-			</div>
-		</form>
-	</div>';
+	if(empty($errors))
+	{
+		try
+		{
+			$SQL->query('UPDATE z_forum SET post_topic = ' . $SQL->quote($title) . ', post_text = ' . $SQL->quote($content) . ', last_edit_aid = ' . (int)$account_logged->getId() . ', edit_date = ' . time() . ', last_post = ' . time() . ' WHERE id = ' . $id . ' AND section = 1');
+			AdminPanel::logAction($account_logged->getId(), 'EDIT_NEWS', 'Notícia editada: ' . $title, $id, true);
+			$notice = '<div class="alert alert-success">Notícia atualizada.</div>';
+			$news_action = '';
+		}
+		catch(PDOException $e)
+		{
+			AdminPanel::logAction($account_logged->getId(), 'EDIT_NEWS', 'Erro ao editar notícia: ' . $id, $id, false);
+			$errors[] = 'Não foi possível atualizar a notícia.';
+		}
+	}
+	if(!empty($errors))
+		$notice .= '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $errors)) . '</li></ul></div>';
 }
-else if($news_action === '')
+
+if($news_action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	// List all news items
-	$main_content .= '<div class="actions-bar">
-			<a href="?subtopic=adminpanel&admin_module=news&news_action=create" class="btn btn-primary">+ Nova Notícia</a>
-			
-			<div class="search-box">
-				<input type="text" id="news_search" placeholder="Buscar notícias..." class="form-control" onkeyup="filterNews()">
-				<button class="btn btn-secondary" onclick="clearNewsSearch()">Limpar</button>
-			</div>
-	</div>
-
-	<div class="table-section">
-		<h2>Notícias Publicadas</h2>
-		<table class="admin-table" id="news_table">
-			<thead>
-				<tr>
-					<th>ID</th>
-					<th>Título</th>
-					<th>Autor</th>
-					<th>Criada</th>
-					<th>Publicada</th>
-					<th>Ações</th>
-				</tr>
-			</thead>
-			<tbody>';
-
+	$id = (int)$_POST['news_id'];
 	try
 	{
-		$news_items = $SQL->query('SELECT id, title, author, created_at, published FROM z_news ORDER BY created_at DESC LIMIT 50;')->fetchAll();
-		
-		if(!empty($news_items))
-		{
-			foreach($news_items as $item)
-			{
-				$creation_date = date('d/m/Y H:i', $item['created_at']);
-				$published_status = $item['published'] ? '<span class="status-success">✓ Publicada</span>' : '<span class="status-error">✗ Rascunho</span>';
-				
-				$main_content .= '<tr>
-					<td>' . htmlspecialchars($item['id']) . '</td>
-					<td><strong>' . htmlspecialchars(substr($item['title'], 0, 50)) . '...</strong></td>
-					<td>' . htmlspecialchars($item['author']) . '</td>
-					<td>' . htmlspecialchars($creation_date) . '</td>
-					<td>' . $published_status . '</td>
-					<td>
-											<a href="?subtopic=adminpanel&admin_module=news&news_action=edit&news_id=' . (int)$item['id'] . '" class="action-link">Editar</a> |
-											<a href="?subtopic=adminpanel&admin_module=news&news_action=delete&news_id=' . (int)$item['id'] . '" class="action-link" onclick="return confirm(\'Tem certeza?\');">Deletar</a>
-					</td>
-				</tr>';
-			}
-		}
-		else
-		{
-			$main_content .= '<tr><td colspan="6" class="text-center">Nenhuma notícia encontrada</td></tr>';
-		}
+		$SQL->query('DELETE FROM z_forum WHERE section = 1 AND (id = ' . $id . ' OR first_post = ' . $id . ')');
+		AdminPanel::logAction($account_logged->getId(), 'DELETE_NEWS', 'Notícia removida: ' . $id, $id, true);
+		$notice = '<div class="alert alert-success">Notícia removida.</div>';
 	}
 	catch(PDOException $e)
 	{
-		$main_content .= '<tr><td colspan="6" class="text-center alert alert-error">Erro ao carregar notícias</td></tr>';
+		AdminPanel::logAction($account_logged->getId(), 'DELETE_NEWS', 'Erro ao remover notícia: ' . $id, $id, false);
+		$notice = '<div class="alert alert-error">Não foi possível remover a notícia.</div>';
 	}
-
-	$main_content .= '</tbody>
-		</table>
-	</div>';
+	$news_action = '';
 }
 
-$main_content .= '</div>
-</div>
+$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Notícias</h1><p class="subtitle">Criar e manter notícias exibidas na página inicial</p></div><div class="admin-content">' . $notice;
 
-<style>
-.form-section {
-	background: white;
-	border: 1px solid #D4C0A1;
-	border-radius: 4px;
-	padding: 20px;
-	margin: 20px 0;
+if($news_action === 'create')
+{
+	$main_content .= '<div class="form-section"><h2>Criar Nova Notícia</h2><form method="POST" class="admin-form">
+		<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '"><input type="hidden" name="news_action" value="create">
+		<div class="form-group"><label>Título</label><input name="news_title" class="form-control" minlength="3" maxlength="80" required></div>
+		<div class="form-group"><label>Conteúdo</label><textarea name="news_content" class="form-control" rows="10" minlength="10" required></textarea></div>
+		<div class="form-actions"><button type="submit" class="btn btn-success">Publicar notícia</button><a href="?subtopic=adminpanel&amp;admin_module=news" class="btn btn-secondary">Cancelar</a></div>
+	</form></div>';
 }
-
-.form-section h2 {
-	margin-top: 0;
-	color: #333;
-	border-bottom: 2px solid #D4C0A1;
-	padding-bottom: 10px;
-}
-
-.admin-form {
-	max-width: 800px;
-}
-
-.form-group {
-	margin-bottom: 20px;
-}
-
-.form-group label {
-	display: block;
-	font-weight: bold;
-	margin-bottom: 5px;
-	color: #333;
-}
-
-.form-control {
-	width: 100%;
-	padding: 8px 12px;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	font-size: 14px;
-	box-sizing: border-box;
-}
-
-.form-control:focus {
-	outline: none;
-	border-color: #8b0000;
-	box-shadow: 0 0 5px rgba(139, 0, 0, 0.3);
-}
-
-.form-group small {
-	display: block;
-	margin-top: 4px;
-	color: #666;
-	font-size: 12px;
-}
-
-.form-actions {
-	margin-top: 20px;
-	padding-top: 20px;
-	border-top: 1px solid #eee;
-}
-
-.btn {
-	display: inline-block;
-	padding: 10px 20px;
-	border: none;
-	border-radius: 4px;
-	font-size: 14px;
-	font-weight: bold;
-	text-decoration: none;
-	cursor: pointer;
-	transition: background-color 0.2s;
-	margin-right: 10px;
-	text-align: center;
-}
-
-.btn-primary {
-	background-color: #8b0000;
-	color: white;
-}
-
-.btn-primary:hover {
-	background-color: #6b0000;
-}
-
-.btn-success {
-	background-color: #28a745;
-	color: white;
-}
-
-.btn-success:hover {
-	background-color: #218838;
-}
-
-.btn-secondary {
-	background-color: #6c757d;
-	color: white;
-}
-
-.btn-secondary:hover {
-	background-color: #5a6268;
-}
-
-.actions-bar {
-	margin-bottom: 20px;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 15px;
-}
-
-.search-box {
-	display: flex;
-	gap: 10px;
-}
-
-.table-section {
-	background: white;
-	border: 1px solid #D4C0A1;
-	border-radius: 4px;
-	padding: 20px;
-	margin: 20px 0;
-}
-
-.table-section h2 {
-	margin-top: 0;
-	color: #333;
-	border-bottom: 2px solid #D4C0A1;
-	padding-bottom: 10px;
-}
-
-.action-link {
-	color: #0066cc;
-	text-decoration: none;
-	font-size: 12px;
-}
-
-.action-link:hover {
-	text-decoration: underline;
-}
-
-.alert {
-	padding: 12px 15px;
-	border-radius: 4px;
-	margin-bottom: 15px;
-	border-left: 4px solid;
-}
-
-.alert-error {
-	background-color: #f8d7da;
-	border-left-color: #dc3545;
-	color: #721c24;
-}
-
-.alert-error ul {
-	margin: 0;
-	padding-left: 20px;
-}
-
-.alert-success {
-	background-color: #d4edda;
-	border-left-color: #28a745;
-	color: #155724;
-}
-
-.status-success {
-	color: #28a745;
-	font-weight: bold;
-}
-
-.status-error {
-	color: #dc3545;
-	font-weight: bold;
-}
-
-@media (max-width: 768px) {
-	.actions-bar {
-		flex-direction: column;
-		align-items: stretch;
+elseif($news_action === 'edit')
+{
+	$id = (int)$_GET['news_id'];
+	$news = $SQL->query('SELECT id, post_topic, post_text FROM z_forum WHERE id = ' . $id . ' AND section = 1 LIMIT 1')->fetch();
+	if($news)
+	{
+		$main_content .= '<div class="form-section"><h2>Editar Notícia</h2><form method="POST" class="admin-form">
+			<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '"><input type="hidden" name="news_action" value="edit"><input type="hidden" name="news_id" value="' . $id . '">
+			<div class="form-group"><label>Título</label><input name="news_title" value="' . htmlspecialchars($news['post_topic']) . '" class="form-control" minlength="3" maxlength="80" required></div>
+			<div class="form-group"><label>Conteúdo</label><textarea name="news_content" class="form-control" rows="10" minlength="10" required>' . htmlspecialchars($news['post_text']) . '</textarea></div>
+			<div class="form-actions"><button type="submit" class="btn btn-success">Salvar alterações</button><a href="?subtopic=adminpanel&amp;admin_module=news" class="btn btn-secondary">Cancelar</a></div>
+		</form></div>';
 	}
-	
-	.search-box {
-		width: 100%;
-	}
-	
-	#news_table {
-		font-size: 12px;
-	}
-	
-	#news_table th, #news_table td {
-		padding: 6px 8px;
-	}
+	else
+		$main_content .= '<div class="alert alert-error">Notícia não encontrada.</div>';
 }
-
-</style>';
-
-// Add JavaScript for news search functionality
-$main_content .= '<script>
-function filterNews() {
-	var input, filter, table, tr, td, i, txtValue;
-	input = document.getElementById("news_search");
-	filter = input.value.toUpperCase();
-	table = document.getElementById("news_table");
-	tr = table.getElementsByTagName("tr");
-
-	for (i = 1; i < tr.length; i++) {
-		td = tr[i].getElementsByTagName("td")[1]; // Title column
-		if (td) {
-			txtValue = td.textContent || td.innerText;
-			if (txtValue.toUpperCase().indexOf(filter) > -1) {
-				tr[i].style.display = "";
-			} else {
-				tr[i].style.display = "none";
+else
+{
+	$search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
+	$main_content .= '<div class="actions-bar"><a href="?subtopic=adminpanel&amp;admin_module=news&amp;news_action=create" class="btn btn-primary">+ Nova Notícia</a>
+		<form method="GET" class="search-box"><input type="hidden" name="subtopic" value="adminpanel"><input type="hidden" name="admin_module" value="news"><input name="search" value="' . htmlspecialchars($search) . '" placeholder="Buscar notícias..." class="form-control"><button class="btn btn-secondary">Buscar</button></form></div>
+		<div class="table-section"><h2>Notícias do Servidor</h2><table class="admin-table"><thead><tr><th>ID</th><th>Título</th><th>Criada em</th><th>Ações</th></tr></thead><tbody>';
+	try
+	{
+		$where = ' WHERE section = 1';
+		if($search !== '')
+			$where .= ' AND (post_topic LIKE ' . $SQL->quote('%' . $search . '%') . ' OR post_text LIKE ' . $SQL->quote('%' . $search . '%') . ')';
+		$items = $SQL->query('SELECT id, post_topic, post_text, post_date FROM z_forum' . $where . ' AND first_post = id ORDER BY post_date DESC LIMIT 100')->fetchAll();
+		if(!empty($items))
+		{
+			foreach($items as $item)
+			{
+				$main_content .= '<tr><td>' . (int)$item['id'] . '</td><td><strong>' . htmlspecialchars($item['post_topic']) . '</strong></td><td>' . date('d/m/Y H:i', $item['post_date']) . '</td>
+					<td><a href="?subtopic=adminpanel&amp;admin_module=news&amp;news_action=edit&amp;news_id=' . (int)$item['id'] . '" class="action-link">Editar</a> |
+					<form method="POST" style="display:inline"><input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '"><input type="hidden" name="news_action" value="delete"><input type="hidden" name="news_id" value="' . (int)$item['id'] . '"><button type="submit" class="action-link action-button" onclick="return confirm(\'Remover esta notícia e seus comentários?\')">Excluir</button></form></td></tr>';
 			}
 		}
+		else
+			$main_content .= '<tr><td colspan="4" class="text-center">Nenhuma notícia encontrada.</td></tr>';
 	}
+	catch(PDOException $e)
+	{
+		$main_content .= '<tr><td colspan="4" class="alert alert-error">Erro ao carregar notícias.</td></tr>';
+	}
+	$main_content .= '</tbody></table></div>';
 }
 
-function clearNewsSearch() {
-	document.getElementById("news_search").value = "";
-	var table = document.getElementById("news_table");
-	var tr = table.getElementsByTagName("tr");
-
-	for (i = 1; i < tr.length; i++) {
-		tr[i].style.display = "";
-	}
-}
-</script>';
+$main_content .= '</div></div>';
 ?>

@@ -45,7 +45,7 @@ if(!defined('INITIALIZED'))
   <?PHP echo $layout_header; ?>
   <link href="<?PHP echo $layout_name; ?>/basic.css" rel="stylesheet" type="text/css">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
-  <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js"></script>
+  <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261203"></script>
   <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.2.25/angular.min.js"></script>
  <style type="text/css">
 body,input
@@ -233,8 +233,7 @@ function showSpoiler(obj)
     <div class='RightChain' style='background-image:url(<?PHP echo $layout_name; ?>/images/general/chain.gif);'></div>
   </div>
 </a>
-<?PHP if($logged && $group_id_of_acc_logged >= $config['site']['access_admin_panel']): ?>
-<a href='?subtopic=adminpanel'>
+<?PHP if($logged && $group_id_of_acc_logged >= $config['site']['access_admin_panel']): ?><a href="?subtopic=adminpanel&admin_module=dashboard">
   <div id='submenu_admin_panel' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(<?PHP echo $layout_name; ?>/images/general/chain.gif);'></div>
     <div id='ActiveSubmenuItemIcon_admin_panel' class='ActiveSubmenuItemIcon' style='background-image:url(<?PHP echo $layout_name; ?>/images/menu/icon-activesubmenu.gif);'></div>

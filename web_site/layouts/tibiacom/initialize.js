@@ -87,8 +87,14 @@ var unloadhelper = false;
 // load the menu and set the active submenu item by using the variable 'activeSubmenuItem' (provided to HTML-document by PHP in the file 'header.inc'
 function LoadMenu()
 {
-  document.getElementById("submenu_"+activeSubmenuItem).style.color = "white";
-  document.getElementById("ActiveSubmenuItemIcon_"+activeSubmenuItem).style.visibility = "visible";
+  var activeMenuItem = document.getElementById("submenu_"+activeSubmenuItem);
+  var activeMenuIcon = document.getElementById("ActiveSubmenuItemIcon_"+activeSubmenuItem);
+  if(activeMenuItem) {
+    activeMenuItem.style.color = "white";
+  }
+  if(activeMenuIcon) {
+    activeMenuIcon.style.visibility = "visible";
+  }
   if(self.name.lastIndexOf("&") == -1) {
     self.name = "news=1&account=0&community=0&library=0&forum=0&shops=0&";
   }

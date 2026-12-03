@@ -41,9 +41,9 @@ if($logged) { $layout_header .= "loginStatus=1; loginStatus='true';"; } else { $
 $layout_header .= "var activeSubmenuItem='".$subtopic."';  var IMAGES=0; IMAGES='".$config['server']['url']."/".$layout_name."/images'; var LINK_ACCOUNT=0; LINK_ACCOUNT='".$config['server']['url']."';</script>";
 
 // Add admin panel styles and scripts
-if($subtopic === 'adminpanel')
+if($subtopic === 'adminpanel' || $subtopic === 'admin_panel')
 {
-	$layout_header .= '<link href="' . $layout_name . '/admin_style.css" rel="stylesheet" type="text/css">';
+	$layout_header .= '<link href="' . $layout_name . '/admin_style.css?v=20261203" rel="stylesheet" type="text/css">';
 	$layout_header .= '<script type="text/javascript" src="' . $layout_name . '/admin_script.js"></script>';
 }
 

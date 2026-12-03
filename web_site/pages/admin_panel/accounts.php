@@ -2,450 +2,271 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-// Admin Panel - Account Management
-// Manage user accounts: create, edit, delete, ban/unban
-
-$main_content .= '<div class="admin-container">
-	<div class="admin-header">
-		<h1>Gerenciar Contas</h1>
-		<p class="subtitle">Visualizar, criar, editar e gerenciar contas de usuários</p>
-	</div>
-
-	<div class="admin-content">';
-
-// Handle account actions
 $account_action = isset($_REQUEST['account_action']) ? (string)$_REQUEST['account_action'] : '';
+$search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
+$csrf_token = AdminPanel::getCSRFToken();
+$notice = '';
 
-// Validate CSRF token for POST actions
-if($_SERVER['REQUEST_METHOD'] === 'POST' && !AdminPanel::validateCSRFToken())
+if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	$main_content .= '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>';
-	$account_action = '';
+	if(!AdminPanel::validateCSRFToken())
+	{
+		$notice = '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>';
+		$account_action = '';
+	}
 }
 
-// CREATE ACCOUNT
-if($account_action === 'create' && isset($_REQUEST['action_confirm']))
+if($account_action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	$account_name = isset($_REQUEST['account_name']) ? AdminPanel::sanitizeInput($_REQUEST['account_name']) : '';
-	$account_email = isset($_REQUEST['account_email']) ? AdminPanel::sanitizeInput($_REQUEST['account_email']) : '';
-	$account_password = isset($_REQUEST['account_password']) ? $_REQUEST['account_password'] : '';
-	$account_premdays = isset($_REQUEST['account_premdays']) ? (int)$_REQUEST['account_premdays'] : 0;
-	$account_access_level = isset($_REQUEST['account_access_level']) ? (int)$_REQUEST['account_access_level'] : 0;
+	$name = trim((string)$_POST['account_name']);
+	$email = trim((string)$_POST['account_email']);
+	$password = (string)$_POST['account_password'];
+	$premdays = max(0, (int)$_POST['account_premdays']);
+	$access = max(0, (int)$_POST['account_access_level']);
 
-	// Validation
 	$errors = array();
-	
-	if(empty($account_name) || strlen($account_name) < 3 || strlen($account_name) > 32)
-		$errors[] = 'Nome deve ter entre 3 e 32 caracteres.';
-	
-	if(!preg_match('/^[a-zA-Z0-9_]+$/', $account_name))
-		$errors[] = 'Nome contém caracteres inválidos.';
-	
-	if(!empty($account_email) && !filter_var($account_email, FILTER_VALIDATE_EMAIL))
-		$errors[] = 'Email inválido.';
-	
-	if(empty($account_password) || strlen($account_password) < 6)
-		$errors[] = 'Senha deve ter no mínimo 6 caracteres.';
+	if(strlen($name) < 3 || strlen($name) > 32)
+		$errors[] = 'O nome deve ter entre 3 e 32 caracteres.';
+	if(!preg_match('/^[a-zA-Z0-9_]+$/', $name))
+		$errors[] = 'Use apenas letras, números e underscore.';
+	if($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))
+		$errors[] = 'O email informado é inválido.';
+	if(strlen($password) < 6)
+		$errors[] = 'A senha deve ter no mínimo 6 caracteres.';
+	if($access > 9999)
+		$errors[] = 'O nível de acesso é inválido.';
+	if($access >= 100 && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
+		$errors[] = 'Apenas Super Admin pode criar contas com acesso administrativo.';
 
-	if(!empty($errors))
-	{
-		$main_content .= '<div class="alert alert-error"><ul>';
-		foreach($errors as $error)
-			$main_content .= '<li>' . htmlspecialchars($error) . '</li>';
-		$main_content .= '</ul></div>';
-	}
-	else
+	if(empty($errors))
 	{
 		try
 		{
-			// Check if account already exists
-			$existing = $SQL->query('SELECT id FROM accounts WHERE name = ' . $SQL->quote($account_name) . ';')->fetch();
-			
+			$existing = $SQL->query('SELECT id FROM accounts WHERE name = ' . $SQL->quote($name) . ' LIMIT 1')->fetch();
 			if($existing)
-			{
-				$main_content .= '<div class="alert alert-error">Esta conta já existe.</div>';
-			}
+				$errors[] = 'Já existe uma conta com esse nome.';
 			else
 			{
-				// Create account
-				$password_hash = sha1($account_password);
-				$SQL->query('INSERT INTO accounts (name, password, email, creation, premdays, page_access) VALUES (
-					' . $SQL->quote($account_name) . ',
-					' . $SQL->quote($password_hash) . ',
-					' . $SQL->quote($account_email) . ',
-					' . time() . ',
-					' . $account_premdays . ',
-					' . $account_access_level . '
-				);');
-
-				AdminPanel::logAction($account_logged->getId(), 'CREATE_ACCOUNT', 'Conta criada: ' . $account_name, null, true);
-				$main_content .= '<div class="alert alert-success">Conta criada com sucesso!</div>';
+				$SQL->query('INSERT INTO accounts (name, password, email, creation, premdays, page_access) VALUES (' .
+					$SQL->quote($name) . ', ' . $SQL->quote(sha1($password)) . ', ' . $SQL->quote($email) . ', ' . time() . ', ' . $premdays . ', ' . $access . ');');
+				$new_id = $SQL->lastInsertId();
+				AdminPanel::logAction($account_logged->getId(), 'CREATE_ACCOUNT', 'Conta criada: ' . $name, $new_id, true);
+				$notice = '<div class="alert alert-success">Conta criada com sucesso.</div>';
 				$account_action = '';
 			}
 		}
 		catch(PDOException $e)
 		{
-			AdminPanel::logAction($account_logged->getId(), 'CREATE_ACCOUNT', 'Erro ao criar conta: ' . $e->getMessage(), null, false);
-			$main_content .= '<div class="alert alert-error">Erro ao criar conta: ' . htmlspecialchars($e->getMessage()) . '</div>';
+			AdminPanel::logAction($account_logged->getId(), 'CREATE_ACCOUNT', 'Erro ao criar conta: ' . $name, null, false);
+			$errors[] = 'Não foi possível criar a conta.';
 		}
 	}
+
+	if(!empty($errors))
+		$notice .= '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $errors)) . '</li></ul></div>';
 }
 
-// Show create account form
-if($account_action === 'create' && !isset($_REQUEST['action_confirm']))
+if($account_action === 'edit' && $_SERVER['REQUEST_METHOD'] === 'POST')
 {
-	$csrf_token = AdminPanel::getCSRFToken();
-	$main_content .= '<div class="form-section">
-		<h2>Criar Nova Conta</h2>
-		<form method="POST" class="admin-form">
+	$id = (int)$_POST['account_id'];
+	$email = trim((string)$_POST['account_email']);
+	$premdays = max(0, (int)$_POST['account_premdays']);
+	$access = max(0, (int)$_POST['account_access_level']);
+	$password = (string)$_POST['account_password'];
+
+	$errors = array();
+	if($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))
+		$errors[] = 'O email informado é inválido.';
+	if($password !== '' && strlen($password) < 6)
+		$errors[] = 'A nova senha deve ter no mínimo 6 caracteres.';
+	if($id === (int)$account_logged->getId() && $access < (int)$admin_panel->getPermissionLevel())
+		$errors[] = 'Não é permitido reduzir o próprio nível de acesso.';
+
+	if(empty($errors))
+	{
+		try
+		{
+			$updates = array(
+				'email = ' . $SQL->quote($email),
+				'premdays = ' . $premdays
+			);
+			if($password !== '')
+				$updates[] = 'password = ' . $SQL->quote(sha1($password));
+			if($admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN)
+				$updates[] = 'page_access = ' . $access;
+
+			$SQL->query('UPDATE accounts SET ' . implode(', ', $updates) . ' WHERE id = ' . $id);
+			AdminPanel::logAction($account_logged->getId(), 'EDIT_ACCOUNT', 'Conta atualizada: ' . $id, $id, true);
+			$notice = '<div class="alert alert-success">Conta atualizada com sucesso.</div>';
+			$account_action = '';
+		}
+		catch(PDOException $e)
+		{
+			AdminPanel::logAction($account_logged->getId(), 'EDIT_ACCOUNT', 'Erro ao atualizar conta: ' . $id, $id, false);
+			$errors[] = 'Não foi possível atualizar a conta.';
+		}
+	}
+
+	if(!empty($errors))
+		$notice .= '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $errors)) . '</li></ul></div>';
+}
+
+if(($account_action === 'ban' || $account_action === 'unban') && $_SERVER['REQUEST_METHOD'] === 'POST')
+{
+	$id = (int)$_POST['account_id'];
+	if($id === (int)$account_logged->getId())
+	{
+		$notice = '<div class="alert alert-error">Não é permitido banir a própria conta administrativa.</div>';
+	}
+	else
+	{
+		try
+		{
+			if($account_action === 'ban')
+			{
+				$reason = trim((string)$_POST['ban_reason']);
+				if($reason === '')
+					$reason = 'Banimento administrativo';
+				$days = max(0, (int)$_POST['ban_days']);
+				$expires = $days > 0 ? time() + ($days * 86400) : 0;
+				$moderator = $SQL->query('SELECT id FROM players WHERE account_id = ' . (int)$account_logged->getId() . ' ORDER BY id ASC LIMIT 1')->fetch();
+				$banned_by = $moderator ? (int)$moderator['id'] : 1;
+				$SQL->query('INSERT INTO account_bans (account_id, reason, banned_at, expires_at, banned_by) VALUES (' .
+					$id . ', ' . $SQL->quote($reason) . ', ' . time() . ', ' . $expires . ', ' . $banned_by . ')
+					ON DUPLICATE KEY UPDATE reason = VALUES(reason), banned_at = VALUES(banned_at), expires_at = VALUES(expires_at), banned_by = VALUES(banned_by);');
+				AdminPanel::logAction($account_logged->getId(), 'BAN_ACCOUNT', 'Conta banida: ' . $id . ' - ' . $reason, $id, true);
+				$notice = '<div class="alert alert-success">Conta banida com sucesso.</div>';
+			}
+			else
+			{
+				$SQL->query('DELETE FROM account_bans WHERE account_id = ' . $id);
+				AdminPanel::logAction($account_logged->getId(), 'UNBAN_ACCOUNT', 'Conta desbanida: ' . $id, $id, true);
+				$notice = '<div class="alert alert-success">Conta desbanida com sucesso.</div>';
+			}
+		}
+		catch(PDOException $e)
+		{
+			AdminPanel::logAction($account_logged->getId(), strtoupper($account_action) . '_ACCOUNT', 'Erro na conta: ' . $id, $id, false);
+			$notice = '<div class="alert alert-error">Não foi possível executar a operação.</div>';
+		}
+	}
+	$account_action = '';
+}
+
+$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Contas</h1><p class="subtitle">Criar, pesquisar, editar, banir e desbanir contas</p></div><div class="admin-content">' . $notice;
+
+if($account_action === 'create')
+{
+	$main_content .= '<div class="form-section"><h2>Criar Nova Conta</h2><form method="POST" class="admin-form">
+		<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
+		<input type="hidden" name="account_action" value="create">
+		<div class="form-group"><label>Nome da conta</label><input name="account_name" class="form-control" minlength="3" maxlength="32" required></div>
+		<div class="form-group"><label>Email</label><input name="account_email" type="email" class="form-control"></div>
+		<div class="form-group"><label>Senha</label><input name="account_password" type="password" class="form-control" minlength="6" required></div>
+		<div class="form-group"><label>Dias premium</label><input name="account_premdays" type="number" min="0" value="0" class="form-control"></div>
+		<div class="form-group"><label>Nível de acesso</label><select name="account_access_level" class="form-control"><option value="0">Usuário</option><option value="50">Moderador</option>';
+	if($admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN)
+		$main_content .= '<option value="100">Admin</option><option value="9999">Super Admin</option>';
+	$main_content .= '</select></div>
+		<div class="form-actions"><button type="submit" class="btn btn-success">Criar conta</button><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">Cancelar</a></div>
+	</form></div>';
+}
+elseif($account_action === 'edit')
+{
+	$id = isset($_GET['account_id']) ? (int)$_GET['account_id'] : 0;
+	$account = $SQL->query('SELECT id, name, email, premdays, page_access FROM accounts WHERE id = ' . $id . ' LIMIT 1')->fetch();
+	if($account)
+	{
+		$main_content .= '<div class="form-section"><h2>Editar Conta: ' . htmlspecialchars($account['name']) . '</h2><form method="POST" class="admin-form">
 			<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
-			<input type="hidden" name="account_action" value="create">
-			
-			<div class="form-group">
-				<label for="account_name">Nome da Conta:</label>
-				<input type="text" id="account_name" name="account_name" placeholder="Username" required minlength="3" maxlength="32" class="form-control">
-				<small>Apenas letras, números e underscore</small>
-			</div>
-
-			<div class="form-group">
-				<label for="account_email">Email:</label>
-				<input type="email" id="account_email" name="account_email" placeholder="email@example.com" class="form-control">
-				<small>Email é opcional</small>
-			</div>
-
-			<div class="form-group">
-				<label for="account_password">Senha:</label>
-				<input type="password" id="account_password" name="account_password" placeholder="••••••" required minlength="6" class="form-control">
-				<small>Mínimo 6 caracteres</small>
-			</div>
-
-			<div class="form-group">
-				<label for="account_premdays">Dias de Premium:</label>
-				<input type="number" id="account_premdays" name="account_premdays" placeholder="3065" value="3065" min="0" class="form-control">
-				<small>Número de dias premium (0 para não premium)</small>
-			</div>
-
-			<div class="form-group">
-				<label for="account_access_level">Nível de Acesso:</label>
-				<select id="account_access_level" name="account_access_level" class="form-control">
-					<option value="0">Usuário Normal</option>
-					<option value="50">Moderador</option>
-					<option value="100">Admin</option>
-					<option value="9999">Super Admin</option>
-				</select>
-				<small>Defina o nível de acesso da conta</small>
-			</div>
-
-			<div class="form-actions">
-				<button type="submit" name="action_confirm" value="1" class="btn btn-success">Criar Conta</button>
-							<a href="?subtopic=adminpanel&admin_module=accounts" class="btn btn-secondary">Cancelar</a>
-			</div>
-		</form>
-	</div>';
+			<input type="hidden" name="account_action" value="edit">
+			<input type="hidden" name="account_id" value="' . (int)$account['id'] . '">
+			<div class="form-group"><label>Email</label><input name="account_email" type="email" value="' . htmlspecialchars($account['email']) . '" class="form-control"></div>
+			<div class="form-group"><label>Dias premium</label><input name="account_premdays" type="number" min="0" value="' . (int)$account['premdays'] . '" class="form-control"></div>
+			<div class="form-group"><label>Nova senha</label><input name="account_password" type="password" minlength="6" class="form-control"><small>Deixe em branco para manter a senha atual.</small></div>';
+		if($admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN)
+		{
+			$main_content .= '<div class="form-group"><label>Nível de acesso</label><select name="account_access_level" class="form-control">';
+			foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin', 9999 => 'Super Admin') as $level => $label)
+				$main_content .= '<option value="' . $level . '"' . ((int)$account['page_access'] === $level ? ' selected' : '') . '>' . $label . '</option>';
+			$main_content .= '</select></div>';
+		}
+		else
+		{
+			$main_content .= '<input type="hidden" name="account_access_level" value="' . (int)$account['page_access'] . '">';
+		}
+		$main_content .= '<div class="form-actions"><button type="submit" class="btn btn-success">Salvar alterações</button><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">Cancelar</a></div></form></div>';
+	}
+	else
+	{
+		$main_content .= '<div class="alert alert-error">Conta não encontrada.</div>';
+	}
 }
-else if($account_action === '')
+elseif($account_action === 'ban')
 {
-	// List all accounts with enhanced features
-	$main_content .= '<div class="actions-bar">
-			<a href="?subtopic=adminpanel&admin_module=accounts&account_action=create" class="btn btn-primary">+ Criar Conta</a>
-			
-			<div class="search-box">
-				<input type="text" id="account_search" placeholder="Buscar contas..." class="form-control" onkeyup="filterAccounts()">
-				<button class="btn btn-secondary" onclick="clearSearch()">Limpar</button>
-			</div>
-	</div>
-
-	<div class="table-section">
-		<h2>Contas Registradas</h2>
-		<table class="admin-table" id="accounts_table">
-			<thead>
-				<tr>
-					<th>ID</th>
-					<th>Nome</th>
-					<th>Email</th>
-					<th>Criação</th>
-					<th>Premium</th>
-					<th>Acesso</th>
-					<th>Ações</th>
-				</tr>
-			</thead>
-			<tbody>';
+	$id = isset($_GET['account_id']) ? (int)$_GET['account_id'] : 0;
+	$main_content .= '<div class="form-section"><h2>Banir Conta</h2><form method="POST" class="admin-form">
+		<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
+		<input type="hidden" name="account_action" value="ban"><input type="hidden" name="account_id" value="' . $id . '">
+		<div class="form-group"><label>Motivo</label><input name="ban_reason" class="form-control" maxlength="255" required></div>
+		<div class="form-group"><label>Duração em dias</label><input name="ban_days" type="number" min="0" value="7" class="form-control"><small>Use 0 para banimento permanente.</small></div>
+		<div class="form-actions"><button type="submit" class="btn btn-primary">Aplicar banimento</button><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">Cancelar</a></div>
+	</form></div>';
+}
+else
+{
+	$main_content .= '<div class="actions-bar"><a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=create" class="btn btn-primary">+ Criar Conta</a>
+		<form method="GET" class="search-box"><input type="hidden" name="subtopic" value="adminpanel"><input type="hidden" name="admin_module" value="accounts"><input type="text" name="search" value="' . htmlspecialchars($search) . '" placeholder="Buscar por nome ou email..." class="form-control"><button type="submit" class="btn btn-secondary">Buscar</button></form></div>
+		<div class="table-section"><h2>Contas Registradas</h2><table class="admin-table"><thead><tr><th>ID</th><th>Nome</th><th>Email</th><th>Premium</th><th>Acesso</th><th>Status</th><th>Ações</th></tr></thead><tbody>';
 
 	try
 	{
-		$accounts = $SQL->query('SELECT id, name, email, creation, premdays, page_access FROM accounts ORDER BY creation DESC LIMIT 100;')->fetchAll();
-		
+		$where = '';
+		if($search !== '')
+		{
+			$s = $SQL->quote('%' . $search . '%');
+			$where = ' WHERE a.name LIKE ' . $s . ' OR a.email LIKE ' . $s;
+		}
+		$accounts = $SQL->query('SELECT a.id, a.name, a.email, a.premdays, a.page_access,
+			EXISTS(SELECT 1 FROM account_bans b WHERE b.account_id = a.id AND (b.expires_at = 0 OR b.expires_at > UNIX_TIMESTAMP())) AS banned
+			FROM accounts a' . $where . ' ORDER BY a.creation DESC LIMIT 200')->fetchAll();
+
 		if(!empty($accounts))
 		{
 			foreach($accounts as $acc)
 			{
-				$creation_date = date('d/m/Y H:i', $acc['creation']);
-				$access_level = !empty($acc['page_access']) ? htmlspecialchars($acc['page_access']) : '0';
-				
-				// Determine access level text
 				$access_text = 'Usuário';
-				if($acc['page_access'] >= 9999) $access_text = 'Super Admin';
-				elseif($acc['page_access'] >= 100) $access_text = 'Admin';
-				elseif($acc['page_access'] >= 50) $access_text = 'Moderador';
+				if((int)$acc['page_access'] >= 9999) $access_text = 'Super Admin';
+				elseif((int)$acc['page_access'] >= 100) $access_text = 'Admin';
+				elseif((int)$acc['page_access'] >= 50) $access_text = 'Moderador';
 
-				$main_content .= '<tr>
-					<td>' . htmlspecialchars($acc['id']) . '</td>
-					<td><strong>' . htmlspecialchars($acc['name']) . '</strong></td>
-					<td>' . htmlspecialchars($acc['email'] ? $acc['email'] : '-') . '</td>
-					<td>' . htmlspecialchars($creation_date) . '</td>
-					<td>' . htmlspecialchars($acc['premdays']) . ' dias</td>
-					<td><span class="access-level ' . ($acc['page_access'] >= 9999 ? 'super-admin' : ($acc['page_access'] >= 100 ? 'admin' : ($acc['page_access'] >= 50 ? 'moderator' : 'user'))) . '">' . htmlspecialchars($access_text) . '</span></td>
-					<td>
-											<a href="?subtopic=adminpanel&admin_module=accounts&account_action=edit&account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a> |
-											<a href="?subtopic=adminpanel&admin_module=accounts&account_action=delete&account_id=' . (int)$acc['id'] . '" class="action-link" onclick="return confirm(\'Tem certeza?\');">Deletar</a>
-					</td>
-				</tr>';
+				$status = $acc['banned'] ? '<span class="status-error">Banida</span>' : '<span class="status-success">Ativa</span>';
+				$actions = '<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a>';
+				if((int)$acc['id'] !== (int)$account_logged->getId())
+				{
+					if($acc['banned'])
+					{
+						$actions .= ' | <form method="POST" style="display:inline"><input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '"><input type="hidden" name="account_action" value="unban"><input type="hidden" name="account_id" value="' . (int)$acc['id'] . '"><button type="submit" class="action-link action-button" onclick="return confirm(\'Desbanir esta conta?\')">Desbanir</button></form>';
+					}
+					else
+					{
+						$actions .= ' | <a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=ban&amp;account_id=' . (int)$acc['id'] . '" class="action-link">Banir</a>';
+					}
+				}
+				$main_content .= '<tr><td>' . (int)$acc['id'] . '</td><td><strong>' . htmlspecialchars($acc['name']) . '</strong></td><td>' . htmlspecialchars($acc['email'] ?: '-') . '</td><td>' . (int)$acc['premdays'] . ' dias</td><td>' . htmlspecialchars($access_text) . '</td><td>' . $status . '</td><td>' . $actions . '</td></tr>';
 			}
 		}
 		else
 		{
-			$main_content .= '<tr><td colspan="7" class="text-center">Nenhuma conta encontrada</td></tr>';
+			$main_content .= '<tr><td colspan="7" class="text-center">Nenhuma conta encontrada.</td></tr>';
 		}
 	}
 	catch(PDOException $e)
 	{
-		$main_content .= '<tr><td colspan="7" class="text-center alert alert-error">Erro ao carregar contas</td></tr>';
+		$main_content .= '<tr><td colspan="7" class="alert alert-error">Erro ao carregar contas.</td></tr>';
 	}
-
-	$main_content .= '</tbody>
-		</table>
-	</div>';
+	$main_content .= '</tbody></table></div>';
 }
 
-$main_content .= '</div>
-</div>
-
-<style>
-.form-section {
-	background: white;
-	border: 1px solid #D4C0A1;
-	border-radius: 4px;
-	padding: 20px;
-	margin: 20px 0;
-}
-
-.form-section h2 {
-	margin-top: 0;
-	color: #333;
-	border-bottom: 2px solid #D4C0A1;
-	padding-bottom: 10px;
-}
-
-.admin-form {
-	max-width: 600px;
-}
-
-.form-group {
-	margin-bottom: 20px;
-}
-
-.form-group label {
-	display: block;
-	font-weight: bold;
-	margin-bottom: 5px;
-	color: #333;
-}
-
-.form-control {
-	width: 100%;
-	padding: 8px 12px;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	font-size: 14px;
-	box-sizing: border-box;
-}
-
-.form-control:focus {
-	outline: none;
-	border-color: #8b0000;
-	box-shadow: 0 0 5px rgba(139, 0, 0, 0.3);
-}
-
-.form-group small {
-	display: block;
-	margin-top: 4px;
-	color: #666;
-	font-size: 12px;
-}
-
-.form-actions {
-	margin-top: 20px;
-	padding-top: 20px;
-	border-top: 1px solid #eee;
-}
-
-.btn {
-	display: inline-block;
-	padding: 10px 20px;
-	border: none;
-	border-radius: 4px;
-	font-size: 14px;
-	font-weight: bold;
-	text-decoration: none;
-	cursor: pointer;
-	transition: background-color 0.2s;
-	margin-right: 10px;
-	text-align: center;
-}
-
-.btn-primary {
-	background-color: #8b0000;
-	color: white;
-}
-
-.btn-primary:hover {
-	background-color: #6b0000;
-}
-
-.btn-success {
-	background-color: #28a745;
-	color: white;
-}
-
-.btn-success:hover {
-	background-color: #218838;
-}
-
-.btn-secondary {
-	background-color: #6c757d;
-	color: white;
-}
-
-.btn-secondary:hover {
-	background-color: #5a6268;
-}
-
-.actions-bar {
-	margin-bottom: 20px;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 15px;
-}
-
-.search-box {
-	display: flex;
-	gap: 10px;
-}
-
-.table-section {
-	background: white;
-	border: 1px solid #D4C0A1;
-	border-radius: 4px;
-	padding: 20px;
-	margin: 20px 0;
-}
-
-.table-section h2 {
-	margin-top: 0;
-	color: #333;
-	border-bottom: 2px solid #D4C0A1;
-	padding-bottom: 10px;
-}
-
-.action-link {
-	color: #0066cc;
-	text-decoration: none;
-	font-size: 12px;
-}
-
-.action-link:hover {
-	text-decoration: underline;
-}
-
-.alert {
-	padding: 12px 15px;
-	border-radius: 4px;
-	margin-bottom: 15px;
-	border-left: 4px solid;
-}
-
-.alert-error {
-	background-color: #f8d7da;
-	border-left-color: #dc3545;
-	color: #721c24;
-}
-
-.alert-error ul {
-	margin: 0;
-	padding-left: 20px;
-}
-
-.alert-success {
-	background-color: #d4edda;
-	border-left-color: #28a745;
-	color: #155724;
-}
-
-.access-level {
-	padding: 4px 8px;
-	border-radius: 4px;
-	font-size: 12px;
-	font-weight: bold;
-}
-
-.access-level.user { background-color: #e9ecef; color: #333; }
-.access-level.moderator { background-color: #ffc107; color: #333; }
-.access-level.admin { background-color: #007bff; color: white; }
-.access-level.super-admin { background-color: #dc3545; color: white; }
-
-@media (max-width: 768px) {
-	.actions-bar {
-		flex-direction: column;
-		align-items: stretch;
-	}
-	
-	.search-box {
-		width: 100%;
-	}
-	
-	#accounts_table {
-		font-size: 12px;
-	}
-	
-	#accounts_table th, #accounts_table td {
-		padding: 6px 8px;
-	}
-}
-
-</style>';
-
-// Add JavaScript for search functionality
-$main_content .= '<script>
-function filterAccounts() {
-	var input, filter, table, tr, td, i, txtValue;
-	input = document.getElementById("account_search");
-	filter = input.value.toUpperCase();
-	table = document.getElementById("accounts_table");
-	tr = table.getElementsByTagName("tr");
-
-	for (i = 1; i < tr.length; i++) {
-		td = tr[i].getElementsByTagName("td")[1]; // Name column
-		if (td) {
-			txtValue = td.textContent || td.innerText;
-			if (txtValue.toUpperCase().indexOf(filter) > -1) {
-				tr[i].style.display = "";
-			} else {
-				tr[i].style.display = "none";
-			}
-		}
-	}
-}
-
-function clearSearch() {
-	document.getElementById("account_search").value = "";
-	var table = document.getElementById("accounts_table");
-	var tr = table.getElementsByTagName("tr");
-
-	for (i = 1; i < tr.length; i++) {
-		tr[i].style.display = "";
-	}
-}
-</script>';
+$main_content .= '</div></div>';
 ?>

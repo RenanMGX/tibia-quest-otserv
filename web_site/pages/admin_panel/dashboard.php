@@ -2,366 +2,132 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-// Admin Panel - Dashboard
-// This is the main overview page for administrators
-
-$main_content .= '<div class="admin-container">
-	<div class="admin-header">
-		<h1>Painel Administrativo</h1>
-		<p class="subtitle">Bem-vindo, ' . htmlspecialchars($account_logged->getName()) . '!</p>
-	</div>
-
-	<div class="admin-content">
-		<div class="dashboard-grid">
-			<!-- Server Statistics -->
-			<div class="dashboard-card">
-				<div class="card-header">
-					<h3>Informações do Servidor</h3>
-				</div>
-				<div class="card-body">
-					<div class="stat-item">
-						<span class="stat-label">Jogadores Online:</span>
-						<span class="stat-value">--</span>
-					</div>
-					<div class="stat-item">
-						<span class="stat-label">Total de Contas:</span>
-						<span class="stat-value">--</span>
-					</div>
-					<div class="stat-item">
-						<span class="stat-label">Total de Personagens:</span>
-						<span class="stat-value">--</span>
-					</div>
-					<div class="stat-item">
-						<span class="stat-label">Status do Banco:</span>
-						<span class="stat-value stat-online">✓ Online</span>
-					</div>
-				</div>
-			</div>
-
-			<!-- Quick Actions -->
-			<div class="dashboard-card">
-				<div class="card-header">
-					<h3>Ações Rápidas</h3>
-				</div>
-				<div class="card-body">
-					<ul class="quick-actions-list">';
-
+$stats = AdminPanel::getServerStats();
 $accessible_modules = $admin_panel->getAccessibleModules();
+$audit_logs = AdminPanel::getAuditLog(8, 0);
+
+$moduleIcons = array(
+	'dashboard' => 'grid',
+	'accounts' => 'users',
+	'character_management' => 'swords',
+	'news' => 'newspaper',
+	'audit_logs' => 'scroll',
+	'permissions' => 'shield',
+	'user_activity' => 'pulse'
+);
+
+$main_content .= '<div class="admin-shell">
+	<aside class="admin-sidebar">
+		<div class="admin-brand">
+			<span class="admin-brand-mark">A</span>
+			<div><strong>Administração</strong><small>Controle do servidor</small></div>
+		</div>
+		<nav class="admin-nav" aria-label="Menu administrativo">';
 
 foreach($accessible_modules as $module_key => $module_info)
 {
-	$main_content .= '<li>
-						<a href="?subtopic=adminpanel&admin_module=' . htmlspecialchars($module_key) . '" class="action-link">
-							<span class="action-icon">🔗</span>
-							<span class="action-text">' . htmlspecialchars($module_info['name']) . '</span>
-						</a>
-					</li>';
+	$active = $module_key === 'dashboard' ? ' active' : '';
+	$icon = isset($moduleIcons[$module_key]) ? $moduleIcons[$module_key] : 'circle';
+	$main_content .= '<a class="admin-nav-item' . $active . '" href="?subtopic=adminpanel&amp;admin_module=' . htmlspecialchars($module_key) . '">
+		<span class="admin-nav-icon" data-icon="' . htmlspecialchars($icon) . '"></span>
+		<span>' . htmlspecialchars($module_info['name']) . '</span>
+	</a>';
 }
 
-$main_content .= '</ul>
-				</div>
+$main_content .= '<a class="admin-nav-item" href="?subtopic=accountmanagement"><span class="admin-nav-icon" data-icon="account"></span><span>Minha Conta</span></a>
+		</nav>
+	</aside>
+
+	<main class="admin-workspace">
+		<div class="admin-page-header">
+			<div>
+				<span class="admin-eyebrow">Central de administração</span>
+				<h1>Visão geral</h1>
+				<p>Bem-vindo, ' . htmlspecialchars($account_logged->getName()) . '. Aqui estão os principais indicadores do servidor.</p>
 			</div>
+			<a class="admin-header-link" href="?subtopic=adminpanel&amp;admin_module=accounts">Gerenciar contas</a>
+		</div>
 
-			<!-- Recent Admin Actions -->
-			<div class="dashboard-card full-width">
-				<div class="card-header">
-					<h3>Ações Recentes</h3>
+		<section class="admin-stat-grid">
+			<article class="admin-stat-card">
+				<div class="admin-stat-icon green">ON</div>
+				<div><span>Jogadores online</span><strong>' . (int)$stats['online_players'] . '</strong></div>
+			</article>
+			<article class="admin-stat-card">
+				<div class="admin-stat-icon blue">AC</div>
+				<div><span>Total de contas</span><strong>' . (int)$stats['total_accounts'] . '</strong></div>
+			</article>
+			<article class="admin-stat-card">
+				<div class="admin-stat-icon gold">CH</div>
+				<div><span>Personagens</span><strong>' . (int)$stats['total_characters'] . '</strong></div>
+			</article>
+			<article class="admin-stat-card">
+				<div class="admin-stat-icon red">BAN</div>
+				<div><span>Bans ativos</span><strong>' . (int)$stats['active_bans'] . '</strong></div>
+			</article>
+		</section>
+
+		<section class="admin-dashboard-grid">
+			<article class="admin-panel-card admin-panel-wide">
+				<div class="admin-panel-title"><div><span>Operações</span><h2>Ações rápidas</h2></div></div>
+				<div class="admin-action-grid">';
+
+foreach($accessible_modules as $module_key => $module_info)
+{
+	if($module_key === 'dashboard')
+		continue;
+	$icon = isset($moduleIcons[$module_key]) ? $moduleIcons[$module_key] : 'circle';
+	$main_content .= '<a class="admin-action-item" href="?subtopic=adminpanel&amp;admin_module=' . htmlspecialchars($module_key) . '">
+		<span class="admin-action-icon" data-icon="' . htmlspecialchars($icon) . '">' . strtoupper(substr($module_info['name'], 0, 1)) . '</span>
+		<span><strong>' . htmlspecialchars($module_info['name']) . '</strong><small>Acessar módulo</small></span>
+	</a>';
+}
+
+$main_content .= '</div>
+			</article>
+
+			<article class="admin-panel-card">
+				<div class="admin-panel-title"><div><span>Sistema</span><h2>Estado dos serviços</h2></div></div>
+				<div class="admin-status-list">
+					<div><span><i class="admin-status-dot online"></i>Website</span><strong class="status-ok">Online</strong></div>
+					<div><span><i class="admin-status-dot online"></i>Banco de dados</span><strong class="status-ok">Conectado</strong></div>
+					<div><span><i class="admin-status-dot ' . ($stats['online_players'] > 0 ? 'online' : 'warning') . '"></i>Servidor do jogo</span><strong>' . ($stats['online_players'] > 0 ? 'Jogadores ativos' : 'Sem atividade') . '</strong></div>
 				</div>
-				<div class="card-body">
-					<table class="admin-table">
-						<thead>
-							<tr>
-								<th>Data/Hora</th>
-								<th>Admin</th>
-								<th>Ação</th>
-								<th>Detalhes</th>
-								<th>Status</th>
-							</tr>
-						</thead>
-						<tbody>';
+			</article>
 
-// Get recent audit logs
-$audit_logs = AdminPanel::getAuditLog(10, 0);
+			<article class="admin-panel-card admin-panel-wide">
+				<div class="admin-panel-title">
+					<div><span>Auditoria</span><h2>Atividades recentes</h2></div>
+					<a href="?subtopic=adminpanel&amp;admin_module=audit_logs">Ver tudo</a>
+				</div>
+				<div class="admin-table-wrap">
+					<table class="admin-table">
+						<thead><tr><th>Administrador</th><th>Ação</th><th>Detalhes</th><th>Data</th><th>Status</th></tr></thead>
+						<tbody>';
 
 if(!empty($audit_logs))
 {
 	foreach($audit_logs as $log)
 	{
-		$status = $log['success'] ? '<span class="status-success">✓ Sucesso</span>' : '<span class="status-error">✗ Erro</span>';
+		$status = $log['success'] ? '<span class="status-success">Sucesso</span>' : '<span class="status-error">Erro</span>';
 		$main_content .= '<tr>
-							<td>' . htmlspecialchars(date('d/m/Y H:i:s', strtotime($log['created_at']))) . '</td>
-							<td>' . htmlspecialchars($log['admin_name']) . '</td>
-							<td>' . htmlspecialchars($log['action']) . '</td>
-							<td>' . htmlspecialchars(substr($log['details'], 0, 50)) . '...</td>
-							<td>' . $status . '</td>
-						</tr>';
+			<td><strong>' . htmlspecialchars($log['admin_name']) . '</strong></td>
+			<td>' . htmlspecialchars($log['action']) . '</td>
+			<td>' . htmlspecialchars(mb_substr($log['details'], 0, 70)) . '</td>
+			<td>' . htmlspecialchars(date('d/m/Y H:i', strtotime($log['created_at']))) . '</td>
+			<td>' . $status . '</td>
+		</tr>';
 	}
 }
 else
 {
-	$main_content .= '<tr><td colspan="5" class="text-center">Nenhuma ação registrada</td></tr>';
+	$main_content .= '<tr><td colspan="5" class="text-center">Nenhuma ação registrada.</td></tr>';
 }
 
-$main_content .= '</tbody>
-					</table>
+$main_content .= '</tbody></table>
 				</div>
-			</div>
-
-			<!-- System Status -->
-			<div class="dashboard-card">
-				<div class="card-header">
-					<h3>Estado do Sistema</h3>
-				</div>
-				<div class="card-body">
-					<div class="status-item">
-						<span class="status-label">Database:</span>
-						<span class="status-badge status-online">Online</span>
-					</div>
-					<div class="status-item">
-						<span class="status-label">Game Server:</span>
-						<span class="status-badge status-unknown">Verificando...</span>
-					</div>
-					<div class="status-item">
-						<span class="status-label">Web Server:</span>
-						<span class="status-badge status-online">Online</span>
-					</div>
-				</div>
-			</div>
-
-			<!-- Admin Settings -->
-			<div class="dashboard-card">
-				<div class="card-header">
-					<h3>Configurações</h3>
-				</div>
-				<div class="card-body">
-					<ul class="settings-list">
-											<li><a href="?subtopic=adminpanel&admin_module=permissions">Gerenciar Permissões</a></li>
-											<li><a href="?subtopic=adminpanel&admin_module=audit_logs">Ver Logs Completos</a></li>
-						<li><a href="?subtopic=accountmanagement">Minha Conta</a></li>
-					</ul>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-
-<style>
-.admin-container {
-	max-width: 1200px;
-	margin: 20px auto;
-	padding: 20px;
-}
-
-.admin-header {
-	text-align: center;
-	margin-bottom: 30px;
-	border-bottom: 2px solid #D4C0A1;
-	padding-bottom: 20px;
-}
-
-.admin-header h1 {
-	font-size: 28px;
-	margin: 0 0 10px 0;
-	color: #333;
-}
-
-.admin-header .subtitle {
-	color: #666;
-	font-size: 14px;
-	margin: 0;
-}
-
-.admin-content {
-	background: #F1E0C6;
-	padding: 20px;
-	border-radius: 4px;
-	border: 1px solid #D4C0A1;
-}
-
-.dashboard-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-	gap: 20px;
-	margin-top: 20px;
-}
-
-.dashboard-card {
-	background: white;
-	border: 1px solid #D4C0A1;
-	border-radius: 4px;
-	box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-	overflow: hidden;
-}
-
-.dashboard-card.full-width {
-	grid-column: 1 / -1;
-}
-
-.card-header {
-	background: #D4C0A1;
-	padding: 15px;
-	border-bottom: 1px solid #c9b896;
-}
-
-.card-header h3 {
-	margin: 0;
-	font-size: 16px;
-	color: #333;
-}
-
-.card-body {
-	padding: 15px;
-	background: white;
-}
-
-.stat-item {
-	display: flex;
-	justify-content: space-between;
-	padding: 8px 0;
-	border-bottom: 1px solid #eee;
-}
-
-.stat-item:last-child {
-	border-bottom: none;
-}
-
-.stat-label {
-	font-weight: bold;
-	color: #666;
-}
-
-.stat-value {
-	color: #333;
-}
-
-.stat-online {
-	color: #28a745;
-	font-weight: bold;
-}
-
-.quick-actions-list {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-
-.action-link {
-	display: flex;
-	align-items: center;
-	padding: 10px;
-	text-decoration: none;
-	color: #333;
-	border-radius: 4px;
-	margin-bottom: 5px;
-	transition: background-color 0.2s;
-}
-
-.action-link:hover {
-	background-color: #f0e6d2;
-	color: #8b0000;
-}
-
-.action-icon {
-	margin-right: 10px;
-	font-size: 16px;
-}
-
-.admin-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 13px;
-}
-
-.admin-table thead {
-	background: #D4C0A1;
-	border-bottom: 2px solid #c9b896;
-}
-
-.admin-table th {
-	padding: 10px;
-	text-align: left;
-	font-weight: bold;
-	color: #333;
-}
-
-.admin-table td {
-	padding: 8px 10px;
-	border-bottom: 1px solid #eee;
-}
-
-.admin-table tbody tr:hover {
-	background-color: #f9f7f3;
-}
-
-.text-center {
-	text-align: center;
-	color: #999;
-}
-
-.status-item {
-	display: flex;
-	justify-content: space-between;
-	padding: 8px 0;
-	border-bottom: 1px solid #eee;
-}
-
-.status-item:last-child {
-	border-bottom: none;
-}
-
-.status-label {
-	font-weight: bold;
-	color: #666;
-}
-
-.status-badge {
-	padding: 4px 8px;
-	border-radius: 3px;
-	font-size: 12px;
-	font-weight: bold;
-	color: white;
-}
-
-.status-online {
-	background-color: #28a745;
-}
-
-.status-error {
-	background-color: #dc3545;
-}
-
-.status-unknown {
-	background-color: #ffc107;
-	color: #333;
-}
-
-.status-success {
-	color: #28a745;
-	font-weight: bold;
-}
-
-.settings-list {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-
-.settings-list li {
-	padding: 8px 0;
-	border-bottom: 1px solid #eee;
-}
-
-.settings-list li:last-child {
-	border-bottom: none;
-}
-
-.settings-list a {
-	color: #0066cc;
-	text-decoration: none;
-}
-
-.settings-list a:hover {
-	text-decoration: underline;
-}
-</style>';
+			</article>
+		</section>
+	</main>
+</div>';
 ?>

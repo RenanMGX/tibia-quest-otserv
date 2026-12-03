@@ -61,6 +61,7 @@ $main_content .= '<div class="admin-container">
 
 	try
 	{
+		AdminPanel::ensureAuditTable();
 		// Get total count for pagination
 		$count_query = "SELECT COUNT(*) as total FROM z_admin_audit_log WHERE 1=1";
 		

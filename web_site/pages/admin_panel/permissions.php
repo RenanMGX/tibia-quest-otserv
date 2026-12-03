@@ -2,183 +2,91 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-// Admin Panel - Permissions Management
-// Manage admin permissions and access levels
+$notice = '';
+$csrf_token = AdminPanel::getCSRFToken();
 
-$main_content .= '<div class="admin-container">
-	<div class="admin-header">
-		<h1>Gerenciar Permissões</h1>
-		<p class="subtitle">Configurar níveis de acesso e permissões de administradores</p>
-	</div>
-
-	<div class="admin-content">
-		<div class="info-box" style="margin: 20px 0;">
-			<h3>Níveis de Acesso Disponíveis</h3>
-			<table class="admin-table">
-				<thead>
-					<tr>
-						<th>Level</th>
-						<th>Tipo</th>
-						<th>Descrição</th>
-						<th>Permissões</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>9999</td>
-						<td><strong>Super Admin</strong></td>
-						<td>Acesso total ao sistema</td>
-						<td>
-							<ul style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
-								<li>✓ Gerenciar todas as contas</li>
-								<li>✓ Gerenciar personagens</li>
-								<li>✓ Ver logs de auditoria</li>
-								<li>✓ Gerenciar permissões</li>
-								<li>✓ Gerenciar notícias</li>
-								<li>✓ Resetar contas</li>
-							</ul>
-						</td>
-					</tr>
-					<tr>
-						<td>100</td>
-						<td><strong>Admin</strong></td>
-						<td>Acesso a gerenciamento de contas</td>
-						<td>
-							<ul style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
-								<li>✓ Gerenciar contas</li>
-								<li>✓ Gerenciar personagens</li>
-								<li>✓ Ver logs</li>
-								<li>✓ Gerenciar notícias</li>
-								<li>✗ Gerenciar permissões</li>
-							</ul>
-						</td>
-					</tr>
-					<tr>
-						<td>50</td>
-						<td><strong>Moderador</strong></td>
-						<td>Acesso limitado a moderação</td>
-						<td>
-							<ul style="list-style: none; padding: 0; margin: 0; font-size: 12px;">
-								<li>✓ Banir/Desbanir contas</li>
-								<li>✓ Gerenciar personagens</li>
-								<li>✓ Ver logs</li>
-								<li>✗ Deletar contas</li>
-								<li>✗ Gerenciar permissões</li>
-							</ul>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-
-		<div class="info-box" style="margin: 20px 0;">
-			<h3>Contas Administrativas</h3>
-			<table class="admin-table">
-				<thead>
-					<tr>
-						<th>Nome</th>
-						<th>Nível de Acesso</th>
-						<th>Email</th>
-						<th>Criação</th>
-					</tr>
-				</thead>
-				<tbody>';
-
-	try
+if($_SERVER['REQUEST_METHOD'] === 'POST')
+{
+	if(!AdminPanel::validateCSRFToken())
 	{
-		$admins = $SQL->query('SELECT id, name, page_access, email, creation FROM accounts WHERE page_access >= 50 ORDER BY page_access DESC;')->fetchAll();
-		
-		if(!empty($admins))
+		$notice = '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>';
+	}
+	elseif($admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
+	{
+		$notice = '<div class="alert alert-error">Apenas Super Admin pode alterar permissões.</div>';
+	}
+	else
+	{
+		$id = (int)$_POST['account_id'];
+		$access = (int)$_POST['page_access'];
+		if(!in_array($access, array(0, 50, 100, 9999), true))
 		{
-			foreach($admins as $admin)
-			{
-				$access_type = 'Usuário';
-				if($admin['page_access'] >= 9999) $access_type = 'Super Admin';
-				elseif($admin['page_access'] >= 100) $access_type = 'Admin';
-				elseif($admin['page_access'] >= 50) $access_type = 'Moderador';
-
-				$main_content .= '<tr>
-					<td><strong>' . htmlspecialchars($admin['name']) . '</strong></td>
-					<td>' . htmlspecialchars($access_type) . ' (' . htmlspecialchars($admin['page_access']) . ')</td>
-					<td>' . htmlspecialchars($admin['email'] ? $admin['email'] : '-') . '</td>
-					<td>' . htmlspecialchars(date('d/m/Y', $admin['creation'])) . '</td>
-				</tr>';
-			}
+			$notice = '<div class="alert alert-error">Nível de acesso inválido.</div>';
+		}
+		elseif($id === (int)$account_logged->getId())
+		{
+			$notice = '<div class="alert alert-error">Não é permitido alterar o próprio nível de acesso.</div>';
 		}
 		else
 		{
-			$main_content .= '<tr><td colspan="4" class="text-center">Nenhuma conta administrativa encontrada</td></tr>';
+			try
+			{
+				$SQL->query('UPDATE accounts SET page_access = ' . $access . ' WHERE id = ' . $id);
+				AdminPanel::logAction($account_logged->getId(), 'CHANGE_PERMISSION', 'Conta ' . $id . ' alterada para nível ' . $access, $id, true);
+				$notice = '<div class="alert alert-success">Permissão atualizada.</div>';
+			}
+			catch(PDOException $e)
+			{
+				AdminPanel::logAction($account_logged->getId(), 'CHANGE_PERMISSION', 'Erro ao alterar conta ' . $id, $id, false);
+				$notice = '<div class="alert alert-error">Não foi possível atualizar a permissão.</div>';
+			}
 		}
 	}
-	catch(PDOException $e)
+}
+
+$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Permissões</h1><p class="subtitle">Definir níveis administrativos das contas</p></div><div class="admin-content">' . $notice;
+$main_content .= '<div class="table-section"><h2>Contas Administrativas</h2><table class="admin-table"><thead><tr><th>Conta</th><th>Nível atual</th><th>Email</th><th>Alterar nível</th></tr></thead><tbody>';
+
+try
+{
+	$admins = $SQL->query('SELECT id, name, page_access, email FROM accounts WHERE page_access >= 50 OR id = ' . (int)$account_logged->getId() . ' ORDER BY page_access DESC, name ASC')->fetchAll();
+	if(!empty($admins))
 	{
-		$main_content .= '<tr><td colspan="4" class="text-center alert alert-error">Erro ao carregar contas</td></tr>';
+		foreach($admins as $admin)
+		{
+			$access_text = 'Moderador';
+			if((int)$admin['page_access'] >= 9999) $access_text = 'Super Admin';
+			elseif((int)$admin['page_access'] >= 100) $access_text = 'Admin';
+
+			$control = '<span class="status-error">Conta atual</span>';
+			if((int)$admin['id'] !== (int)$account_logged->getId())
+			{
+				$control = '<form method="POST" class="permission-form">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
+					<input type="hidden" name="account_id" value="' . (int)$admin['id'] . '">
+					<select name="page_access" class="form-control-small">';
+				foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin', 9999 => 'Super Admin') as $level => $label)
+					$control .= '<option value="' . $level . '"' . ((int)$admin['page_access'] === $level ? ' selected' : '') . '>' . $label . '</option>';
+				$control .= '</select><button type="submit" class="btn btn-secondary">Salvar</button></form>';
+			}
+
+			$main_content .= '<tr><td><strong>' . htmlspecialchars($admin['name']) . '</strong></td><td>' . $access_text . ' (' . (int)$admin['page_access'] . ')</td><td>' . htmlspecialchars($admin['email'] ?: '-') . '</td><td>' . $control . '</td></tr>';
+		}
 	}
-
-	$main_content .= '</tbody>
-			</table>
-		</div>
-
-		<div class="info-box" style="margin: 20px 0;">
-			<h3>Informações de Segurança</h3>
-			<ul style="list-style: none; padding: 0; margin: 0;">
-				<li style="padding: 8px 0; border-bottom: 1px solid #eee;">
-					<strong>Autenticação:</strong> Baseada em sessão com verificação de permissões
-				</li>
-				<li style="padding: 8px 0; border-bottom: 1px solid #eee;">
-					<strong>CSRF Protection:</strong> Tokens CSRF em todas as operações POST
-				</li>
-				<li style="padding: 8px 0; border-bottom: 1px solid #eee;">
-					<strong>Auditoria:</strong> Todas as ações administrativas são registradas
-				</li>
-				<li style="padding: 8px 0; border-bottom: 1px solid #eee;">
-					<strong>IP Logging:</strong> IP de origem registrado em cada ação
-				</li>
-				<li style="padding: 8px 0;">
-					<strong>SQL Injection Protection:</strong> Uso de prepared statements
-				</li>
-			</ul>
-		</div>
-	</div>
-</div>
-
-<style>
-.info-box {
-	background: white;
-	border: 1px solid #D4C0A1;
-	border-radius: 4px;
-	padding: 20px;
-	text-align: left;
-	color: #333;
+	else
+	{
+		$main_content .= '<tr><td colspan="4" class="text-center">Nenhuma conta administrativa encontrada.</td></tr>';
+	}
+}
+catch(PDOException $e)
+{
+	$main_content .= '<tr><td colspan="4" class="alert alert-error">Erro ao carregar contas.</td></tr>';
 }
 
-.info-box h3 {
-	margin-top: 0;
-	color: #333;
-	border-bottom: 2px solid #D4C0A1;
-	padding-bottom: 10px;
-	font-size: 16px;
-}
-
-.info-box ul {
-	list-style: none;
-	padding: 0;
-	margin: 0;
-}
-
-.info-box ul li {
-	padding: 8px 0;
-	border-bottom: 1px solid #eee;
-	font-size: 13px;
-}
-
-.info-box ul li:last-child {
-	border-bottom: none;
-}
-
-.text-center {
-	text-align: center;
-	color: #999;
-}
-</style>';
+$main_content .= '</tbody></table></div>';
+$main_content .= '<div class="table-section"><h2>Níveis de referência</h2><table class="admin-table"><thead><tr><th>Nível</th><th>Função</th></tr></thead><tbody>
+<tr><td>50</td><td>Moderador — contas e personagens</td></tr>
+<tr><td>100</td><td>Admin — gestão operacional e logs</td></tr>
+<tr><td>9999</td><td>Super Admin — inclui permissões e todos os módulos</td></tr>
+</tbody></table></div></div></div>';
 ?>
