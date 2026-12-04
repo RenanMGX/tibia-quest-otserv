@@ -23,11 +23,15 @@ storeCoinsPacketSize = ${GAME_STORE_COINS_PACKET_SIZE}
 -- Connection Config
 -- NOTE: maxPlayers set to 0 means no limit
 ip = "${GAME_IP}"
+publicHost = "${GAME_PUBLIC_HOST}"
 bindOnlyGlobalAddress = false
 loginProtocolPort = ${GAME_LOGIN_PORT}
 gameProtocolPort = ${GAME_PROTOCOL_PORT}
 statusProtocolPort = ${GAME_STATUS_PORT}
 maxPlayers = "${GAME_MAX_PLAYERS}"
+clientVersionMin = tonumber("${GAME_CLIENT_VERSION_MIN}")
+clientVersionMax = tonumber("${GAME_CLIENT_VERSION_MAX}")
+clientVersionStr = "${GAME_CLIENT_VERSION_STR}"
 motd = "${GAME_MOTD}"
 onePlayerOnlinePerAccount = ${GAME_ONE_PLAYER_ONLINE_PER_ACCOUNT}
 allowClones = ${GAME_ALLOW_CLONES}
