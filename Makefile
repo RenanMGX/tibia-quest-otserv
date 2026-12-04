@@ -1,4 +1,4 @@
-.PHONY: help prune-docker prune-images build up run build-up down restart logs logs-game logs-web logs-db db-migrate \
+.PHONY: help env-init prune-docker prune-images build up run build-up down restart logs logs-game logs-web logs-db db-migrate \
 	status ps clean build-game build-web build-db stop start shell-game \
 	shell-web shell-db validate test init db-reset destroy
 
@@ -262,6 +262,15 @@ network-create: ## Create docker network (if not exists)
 	@docker network create $(DOCKER_NETWORK) 2>/dev/null && echo "$(GREEN)✓ Network created$(RESET)" || echo "$(BLUE)Network already exists$(RESET)"
 
 # Utility Commands
+env-init: ## Criar .env a partir de .env.example com senhas fortes aleatorias
+	@if command -v pwsh >/dev/null 2>&1; then \
+		pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; \
+	elif command -v powershell.exe >/dev/null 2>&1; then \
+		powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1; \
+	else \
+		echo "$(RED)Erro: pwsh ou powershell.exe e necessario para make env-init$(RESET)"; exit 1; \
+	fi
+
 env: ## Show environment variables from .env
 	@echo "$(BLUE)OTServer Environment Variables:$(RESET)"
 	@cat .env | grep -v '^#' | grep -v '^$$'
