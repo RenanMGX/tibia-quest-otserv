@@ -82,6 +82,7 @@
 	<talkaction words="!online" script="online.lua" />
 	<talkaction words="!guildpoints" separator=" " script="guildpoints.lua" />
 	<talkaction words="!serverinfo" script="serverinfo.lua" />
+	<talkaction words="!temple" script="temple.lua" level="player" />
 
 	<talkaction words="/mute2" separator=" " script="mute2.lua" />
     <talkaction words="/unmute2" separator=" " script="mute2.lua" />
