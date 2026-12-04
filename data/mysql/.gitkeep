@@ -1,3 +1,0 @@
-# Este arquivo garante que a pasta data/mysql existe no git
-# Os dados reais (arquivos do MySQL) estão em .gitignore
-# Veja .gitignore para detalhes

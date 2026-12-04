@@ -297,15 +297,15 @@ $news_content .= '
 				</br></br>
 				<table border="0" align="center" width=100%">
 						<tr>
-							<td><p align="center"><img src="http://i.imgur.com/323oQjP.jpg" border="0"></p></td>
-							<td><p align="center"><img src="http://i.imgur.com/2faKDeC.jpg" border="0"></p></td>
-							<td><p align="center"><img src="http://i.imgur.com/lxTvrnv.jpg" border="0"></p></td>
-							<td><p align="center"><img src="http://i.imgur.com/nYJ0cbK.jpg" border="0"></p></td>
+							<td><p align="center"><a href="/index.php?subtopic=serverinfo"><img src="/images/home-serverinfo.jpg" alt="Informações do servidor" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
+							<td><p align="center"><a href="http://www.tibiawiki.com.br/wiki/Quests" target="_blank"><img src="/images/home-quests.jpg" alt="Quests e aventuras" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
+							<td><p align="center"><a href="/index.php?subtopic=battlefield"><img src="/images/home-events.jpg" alt="Eventos" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
+							<td><p align="center"><a href="/index.php?subtopic=downloads"><img src="/images/home-downloads.jpg" alt="Downloads do servidor" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
 						</tr>
 						<tr>
 							<td><p align="center"><a href="/index.php?subtopic=serverinfo">[CLIQUE AQUI]</a></p></td>
 							<td><p align="center"><a href="http://www.tibiawiki.com.br/wiki/Quests" target="_blank">[CLIQUE AQUI]</a></p></td>
-							<td><p align="center"><a href="#">[CLIQUE AQUI]</a></p></td>
+							<td><p align="center"><a href="/index.php?subtopic=battlefield">[CLIQUE AQUI]</a></p></td>
 							<td><p align="center"><a href="/index.php?subtopic=downloads">[CLIQUE AQUI]</a></p></td>
 						</tr>
 </table>

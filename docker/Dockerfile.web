@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # Dockerfile para Website OTServer (PHP + Nginx)
 FROM php:7.4-fpm-alpine
 
@@ -5,7 +7,8 @@ LABEL maintainer="OTServer Docker"
 LABEL description="Website for OTServer"
 
 # Install dependencies
-RUN apk add --no-cache nginx mysql-client curl libpng-dev \
+RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
+    apk add nginx mysql-client curl libpng-dev \
     libjpeg-turbo-dev freetype-dev gd-dev gmp-dev libzip-dev netcat-openbsd supervisor
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \

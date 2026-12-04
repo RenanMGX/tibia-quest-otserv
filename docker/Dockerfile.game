@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 # Dockerfile para OTServer Game Server
 FROM ubuntu:22.04
 
@@ -7,18 +9,23 @@ LABEL description="Game server for OTServer"
 ENV DEBIAN_FRONTEND=noninteractive
 ENV OTSERVER_PATH=/opt/otserver
 
-RUN apt-get update && apt-get install -y \
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
+    apt-get update && apt-get install -y \
     build-essential cmake git libboost-all-dev libgmp-dev libxml2-dev \
     libmysqlclient-dev libmysql++-dev lua5.1 liblua5.1-0-dev pkg-config curl \
-    netcat-openbsd libpugixml-dev gettext-base \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    netcat-openbsd libpugixml-dev gettext-base mysql-client ccache \
+    && apt-get clean
 
 WORKDIR ${OTSERVER_PATH}
 COPY sources /tmp/otserver-src
 
 WORKDIR /tmp/otserver-src
-RUN mkdir -p build && cd build && \
-    cmake -DCMAKE_BUILD_TYPE=Release .. && \
+RUN --mount=type=cache,target=/root/.cache/ccache,sharing=locked \
+    mkdir -p build && cd build && \
+    cmake -DCMAKE_BUILD_TYPE=Release \
+      -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+      -DCMAKE_CXX_COMPILER_LAUNCHER=ccache .. && \
     cmake --build . --target tfs -j $(nproc)
 
 RUN mkdir -p ${OTSERVER_PATH}/data ${OTSERVER_PATH}/logs \
@@ -36,9 +43,6 @@ RUN chmod +x /entrypoint.sh
 # Copy and install admin CLI
 COPY docker/game/admin-cli.sh /usr/local/bin/admin
 RUN chmod +x /usr/local/bin/admin
-
-# Install mysql-client for admin CLI
-RUN apt-get update && apt-get install -y mysql-client && rm -rf /var/lib/apt/lists/*
 
 EXPOSE 7171 7172 7173
 

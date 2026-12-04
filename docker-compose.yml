@@ -16,7 +16,9 @@ services:
       # Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
       - ./data/mysql:/var/lib/mysql
       - ./sources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./sources/schema_website.sql:/docker-entrypoint-initdb.d/02-schema-website.sql:ro
+      - ./docker/mysql/my.cnf:/tmp/otserver-my.cnf:ro
+      - ./docker/mysql/entrypoint.sh:/usr/local/bin/otserver-mysql-entrypoint.sh:ro
     networks:
       - otserver-net
     restart: unless-stopped
@@ -25,7 +27,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    entrypoint: ["/bin/bash", "/usr/local/bin/otserver-mysql-entrypoint.sh"]
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
   # Game Server Service
   otserver-game:

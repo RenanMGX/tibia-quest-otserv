@@ -3,11 +3,13 @@ function onSay(player, words, param)
 		return true
 	end
 
-	db.query("CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
-		account_id INT PRIMARY KEY,
-		hidden TINYINT(1) NOT NULL DEFAULT 0,
-		updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-	)")
+	db.query([[
+		CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
+			account_id INT PRIMARY KEY,
+			hidden TINYINT(1) NOT NULL DEFAULT 0,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+		)
+	]])
 
 	local accountId = player:getAccountId()
 	local resultId = db.storeQuery("SELECT hidden FROM z_staff_web_visibility WHERE account_id=" .. accountId)

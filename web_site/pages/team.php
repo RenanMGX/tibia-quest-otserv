@@ -2,11 +2,18 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-$SQL->query("CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
-	account_id INT PRIMARY KEY,
-	hidden TINYINT(1) NOT NULL DEFAULT 0,
-	updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB");
+try
+{
+	$SQL->query("CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
+		account_id INT PRIMARY KEY,
+		hidden TINYINT(1) NOT NULL DEFAULT 0,
+		updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+	) ENGINE=InnoDB");
+}
+catch(Throwable $e)
+{
+	// The page can still render if the optional visibility table is unavailable.
+}
 
 $main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%">
 	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white"><b>Equipe oficial do servidor</b></td></tr>
@@ -15,14 +22,14 @@ $main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%"
 
 try
 {
-	$members = $SQL->query("
+	$query = $SQL->query("
 		SELECT p.id, p.name, p.level, p.looktype, p.lookaddons, p.lookhead, p.lookbody, p.looklegs, p.lookfeet,
 			a.id AS account_id, a.type AS account_type, a.page_access,
 			EXISTS(SELECT 1 FROM players_online po WHERE po.player_id=p.id) AS is_online
 		FROM players p
 		JOIN accounts a ON a.id=p.account_id
-		WHERE p.deleted=0
-			AND p.name NOT LIKE '%Sample%'
+		WHERE p.name NOT LIKE '%Sample%'
+			AND p.deletion=0
 			AND (
 				p.group_id=3 OR p.group_id=2 OR p.group_id=4
 				OR a.type>=4 OR a.page_access>=100 OR a.type=2
@@ -34,7 +41,10 @@ try
 			WHEN a.type=2 OR p.group_id=4 THEN 3
 			ELSE 4
 		END, p.name ASC
-	")->fetchAll();
+	");
+	if(!$query)
+		throw new RuntimeException('Could not load staff members');
+	$members = $query->fetchAll();
 
 	$roles = array();
 	foreach($members as $member)
@@ -77,7 +87,7 @@ try
 				foreach($items as $item)
 					$equipment .= '<img src="' . htmlspecialchars($config['site']['item_images_url'] . $item['itemtype'] . $config['site']['item_images_extension']) . '" width="32" height="32" style="margin:1px;" alt="">';
 			}
-			catch(PDOException $e)
+			catch(Throwable $e)
 			{
 				$equipment = '-';
 			}

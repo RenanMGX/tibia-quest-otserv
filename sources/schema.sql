@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS `accounts` (
   `email` varchar(255) NOT NULL DEFAULT '',
   `creation` int(11) NOT NULL DEFAULT '0',
   `page_access` int(11) NOT NULL DEFAULT '0',
+  `flag` varchar(2) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB;
@@ -69,6 +70,11 @@ CREATE TABLE IF NOT EXISTS `players` (
   `skill_shielding_tries` bigint(20) unsigned NOT NULL DEFAULT 0,
   `skill_fishing` int(10) unsigned NOT NULL DEFAULT 10,
   `skill_fishing_tries` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `deleted` tinyint(1) NOT NULL DEFAULT 0,
+  `create_ip` int(11) NOT NULL DEFAULT 0,
+  `create_date` int(11) NOT NULL DEFAULT 0,
+  `comment` text NULL,
+  `hide_char` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`),
   FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE,
@@ -135,6 +141,9 @@ CREATE TABLE IF NOT EXISTS `guilds` (
   `ownerid` int(11) NOT NULL,
   `creationdata` int(11) NOT NULL,
   `motd` varchar(255) NOT NULL DEFAULT '',
+  `description` text NULL,
+  `create_ip` int(11) NOT NULL DEFAULT 0,
+  `guild_logo` mediumblob NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY (`name`),
   UNIQUE KEY (`ownerid`),
@@ -340,6 +349,37 @@ CREATE TABLE IF NOT EXISTS `tile_store` (
   `house_id` int(11) NOT NULL,
   `data` longblob NOT NULL,
   FOREIGN KEY (`house_id`) REFERENCES `houses` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `z_news_tickers` (
+  `date` int(11) unsigned NOT NULL,
+  `author` int(11) unsigned NOT NULL DEFAULT '0',
+  `image_id` int(11) unsigned NOT NULL DEFAULT '0',
+  `text` text NOT NULL,
+  `hide_ticker` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`date`)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `z_forum` (
+  `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `first_post` int(11) unsigned NOT NULL DEFAULT '0',
+  `last_post` int(11) unsigned NOT NULL DEFAULT '0',
+  `section` int(11) unsigned NOT NULL DEFAULT '0',
+  `replies` int(11) unsigned NOT NULL DEFAULT '0',
+  `views` int(11) unsigned NOT NULL DEFAULT '0',
+  `author_aid` int(11) unsigned NOT NULL DEFAULT '0',
+  `author_guid` int(11) unsigned NOT NULL DEFAULT '0',
+  `post_text` text NOT NULL,
+  `post_topic` varchar(255) NOT NULL DEFAULT '',
+  `post_smile` int(11) unsigned NOT NULL DEFAULT '0',
+  `post_date` int(11) unsigned NOT NULL DEFAULT '0',
+  `last_edit_aid` int(11) unsigned NOT NULL DEFAULT '0',
+  `edit_date` int(11) unsigned NOT NULL DEFAULT '0',
+  `post_ip` varchar(45) NOT NULL DEFAULT '',
+  `icon_id` int(11) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `forum_section` (`section`),
+  KEY `forum_first_post` (`first_post`)
 ) ENGINE=InnoDB;
 
 DROP TRIGGER IF EXISTS `ondelete_players`;

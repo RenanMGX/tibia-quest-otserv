@@ -48,9 +48,12 @@ function Show-Help {
     Write-Host ""
     Write-Host "BANCO DE DADOS:" -ForegroundColor Yellow
     Write-Host "  make.ps1 init            Inicializar banco com schema"
+    Write-Host "  make.ps1 db-migrate      Criar tabelas do website sem apagar dados"
     Write-Host "  make.ps1 db-backup       Fazer backup do banco"
+    Write-Host "  make.ps1 db-reset        Apagar todos os dados do MySQL (com confirmacao)"
     Write-Host ""
     Write-Host "LIMPEZA:" -ForegroundColor Yellow
+    Write-Host "  make.ps1 prune-images    Remover apenas imagens soltas"
     Write-Host "  make.ps1 clean           Remover containers nao usados"
     Write-Host "  make.ps1 clean-volumes   Remover volumes (DELETA DADOS)"
     Write-Host "  make.ps1 destroy         Remover tudo"
@@ -60,24 +63,32 @@ function Show-Help {
     Write-Host ""
 }
 
+function Execute-PruneImages {
+    Write-Host "Removing dangling Docker images and stopped containers..." -ForegroundColor Yellow
+    docker container prune -f
+    docker image prune -f
+    docker network prune -f
+    Write-Host "[OK] Dangling images removed; build cache preserved" -ForegroundColor Green
+}
+
 function Execute-Build {
     Write-Host "Building docker images..." -ForegroundColor Green
-    & $COMPOSE build --no-cache
+    & $COMPOSE build
+    Execute-PruneImages
     Write-Host "[OK] Images built" -ForegroundColor Green
 }
 
 function Execute-BuildFast {
     Write-Host "Building docker images (fast)..." -ForegroundColor Green
     & $COMPOSE build
+    Execute-PruneImages
     Write-Host "[OK] Images built" -ForegroundColor Green
 }
 
 function Execute-BuildUp {
     Write-Host "Building and starting OTServer services..." -ForegroundColor Green
-    & $COMPOSE build --no-cache
-    Write-Host "[OK] Images built" -ForegroundColor Green
-    Write-Host "Starting OTServer services..." -ForegroundColor Green
-    & $COMPOSE up -d
+    & $COMPOSE up --build -d
+    Execute-PruneImages
     Write-Host "[OK] Services started" -ForegroundColor Green
     Show-Status
 }
@@ -116,12 +127,14 @@ function Execute-Restart {
 function Execute-BuildGame {
     Write-Host "Building game server image..." -ForegroundColor Green
     & $COMPOSE build otserver-game
+    Execute-PruneImages
     Write-Host "[OK] Game server image built" -ForegroundColor Green
 }
 
 function Execute-BuildWeb {
     Write-Host "Building website image..." -ForegroundColor Green
     & $COMPOSE build otserver-web
+    Execute-PruneImages
     Write-Host "[OK] Website image built" -ForegroundColor Green
 }
 
@@ -210,6 +223,14 @@ function Execute-Init {
     }
 }
 
+function Execute-DbMigrate {
+    Write-Host "Applying website database migration..." -ForegroundColor Green
+    $env_content = Get-Content .env -ErrorAction SilentlyContinue
+    $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
+    Get-Content "sources\schema_website.sql" | & $COMPOSE exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
+    Write-Host "[OK] Website database migration applied" -ForegroundColor Green
+}
+
 function Execute-DbBackup {
     Write-Host "Creating database backup..." -ForegroundColor Green
     if (-not (Test-Path "backups")) {
@@ -231,9 +252,29 @@ function Execute-Clean {
 function Execute-CleanVolumes {
     Write-Host "WARNING: This will delete all data in volumes!" -ForegroundColor Red
     $response = Read-Host "Are you sure? [y/N]"
-    if ($response -eq "y" -or $response -eq "Y") {
+    if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
         & $COMPOSE down -v
-        Write-Host "[OK] Volumes removed" -ForegroundColor Green
+        if (Test-Path ".\data\mysql") {
+            Remove-Item ".\data\mysql" -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force ".\data\mysql" | Out-Null
+        Write-Host "[OK] Volumes and bind-mounted MySQL data removed" -ForegroundColor Green
+    } else {
+        Write-Host "Cancelled" -ForegroundColor Yellow
+    }
+}
+
+function Execute-DbReset {
+    Write-Host "WARNING: This permanently deletes .\data\mysql and every database record!" -ForegroundColor Red
+    $response = Read-Host "Are you sure? [y/N]"
+    if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
+        & $COMPOSE down
+        if (Test-Path ".\data\mysql") {
+            Remove-Item ".\data\mysql" -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force ".\data\mysql" | Out-Null
+        Write-Host "[OK] All MySQL data was deleted" -ForegroundColor Green
+        Write-Host "Run 'make.ps1 up' to start OTServer with a fresh database" -ForegroundColor Blue
     } else {
         Write-Host "Cancelled" -ForegroundColor Yellow
     }
@@ -286,8 +327,11 @@ switch -CaseSensitive ($Command.ToLower()) {
     "validate" { Execute-Validate }
     "test" { Execute-Test }
     "init" { Execute-Init }
+    "db-migrate" { Execute-DbMigrate }
     "db-backup" { Execute-DbBackup }
+    "db-reset" { Execute-DbReset }
     "clean" { Execute-Clean }
+    "prune-images" { Execute-PruneImages }
     "clean-volumes" { Execute-CleanVolumes }
     "destroy" { Execute-Destroy }
     "quickstart" { Execute-QuickStart }

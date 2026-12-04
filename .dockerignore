@@ -8,10 +8,13 @@
 *.log
 .DS_Store
 Thumbs.db
+data/
+server/
+backups/
+backup-db.*
+docker/*/build/
 node_modules
 npm-debug.log
-backups/
-docker/*/build/
 *.swp
 *.swo
 *~
