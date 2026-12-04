@@ -23,7 +23,7 @@ $main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%"
 try
 {
 	$query = $SQL->query("
-		SELECT p.id, p.name, p.level, p.looktype, p.lookaddons, p.lookhead, p.lookbody, p.looklegs, p.lookfeet,
+		SELECT p.id, p.name, p.level, p.group_id, p.looktype, p.lookaddons, p.lookhead, p.lookbody, p.looklegs, p.lookfeet,
 			a.id AS account_id, a.type AS account_type, a.page_access,
 			EXISTS(SELECT 1 FROM players_online po WHERE po.player_id=p.id) AS is_online
 		FROM players p
@@ -31,14 +31,14 @@ try
 		WHERE p.name NOT LIKE '%Sample%'
 			AND p.deletion=0
 			AND (
-				p.group_id=3 OR p.group_id=2 OR p.group_id=4
-				OR a.type>=4 OR a.page_access>=100 OR a.type=2
+				p.group_id=5 OR p.group_id=3 OR p.group_id=2 OR p.group_id=4
 			)
 			AND NOT EXISTS(SELECT 1 FROM z_staff_web_visibility v WHERE v.account_id=a.id AND v.hidden=1)
 		ORDER BY CASE
-			WHEN a.page_access>=9999 OR p.group_id=3 THEN 1
-			WHEN a.type>=4 OR a.page_access>=100 OR p.group_id=2 THEN 2
-			WHEN a.type=2 OR p.group_id=4 THEN 3
+			WHEN a.page_access>=9999 OR p.group_id=5 THEN 1
+			WHEN p.group_id=3 THEN 2
+			WHEN p.group_id=2 THEN 3
+			WHEN p.group_id=4 THEN 4
 			ELSE 4
 		END, p.name ASC
 	");
@@ -49,16 +49,18 @@ try
 	$roles = array();
 	foreach($members as $member)
 	{
-		if((int)$member['page_access'] >= 9999)
+		if((int)$member['page_access'] >= 9999 || (int)$member['group_id'] === 5)
 			$role = 'Administrador Dono';
-		elseif((int)$member['account_type'] >= 4 || (int)$member['page_access'] >= 100)
+		elseif((int)$member['group_id'] === 3)
+			$role = 'GOD';
+		elseif((int)$member['group_id'] === 2)
 			$role = 'Staff / Gamemaster';
-		else
+		elseif((int)$member['group_id'] === 4)
 			$role = 'Tutor';
 		$roles[$role][] = $member;
 	}
 
-	foreach(array('Administrador Dono', 'Staff / Gamemaster', 'Tutor') as $role)
+	foreach(array('Administrador Dono', 'GOD', 'Staff / Gamemaster', 'Tutor') as $role)
 	{
 		if(empty($roles[$role]))
 			continue;

@@ -42,7 +42,8 @@ RUN chmod +x /entrypoint.sh
 
 # Copy and install admin CLI
 COPY docker/game/admin-cli.sh /usr/local/bin/admin
-RUN chmod +x /usr/local/bin/admin
+RUN sed -i 's/\r$//' /usr/local/bin/admin \
+    && chmod +x /usr/local/bin/admin
 
 EXPOSE 7171 7172 7173
 

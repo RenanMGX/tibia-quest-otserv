@@ -51,7 +51,7 @@ class AdminPanel
 			if($this->permissionLevel >= self::PERM_ADMIN)
 			{
 				// Define accessible modules for admin users
-				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'user_activity');
+				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'tutors', 'staff_management', 'permissions');
 			}
 			elseif($this->permissionLevel >= self::PERM_MODERATOR)
 			{

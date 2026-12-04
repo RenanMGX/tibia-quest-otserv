@@ -32,7 +32,7 @@ MYSQL_PORT="${MYSQL_PORT:-3306}"
 MYSQL_USER="${MYSQL_USER:-otserver}"
 MYSQL_PASSWORD="${MYSQL_PASSWORD:-}"
 MYSQL_DATABASE="${MYSQL_DATABASE:-otserv}"
-ADMIN_TYPE="${ADMIN_TYPE:-5}"
+ADMIN_TYPE="${ADMIN_TYPE:-9999}"
 MIN_PASSWORD_LENGTH="${MIN_PASSWORD_LENGTH:-10}"
 
 # ============================================================================
@@ -101,7 +101,7 @@ execute_mysql() {
         -u "$MYSQL_USER" \
         -p"$MYSQL_PASSWORD" \
         "$MYSQL_DATABASE" \
-        -e "$query" 2>/dev/null
+        -e "$query"
 }
 
 # Verifica conexão com BD
@@ -156,10 +156,11 @@ cmd_create() {
     # Calcula hash da senha
     local password_hash=$(sha1_hash "$password")
     local timestamp=$(date +%s)
+    local safe_email="${email//\'/\\\'}"
     
     # Cria conta
-    local query="INSERT INTO accounts (name, password, type, email, creation, create_date) 
-                 VALUES ('$name', '$password_hash', $ADMIN_TYPE, '$email', $timestamp, $timestamp);"
+    local query="INSERT INTO accounts (name, password, type, email, creation, page_access) 
+                 VALUES ('$name', '$password_hash', $ADMIN_TYPE, '$safe_email', $timestamp, $ADMIN_TYPE);"
     
     if execute_mysql "$query"; then
         log_success "Admin '$name' criado com sucesso!"

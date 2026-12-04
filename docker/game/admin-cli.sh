@@ -82,7 +82,12 @@ validate_name() {
 # Execute MySQL query
 execute_query() {
     local query="$1"
-    MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" "$MYSQL_DATABASE" -e "$query" 2>/dev/null
+    MYSQL_PWD="$MYSQL_PASSWORD" mysql \
+        -h "$MYSQL_HOST" \
+        -P "$MYSQL_PORT" \
+        -u "$MYSQL_USER" \
+        "$MYSQL_DATABASE" \
+        -e "$query"
 }
 
 # Check database connection
@@ -119,8 +124,9 @@ cmd_create() {
     
     local hash=$(sha1_hash "$password")
     local ts=$(date +%s)
+    local safe_email="${email//\'/\\\'}"
     
-    if execute_query "INSERT INTO accounts (name, password, type, email, creation, create_date, vote, vip_time) VALUES ('$name', '$hash', $ADMIN_TYPE, '$email', $ts, $ts, 0, 0);"; then
+    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access) VALUES ('$name', '$hash', $ADMIN_TYPE, '$safe_email', $ts, $ADMIN_TYPE);"; then
         log_success "Admin '$name' created"
         [ -n "$email" ] && log_info "Email: $email"
         log_warning "Guard password in a safe place!"
@@ -267,7 +273,7 @@ ENVIRONMENT VARIABLES:
   MYSQL_USER        (default: otserver)
   MYSQL_PASSWORD    (default: empty)
   MYSQL_DATABASE    (default: otserv)
-  ADMIN_TYPE        (default: 5)
+  ADMIN_TYPE        (default: 9999)
   MIN_PASSWORD_LENGTH (default: 10)
 
 EXAMPLES:
