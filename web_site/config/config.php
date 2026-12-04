@@ -27,7 +27,7 @@ $config['site']['ownerEmail'] = envValue('GAME_OWNER_EMAIL', '');
 $config['site']['useServerConfigCache'] = false;
 $towns_list = array(1 => 'Venore', 2 => 'Thais', 3 => 'Kazordoon', 4 => 'Carlin', 5 => 'Ab Dendriel', 6 => 'Rookgaard', 7 => 'Liberty Bay', 8 => 'Port Hope', 9 => 'Ankrahmun', 10 => 'Darashia', 11 => 'Edron', 12 => 'Svargrond', 13 => 'Yalahar', 14 => 'Farmine', 15 => 'Gray Beach', 16 => 'Roshamuul', 30 => 'Rathleton');
 
-$config['site']['outfit_images_url'] = 'http://outfit-images.ots.me/outfit.php';
+$config['site']['outfit_images_url'] = 'https://outfit-images.ots.me/outfit.php';
 $config['site']['addons_images_url'] = 'images/addons/';
 $config['site']['addons_images_extension'] = '.gif';
 $config['site']['mounts_images_url'] = 'images/mounts/';

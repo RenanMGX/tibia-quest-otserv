@@ -201,25 +201,29 @@ DBResult_ptr Database::storeQuery(const std::string& query)
 
 std::string Database::escapeString(const std::string& s) const
 {
-	return escapeBlob(s.c_str(), s.length());
+	size_t maxLength = (s.length() * 2) + 1;
+	char* output = new char[maxLength];
+	unsigned long escapedLength = mysql_real_escape_string(handle, output, s.c_str(), s.length());
+	std::string escaped;
+	escaped.reserve(escapedLength + 2);
+	escaped.push_back('\'');
+	escaped.append(output, escapedLength);
+	escaped.push_back('\'');
+	delete[] output;
+	return escaped;
 }
 
 std::string Database::escapeBlob(const char* s, uint32_t length) const
 {
-	// the worst case is 2n + 1
-	size_t maxLength = (length * 2) + 1;
-
+	static const char hex[] = "0123456789abcdef";
 	std::string escaped;
-	escaped.reserve(maxLength + 2);
-	escaped.push_back('\'');
-
-	if (length != 0) {
-		char* output = new char[maxLength];
-		mysql_real_escape_string(handle, output, s, length);
-		escaped.append(output);
-		delete[] output;
+	escaped.reserve(length * 2 + 3);
+	escaped.append("X'");
+	for (uint32_t i = 0; i < length; ++i) {
+		const unsigned char byte = static_cast<unsigned char>(s[i]);
+		escaped.push_back(hex[byte >> 4]);
+		escaped.push_back(hex[byte & 0x0f]);
 	}
-
 	escaped.push_back('\'');
 	return escaped;
 }

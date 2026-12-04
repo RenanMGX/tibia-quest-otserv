@@ -98,6 +98,8 @@ CREATE TABLE IF NOT EXISTS `players` (
   `create_date` int(11) NOT NULL DEFAULT 0,
   `comment` text NULL,
   `hide_char` tinyint(1) NOT NULL DEFAULT 0,
+  `marriage_status` tinyint(1) NOT NULL DEFAULT 0,
+  `marriage_spouse` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`),
   FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE,
@@ -315,6 +317,17 @@ CREATE TABLE IF NOT EXISTS `player_depotitems` (
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS `player_inboxitems` (
+  `player_id` int(11) NOT NULL,
+  `sid` int(11) NOT NULL,
+  `pid` int(11) NOT NULL DEFAULT '0',
+  `itemtype` smallint(6) NOT NULL,
+  `count` smallint(5) NOT NULL DEFAULT '0',
+  `attributes` blob NOT NULL,
+  UNIQUE KEY `player_id_2` (`player_id`, `sid`),
+  FOREIGN KEY (`player_id`) REFERENCES `players`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `player_rewards` (
   `player_id` int(11) NOT NULL,
   `sid` int(11) NOT NULL,
   `pid` int(11) NOT NULL DEFAULT '0',
