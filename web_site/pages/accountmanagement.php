@@ -623,7 +623,8 @@ else
 
 function checkName()
 {
-		if(document.getElementById("newcharname").value=="")
+		var nameInput = document.getElementById("newcharname");
+		if(!nameInput || nameInput.value.trim()=="")
 		{
 			document.getElementById("name_check").innerHTML = \'<b><font color="red">Please enter new character name.</font></b>\';
 			return;
@@ -633,8 +634,8 @@ function checkName()
 		{
 			return;
 		}
-		var newcharname = document.getElementById("newcharname").value;
-		var url="?subtopic=ajax_check_name&name=" + newcharname + "&uid="+Math.random();
+		var newcharname = nameInput.value.trim();
+		var url="?subtopic=ajax_check_name&name=" + encodeURIComponent(newcharname) + "&uid="+Math.random();
 		nameHttp.onreadystatechange=NameStateChanged;
 		nameHttp.open("GET",url,true);
 		nameHttp.send(null);
@@ -684,7 +685,7 @@ function updateVocationBackground()
 	var image = townImages[selectedTown.value] || "rookgard.jpg";
 	var cards = document.querySelectorAll(".cc-vocation-card");
 	for(var i = 0; i < cards.length; i++)
-		cards[i].style.setProperty("--cc-city-image", "url(\"images/character_creation/ + image + "\")");
+		cards[i].style.setProperty("--cc-city-image", "url(\"images/character_creation/" + image + "\")");
 }
 
 function validateCreateCharacter(form)
@@ -964,7 +965,7 @@ setTimeout(updateNewCharOptions, 0);
 					1 => 'Venore e uma cidade mercantil erguida sobre o pantano, conhecida por seus mercados, navios e oportunidades. O inicio combina facil acesso ao comercio com perigos naturais ao redor, sendo indicado para aventureiros atraidos por riqueza, rotas e exploracao.',
 					2 => 'Thais e a capital tradicional do reino: organizada, centralizada e cheia de servicos, historia e conexoes. E uma boa escolha para quem deseja um ponto de partida classico, proximo a comerciantes, treinamentos e viagens pelo continente.',
 					4 => 'Carlin e a cidade das florestas do norte, governada pela Rainha Eloise e fortemente ligada aos druidas. Jardin, lago, castelo e areas selvagens criam um inicio mais sereno, perfeito para jogadores que valorizam natureza, estrategia e independencia.',
-					6 => 'Rookgaard e a ilha de aprendizado. Aqui o personagem nasce sem profissao, pratica os fundamentos do combate e da sobrevivencia, completa desafios locais e somente depois escolhe a vocacao definitiva ao partir para o continente.'
+					6 => 'Rookgaard e a ilha de aprendizado. Quem aceita sua rota mais longa carrega a historia do primeiro passo e parte para o continente com uma marca exclusiva de sua jornada.'
 				);
 				$townImages = array(
 					1 => 'venore.jpg',
@@ -1037,7 +1038,7 @@ setTimeout(updateNewCharOptions, 0);
 							<p class="cc-step-copy">Aqui comeca o aprendizado de todo verdadeiro aventureiro.</p>
 							<div class="cc-rook-card">
 								<div class="cc-rook-scene"><img class="cc-rook-city" src="images/character_creation/rookgard.jpg" alt="Rookgaard" /><img class="cc-rook-character" src="images/character_creation/rookgard_starter.png" alt="Aventureiro humano iniciando em Rookgaard" /></div>
-								<div><h3>Aprenda antes de partir</h3><p>Em Rookgaard, seu personagem inicia sem profissao, em uma fase dedicada ao aprendizado. A ilha apresenta armamento basico, criaturas, NPCs, cavernas e pequenas missoes que ensinam os fundamentos do mundo.</p><ul><li>Aprenda combate, movimentacao, coleta e uso de equipamentos.</li><li>Ganhe experiencia, complete tarefas e teste diferentes estilos.</li><li>Ao atingir a fase de partida, atravesse para o continente e escolha sua vocacao definitiva.</li></ul></div>
+								<div><h3>Aprenda antes de partir</h3><p>Em Rookgaard, seu personagem inicia sem profissao e escreve sua historia lado a lado com os primeiros desafios da ilha. Entre cavernas, criaturas e moradores antigos, ele aprende os fundamentos de combate, sobrevivencia e cooperacao.</p><p>Os veteranos dizem que Rookgaard nao se despede em silencio. Quando um aprendiz escolhe sua vocacao diante da Oracle e parte para o continente, recebe o outfit exclusivo <strong>Rookgaard Apprentice (Aprendiz de Rookgaard)</strong>: uma lembranca cosmetica permanente, ligada somente a esse personagem. Ela nao concede bonus de combate e nao pode ser trocada ou entregue a outro aventureiro.</p><ul><li>Aprenda combate, movimentacao, coleta e uso de equipamentos.</li><li>Ganhe experiencia, complete tarefas e teste diferentes estilos.</li><li>Confirme sua vocacao com a Oracle para receber a marca da ilha e iniciar sua vida no continente.</li></ul></div>
 							</div>
 						</div>
 						<div id="newcharvocationcontainer"'.((int)$town === 6 ? ' style="display:none"' : '').'>
