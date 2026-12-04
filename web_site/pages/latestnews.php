@@ -257,11 +257,11 @@ $news_content .= '</div>
 //featured article
 //sem creditos do autor, apenas postado por Dhenyz Shady no X-tibia.
 ///Queries ///
-$query = $SQL->query('SELECT `name`,`id`,`level`,`experience`,`group_id` FROM `players` WHERE `group_id` < 2 ORDER BY `level` DESC LIMIT 1;')->fetch(); 
-$query2 = $SQL->query('SELECT `id`, `name` FROM `players` ORDER BY `id` DESC LIMIT 1;')->fetch();
+$query = $SQL->query('SELECT `name`,`id`,`level`,`experience`,`group_id` FROM `players` WHERE `group_id` < 2 AND `hide_char` = 0 ORDER BY `level` DESC LIMIT 1;')->fetch();
+$query2 = $SQL->query('SELECT `id`, `name` FROM `players` WHERE `hide_char` = 0 ORDER BY `id` DESC LIMIT 1;')->fetch();
 $housesfree = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=0;')->fetch();
 $housesrented = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=1;')->fetch();
-$players = $SQL->query('SELECT COUNT(*) FROM `players` WHERE `id`>0;')->fetch();
+$players = $SQL->query('SELECT COUNT(*) FROM `players` WHERE `id`>0 AND `hide_char` = 0;')->fetch();
 $accounts = $SQL->query('SELECT COUNT(*) FROM `accounts` WHERE `id`>0;')->fetch();
 $banned = $SQL->query('SELECT COUNT(*) FROM `account_bans` WHERE `account_id`>0;')->fetch();
 $guilds = $SQL->query('SELECT COUNT(*) FROM `guilds` WHERE `id`>0;')->fetch();

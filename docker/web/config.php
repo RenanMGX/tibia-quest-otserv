@@ -33,8 +33,14 @@ $config['site']['newaccount_premdays'] = 3065;
 $config['site']['send_register_email'] = false;
 
 # Create Character Options
-$config['site']['newchar_vocations'] = array(0 => 'Nadega Sample');
-$config['site']['newchar_towns'] = array(6);
+$config['site']['newchar_vocations'] = array(
+	0 => 'Nadega Sample',
+	1 => 'Sorcerer Sample',
+	2 => 'Druid Sample',
+	3 => 'Paladin Sample',
+	4 => 'Knight Sample'
+);
+$config['site']['newchar_towns'] = array(6, 2, 1, 4);
 $config['site']['max_players_per_account'] = 4;
 
 # Emails Config

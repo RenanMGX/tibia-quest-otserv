@@ -29,8 +29,9 @@ COPY --chown=nobody:nobody web_site /var/www/html
 # Configure supervisor to manage PHP-FPM and Nginx
 RUN printf '[supervisord]\nnodaemon=true\nlogfile=/var/log/supervisor/supervisord.log\npidfile=/var/run/supervisord.pid\n\n[program:php-fpm]\ncommand=/usr/local/sbin/php-fpm\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/supervisor/php-fpm.err.log\nstdout_logfile=/var/log/supervisor/php-fpm.out.log\n\n[program:nginx]\ncommand=/usr/sbin/nginx -g "daemon off;"\nautostart=true\nautorestart=true\nstderr_logfile=/var/log/supervisor/nginx.err.log\nstdout_logfile=/var/log/supervisor/nginx.out.log\n' > /etc/supervisor/conf.d/supervisord.conf
 
-# Create startup script that waits for MySQL before starting services
-RUN printf '#!/bin/sh\nset -e\n\nmkdir -p /var/log/supervisor\n\necho "Starting OTServer Web Service..."\necho "Waiting for MySQL connection..."\nmax_attempts=30\nattempt=0\nwhile [ $attempt -lt $max_attempts ]; do\n    if nc -z "${MYSQL_HOST}" "${MYSQL_PORT}" 2>/dev/null; then\n        echo "MySQL is ready!"\n        break\n    fi\n    attempt=$((attempt + 1))\n    echo "Attempt $attempt/$max_attempts: Waiting for MySQL..."\n    sleep 2\ndone\n\nif [ $attempt -eq $max_attempts ]; then\n    echo "ERROR: Could not connect to MySQL after $max_attempts attempts"\n    exit 1\nfi\n\necho "========================================"\necho "Website Configuration:"\necho "MySQL Host: ${MYSQL_HOST}:${MYSQL_PORT}"\necho "MySQL Database: ${MYSQL_DATABASE}"\necho "========================================"\n\necho "Starting supervisord..."\nexec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf\n' > /entrypoint.sh && chmod +x /entrypoint.sh
+COPY docker/web/entrypoint.sh /entrypoint.sh
+COPY docker/web/setup_sample_account.php /setup_sample_account.php
+RUN chmod +x /entrypoint.sh
 
 WORKDIR /var/www/html
 

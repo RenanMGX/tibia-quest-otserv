@@ -4,11 +4,32 @@ if(!defined('INITIALIZED'))
 
 class Account extends ObjectData
 {
+	public $saveError = '';
 	const LOADTYPE_ID = 'id';
 	const LOADTYPE_NAME = 'name';
 	const LOADTYPE_MAIL = 'email';
 	public static $table = 'accounts';
-	public $data = array('name' => null, 'password' => null, 'premdays' => null, 'lastday' => null, 'email' => null, 'key' => null, 'create_ip' => null, 'creation' => null, 'premium_points' => null, 'page_access' => null, 'location' => null, 'rlname' => null, 'email_new' => null, 'email_new_time' => null, 'email_code' => null, 'next_email' => null, 'last_post' => null, 'flag' => null, 'guild_points' => null);
+	public $data = array(
+		'name' => null,
+		'password' => '',
+		'premdays' => 0,
+		'lastday' => 0,
+		'email' => '',
+		'key' => '',
+		'create_ip' => 0,
+		'creation' => 0,
+		'premium_points' => 0,
+		'page_access' => 0,
+		'location' => '',
+		'rlname' => '',
+		'email_new' => '',
+		'email_new_time' => 0,
+		'email_code' => '',
+		'next_email' => 0,
+		'last_post' => 0,
+		'flag' => '',
+		'guild_points' => 0
+	);
 	public static $fields = array('id', 'name', 'password', 'premdays', 'lastday', 'email', 'key', 'create_ip', 'creation', 'premium_points', 'page_access', 'location', 'rlname', 'email_new', 'email_new_time', 'email_code', 'next_email', 'last_post', 'flag', 'guild_points');
 	public $players;
 	public $playerRanks;
@@ -30,7 +51,14 @@ class Account extends ObjectData
 		$fieldsArray = array();
 		foreach(self::$fields as $fieldName)
 			$fieldsArray[$fieldName] = $this->getDatabaseHandler()->fieldName($fieldName);
-		$this->data = $this->getDatabaseHandler()->query('SELECT ' . implode(', ', $fieldsArray) . ' FROM ' . $this->getDatabaseHandler()->tableName(self::$table) . ' WHERE ' . $search_string)->fetch();
+		$result = $this->getDatabaseHandler()->query(
+			'SELECT ' . implode(', ', $fieldsArray) .
+			' FROM ' . $this->getDatabaseHandler()->tableName(self::$table) .
+			' WHERE ' . $search_string
+		);
+		$this->data = $result ? $result->fetch() : array();
+		if(!$this->data)
+			$this->data = array();
 	}
 
 	public function loadById($id)
@@ -50,6 +78,7 @@ class Account extends ObjectData
 
 	public function save($forceInsert = false)
 	{
+		$this->saveError = '';
 		if(!isset($this->data['id']) || $forceInsert)
 		{
 			$keys = array();
@@ -60,8 +89,22 @@ class Account extends ObjectData
 					$keys[] = $this->getDatabaseHandler()->fieldName($key);
 					$values[] = $this->getDatabaseHandler()->quote($this->data[$key]);
 				}
-			$this->getDatabaseHandler()->query('INSERT INTO ' . $this->getDatabaseHandler()->tableName(self::$table) . ' (' . implode(', ', $keys) . ') VALUES (' . implode(', ', $values) . ')');
-			$this->setID($this->getDatabaseHandler()->lastInsertId());
+			$result = $this->getDatabaseHandler()->query(
+				'INSERT INTO ' . $this->getDatabaseHandler()->tableName(self::$table) .
+				' (' . implode(', ', $keys) . ') VALUES (' . implode(', ', $values) . ')'
+			);
+			if($result === false)
+			{
+				$errorInfo = $this->getDatabaseHandler()->errorInfo();
+				$this->saveError = isset($errorInfo[2]) ? $errorInfo[2] : 'Unknown database error.';
+				return false;
+			}
+			$insertId = (int) $this->getDatabaseHandler()->lastInsertId();
+			if($insertId > 0)
+				$this->setID($insertId);
+			else
+				$this->find((string) $this->data['name']);
+			return $this->isLoaded();
 		}
 		else
 		{

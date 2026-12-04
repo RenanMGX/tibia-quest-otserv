@@ -3,23 +3,29 @@ if(!defined('INITIALIZED'))
 	exit;
 
 echo '<?xml version="1.0" encoding="utf-8" standalone="yes"?>';
-$name = strtolower(trim($_REQUEST['name']));
+$name = trim($_REQUEST['name']);
+$name_to_check = strtolower($name);
 if(empty($name))
 {
 	echo '<font color="red">Please enter new character name.</font>';
 	exit;
 }
 
-//first word can't be:
-$first_words_blocked = array('gm ','cm ', 'god ','tutor ', "'", '-');
-//names blocked:
-$names_blocked = array('gm','cm', 'god', 'tutor');
-//name can't contain:
-$words_blocked = array('gamemaster', 'game master', 'game-master', "game'master", '  ', '--', "''","' ", " '", '-', "'", '- ', ' -', "-'", "'-", 'fuck', 'sux', 'suck', 'noob', 'tutor');
-$temp = strspn("$name", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM- '");
+$first_words_blocked = array('gm ', 'cm ', 'god ', 'admin ', 'administrator ', 'administrador ', 'gamemaster ', 'game master ', 'game-master ', 'tutor ', "'", '-');
+$names_blocked = array('gm', 'cm', 'god', 'admin', 'administrator', 'administrador', 'gamemaster', 'tutor');
+$words_blocked = array(
+	'gamemaster', 'game master', 'game-master', "game'master", 'administrator', 'administrador',
+	'  ', '--', "''", "' ", " '", '- ', ' -', "-'", "'-", 'fuck', 'sux', 'suck', 'noob', 'tutor',
+	'admin', 'god', 'porra', 'caralho', 'caralh', 'foda', 'fdp', 'puta', 'putinha', 'vadia',
+	'buceta', 'bosta', 'merda', 'viado', 'viad', 'otario', 'otaria', 'retardado', 'retardada',
+	'arrombado', 'arrombada', 'desgraca', 'desgraça', 'filho da puta', 'filha da puta', 'cu',
+	'corno', 'corna', 'babaca', 'idiota', 'imbecil', 'pau'
+);
+
+$temp = strspn("$name", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0123456789- _.'");
 if($temp != strlen($name))
 {
-	echo '<font color="red">Name contains illegal letters. Use only: <b>qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM- \'</b></font>';
+	echo '<font color="red">Name contains illegal characters. Use letters, numbers, spaces, hyphens, underscores, dots or apostrophes.</font>';
 	exit;
 }
 if(strlen($name) > 15)
@@ -29,67 +35,46 @@ if(strlen($name) > 15)
 }
 if(strlen($name) < 6)
 {
-	echo '<font color="red">Too long name. minimum length <b>5</b> letters.</font>';
+	echo '<font color="red">Too short name. minimum length <b>6</b> letters.</font>';
 	exit;
 }
 foreach($names_blocked as $word)
-	if($word == $name)
+	if($word == $name_to_check)
 	{
-		echo '<font color="red">Blocked names:<b> '.$names_blocked[0];
-		if(count($names_blocked) > 1)
-			foreach($names_blocked as $word)
-				if($word != $names_blocked[0])
-					echo ','.$word;
-		echo '</b></font>';
+		echo '<font color="red">Blocked name.</font>';
 		exit;
 	}
 foreach($first_words_blocked as $word)
-	if($word == substr($name, 0, strlen($word)))
+	if($word == substr($name_to_check, 0, strlen($word)))
 	{
-		echo '<font color="red">First letters in name can\'t be:<b> '.$first_words_blocked[0];
-		if(count($first_words_blocked) > 1)
-			foreach($first_words_blocked as $word)
-				if($word != $first_words_blocked[0])
-					echo ','.$word;
-		echo '</b></font>';
+		echo '<font color="red">Name starts with a blocked word.</font>';
 		exit;
 	}
-if(substr($name, -1) == "'" || substr($name, -1) == "-")
+if(substr($name_to_check, -1) == "'" || substr($name_to_check, -1) == "-")
 {
-	echo '<font color="red">Last letter can\'t be <b>\'</b> and <b>-</b></font>';
+	echo '<font color="red">Last letter can\'t be <b>\'</b> or <b>-</b></font>';
 	exit;
 }
 foreach($words_blocked as $word)
-	if (!(strpos($name, $word) === false))
+	if(strpos($name_to_check, $word) !== false)
 	{
-		echo '<font color="red">Name can\'t cointain words:<b> '.$words_blocked[0];
-		if(count($words_blocked) > 1)
-			foreach($words_blocked as $word)
-				if($word != $words_blocked[0])
-					echo ','.$word;
-		echo '</b></font>';
+		echo '<font color="red">Name contains blocked words.</font>';
 		exit;
 	}
-for($i = 0; $i < strlen($name); $i++)
-	if($name[$i] == $name[($i+1)] && $name[$i] == $name[($i+2)])
+for($i = 0; $i < strlen($name_to_check); $i++)
+	if($name_to_check[$i] == $name_to_check[($i+1)] && $name_to_check[$i] == $name_to_check[($i+2)])
 	{
-		echo '<font color="red">Name can\'t contain 3 same letters one by one.</font><br /><font color="green"><u>Good:</u> M<b>oo</b>nster</font><font color="red"><br />Wrong: M<b>ooo</b>nster</font>';
+		echo '<font color="red">Name can\'t contain 3 same letters one by one.</font>';
 		exit;
 	}
-for($i = 0; $i < strlen($name); $i++)
-	if($name[$i-1] == ' ' && $name[$i+1] == ' ')
-	{
-		echo '<font color="red">Use normal name format.</font><br /><font color="green"><u>Good:</u> <b>Gesior</b></font><font color="red"><br />Wrong: <b>G e s ior</b></font>';
-		exit;
-	}
-if(substr($name, 1, 1) == ' ')
+if(substr($name_to_check, 1, 1) == ' ')
 {
-	echo '<font color="red">Use normal name format.</font><br /><font color="green"><u>Good:</u> <b>Gesior</b></font><font color="red"><br />Wrong: <b>G esior</b></font>';
+	echo '<font color="red">Use normal name format.</font>';
 	exit;
 }
-if(substr($name, -2, 1) == " ")
+if(substr($name_to_check, -2, 1) == " ")
 {
-	echo '<font color="red">Use normal name format.</font><br /><font color="green"><u>Good:</u> <b>Gesior</b></font><font color="red"><br />Wrong: <b>Gesio r</b></font>';
+	echo '<font color="red">Use normal name format.</font>';
 	exit;
 }
 $name_db = new Player();
@@ -97,5 +82,5 @@ $name_db->find($name);
 if($name_db->isLoaded())
 	echo '<font color="red"><b>Player with this name already exist.</b></font>';
 else
-	echo '<font color="green">Good. Your name will be:<br />"<b>'.htmlspecialchars(ucwords($name)).'</b>"</font>';
+	echo '<font color="green">Good. Your name will be:<br />"<b>'.htmlspecialchars($name).'</b>"</font>';
 exit;

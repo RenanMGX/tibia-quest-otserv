@@ -386,7 +386,7 @@ if($config['site']['lost_acc'])
 								$main_content .= 'Wrong e-mail format.';
 						}
 						else
-							$main_content .= 'Wrong password format. Use only a-Z, A-Z, 0-9';
+							$main_content .= 'Wrong password format. Use 6 to 40 printable characters without spaces.';
 					}
 					else
 						$main_content .= 'Wrong recovery key!';
@@ -573,7 +573,7 @@ if($config['site']['lost_acc'])
 					</TD></TR></FORM></TABLE></TABLE>';
 					}
 					else
-						$error= 'Wrong password format. Use only a-z, A-Z, 0-9.';
+						$error= 'Wrong password format. Use 6 to 40 printable characters without spaces.';
 				}
 				else
 					$error= 'Wrong code to change password.';

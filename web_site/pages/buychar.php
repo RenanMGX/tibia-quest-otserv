@@ -9,7 +9,7 @@ $main_content .= '<TABLE BORDER=1 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGC
 $getall = $SQL->query('SELECT `id`, `name`, `price`, `status` FROM `sellchar` ORDER BY `id`')or die(mysql_error());
 foreach ($getall as $tt) {
 $namer = $tt['name'];
-$queryt = $SQL->query("SELECT `name`, `vocation`, `level` FROM `players` WHERE `name` = '$namer'");
+$queryt = $SQL->query("SELECT `name`, `vocation`, `level` FROM `players` WHERE `name` = '$namer' AND `hide_char` = 0");
 foreach ($queryt as $ty) {
 if ($ty['vocation'] == 1) {
 $tu = 'Sorcerer';
@@ -63,7 +63,7 @@ $staff_free_shop = $staff_account && ((int)$staff_account['type'] >= 4 || (int)$
 if ($staff_free_shop || $user_premium_points >= $price) {
 
 $check = $SQL->query("SELECT * FROM `sellchar` WHERE `name` = '$name'") or die(mysql_error());
-$check1 = $SQL->query("SELECT * FROM `players` WHERE `name` = '$name'") or die(mysql_error());
+$check1 = $SQL->query("SELECT * FROM `players` WHERE `name` = '$name' AND `hide_char` = 0") or die(mysql_error());
 $check2 = $SQL->query("SELECT `oldid` FROM `sellchar` WHERE `name` = '$name'");
 foreach ($check as $result) {
 foreach($check1 as $res) {

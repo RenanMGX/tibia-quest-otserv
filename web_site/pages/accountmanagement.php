@@ -120,7 +120,7 @@ else
 			{
 				if(!check_password($new_password))
 				{
-					$show_msgs[] = "New password contains illegal chars (a-z, A-Z and 0-9 only!) or lenght.";
+					$show_msgs[] = "New password must contain 6 to 40 printable characters and cannot contain spaces.";
 				}
 				if(!$account_logged->isValidPassword($old_password))
 				{
@@ -645,8 +645,28 @@ function NameStateChanged()
 			document.getElementById("name_check").innerHTML=nameHttp.responseText;
 		}
 }
+
+function updateNewCharOptions()
+{
+	var selectedTown = document.querySelector("input[name=newchartown]:checked");
+	var vocationContainer = document.getElementById("newcharvocationcontainer");
+	if(!selectedTown || !vocationContainer)
+		return;
+
+	if(selectedTown.value == "6")
+	{
+		vocationContainer.style.display = "none";
+		var rookVocations = vocationContainer.querySelectorAll("input[name=newcharvocation]");
+		for(var i = 0; i < rookVocations.length; i++)
+			rookVocations[i].checked = false;
+	}
+	else
+		vocationContainer.style.display = "";
+}
+
+setTimeout(updateNewCharOptions, 0);
 </script>';
-			$newchar_name = ucwords(strtolower(trim($_POST['newcharname'])));
+			$newchar_name = trim($_POST['newcharname']);
 			$newchar_sex = $_POST['newcharsex'];
 			$newchar_vocation = $_POST['newcharvocation'];
 			$newchar_town = $_POST['newchartown'];
@@ -671,9 +691,11 @@ function NameStateChanged()
 					$main_content .= '<div class="InnerTableContainer" >          <table style="width:100%;" ><tr>';
 				if(count($config['site']['newchar_vocations']) > 1)
 				{
-					$main_content .= '<td><table class="TableContent" width="100%" ><tr class="Odd" valign="top"><td width="160"><br /><b>Select your vocation:</b></td><td><table class="TableContent" width="100%" >';
+					$main_content .= '<td id="newcharvocationcontainer"><table class="TableContent" width="100%" ><tr class="Odd" valign="top"><td width="160"><br /><b>Select your vocation:</b></td><td><table class="TableContent" width="100%" >';
 					foreach($config['site']['newchar_vocations'] as $char_vocation_key => $sample_char)
 					{
+						if($char_vocation_key == 0)
+							continue;
 						$main_content .= '<tr><td><input type="radio" name="newcharvocation" value="'.$char_vocation_key.'" ';
 						if($newchar_vocation == $char_vocation_key)
 							$main_content .= 'checked="checked" ';
@@ -686,7 +708,7 @@ function NameStateChanged()
 					$main_content .= '<td><table class="TableContent" width="100%" ><tr class="Odd" valign="top"><td width="160"><br /><b>Select your city:</b></td><td><table class="TableContent" width="100%" >';
 					foreach($config['site']['newchar_towns'] as $town_id)
 					{
-						$main_content .= '<tr><td><input type="radio" name="newchartown" value="'.$town_id.'" ';
+						$main_content .= '<tr><td><input type="radio" id="newchartown_'.$town_id.'" name="newchartown" value="'.$town_id.'" onchange="updateNewCharOptions();" ';
 						if($newchar_town == $town_id)
 							$main_content .= 'checked="checked" ';
 						$main_content .= '>'.htmlspecialchars($towns_list[$town_id]).'</td></tr>';
@@ -703,13 +725,6 @@ function NameStateChanged()
 					$newchar_errors[] = 'Please enter a name for your character!';
 				if(empty($newchar_sex) && $newchar_sex != "0")
 					$newchar_errors[] = 'Please select the sex for your character!';
-				if(count($config['site']['newchar_vocations']) > 1)
-				{
-					if(empty($newchar_vocation))
-						$newchar_errors[] = 'Please select a vocation for your character.';
-				}
-				else
-					$newchar_vocation = $config['site']['newchar_vocations'][0];
 				if(count($config['site']['newchar_towns']) > 1)
 				{
 					if(empty($newchar_town))
@@ -717,23 +732,27 @@ function NameStateChanged()
 				}
 				else
 					$newchar_town = $config['site']['newchar_towns'][0];
+				$newchar_town = (int) $newchar_town;
+				$newchar_town_check = false;
+				foreach($config['site']['newchar_towns'] as $allowed_town)
+					if($newchar_town == (int) $allowed_town)
+						$newchar_town_check = true;
+				if(!$newchar_town_check)
+					$newchar_errors[] = 'Unknown initial city. Please fill in form again.';
+				elseif($newchar_town == 6)
+					$newchar_vocation = 0;
+				else
+				{
+					$newchar_vocation = (int) $newchar_vocation;
+					if(!in_array($newchar_vocation, array(1, 2, 3, 4), true))
+						$newchar_errors[] = 'Please select a vocation for your character.';
+				}
 				if(empty($newchar_errors))
 				{
 					if(!check_name_new_char($newchar_name))
-						$newchar_errors[] = 'This name contains invalid letters, words or format. Please use only a-Z, - , \' and space.';
+						$newchar_errors[] = 'This name contains invalid letters, words or format. Use letters, numbers, spaces, hyphens, underscores, dots or apostrophes.';
 					if($newchar_sex != 1 && $newchar_sex != "0")
 						$newchar_errors[] = 'Sex must be equal <b>0 (female)</b> or <b>1 (male)</b>.';
-					if(count($config['site']['newchar_vocations']) > 1)
-					{
-						$newchar_vocation_check = FALSE;
-						foreach($config['site']['newchar_vocations'] as $char_vocation_key => $sample_char)
-							if($newchar_vocation == $char_vocation_key)
-								$newchar_vocation_check = TRUE;
-						if(!$newchar_vocation_check)
-							$newchar_errors[] = 'Unknown vocation. Please fill in form again.';
-					}
-					else
-						$newchar_vocation = 0;
 				}
 				if(empty($newchar_errors))
 				{
@@ -751,7 +770,21 @@ function NameStateChanged()
 					$char_to_copy = new Player();
 					$char_to_copy->find($char_to_copy_name);
 					if(!$char_to_copy->isLoaded())
-						$newchar_errors[] = 'Wrong characters configuration. Try again or contact with admin. ADMIN: Edit file config/config.php and set valid characters to copy names. Character to copy <b>'.htmlspecialchars($char_to_copy_name).'</b> doesn\'t exist.';
+					{
+						$fallback_template = $char_to_copy->getDatabaseHandler()->query(
+							'SELECT ' . $char_to_copy->getDatabaseHandler()->fieldName('name') .
+							' FROM ' . $char_to_copy->getDatabaseHandler()->tableName('players') .
+							' WHERE ' . $char_to_copy->getDatabaseHandler()->fieldName('deleted') . ' = 0 AND ' .
+							$char_to_copy->getDatabaseHandler()->fieldName('hide_char') . ' = 1 LIMIT 1'
+						)->fetch();
+						if(!empty($fallback_template) && !empty($fallback_template['name']))
+						{
+							$char_to_copy_name = $fallback_template['name'];
+							$char_to_copy->find($char_to_copy_name);
+						}
+						if(!$char_to_copy->isLoaded())
+							$newchar_errors[] = 'Wrong characters configuration. Try again or contact with admin. ADMIN: Edit file config/config.php and set valid characters to copy names. No valid character template exists.';
+					}
 				}
 				if(empty($newchar_errors))
 				{
@@ -768,6 +801,18 @@ function NameStateChanged()
 				    $char_to_copy->setAccount($account_logged);
 				    $char_to_copy->setSex($newchar_sex);
 				    $char_to_copy->setTown($newchar_town);
+				    if($newchar_town == 6)
+				    {
+						$char_to_copy->setVocation(0);
+						$char_to_copy->setLevel(1);
+						$char_to_copy->setExperience(0);
+				    }
+				    else
+				    {
+						$char_to_copy->setVocation($newchar_vocation);
+						$char_to_copy->setLevel(8);
+						$char_to_copy->setExperience(4200);
+				    }
 					$char_to_copy->setPosX(0);
 					$char_to_copy->setPosY(0);
 					$char_to_copy->setPosZ(0);
@@ -815,9 +860,11 @@ function NameStateChanged()
 						$main_content .= '<div class="InnerTableContainer" >          <table style="width:100%;" ><tr>';
 					if(count($config['site']['newchar_vocations']) > 1)
 					{
-						$main_content .= '<td><table class="TableContent" width="100%" ><tr class="Odd" valign="top"><td width="160"><br /><b>Select your vocation:</b></td><td><table class="TableContent" width="100%" >';
+						$main_content .= '<td id="newcharvocationcontainer"><table class="TableContent" width="100%" ><tr class="Odd" valign="top"><td width="160"><br /><b>Select your vocation:</b></td><td><table class="TableContent" width="100%" >';
 						foreach($config['site']['newchar_vocations'] as $char_vocation_key => $sample_char)
 						{
+							if($char_vocation_key == 0)
+								continue;
 							$main_content .= '<tr><td><input type="radio" name="newcharvocation" value="'.htmlspecialchars($char_vocation_key).'" ';
 							if($newchar_vocation == $char_vocation_key)
 								$main_content .= 'checked="checked" ';
@@ -830,7 +877,7 @@ function NameStateChanged()
 						$main_content .= '<td><table class="TableContent" width="100%" ><tr class="Odd" valign="top"><td width="160"><br /><b>Select your city:</b></td><td><table class="TableContent" width="100%" >';
 						foreach($config['site']['newchar_towns'] as $town_id)
 						{
-							$main_content .= '<tr><td><input type="radio" name="newchartown" value="'.htmlspecialchars($town_id).'" ';
+							$main_content .= '<tr><td><input type="radio" id="newchartown_'.$town_id.'" name="newchartown" value="'.htmlspecialchars($town_id).'" onchange="updateNewCharOptions();" ';
 							if($newchar_town == $town_id)
 								$main_content .= 'checked="checked" ';
 							$main_content .= '>'.htmlspecialchars($towns_list[$town_id]).'</td></tr>';

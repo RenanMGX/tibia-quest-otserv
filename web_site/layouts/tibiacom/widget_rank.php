@@ -1,5 +1,5 @@
 <?php
-$skills = $SQL->query('SELECT * FROM players WHERE deleted = 0 AND group_id < '.$config['site']['players_group_id_block'].' AND account_id != 1 ORDER BY level DESC LIMIT 5');
+$skills = $SQL->query('SELECT * FROM players WHERE deleted = 0 AND hide_char = 0 AND group_id < '.$config['site']['players_group_id_block'].' AND account_id != 1 ORDER BY level DESC LIMIT 5');
 ?>
 <style type="text/css" media="all">
   .Toplevelbox {

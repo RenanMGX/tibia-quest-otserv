@@ -28,7 +28,12 @@ class Player extends ObjectData
 	public function load($search_text, $search_by = self::LOADTYPE_ID)
 	{
 		if(in_array($search_by, self::$fields))
-			$search_string = $this->getDatabaseHandler()->fieldName($search_by) . ' = ' . $this->getDatabaseHandler()->quote($search_text);
+		{
+			if($search_by == self::LOADTYPE_NAME)
+				$search_string = 'LOWER(' . $this->getDatabaseHandler()->fieldName($search_by) . ') = LOWER(' . $this->getDatabaseHandler()->quote($search_text) . ')';
+			else
+				$search_string = $this->getDatabaseHandler()->fieldName($search_by) . ' = ' . $this->getDatabaseHandler()->quote($search_text);
+		}
 		else
 			new Error_Critic('', 'Wrong Player search_by type.');
 		$fieldsArray = array();

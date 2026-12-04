@@ -8,6 +8,8 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
+      SAMPLE_ACCOUNT_NAME: ${SAMPLE_ACCOUNT_NAME:-otserver_templates}
+      SAMPLE_ACCOUNT_PASSWORD: ${SAMPLE_ACCOUNT_PASSWORD:-}
       MYSQL_INITDB_SKIP_TZINFO: "yes"
     ports:
       - "3306:3306"
@@ -17,6 +19,7 @@ services:
       - ./data/mysql:/var/lib/mysql
       - ./sources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sources/schema_website.sql:/docker-entrypoint-initdb.d/02-schema-website.sql:ro
+      - ./sources/sample_characters.sql:/docker-entrypoint-initdb.d/03-sample-characters.sql:ro
       - ./docker/mysql/my.cnf:/tmp/otserver-my.cnf:ro
       - ./docker/mysql/entrypoint.sh:/usr/local/bin/otserver-mysql-entrypoint.sh:ro
     networks:
@@ -45,6 +48,8 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
+      SAMPLE_ACCOUNT_NAME: ${SAMPLE_ACCOUNT_NAME:-otserver_templates}
+      SAMPLE_ACCOUNT_PASSWORD: ${SAMPLE_ACCOUNT_PASSWORD:-}
       GAME_IP: ${GAME_IP}
       GAME_LOGIN_PORT: ${GAME_LOGIN_PORT}
       GAME_PROTOCOL_PORT: ${GAME_PROTOCOL_PORT}

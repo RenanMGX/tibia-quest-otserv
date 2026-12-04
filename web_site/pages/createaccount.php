@@ -236,9 +236,8 @@ if($action == "saveaccount")
 	if($config['site']['verify_code'])
 	{
 		//check verification code
-		$string = strtoupper($_SESSION['string']);
+		$string = isset($_SESSION['string']) ? strtoupper((string)$_SESSION['string']) : '';
 		$userstring = strtoupper($reg_code);
-		session_destroy();
 		if(empty($string))
 			$reg_form_errors[] = "Information about verification code in session is empty.";
 		else
@@ -258,7 +257,7 @@ if($action == "saveaccount")
 	elseif(!$config['site']['create_account_verify_mail'])
 	{
 		if(!check_password($reg_password))
-			$reg_form_errors[] = "Password contains illegal chars (a-z, A-Z and 0-9 only!) or lenght.";
+			$reg_form_errors[] = "Password must contain 6 to 40 printable characters and cannot contain spaces.";
 	}
 	//SECOND check
 	//check e-mail address in database
@@ -300,7 +299,15 @@ if($action == "saveaccount")
 			$reg_account->set("premdays", $config['site']['newaccount_premdays']);
 			$reg_account->set("lastday", time());
 		}
-		$reg_account->save();
+		$account_saved = $reg_account->save();
+		if(!$account_saved)
+		{
+			$database_error = !empty($reg_account->saveError) ? ' Database error: ' . htmlspecialchars($reg_account->saveError) : '';
+			$main_content .= '<div class="SmallBox"><div class="MessageContainer"><div class="ErrorMessage"><b>Account could not be created.</b>' . $database_error . '</div></div></div>';
+			echo $main_content;
+			exit;
+		}
+		unset($_SESSION['string']);
 		//show information about registration
 		if($config['site']['send_emails'] && $config['site']['create_account_verify_mail'])
 		{

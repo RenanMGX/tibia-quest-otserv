@@ -19,6 +19,53 @@ DELIMITER ;
 CALL `add_accounts_flag`;
 DROP PROCEDURE `add_accounts_flag`;
 
+DROP PROCEDURE IF EXISTS `add_accounts_compat_fields`;
+
+DELIMITER //
+CREATE PROCEDURE `add_accounts_compat_fields`()
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'key') THEN
+    ALTER TABLE `accounts` ADD COLUMN `key` varchar(40) NOT NULL DEFAULT '';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'create_ip') THEN
+    ALTER TABLE `accounts` ADD COLUMN `create_ip` int(11) NOT NULL DEFAULT 0;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'premium_points') THEN
+    ALTER TABLE `accounts` ADD COLUMN `premium_points` int(12) NOT NULL DEFAULT 0;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'location') THEN
+    ALTER TABLE `accounts` ADD COLUMN `location` varchar(255) NOT NULL DEFAULT '';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'rlname') THEN
+    ALTER TABLE `accounts` ADD COLUMN `rlname` varchar(255) NOT NULL DEFAULT '';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'email_new') THEN
+    ALTER TABLE `accounts` ADD COLUMN `email_new` varchar(255) NOT NULL DEFAULT '';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'email_new_time') THEN
+    ALTER TABLE `accounts` ADD COLUMN `email_new_time` int(11) NOT NULL DEFAULT 0;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'email_code') THEN
+    ALTER TABLE `accounts` ADD COLUMN `email_code` varchar(40) NOT NULL DEFAULT '';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'next_email') THEN
+    ALTER TABLE `accounts` ADD COLUMN `next_email` int(11) NOT NULL DEFAULT 0;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'last_post') THEN
+    ALTER TABLE `accounts` ADD COLUMN `last_post` int(11) unsigned NOT NULL DEFAULT 0;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'accounts' AND COLUMN_NAME = 'guild_points') THEN
+    ALTER TABLE `accounts` ADD COLUMN `guild_points` int(11) NOT NULL DEFAULT 0;
+  END IF;
+END//
+DELIMITER ;
+
+CALL `add_accounts_compat_fields`;
+DROP PROCEDURE `add_accounts_compat_fields`;
+
+ALTER TABLE `accounts`
+  MODIFY COLUMN `flag` varchar(32) NOT NULL DEFAULT '';
+
 CREATE TABLE IF NOT EXISTS `z_staff_web_visibility` (
   `account_id` int(11) NOT NULL,
   `hidden` tinyint(1) NOT NULL DEFAULT 0,

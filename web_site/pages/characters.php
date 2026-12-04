@@ -29,6 +29,19 @@ if(!empty($name) && empty($stop_character_search))
 	$player->find($name);
 	if($player->isLoaded())
 	{
+		$can_view_hidden = false;
+		if($logged)
+		{
+			$viewer = $SQL->query('SELECT type, page_access FROM accounts WHERE id=' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
+			if($viewer && ((int)$viewer['type'] >= 4 || (int)$viewer['page_access'] >= 100))
+				$can_view_hidden = true;
+		}
+		if($player->isHidden() && !$can_view_hidden)
+		{
+			$main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%"><tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white"><b>Personagem indisponível</b></td></tr><tr bgcolor="' . $config['site']['lightborder'] . '"><td>Este personagem não está disponível para consulta pública.</td></tr></table>';
+		}
+		else
+		{
 		$number_of_rows = 0;
 		$account = $player->getAccount();
 		$skull = '';
@@ -264,6 +277,7 @@ if(!empty($name) && empty($stop_character_search))
 				}
 			}
 			$main_content .= '</TABLE></TD><TD><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=10 HEIGHT=1 BORDER=0></TD></TR></TABLE>';
+		}
 		}
 	}
 	else

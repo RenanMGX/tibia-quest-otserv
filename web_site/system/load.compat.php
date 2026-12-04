@@ -86,9 +86,11 @@ function password_ency($password, $account = null)
 
 function check_name($name)
 {
-	$name = (string) $name;
-	$temp = strspn("$name", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM- [ ] '");
+	$name = trim((string) $name);
+	$temp = strspn("$name", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0123456789- _. '");
 	if($temp != strlen($name))
+		return false;
+	if(strlen($name) < 1)
 		return false;
 	if(strlen($name) > 25)
 		return false;
@@ -115,11 +117,18 @@ function check_name_new_char($name)
 	$name = (string) $name;
 	$name_to_check = strtolower($name);
 	//first word can't be:
-	$first_words_blocked = array('gm ','cm ', 'god ','tutor ', "'", '-');
+	$first_words_blocked = array('gm ', 'cm ', 'god ', 'admin ', 'administrator ', 'administrador ', 'gamemaster ', 'game master ', 'game-master ', 'tutor ', "'", '-');
 	//names blocked:
-	$names_blocked = array('gm','cm', 'god', 'tutor');
+	$names_blocked = array('gm', 'cm', 'god', 'admin', 'administrator', 'administrador', 'gamemaster', 'tutor');
 	//name can't contain:
-	$words_blocked = array('gamemaster', 'game master', 'game-master', "game'master", '--', "''","' ", " '", '- ', ' -', "-'", "'-", 'fuck', 'sux', 'suck', 'noob', 'tutor');
+	$words_blocked = array(
+		'gamemaster', 'game master', 'game-master', "game'master", 'administrator', 'administrador',
+		'--', "''", "' ", " '", '- ', ' -', "-'", "'-", 'fuck', 'sux', 'suck', 'noob', 'tutor',
+		'admin', 'god', 'porra', 'caralho', 'caralh', 'foda', 'fdp', 'puta', 'putinha', 'vadia',
+		'buceta', 'bosta', 'merda', 'viado', 'viad', 'otario', 'otaria', 'retardado', 'retardada',
+		'arrombado', 'arrombada', 'desgraca', 'desgraça', 'filho da puta', 'filha da puta', 'cu',
+		'corno', 'corna', 'babaca', 'idiota', 'imbecil', 'pau'
+	);
 	foreach($first_words_blocked as $word)
 		if($word == substr($name_to_check, 0, strlen($word)))
 			return false;
@@ -144,7 +153,7 @@ function check_name_new_char($name)
 	for($i = 0; $i < strlen($name_to_check); $i++)
 		if($name_to_check[$i-1] == ' ' && $name_to_check[$i+1] == ' ')
 			return false;
-	$temp = strspn("$name", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM- '");
+	$temp = strspn("$name", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM0123456789- _. '");
 	if ($temp != strlen($name))
 		return false;
 	if(strlen($name) < 1)
@@ -191,10 +200,11 @@ function check_guild_name($name)
 function check_password($pass)
 {
 	$pass = (string) $pass;
-	$temp = strspn("$pass", "qwertyuiopasdfghjklzxcvbnmQWERTYUIOPASDFGHJKLZXCVBNM1234567890");
-	if($temp != strlen($pass))
+	if(strlen($pass) < 6 || strlen($pass) > 40)
 		return false;
-	if(strlen($pass) > 40)
+	if(preg_match('/[\x00-\x20\x7F]/', $pass))
+		return false;
+	if(!preg_match('/^[\x21-\x7E]+$/', $pass))
 		return false;
 
 	return true;

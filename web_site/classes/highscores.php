@@ -57,6 +57,7 @@ class Highscores extends DatabaseList
 		$this->addExtraField(new SQL_Field('flag', 'accounts'));
 		$this->addExtraField(new SQL_Field('skill_' . $this->skillType, 'players', 'value'));
 		$filter = new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::EQUAL, new SQL_Field('id', 'accounts'));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('hide_char', 'players'), SQL_Filter::EQUAL, 0));
 
 		if($this->vocation != '')
 			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));
@@ -79,6 +80,7 @@ class Highscores extends DatabaseList
 		$this->addOrder(new SQL_Order(new SQL_Field('manaspent'), SQL_Order::DESC));
 		$this->addExtraField(new SQL_Field('flag', 'accounts'));
 		$filter = new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::EQUAL, new SQL_Field('id', 'accounts'));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('hide_char', 'players'), SQL_Filter::EQUAL, 0));
 
 		if($this->vocation != '')
 			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));
@@ -100,6 +102,7 @@ class Highscores extends DatabaseList
 		$this->addOrder(new SQL_Order(new SQL_Field('experience'), SQL_Order::DESC));
 		$this->addExtraField(new SQL_Field('flag', 'accounts'));
 		$filter = new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::EQUAL, new SQL_Field('id', 'accounts'));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('hide_char', 'players'), SQL_Filter::EQUAL, 0));
 
 		if($this->vocation != '')
 			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));

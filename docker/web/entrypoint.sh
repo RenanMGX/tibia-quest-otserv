@@ -1,1 +1,25 @@
-﻿#!/bin/shset -eecho "Starting PHP-FPM and Nginx..."# Wait for database to be readyecho "Waiting for MySQL connection..."max_attempts=30attempt=0while [ $attempt -lt $max_attempts ]; do    if nc -z "${MYSQL_HOST}" "${MYSQL_PORT}" 2>/dev/null; then        echo "MySQL is ready!"        break    fi    attempt=$((attempt + 1))    echo "Attempt $attempt/$max_attempts: Waiting for MySQL..."    sleep 2doneif [ $attempt -eq $max_attempts ]; then    echo "ERROR: Could not connect to MySQL after $max_attempts attempts"    exit 1fi# Display configuration infoecho "========================================"echo "Website Configuration:"echo "MySQL Host: ${MYSQL_HOST}:${MYSQL_PORT}"echo "MySQL Database: ${MYSQL_DATABASE}"echo "========================================"# Start PHP-FPM in backgroundecho "Starting PHP-FPM..."php-fpm -D# Start Nginx in foregroundecho "Starting Nginx..."nginx -g "daemon off;"
+#!/bin/sh
+set -e
+
+echo "Starting OTServer Web Service..."
+echo "Waiting for MySQL connection..."
+
+max_attempts=30
+attempt=0
+while [ "$attempt" -lt "$max_attempts" ]; do
+	if nc -z "$MYSQL_HOST" "$MYSQL_PORT" 2>/dev/null; then
+		break
+	fi
+	attempt=$((attempt + 1))
+	sleep 2
+done
+
+if [ "$attempt" -eq "$max_attempts" ]; then
+	echo "ERROR: Could not connect to MySQL after $max_attempts attempts"
+	exit 1
+fi
+
+php /setup_sample_account.php
+
+echo "Starting supervisord..."
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
