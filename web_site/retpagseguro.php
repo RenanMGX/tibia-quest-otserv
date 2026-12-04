@@ -1,9 +1,9 @@
 <?PHP
-$host = "localhost"; /* HOST */
-$user = "root"; /* USER */
-$passwd = "5YqbRWWFTNQvVnsG"; /* PASSWORD */
-$db = "servidor"; /* DB */
-$retorno_token = '92E834DA341F414E9DEC5B54351CBFE3'; // Token gerado pelo PagSeguro
+$host = getenv('MYSQL_HOST') ?: 'otserver-db'; /* HOST */
+$user = getenv('MYSQL_USER') ?: 'otserver'; /* USER */
+$passwd = getenv('MYSQL_PASSWORD') ?: ''; /* PASSWORD */
+$db = getenv('MYSQL_DATABASE') ?: 'otserv'; /* DB */
+$retorno_token = getenv('PAGSEGURO_RETORNO_TOKEN') ?: '';
 ##############################################################
 #                         CONFIGURAÇÕES
 ##############################################################

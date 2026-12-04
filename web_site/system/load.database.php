@@ -35,5 +35,22 @@ if(Website::getServerConfig()->isSetKey(SERVERCONFIG_SQL_PASS))
 else
 	new Error_Critic('#E-7', 'There is no key <b>' . SERVERCONFIG_SQL_PASS . '</b> in server config file.');
 
+$envSqlHost = getenv('MYSQL_HOST');
+$envSqlPort = getenv('MYSQL_PORT');
+$envSqlDatabase = getenv('MYSQL_DATABASE');
+$envSqlUser = getenv('MYSQL_USER');
+$envSqlPassword = getenv('MYSQL_PASSWORD');
+
+if ($envSqlHost !== false && $envSqlHost !== '')
+	Website::getDBHandle()->setDatabaseHost($envSqlHost);
+if ($envSqlPort !== false && $envSqlPort !== '')
+	Website::getDBHandle()->setDatabasePort($envSqlPort);
+if ($envSqlDatabase !== false && $envSqlDatabase !== '')
+	Website::getDBHandle()->setDatabaseName($envSqlDatabase);
+if ($envSqlUser !== false && $envSqlUser !== '')
+	Website::getDBHandle()->setDatabaseUsername($envSqlUser);
+if ($envSqlPassword !== false)
+	Website::getDBHandle()->setDatabasePassword($envSqlPassword);
+
 Website::setPasswordsEncryption(Website::getServerConfig()->getValue('passwordType'));
 $SQL = Website::getDBHandle();

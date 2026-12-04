@@ -66,8 +66,8 @@ maxMarketOffersAtATimePerPlayer = 100
 
 -- MySQL
 mysqlHost = "otserver-db"
-mysqlUser = "root"
-mysqlPass = "deluxe50"
+mysqlUser = "otserver"
+mysqlPass = ""
 mysqlDatabase = "otserv"
 mysqlPort = "3306"
 passwordType = "sha1"
