@@ -5,12 +5,17 @@ echo "Starting OTServer Game Server..."
 
 OTSERVER_PATH="/opt/otserver"
 
-# Wait for MySQL to be ready
+# Wait for MySQL to accept authenticated queries
 echo "Waiting for MySQL connection..."
-max_attempts=30
+max_attempts=60
 attempt=0
 while [ $attempt -lt $max_attempts ]; do
-    if nc -z "${MYSQL_HOST}" "${MYSQL_PORT}" 2>/dev/null; then
+    if MYSQL_PWD="${MYSQL_PASSWORD}" mysql \
+        --host="${MYSQL_HOST}" \
+        --port="${MYSQL_PORT}" \
+        --user="${MYSQL_USER}" \
+        --database="${MYSQL_DATABASE}" \
+        --execute="SELECT 1" >/dev/null 2>&1; then
         echo "MySQL is ready!"
         break
     fi

@@ -42,10 +42,6 @@ bool Database::connect()
 		return false;
 	}
 
-	// automatic reconnect
-	unsigned char reconnect = 1;
-	mysql_options(handle, MYSQL_OPT_RECONNECT, &reconnect);
-
 	// connects to database
 	if (!mysql_real_connect(handle, g_config.getString(ConfigManager::MYSQL_HOST).c_str(), g_config.getString(ConfigManager::MYSQL_USER).c_str(), g_config.getString(ConfigManager::MYSQL_PASS).c_str(), g_config.getString(ConfigManager::MYSQL_DB).c_str(), g_config.getNumber(ConfigManager::SQL_PORT), g_config.getString(ConfigManager::MYSQL_SOCK).c_str(), 0)) {
 		std::cout << std::endl << "MySQL Error Message: " << mysql_error(handle) << std::endl;
@@ -57,6 +53,43 @@ bool Database::connect()
 		maxPacketSize = result->getNumber<uint64_t>("Value");
 	}
 	return true;
+}
+
+bool Database::reconnect()
+{
+	if (handle != nullptr) {
+		mysql_close(handle);
+		handle = nullptr;
+	}
+
+	for (size_t attempt = 1; attempt <= 60; ++attempt) {
+		handle = mysql_init(nullptr);
+		if (handle != nullptr &&
+		    mysql_real_connect(handle,
+		                       g_config.getString(ConfigManager::MYSQL_HOST).c_str(),
+		                       g_config.getString(ConfigManager::MYSQL_USER).c_str(),
+		                       g_config.getString(ConfigManager::MYSQL_PASS).c_str(),
+		                       g_config.getString(ConfigManager::MYSQL_DB).c_str(),
+		                       g_config.getNumber(ConfigManager::SQL_PORT),
+		                       g_config.getString(ConfigManager::MYSQL_SOCK).c_str(),
+		                       0)) {
+			std::cout << "[Info - MySQL] Reconnected successfully after attempt " << attempt << "." << std::endl;
+			return true;
+		}
+
+		std::cout << "[Warning - MySQL] Reconnect attempt " << attempt << "/60";
+		if (handle != nullptr) {
+			std::cout << ": " << mysql_error(handle);
+			mysql_close(handle);
+			handle = nullptr;
+		}
+		std::cout << std::endl;
+
+		std::this_thread::sleep_for(std::chrono::seconds(1));
+	}
+
+	std::cout << "[Error - MySQL] Could not reconnect after 60 attempts." << std::endl;
+	return false;
 }
 
 bool Database::beginTransaction()
@@ -107,10 +140,13 @@ bool Database::executeQuery(const std::string& query)
 			success = false;
 			break;
 		}
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		if (!reconnect()) {
+			success = false;
+			break;
+		}
 	}
 
-	MYSQL_RES* m_res = mysql_store_result(handle);
+	MYSQL_RES* m_res = handle != nullptr ? mysql_store_result(handle) : nullptr;
 	databaseLock.unlock();
 
 	if (m_res) {
@@ -131,7 +167,10 @@ DBResult_ptr Database::storeQuery(const std::string& query)
 		if (error != CR_SERVER_LOST && error != CR_SERVER_GONE_ERROR && error != CR_CONN_HOST_ERROR && error != 1053/*ER_SERVER_SHUTDOWN*/ && error != CR_CONNECTION_ERROR) {
 			break;
 		}
-		std::this_thread::sleep_for(std::chrono::seconds(1));
+		if (!reconnect()) {
+			databaseLock.unlock();
+			return nullptr;
+		}
 	}
 
 	// we should call that every time as someone would call executeQuery('SELECT...')
@@ -141,6 +180,10 @@ DBResult_ptr Database::storeQuery(const std::string& query)
 		std::cout << "[Error - mysql_store_result] Query: " << query << std::endl << "Message: " << mysql_error(handle) << std::endl;
 		auto error = mysql_errno(handle);
 		if (error != CR_SERVER_LOST && error != CR_SERVER_GONE_ERROR && error != CR_CONN_HOST_ERROR && error != 1053/*ER_SERVER_SHUTDOWN*/ && error != CR_CONNECTION_ERROR) {
+			databaseLock.unlock();
+			return nullptr;
+		}
+		if (!reconnect()) {
 			databaseLock.unlock();
 			return nullptr;
 		}

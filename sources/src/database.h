@@ -130,6 +130,7 @@ class Database
 		bool commit();
 
 	private:
+		bool reconnect();
 		MYSQL* handle = nullptr;
 		std::recursive_mutex databaseLock;
 		uint64_t maxPacketSize = 1048576;
