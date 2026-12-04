@@ -89,7 +89,7 @@ $config['site']['generate_new_reckey'] = false;
 $config['site']['generate_new_reckey_price'] = 500;
 
 # PAGE: guilds.php
-$config['site']['guild_need_level'] = 1;
+$config['site']['guild_need_level'] = envInt('GAME_LEVEL_TO_CREATE_GUILD', 1);
 $config['site']['guild_need_pacc'] = false;
 $config['site']['guild_image_size_kb'] = 50;
 $config['site']['guild_description_chars_limit'] = 2000;

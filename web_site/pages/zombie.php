@@ -1,4 +1,4 @@
-<img id="ContentBoxHeadline" class="Title" src="headline.php?txt=Zombie%20Event" alt="Contentbox headline">
+<img id="ContentBoxHeadline" class="Title" src="pages/headline.php?txt=Zombie%20Event" alt="Contentbox headline">
 <html>
 <center>
 <td>

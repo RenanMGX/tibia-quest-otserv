@@ -22,13 +22,13 @@
 <table style='width:90%;margin-left:auto;margin-right:auto'>
 <tr bgcolor='#505050'><td colspan='2' style='color:white;font-weight:bold'><img src='/images/estr.gif'/> Bosses que fazem parte desse sistema</td></tr>
 <table style='width:90%;margin-left:auto;margin-right:auto'>
-<tr bgcolor='#D4C0A1'><td style='font-weight:bold;width:120px'><center><img src='http://tibiawiki.com.br/images/0/0f/Ferumbras.gif'/><br><u>Ferumbras<br></center></u><br>
-<td style='font-weight:bold;width:120px'><center><img src='http://tibiawiki.com.br/images/c/ce/Orshabaal.gif'/><br><u>Orshabaal<br></center></u><br></td>
-<td style='font-weight:bold;width:120px'><center><img src='http://tibiawiki.com.br/images/c/ce/Morgaroth.gif'/><br><u>Morgaroth<br></center></u><br></td>
-<td style='font-weight:bold;width:120px'><center><img src='http://tibiawiki.com.br/images/5/5e/Ghazbaran.gif'/><br><u>Ghazbaran<br></center></u><br></td>
-<td style='font-weight:bold;width:120px'><center><img src='http://tibiawiki.com.br/images/6/63/Gaz%27Haragoth.gif'/><br><u>Gaz'haragoth</u><br></center></td></tr></table>
+<tr bgcolor='#D4C0A1'><td style='font-weight:bold;width:120px'><center><img src='/images/originals/Ferumbras.gif'/><br><u>Ferumbras<br></center></u><br>
+<td style='font-weight:bold;width:120px'><center><img src='/images/originals/Orshabaal.gif'/><br><u>Orshabaal<br></center></u><br></td>
+<td style='font-weight:bold;width:120px'><center><img src='/images/originals/Morgaroth.gif'/><br><u>Morgaroth<br></center></u><br></td>
+<td style='font-weight:bold;width:120px'><center><img src='/images/originals/Ghazbaran.gif'/><br><u>Ghazbaran<br></center></u><br></td>
+<td style='font-weight:bold;width:120px'><center><img src='/images/originals/Gaz%27Haragoth.gif'/><br><u>Gaz'haragoth</u><br></center></td></tr></table>
 <table style='width:90%;margin-left:auto;margin-right:auto'>
-<tr bgcolor='#D4C0A1'><td style='font-weight:bold;width:120px'><center><img src='http://tibiawiki.com.br/images/2/2f/Mad_Mage.gif'/><br><u>Mad Mage<br></center></u><br></td>
+<tr bgcolor='#D4C0A1'><td style='font-weight:bold;width:120px'><center><img src='/images/originals/Mad_Mage.gif'/><br><u>Mad Mage<br></center></u><br></td>
 <td style='font-weight:bold;width:120px'><center><img src='/images/branco.gif'/><br><br></center></u><br></td>
 <td style='font-weight:bold;width:120px'><center><img src='/images/branco.gif'/><br><br></center></u><br></td>
 <td style='font-weight:bold;width:120px'><center><img src='/images/branco.gif'/><br><br></center></u><br></td>

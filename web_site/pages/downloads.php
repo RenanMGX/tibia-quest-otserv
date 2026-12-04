@@ -12,7 +12,7 @@ $main_content .= '
 			<table width="100%">
 				<tr>
 					<td style="text-align:center;">
-						<img style="width:180px;height:180px;border:0;" src="layouts/united/images/content/download_windows.gif" alt="Tibia 10.98 client" />
+						<img style="width:180px;height:180px;border:0;" src="layouts/tibiacom/images/content/download_windows.gif" alt="Tibia 10.98 client" />
 					</td>
 				</tr>
 				<tr>
