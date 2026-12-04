@@ -1,3 +1,5 @@
 function onUpdateDatabase()
-	return false
+	print("> Updating database to version 22 (adding special skill columns)")
+	db.query("ALTER TABLE `players` ADD COLUMN `skill_critical_hit_chance` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_critical_hit_chance_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_critical_hit_damage` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_critical_hit_damage_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_chance` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_chance_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_amount` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_amount_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_chance` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_chance_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_amount` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_amount_tries` bigint(20) unsigned NOT NULL DEFAULT 0")
+	return true
 end

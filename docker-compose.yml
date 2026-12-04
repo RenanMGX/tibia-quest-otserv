@@ -56,10 +56,14 @@ services:
       SAMPLE_ACCOUNT_NAME: ${SAMPLE_ACCOUNT_NAME:-otserver_templates}
       SAMPLE_ACCOUNT_PASSWORD: ${SAMPLE_ACCOUNT_PASSWORD:-}
       GAME_IP: ${GAME_IP}
+      GAME_PUBLIC_HOST: ${GAME_PUBLIC_HOST:-127.0.0.1}
       GAME_LOGIN_PORT: ${GAME_LOGIN_PORT}
       GAME_PROTOCOL_PORT: ${GAME_PROTOCOL_PORT}
       GAME_STATUS_PORT: ${GAME_STATUS_PORT}
       GAME_CAST_PORT: ${GAME_CAST_PORT}
+      GAME_CLIENT_VERSION_MIN: ${GAME_CLIENT_VERSION_MIN:-1097}
+      GAME_CLIENT_VERSION_MAX: ${GAME_CLIENT_VERSION_MAX:-1098}
+      GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-10.98}
       GAME_BIND_ONLY_GLOBAL_ADDRESS: ${GAME_BIND_ONLY_GLOBAL_ADDRESS:-false}
       GAME_PASSWORD_TYPE: ${GAME_PASSWORD_TYPE:-sha1}
       GAME_MYSQL_SOCKET: ${GAME_MYSQL_SOCKET:-}
@@ -139,6 +143,20 @@ services:
       timeout: 5s
       retries: 5
 
+  # Preconfigured Client Download Service
+  otserver-client:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.client
+      args:
+        GAME_PUBLIC_HOST: ${GAME_PUBLIC_HOST:-127.0.0.1}
+        GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
+        GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
+    container_name: otserver-client
+    networks:
+      - otserver-net
+    restart: unless-stopped
+
   # Website Service (PHP + Nginx)
   otserver-web:
     env_file:
@@ -149,6 +167,8 @@ services:
     container_name: otserver-web
     depends_on:
       otserver-db:
+        condition: service_healthy
+      otserver-client:
         condition: service_healthy
     environment:
       MYSQL_HOST: ${MYSQL_HOST}

@@ -26,6 +26,7 @@ Makefile
 *.so
 *.exe
 *.out
+!client/source/Tibia.exe
 
 # Database and backups
 backups/

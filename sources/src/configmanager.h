@@ -59,6 +59,7 @@ class ConfigManager
 			URL,
 			LOCATION,
 			IP,
+			PUBLIC_HOST,
 			MOTD,
 			WORLD_TYPE,
 			MYSQL_HOST,

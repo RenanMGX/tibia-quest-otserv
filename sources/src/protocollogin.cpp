@@ -67,7 +67,7 @@ void ProtocolLogin::addWorldInfo(OutputMessage_ptr& output, const std::string& a
 
 	output->addByte(0); // world id
 	output->addString(g_config.getString(ConfigManager::SERVER_NAME));
-	output->addString(g_config.getString(ConfigManager::IP));
+	output->addString(g_config.getString(ConfigManager::PUBLIC_HOST));
 
 	if (isLiveCastLogin) {
 		output->add<uint16_t>(g_config.getNumber(ConfigManager::LIVE_CAST_PORT));

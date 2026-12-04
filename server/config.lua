@@ -31,6 +31,7 @@ statusProtocolPort = tonumber(os.getenv("GAME_STATUS_PORT")) or 7171
 maxPlayers = tonumber(os.getenv("GAME_MAX_PLAYERS")) or 2100
 clientVersionMin = tonumber(os.getenv("GAME_CLIENT_VERSION_MIN")) or 1097
 clientVersionMax = tonumber(os.getenv("GAME_CLIENT_VERSION_MAX")) or 1098
+clientVersionStr = os.getenv("GAME_CLIENT_VERSION_STR") or "10.98"
 motd = os.getenv("GAME_MOTD") or "Bem vindo ao OTServer!"
 onePlayerOnlinePerAccount = (os.getenv("GAME_ONE_PLAYER_ONLINE_PER_ACCOUNT") or "true") == "true"
 allowClones = (os.getenv("GAME_ALLOW_CLONES") or "false") == "true"
