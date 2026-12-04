@@ -201,8 +201,31 @@ function Player:onGainExperience(source, exp, rawExp)
 		self:addCondition(soulCondition)
 	end
 
-	-- Apply experience stage multiplier
-	exp = exp * Game.getExperienceStage(self:getLevel())
+ 	-- Rookgaard uses a separate, moderate introductory multiplier until level 8.
+	if self:getLevel() <= 8 and self:getVocation():getId() == VOCATION_NONE then
+		exp = exp * configManager.getNumber(configKeys.RATE_ROOK_EXPERIENCE)
+	else
+ 		local level = self:getLevel()
+ 		local stageMultiplier
+
+ 		if level <= 20 then
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_9_20")) or 100
+ 		elseif level <= 50 then
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_21_50")) or 80
+ 		elseif level <= 100 then
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_51_100")) or 60
+ 		elseif level <= 180 then
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_101_180")) or 40
+ 		elseif level <= 250 then
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_181_250")) or 20
+ 		elseif level <= 350 then
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_251_350")) or 10
+ 		else
+ 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_351_PLUS")) or 5
+ 		end
+
+ 		exp = exp * stageMultiplier
+	end
 
 	-- Stamina modifier
 	if configManager.getBoolean(configKeys.STAMINA_SYSTEM) then

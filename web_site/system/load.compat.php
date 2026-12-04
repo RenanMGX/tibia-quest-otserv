@@ -41,6 +41,32 @@ if(!ONLY_PAGE)
 	// group of acc. logged
 	if(Visitor::isLogged())
 		$group_id_of_acc_logged = Visitor::getAccount()->getPageAccess();
+
+	$protected_subtopics = array(
+		'accountmanagement',
+		'adminpanel',
+		'admin_panel',
+		'buychar',
+		'buypoints',
+		'confirmacao',
+		'donate',
+		'helpdesk',
+		'paypal',
+		'sellchar',
+		'shopguild',
+		'shopsystem',
+		'store',
+		'storeaddons',
+		'storedeposito',
+		'storemounts',
+		'storepaypal'
+	);
+
+	if(!$logged && in_array($subtopic, $protected_subtopics, true) && $subtopic !== 'accountmanagement')
+	{
+		header('Location: index.php?subtopic=accountmanagement&expired=1');
+		exit;
+	}
 }
 $layout_name = './layouts/' . Website::getWebsiteConfig()->getValue('layout');
 
@@ -261,7 +287,10 @@ if(!ONLY_PAGE)
 	{
 		$config['status']['serverStatus_checkInterval'] = $statustimeout+3;
 		$config['status']['serverStatus_lastCheck'] = time();
-		$statusInfo = new ServerStatus($config['server']['publicHost'], $config['server']['statusProtocolPort'], 1);
+		$statusHost = getenv('GAME_STATUS_HOST');
+		if($statusHost === false || trim($statusHost) === '')
+			$statusHost = $config['server']['publicHost'];
+		$statusInfo = new ServerStatus($statusHost, $config['server']['statusProtocolPort'], 1);
 		if($statusInfo->isOnline())
 		{
 			$config['status']['serverStatus_online'] = 1;

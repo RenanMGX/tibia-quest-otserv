@@ -91,7 +91,7 @@ $main_content .= '</div>
 				<div class="admin-status-list">
 					<div><span><i class="admin-status-dot online"></i>Website</span><strong class="status-ok">Online</strong></div>
 					<div><span><i class="admin-status-dot online"></i>Banco de dados</span><strong class="status-ok">Conectado</strong></div>
-					<div><span><i class="admin-status-dot ' . ($stats['online_players'] > 0 ? 'online' : 'warning') . '"></i>Servidor do jogo</span><strong>' . ($stats['online_players'] > 0 ? 'Jogadores ativos' : 'Sem atividade') . '</strong></div>
+					<div><span><i class="admin-status-dot ' . ($config['status']['serverStatus_online'] == 1 ? 'online' : 'offline') . '"></i>Servidor do jogo</span><strong>' . ($config['status']['serverStatus_online'] == 1 ? 'Online - ' . (int)$config['status']['serverStatus_players'] . ' jogadores' : 'Offline') . '</strong></div>
 				</div>
 			</article>
 

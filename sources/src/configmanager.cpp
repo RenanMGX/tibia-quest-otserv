@@ -108,6 +108,7 @@ bool ConfigManager::load()
 	integer[DEFAULT_DESPAWNRANGE] = getGlobalNumber(L, "deSpawnRange", 2);
 	integer[DEFAULT_DESPAWNRADIUS] = getGlobalNumber(L, "deSpawnRadius", 50);
 	integer[RATE_EXPERIENCE] = getGlobalNumber(L, "rateExp", 5);
+	integer[RATE_ROOK_EXPERIENCE] = getGlobalNumber(L, "rateRookExp", 2);
 	integer[RATE_SKILL] = getGlobalNumber(L, "rateSkill", 3);
 	integer[RATE_LOOT] = getGlobalNumber(L, "rateLoot", 2);
 	integer[RATE_MAGIC] = getGlobalNumber(L, "rateMagic", 3);

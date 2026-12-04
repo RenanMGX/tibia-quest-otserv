@@ -143,6 +143,15 @@ class ConfigLUA extends Errors // NOT SAFE CLASS, LUA CONFIG CAN BE EXECUTED AS 
 							$this->config[ $key ] = ($value == 'true') ? true : false;
 						else
 						{
+							if(strpos($value, 'os.getenv') !== false)
+							{
+								$luaValue = $this->parseLuaValue($value);
+								if($luaValue !== null)
+								{
+									$this->config[$key] = $luaValue;
+									continue;
+								}
+							}
 							foreach($this->config as $tmp_key => $tmp_value) // load values definied by other keys, like: dailyFragsToBlackSkull = dailyFragsToRedSkull
 								$value = str_replace($tmp_key, $tmp_value, $value);
 							$ret = @eval("return $value;");
@@ -155,6 +164,58 @@ class ConfigLUA extends Errors // NOT SAFE CLASS, LUA CONFIG CAN BE EXECUTED AS 
 					}
 				}
 			}
+	}
+
+	private function parseLuaValue($value)
+	{
+	if(!preg_match('/os\\.getenv\\("([^"]+)"\\)/', $value, $environmentMatch))
+		return null;
+
+	$environmentName = $environmentMatch[1];
+	$environmentValue = getenv($environmentName);
+
+	if(strpos($value, ' == "true"') !== false)
+	{
+		if($environmentValue !== false && $environmentValue !== '')
+			return strtolower($environmentValue) === 'true';
+		return strpos($value, 'or "false"') !== false ? false : true;
+	}
+
+	$fallback = null;
+	$orPosition = strrpos($value, ' or ');
+	if($orPosition !== false)
+		$fallback = trim(substr($value, $orPosition + 4));
+
+	if(strpos($value, 'tonumber(') === 0)
+	{
+		if($environmentValue !== false && $environmentValue !== '' && is_numeric($environmentValue))
+			return (float) $environmentValue;
+		if($fallback !== null)
+		{
+			if(is_numeric($fallback))
+				return (float) $fallback;
+			if(preg_match('/^[0-9+\-*\/().\s]+$/', $fallback))
+				return (float) eval('return ' . $fallback . ';');
+		}
+		return null;
+	}
+
+	if($environmentValue !== false && $environmentValue !== '')
+		return (string) $environmentValue;
+	if($fallback !== null)
+	{
+		$fallback = trim($fallback);
+		if(strlen($fallback) >= 2 && $fallback[0] === '"' && substr($fallback, -1) === '"')
+			return substr($fallback, 1, -1);
+		if($fallback === 'true')
+			return true;
+		if($fallback === 'false')
+			return false;
+		if(is_numeric($fallback))
+			return (float) $fallback;
+	}
+
+	return null;
 	}
 
 	public function getValue($key)

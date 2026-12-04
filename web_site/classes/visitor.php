@@ -83,6 +83,10 @@ class Visitor
 		self::$loginPassword = null;
 		self::$account = new Account();
 		self::$loginState = self::LOGINSTATE_NOT_TRIED;
+		$_SESSION = array();
+		if(isset($_COOKIE[session_name()]))
+			setcookie(session_name(), '', time() - 3600, '/');
+		session_destroy();
 	}
 
 	public static function getIP()

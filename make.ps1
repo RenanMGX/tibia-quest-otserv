@@ -21,6 +21,9 @@ function Show-Help {
     Write-Host "  make.ps1 restart         Reiniciar todos os servicos"
     Write-Host "  make.ps1 stop            Parar sem remover containers"
     Write-Host "  make.ps1 start           Iniciar containers parados"
+    Write-Host "  make.ps1 stop-game       Parar apenas o game server"
+    Write-Host "  make.ps1 start-game      Iniciar apenas o game server"
+    Write-Host "  make.ps1 restart-game    Reiniciar apenas o game server"
     Write-Host ""
     Write-Host "BUILD:" -ForegroundColor Yellow
     Write-Host "  make.ps1 build           Build de todas as imagens"
@@ -123,6 +126,24 @@ function Execute-Restart {
     Write-Host "Restarting services..." -ForegroundColor Yellow
     & $COMPOSE restart
     Write-Host "[OK] Services restarted" -ForegroundColor Green
+}
+
+function Execute-StopGame {
+    Write-Host "Stopping game server..." -ForegroundColor Yellow
+    & $COMPOSE stop otserver-game
+    Write-Host "[OK] Game server stopped" -ForegroundColor Green
+}
+
+function Execute-StartGame {
+    Write-Host "Starting game server..." -ForegroundColor Green
+    & $COMPOSE start otserver-game
+    Write-Host "[OK] Game server started" -ForegroundColor Green
+}
+
+function Execute-RestartGame {
+    Write-Host "Restarting game server..." -ForegroundColor Yellow
+    & $COMPOSE restart otserver-game
+    Write-Host "[OK] Game server restarted" -ForegroundColor Green
 }
 
 function Execute-BuildGame {
@@ -324,6 +345,9 @@ switch -CaseSensitive ($Command.ToLower()) {
     "stop" { Execute-Stop }
     "start" { Execute-Start }
     "restart" { Execute-Restart }
+    "stop-game" { Execute-StopGame }
+    "start-game" { Execute-StartGame }
+    "restart-game" { Execute-RestartGame }
     "build-game" { Execute-BuildGame }
     "build-web" { Execute-BuildWeb }
     "logs" { Execute-Logs }

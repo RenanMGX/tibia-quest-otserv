@@ -146,12 +146,11 @@ function showSpoiler(obj)
 <div id="LoginBottom" class="Loginstatus" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif)" ></div>
 </div>
 <div id="SocialLinkup" class="Submenu">
-  <a href="https://www.facebook.com/materiaotglobal/" target="_blank">
-  <div style="background-color: rgb(13, 46, 43);" id="submenu_bug" class="Submenuitem" onmouseover="MouseOverSubmenuItem(this)" onmouseout="MouseOutSubmenuItem(this)">
+  <a href="https://tibiawiki.com.br/" target="_blank" rel="noopener">
+  <div style="background-color: rgb(13, 46, 43);" id="submenu_tibiawiki" class="Submenuitem" onmouseover="MouseOverSubmenuItem(this)" onmouseout="MouseOutSubmenuItem(this)">
     <div class="LeftChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
-    <div id="ActiveSubmenuItemIcon_bug" class="ActiveSubmenuItemIcon"></div>
-  <img class="SocialLinkupLogo" src="./layouts/tibiacom/images/mini_face.png">
-    <div class="SubmenuitemLabel"><font style="center">Facebook Oficial</font></div>
+    <div id="ActiveSubmenuItemIcon_tibiawiki" class="ActiveSubmenuItemIcon"></div>
+    <div class="SubmenuitemLabel" style="padding-left: 10px;"><font style="center">Tibia Wiki</font></div>
     <div class="RightChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
   </div>
 </a>
@@ -644,8 +643,8 @@ $whoisonlineworld = 'index.php?subtopic=whoisonline&world=0';
 ?>
 <div id="PlayersOnline" onClick="window.location='<?PHP echo "$whoisonlineworld"; ?>'">
           <?PHP
-            if($config['status']['serverStatus_online'] == 0)
-                echo ''.$number_of_players_online.'<br />Players Online';
+            if($config['status']['serverStatus_online'] == 1)
+                echo ''.$config['status']['serverStatus_players'].'<br />Players Online';
             else
                 echo '<font color="red"><b>Server<br />OFFLINE</b></font>';
           ?></div>

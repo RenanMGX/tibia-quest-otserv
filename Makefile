@@ -1,4 +1,4 @@
-.PHONY: help env-init prune-docker prune-images build up run build-up down restart logs logs-game logs-web logs-db db-migrate \
+.PHONY: help env-init prune-docker prune-images build up run build-up down restart stop-game start-game restart-game logs logs-game logs-web logs-db db-migrate \
 	status ps clean build-game build-web build-db stop start shell-game \
 	shell-web shell-db validate test init db-reset destroy
 
@@ -27,6 +27,9 @@ help: ## Show this help message
 	@echo "  make run          - Start all services (live web updates)"
 	@echo "  make down         - Stop all services"
 	@echo "  make restart      - Restart all services"
+	@echo "  make stop-game    - Stop only the game server"
+	@echo "  make start-game   - Start only the game server"
+	@echo "  make restart-game - Restart only the game server"
 	@echo "  make logs         - Show logs from all services"
 	@echo "  make status       - Show services status"
 	@echo "  make build-web-fast        - Fast build for website changes"
@@ -72,6 +75,21 @@ restart: ## Restart all services
 	@echo "$(YELLOW)Restarting services...$(RESET)"
 	$(COMPOSE) restart
 	@echo "$(GREEN)✓ Services restarted$(RESET)"
+
+stop-game: ## Stop only the game server
+	@echo "$(YELLOW)Stopping game server...$(RESET)"
+	$(COMPOSE) stop otserver-game
+	@echo "$(GREEN)✓ Game server stopped$(RESET)"
+
+start-game: ## Start only the game server
+	@echo "$(GREEN)Starting game server...$(RESET)"
+	$(COMPOSE) start otserver-game
+	@echo "$(GREEN)✓ Game server started$(RESET)"
+
+restart-game: ## Restart only the game server
+	@echo "$(YELLOW)Restarting game server...$(RESET)"
+	$(COMPOSE) restart otserver-game
+	@echo "$(GREEN)✓ Game server restarted$(RESET)"
 
 # Build Commands
 prune-images: ## Remove dangling images and stopped containers without deleting build cache

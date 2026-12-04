@@ -88,6 +88,7 @@ classicEquipmentSlots = ${GAME_CLASSIC_EQUIPMENT_SLOTS}
 -- Rates
 -- NOTE: rateExp is not used if you have enabled stages in data/XML/stages.xml
 rateExp = ${GAME_RATE_EXP}
+rateRookExp = ${GAME_RATE_ROOK_EXP}
 rateSkill = ${GAME_RATE_SKILL}
 rateLoot = ${GAME_RATE_LOOT}
 rateMagic = ${GAME_RATE_MAGIC}

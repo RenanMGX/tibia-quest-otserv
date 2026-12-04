@@ -3,6 +3,12 @@ if(!defined('INITIALIZED'))
 	exit;
 
 $time_start = microtime(true);
+$sessionLifetime = 43200;
+if(defined('PHP_SESSION_ACTIVE') && session_status() !== PHP_SESSION_ACTIVE)
+{
+	$secureCookie = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+	session_set_cookie_params($sessionLifetime, '/', '', $secureCookie, true);
+}
 session_start();
 
 function autoLoadClass($className)

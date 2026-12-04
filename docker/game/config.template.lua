@@ -90,6 +90,7 @@ classicEquipmentSlots = "${GAME_CLASSIC_EQUIPMENT_SLOTS}" == "true"
 -- NOTE: rateExp is not used if you have enabled stages in data/XML/stages.xml
 ---@diagnostic disable-next-line: lowercase-global
 rateExp = tonumber("${GAME_RATE_EXP}")
+rateRookExp = tonumber("${GAME_RATE_ROOK_EXP}")
 rateSkill = tonumber("${GAME_RATE_SKILL}")
 rateLoot = tonumber("${GAME_RATE_LOOT}")
 rateMagic = tonumber("${GAME_RATE_MAGIC}")

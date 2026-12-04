@@ -87,10 +87,11 @@ classicEquipmentSlots = (os.getenv("GAME_CLASSIC_EQUIPMENT_SLOTS") or "false") =
 
 -- Rates
 -- NOTE: rateExp is not used if you have enabled stages in data/XML/stages.xml
-rateExp = tonumber(os.getenv("GAME_RATE_EXP")) or 1
-rateSkill = tonumber(os.getenv("GAME_RATE_SKILL")) or 50
-rateLoot = tonumber(os.getenv("GAME_RATE_LOOT")) or 4
-rateMagic = tonumber(os.getenv("GAME_RATE_MAGIC")) or 10
+rateExp = tonumber(os.getenv("GAME_RATE_EXP")) or 100
+rateRookExp = tonumber(os.getenv("GAME_RATE_ROOK_EXP")) or 50
+rateSkill = tonumber(os.getenv("GAME_RATE_SKILL")) or 5
+rateLoot = tonumber(os.getenv("GAME_RATE_LOOT")) or 2
+rateMagic = tonumber(os.getenv("GAME_RATE_MAGIC")) or 4
 rateSpawn = tonumber(os.getenv("GAME_RATE_SPAWN")) or 1
 
 -- Monsters

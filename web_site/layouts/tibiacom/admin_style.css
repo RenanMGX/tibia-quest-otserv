@@ -291,6 +291,7 @@
 }
 .admin-status-dot.online { background: #4c8860; box-shadow: 0 0 0 3px #dfecdf; }
 .admin-status-dot.warning { background: #b28a42; box-shadow: 0 0 0 3px #eee3c9; }
+.admin-status-dot.offline { background: #a84a42; box-shadow: 0 0 0 3px #efd7d4; }
 .admin-table-wrap { overflow-x: auto; }
 .admin-table { width: 100%; border-collapse: collapse; }
 .admin-table th {

@@ -10,7 +10,7 @@ if(!defined('INITIALIZED'))
 				<td width="50%"><font class="white"><b>Name</b></font></td><td><font class="white"><b>Value</b></font></td>
 			</tr>
 			<tr bgcolor="'.$config['site']['darkborder'].'">
-				<td>Server Status:</td><td><font class="green">ONLINE</font></td>
+				<td>Server Status:</td><td>'.($config['status']['serverStatus_online'] == 1 ? '<font class="green">ONLINE</font>' : '<font class="red">OFFLINE</font>').'</td>
 			</tr>
 		</table>
 		<br>';
