@@ -29,19 +29,40 @@ function New-RandomSecret {
     return [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')
 }
 
-$lines = Get-Content -LiteralPath $templatePath
+$existingValues = @{}
+if ((Test-Path $envPath) -and $Force) {
+    $existingText = [System.IO.File]::ReadAllText($envPath, [System.Text.Encoding]::UTF8)
+    foreach ($existingLine in ($existingText -split "`r?`n")) {
+        if ($existingLine -match '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+            $existingValues[$Matches[1]] = $Matches[2]
+        }
+    }
+}
+
+$templateText = [System.IO.File]::ReadAllText($templatePath, [System.Text.Encoding]::UTF8)
+$lines = $templateText -split "`r?`n"
 $output = foreach ($line in $lines) {
     if ($line -match '^([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
         $key = $Matches[1]
         if ($key -match '(PASSWORD|PASS|SECRET|TOKEN|API_KEY|PRIVATE_KEY|PRICE_KEY)$') {
-            "$key=$(New-RandomSecret)"
+            if ($Force -and $existingValues.ContainsKey($key)) {
+                $existingValue = $existingValues[$key]
+                if (-not [string]::IsNullOrWhiteSpace($existingValue)) {
+                    "$key=$existingValue"
+                } else {
+                    "$key=$(New-RandomSecret)"
+                }
+            } else {
+                "$key=$(New-RandomSecret)"
+            }
         } else {
-            $line
+            $line -replace '\s+#.*$', ''
         }
     } else {
         $line
     }
 }
 
-Set-Content -LiteralPath $envPath -Value $output -Encoding UTF8
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllLines($envPath, [string[]]$output, $utf8NoBom)
 Write-Host "[OK] .env criado a partir de .env.example com senhas fortes aleatorias." -ForegroundColor Green
