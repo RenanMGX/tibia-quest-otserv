@@ -59,6 +59,7 @@ function Show-Help {
     Write-Host "  make.ps1 destroy         Remover tudo"
     Write-Host ""
     Write-Host "QUICK START:" -ForegroundColor Yellow
+    Write-Host "  make.ps1 env-init        Criar .env a partir do template com senhas aleatorias"
     Write-Host "  make.ps1 quickstart      validate + build + up + init + status"
     Write-Host ""
 }
@@ -302,6 +303,16 @@ function Execute-QuickStart {
     Write-Host "  Database: localhost:3306"
 }
 
+function Execute-EnvInit {
+    if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+        & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-env.ps1"
+    } elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-env.ps1"
+    } else {
+        Write-Host "[ERRO] Nenhum PowerShell encontrado." -ForegroundColor Red
+    }
+}
+
 # Main switch
 switch -CaseSensitive ($Command.ToLower()) {
     "help" { Show-Help }
@@ -335,6 +346,7 @@ switch -CaseSensitive ($Command.ToLower()) {
     "clean-volumes" { Execute-CleanVolumes }
     "destroy" { Execute-Destroy }
     "quickstart" { Execute-QuickStart }
+    "env-init" { Execute-EnvInit }
     default {
         Write-Host "Unknown command: $Command" -ForegroundColor Red
         Write-Host ""
