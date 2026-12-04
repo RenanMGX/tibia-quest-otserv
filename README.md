@@ -1,473 +1,206 @@
-# OTServer - Open Tibia Server
+# OTServer
 
-Servidor Tibia Open Source com suporte a Docker, configuração fácil e gerenciamento via CLI.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED)
+![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1)
 
-## 📋 Índice
+Servidor Open Tibia completo com servidor de jogo, website em PHP e banco MySQL, executados com Docker Compose.
 
-- [Instalação Rápida](#instalação-rápida)
-- [Gerenciamento de Admin via Docker](#gerenciamento-de-admin-via-docker)
-- [Comandos Docker](#comandos-docker)
-- [Segurança](#segurança)
-- [Configuração](#configuração)
-- [Suporte e Contribuição](#suporte-e-contribuição)
+## Componentes
 
----
+| Componente | Porta padrão | Descrição |
+|---|---:|---|
+| Website | 80 / 443 | Interface web em PHP + Nginx |
+| Login do jogo | 7171 | Entrada de contas e seleção de personagem |
+| Protocolo do jogo | 7172 | Comunicação principal do cliente |
+| Status / Live Cast | 7171 / 7173 | Status e transmissão ao vivo |
+| MySQL | 3306 | Banco de dados e persistência |
 
-## 🚀 Instalação Rápida
+## Requisitos
 
-### Pré-requisitos
-
-- Docker e Docker Compose instalados
+- Docker Desktop ou Docker Engine
+- Docker Compose
 - Git
-- Bash (Linux/Mac) ou PowerShell (Windows)
+- PowerShell no Windows, para inicializar o `.env` com o script do projeto
 
-### Setup Inicial
+## Inicio rapido
 
-```bash
-# 1. Clone o repositório
+Windows:
+
+```powershell
 git clone https://github.com/RenanMGX/otserv_project.git
 cd otserv_project
+.\scripts\init-env.ps1
+docker compose up --build -d
+docker compose ps
+```
 
-# 2. Configure as variáveis de ambiente
+Linux/macOS:
+
+```bash
+git clone https://github.com/RenanMGX/otserv_project.git
+cd otserv_project
 cp .env.example .env
-# Edite o arquivo .env com suas preferências
-
-# 3. Inicie os serviços
-docker-compose up -d
-
-# 4. Aguarde a inicialização (verifique com)
-docker-compose logs -f otserver-db
+# Gere senhas fortes manualmente e atualize as credenciais antes de iniciar.
+docker compose up --build -d
+docker compose ps
 ```
 
-Pronto! Seu servidor OTServer está rodando.
+O script `scripts/init-env.ps1` cria o `.env` a partir do modelo e substitui os valores marcados para uso local por senhas aleatorias.
 
----
+## Acessos
 
-## 🔐 Gerenciamento de Admin via Docker
+- Website: `http://localhost`
+- Servidor de jogo: `localhost:7171`
+- Protocolo do jogo: `localhost:7172`
+- MySQL: `localhost:3306`
 
-Gerencie contas de administrador usando comandos simples direto no terminal Docker.
+Nunca exponha portas administrativas ou o banco diretamente na internet sem firewall, autenticação forte e revisão de segurança.
 
-### ⚡ Uso Rápido (MAIS SIMPLES!)
+## Configuracao
+
+Todas as configuracoes publicaveis ficam em `.env.example`. Copie esse modelo para `.env` e altere somente seus valores locais.
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+O arquivo `.env` contem credenciais e esta ignorado pelo Git. Nunca coloque senhas reais em `.env.example`, commits, logs ou issues.
+
+Configuracoes principais:
+
+- `MYSQL_*`: credenciais e nome do banco;
+- `GAME_*`: nome, portas, rates, mundo e regras de jogo;
+- `WEB_*`: portas e configuracoes HTTP/HTTPS;
+- `SMTP_*`: envio de email;
+- `MAIL_ADDRESS` e `GAME_OWNER_*`: dados publicos do servidor;
+- `PAGSEGURO_*`, `PAYPAL_*`, `ZAYPAY_*` e `CONTEUDOPAGO_*`: integracoes de pagamento opcionais.
+
+Reinicie os containers depois de alterar variaveis:
 
 ```bash
-# Criar admin
-docker exec otserver-game admin create godadmin "P@ssw0rd123!" admin@example.com
-
-# Listar admins
-docker exec otserver-game admin list
-
-# Alterar senha
-docker exec otserver-game admin change-password godadmin "NovaSenha456!"
-
-# Deletar admin
-docker exec otserver-game admin delete godadmin
-
-# Ver informações
-docker exec otserver-game admin info godadmin
-
-# Ver ajuda
-docker exec otserver-game admin help
+docker compose up -d --build
 ```
 
-### 🖥️ OU Entre no Container e Execute Direto
+## Comandos uteis
+
+O projeto inclui um `Makefile` para ambientes com `make`:
 
 ```bash
-# Entrar no container
-docker exec -it otserver-game bash
-
-# Dentro do container, use os comandos simples:
-admin create godadmin "P@ssw0rd123!" admin@example.com
-admin list
-admin change-password godadmin "NovaSenha456!"
-admin delete godadmin
-admin info godadmin
+make env-init
+make validate
+make up
+make status
+make logs
+make db-backup
+make db-restore BACKUP=otserver-backup.sql
+make down
 ```
 
-### ⚙️ Variáveis de Ambiente
-
-As variáveis estão definidas em `.env`:
+Equivalentes diretos com Docker Compose:
 
 ```bash
-MYSQL_HOST=otserver-db              # Host do MySQL
-MYSQL_PORT=3306                     # Porta (padrão)
-MYSQL_USER=otserver                 # Usuário
-MYSQL_PASSWORD=deluxe50             # Senha (ALTERE!)
-MYSQL_DATABASE=otserv               # Banco de dados
-
-ADMIN_TYPE=5                         # Tipo de admin (não altere)
-MIN_PASSWORD_LENGTH=10               # Comprimento mínimo de senha
+docker compose config
+docker compose ps
+docker compose logs -f
+docker compose logs -f otserver-game
+docker compose logs -f otserver-web
+docker compose logs -f otserver-db
+docker compose restart otserver-game
+docker compose exec otserver-db mysql -u root -p otserv
 ```
 
----
+## Administracao
 
-## 📌 Referência de Comandos Rápida
-
-**Todos os comandos funcionam assim:**
+Use o CLI administrativo do container em vez de editar o banco manualmente:
 
 ```bash
-docker exec otserver-game admin <comando> [argumentos]
+docker compose exec otserver-game admin create godadmin "SenhaForte..." admin@example.com
+docker compose exec otserver-game admin list
+docker compose exec otserver-game admin info godadmin
+docker compose exec otserver-game admin change-password godadmin "NovaSenhaForte..."
+docker compose exec otserver-game admin delete godadmin
+docker compose exec otserver-game admin help
 ```
 
-### ⚡ Comandos Básicos
+O grupo de super administrador usa `ADMIN_TYPE=9999`. Altere a senha imediatamente e nao compartilhe credenciais de producao.
+
+## Backup e restauracao
+
+O banco MySQL usa uma pasta bind-mounted em `data/mysql`. Scripts de backup para Windows e Linux/macOS tambem estao incluidos:
 
 ```bash
-# Criar admin
-docker exec otserver-game admin create godadmin "P@ssw0rd123!" admin@example.com
+# Linux/macOS
+./backup-db.sh
 
-# Listar admins
-docker exec otserver-game admin list
-
-# Ver informações
-docker exec otserver-game admin info godadmin
-
-# Alterar senha
-docker exec otserver-game admin change-password godadmin "NovaSenha456!"
-
-# Deletar admin
-docker exec otserver-game admin delete godadmin
-
-# Ver ajuda
-docker exec otserver-game admin help
+# Windows
+.\backup-db.bat
 ```
 
-### 🖥️ OU Entre no Container
+Os arquivos gerados ficam no diretório `backups/`, que nao deve ser commitado.
 
-Se quiser executar vários comandos:
+O Makefile oferece uma restauracao basica:
 
 ```bash
-docker exec -it otserver-game bash
-
-# Dentro do container:
-admin create godadmin "P@ssw0rd123!" admin@example.com
-admin list
-admin info godadmin
-admin change-password godadmin "NovaSenha456!"
-admin delete godadmin
-exit
+make db-restore BACKUP=otserver-backup.sql
 ```
 
-### 📋 Requisitos
+Sempre confirme o arquivo de backup e mantenha uma copia externa antes de restaurar ou executar qualquer reset.
 
-- **Nome**: 3-32 caracteres (apenas letras, números, underscore)
-- **Senha**: Mínimo 10 caracteres, não pode conter o nome
-- **Email**: Opcional
+## Desenvolvimento
 
----
+Website:
 
-## 🔧 Comandos Avançados (SQL Direto)
+- Codigo PHP: `web_site/`
+- Configuracao do Nginx: `docker/web/nginx.conf`
+- Configuracao PHP: `docker/web/php.ini`
 
-Se preferir usar SQL diretamente:
+Servidor de jogo:
 
-### Criar Admin via MySQL direto
+- Codigo C++: `sources/src/`
+- Dados e scripts: `server/data/`
+- Template gerado: `docker/game/config.lua.template`
+
+Atualize somente arquivos-fonte e variaveis de ambiente. Nao commite bancos, logs, cache, executaveis, certificados ou backups locais.
+
+## Troubleshooting
+
+### Banco nao inicializa
 
 ```bash
-docker exec -i otserver-db mysql \
-  -h otserver-db \
-  -u otserver \
-  -p"deluxe50" \
-  otserv \
-  -e "INSERT INTO accounts (name, password, type, email, creation) 
-      VALUES ('admin', SHA1('senha123'), 5, 'admin@example.com', UNIX_TIMESTAMP());"
+docker compose logs otserver-db
+docker compose restart otserver-db
+docker compose ps
 ```
 
-### Listar Admins
+Nao use `docker compose down -v` ou remova `data/mysql` sem confirmar um backup. Esses comandos podem apagar dados persistentes.
+
+### Game server nao responde
 
 ```bash
-docker exec -i otserver-db mysql \
-  -h otserver-db \
-  -u otserver \
-  -p"deluxe50" \
-  otserv \
-  -e "SELECT id, name, type, email FROM accounts WHERE type=5;"
+docker compose logs -f otserver-game
+docker compose restart otserver-game
+docker compose exec otserver-game nc -zv localhost 7171
 ```
 
-### Alterar Senha (via SQL)
+### Website nao responde
 
 ```bash
-docker exec -i otserver-db mysql \
-  -h otserver-db \
-  -u otserver \
-  -p"deluxe50" \
-  otserv \
-  -e "UPDATE accounts SET password=SHA1('nova_senha') WHERE name='admin' AND type=5;"
+docker compose logs -f otserver-web
+docker compose restart otserver-web
 ```
 
-### Deletar Admin
+## Seguranca
 
-```bash
-docker exec -i otserver-db mysql \
-  -h otserver-db \
-  -u otserver \
-  -p"deluxe50" \
-  otserv \
-  -e "DELETE FROM accounts WHERE id=1 AND type=5;"
-```
+Consulte [SECURITY.md](SECURITY.md) antes de divulgar vulnerabilidades. Nunca publique senhas, tokens, dump do banco ou dados pessoais em issues publicas.
 
----
+## Contribuindo
 
-## 🔒 Segurança
+Relatos e contribuicoes sao bem-vindos. Leia [CONTRIBUTING.md](CONTRIBUTING.md), siga [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) e use [SUPPORT.md](SUPPORT.md) para solicitar ajuda.
 
-### 🛡️ Medidas Implementadas
+## Licenca
 
-1. **Validação de Entrada**
-   - Nomes: 3-32 caracteres, apenas alfanuméricos e underscore
-   - Senhas: Mínimo 10 caracteres, não podem conter o nome
-   - Validação SQL para evitar injeção
+Este projeto esta licenciado sob a licenca [MIT](LICENSE).
 
-2. **Hash de Senha**
-   - Usa SHA1 (compatível com banco atual)
-   - Futuro: Implementar bcrypt para maior segurança
-
-3. **Auditoria**
-   - Tabela `account_audit_log` registra todas as alterações
-   - Rastreia: Criação, deleção, mudança de senha
-   - Timestamps automáticos
-
-4. **Proteção contra Brute Force**
-   - Tabela `failed_login_attempts` monitora tentativas
-   - Bloqueio automático após X falhas
-   - Desbloqueio automático após timeout
-
-5. **Logs de Segurança**
-   - Todas as operações de admin são registradas
-   - Mantém histórico por X dias (configurável)
-   - Inclui IP de origem, timestamp, usuário que fez
-
-### ⚠️ Boas Práticas
-
-```bash
-# ✅ RECOMENDADO
-
-# 1. Use senhas fortes
-./docker/scripts/admin-manage.sh create godadmin "P@ssw0rd!2024#Secure" admin@example.com
-
-# 2. Altere senha padrão IMEDIATAMENTE após instalação
-./docker/scripts/admin-manage.sh change-password admin "MinhaSenh@Forte123"
-
-# 3. Use diferentes admins para diferentes funções
-./docker/scripts/admin-manage.sh create admin_game "P@ssw0rd!Game123" game@example.com
-./docker/scripts/admin-manage.sh create admin_web "P@ssw0rd!Web456" web@example.com
-
-# 4. Revise logs regularmente
-docker exec otserver-db mysql -u otserver -p"deluxe50" otserv \
-  -e "SELECT * FROM account_audit_log ORDER BY performed_at DESC LIMIT 20;"
-
-# ❌ NÃO RECOMENDADO
-
-# Não use senhas simples
-./docker/scripts/admin-manage.sh create admin 123456 admin@example.com
-
-# Não exponha senhas em scripts ou logs
-echo "password123" | ./docker/scripts/admin-manage.sh create admin
-
-# Não compartilhe credenciais de admin
-# Não commit .env com senhas reais no git
-```
-
-### 📋 Auditoria
-
-Ver histórico de alterações:
-
-```bash
-# Ver últimas alterações
-docker exec otserver-db mysql -u otserver -p"deluxe50" otserv \
-  -e "SELECT * FROM v_recent_admin_audit;"
-
-# Ver todas as ações de um admin específico
-docker exec otserver-db mysql -u otserver -p"deluxe50" otserv \
-  -e "SELECT * FROM account_audit_log WHERE account_name='godadmin' ORDER BY performed_at DESC;"
-
-# Limpar logs antigos (manter últimos 90 dias)
-docker exec otserver-db mysql -u otserver -p"deluxe50" otserv \
-  -e "CALL cleanup_old_audit_logs(90);"
-```
-
----
-
-## ⚙️ Configuração
-
-### Variáveis do Banco de Dados
-
-Edite o arquivo `.env`:
-
-```bash
-MYSQL_HOST=otserver-db              # Host do MySQL
-MYSQL_PORT=3306                     # Porta (padrão 3306)
-MYSQL_USER=otserver                 # Usuário do MySQL
-MYSQL_PASSWORD=deluxe50             # Senha (ALTERE!)
-MYSQL_DATABASE=otserv               # Nome do banco
-COMPOSE_PROJECT_NAME=otserver       # Nome do projeto Docker
-```
-
-### Configurações de Servidor
-
-```bash
-# Acesso ao servidor
-GAME_IP=0.0.0.0
-GAME_LOGIN_PORT=7171
-GAME_PROTOCOL_PORT=7172
-
-# Informações do servidor
-GAME_SERVER_NAME=forgotten
-GAME_MOTD=Bem vindo!
-GAME_WORLD_TYPE=pvp
-```
-
-### Restart dos Serviços
-
-```bash
-# Restart de tudo
-docker-compose restart
-
-# Restart apenas do servidor de jogo
-docker-compose restart otserver-game
-
-# Restart apenas do banco
-docker-compose restart otserver-db
-```
-
----
-
-## 🎮 Usar o Servidor
-
-### Conectar com Cliente
-
-1. Configure o client OTClient/OpenTibia
-2. Adicione servidor customizado:
-   - **IP**: localhost (ou IP do servidor)
-   - **Porta de Login**: 7171
-   - **Porta de Protocolo**: 7172
-
-3. Use credenciais criadas:
-   - **Conta**: Nome da conta criada
-   - **Senha**: Senha definida
-
-### Website
-
-Acesso em: `http://localhost` (ou o IP/domínio do servidor)
-
----
-
-## 📊 Logs e Debugging
-
-### Ver logs do servidor de jogo
-
-```bash
-docker-compose logs -f otserver-game
-```
-
-### Ver logs do MySQL
-
-```bash
-docker-compose logs -f otserver-db
-```
-
-### Ver logs do website
-
-```bash
-docker-compose logs -f otserver-web
-```
-
-### Ver apenas últimas 50 linhas
-
-```bash
-docker-compose logs --tail 50 otserver-game
-```
-
----
-
-## 🆘 Troubleshooting
-
-### Erro: "Não foi possível conectar ao banco de dados"
-
-```bash
-# Verifique se o container está rodando
-docker ps | grep otserver-db
-
-# Se não estiver, inicie
-docker-compose up -d otserver-db
-
-# Aguarde alguns segundos e tente novamente
-docker-compose logs otserver-db
-```
-
-### Erro: "Conta já existe"
-
-A conta com esse nome já foi criada. Use outro nome ou delete a existente:
-
-```bash
-./docker/scripts/admin-manage.sh delete nome_existente
-```
-
-### Senha não funciona no login
-
-Verifique se foi usado o nome correto e se a senha foi alterada recentemente:
-
-```bash
-# Listar admins
-./docker/scripts/admin-manage.sh list
-
-# Ver info específica
-./docker/scripts/admin-manage.sh info godadmin
-```
-
-### Database não inicializa
-
-```bash
-# Remova volumes antigos (CUIDADO - deletará dados!)
-docker-compose down -v
-
-# Recrie tudo
-docker-compose up -d
-```
-
----
-
-## 📚 Documentação Adicional
-
-- [SECURITY.md](./SECURITY.md) - Guia completo de segurança
-- [docker-compose.yml](./docker-compose.yml) - Configuração do Docker
-- [.env](./.env) - Variáveis de ambiente
-- [docker/security-config.sql](./docker/security-config.sql) - Script de segurança
-
----
-
-## 🤝 Suporte e Contribuição
-
-### Reportar Bugs
-
-1. Abra uma issue no GitHub
-2. Descreva o problema detalhadamente
-3. Inclua logs relevantes
-
-### Contribuir
-
-```bash
-# 1. Fork o repositório
-# 2. Crie uma branch
-git checkout -b feature/sua-feature
-
-# 3. Faça suas mudanças
-# 4. Commit e push
-git commit -am "Descreva suas mudanças"
-git push origin feature/sua-feature
-
-# 5. Abra um Pull Request
-```
-
----
-
-## 📄 Licença
-
-Veja o arquivo [LICENSE](./LICENSE) para detalhes.
-
----
-
-## 🙏 Agradecimentos
-
-Obrigado à comunidade Open Tibia por tornar isso possível!
-
----
-
-**Última atualização**: 2024
-**Versão**: 1.0
+O projeto incorpora ou depende de componentes de terceiros que podem possuir licencas diferentes. Consulte os respectivos autores e avisos antes da redistribuicao.

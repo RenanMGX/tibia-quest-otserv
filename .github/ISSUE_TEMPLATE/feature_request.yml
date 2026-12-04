@@ -1,0 +1,29 @@
+name: Solicitar funcionalidade
+description: Sugira uma melhoria
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema ou objetivo
+      description: Qual necessidade esta funcionalidade resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Descreva a solucao esperada e o comportamento pretendido.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impactos
+      description: Informe impactos em Docker, banco, website, servidor de jogo ou configuracao.
