@@ -43,7 +43,16 @@ if(!defined('INITIALIZED'))
 			<td width="50%"><font class="white"><b>Name</b></font></td><td><font class="white"><b>Value</b></font></td>
 		</tr>
 		<tr bgcolor="'.$config['site']['darkborder'].'">
-			<td>World Type</td><td>RPG/PVP</td>
+			<td>Public Host</td><td>'.htmlspecialchars($config['server']['publicHost']).'</td>
+		</tr>
+		<tr bgcolor="'.$config['site']['lightborder'].'">
+			<td>World Type</td><td>'.htmlspecialchars($config['server']['worldType']).'</td>
+		</tr>
+		<tr bgcolor="'.$config['site']['lightborder'].'">
+			<td>Login / Game Ports</td><td>'.$config['server']['loginProtocolPort'].' / '.$config['server']['gameProtocolPort'].'</td>
+		</tr>
+		<tr bgcolor="'.$config['site']['darkborder'].'">
+			<td>Status / Cast Ports</td><td>'.$config['server']['statusProtocolPort'].' / '.$config['server']['liveCastPort'].'</td>
 		</tr>
 		<tr bgcolor="'.$config['site']['lightborder'].'">
 			<td>Server motd</td><td>'.$config['server']['motd'].'</td>

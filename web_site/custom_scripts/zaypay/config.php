@@ -1,18 +1,27 @@
 <?php
-$options[130114]['name'] = 'Buy 300 premium points';
-$options[130114]['payalogue_id'] = 119754;
-$options[130114]['price_id'] = 130114 ;
-$options[130114]['price_key'] = 'e4ca3dbd15e6b8703eecd2342cd95b83';
-$options[130114]['points'] = 300;
+$option300Id = getenv('ZAYPAY_OPTION_300_PRICE_ID') ?: 130114;
+$option300PayalogueId = getenv('ZAYPAY_OPTION_300_PAYALOGUE_ID') ?: 119754;
+$option300Key = getenv('ZAYPAY_OPTION_300_PRICE_KEY') ?: '';
+$options[$option300Id]['name'] = 'Buy 300 premium points';
+$options[$option300Id]['payalogue_id'] = (int) $option300PayalogueId;
+$options[$option300Id]['price_id'] = (int) $option300Id;
+$options[$option300Id]['price_key'] = $option300Key;
+$options[$option300Id]['points'] = 300;
 
-$options[130124]['name'] = 'Buy 600 premium points';
-$options[130124]['payalogue_id'] = 119764;
-$options[130124]['price_id'] = 130124;
-$options[130124]['price_key'] = '15cb04c886a16219c3b04342aeaa7330';
-$options[130124]['points'] = 600;
+$option600Id = getenv('ZAYPAY_OPTION_600_PRICE_ID') ?: 130124;
+$option600PayalogueId = getenv('ZAYPAY_OPTION_600_PAYALOGUE_ID') ?: 119764;
+$option600Key = getenv('ZAYPAY_OPTION_600_PRICE_KEY') ?: '';
+$options[$option600Id]['name'] = 'Buy 600 premium points';
+$options[$option600Id]['payalogue_id'] = (int) $option600PayalogueId;
+$options[$option600Id]['price_id'] = (int) $option600Id;
+$options[$option600Id]['price_key'] = $option600Key;
+$options[$option600Id]['points'] = 600;
 
-$options[130134]['name'] = 'Buy 900 premium points';
-$options[130134]['payalogue_id'] = 119774;
-$options[130134]['price_id'] = 130134;
-$options[130134]['price_key'] = 'e7a0f802dfca4f03e40aa1a1ff58337f';
-$options[130134]['points'] = 900;
+$option900Id = getenv('ZAYPAY_OPTION_900_PRICE_ID') ?: 130134;
+$option900PayalogueId = getenv('ZAYPAY_OPTION_900_PAYALOGUE_ID') ?: 119774;
+$option900Key = getenv('ZAYPAY_OPTION_900_PRICE_KEY') ?: '';
+$options[$option900Id]['name'] = 'Buy 900 premium points';
+$options[$option900Id]['payalogue_id'] = (int) $option900PayalogueId;
+$options[$option900Id]['price_id'] = (int) $option900Id;
+$options[$option900Id]['price_key'] = $option900Key;
+$options[$option900Id]['points'] = 900;

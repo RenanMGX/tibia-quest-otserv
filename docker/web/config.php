@@ -2,15 +2,38 @@
 # Docker Configuration for OTServer Website
 # This configuration uses environment variables from Docker Compose
 
+function envValue($name, $default = '') {
+    $value = getenv($name);
+    return $value !== false && $value !== '' ? $value : $default;
+}
+
+function envBool($name, $default = false) {
+    $value = getenv($name);
+    if ($value === false) {
+        return $default;
+    }
+    return filter_var($value, FILTER_VALIDATE_BOOLEAN);
+}
+
+function envInt($name, $default) {
+    $value = getenv($name);
+    return ($value !== false && $value !== '' && is_numeric($value)) ? (int) $value : $default;
+}
+
 # Database Configuration (from Docker environment)
-$db_host = getenv('MYSQL_HOST') ?: '127.0.0.1';
-$db_user = getenv('MYSQL_USER') ?: 'root';
-$db_pass = getenv('MYSQL_PASSWORD') ?: '';
-$db_name = getenv('MYSQL_DATABASE') ?: 'otserv';
-$db_port = getenv('MYSQL_PORT') ?: '3306';
+$db_host = envValue('MYSQL_HOST', '127.0.0.1');
+$db_user = envValue('MYSQL_USER', 'root');
+$db_pass = envValue('MYSQL_PASSWORD', '');
+$db_name = envValue('MYSQL_DATABASE', 'otserv');
+$db_port = envValue('MYSQL_PORT', '3306');
 
 # Account Maker Config
-$config['site']['serverPath'] = "/opt/otserver/";
+$config['site']['serverPath'] = envValue('WEB_SERVER_PATH', '/opt/otserver/');
+$config['site']['serverName'] = envValue('GAME_SERVER_NAME', 'OTServer');
+$config['site']['serverUrl'] = envValue('GAME_URL', 'http://www.example.com');
+$config['site']['serverLocation'] = envValue('GAME_LOCATION', 'Your Location');
+$config['site']['ownerName'] = envValue('GAME_OWNER_NAME', '');
+$config['site']['ownerEmail'] = envValue('GAME_OWNER_EMAIL', '');
 $config['site']['useServerConfigCache'] = false;
 $towns_list = array(1 => 'Venore', 2 => 'Thais', 3 => 'Kazordoon', 4 => 'Carlin', 5 => 'Ab Dendriel', 6 => 'Rookgaard', 7 => 'Liberty Bay', 8 => 'Port Hope', 9 => 'Ankrahmun', 10 => 'Darashia', 11 => 'Edron', 12 => 'Svargrond', 13 => 'Yalahar', 14 => 'Farmine', 15 => 'Gray Beach', 16 => 'Roshamuul', 30 => 'Rathleton');
 
@@ -26,11 +49,11 @@ $config['site']['flag_images_extension'] = '.png';
 
 # Create Account Options
 $config['site']['one_email'] = true;
-$config['site']['create_account_verify_mail'] = false;
-$config['site']['verify_code'] = true;
-$config['site']['email_days_to_change'] = 3;
+$config['site']['create_account_verify_mail'] = envBool('VERIFY_ACCOUNT_CODE', false);
+$config['site']['verify_code'] = envBool('VERIFY_ACCOUNT_CODE', true);
+$config['site']['email_days_to_change'] = envInt('EMAIL_DAYS_TO_CHANGE', 3);
 $config['site']['newaccount_premdays'] = 3065;
-$config['site']['send_register_email'] = false;
+$config['site']['send_register_email'] = envBool('SEND_REGISTER_EMAIL', false);
 
 # Create Character Options
 $config['site']['newchar_vocations'] = array(
@@ -44,15 +67,15 @@ $config['site']['newchar_towns'] = array(6, 2, 1, 4);
 $config['site']['max_players_per_account'] = 4;
 
 # Emails Config
-$config['site']['lost_acc'] = true;
-$config['site']['send_emails'] = false;
-$config['site']['mail_address'] = "no-reply@tibiaold.org";
-$config['site']['smtp_enabled'] = true;
-$config['site']['smtp_host'] = "mail.tibiaold.org";
-$config['site']['smtp_port'] = 25;
-$config['site']['smtp_auth'] = true;
-$config['site']['smtp_user'] = "no-reply@tibiaold.org";
-$config['site']['smtp_pass'] = "@ZP?+PF]L@*=";
+$config['site']['lost_acc'] = envBool('LOST_ACCOUNT_ENABLED', true);
+$config['site']['send_emails'] = envBool('SEND_EMAILS', false);
+$config['site']['mail_address'] = envValue('MAIL_ADDRESS', 'no-reply@example.com');
+$config['site']['smtp_enabled'] = envBool('SMTP_ENABLED', false);
+$config['site']['smtp_host'] = envValue('SMTP_HOST', 'smtp.example.com');
+$config['site']['smtp_port'] = envInt('SMTP_PORT', 587);
+$config['site']['smtp_auth'] = envBool('SMTP_AUTH', true);
+$config['site']['smtp_user'] = envValue('SMTP_USER', 'no-reply@example.com');
+$config['site']['smtp_pass'] = envValue('SMTP_PASS', '');
 
 # PAGE: whoisonline.php
 $config['site']['private-servlist.com_server_id'] = 1;
@@ -77,7 +100,7 @@ $config['site']['guild_description_lines_limit'] = 6;
 $config['site']['guild_motd_chars_limit'] = 250;
 
 # PAGE: adminpanel.php
-$config['site']['access_admin_panel'] = 5;
+$config['site']['access_admin_panel'] = envInt('ADMIN_TYPE', 9999);
 
 # PAGE: latestnews.php
 $config['site']['news_limit'] = 6;
@@ -111,14 +134,14 @@ $config['site']['shopguild_system'] = 1;
 $config['site']['access_adminguild_panel'] = 8347;
 
 # PagSeguro/Paypal Email
-$config['pagseguro']['email'] = 'your-email@example.com';
-$config['paypal']['email'] = 'your-email@example.com';
-$config['pagseguro']['produtoNome'] = 'Premium Points';
-$config['pagseguro']['produtoValor'] = '100';
+$config['pagseguro']['email'] = envValue('PAGSEGURO_EMAIL', '');
+$config['paypal']['email'] = envValue('PAYPAL_EMAIL', '');
+$config['pagseguro']['produtoNome'] = envValue('PAGSEGURO_PRODUCT_NAME', 'Premium Points');
+$config['pagseguro']['produtoValor'] = envValue('PAGSEGURO_PRODUCT_VALUE', '100');
 
 # Payment Methods
-$config['site']['pagseguro'] = 1;
-$config['site']['paypal'] = 1;
+$config['site']['pagseguro'] = envBool('PAGSEGURO_ENABLED', false) ? 1 : 0;
+$config['site']['paypal'] = envBool('PAYPAL_ENABLED', false) ? 1 : 0;
 $config['site']['caixa'] = 0;
 $config['site']['bonusPoints'] = 0;
 

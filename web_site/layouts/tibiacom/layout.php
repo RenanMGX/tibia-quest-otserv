@@ -35,7 +35,7 @@ if(!defined('INITIALIZED'))
 
 <head>
   <title><?PHP echo $title ?> Alternative Tibia Server</title>
-  <meta name="description" content="<?PHP echo $title ?> Alternative Tibia Server, Otserv(Tibia) é um jogo multiplayer online (MMORPG). Participe deste jogo fascinante que tem milhares de fãs de todo o mundo! -- http://www.farmera-global.com" />
+  <meta name="description" content="<?PHP echo $title ?> Alternative Tibia Server, Otserv(Tibia) é um jogo multiplayer online (MMORPG). Participe deste servidor! -- <?PHP echo htmlspecialchars($config['site']['serverUrl'], ENT_QUOTES, 'UTF-8'); ?>" />
   <meta name="author" content="Gesior" />
   <meta http-equiv="content-language" content="en" />
   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>

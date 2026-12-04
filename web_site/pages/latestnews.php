@@ -282,8 +282,8 @@ $news_content .= '
     <tr bgcolor='. $config['site']['vdarkborder'] .'><td align="center" class=white colspan=1><b>Bem-vindo ao '.$config['server']['serverName'].' Global</b></td></tr>
     <tr><td><table border=0 cellpadding=1 cellspacing=1 width=100%>
  
-    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>IP:</b> seuotserv.com.br</center></td>
-    <td><center><b>Version:</b> 10.94/98</center></td><td><center><b>Porta:</b> 7171</center></td></tr>      
+    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>IP:</b> '.htmlspecialchars($config['server']['publicHost']).'</center></td>
+    <td><center><b>Version:</b> '.$config['server']['clientVersionMin'].'/'.$config['server']['clientVersionMax'].'</center></td><td><center><b>Porta:</b> '.$config['server']['loginProtocolPort'].'</center></td></tr>
     <table border=0 cellpadding=1 cellspacing=1 width=100%>
     <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>Novo Player Criado</b>: <a href="?subtopic=characters&name='.urlencode($query2['name']).'">'.$query2['name'].'</a>, player number '.$query2['id'].'. Bem-vindo e tenha um bom jogo!</center></td></tr>
     <table border=0 cellpadding=0 cellspacing=1 width=100%>
