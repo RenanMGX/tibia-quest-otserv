@@ -1,17 +1,23 @@
--- ELERA TIBIA 
-
 function onThink(interval, lastExecution)
 	local templeCooldownMinutes = tonumber(os.getenv("GAME_TEMPLE_COOLDOWN_MINUTES")) or 10
 	templeCooldownMinutes = math.max(0, templeCooldownMinutes)
 
-    local MESSAGE = {
-        "[COMMANDS] !kills - !bless - !aol - !buyhouse - !sellhouse - !serverinfo - !online - !uptime - !exp - !outfit .",
-		string.format("[COMANDOS] Use !temple para teleportar ao templo da sua cidade uma vez a cada %d minuto(s). Não use em combate ou com caveira vermelha/preta.", templeCooldownMinutes),
-        "[TIBIA CLIENT UPDATED] http://elera-global.net/?subtopic=downloads Use our Own Client to avoid debugs and can use all the functions of the server.",
-		"[SECURITY] Do not use the same passwords of others otservers, they can hack your account (use diferent accounts).",
-		"[RULES] http://elera-global.net/?subtopic=tibiarules Read the rules to avoid punishments.",
-		"[FACEBOOK] https://www.facebook.com/Elerabest/",
-    }
-    Game.broadcastMessage(MESSAGE[math.random(1, #MESSAGE)], MESSAGE_EVENT_ADVANCE) 
-    return true
+	local messages = {
+		string.format("[COMANDOS] Use !temple para voltar ao templo da sua cidade uma vez a cada %d minuto(s).", templeCooldownMinutes),
+		string.format("[COMANDOS] Precisa voltar em segurança? Use !temple e aguarde %d minuto(s) entre os retornos.", templeCooldownMinutes),
+		string.format("[COMANDOS] Não use !temple em combate ou com caveira vermelha/preta. O tempo de espera é de %d minuto(s).", templeCooldownMinutes),
+		string.format("[COMANDOS] Digite !temple para teleportar ao templo da sua cidade. Tempo de espera: %d minuto(s).", templeCooldownMinutes),
+		"[COMANDOS] Use !kills para ver seus frags e !online para listar os jogadores conectados.",
+		"[COMANDOS] Use !bless para conferir ou obter as bênçãos disponíveis. Use !aol para obter o Amuleto da Perda.",
+		"[COMANDOS] Use !serverinfo para ver experiência, loot, magia e outras informações do servidor.",
+		"[COMANDOS] Use !uptime para saber há quanto tempo o servidor está online.",
+		"[SEGURANÇA] Nunca compartilhe sua senha. Use uma senha diferente das usadas em outros servidores.",
+		"[REGRAS] Respeite os jogadores e a equipe. Acusações e denúncias devem ser enviadas pelos canais oficiais.",
+		"[CASAS] Use !buyhouse próximo à casa desejada para comprar ou conferir a disponibilidade.",
+		"[PROGRESSO] Organize suas tarefas, conserve poções e prepare-se antes de enfrentar áreas difíceis.",
+		"[EVENTOS] Fique atento aos avisos do servidor para participar dos eventos especiais."
+	}
+
+	Game.broadcastMessage(messages[math.random(1, #messages)], MESSAGE_STATUS_WARNING)
+	return true
 end

@@ -15,7 +15,7 @@
 <globalevent interval="100000" name="GuildWar" script="guildwar.lua"/>
 
 <globalevent interval="3600000" name="AutoSave" script="autosave.lua"/>
-<globalevent name="autoBroadcast" interval="900000" script="autobroadcast.lua"/>
+<globalevent name="autoBroadcast" interval="300000" script="autobroadcast.lua"/>
 
 	<globalevent name="oramondTPS" type="startup" script="Novos/oramondTPS.lua"/>
 	<globalevent name="oramondTPS1" type="startup" script="Novos/oramondTPS1.lua"/>
