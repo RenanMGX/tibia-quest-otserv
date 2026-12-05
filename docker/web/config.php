@@ -64,7 +64,7 @@ $config['site']['newchar_vocations'] = array(
 	4 => 'Knight Sample'
 );
 $config['site']['newchar_towns'] = array(6, 2, 1, 4);
-$config['site']['max_players_per_account'] = 4;
+$config['site']['max_players_per_account'] = max(1, envInt('MAX_CHARACTERS_PER_ACCOUNT', 20));
 
 # Emails Config
 $config['site']['lost_acc'] = envBool('LOST_ACCOUNT_ENABLED', true);

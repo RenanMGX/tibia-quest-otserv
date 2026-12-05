@@ -7,6 +7,7 @@ $password = getenv('MYSQL_PASSWORD') ?: '';
 $token = getenv('MERCADOPAGO_ACCESS_TOKEN') ?: '';
 $enabled = filter_var(getenv('MERCADOPAGO_ENABLED'), FILTER_VALIDATE_BOOLEAN);
 $interval = (int) (getenv('MERCADOPAGO_WORKER_INTERVAL') ?: 15);
+$environment = getenv('MERCADOPAGO_ENVIRONMENT') ?: 'test';
 if ($interval < 5) {
 	$interval = 5;
 }
@@ -87,12 +88,56 @@ function deliverPayment(PDO $pdo, array $payment)
 		':points' => (int) $order['points'],
 		':account_id' => (int) $order['account_id']
 	));
-	if ($accountUpdate->rowCount() !== 1) {
+	if ($accountUpdate->errorCode() !== '00000') {
 		$pdo->rollBack();
 		return false;
 	}
 	$pdo->commit();
 	logLine('Credited ' . (int) $order['points'] . ' points to account ' . (int) $order['account_id'] . ' for payment ' . $paymentId);
+	return true;
+}
+
+function reconcileRefund(PDO $pdo, array $payment)
+{
+	$paymentId = isset($payment['id']) ? (string) $payment['id'] : '';
+	$reference = isset($payment['external_reference']) ? (string) $payment['external_reference'] : '';
+	$status = isset($payment['status']) ? (string) $payment['status'] : '';
+	if ($paymentId === '' || $reference === '' || !in_array($status, array('refunded', 'charged_back'), true)) {
+		return false;
+	}
+	$pdo->beginTransaction();
+	$stmt = $pdo->prepare('SELECT * FROM mercadopago_orders WHERE external_reference = :reference LIMIT 1 FOR UPDATE');
+	$stmt->execute(array(':reference' => $reference));
+	$order = $stmt->fetch(PDO::FETCH_ASSOC);
+	if (!$order || empty($order['credited_at']) || !empty($order['refunded_at'])) {
+		$pdo->rollBack();
+		return $order && !empty($order['refunded_at']);
+	}
+	$update = $pdo->prepare(
+		'UPDATE mercadopago_orders SET status = :status, payment_id = :payment_id, refunded_at = NOW(), updated_at = NOW() WHERE id = :id AND refunded_at IS NULL'
+	);
+	$update->execute(array(
+		':status' => $status,
+		':payment_id' => $paymentId,
+		':id' => (int) $order['id']
+	));
+	if ($update->rowCount() !== 1) {
+		$pdo->rollBack();
+		return false;
+	}
+	$accountUpdate = $pdo->prepare(
+		'UPDATE accounts SET premium_points = GREATEST(premium_points - :points, 0) WHERE id = :account_id'
+	);
+	$accountUpdate->execute(array(
+		':points' => (int) $order['points'],
+		':account_id' => (int) $order['account_id']
+	));
+	if ($accountUpdate->rowCount() !== 1) {
+		$pdo->rollBack();
+		return false;
+	}
+	$pdo->commit();
+	logLine('Deducted ' . (int) $order['points'] . ' points for refunded payment ' . $paymentId);
 	return true;
 }
 
@@ -104,6 +149,12 @@ if (!$enabled) {
 }
 if ($token === '') {
 	logLine('Mercado Pago worker missing access token');
+	while (true) {
+		sleep($interval);
+	}
+}
+if ($enabled && $environment === 'production' && $token === '') {
+	logLine('Mercado Pago worker missing production access token');
 	while (true) {
 		sleep($interval);
 	}
@@ -127,6 +178,7 @@ while (true) {
 				`amount_cents` int(11) NOT NULL,
 				`currency` varchar(3) NOT NULL DEFAULT \'BRL\',
 				`preference_id` varchar(80) DEFAULT NULL,
+				`order_id` varchar(80) DEFAULT NULL,
 				`payment_id` varchar(80) DEFAULT NULL,
 				`status` varchar(30) NOT NULL DEFAULT \'pending\',
 				`attempt_count` int(11) NOT NULL DEFAULT 0,
@@ -136,6 +188,7 @@ while (true) {
 				`updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 				`payment_at` timestamp NULL DEFAULT NULL,
 				`credited_at` timestamp NULL DEFAULT NULL,
+				`refunded_at` timestamp NULL DEFAULT NULL,
 				PRIMARY KEY (`id`),
 				UNIQUE KEY `uq_mp_external_reference` (`external_reference`),
 				UNIQUE KEY `uq_mp_payment_id` (`payment_id`),
@@ -143,6 +196,17 @@ while (true) {
 				KEY `idx_mp_status_updated` (`status`, `updated_at`)
 			) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
 		);
+		$workerColumns = $pdo->query("SHOW COLUMNS FROM `mercadopago_orders`");
+		$workerColumnNames = array();
+		foreach ($workerColumns->fetchAll(PDO::FETCH_ASSOC) as $workerColumn) {
+			$workerColumnNames[] = $workerColumn['Field'];
+		}
+		if (!in_array('order_id', $workerColumnNames, true)) {
+			$pdo->exec('ALTER TABLE `mercadopago_orders` ADD COLUMN `order_id` varchar(80) DEFAULT NULL AFTER `preference_id`');
+		}
+		if (!in_array('refunded_at', $workerColumnNames, true)) {
+			$pdo->exec('ALTER TABLE `mercadopago_orders` ADD COLUMN `refunded_at` timestamp NULL DEFAULT NULL AFTER `credited_at`');
+		}
 		while (true) {
 			$stmt = $pdo->prepare(
 				'SELECT id, external_reference, preference_id, payment_id, account_id, points, status FROM mercadopago_orders
@@ -173,6 +237,8 @@ while (true) {
 				$paymentId = isset($payment['id']) ? (string) $payment['id'] : '';
 				if ($status === 'approved') {
 					deliverPayment($pdo, $payment);
+				} elseif (in_array($status, array('refunded', 'charged_back'), true)) {
+					reconcileRefund($pdo, $payment);
 				} elseif (in_array($status, array('rejected', 'cancelled', 'refunded', 'charged_back'), true)) {
 					$update = $pdo->prepare(
 						'UPDATE mercadopago_orders SET status = :status, payment_id = :payment_id, attempt_count = attempt_count + 1, updated_at = NOW() WHERE id = :id'

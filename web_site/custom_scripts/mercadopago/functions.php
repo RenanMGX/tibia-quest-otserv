@@ -19,19 +19,22 @@ function mercadopagoPackages()
 	);
 }
 
-function mercadopagoApiRequest($method, $path, $token, $body = null)
+function mercadopagoApiRequest($method, $path, $token, $body = null, $idempotencyKey = '')
 {
 	$curl = curl_init();
 	curl_setopt($curl, CURLOPT_URL, 'https://api.mercadopago.com' . $path);
 	curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 	curl_setopt($curl, CURLOPT_TIMEOUT, 30);
 	curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
-	curl_setopt($curl, CURLOPT_HTTPHEADER, array(
+	$headers = array(
 		'Authorization: Bearer ' . $token,
 		'Content-Type: application/json',
-		'Accept: application/json',
-		'X-Idempotency-Key: ' . bin2hex(random_bytes(16))
-	));
+		'Accept: application/json'
+	);
+	if ($method === 'POST' && $idempotencyKey !== '') {
+		$headers[] = 'X-Idempotency-Key: ' . $idempotencyKey;
+	}
+	curl_setopt($curl, CURLOPT_HTTPHEADER, $headers);
 	if ($body !== null) {
 		curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
 	}
@@ -79,19 +82,29 @@ function mercadopagoWebhookSignatureValid($secret, $fallbackDataId = '')
 			$received = substr($part, 3);
 		}
 	}
-	if ($timestamp === '' || $received === '' || $requestId === '') {
+	if ($timestamp === '' || $received === '') {
 		return false;
 	}
 	if (abs(time() - (int) $timestamp) > 300) {
 		return false;
 	}
 	$dataId = '';
-	if (isset($_GET['data.id'])) {
+	if (isset($_GET['data_id']) && $_GET['data_id'] !== '') {
+		$dataId = (string) $_GET['data_id'];
+	} elseif (isset($_GET['data.id']) && $_GET['data.id'] !== '') {
 		$dataId = (string) $_GET['data.id'];
 	} else {
 		$dataId = (string) $fallbackDataId;
 	}
-	$template = 'id:' . $dataId . ';request-id:' . $requestId . ';ts:' . $timestamp . ';';
+	$manifestParts = array();
+	if ($dataId !== '') {
+		$manifestParts[] = 'id:' . strtolower($dataId);
+	}
+	if ($requestId !== '') {
+		$manifestParts[] = 'request-id:' . $requestId;
+	}
+	$manifestParts[] = 'ts:' . $timestamp;
+	$template = implode(';', $manifestParts) . ';';
 	$expected = hash_hmac('sha256', $template, $secret);
 	return hash_equals($expected, $received);
 }
@@ -146,6 +159,52 @@ function mercadopagoDeliverApprovedPayment($database, $payment)
 	}
 
 	$updateAccount = $database->prepare('UPDATE accounts SET premium_points = premium_points + :points WHERE id = :account_id');
+	$updateAccount->execute(array(
+		':points' => (int) $order['points'],
+		':account_id' => (int) $order['account_id']
+	));
+	if ($updateAccount->errorCode() !== '00000') {
+		$database->rollBack();
+		return false;
+	}
+	$database->commit();
+	return true;
+}
+
+function mercadopagoReconcileRefund($database, $payment)
+{
+	$paymentId = isset($payment['id']) ? (string) $payment['id'] : '';
+	$externalReference = isset($payment['external_reference']) ? (string) $payment['external_reference'] : '';
+	$status = isset($payment['status']) ? (string) $payment['status'] : '';
+	if ($paymentId === '' || $externalReference === '' || !in_array($status, array('refunded', 'charged_back'), true)) {
+		return false;
+	}
+
+	$database->beginTransaction();
+	$stmt = $database->prepare('SELECT * FROM mercadopago_orders WHERE external_reference = :reference LIMIT 1 FOR UPDATE');
+	$stmt->execute(array(':reference' => $externalReference));
+	$order = $stmt->fetch(PDO::FETCH_ASSOC);
+	if (!$order || empty($order['credited_at']) || !empty($order['refunded_at'])) {
+		$database->rollBack();
+		return $order && !empty($order['refunded_at']);
+	}
+
+	$updateOrder = $database->prepare(
+		'UPDATE mercadopago_orders SET status = :status, payment_id = :payment_id, refunded_at = NOW(), updated_at = NOW() WHERE id = :id AND refunded_at IS NULL'
+	);
+	$updateOrder->execute(array(
+		':status' => $status,
+		':payment_id' => $paymentId,
+		':id' => (int) $order['id']
+	));
+	if ($updateOrder->rowCount() !== 1) {
+		$database->rollBack();
+		return false;
+	}
+
+	$updateAccount = $database->prepare(
+		'UPDATE accounts SET premium_points = GREATEST(premium_points - :points, 0) WHERE id = :account_id'
+	);
 	$updateAccount->execute(array(
 		':points' => (int) $order['points'],
 		':account_id' => (int) $order['account_id']

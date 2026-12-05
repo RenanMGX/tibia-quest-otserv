@@ -313,9 +313,32 @@ class Player extends ObjectData
 
 	public function delete()
 	{
-        $this->db->query('UPDATE ' . $this->getDatabaseHandler()->tableName(self::$table) . ' SET ' . $this->getDatabaseHandler()->fieldName('deleted') . ' = 1 WHERE ' . $this->getDatabaseHandler()->fieldName('id') . ' = ' . $this->getDatabaseHandler()->quote($this->data['id']));
+		$playerId = $this->data['id'];
+		$this->getDatabaseHandler()->query(
+			'UPDATE ' . $this->getDatabaseHandler()->tableName('houses') .
+			' SET ' . $this->getDatabaseHandler()->fieldName('owner') . ' = 0' .
+			' WHERE ' . $this->getDatabaseHandler()->fieldName('owner') . ' = ' .
+			$this->getDatabaseHandler()->quote($playerId)
+		);
+		$this->getDatabaseHandler()->query(
+			'UPDATE ' . $this->getDatabaseHandler()->tableName(self::$table) .
+			' SET ' . $this->getDatabaseHandler()->fieldName('marriage_status') . ' = 0, ' .
+			$this->getDatabaseHandler()->fieldName('marriage_spouse') . ' = 0' .
+			' WHERE ' . $this->getDatabaseHandler()->fieldName('marriage_spouse') . ' = ' .
+			$this->getDatabaseHandler()->quote($playerId)
+		);
+		$this->getDatabaseHandler()->query(
+			'DELETE FROM ' . $this->getDatabaseHandler()->tableName('players_online') .
+			' WHERE ' . $this->getDatabaseHandler()->fieldName('player_id') . ' = ' .
+			$this->getDatabaseHandler()->quote($playerId)
+		);
+		$this->getDatabaseHandler()->query(
+			'DELETE FROM ' . $this->getDatabaseHandler()->tableName(self::$table) .
+			' WHERE ' . $this->getDatabaseHandler()->fieldName('id') . ' = ' .
+			$this->getDatabaseHandler()->quote($playerId)
+		);
 
-        unset($this->data['id']);
+		unset($this->data['id']);
 	}
 /*
  * default tfs 0.3.6 fields

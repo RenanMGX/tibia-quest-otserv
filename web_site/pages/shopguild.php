@@ -379,7 +379,7 @@ function getOfferArray()
 					if(isset($buy_offer['id'])) {  //item exist in database
 						if($user_guild_points >= $buy_offer['points']) {
 							if(check_name($buy_name)) {
-								$buy_player = new OTS_Player();
+								$buy_player = new Player();
 								$buy_player->find($buy_name);
 								if($buy_player->isLoaded()) {
 									$buy_player_account = $buy_player->getAccount();

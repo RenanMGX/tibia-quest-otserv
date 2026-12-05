@@ -21,6 +21,7 @@ $mysqli->query(
 		`amount_cents` int(11) NOT NULL,
 		`currency` varchar(3) NOT NULL DEFAULT \'BRL\',
 		`preference_id` varchar(80) DEFAULT NULL,
+		`order_id` varchar(80) DEFAULT NULL,
 		`payment_id` varchar(80) DEFAULT NULL,
 		`status` varchar(30) NOT NULL DEFAULT \'pending\',
 		`attempt_count` int(11) NOT NULL DEFAULT 0,
@@ -30,6 +31,7 @@ $mysqli->query(
 		`updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 		`payment_at` timestamp NULL DEFAULT NULL,
 		`credited_at` timestamp NULL DEFAULT NULL,
+		`refunded_at` timestamp NULL DEFAULT NULL,
 		PRIMARY KEY (`id`),
 		UNIQUE KEY `uq_mp_external_reference` (`external_reference`),
 		UNIQUE KEY `uq_mp_payment_id` (`payment_id`),
@@ -37,6 +39,15 @@ $mysqli->query(
 		KEY `idx_mp_status_updated` (`status`, `updated_at`)
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
 );
+
+$orderIdColumn = $mysqli->query("SHOW COLUMNS FROM `mercadopago_orders` LIKE 'order_id'");
+if ($orderIdColumn && $orderIdColumn->num_rows === 0) {
+	$mysqli->query('ALTER TABLE `mercadopago_orders` ADD COLUMN `order_id` varchar(80) DEFAULT NULL AFTER `preference_id`');
+}
+$refundedAtColumn = $mysqli->query("SHOW COLUMNS FROM `mercadopago_orders` LIKE 'refunded_at'");
+if ($refundedAtColumn && $refundedAtColumn->num_rows === 0) {
+	$mysqli->query('ALTER TABLE `mercadopago_orders` ADD COLUMN `refunded_at` timestamp NULL DEFAULT NULL AFTER `credited_at`');
+}
 
 $mysqli->query(
 	'CREATE TABLE IF NOT EXISTS `z_shop_offer` (

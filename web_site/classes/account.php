@@ -121,7 +121,9 @@ class Account extends ObjectData
 		if(!isset($this->players) || $forceReload)
 		{
 			$this->players = new DatabaseList('Player');
-			$this->players->setFilter(new SQL_Filter(new SQL_Field('account_id'), SQL_Filter::EQUAL, $this->getID()));
+			$accountFilter = new SQL_Filter(new SQL_Field('account_id'), SQL_Filter::EQUAL, $this->getID());
+			$deletedFilter = new SQL_Filter(new SQL_Field('deleted'), SQL_Filter::EQUAL, 0);
+			$this->players->setFilter(new SQL_Filter($accountFilter, SQL_Filter::CRITERIUM_AND, $deletedFilter));
 			$this->players->addOrder(new SQL_Order(new SQL_Field('name')));
 		}
 		return $this->players;

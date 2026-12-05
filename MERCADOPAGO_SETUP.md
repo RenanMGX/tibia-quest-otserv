@@ -19,6 +19,8 @@ Este guia explica a configuracao manual necessaria para ativar PIX, cartao e bol
 5. Selecione a integracao por Checkout Pro ou API de pagamentos.
 6. Salve o Application ID mostrado pelo painel.
 
+Esta integracao usa a API oficial atual de Orders para Checkout Pro. Ela cria uma order por meio de `POST /v1/orders`, recebe um `checkout_url` e reconcilia o pagamento aprovado por webhook e pelo worker.
+
 ## 3. Obter o Access Token
 
 1. Abra sua aplicacao no painel de desenvolvedores.
@@ -35,6 +37,7 @@ MERCADOPAGO_ENVIRONMENT=test
 ```
 
 Use `MERCADOPAGO_ENVIRONMENT=production` somente depois de testar a integracao com sucesso.
+Em producao, a integracao exige HTTPS, Access Token, Webhook Secret e `MERCADOPAGO_ENABLED=true`.
 
 ## 4. Configurar a URL publica
 

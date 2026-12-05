@@ -16,6 +16,9 @@ if (!$config['mercadopago']['enabled']) {
 $rawBody = file_get_contents('php://input');
 $event = json_decode($rawBody, true);
 $paymentId = isset($event['data']['id']) ? (string) $event['data']['id'] : '';
+if ($paymentId === '' && isset($_GET['data_id'])) {
+	$paymentId = (string) $_GET['data_id'];
+}
 if ($paymentId === '' && isset($_GET['data.id'])) {
 	$paymentId = (string) $_GET['data.id'];
 }
@@ -25,7 +28,8 @@ if ($paymentId === '') {
 }
 
 $secret = $config['mercadopago']['webhook_secret'];
-if ($secret !== '' && !mercadopagoWebhookSignatureValid($secret, $paymentId)) {
+if (($secret === '' && $config['mercadopago']['environment'] === 'production')
+	|| ($secret !== '' && !mercadopagoWebhookSignatureValid($secret, $paymentId))) {
 	http_response_code(401);
 	echo json_encode(array('error' => 'invalid signature'));
 	exit;
@@ -45,20 +49,9 @@ $payment = $paymentResult['body'];
 $paymentId = isset($payment['id']) ? (string) $payment['id'] : $paymentId;
 $externalReference = isset($payment['external_reference']) ? (string) $payment['external_reference'] : '';
 
-if ($externalReference !== '') {
-	$stmt = $SQL->prepare(
-		'UPDATE mercadopago_orders SET payment_id = :payment_id, status = :status, notification_payload = :payload, attempt_count = attempt_count + 1, updated_at = NOW() WHERE external_reference = :reference'
-	);
-	$status = isset($payment['status']) ? (string) $payment['status'] : 'unknown';
-	$stmt->execute(array(
-		':payment_id' => $paymentId,
-		':status' => $status === 'approved' ? 'approved' : ($status === 'pending' || $status === 'in_process' ? 'pending' : $status),
-		':payload' => substr($rawBody, 0, 65535),
-		':reference' => $externalReference
-	));
-}
-
 if (isset($payment['status']) && $payment['status'] === 'approved') {
 	mercadopagoDeliverApprovedPayment($SQL, $payment);
+} elseif (isset($payment['status']) && in_array($payment['status'], array('refunded', 'charged_back'), true)) {
+	mercadopagoReconcileRefund($SQL, $payment);
 }
 echo json_encode(array('received' => true));

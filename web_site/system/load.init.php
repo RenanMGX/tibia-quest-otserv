@@ -17,7 +17,7 @@ function autoLoadClass($className)
 		if(file_exists('./classes/' . strtolower($className) . '.php'))
 			include_once('./classes/' . strtolower($className) . '.php');
 		else
-			new Error_Critic('#E-7', 'Cannot load class <b>' . $className . '</b>, file <b>./classes/class.' . strtolower($className) . '.php</b> doesn\'t exist');
+			new Error_Critic('#E-7', 'Cannot load class <b>' . $className . '</b>, file <b>./classes/' . strtolower($className) . '.php</b> doesn\'t exist');
 }
 spl_autoload_register('autoLoadClass');
 

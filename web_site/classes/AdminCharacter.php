@@ -156,14 +156,10 @@ class AdminCharacter
 			$char = self::getCharacterById($id);
 			if(!$char)
 				throw new Exception('Personagem não encontrado');
-			
-			// Delete character inventory items
-			$SQL->query('DELETE FROM player_items WHERE player_id = ' . $id . ';');
-			
-			// Delete player deaths
-			$SQL->query('DELETE FROM player_deaths WHERE player_id = ' . $id . ';');
-			
-			// Delete character
+
+			$SQL->query('UPDATE houses SET owner = 0 WHERE owner = ' . $id . ';');
+			$SQL->query('UPDATE players SET marriage_status = 0, marriage_spouse = 0 WHERE marriage_spouse = ' . $id . ';');
+			$SQL->query('DELETE FROM players_online WHERE player_id = ' . $id . ';');
 			$SQL->query('DELETE FROM players WHERE id = ' . $id . ';');
 
 			return true;
