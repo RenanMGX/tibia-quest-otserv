@@ -7,6 +7,9 @@ root_dir=$(CDPATH= cd -- "$script_dir/.." && pwd)
 
 cd "$root_dir"
 
+echo "[DEPLOY] Atualizando o repositorio..."
+git pull --ff-only
+
 if [ ! -f .env ]; then
     echo "[ERRO] Arquivo .env nao encontrado." >&2
     exit 1
@@ -45,6 +48,24 @@ git lfs install
 echo "[DEPLOY] Baixando objetos Git LFS..."
 git lfs pull
 
+echo "[DEPLOY] Verificando integridade dos objetos Git LFS..."
+git lfs fsck
+
+echo "[DEPLOY] Validando todos os arquivos Git LFS..."
+git lfs ls-files --name-only | while IFS= read -r lfs_file; do
+    if [ -z "$lfs_file" ]; then
+        continue
+    fi
+    if [ ! -f "$lfs_file" ]; then
+        echo "[ERRO] Arquivo Git LFS nao encontrado: ${lfs_file}" >&2
+        exit 1
+    fi
+    if sed -n '1p' "$lfs_file" | grep -q '^version https://git-lfs.github.com/spec/v1$'; then
+        echo "[ERRO] ${lfs_file} ainda contem apenas o ponteiro Git LFS." >&2
+        exit 1
+    fi
+done
+
 map_name=$(sed -n 's/^GAME_MAP_NAME=//p' .env | tr -d '\r' | tail -n 1)
 if [ -z "$map_name" ]; then
     map_name=map1
@@ -64,8 +85,8 @@ fi
 
 echo "[DEPLOY] Mapa validado: ${map_file}"
 
-echo "[DEPLOY] Reconstruindo e iniciando banco e servidor de jogo..."
-sh ./scripts/docker-compose.sh up --build -d otserver-db otserver-game
+echo "[DEPLOY] Reconstruindo e iniciando todos os containers..."
+sh ./scripts/docker-compose.sh up --build -d
 
 container_map="/opt/otserver/data/world/${map_name}.otbm"
 if ! sh ./scripts/docker-compose.sh exec -T otserver-game test -f "$container_map"; then
