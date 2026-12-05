@@ -48,7 +48,7 @@ $main_content .= '
 .staff-card-details { display:grid; grid-template-columns:1fr 1fr; gap:5px 8px; margin:8px 0 6px; padding:6px 0; border-top:1px solid rgba(104,82,57,.18); border-bottom:1px solid rgba(104,82,57,.18); }
 .staff-detail { min-width:0; }
 .staff-detail-label { display:block; color:#75624d; font-size:10px; line-height:1.2; text-transform:uppercase; letter-spacing:.35px; }
-.staff-detail-value { display:block; margin-top:2px; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.staff-detail-value { display:block; margin-top:2px; font-size:12px; line-height:1.25; overflow-wrap:anywhere; }
 .staff-profile-link { display:inline-block; font-size:12px; font-weight:bold; }
 .staff-empty { padding:12px; background:' . $config['site']['lightborder'] . '; border:1px solid ' . $config['site']['darkborder'] . '; border-radius:5px; }
 @media(max-width:520px) {
@@ -78,11 +78,11 @@ try
 			)
 			AND NOT EXISTS(SELECT 1 FROM z_staff_web_visibility v WHERE v.account_id=a.id AND v.hidden=1)
 		ORDER BY CASE
-			WHEN a.page_access>=9999 OR p.group_id=5 THEN 1
+			WHEN p.group_id=5 THEN 1
 			WHEN p.group_id=3 THEN 2
 			WHEN p.group_id=2 THEN 3
 			WHEN p.group_id=4 THEN 4
-			ELSE 4
+			ELSE 5
 		END, p.name ASC
 	");
 	if(!$query)
@@ -92,9 +92,9 @@ try
 	$roles = array();
 	foreach($members as $member)
 	{
-		if((int)$member['page_access'] >= 9999 || (int)$member['group_id'] === 5)
+		if((int)$member['group_id'] === 5)
 			$role = 'Administrador Dono';
-		elseif((int)$member['page_access'] >= 100 || (int)$member['group_id'] === 3)
+		elseif((int)$member['group_id'] === 3)
 			$role = 'Administrador';
 		elseif((int)$member['group_id'] === 2)
 			$role = 'Game Master';
@@ -104,10 +104,10 @@ try
 	}
 
 	$roleDescriptions = array(
-		'Tutores' => 'Orienta novos jogadores, esclarece dúvidas básicas e ajuda a seguir as regras.',
-		'Game Master' => 'Modera a comunidade, acompanha eventos e aplica as regras do jogo.',
-		'Administrador' => 'Gerencia operações avançadas, suporte da equipe e manutenção da comunidade.',
-		'Administrador Dono' => 'Dirige o servidor e é responsável pelas decisões e configurações finais.'
+		'Tutores' => 'Recebem e orientam novos jogadores, explicam mecânicas básicas, ajudam a compreender o funcionamento do servidor e encaminham dúvidas mais complexas para a equipe adequada.',
+		'Game Master' => 'Monitoram o comportamento dos jogadores, moderam a comunidade, organizam e acompanham eventos, investigam ocorrências e aplicam as regras do jogo de forma justa e imparcial.',
+		'Administrador' => 'Coordenam o suporte avançado, auxiliam a equipe operacional, analisam problemas técnicos e administrativos e tomam medidas necessárias para manter o servidor seguro e organizado.',
+		'Administrador Dono' => 'Direciona a administração geral do servidor, define políticas, aprova mudanças estratégicas, supervisiona a equipe e é responsável pelas decisões e configurações finais.'
 	);
 
 	$roleClasses = array(
@@ -117,13 +117,13 @@ try
 		'Administrador Dono' => 'owner'
 	);
 	$roleAreas = array(
-		'Tutores' => 'Orientacao e duvidas',
-		'Game Master' => 'Eventos e moderacao',
-		'Administrador' => 'Suporte avancado',
-		'Administrador Dono' => 'Direcao geral'
+		'Tutores' => 'Boas-vindas, orientação e suporte inicial',
+		'Game Master' => 'Moderação, eventos e aplicação das regras',
+		'Administrador' => 'Suporte avançado, operações e gestão',
+		'Administrador Dono' => 'Direção geral e configurações finais'
 	);
 
-	foreach(array('Tutores', 'Game Master', 'Administrador', 'Administrador Dono') as $role)
+	foreach(array('Administrador Dono', 'Administrador', 'Game Master', 'Tutores') as $role)
 	{
 		if(empty($roles[$role]))
 			continue;

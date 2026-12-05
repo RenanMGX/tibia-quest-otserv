@@ -12,6 +12,7 @@
 			this.setupMobileMenu();
 			this.setupFormValidation();
 			this.setupDeleteConfirmation();
+			this.setupItemSearch();
 		},
 
 		setupEventListeners: function() {
@@ -141,6 +142,182 @@
 			return container;
 		},
 
+		setupItemSearch: function() {
+			const input = document.getElementById('item-search-input');
+			if(!input)
+				return;
+
+			const results = document.getElementById('item-search-results');
+			const empty = document.getElementById('item-search-empty');
+			const status = document.getElementById('item-search-status');
+			let timer = null;
+			let requestId = 0;
+
+			const setStatus = (message, loading = false) => {
+				status.textContent = message;
+				status.classList.toggle('loading', loading);
+			};
+
+			const escapeText = (value) => String(value == null ? '' : value);
+
+			const formatAttributes = (attributes) => {
+				if(!attributes || typeof attributes !== 'object')
+					return [];
+
+				return Object.keys(attributes).map((key) => ({
+					key: key,
+					value: escapeText(attributes[key])
+				}));
+			};
+
+			const renderItem = (item) => {
+				const card = document.createElement('article');
+				card.className = 'item-search-card';
+
+				const imageWrap = document.createElement('div');
+				imageWrap.className = 'item-search-image';
+				const image = document.createElement('img');
+				image.alt = '';
+				image.loading = 'lazy';
+				image.src = input.dataset.itemImageUrl + item.id + input.dataset.itemImageExtension;
+				image.onerror = () => {
+					image.onerror = null;
+					image.src = input.dataset.itemImageUrl + 'blank.gif';
+				};
+				imageWrap.appendChild(image);
+
+				const body = document.createElement('div');
+				body.className = 'item-search-card-body';
+
+				const title = document.createElement('div');
+				title.className = 'item-search-card-title';
+				const name = document.createElement('h3');
+				name.textContent = (item.article ? item.article + ' ' : '') + item.name;
+				const id = document.createElement('button');
+				id.type = 'button';
+				id.className = 'item-search-id';
+				id.textContent = 'ID ' + item.id;
+				id.title = 'Copiar ID ' + item.id;
+				id.addEventListener('click', () => {
+					if(navigator.clipboard)
+						navigator.clipboard.writeText(String(item.id));
+					setStatus('ID ' + item.id + ' copiado');
+				});
+				title.appendChild(name);
+				title.appendChild(id);
+
+				const attributes = formatAttributes(item.attributes);
+				const description = attributes.find((attribute) => attribute.key.toLowerCase() === 'description');
+				const weight = attributes.find((attribute) => attribute.key.toLowerCase() === 'weight');
+
+				const details = document.createElement('dl');
+				details.className = 'item-search-details';
+
+				if(weight)
+				{
+					const grams = Number(weight.value);
+					const weightText = Number.isFinite(grams)
+						? (grams / 100).toFixed(2) + ' oz'
+						: weight.value;
+					const term = document.createElement('dt');
+					const detail = document.createElement('dd');
+					term.textContent = 'Peso';
+					detail.textContent = weightText;
+					details.appendChild(term);
+					details.appendChild(detail);
+				}
+
+				if(description)
+				{
+					const term = document.createElement('dt');
+					const detail = document.createElement('dd');
+					term.textContent = 'Descrição';
+					detail.textContent = description.value;
+					details.appendChild(term);
+					details.appendChild(detail);
+				}
+
+				const otherAttributes = attributes.filter((attribute) =>
+					!['description', 'weight'].includes(attribute.key.toLowerCase())
+				);
+				otherAttributes.slice(0, 8).forEach((attribute) => {
+					const term = document.createElement('dt');
+					const detail = document.createElement('dd');
+					term.textContent = attribute.key;
+					detail.textContent = attribute.value;
+					details.appendChild(term);
+					details.appendChild(detail);
+				});
+
+				body.appendChild(title);
+				if(details.children.length)
+					body.appendChild(details);
+				card.appendChild(imageWrap);
+				card.appendChild(body);
+				return card;
+			};
+
+			const render = (items) => {
+				results.replaceChildren();
+				if(!items.length)
+				{
+					empty.textContent = 'Nenhum item encontrado.';
+					empty.style.display = 'block';
+					setStatus('0 resultados');
+					return;
+				}
+
+				empty.style.display = 'none';
+				items.forEach((item) => results.appendChild(renderItem(item)));
+				setStatus(items.length + (items.length === 1 ? ' resultado' : ' resultados'));
+			};
+
+			const search = async () => {
+				const query = input.value.trim();
+				const currentRequest = ++requestId;
+				if(query.length < 1)
+				{
+					results.replaceChildren();
+					empty.textContent = 'Digite pelo menos uma letra ou um ID para pesquisar.';
+					empty.style.display = 'block';
+					setStatus('');
+					return;
+				}
+
+				empty.style.display = 'none';
+				setStatus('Pesquisando...', true);
+
+				try
+				{
+					const separator = input.dataset.itemSearchUrl.includes('?') ? '&' : '?';
+					const response = await fetch(input.dataset.itemSearchUrl + separator + 'q=' + encodeURIComponent(query), {
+						headers: { 'X-Requested-With': 'XMLHttpRequest' },
+						cache: 'no-store'
+					});
+					if(!response.ok)
+						throw new Error('Falha na consulta');
+					const data = await response.json();
+					if(currentRequest === requestId)
+						render(Array.isArray(data.items) ? data.items : []);
+				}
+				catch(error)
+				{
+					if(currentRequest === requestId)
+					{
+						results.replaceChildren();
+						empty.textContent = 'Não foi possível consultar os itens.';
+						empty.style.display = 'block';
+						setStatus('Erro');
+					}
+				}
+			};
+
+			input.addEventListener('input', () => {
+				clearTimeout(timer);
+				timer = setTimeout(search, 160);
+			});
+		},
+
 		// Utility functions
 		formatDate: function(dateString) {
 			const date = new Date(dateString);
@@ -190,64 +367,3 @@
 	// Expose globally if needed
 	window.AdminPanel = AdminPanel;
 })();
-
-/* Additional styles for admin panel JavaScript features */
-<style>
-.error {
-	border-color: #dc3545 !important;
-	background-color: #fff5f5 !important;
-}
-
-.admin-notifications {
-	position: fixed;
-	top: 20px;
-	right: 20px;
-	z-index: 1000;
-	max-width: 400px;
-}
-
-.notification {
-	background: white;
-	border: 1px solid #ddd;
-	border-radius: 4px;
-	padding: 12px 15px;
-	margin-bottom: 10px;
-	box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-	animation: slideInRight 0.3s ease-in;
-}
-
-@keyframes slideInRight {
-	from {
-		transform: translateX(100%);
-		opacity: 0;
-	}
-	to {
-		transform: translateX(0);
-		opacity: 1;
-	}
-}
-
-.notification-success {
-	border-left: 4px solid #28a745;
-	background-color: #d4edda;
-	color: #155724;
-}
-
-.notification-error {
-	border-left: 4px solid #dc3545;
-	background-color: #f8d7da;
-	color: #721c24;
-}
-
-.notification-info {
-	border-left: 4px solid #17a2b8;
-	background-color: #d1ecf1;
-	color: #0c5460;
-}
-
-.notification-warning {
-	border-left: 4px solid #ffc107;
-	background-color: #fff3cd;
-	color: #856404;
-}
-</style>

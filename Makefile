@@ -1,6 +1,8 @@
-.PHONY: help env-init prune-docker prune-images build up run build-up down restart stop-game start-game restart-game logs logs-game logs-web logs-db db-migrate \
-	status ps clean build-game build-web build-db stop start shell-game \
-	shell-web shell-db validate test init db-reset destroy
+.PHONY: help env env-init prune-docker prune-images build build-fast build-up up run down restart stop start \
+	stop-game start-game restart-game build-game build-web build-db build-web-fast build-web-fast-nocache \
+	logs logs-game logs-web logs-db status ps ps-detailed shell-game shell-web shell-db \
+	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
+	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
 
 # Color output
 RESET = \033[0m
@@ -10,7 +12,7 @@ RED = \033[31m
 BLUE = \033[34m
 
 # Variables
-COMPOSE = docker compose
+COMPOSE = sh ./scripts/docker-compose.sh
 PROJECT_NAME = otserver
 DOCKER_NETWORK = otserver-net
 
@@ -43,14 +45,14 @@ build-up: ## Build docker images using cache and start services
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
 	$(COMPOSE) up --build -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
-	@make prune-images
-	@make status
+	@$(MAKE) prune-images
+	@$(MAKE) status
 
 up: ## Start all services (docker-compose up -d)
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
 	$(COMPOSE) up -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
-	@make status
+	@$(MAKE) status
 
 run: up ## Start all services with live web file updates
 	@echo "$(BLUE)Website live directory: ./web_site -> /var/www/html$(RESET)"
@@ -110,19 +112,19 @@ prune-docker: ## Remove unused Docker resources and build cache (destructive cac
 build: ## Build all docker images using cache
 	@echo "$(GREEN)Building docker images...$(RESET)"
 	$(COMPOSE) build
-	@make prune-images
+	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Images built using Docker cache$(RESET)"
 
 build-fast: ## Build docker images using cache
 	@echo "$(GREEN)Building docker images (fast)...$(RESET)"
 	$(COMPOSE) build
-	@make prune-images
+	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Images built and Docker cache preserved$(RESET)"
 
 build-web-fast: ## Build only website image using cache (faster development)
 	@echo "$(GREEN)Building website image (fast)...$(RESET)"
 	$(COMPOSE) build otserver-web
-	@make prune-images
+	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Website image built and Docker cache preserved$(RESET)"
 	@echo "$(GREEN)Restarting website service...$(RESET)"
 	$(COMPOSE) up -d otserver-web
@@ -131,7 +133,7 @@ build-web-fast: ## Build only website image using cache (faster development)
 build-web-fast-nocache: ## Build only website image without cache (fastest for development)
 	@echo "$(GREEN)Building website image (no cache)...$(RESET)"
 	$(COMPOSE) build --no-cache otserver-web
-	@make prune-images
+	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Website image built without cache$(RESET)"
 	@echo "$(GREEN)Restarting website service...$(RESET)"
 	$(COMPOSE) up -d otserver-web
@@ -140,13 +142,13 @@ build-web-fast-nocache: ## Build only website image without cache (fastest for d
 build-game: ## Build only game server image
 	@echo "$(GREEN)Building game server image...$(RESET)"
 	$(COMPOSE) build otserver-game
-	@make prune-images
+	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Game server image built and Docker cache preserved$(RESET)"
 
 build-web: ## Build only website image
 	@echo "$(GREEN)Building website image...$(RESET)"
 	$(COMPOSE) build otserver-web
-	@make prune-images
+	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Website image built and Docker cache preserved$(RESET)"
 
 build-db: ## Build only database image (pulls from Docker Hub)
@@ -184,7 +186,7 @@ shell-web: ## Open bash shell in website container
 	$(COMPOSE) exec otserver-web sh
 
 shell-db: ## Open MySQL shell in database container
-	$(COMPOSE) exec otserver-db mysql -u root -p"$${MYSQL_ROOT_PASSWORD}"
+	$(COMPOSE) exec otserver-db sh -lc 'mysql -u root -p"$$MYSQL_ROOT_PASSWORD"'
 
 # Validation & Testing
 validate: ## Validate docker-compose.yml
@@ -194,7 +196,7 @@ validate: ## Validate docker-compose.yml
 test: ## Run health checks on services
 	@echo "$(GREEN)Running health checks...$(RESET)"
 	@echo "$(BLUE)Checking database connection...$(RESET)"
-	$(COMPOSE) exec -T otserver-db mysqladmin ping -h localhost -uroot -p$${MYSQL_ROOT_PASSWORD} || echo "$(RED)Database health check failed$(RESET)"
+	$(COMPOSE) exec -T otserver-db sh -lc 'mysqladmin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD"' || echo "$(RED)Database health check failed$(RESET)"
 	@echo "$(BLUE)Checking game server...$(RESET)"
 	$(COMPOSE) exec -T otserver-game nc -zv localhost 7171 2>&1 || echo "$(YELLOW)Game server not ready yet$(RESET)"
 	@echo "$(BLUE)Checking website...$(RESET)"
@@ -205,20 +207,20 @@ init: ## Initialize database with schema
 	@echo "$(GREEN)Initializing database...$(RESET)"
 	@if [ -f server/database_otserv.sql ]; then \
 		echo "$(BLUE)Loading database schema...$(RESET)"; \
-		$(COMPOSE) exec -T otserver-db mysql -u root -p$${MYSQL_ROOT_PASSWORD} otserv < server/database_otserv.sql && echo "$(GREEN)✓ Database initialized$(RESET)"; \
+		$(COMPOSE) exec -T otserver-db sh -lc 'mysql -u root -p"$$MYSQL_ROOT_PASSWORD" otserv' < server/database_otserv.sql && echo "$(GREEN)✓ Database initialized$(RESET)"; \
 	else \
 		echo "$(RED)Error: database_otserv.sql not found$(RESET)"; \
 	fi
 
 db-migrate: ## Apply missing website tables without resetting database data
 	@echo "$(GREEN)Applying website database migration...$(RESET)"
-	@$(COMPOSE) exec -T otserver-db mysql -u root -p"$${MYSQL_ROOT_PASSWORD}" otserv < sources/schema_website.sql
+	@$(COMPOSE) exec -T otserver-db sh -lc 'mysql -u root -p"$$MYSQL_ROOT_PASSWORD" otserv' < sources/schema_website.sql
 	@echo "$(GREEN)✓ Website database migration applied$(RESET)"
 
 db-backup: ## Create database backup
 	@echo "$(GREEN)Creating database backup...$(RESET)"
 	mkdir -p backups
-	$(COMPOSE) exec -T otserver-db mysqldump -u root -p$${MYSQL_ROOT_PASSWORD} --all-databases > backups/otserver-backup-$$(date +%Y%m%d-%H%M%S).sql
+	$(COMPOSE) exec -T otserver-db sh -lc 'mysqldump -u root -p"$$MYSQL_ROOT_PASSWORD" --all-databases' > backups/otserver-backup-$$(date +%Y%m%d-%H%M%S).sql
 	@echo "$(GREEN)✓ Backup created$(RESET)"
 
 db-restore: ## Restore database from backup (use: make db-restore BACKUP=filename)
@@ -227,7 +229,7 @@ db-restore: ## Restore database from backup (use: make db-restore BACKUP=filenam
 		exit 1; \
 	fi
 	@echo "$(YELLOW)Restoring from $(BACKUP)...$(RESET)"
-	$(COMPOSE) exec -T otserver-db mysql -u root -p$${MYSQL_ROOT_PASSWORD} < backups/$(BACKUP)
+	$(COMPOSE) exec -T otserver-db sh -lc 'mysql -u root -p"$$MYSQL_ROOT_PASSWORD"' < backups/$(BACKUP)
 	@echo "$(GREEN)✓ Restore completed$(RESET)"
 
 db-reset: ## Force delete all MySQL data (asks for confirmation)
@@ -281,17 +283,19 @@ network-create: ## Create docker network (if not exists)
 
 # Utility Commands
 env-init: ## Criar .env a partir de .env.example com senhas fortes aleatorias
-	@if command -v pwsh >/dev/null 2>&1; then \
-		pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; \
+	@if [ -f ./scripts/init-env.sh ]; then \
+		if [ "$(FORCE)" = "1" ]; then sh ./scripts/init-env.sh --force; else sh ./scripts/init-env.sh; fi; \
+	elif command -v pwsh >/dev/null 2>&1; then \
+		if [ "$(FORCE)" = "1" ]; then pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1 -Force; else pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; fi; \
 	elif command -v powershell.exe >/dev/null 2>&1; then \
-		powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1; \
+		if [ "$(FORCE)" = "1" ]; then powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1 -Force; else powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1; fi; \
 	else \
-		echo "$(RED)Erro: pwsh ou powershell.exe e necessario para make env-init$(RESET)"; exit 1; \
+		echo "$(RED)Erro: scripts/init-env.sh nao encontrado e nem pwsh nem powershell.exe esta disponivel$(RESET)"; exit 1; \
 	fi
 
 env: ## Show environment variables from .env
 	@echo "$(BLUE)OTServer Environment Variables:$(RESET)"
-	@cat .env | grep -v '^#' | grep -v '^$$'
+	@if [ -f .env ]; then cat .env | grep -v '^#' | grep -v '^$$'; else echo "$(RED)Erro: .env nao encontrado. Execute 'make env-init'$(RESET)"; exit 1; fi
 
 config: ## Show current docker-compose configuration
 	$(COMPOSE) config
@@ -299,16 +303,16 @@ config: ## Show current docker-compose configuration
 version: ## Show Docker and docker-compose versions
 	@echo "$(BLUE)Docker Versions:$(RESET)"
 	docker --version
-	docker compose version
+	$(COMPOSE) version
 
 info: ## Show full system information
 	@echo "$(BLUE)OTServer System Information:$(RESET)"
 	@echo "Project Name: $(PROJECT_NAME)"
 	@echo "Network: $(DOCKER_NETWORK)"
 	@echo ""
-	@make version
+	@$(MAKE) version
 	@echo ""
-	@make status
+	@$(MAKE) status
 
 # Quick Start Sequence
 quickstart: validate build up init status ## Quick start: validate, build, up, init, status

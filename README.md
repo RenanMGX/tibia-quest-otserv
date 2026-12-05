@@ -40,8 +40,7 @@ Linux/macOS:
 ```bash
 git clone https://github.com/RenanMGX/otserv_project.git
 cd otserv_project
-cp .env.example .env
-# Gere senhas fortes manualmente e atualize as credenciais antes de iniciar.
+make env-init
 docker compose up --build -d
 docker compose ps
 ```
@@ -97,6 +96,10 @@ make db-backup
 make db-restore BACKUP=otserver-backup.sql
 make down
 ```
+
+No Linux, o Makefile detecta automaticamente Docker Compose V2 (`docker compose`) ou
+Docker Compose V1 (`docker-compose`). Execute `make env-init` antes dos demais comandos
+para criar o arquivo `.env` usado pelo Docker Compose.
 
 Equivalentes diretos com Docker Compose:
 

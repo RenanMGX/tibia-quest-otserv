@@ -13,7 +13,8 @@ $moduleIcons = array(
 	'news' => 'newspaper',
 	'audit_logs' => 'scroll',
 	'permissions' => 'shield',
-	'user_activity' => 'pulse'
+	'user_activity' => 'pulse',
+	'item_search' => 'box'
 );
 
 $main_content .= '<div class="admin-shell">

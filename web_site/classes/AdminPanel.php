@@ -51,7 +51,7 @@ class AdminPanel
 			if($this->permissionLevel >= self::PERM_ADMIN)
 			{
 				// Define accessible modules for admin users
-				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'tutors', 'staff_management', 'permissions');
+				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'tutors', 'staff_management', 'permissions', 'item_search');
 			}
 			elseif($this->permissionLevel >= self::PERM_MODERATOR)
 			{
@@ -289,6 +289,7 @@ class AdminPanel
 			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_ADMIN),
 			'staff_management' => array('name' => 'Administradores do Jogo', 'icon' => 'shield', 'access' => self::PERM_ADMIN),
 			'tutors' => array('name' => 'Tutores', 'icon' => 'book', 'access' => self::PERM_ADMIN),
+			'item_search' => array('name' => 'Pesquisar Itens', 'icon' => 'box', 'access' => self::PERM_ADMIN),
 		);
 	}
 
