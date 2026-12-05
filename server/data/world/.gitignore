@@ -1,4 +1,6 @@
-# Ignore everything in this directory
+# Ignore temporary and generated world files
 *
-# Except this file
 !.gitignore
+!map1.otbm
+!map1-house.xml
+!map1-spawn.xml
