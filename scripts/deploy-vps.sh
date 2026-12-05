@@ -12,10 +12,35 @@ if [ ! -f .env ]; then
     exit 1
 fi
 
-if ! command -v git-lfs >/dev/null 2>&1 && ! git lfs version >/dev/null 2>&1; then
-    echo "[ERRO] Git LFS nao esta instalado nesta VPS." >&2
-    exit 1
+if ! git lfs version >/dev/null 2>&1; then
+    echo "[DEPLOY] Git LFS nao encontrado. Instalando..."
+
+    if [ "$(id -u)" -ne 0 ]; then
+        echo "[ERRO] Execute o deploy como root ou instale Git LFS manualmente." >&2
+        exit 1
+    fi
+
+    if command -v apt-get >/dev/null 2>&1; then
+        apt-get update
+        apt-get install -y git-lfs
+    elif command -v dnf >/dev/null 2>&1; then
+        dnf install -y git-lfs
+    elif command -v yum >/dev/null 2>&1; then
+        yum install -y git-lfs
+    elif command -v pacman >/dev/null 2>&1; then
+        pacman -Sy --noconfirm git-lfs
+    else
+        echo "[ERRO] Sistema sem gerenciador suportado para instalar Git LFS." >&2
+        exit 1
+    fi
+
+    if ! git lfs version >/dev/null 2>&1; then
+        echo "[ERRO] Git LFS nao ficou disponivel apos a instalacao." >&2
+        exit 1
+    fi
 fi
+
+git lfs install
 
 echo "[DEPLOY] Baixando objetos Git LFS..."
 git lfs pull
