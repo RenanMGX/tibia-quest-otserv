@@ -14,10 +14,38 @@ session_start();
 function autoLoadClass($className)
 {
 	if(!class_exists($className))
-		if(file_exists('./classes/' . strtolower($className) . '.php'))
-			include_once('./classes/' . strtolower($className) . '.php');
+	{
+		$classFile = './classes/' . strtolower($className) . '.php';
+
+		if(!file_exists($classFile))
+		{
+			$exactClassFile = './classes/' . $className . '.php';
+			if(file_exists($exactClassFile))
+				$classFile = $exactClassFile;
+			else
+			{
+				static $classFiles = null;
+				if($classFiles === null)
+				{
+					$classFiles = array();
+					foreach(scandir('./classes') as $fileName)
+					{
+						if(substr($fileName, -4) === '.php')
+							$classFiles[strtolower(substr($fileName, 0, -4))] = $fileName;
+					}
+				}
+
+				$classKey = strtolower($className);
+				if(isset($classFiles[$classKey]))
+					$classFile = './classes/' . $classFiles[$classKey];
+			}
+		}
+
+		if(file_exists($classFile))
+			include_once($classFile);
 		else
 			new Error_Critic('#E-7', 'Cannot load class <b>' . $className . '</b>, file <b>./classes/' . strtolower($className) . '.php</b> doesn\'t exist');
+	}
 }
 spl_autoload_register('autoLoadClass');
 

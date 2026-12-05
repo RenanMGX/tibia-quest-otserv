@@ -8,7 +8,7 @@ LABEL description="Website for OTServer"
 
 # Install dependencies
 RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
-    apk add nginx mysql-client curl libpng-dev \
+    apk add nginx mysql-client curl openssl libpng-dev \
     libjpeg-turbo-dev freetype-dev gd-dev gmp-dev libzip-dev netcat-openbsd supervisor
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
@@ -39,6 +39,6 @@ WORKDIR /var/www/html
 EXPOSE 80 443
 
 # Health check
-HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD curl -f http://localhost/index.php || exit 1
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 CMD curl -kf https://localhost/health || exit 1
 
 ENTRYPOINT ["/entrypoint.sh"]
