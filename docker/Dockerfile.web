@@ -8,8 +8,11 @@ LABEL description="Website for OTServer"
 
 # Install dependencies
 RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
-    apk add nginx mysql-client curl openssl libpng-dev \
-    libjpeg-turbo-dev freetype-dev gd-dev gmp-dev libzip-dev netcat-openbsd supervisor
+    sh -c 'attempt=1; while [ "$attempt" -le 3 ]; do \
+        apk add nginx mysql-client curl openssl libpng-dev \
+            libjpeg-turbo-dev freetype-dev gd-dev gmp-dev libzip-dev netcat-openbsd supervisor && exit 0; \
+        attempt=$((attempt + 1)); sleep 5; \
+    done; exit 1'
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
     docker-php-ext-install -j$(nproc) bcmath gd mysqli pdo pdo_mysql gmp zip

@@ -43,7 +43,7 @@ build-up: ## Build docker images using cache and start services
 	@echo "$(GREEN)Building and starting OTServer services...$(RESET)"
 	@echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
-	$(COMPOSE) up --build -d
+	COMPOSE_DOCKER_CLI_BUILD=1 DOCKER_BUILDKIT=1 BUILDKIT_PROGRESS=plain COMPOSE_PARALLEL_LIMIT=1 COMPOSE_BAKE=false $(COMPOSE) up --build -d
 	@echo "$(GREEN)✓ Services started$(RESET)"
 	@$(MAKE) prune-images
 	@$(MAKE) status

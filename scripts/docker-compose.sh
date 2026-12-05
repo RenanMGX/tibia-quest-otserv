@@ -7,6 +7,12 @@ root_dir=$(CDPATH= cd -- "$script_dir/.." && pwd)
 
 cd "$root_dir"
 
+export COMPOSE_DOCKER_CLI_BUILD=1
+export DOCKER_BUILDKIT=1
+export BUILDKIT_PROGRESS=plain
+export COMPOSE_PARALLEL_LIMIT=1
+export COMPOSE_BAKE=false
+
 if [ ! -f .env ]; then
     echo "[ERRO] Arquivo .env nao encontrado. Execute 'make env-init' primeiro." >&2
     exit 1
