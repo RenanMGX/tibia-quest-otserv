@@ -651,7 +651,17 @@ $whoisonlineworld = 'index.php?subtopic=whoisonline&world=0';
         </div>
 <div id="Themeboxes">
 <?php
-$skills = $SQL->query('SELECT * FROM players WHERE deleted = 0 AND hide_char = 0 AND group_id = 1 AND account_id != 1 ORDER BY level DESC LIMIT 5');
+$skills = $SQL->query(
+	'SELECT p.* FROM players p
+	JOIN accounts a ON a.id = p.account_id
+	WHERE p.deleted = 0
+	AND p.hide_char = 0
+	AND p.group_id <= 1
+	AND p.account_id != 1
+	AND a.type < 2
+	AND a.page_access < 100
+	ORDER BY p.level DESC LIMIT 5'
+);
 ?>
 <style type="text/css" media="all">
   .Toplevelbox {

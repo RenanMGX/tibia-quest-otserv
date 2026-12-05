@@ -257,7 +257,15 @@ $news_content .= '</div>
 //featured article
 //sem creditos do autor, apenas postado por Dhenyz Shady no X-tibia.
 ///Queries ///
-$query = $SQL->query('SELECT `name`,`id`,`level`,`experience`,`group_id` FROM `players` WHERE `group_id` < 2 AND `hide_char` = 0 ORDER BY `level` DESC LIMIT 1;')->fetch();
+$query = $SQL->query('SELECT p.`name`,p.`id`,p.`level`,p.`experience`,p.`group_id`
+	FROM `players` p
+	JOIN `accounts` a ON a.`id` = p.`account_id`
+	WHERE p.`group_id` <= 1
+	AND p.`hide_char` = 0
+	AND p.`account_id` != 1
+	AND a.`type` < 2
+	AND a.`page_access` < 100
+	ORDER BY p.`level` DESC LIMIT 1;')->fetch();
 $query2 = $SQL->query('SELECT `id`, `name` FROM `players` WHERE `hide_char` = 0 ORDER BY `id` DESC LIMIT 1;')->fetch();
 $housesfree = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=0;')->fetch();
 $housesrented = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=1;')->fetch();

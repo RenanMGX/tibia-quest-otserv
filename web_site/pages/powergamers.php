@@ -50,12 +50,18 @@ function coloured_value($valuein)
 	else
 		return '<font color="black">'.$value.'</font>';
 }
+$staffFilter = ' JOIN ' . $SQL->tableName('accounts') . ' a ON a.id = p.account_id
+	WHERE p.' . $SQL->fieldName('group_id') . ' <= 1
+	AND p.' . $SQL->fieldName('hide_char') . ' = 0
+	AND p.' . $SQL->fieldName('account_id') . ' != 1
+	AND a.type < 2
+	AND a.page_access < 100';
 if(empty($type))
-	$players = $SQL->query('SELECT * FROM ' . $SQL->tableName('players') . ' WHERE ' . $SQL->fieldName('group_id') . ' < 2 AND ' . $SQL->fieldName('hide_char') . ' = 0 ORDER BY ' . $SQL->fieldName('experience') . '-' . $SQL->fieldName('exphist_lastexp') . ' DESC LIMIT ' . $limit)->fetchAll();
+	$players = $SQL->query('SELECT p.* FROM ' . $SQL->tableName('players') . ' p' . $staffFilter . ' ORDER BY p.' . $SQL->fieldName('experience') . '-p.' . $SQL->fieldName('exphist_lastexp') . ' DESC LIMIT ' . $limit)->fetchAll();
 elseif($type == "sum")
-	$players = $SQL->query('SELECT * FROM ' . $SQL->tableName('players') . ' WHERE ' . $SQL->fieldName('group_id') . ' < 2 AND ' . $SQL->fieldName('hide_char') . ' = 0 ORDER BY ' . $SQL->fieldName('exphist1') . '+' . $SQL->fieldName('exphist2') . '+' . $SQL->fieldName('exphist3') . '+' . $SQL->fieldName('exphist4') . '+' . $SQL->fieldName('exphist5') . '+' . $SQL->fieldName('exphist6') . '+' . $SQL->fieldName('exphist7') . '+' . $SQL->fieldName('experience') . '-' . $SQL->fieldName('exphist_lastexp') . ' DESC LIMIT ' . $limit)->fetchAll();
+	$players = $SQL->query('SELECT p.* FROM ' . $SQL->tableName('players') . ' p' . $staffFilter . ' ORDER BY p.' . $SQL->fieldName('exphist1') . '+p.' . $SQL->fieldName('exphist2') . '+p.' . $SQL->fieldName('exphist3') . '+p.' . $SQL->fieldName('exphist4') . '+p.' . $SQL->fieldName('exphist5') . '+p.' . $SQL->fieldName('exphist6') . '+p.' . $SQL->fieldName('exphist7') . '+p.' . $SQL->fieldName('experience') . '-p.' . $SQL->fieldName('exphist_lastexp') . ' DESC LIMIT ' . $limit)->fetchAll();
 elseif($type >= 1 && $type <= 7)
-	$players = $SQL->query('SELECT * FROM ' . $SQL->tableName('players') . ' WHERE ' . $SQL->fieldName('group_id') . ' < 2 AND ' . $SQL->fieldName('hide_char') . ' = 0 ORDER BY ' . $SQL->fieldName('exphist' . (int) $type) . ' DESC LIMIT '.$limit)->fetchAll();
+	$players = $SQL->query('SELECT p.* FROM ' . $SQL->tableName('players') . ' p' . $staffFilter . ' ORDER BY p.' . $SQL->fieldName('exphist' . (int) $type) . ' DESC LIMIT '.$limit)->fetchAll();
 $main_content .= '<CENTER><H2>Ranking of powergamers</H2></CENTER><BR><TABLE BORDER="0" CELLPADDING="4" CELLSPACING="1" WIDTH="100%"><TR BGCOLOR="'.$config['site']['vdarkborder'].'"><TD style="color:white"><B>Rank</B></TD><TD style="color:white"><B>Name</B></TD>';
 if($type == "sum")
 	$main_content .= '<TD bgcolor="red"><b><center><a href="?subtopic=powergamers&type=sum">7 Days sum</a></center></B></TD>';

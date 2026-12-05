@@ -70,6 +70,9 @@ class Highscores extends DatabaseList
 			foreach($this->highscoreConfig->getValue('accounts_hidden') as $_account_filter)
 				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::NOT_EQUAL, $_account_filter));
 
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('type', 'accounts'), SQL_Filter::LOWER, 2));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('page_access', 'accounts'), SQL_Filter::LOWER, 100));
+
 		$this->setFilter($filter);
 	}
 
@@ -93,6 +96,9 @@ class Highscores extends DatabaseList
 			foreach($this->highscoreConfig->getValue('accounts_hidden') as $_account_filter)
 				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::NOT_EQUAL, $_account_filter));;
 
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('type', 'accounts'), SQL_Filter::LOWER, 2));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('page_access', 'accounts'), SQL_Filter::LOWER, 100));
+
 		$this->setFilter($filter);
 	}
 
@@ -114,6 +120,9 @@ class Highscores extends DatabaseList
 		if($this->highscoreConfig->isSetKey('accounts_hidden'))
 			foreach($this->highscoreConfig->getValue('accounts_hidden') as $_account_filter)
 				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::NOT_EQUAL, $_account_filter));
+
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('type', 'accounts'), SQL_Filter::LOWER, 2));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('page_access', 'accounts'), SQL_Filter::LOWER, 100));
 
 		$this->setFilter($filter);
 	}
