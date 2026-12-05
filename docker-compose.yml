@@ -226,6 +226,11 @@ services:
       PAYPAL_ENABLED: ${PAYPAL_ENABLED:-false}
       PAYPAL_REPORT_URL: ${PAYPAL_REPORT_URL:-}
       PAYPAL_RETURN_URL: ${PAYPAL_RETURN_URL:-}
+      MERCADOPAGO_ENABLED: ${MERCADOPAGO_ENABLED:-false}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      MERCADOPAGO_PUBLIC_URL: ${MERCADOPAGO_PUBLIC_URL:-}
+      MERCADOPAGO_ENVIRONMENT: ${MERCADOPAGO_ENVIRONMENT:-test}
       ZAYPAY_OPTION_300_PRICE_ID: ${ZAYPAY_OPTION_300_PRICE_ID:-130114}
       ZAYPAY_OPTION_300_PAYALOGUE_ID: ${ZAYPAY_OPTION_300_PAYALOGUE_ID:-119754}
       ZAYPAY_OPTION_300_PRICE_KEY: ${ZAYPAY_OPTION_300_PRICE_KEY:-}
@@ -258,6 +263,30 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+
+  # Mercado Pago payment reconciliation worker
+  otserver-payment-worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.payment-worker
+    container_name: otserver-payment-worker
+    env_file:
+      - .env
+    depends_on:
+      otserver-db:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_ENABLED: ${MERCADOPAGO_ENABLED:-false}
+      MERCADOPAGO_WORKER_INTERVAL: ${MERCADOPAGO_WORKER_INTERVAL:-15}
+    networks:
+      - otserver-net
+    restart: unless-stopped
 
 networks:
   otserver-net:

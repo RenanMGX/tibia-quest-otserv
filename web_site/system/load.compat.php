@@ -52,6 +52,7 @@ if(!ONLY_PAGE)
 		'donate',
 		'helpdesk',
 		'paypal',
+		'mercadopago',
 		'sellchar',
 		'shopguild',
 		'shopsystem',

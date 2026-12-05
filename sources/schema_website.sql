@@ -63,6 +63,31 @@ DELIMITER ;
 CALL `add_accounts_compat_fields`;
 DROP PROCEDURE `add_accounts_compat_fields`;
 
+CREATE TABLE IF NOT EXISTS `mercadopago_orders` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `external_reference` varchar(80) NOT NULL,
+  `account_id` int(11) NOT NULL,
+  `package_id` varchar(20) NOT NULL,
+  `points` int(11) NOT NULL,
+  `amount_cents` int(11) NOT NULL,
+  `currency` varchar(3) NOT NULL DEFAULT 'BRL',
+  `preference_id` varchar(80) DEFAULT NULL,
+  `payment_id` varchar(80) DEFAULT NULL,
+  `status` varchar(30) NOT NULL DEFAULT 'pending',
+  `attempt_count` int(11) NOT NULL DEFAULT 0,
+  `last_error` varchar(255) DEFAULT NULL,
+  `notification_payload` mediumtext,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `payment_at` timestamp NULL DEFAULT NULL,
+  `credited_at` timestamp NULL DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_mp_external_reference` (`external_reference`),
+  UNIQUE KEY `uq_mp_payment_id` (`payment_id`),
+  KEY `idx_mp_account_status` (`account_id`, `status`),
+  KEY `idx_mp_status_updated` (`status`, `updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 ALTER TABLE `accounts`
   MODIFY COLUMN `flag` varchar(32) NOT NULL DEFAULT '';
 
@@ -118,6 +143,34 @@ CREATE TABLE IF NOT EXISTS `z_shop_history_item` (
   `trans_real` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `z_shop_offer` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `points` int(11) NOT NULL DEFAULT 0,
+  `itemid1` int(11) NOT NULL DEFAULT 0,
+  `count1` int(11) NOT NULL DEFAULT 1,
+  `itemid2` int(11) NOT NULL DEFAULT 0,
+  `count2` int(11) NOT NULL DEFAULT 0,
+  `offer_type` varchar(50) NOT NULL DEFAULT '',
+  `offer_description` varchar(255) NOT NULL DEFAULT '',
+  `offer_name` varchar(255) NOT NULL DEFAULT '',
+  `offer_category` int(11) NOT NULL DEFAULT 1,
+  `offer_new` tinyint(1) NOT NULL DEFAULT 0,
+  `pid` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO `z_shop_offer`
+  (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`)
+SELECT seed.*
+FROM (
+  SELECT 50 AS points, 2165 AS itemid1, 1 AS count1, 0 AS itemid2, 0 AS count2, 'item' AS offer_type, 'Ring with invisibility properties.' AS offer_description, 'Stealth Ring' AS offer_name, 1 AS offer_category, 0 AS offer_new, 0 AS pid
+  UNION ALL SELECT 10, 2120, 1, 0, 0, 'item', 'Useful rope for your adventures.', 'Rope', 2, 0, 0
+  UNION ALL SELECT 10, 2554, 1, 0, 0, 'item', 'Basic tool for digging.', 'Shovel', 2, 0, 0
+  UNION ALL SELECT 25, 7591, 10, 0, 0, 'item', 'Restores health during hunts.', 'Great Health Potion', 2, 0, 0
+  UNION ALL SELECT 5, 2595, 1, 0, 0, 'item', 'Package for in-game mail and delivery.', 'Parcel', 3, 0, 0
+) AS seed
+WHERE (SELECT COUNT(*) FROM `z_shop_offer`) = 0;
 
 CREATE TABLE IF NOT EXISTS `z_news_tickers` (
   `date` int(11) unsigned NOT NULL,

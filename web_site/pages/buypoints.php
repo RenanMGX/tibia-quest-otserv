@@ -234,12 +234,17 @@ if ($config['site']['paypal'] == 1){
 		<TR BGCOLOR=#D4C0A1>
 			<TD><input type="radio" name="method" value="2" />&nbsp;Paypal - <b>Credit Cards/International Transactions</b></TD>
 		</TR>';}
+if (isset($config['mercadopago']['enabled']) && $config['mercadopago']['enabled']){
+		$main_content .='
+		<TR BGCOLOR=#D4C0A1>
+			<TD><input type="radio" name="method" value="4" />&nbsp;Mercado Pago - <b>PIX, Cartao de credito e boleto</b></TD>
+		</TR>';}
 		if ($config['site']['caixa'] == 1){
 		$main_content .='
 		<TR BGCOLOR=#D4C0A1>
 			<TD><input type="radio" name="method" value="3" />&nbsp;ITAU - <b>Depósitos/DOCS/Transferencias Bancárias</b></TD>
 		</TR>';}
-		if ($config['site']['caixa'] == 0 && $config['site']['pagseguro'] == 0 && $config['site']['paypal'] == 0){
+		if ($config['site']['caixa'] == 0 && $config['site']['pagseguro'] == 0 && $config['site']['paypal'] == 0 && (!isset($config['mercadopago']['enabled']) || !$config['mercadopago']['enabled'])){
 		$main_content .='
 		<TR BGCOLOR="#D4C0A1" padding="10px">
 			<TD><b style="color: red; padding: 5px;">Nenhuma forma de pagamento disponível no momento.</b></TD>
@@ -254,7 +259,7 @@ $main_content .='
 <tbody>
 <tr align="center">
 <td>';
-if ($config['site']['caixa'] == 1 || $config['site']['pagseguro'] == 1 || $config['site']['paypal'] == 1){
+if ($config['site']['caixa'] == 1 || $config['site']['pagseguro'] == 1 || $config['site']['paypal'] == 1 || (!empty($config['mercadopago']['enabled']))){
 $main_content .='
 <table border="0" cellpadding="0" cellspacing="0">
 <tbody>
@@ -567,6 +572,10 @@ $main_content .='
 </td>
 </table>
 ';
+}
+if($buy_tipo == 4) {
+header('Location: index.php?subtopic=mercadopago');
+exit;
 }
 if($buy_tipo == 3) {
 $main_content .='

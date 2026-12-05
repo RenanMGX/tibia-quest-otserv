@@ -144,6 +144,11 @@ $config['site']['pagseguro'] = envBool('PAGSEGURO_ENABLED', false) ? 1 : 0;
 $config['site']['paypal'] = envBool('PAYPAL_ENABLED', false) ? 1 : 0;
 $config['site']['caixa'] = 0;
 $config['site']['bonusPoints'] = 0;
+$config['mercadopago']['enabled'] = envBool('MERCADOPAGO_ENABLED', false);
+$config['mercadopago']['access_token'] = envValue('MERCADOPAGO_ACCESS_TOKEN', '');
+$config['mercadopago']['webhook_secret'] = envValue('MERCADOPAGO_WEBHOOK_SECRET', '');
+$config['mercadopago']['public_url'] = rtrim(envValue('MERCADOPAGO_PUBLIC_URL', envValue('GAME_URL', '')), '/');
+$config['mercadopago']['environment'] = envValue('MERCADOPAGO_ENVIRONMENT', 'test');
 
 # Shop Categories
 $config['site']['shop_categories'] = array(

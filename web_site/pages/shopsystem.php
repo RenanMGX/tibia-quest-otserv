@@ -13,7 +13,11 @@ if ($logged) {
     function getItemByID($id) {
         $id = (int) $id;
         $SQL = $GLOBALS['SQL'];
-        $data = $SQL->query('SELECT * FROM ' . $SQL->tableName('z_shop_offer') . ' WHERE ' . $SQL->fieldName('id') . ' = ' . $SQL->quote($id) . ';')->fetch();
+        $result = $SQL->query('SELECT * FROM ' . $SQL->tableName('z_shop_offer') . ' WHERE ' . $SQL->fieldName('id') . ' = ' . $SQL->quote($id) . ' LIMIT 1;');
+        $data = $result ? $result->fetch() : false;
+        if (!$data) {
+            return null;
+        }
 
         $offer['id'] = $data['id'];
         $offer['type'] = $data['offer_type'];
@@ -30,7 +34,12 @@ if ($logged) {
     }
 
     function getOfferArray() {
-        $offer_list = $GLOBALS['SQL']->query('SELECT * FROM ' . $GLOBALS['SQL']->tableName('z_shop_offer') . ' WHERE ' . $GLOBALS['SQL']->fieldName('offer_category') . ' = ' . $_REQUEST['ServiceCategoryID'] . ';');
+        $offer_array = array('item' => array());
+        $categoryId = isset($_REQUEST['ServiceCategoryID']) ? (int) $_REQUEST['ServiceCategoryID'] : 1;
+        $offer_list = $GLOBALS['SQL']->query('SELECT * FROM ' . $GLOBALS['SQL']->tableName('z_shop_offer') . ' WHERE ' . $GLOBALS['SQL']->fieldName('offer_category') . ' = ' . $GLOBALS['SQL']->quote($categoryId) . ';');
+        if (!$offer_list) {
+            return $offer_array;
+        }
 
         $i_item = 0;
 
@@ -844,10 +853,13 @@ if ($logged) {
         if (empty($ServiceID)) {
             $main_content .= '<tr><td>Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select item</a> first.</tr></td>';
         } else {
-
             $ServiceOffer = getItemByID($ServiceID);
+            if (!is_array($ServiceOffer)) {
+                $main_content .= '<tr><td>Oferta selecionada nao existe.</tr></td>';
+                $ServiceOffer = array();
+            }
             $quantity = (int) $_POST['quantity'];
-            $priece = (int) $ServiceOffer['points'];
+            $priece = isset($ServiceOffer['points']) ? (int) $ServiceOffer['points'] : 0;
             $total = $quantity * $priece;
 
             if (isset($ServiceOffer['id'])) { //item exist in database
@@ -1058,11 +1070,16 @@ if ($logged) {
 								<div class="TableContentContainer">
 									<table class="TableContent" width="100%" style="border:1px solid #faf0d7;">';
 
+        $buy_offer = array();
         if (empty($_POST['ServiceID'])) {
             $errormessage .= 'Please <a href="?subtopic=shopsystem">select item</a> first.';
         } else {
             $buy_id = (int) $_POST['ServiceID'];
             $buy_offer = getItemByID($buy_id);
+            if (!is_array($buy_offer)) {
+                $buy_offer = array();
+                $errormessage .= 'Oferta selecionada nao existe.';
+            }
         }
 
         if ($_POST['gift_name']) {
@@ -1081,7 +1098,7 @@ if ($logged) {
             $errormessage .= 'You need accept terms.';
         }
 
-        if ($buy_offer['type'] == 'itemvip') {
+        if (isset($buy_offer['type']) && $buy_offer['type'] == 'itemvip') {
             if (!isInteger($_POST['quantity'])) {
                 $errormessage .= 'Please, enter a valid quantity (only integer numbers)!';
             }
