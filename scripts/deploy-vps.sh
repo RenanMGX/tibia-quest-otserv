@@ -85,8 +85,11 @@ fi
 
 echo "[DEPLOY] Mapa validado: ${map_file}"
 
-echo "[DEPLOY] Reconstruindo e iniciando todos os containers..."
-sh ./scripts/docker-compose.sh up --build -d
+echo "[DEPLOY] Iniciando banco e cliente existentes..."
+sh ./scripts/docker-compose.sh up -d otserver-db otserver-client
+
+echo "[DEPLOY] Reconstruindo web, servidor de jogo e worker..."
+sh ./scripts/docker-compose.sh up --build -d otserver-game otserver-payment-worker otserver-web
 
 container_map="/opt/otserver/data/world/${map_name}.otbm"
 if ! sh ./scripts/docker-compose.sh exec -T otserver-game test -f "$container_map"; then

@@ -6,6 +6,11 @@
 *.md
 !README.md
 *.log
+.venv
+.venv/
+github-mcp-server.exe
+mcp.log
+mcp_http.log
 .DS_Store
 Thumbs.db
 data/

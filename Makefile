@@ -1,5 +1,5 @@
 .PHONY: help env env-init deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
-	stop-game start-game restart-game build-game build-web build-db build-web-fast build-web-fast-nocache \
+	stop-game start-game restart-game build-game build-client build-web build-db build-web-fast build-web-fast-nocache \
 	logs logs-game logs-web logs-db status ps ps-detailed shell-game shell-web shell-db \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
@@ -25,6 +25,7 @@ help: ## Show this help message
 	@echo "$(YELLOW)Usage Examples:$(RESET)"
 	@echo "  make build        - Build all docker images"
 	@echo "  make build-up     - Build and start all services"
+	@echo "  make build-client - Build/restart only the client download image"
 	@echo "  make up           - Start all services"
 	@echo "  make run          - Start all services (live web updates)"
 	@echo "  make down         - Stop all services"
@@ -43,7 +44,8 @@ build-up: ## Build docker images using cache and start services
 	@echo "$(GREEN)Building and starting OTServer services...$(RESET)"
 	@echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"
 	@echo "$(GREEN)Starting OTServer services...$(RESET)"
-	COMPOSE_DOCKER_CLI_BUILD=1 DOCKER_BUILDKIT=1 BUILDKIT_PROGRESS=plain COMPOSE_PARALLEL_LIMIT=1 COMPOSE_BAKE=false $(COMPOSE) up --build -d
+	$(COMPOSE) up -d otserver-db otserver-client
+	$(COMPOSE) up --build -d otserver-game otserver-payment-worker otserver-web
 	@echo "$(GREEN)✓ Services started$(RESET)"
 	@$(MAKE) prune-images
 	@$(MAKE) status
@@ -144,6 +146,14 @@ build-game: ## Build only game server image
 	$(COMPOSE) build otserver-game
 	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Game server image built and Docker cache preserved$(RESET)"
+
+build-client: ## Build only client download image
+	@echo "$(GREEN)Building client download image...$(RESET)"
+	$(COMPOSE) build otserver-client
+	@$(MAKE) prune-images
+	@echo "$(GREEN)Restarting client service...$(RESET)"
+	$(COMPOSE) up -d otserver-client
+	@echo "$(GREEN)✓ Client download service rebuilt and restarted$(RESET)"
 
 build-web: ## Build only website image
 	@echo "$(GREEN)Building website image...$(RESET)"
