@@ -479,6 +479,14 @@ echo "<a href='?subtopic=serverinfo'>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
+<a href='?subtopic=tasks'>
+  <div id='submenu_tasks' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_tasks' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="yellow">Task System</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
 <a href='?subtopic=umbral'>
   <div id='submenu_umbral' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>

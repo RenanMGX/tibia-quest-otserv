@@ -15,6 +15,7 @@ function onThink(interval, lastExecution)
 		"[AUTOLOOT] Ative a coleta de moedas com !autoloot gold e adicione seus itens favoritos com !autoloot add <item>.",
 		"[REWARD CHEST] Em bosses especiais, todo jogador que participa causando dano, tankando ou curando aliados recebe seu próprio loot no corpo ou no Baú de Recompensas (Depot)!",
 		"[DAILY REWARD] Já pegou sua recompensa diária hoje? Digite !daily para resgatar suprimentos, stamina, bônus de treino e XP boost progressivo!",
+		"[TASKS] Aceite missões de caça com !task, acompanhe o contador na tela e ganhe XP, gold, Task Points e Boss Points para enfrentar bosses exclusivos!",
 		"[SEGURANÇA] Nunca compartilhe sua senha. Use uma senha diferente das usadas em outros servidores.",
 		"[REGRAS] Respeite os jogadores e a equipe. Acusações e denúncias devem ser enviadas pelos canais oficiais.",
 		"[CASAS] Use !buyhouse próximo à casa desejada para comprar ou conferir a disponibilidade.",

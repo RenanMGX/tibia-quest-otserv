@@ -96,5 +96,6 @@
 	<talkaction words="!exp" script="exp.lua" /> 
 	<talkaction words="!autoloot" separator=" " script="autoloot.lua" level="player" />
 	<talkaction words="!daily" separator=" " script="dailyreward.lua" level="player" />
+	<talkaction words="!task" separator=" " script="tasksystem.lua" level="player" />
 
 </talkactions>
