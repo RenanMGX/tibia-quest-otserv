@@ -2,33 +2,32 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-$ok = "/[a-zA-Z0-9._-]+@[a-zA-Z0-9-]+\.[a-zA-Z]{2,4}/";
-echo '<?xml version="1.0" encoding="utf-8" standalone="yes"?>';
-$email = trim($_REQUEST['email']);
+header('Content-Type: text/html; charset=utf-8');
+$email = isset($_REQUEST['email']) ? trim((string)$_REQUEST['email']) : '';
 if(empty($email))
 {
-	echo '<font color="red">Please enter an e-mail.</font>';
+	echo '<span style="color:#c0392b;">Informe um e-mail.</span>';
 	exit;
 }
-if(strlen($email) < 255)
+if(strlen($email) <= 255)
 {
-	if(preg_match($ok, $email))
+	if(filter_var($email, FILTER_VALIDATE_EMAIL))
 	{
 		if($config['site']['one_email'])
 		{
 			$email_db = new Account();
 			$email_db->findByEMail($email);
 			if($email_db->isLoaded())
-				echo '<font color="red">Account with this e-mail already exist.</font>';
+				echo '<span style="color:#c0392b;">Já existe uma conta cadastrada com este e-mail.</span>';
 			else
-				echo '<font color="green">Good e-mail.</font>';
+				echo '<span style="color:#1e7e34;">E-mail disponível!</span>';
 		}
 		else
-			echo '<font color="green">Good e-mail.</font>';
+			echo '<span style="color:#1e7e34;">E-mail válido!</span>';
 	}
 	else
-		echo '<font color="red">Wrong e-mail format.</font>';
+		echo '<span style="color:#c0392b;">Formato de e-mail inválido.</span>';
 }
 else
-	echo '<font color="red">E-mail is too long (max. 255 chars).</font>';
+	echo '<span style="color:#c0392b;">E-mail muito longo (máx. 255 caracteres).</span>';
 exit;

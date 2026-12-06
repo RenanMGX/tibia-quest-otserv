@@ -39,7 +39,7 @@ $config['site']['flag_images_extension'] = '.png';
 
 # Create Account Options
 $config['site']['one_email'] = true;
-$config['site']['create_account_verify_mail'] = envBool('VERIFY_ACCOUNT_CODE', false);
+$config['site']['create_account_verify_mail'] = envBool('CREATE_ACCOUNT_VERIFY_MAIL', false);
 $config['site']['verify_code'] = envBool('VERIFY_ACCOUNT_CODE', true);
 $config['site']['email_days_to_change'] = envInt('EMAIL_DAYS_TO_CHANGE', 3);
 $config['site']['newaccount_premdays'] = 3065;
@@ -164,12 +164,12 @@ $config['mercadopago']['environment'] = envValue('MERCADOPAGO_ENVIRONMENT', 'tes
 #############################
 ######### C A I X A ########
 #############################
-#! Informações do pagamento com caixa economica federal !#
+#! Informaï¿½ï¿½es do pagamento com caixa economica federal !#
 $config['site']['CaixaCont'] = "
 MEIO DE PAGAMENTO DESATIVADO
 "; 
 
-# Seções Shop Gesior Premium
+# Seï¿½ï¿½es Shop Gesior Premium
 $config['site']['shop_categories'] = array(
 	#ITEMS VIPS
 	"Items Vips" => array("id" => 1, "description" => "Armas Umbral Master, reliquias lendarias e equipamentos exclusivos de alto prestigio.", "new" => 1, "enabled" => true),

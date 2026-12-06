@@ -10,6 +10,7 @@ $canManageCoins = $admin_panel->hasPermission('manage_coins');
 $canSendItems = $admin_panel->hasPermission('send_items');
 $canBanIp = $admin_panel->hasPermission('ban_ip');
 $canEditChar = $admin_panel->hasPermission('edit_character');
+$canDeleteChar = $admin_panel->hasPermission('delete_character');
 
 $csrfToken = AdminPanel::getCSRFToken();
 $notice = '';
@@ -301,6 +302,55 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				$notice = '<div class="alert alert-success">Dados de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> atualizados!</div>';
 			}
 		}
+		elseif($charAction === 'delete_character' && $targetChar)
+		{
+			if(!$canDeleteChar)
+			{
+				$notice = '<div class="alert alert-error">Você não tem permissão para apagar personagens.</div>';
+			}
+			elseif($isProtectedTarget)
+			{
+				$notice = '<div class="alert alert-error">Personagens desta conta são protegidos e não podem ser apagados pelo painel.</div>';
+			}
+			else
+			{
+				try
+				{
+					$onStmt = $SQL->prepare('SELECT COUNT(*) FROM players_online WHERE player_id = ?');
+					$onStmt->execute(array($targetCharId));
+					if((int)$onStmt->fetchColumn() > 0)
+					{
+						$notice = '<div class="alert alert-error">O personagem <strong>' . htmlspecialchars($targetChar['name']) . '</strong> está online no momento. Dê kick antes de apagá-lo.</div>';
+					}
+					else
+					{
+						$SQL->beginTransaction();
+						$SQL->prepare('UPDATE houses SET owner = 0 WHERE owner = ?')->execute(array($targetCharId));
+						$SQL->prepare('UPDATE players SET marriage_status = 0, marriage_spouse = 0 WHERE marriage_spouse = ?')->execute(array($targetCharId));
+						$SQL->prepare('DELETE FROM players_online WHERE player_id = ?')->execute(array($targetCharId));
+						$SQL->prepare('DELETE FROM players WHERE id = ?')->execute(array($targetCharId));
+						$SQL->commit();
+
+						AdminPanel::logAction(
+							$account_logged->getId(),
+							'DELETE_CHARACTER',
+							'Personagem apagado: ' . $targetChar['name'] . ' (ID ' . $targetCharId . ', Conta: ' . $targetChar['account_name'] . ')',
+							$targetCharId,
+							true
+						);
+						$notice = '<div class="alert alert-success">Personagem <strong>' . htmlspecialchars($targetChar['name']) . '</strong> foi apagado permanentemente.</div>';
+						$manageCharId = 0;
+					}
+				}
+				catch(PDOException $e)
+				{
+					if($SQL->inTransaction())
+						$SQL->rollBack();
+					AdminPanel::logAction($account_logged->getId(), 'DELETE_CHARACTER', 'Erro ao apagar char ID ' . $targetCharId . ': ' . $e->getMessage(), $targetCharId, false);
+					$notice = '<div class="alert alert-error">Não foi possível apagar o personagem.</div>';
+				}
+			}
+		}
 	}
 }
 
@@ -510,6 +560,20 @@ if($manageCharId > 0)
 				</form>
 			</div>';
 		}
+
+		if($canDeleteChar && !$charProtected)
+		{
+			$main_content .= '<div class="table-section" style="border:1px solid #e57373;background:#fff6f5;padding:12px;border-radius:6px;margin-top:14px;">
+				<h3 style="color:#c0392b;margin-top:0;">Zona de Perigo &mdash; Apagar Personagem</h3>
+				<p style="font-size:12px;margin:6px 0 10px;">Esta ação remove permanentemente o personagem <strong>' . htmlspecialchars($char['name']) . '</strong>, seus itens, depósito, skills e posses (casas serão liberadas).</p>
+				<form method="post" style="margin:0;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="delete_character">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<button type="submit" class="btn btn-danger" onclick="return confirm(\'ATENÇÃO: Isso apagará permanentemente o personagem ' . htmlspecialchars(addslashes($char['name'])) . '. Deseja continuar?\')">Apagar Personagem Permanentemente</button>
+				</form>
+			</div>';
+		}
 	}
 	else
 	{
@@ -540,7 +604,7 @@ else
 		$total_pages = max(1, (int)ceil($total / $per_page));
 
 		$characters = $SQL->query(
-			'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, p.lastip, a.name AS account_name, a.type AS account_type, a.premium_points,
+			'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, p.lastip, p.account_id, a.name AS account_name, a.type AS account_type, a.page_access AS account_access, a.premium_points,
 			 EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id) AS online_status,
 			 EXISTS(SELECT 1 FROM account_bans b WHERE b.account_id = a.id AND (b.expires_at = 0 OR b.expires_at > UNIX_TIMESTAMP())) AS is_banned
 			 FROM players p
@@ -606,6 +670,16 @@ else
 					<input type="hidden" name="char_action" value="kick_player">
 					<input type="hidden" name="target_char_id" value="' . (int)$character['id'] . '">
 					<button type="submit" class="btn btn-danger" style="padding:4px 8px;font-size:11px;">Kick</button>
+				</form>';
+			}
+			$rowProtected = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']) || ((int)$character['account_access'] >= AdminPanel::PERM_SUPER_ADMIN && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN);
+			if($canDeleteChar && !$rowProtected)
+			{
+				$main_content .= ' <form method="post" style="display:inline;margin:0;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="delete_character">
+					<input type="hidden" name="target_char_id" value="' . (int)$character['id'] . '">
+					<button type="submit" class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="return confirm(\'ATENÇÃO: Isso apagará permanentemente o personagem ' . htmlspecialchars(addslashes($character['name'])) . '. Deseja continuar?\')">Excluir</button>
 				</form>';
 			}
 			$main_content .= '</td></tr>';

@@ -1,293 +1,89 @@
 <?php
 if(!defined('INITIALIZED'))
 	exit;
-//CREATE ACCOUNT FORM PAGE
-if($action == "")
-{
-	$main_content .= '<script type="text/javascript">
-var accountHttp;
-function checkAccount()
-{
-	if(document.getElementById("account_name").value=="")
-	{
-		document.getElementById("acc_name_check").innerHTML = \'<b><font color="red">Please enter account name.</font></b>\';
-		return;
-	}
-	accountHttp=GetXmlHttpObject();
-	if (accountHttp==null)
-	{
-		return;
-	}
-	var account = document.getElementById("account_name").value;
-	var url="?subtopic=ajax_check_account&account=" + account + "&uid="+Math.random();
-	accountHttp.onreadystatechange=AccountStateChanged;
-	accountHttp.open("GET",url,true);
-	accountHttp.send(null);
-} 
-function AccountStateChanged() 
-{ 
-	if (accountHttp.readyState==4)
-	{ 
-		document.getElementById("acc_name_check").innerHTML=accountHttp.responseText;
-	}
-}
-var emailHttp;
-//sprawdza czy dane konto istnieje czy nie
-function checkEmail()
-{
-	if(document.getElementById("email").value=="")
-	{
-		document.getElementById("email_check").innerHTML = \'<b><font color="red">Please enter e-mail.</font></b>\';
-		return;
-	}
-	emailHttp=GetXmlHttpObject();
-	if (emailHttp==null)
-	{
-		return;
-	}
-	var email = document.getElementById("email").value;
-	var url="?subtopic=ajax_check_email&email=" + email + "&uid="+Math.random();
-	emailHttp.onreadystatechange=EmailStateChanged;
-	emailHttp.open("GET",url,true);
-	emailHttp.send(null);
-} 
-function EmailStateChanged() 
-{
-	if (emailHttp.readyState==4)
-	{
-		document.getElementById("email_check").innerHTML=emailHttp.responseText;
-	}
-}
-	function validate_required(field,alerttxt)
-	{
-		with (field)
-			{
-			if (value==null||value==""||value==" ")
-			{
-				alert(alerttxt);
-				return false;
-			}
-			else
-			{
-				return true;
-			}
-		}
-	}
-	function validate_email(field,alerttxt)
-	{
-		with (field)
-		{
-			apos=value.indexOf("@");
-			dotpos=value.lastIndexOf(".");
-			if (apos<1||dotpos-apos<2) 
-			{
-				alert(alerttxt);
-				return false;
-			}
-			else
-			{
-				return true;
-			}
-		}
-	}
-	function validate_form(thisform)
-	{
-		with (thisform)
-		{
-			if(validate_required(account_name,"Please enter name of new account!")==false)
-			{
-				account_name.focus();
-				return false;
-			}
-			if(validate_required(email,"Please enter your e-mail!")==false)
-			{
-				email.focus();
-				return false;
-			}
-			if(validate_email(email,"Invalid e-mail format!")==false)
-			{
-				email.focus();
-				return false;
-			}
-			if(verifpass==1)
-			{
-				if(validate_required(passor,"Please enter password!")==false)
-				{
-					passor.focus();
-					return false;
-				}
-				if (validate_required(passor2,"Please repeat password!")==false)
-				{
-					passor2.focus();
-					return false;
-				}
-				if(passor2.value!=passor.value)
-				{
-					alert(\'Repeated password is not equal to password!\');
-					return false;
-				}
-			}
-			if(verifya==1)
-			{
-				if (validate_required(verify,"Please enter verification code!")==false)
-				{
-					verify.focus();return false;
-				}
-			}
-			if(rules.checked==false)
-			{
-				alert(\'To create account you must accept server rules!\');
-				return false;
-			}
-		}
-	}
-	</script>';
-	$main_content .= 'To play on '.htmlspecialchars($config['server']['serverName']).' you need an account. 
-						All you have to do to create your new account is to enter your email address, password to new account, verification code from picture and to agree to the terms presented below. 
-						If you have done so, your account name, password and e-mail address will be shown on the following page and your account and password will be sent 
-						to your email address along with further instructions.<BR><BR>
-						<FORM ACTION="?subtopic=createaccount&action=saveaccount" onsubmit="return validate_form(this)" METHOD=post>
-						<TABLE WIDTH=100% BORDER=0 CELLSPACING=1 CELLPADDING=4>
-						<TR><TD BGCOLOR="'.$config['site']['vdarkborder'].'" CLASS=white><B>Create an '.htmlspecialchars($config['server']['serverName']).' Account</B></TD></TR>
-						<TR><TD BGCOLOR="'.$config['site']['darkborder'].'"><TABLE BORDER=0 CELLSPACING=8 CELLPADDING=0>
-						  <TR><TD>
-						    <TABLE BORDER=0 CELLSPACING=5 CELLPADDING=0>';
-	$main_content .= '<TR><TD width="150" valign="top"><B>Account name: </B></TD><TD colspan="2"><INPUT id="account_name" NAME="reg_name" onkeyup="checkAccount();" VALUE="" SIZE=30 MAXLENGTH=50><BR><font size="1" face="verdana,arial,helvetica">(Please enter your new account name)</font></TD></TR>
-					  <TR><TD width="150"><b>Name status:</b></TD><TD colspan="2"><b><div id="acc_name_check">Please enter your account name.</div></b></TD></TR>
-					<TR><TD width="150" valign="top"><B>Email address: </B></TD><TD colspan="2"><INPUT id="email" NAME="reg_email" onkeyup="checkEmail();" VALUE="" SIZE=30 MAXLENGTH=50><BR><font size="1" face="verdana,arial,helvetica">(Your email address is required to recovery an '.htmlspecialchars($config['server']['serverName']).' account)</font></TD></TR>
-					  <TR><TD width="150"><b>Email status:</b></TD><TD colspan="2"><b><div id="email_check">Please enter your e-mail.</div></b></TD></TR>';
-	if(!$config['site']['create_account_verify_mail'])
-	$main_content .= '<script type="text/javascript">var verifpass=1;</script>
-						<TR><TD width="150" valign="top"><B>Password: </B></TD><TD colspan="2"><INPUT TYPE="password" id="passor" NAME="reg_password" VALUE="" SIZE=30 MAXLENGTH=50><BR><font size="1" face="verdana,arial,helvetica">(Here write your password to new account on '.htmlspecialchars($config['server']['serverName']).')</font></TD></TR>
-					  <TR><TD width="150" valign="top"><B>Repeat password: </B></TD><TD colspan="2"><INPUT TYPE="password" id="passor2" NAME="reg_password2" VALUE="" SIZE=30 MAXLENGTH=50><BR><font size="1" face="verdana,arial,helvetica">(Repeat your password)</font></TD></TR>';
-	else
-		$main_content .= '<script type="text/javascript">var verifpass=0;</script>';
-	if($config['site']['verify_code'])
-		$main_content .= '<script type="text/javascript">var verifya=1;</script><TR><TD width="150"><B>Code: </B></TD><TD colspan="2"><img src="?subtopic=imagebuilder&image_refresher='.mt_rand(1,99999).'" border="0" alt="Image Verification is missing, please contact the administrator"></TD></TR>
-						  <TR><TD width="150" valign="top"><B>Verification Code: </B></TD><TD colspan="2"><INPUT id="verify" NAME="reg_code" VALUE="" SIZE=30 MAXLENGTH=50><BR><font size="1" face="verdana,arial,helvetica">(Here write verification code from picture)</font></TD></TR>';
-	else
-		$main_content .= '<script type="text/javascript">var verifya=0;</script>';
-	$main_content .= '</TABLE>
-					  </TD></TR>
-					  <TR><TD>
-					    <TABLE BORDER=0 CELLSPACING=5 CELLPADDING=0><TR><TD>
-					       Please review the following terms and state your agreement below.
-					    </TD></TR>
-					    <TR><TD>
-					      <B>'.htmlspecialchars($config['server']['serverName']).' Rules</B><BR>
-					      <TEXTAREA ROWS="16" WRAP="physical" COLS="75" READONLY="true">';
-	//load server rules from file
-	include("pages/tibiarules.php");
-	$main_content .= '</TEXTAREA>
-					    </TD></TR></TABLE>
-					  </TD></TR>
-					  <TR><TD>
-					    <TABLE BORDER=0 CELLSPACING=5 CELLPADDING=0>
-					    <TR><TD>
-					      <INPUT TYPE="checkbox" NAME="rules" id="rules" value="true" /><label for="rules"><u> I agree to the '.htmlspecialchars($config['server']['serverName']).' Rules.</u></lable><BR>
-					    </TD></TR>
-					    <TR><TD>
-					      If you fully agree to these terms, click on the "I Agree" button in order to create an '.htmlspecialchars($config['server']['serverName']).' account.<BR>
-					      If you do not agree to these terms or do not want to create an '.htmlspecialchars($config['server']['serverName']).' account, please click on the "Cancel" button.
-					    </TD></TR></TABLE>
-					  </TD></TR>
-					</TABLE></TD></TR>
-					</TABLE>
-					<BR>
-					<TABLE BORDER=0 WIDTH=100%>
-					  <TR><TD ALIGN=center>
-					    <IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=120 HEIGHT=1 BORDER=0><BR>
-					  </TD><TD ALIGN=center VALIGN=top>
-					    <INPUT TYPE=image NAME="I Agree" SRC="'.$layout_name.'/images/buttons/sbutton_iagree.gif" BORDER=0 WIDTH=120 HEIGHT=18>
-					    </FORM>
-					  </TD><TD ALIGN=center>
-					    <FORM  ACTION="?subtopic=latestnews" METHOD=post>
-					    <INPUT TYPE=image NAME="Cancel" SRC="'.$layout_name.'/images/buttons/sbutton_cancel.gif" BORDER=0 WIDTH=120 HEIGHT=18>
-					    </FORM>
-					  </TD><TD ALIGN=center>
-					    <IMG SRC="/images/blank.gif" WIDTH=120 HEIGHT=1 BORDER=0><BR>
-					  </TD></TR>
-					</TABLE>
-					</TD>
-					<TD><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=10 HEIGHT=1 BORDER=0></TD>
-					</TR>
-					</TABLE>';
-}
-//CREATE ACCOUNT PAGE (save account in database)
+
+$useEmailPassword = !empty($config['site']['create_account_verify_mail']) && !empty($config['site']['send_emails']);
+$useVerifyCode = !empty($config['site']['verify_code']);
+$serverName = htmlspecialchars((string)$config['server']['serverName']);
+
+$reg_form_errors = array();
+$prefill_name = '';
+$prefill_email = '';
+$account_created = false;
+
+// PROCESS FORM SUBMISSION
 if($action == "saveaccount")
 {
-	$reg_name = strtoupper(trim($_POST['reg_name']));
-	$reg_email = trim($_POST['reg_email']);
-	$reg_password = trim($_POST['reg_password']);
-	$reg_code = trim($_POST['reg_code']);
-	//FIRST check
-	//check e-mail
+	$reg_name = isset($_POST['reg_name']) ? strtoupper(trim((string)$_POST['reg_name'])) : '';
+	$reg_email = isset($_POST['reg_email']) ? trim((string)$_POST['reg_email']) : '';
+	$reg_password = isset($_POST['reg_password']) ? trim((string)$_POST['reg_password']) : '';
+	$reg_password2 = isset($_POST['reg_password2']) ? trim((string)$_POST['reg_password2']) : '';
+	$reg_code = isset($_POST['reg_code']) ? trim((string)$_POST['reg_code']) : '';
+	$reg_rules = isset($_POST['rules']) && $_POST['rules'] === 'true';
+
+	$prefill_name = $reg_name;
+	$prefill_email = $reg_email;
+
 	if(empty($reg_name))
-		$reg_form_errors[] = "Please enter account name.";
+		$reg_form_errors[] = "Por favor, informe o nome da conta.";
 	elseif(!check_account_name($reg_name))
-		$reg_form_errors[] = "Invalid account name format. Use only A-Z and numbers 0-9.";
+		$reg_form_errors[] = "Nome da conta inválido. Use apenas letras (A-Z) e números (0-9), de 1 a 32 caracteres.";
+
 	if(empty($reg_email))
-		$reg_form_errors[] = "Please enter your email address.";
-	else
+		$reg_form_errors[] = "Por favor, informe seu endereço de e-mail.";
+	elseif(strlen($reg_email) > 255 || !filter_var($reg_email, FILTER_VALIDATE_EMAIL))
+		$reg_form_errors[] = "O endereço de e-mail informado é inválido.";
+
+	if(!$useEmailPassword)
 	{
-		if(!check_mail($reg_email))
-			$reg_form_errors[] = "E-mail address is not correct.";
+		if(empty($reg_password))
+			$reg_form_errors[] = "Por favor, informe uma senha para sua conta.";
+		elseif(!check_password($reg_password))
+			$reg_form_errors[] = "A senha deve ter entre 6 e 40 caracteres válidos e não pode conter espaços.";
+		elseif($reg_password !== $reg_password2)
+			$reg_form_errors[] = "A confirmação de senha não confere com a senha digitada.";
 	}
-	if($config['site']['verify_code'])
+
+	if($useVerifyCode)
 	{
-		//check verification code
 		$string = isset($_SESSION['string']) ? strtoupper((string)$_SESSION['string']) : '';
 		$userstring = strtoupper($reg_code);
 		if(empty($string))
-			$reg_form_errors[] = "Information about verification code in session is empty.";
-		else
-		{
-			if(empty($userstring))
-				$reg_form_errors[] = "Please enter verification code.";
-			else
-			{
-				if($string != $userstring)
-					$reg_form_errors[] = "Verification code is incorrect.";
-			}
-		}
+			$reg_form_errors[] = "O código de verificação expirou. Tente novamente com o novo código exibido.";
+		elseif(empty($userstring))
+			$reg_form_errors[] = "Por favor, digite o código de verificação da imagem.";
+		elseif($string != $userstring)
+			$reg_form_errors[] = "Código de verificação incorreto.";
 	}
-	//check password
-	if(empty($reg_password) && !$config['site']['create_account_verify_mail'])
-		$reg_form_errors[] = "Please enter password to your new account.";
-	elseif(!$config['site']['create_account_verify_mail'])
-	{
-		if(!check_password($reg_password))
-			$reg_form_errors[] = "Password must contain 6 to 40 printable characters and cannot contain spaces.";
-	}
-	//SECOND check
-	//check e-mail address in database
+
+	if(!$reg_rules)
+		$reg_form_errors[] = "Você precisa aceitar as regras do servidor para criar uma conta.";
+
 	if(empty($reg_form_errors))
 	{
 		if($config['site']['one_email'])
 		{
 			$test_email_account = new Account();
-			//load account with this e-mail
 			$test_email_account->findByEmail($reg_email);
 			if($test_email_account->isLoaded())
-				$reg_form_errors[] = "Account with this e-mail address already exist in database.";
+				$reg_form_errors[] = "Já existe uma conta cadastrada com este endereço de e-mail.";
 		}
 		$account_db = new Account();
 		$account_db->find($reg_name);
 		if($account_db->isLoaded())
-			$reg_form_errors[] = 'Account with this name already exist.';
+			$reg_form_errors[] = "Já existe uma conta com este nome.";
 	}
-	// ----------creates account-------------(save in database)
+
 	if(empty($reg_form_errors))
 	{
-		//create object 'account' and generate new acc. number
-		if($config['site']['create_account_verify_mail'])
+		if($useEmailPassword)
 		{
 			$reg_password = '';
-			for ($i = 1; $i <= 6; $i++)
-				$reg_password .= mt_rand(0,9);
+			for($i = 1; $i <= 6; $i++)
+				$reg_password .= mt_rand(0, 9);
 		}
+
 		$reg_account = new Account();
-		// saves account information in database
 		$reg_account->setName($reg_name);
 		$reg_account->setPassword($reg_password);
 		$reg_account->setEMail($reg_email);
@@ -299,95 +95,29 @@ if($action == "saveaccount")
 			$reg_account->set("premdays", $config['site']['newaccount_premdays']);
 			$reg_account->set("lastday", time());
 		}
+
 		$account_saved = $reg_account->save();
 		if(!$account_saved)
 		{
-			$database_error = !empty($reg_account->saveError) ? ' Database error: ' . htmlspecialchars($reg_account->saveError) : '';
-			$main_content .= '<div class="SmallBox"><div class="MessageContainer"><div class="ErrorMessage"><b>Account could not be created.</b>' . $database_error . '</div></div></div>';
-			echo $main_content;
-			exit;
-		}
-		unset($_SESSION['string']);
-		//show information about registration
-		if($config['site']['send_emails'] && $config['site']['create_account_verify_mail'])
-		{
-			$mailBody = '<html>
-			<body>
-			<h3>Your account name and password!</h3>
-			<p>You or someone else registred on server <a href="'.$config['server']['url'].'"><b>'.htmlspecialchars($config['server']['serverName']).'</b></a> with this e-mail.</p>
-			<p>Account name: <b>'.htmlspecialchars($reg_name).'</b></p>
-			<p>Password: <b>'.htmlspecialchars(trim($reg_password)).'</b></p>
-			<br />
-			<p>After login you can:</p>
-			<li>Create new characters
-			<li>Change your current password
-			<li>Change your current e-mail
-			</body>
-			</html>';
-			$mail = new PHPMailer();
-			if ($config['site']['smtp_enabled'])
-			{
-				$mail->IsSMTP();
-				$mail->Host = $config['site']['smtp_host'];
-				$mail->Port = (int)$config['site']['smtp_port'];
-				$mail->SMTPAuth = $config['site']['smtp_auth'];
-				$mail->Username = $config['site']['smtp_user'];
-				$mail->Password = $config['site']['smtp_pass'];
-			}
-			else
-				$mail->IsMail();
-			$mail->IsHTML(true);
-			$mail->From = $config['site']['mail_address'];
-			$mail->AddAddress($reg_email);
-			$mail->Subject = $config['server']['serverName']." - Registration";
-			$mail->Body = $mailBody;
-			if($mail->Send())
-			{
-				$main_content .= 'Your account has been created. Check your e-mail. See you in Tibia!<BR><BR>';
-				$main_content .= '<TABLE WIDTH=100% BORDER=0 CELLSPACING=1 CELLPADDING=4>
-				<TR><TD BGCOLOR="'.$config['site']['vdarkborder'].'" CLASS=white><B>Account Created</B></TD></TR>
-				<TR><TD BGCOLOR="'.$config['site']['darkborder'].'">
-				  <TABLE BORDER=0 CELLPADDING=1><TR><TD>
-				    <BR>Your account name is <b>'.$reg_name.'</b>.
-					<BR><b><i>You will receive e-mail (<b>'.htmlspecialchars($reg_email).'</b>) with your password.</b></i><br>';
-				$main_content .= 'You will need the account name and your password to play on '.htmlspecialchars($config['server']['serverName']).'.
-				    Please keep your account name and password in a safe place and
-				    never give your account name or password to anybody.<BR><BR>';
-				$main_content .= '<br /><small>These informations were send on email address <b>'.htmlspecialchars($reg_email).'</b>. Please check your inbox/spam folder.';
-			}
-			else
-			{
-				$main_content .= '<br /><small>An error occorred while sending email! Account not created. Try again.</small>';
-				$reg_account->delete();
-			}
+			$database_error = !empty($reg_account->saveError) ? ' Erro no banco: ' . htmlspecialchars($reg_account->saveError) : '';
+			$reg_form_errors[] = "Não foi possível criar a conta no momento." . $database_error;
 		}
 		else
 		{
-			$main_content .= 'Your account has been created. Now you can login and create your first character. See you in Tibia!<BR><BR>';
-			$main_content .= '<TABLE WIDTH=100% BORDER=0 CELLSPACING=1 CELLPADDING=4>
-			<TR><TD BGCOLOR="'.$config['site']['vdarkborder'].'" CLASS=white><B>Account Created</B></TD></TR>
-			<TR><TD BGCOLOR="'.$config['site']['darkborder'].'">
-			  <TABLE BORDER=0 CELLPADDING=1><TR><TD>
-			    <BR>Your account name is <b>'.htmlspecialchars($reg_name).'</b><br>You will need the account name and your password to play on '.htmlspecialchars($config['server']['serverName']).'.
-			    Please keep your account name and password in a safe place and
-			    never give your account name or password to anybody.<BR><BR>';
-			if($config['site']['send_emails'] && $config['site']['send_register_email'])
+			unset($_SESSION['string']);
+			$account_created = true;
+
+			$email_notice = '';
+			if($useEmailPassword)
 			{
-				$mailBody = '<html>
-				<body>
-				<h3>Your account name and password!</h3>
-				<p>You or someone else registred on server <a href="'.$config['server']['url'].'"><b>'.htmlspecialchars($config['server']['serverName']).'</b></a> with this e-mail.</p>
-				<p>Account name: <b>'.htmlspecialchars($reg_name).'</b></p>
-				<p>Password: <b>'.htmlspecialchars(trim($reg_password)).'</b></p>
-				<br />
-				<p>After login you can:</p>
-				<li>Create new characters
-				<li>Change your current password
-				<li>Change your current e-mail
-				</body>
-				</html>';
+				$mailBody = '<html><body>
+					<h3>Your account name and password!</h3>
+					<p>You registered on <a href="'.$config['server']['url'].'"><b>'.$serverName.'</b></a> with this e-mail.</p>
+					<p>Account name: <b>'.htmlspecialchars($reg_name).'</b></p>
+					<p>Password: <b>'.htmlspecialchars(trim($reg_password)).'</b></p>
+					</body></html>';
 				$mail = new PHPMailer();
-				if ($config['site']['smtp_enabled'])
+				if($config['site']['smtp_enabled'])
 				{
 					$mail->IsSMTP();
 					$mail->Host = $config['site']['smtp_host'];
@@ -404,28 +134,541 @@ if($action == "saveaccount")
 				$mail->Subject = $config['server']['serverName']." - Registration";
 				$mail->Body = $mailBody;
 				if($mail->Send())
-					$main_content .= '<br /><small>These informations were send on email address <b>'.htmlspecialchars($reg_email).'</b>.';
+					$email_notice = 'As informações da sua conta foram enviadas para <b>'.htmlspecialchars($reg_email).'</b>.';
 				else
-					$main_content .= '<br /><small>An error occorred while sending email (<b>'.htmlspecialchars($reg_email).'</b>)!</small>';
+				{
+					$reg_account->delete();
+					$account_created = false;
+					$reg_form_errors[] = "Erro ao enviar e-mail de confirmação. Conta não criada. Tente novamente.";
+				}
+			}
+			elseif($config['site']['send_emails'] && $config['site']['send_register_email'])
+			{
+				$mailBody = '<html><body>
+					<h3>Bem-vindo ao '.$serverName.'!</h3>
+					<p>Sua conta foi criada com sucesso.</p>
+					<p>Account name: <b>'.htmlspecialchars($reg_name).'</b></p>
+					</body></html>';
+				$mail = new PHPMailer();
+				if($config['site']['smtp_enabled'])
+				{
+					$mail->IsSMTP();
+					$mail->Host = $config['site']['smtp_host'];
+					$mail->Port = (int)$config['site']['smtp_port'];
+					$mail->SMTPAuth = $config['site']['smtp_auth'];
+					$mail->Username = $config['site']['smtp_user'];
+					$mail->Password = $config['site']['smtp_pass'];
+				}
+				else
+					$mail->IsMail();
+				$mail->IsHTML(true);
+				$mail->From = $config['site']['mail_address'];
+				$mail->AddAddress($reg_email);
+				$mail->Subject = $config['server']['serverName']." - Registration";
+				$mail->Body = $mailBody;
+				if($mail->Send())
+					$email_notice = 'Um e-mail com os dados de registro foi enviado para <b>'.htmlspecialchars($reg_email).'</b>.';
+			}
+
+			if($account_created)
+			{
+				$premdays_granted = isset($config['site']['newaccount_premdays']) ? (int)$config['site']['newaccount_premdays'] : 0;
+				$main_content .= '
+				<style>
+					.ca-success-card { background:#f7ebd7; border:1px solid #9d7a52; border-radius:6px; padding:18px; color:#3b2613; font-family:Verdana,Arial,sans-serif; }
+					.ca-success-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; border-bottom:1px solid #d4b995; padding-bottom:10px; }
+					.ca-success-badge { background:#27ae60; color:#fff; width:28px; height:28px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:bold; font-size:16px; }
+					.ca-success-title { font-size:16px; font-weight:bold; color:#1e7e34; margin:0; }
+					.ca-summary-box { background:#fffaf0; border:1px solid #d8c3a5; border-radius:4px; padding:12px 14px; margin:12px 0; }
+					.ca-summary-row { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px dashed #e6d6be; font-size:12px; }
+					.ca-summary-row:last-child { border-bottom:none; }
+					.ca-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+					.ca-btn { display:inline-block; padding:9px 16px; border-radius:4px; text-decoration:none !important; font-weight:bold; font-size:12px; border:1px solid transparent; cursor:pointer; }
+					.ca-btn-primary { background:#5a2800; color:#fff !important; border-color:#3b1a00; }
+					.ca-btn-primary:hover { background:#753603; }
+					.ca-btn-secondary { background:#e6d3b3; color:#3b2613 !important; border-color:#b7986c; }
+					.ca-btn-secondary:hover { background:#dac29a; }
+				</style>
+				<div class="TableContainer">
+					<div class="CaptionContainer">
+						<div class="CaptionInnerContainer">
+							<span class="CaptionEdgeLeftTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+							<span class="CaptionEdgeRightTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+							<span class="CaptionBorderTop" style="background-image:url('.$layout_name.'/images/content/table-headline-border.gif);"></span>
+							<span class="CaptionVerticalLeft" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span>
+							<div class="Text">Conta Criada com Sucesso</div>
+							<span class="CaptionVerticalRight" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span>
+							<span class="CaptionBorderBottom" style="background-image:url('.$layout_name.'/images/content/table-headline-border.gif);"></span>
+							<span class="CaptionEdgeLeftBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+							<span class="CaptionEdgeRightBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+						</div>
+					</div>
+					<table class="Table1" cellpadding="0" cellspacing="0">
+						<tr><td>
+							<div class="InnerTableContainer">
+								<div class="ca-success-card">
+									<div class="ca-success-header">
+										<span class="ca-success-badge">&#10003;</span>
+										<div>
+											<h3 class="ca-success-title">Bem-vindo ao '.$serverName.'!</h3>
+											<div style="font-size:12px;color:#5c442d;">Sua conta já está ativa. Agora você pode entrar e criar seu primeiro personagem.</div>
+										</div>
+									</div>
+									<div class="ca-summary-box">
+										<div class="ca-summary-row"><span>Nome da Conta:</span><strong>'.htmlspecialchars($reg_name).'</strong></div>
+										<div class="ca-summary-row"><span>E-mail cadastrado:</span><strong>'.htmlspecialchars($reg_email).'</strong></div>';
+				if($premdays_granted > 0)
+					$main_content .= '<div class="ca-summary-row"><span>Bônus Inicial (VIP):</span><strong style="color:#1e7e34;">'.$premdays_granted.' dias</strong></div>';
+				$main_content .= '
+									</div>';
+				if(!empty($email_notice))
+					$main_content .= '<p style="font-size:12px;">'.$email_notice.'</p>';
+				$main_content .= '
+									<p style="font-size:11px;color:#6e5237;margin:8px 0 0;">Guarde seu nome de conta e senha em local seguro e nunca os compartilhe com ninguém.</p>
+									<div class="ca-actions">
+										<a href="?subtopic=accountmanagement" class="ca-btn ca-btn-primary">Fazer Login e Criar Personagem</a>
+										<a href="?subtopic=downloads" class="ca-btn ca-btn-secondary">Baixar Cliente</a>
+										<a href="?subtopic=latestnews" class="ca-btn ca-btn-secondary">Página Inicial</a>
+									</div>
+								</div>
+							</div>
+						</td></tr>
+					</table>
+				</div>';
 			}
 		}
-		$main_content .= '</TD></TR></TABLE></TD></TR></TABLE><BR><BR>';
 	}
-	else
+}
+
+// RENDER CREATE ACCOUNT FORM (initial load OR when there are validation errors)
+if(!$account_created)
+{
+	$main_content .= '
+	<style>
+		.ca-wrapper { font-family:Verdana,Arial,sans-serif; color:#3b2613; }
+		.ca-intro { background:#f7ebd7; border:1px solid #c9ad84; border-radius:4px; padding:10px 14px; margin-bottom:12px; font-size:12px; line-height:1.5; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+		.ca-login-hint { font-size:11px; }
+		.ca-login-hint a { color:#5a2800; font-weight:bold; }
+		.ca-error-box { background:#fdecea; border:1px solid #e57373; color:#8b1e1e; border-radius:4px; padding:10px 14px; margin-bottom:12px; font-size:12px; }
+		.ca-error-box ul { margin:6px 0 0 18px; padding:0; }
+		.ca-form-grid { display:flex; flex-direction:column; gap:14px; padding:6px; }
+		.ca-field { display:flex; flex-direction:column; gap:4px; }
+		.ca-label-row { display:flex; justify-content:space-between; align-items:center; }
+		.ca-label { font-weight:bold; font-size:12px; color:#3b2613; }
+		.ca-hint { font-size:11px; color:#6e5237; }
+		.ca-input-wrap { position:relative; display:flex; align-items:center; gap:6px; }
+		.ca-input { width:100%; max-width:360px; padding:8px 10px; border:1px solid #b59469; border-radius:4px; background:#fffdf8; color:#2b1a0c; font-size:13px; box-sizing:border-box; }
+		.ca-input:focus { outline:none; border-color:#5a2800; box-shadow:0 0 0 2px rgba(90,40,0,0.15); }
+		.ca-input.is-invalid { border-color:#c0392b; background:#fff6f5; }
+		.ca-input.is-valid { border-color:#27ae60; }
+		.ca-toggle-pw { padding:7px 10px; font-size:11px; background:#e6d3b3; border:1px solid #b59469; border-radius:4px; cursor:pointer; color:#3b2613; font-weight:bold; }
+		.ca-toggle-pw:hover { background:#dac29a; }
+		.ca-status { font-size:11px; min-height:16px; font-weight:bold; }
+		.ca-pw-meter { width:100%; max-width:360px; height:6px; background:#e2cfb2; border-radius:3px; overflow:hidden; margin-top:2px; }
+		.ca-pw-meter-bar { height:100%; width:0%; transition:width 0.2s ease, background-color 0.2s ease; }
+		.ca-captcha-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+		.ca-captcha-img { border:1px solid #9d7a52; border-radius:4px; height:34px; background:#676767; }
+		.ca-refresh-btn { padding:6px 10px; font-size:11px; background:#e6d3b3; border:1px solid #b59469; border-radius:4px; cursor:pointer; color:#3b2613; font-weight:bold; }
+		.ca-refresh-btn:hover { background:#dac29a; }
+		.ca-rules-box { width:100%; box-sizing:border-box; height:130px; padding:8px; border:1px solid #b59469; border-radius:4px; background:#fffdf8; font-size:11px; color:#3b2613; resize:vertical; }
+		.ca-checkbox-row { display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; user-select:none; padding:4px 0; }
+		.ca-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:6px; padding-top:10px; border-top:1px solid #d4b995; }
+		.ca-btn-submit { background:#5a2800; color:#fff; border:1px solid #3b1a00; padding:10px 22px; font-size:13px; font-weight:bold; border-radius:4px; cursor:pointer; }
+		.ca-btn-submit:hover { background:#753603; }
+		.ca-btn-cancel { display:inline-block; background:#e6d3b3; color:#3b2613 !important; border:1px solid #b59469; padding:9px 16px; font-size:12px; font-weight:bold; border-radius:4px; text-decoration:none !important; }
+		.ca-btn-cancel:hover { background:#dac29a; }
+		.ca-inline-err { color:#c0392b; font-size:11px; font-weight:bold; display:none; }
+	</style>
+	<div class="ca-wrapper">';
+
+	if($logged)
 	{
-		//SHOW ERRORs if data from form is wrong
-		$main_content .= '<div class="SmallBox" >  <div class="MessageContainer" >    <div class="BoxFrameHorizontal" style="background-image:url('.$layout_name.'/images/content/box-frame-horizontal.gif);" /></div>    <div class="BoxFrameEdgeLeftTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="BoxFrameEdgeRightTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="ErrorMessage" >      <div class="BoxFrameVerticalLeft" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);" /></div>      <div class="BoxFrameVerticalRight" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);" /></div>      <div class="AttentionSign" style="background-image:url('.$layout_name.'/images/content/attentionsign.gif);" /></div><b>The Following Errors Have Occurred:</b><br/>';
-		foreach($reg_form_errors as $show_msg)
-		{
-					$main_content .= '<li>'.$show_msg.'</li>';
-		}
-		$main_content .= '</div>    <div class="BoxFrameHorizontal" style="background-image:url('.$layout_name.'/images/content/box-frame-horizontal.gif);" /></div>    <div class="BoxFrameEdgeRightBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="BoxFrameEdgeLeftBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>  </div></div><br/>
-		<BR>
-		<CENTER>
-		<TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION=?subtopic=createaccount METHOD=post><TR><TD>
-		<INPUT TYPE=hidden NAME=email VALUE="">
-		<INPUT TYPE=image NAME="Back" ALT="Back" SRC="'.$layout_name.'/images/buttons/sbutton_back.gif" BORDER=0 WIDTH=120 HEIGHT=18>
-		</TD></TR></FORM></TABLE>
-		</CENTER>';
+		$main_content .= '<div class="ca-intro" style="background:#eef6ee;border-color:#8bc34a;">
+			<span>Você já está conectado na conta <strong>'.htmlspecialchars($account_logged->getName()).'</strong>.</span>
+			<a href="?subtopic=accountmanagement" style="font-weight:bold;color:#1e7e34;">Ir para Gerenciar Conta &rarr;</a>
+		</div>';
 	}
+
+	$main_content .= '<div class="ca-intro">
+		<div>Crie sua conta no <strong>'.$serverName.'</strong> em menos de 1 minuto para começar a jogar.</div>
+		<div class="ca-login-hint">Já tem uma conta? <a href="?subtopic=accountmanagement">Fazer Login</a></div>
+	</div>';
+
+	if(!empty($reg_form_errors))
+	{
+		$main_content .= '<div class="ca-error-box" id="caServerErrors">
+			<strong>Corrija os seguintes erros antes de continuar:</strong>
+			<ul>';
+		foreach($reg_form_errors as $err)
+			$main_content .= '<li>'.htmlspecialchars($err).'</li>';
+		$main_content .= '</ul></div>';
+	}
+
+	$main_content .= '
+	<div class="TableContainer">
+		<div class="CaptionContainer">
+			<div class="CaptionInnerContainer">
+				<span class="CaptionEdgeLeftTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+				<span class="CaptionEdgeRightTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+				<span class="CaptionBorderTop" style="background-image:url('.$layout_name.'/images/content/table-headline-border.gif);"></span>
+				<span class="CaptionVerticalLeft" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span>
+				<div class="Text">Criar Conta no '.$serverName.'</div>
+				<span class="CaptionVerticalRight" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span>
+				<span class="CaptionBorderBottom" style="background-image:url('.$layout_name.'/images/content/table-headline-border.gif);"></span>
+				<span class="CaptionEdgeLeftBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+				<span class="CaptionEdgeRightBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
+			</div>
+		</div>
+		<table class="Table1" cellpadding="0" cellspacing="0">
+			<tr><td>
+				<div class="InnerTableContainer">
+					<form id="caForm" action="?subtopic=createaccount&action=saveaccount" method="post" novalidate>
+						<div class="ca-form-grid">
+
+							<div class="ca-field">
+								<label class="ca-label" for="account_name">Nome da Conta (Account Name) *</label>
+								<div class="ca-input-wrap">
+									<input type="text" id="account_name" name="reg_name" class="ca-input" value="'.htmlspecialchars($prefill_name).'" maxlength="32" autocomplete="username" placeholder="Ex: PLAYER123" required>
+								</div>
+								<div class="ca-status" id="acc_name_check"><span class="ca-hint">Use apenas letras (A-Z) e números (0-9), sem espaços.</span></div>
+								<div class="ca-inline-err" id="err_account_name"></div>
+							</div>
+
+							<div class="ca-field">
+								<label class="ca-label" for="email">Endereço de E-mail *</label>
+								<div class="ca-input-wrap">
+									<input type="email" id="email" name="reg_email" class="ca-input" value="'.htmlspecialchars($prefill_email).'" maxlength="255" autocomplete="email" placeholder="seu@email.com" required>
+								</div>
+								<div class="ca-status" id="email_check"><span class="ca-hint">Necessário apenas para recuperação da conta (sem confirmação por e-mail no momento).</span></div>
+								<div class="ca-inline-err" id="err_email"></div>
+							</div>';
+
+	if(!$useEmailPassword)
+	{
+		$main_content .= '
+							<div class="ca-field">
+								<label class="ca-label" for="passor">Senha *</label>
+								<div class="ca-input-wrap">
+									<input type="password" id="passor" name="reg_password" class="ca-input" value="" minlength="6" maxlength="40" autocomplete="new-password" placeholder="Mínimo 6 caracteres, sem espaços" required>
+									<button type="button" class="ca-toggle-pw" data-target="passor">Mostrar</button>
+								</div>
+								<div class="ca-pw-meter"><div class="ca-pw-meter-bar" id="pwMeterBar"></div></div>
+								<div class="ca-status" id="pw_strength_text"><span class="ca-hint">Entre 6 e 40 caracteres, sem espaços.</span></div>
+								<div class="ca-inline-err" id="err_passor"></div>
+							</div>
+
+							<div class="ca-field">
+								<label class="ca-label" for="passor2">Confirmar Senha *</label>
+								<div class="ca-input-wrap">
+									<input type="password" id="passor2" name="reg_password2" class="ca-input" value="" minlength="6" maxlength="40" autocomplete="new-password" placeholder="Digite a senha novamente" required>
+									<button type="button" class="ca-toggle-pw" data-target="passor2">Mostrar</button>
+								</div>
+								<div class="ca-status" id="pw_match_text"></div>
+								<div class="ca-inline-err" id="err_passor2"></div>
+							</div>';
+	}
+
+	if($useVerifyCode)
+	{
+		$main_content .= '
+							<div class="ca-field">
+								<label class="ca-label" for="verify">Código de Verificação *</label>
+								<div class="ca-captcha-row">
+									<img id="caCaptchaImg" class="ca-captcha-img" src="?subtopic=imagebuilder&amp;image_refresher='.mt_rand(1, 99999).'" alt="Código de verificação">
+									<button type="button" class="ca-refresh-btn" id="caRefreshCaptcha">&#8635; Novo código</button>
+								</div>
+								<div class="ca-input-wrap" style="margin-top:4px;">
+									<input type="text" id="verify" name="reg_code" class="ca-input" style="max-width:200px;text-transform:uppercase;" value="" maxlength="10" autocomplete="off" placeholder="Digite os 4 caracteres" required>
+								</div>
+								<div class="ca-inline-err" id="err_verify"></div>
+							</div>';
+	}
+
+	$main_content .= '
+							<div class="ca-field">
+								<label class="ca-label">Regras do '.$serverName.'</label>
+								<textarea class="ca-rules-box" readonly>';
+	include("pages/tibiarules.php");
+	$main_content .= '</textarea>
+								<label class="ca-checkbox-row" for="rules">
+									<input type="checkbox" name="rules" id="rules" value="true">
+									<span>Li e concordo com as <strong>Regras do '.$serverName.'</strong>.</span>
+								</label>
+								<div class="ca-inline-err" id="err_rules"></div>
+							</div>
+
+							<div class="ca-actions">
+								<button type="submit" class="ca-btn-submit">Criar Conta</button>
+								<a href="?subtopic=latestnews" class="ca-btn-cancel">Cancelar</a>
+							</div>
+
+						</div>
+					</form>
+				</div>
+			</td></tr>
+		</table>
+	</div>
+	</div>
+
+	<script type="text/javascript">
+	(function() {
+		var usePassword = '.($useEmailPassword ? 'false' : 'true').';
+		var useVerify = '.($useVerifyCode ? 'true' : 'false').';
+
+		var accInput = document.getElementById("account_name");
+		var emailInput = document.getElementById("email");
+		var pass1 = document.getElementById("passor");
+		var pass2 = document.getElementById("passor2");
+		var verifyInput = document.getElementById("verify");
+		var rulesCheckbox = document.getElementById("rules");
+		var form = document.getElementById("caForm");
+
+		var accTimer = null;
+		var emailTimer = null;
+
+		function setInlineErr(id, msg, inputEl) {
+			var el = document.getElementById(id);
+			if (!el) return;
+			if (msg) {
+				el.textContent = msg;
+				el.style.display = "block";
+				if (inputEl) { inputEl.classList.add("is-invalid"); inputEl.classList.remove("is-valid"); }
+			} else {
+				el.textContent = "";
+				el.style.display = "none";
+				if (inputEl) { inputEl.classList.remove("is-invalid"); }
+			}
+		}
+
+		function fetchText(url, cb) {
+			if (window.fetch) {
+				fetch(url, { credentials: "same-origin" })
+					.then(function(r) { return r.text(); })
+					.then(cb)
+					.catch(function() {});
+			} else {
+				var xhr = new XMLHttpRequest();
+				xhr.onreadystatechange = function() {
+					if (xhr.readyState === 4 && xhr.status === 200) cb(xhr.responseText);
+				};
+				xhr.open("GET", url, true);
+				xhr.send(null);
+			}
+		}
+
+		function checkAccount() {
+			var val = accInput.value.trim();
+			var statusEl = document.getElementById("acc_name_check");
+			setInlineErr("err_account_name", "", accInput);
+			if (!val) {
+				statusEl.innerHTML = \'<span class="ca-hint">Use apenas letras (A-Z) e números (0-9), sem espaços.</span>\';
+				return;
+			}
+			if (!/^[a-zA-Z0-9]{1,32}$/.test(val)) {
+				statusEl.innerHTML = \'<span style="color:#c0392b;">Use apenas letras (A-Z) e números (0-9), máx. 32 caracteres.</span>\';
+				accInput.classList.add("is-invalid");
+				return;
+			}
+			statusEl.innerHTML = \'<span class="ca-hint">Verificando disponibilidade...</span>\';
+			fetchText("?subtopic=ajax_check_account&account=" + encodeURIComponent(val) + "&uid=" + Math.random(), function(html) {
+				statusEl.innerHTML = html;
+				if (html.indexOf("#1e7e34") !== -1) accInput.classList.add("is-valid");
+			});
+		}
+
+		function checkEmail() {
+			var val = emailInput.value.trim();
+			var statusEl = document.getElementById("email_check");
+			setInlineErr("err_email", "", emailInput);
+			if (!val) {
+				statusEl.innerHTML = \'<span class="ca-hint">Necessário apenas para recuperação da conta (sem confirmação por e-mail no momento).</span>\';
+				return;
+			}
+			if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(val)) {
+				statusEl.innerHTML = \'<span style="color:#c0392b;">Formato de e-mail inválido.</span>\';
+				emailInput.classList.add("is-invalid");
+				return;
+			}
+			statusEl.innerHTML = \'<span class="ca-hint">Verificando e-mail...</span>\';
+			fetchText("?subtopic=ajax_check_email&email=" + encodeURIComponent(val) + "&uid=" + Math.random(), function(html) {
+				statusEl.innerHTML = html;
+				if (html.indexOf("#1e7e34") !== -1) emailInput.classList.add("is-valid");
+			});
+		}
+
+		if (accInput) {
+			accInput.addEventListener("input", function() {
+				clearTimeout(accTimer);
+				accTimer = setTimeout(checkAccount, 300);
+			});
+			if (accInput.value.trim() !== "") checkAccount();
+		}
+
+		if (emailInput) {
+			emailInput.addEventListener("input", function() {
+				clearTimeout(emailTimer);
+				emailTimer = setTimeout(checkEmail, 350);
+			});
+			if (emailInput.value.trim() !== "") checkEmail();
+		}
+
+		function updatePasswordUI() {
+			if (!pass1) return;
+			var val = pass1.value;
+			var bar = document.getElementById("pwMeterBar");
+			var txt = document.getElementById("pw_strength_text");
+			setInlineErr("err_passor", "", pass1);
+
+			if (!val) {
+				bar.style.width = "0%";
+				txt.innerHTML = \'<span class="ca-hint">Entre 6 e 40 caracteres, sem espaços.</span>\';
+			} else if (/\\s/.test(val)) {
+				bar.style.width = "20%";
+				bar.style.backgroundColor = "#c0392b";
+				txt.innerHTML = \'<span style="color:#c0392b;">A senha não pode conter espaços.</span>\';
+			} else if (val.length < 6) {
+				bar.style.width = "30%";
+				bar.style.backgroundColor = "#e67e22";
+				txt.innerHTML = \'<span style="color:#e67e22;">Muito curta (mínimo 6 caracteres).</span>\';
+			} else {
+				var score = 1;
+				if (val.length >= 10) score++;
+				if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+				if (/[0-9]/.test(val)) score++;
+				if (/[^A-Za-z0-9]/.test(val)) score++;
+				if (score <= 2) {
+					bar.style.width = "55%";
+					bar.style.backgroundColor = "#f39c12";
+					txt.innerHTML = \'<span style="color:#b7791f;">Força média — adicione números ou maiúsculas.</span>\';
+				} else if (score === 3) {
+					bar.style.width = "80%";
+					bar.style.backgroundColor = "#2ecc71";
+					txt.innerHTML = \'<span style="color:#1e7e34;">Senha boa!</span>\';
+				} else {
+					bar.style.width = "100%";
+					bar.style.backgroundColor = "#1e7e34";
+					txt.innerHTML = \'<span style="color:#1e7e34;">Senha forte!</span>\';
+				}
+			}
+			updateMatchUI();
+		}
+
+		function updateMatchUI() {
+			if (!pass1 || !pass2) return;
+			var matchEl = document.getElementById("pw_match_text");
+			setInlineErr("err_passor2", "", pass2);
+			if (!pass2.value) {
+				matchEl.innerHTML = "";
+				return;
+			}
+			if (pass1.value === pass2.value) {
+				matchEl.innerHTML = \'<span style="color:#1e7e34;">As senhas conferem!</span>\';
+				pass2.classList.add("is-valid");
+			} else {
+				matchEl.innerHTML = \'<span style="color:#c0392b;">As senhas não conferem.</span>\';
+				pass2.classList.add("is-invalid");
+			}
+		}
+
+		if (pass1) pass1.addEventListener("input", updatePasswordUI);
+		if (pass2) pass2.addEventListener("input", updateMatchUI);
+
+		var toggles = document.querySelectorAll(".ca-toggle-pw");
+		for (var i = 0; i < toggles.length; i++) {
+			toggles[i].addEventListener("click", function() {
+				var target = document.getElementById(this.getAttribute("data-target"));
+				if (!target) return;
+				if (target.type === "password") {
+					target.type = "text";
+					this.textContent = "Ocultar";
+				} else {
+					target.type = "password";
+					this.textContent = "Mostrar";
+				}
+			});
+		}
+
+		var refreshBtn = document.getElementById("caRefreshCaptcha");
+		if (refreshBtn) {
+			refreshBtn.addEventListener("click", function() {
+				var img = document.getElementById("caCaptchaImg");
+				if (img) img.src = "?subtopic=imagebuilder&image_refresher=" + Date.now();
+				if (verifyInput) { verifyInput.value = ""; verifyInput.focus(); }
+			});
+		}
+
+		if (form) {
+			form.addEventListener("submit", function(e) {
+				var firstInvalid = null;
+
+				var accVal = accInput.value.trim();
+				if (!accVal) {
+					setInlineErr("err_account_name", "Informe o nome da conta.", accInput);
+					firstInvalid = firstInvalid || accInput;
+				} else if (!/^[a-zA-Z0-9]{1,32}$/.test(accVal)) {
+					setInlineErr("err_account_name", "Use apenas letras (A-Z) e números (0-9), de 1 a 32 caracteres.", accInput);
+					firstInvalid = firstInvalid || accInput;
+				} else {
+					setInlineErr("err_account_name", "", accInput);
+				}
+
+				var emailVal = emailInput.value.trim();
+				if (!emailVal) {
+					setInlineErr("err_email", "Informe seu endereço de e-mail.", emailInput);
+					firstInvalid = firstInvalid || emailInput;
+				} else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(emailVal)) {
+					setInlineErr("err_email", "Informe um e-mail válido.", emailInput);
+					firstInvalid = firstInvalid || emailInput;
+				} else {
+					setInlineErr("err_email", "", emailInput);
+				}
+
+				if (usePassword && pass1 && pass2) {
+					var p1 = pass1.value;
+					var p2 = pass2.value;
+					if (!p1) {
+						setInlineErr("err_passor", "Informe uma senha.", pass1);
+						firstInvalid = firstInvalid || pass1;
+					} else if (/\\s/.test(p1) || p1.length < 6 || p1.length > 40) {
+						setInlineErr("err_passor", "A senha deve ter entre 6 e 40 caracteres e não conter espaços.", pass1);
+						firstInvalid = firstInvalid || pass1;
+					} else {
+						setInlineErr("err_passor", "", pass1);
+					}
+
+					if (!p2) {
+						setInlineErr("err_passor2", "Repita a senha.", pass2);
+						firstInvalid = firstInvalid || pass2;
+					} else if (p1 !== p2) {
+						setInlineErr("err_passor2", "As senhas não conferem.", pass2);
+						firstInvalid = firstInvalid || pass2;
+					} else {
+						setInlineErr("err_passor2", "", pass2);
+					}
+				}
+
+				if (useVerify && verifyInput) {
+					if (!verifyInput.value.trim()) {
+						setInlineErr("err_verify", "Digite o código de verificação da imagem.", verifyInput);
+						firstInvalid = firstInvalid || verifyInput;
+					} else {
+						setInlineErr("err_verify", "", verifyInput);
+					}
+				}
+
+				if (rulesCheckbox && !rulesCheckbox.checked) {
+					setInlineErr("err_rules", "Você precisa aceitar as regras do servidor.", null);
+					firstInvalid = firstInvalid || rulesCheckbox;
+				} else {
+					setInlineErr("err_rules", "", null);
+				}
+
+				if (firstInvalid) {
+					e.preventDefault();
+					firstInvalid.focus();
+				}
+			});
+		}
+	})();
+	</script>';
 }

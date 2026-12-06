@@ -2,27 +2,27 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-echo '<?xml version="1.0" encoding="utf-8" standalone="yes"?>';
-$account = strtoupper(trim($_REQUEST['account']));
+header('Content-Type: text/html; charset=utf-8');
+$account = isset($_REQUEST['account']) ? strtoupper(trim((string)$_REQUEST['account'])) : '';
 if(empty($account))
 {
-	echo '<font color="red">Please enter an account number.</font>';
+	echo '<span style="color:#c0392b;">Digite um nome de conta.</span>';
 	exit;
 }
-if(strlen($account) < 32)
+if(strlen($account) <= 32)
 {
 	if(!check_account_name($account))
 	{
-		echo '<font color="red">Invalid account name format. Use only A-Z and numbers 0-9.</font>';
+		echo '<span style="color:#c0392b;">Formato inválido. Use apenas letras (A-Z) e números (0-9).</span>';
 		exit;
 	}
 	$account_db = new Account();
 	$account_db->find($account);
 	if($account_db->isLoaded())
-		echo '<font color="red">Account with this name already exist.</font>';
+		echo '<span style="color:#c0392b;">Este nome de conta já está em uso.</span>';
 	else
-		echo '<font color="green">Good account name ( '.htmlspecialchars($account).' ). You can create account.</font>';
+		echo '<span style="color:#1e7e34;">Nome disponível (<strong>'.htmlspecialchars($account).'</strong>)!</span>';
 }
 else
-	echo '<font color="red">Account name is too long (max. 32 chars).</font>';
+	echo '<span style="color:#c0392b;">Nome muito longo (máx. 32 caracteres).</span>';
 exit;

@@ -5,6 +5,7 @@ if(!defined('INITIALIZED'))
 $account_action = isset($_REQUEST['account_action']) ? (string)$_REQUEST['account_action'] : '';
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
 $csrf_token = AdminPanel::getCSRFToken();
+$canDeleteAccount = $admin_panel->hasPermission('delete_account');
 $notice = '';
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
@@ -171,7 +172,90 @@ if(($account_action === 'ban' || $account_action === 'unban') && $_SERVER['REQUE
 	$account_action = '';
 }
 
-$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Contas</h1><p class="subtitle">Criar, pesquisar, editar, banir e desbanir contas</p></div><div class="admin-content">' . $notice;
+if($account_action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST')
+{
+	$id = isset($_POST['account_id']) ? (int)$_POST['account_id'] : 0;
+	$stmt = $SQL->prepare('SELECT id, name, page_access FROM accounts WHERE id = ? LIMIT 1');
+	$stmt->execute(array($id));
+	$target_account = $stmt->fetch();
+
+	if(!$canDeleteAccount)
+	{
+		$notice = '<div class="alert alert-error">Você não tem permissão para apagar contas.</div>';
+	}
+	elseif(!$target_account)
+	{
+		$notice = '<div class="alert alert-error">Conta não encontrada.</div>';
+	}
+	elseif($id === (int)$account_logged->getId())
+	{
+		$notice = '<div class="alert alert-error">Não é permitido apagar a própria conta administrativa.</div>';
+	}
+	elseif(AdminPanel::isOwnerAccount((int)$target_account['id'], (string)$target_account['name']))
+	{
+		$notice = '<div class="alert alert-error">A conta do Administrador Dono é protegida e não pode ser apagada.</div>';
+	}
+	elseif((int)$target_account['page_access'] >= AdminPanel::PERM_SUPER_ADMIN && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
+	{
+		$notice = '<div class="alert alert-error">Contas Super Admin não podem ser apagadas por este nível de acesso.</div>';
+	}
+	else
+	{
+		try
+		{
+			$onlineStmt = $SQL->prepare('SELECT COUNT(*) FROM players p INNER JOIN players_online po ON po.player_id = p.id WHERE p.account_id = ?');
+			$onlineStmt->execute(array($id));
+			$onlineCount = (int)$onlineStmt->fetchColumn();
+
+			if($onlineCount > 0)
+			{
+				$notice = '<div class="alert alert-error">Esta conta possui personagem(ns) online no momento. Dê kick no(s) personagem(ns) antes de apagar a conta.</div>';
+			}
+			else
+			{
+				$charStmt = $SQL->prepare('SELECT id FROM players WHERE account_id = ?');
+				$charStmt->execute(array($id));
+				$charIds = $charStmt->fetchAll(PDO::FETCH_COLUMN);
+
+				$SQL->beginTransaction();
+				if(!empty($charIds))
+				{
+					$inPlaceholders = implode(',', array_fill(0, count($charIds), '?'));
+					$updHouses = $SQL->prepare('UPDATE houses SET owner = 0 WHERE owner IN (' . $inPlaceholders . ')');
+					$updHouses->execute($charIds);
+					$updMarriage = $SQL->prepare('UPDATE players SET marriage_status = 0, marriage_spouse = 0 WHERE marriage_spouse IN (' . $inPlaceholders . ')');
+					$updMarriage->execute($charIds);
+					$delPlayers = $SQL->prepare('DELETE FROM players WHERE account_id = ?');
+					$delPlayers->execute(array($id));
+				}
+				$delBans = $SQL->prepare('DELETE FROM account_bans WHERE account_id = ?');
+				$delBans->execute(array($id));
+				$delAcc = $SQL->prepare('DELETE FROM accounts WHERE id = ?');
+				$delAcc->execute(array($id));
+				$SQL->commit();
+
+				AdminPanel::logAction(
+					$account_logged->getId(),
+					'DELETE_ACCOUNT',
+					'Conta apagada: ' . $target_account['name'] . ' (ID ' . $id . ', ' . count($charIds) . ' personagem(ns))',
+					$id,
+					true
+				);
+				$notice = '<div class="alert alert-success">Conta <strong>' . htmlspecialchars($target_account['name']) . '</strong> e seus ' . count($charIds) . ' personagem(ns) foram apagados com sucesso.</div>';
+			}
+		}
+		catch(PDOException $e)
+		{
+			if($SQL->inTransaction())
+				$SQL->rollBack();
+			AdminPanel::logAction($account_logged->getId(), 'DELETE_ACCOUNT', 'Erro ao apagar conta ID ' . $id . ': ' . $e->getMessage(), $id, false);
+			$notice = '<div class="alert alert-error">Não foi possível apagar a conta.</div>';
+		}
+	}
+	$account_action = '';
+}
+
+$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Contas</h1><p class="subtitle">Criar, pesquisar, editar, banir, desbanir e apagar contas</p></div><div class="admin-content">' . $notice;
 
 if($account_action === 'create')
 {
@@ -273,6 +357,10 @@ else
 					else
 					{
 						$actions .= ' | <a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=ban&amp;account_id=' . (int)$acc['id'] . '" class="action-link">Banir</a>';
+					}
+					if($canDeleteAccount && !$is_owner && ((int)$acc['page_access'] < AdminPanel::PERM_SUPER_ADMIN || $admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN))
+					{
+						$actions .= ' | <form method="POST" style="display:inline"><input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '"><input type="hidden" name="account_action" value="delete"><input type="hidden" name="account_id" value="' . (int)$acc['id'] . '"><button type="submit" class="action-link action-button" style="color:#c0392b;" onclick="return confirm(\'ATENÇÃO: Isso apagará permanentemente a conta ' . htmlspecialchars(addslashes($acc['name'])) . ' e TODOS os seus personagens. Deseja continuar?\')">Excluir</button></form>';
 					}
 				}
 				$main_content .= '<tr><td>' . (int)$acc['id'] . '</td><td><strong>' . htmlspecialchars($acc['name']) . '</strong></td><td>' . htmlspecialchars($acc['email'] ?: '-') . '</td><td>' . (int)$acc['premdays'] . ' dias</td><td>' . htmlspecialchars($access_text) . '</td><td>' . $status . '</td><td>' . $actions . '</td></tr>';

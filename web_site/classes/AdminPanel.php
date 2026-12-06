@@ -148,6 +148,8 @@ class AdminPanel
 			'send_items' => self::PERM_ADMIN,
 			'ban_ip' => self::PERM_ADMIN,
 			'edit_character' => self::PERM_ADMIN,
+			'delete_account' => self::PERM_ADMIN,
+			'delete_character' => self::PERM_ADMIN,
 			'broadcast' => self::PERM_ADMIN,
 			'manage_staff' => self::PERM_ADMIN,
 			'manage_tutors' => self::PERM_ADMIN,
