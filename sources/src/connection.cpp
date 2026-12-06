@@ -19,6 +19,11 @@
 
 #include "otpch.h"
 
+#ifdef __linux__
+#include <sys/socket.h>
+#include <netinet/tcp.h>
+#endif
+
 #include "configmanager.h"
 #include "connection.h"
 #include "outputmessage.h"
@@ -28,6 +33,18 @@
 #include "server.h"
 
 extern ConfigManager g_config;
+
+static inline void enableQuickAck(boost::asio::ip::tcp::socket& sock)
+{
+#if defined(__linux__) && defined(TCP_QUICKACK)
+	if (sock.is_open()) {
+		int flag = 1;
+		(void)setsockopt(sock.native_handle(), IPPROTO_TCP, TCP_QUICKACK, &flag, sizeof(flag));
+	}
+#else
+	(void)sock;
+#endif
+}
 
 Connection_ptr ConnectionManager::createConnection(boost::asio::io_service& io_service, ConstServicePort_ptr servicePort)
 {
@@ -117,6 +134,7 @@ void Connection::accept()
 {
 	std::lock_guard<std::recursive_mutex> lockClass(connectionLock);
 	try {
+		enableQuickAck(socket);
 		readTimer.expires_from_now(boost::posix_time::seconds(static_cast<int>(Connection::read_timeout)));
 		readTimer.async_wait(std::bind(&Connection::handleTimeout, std::weak_ptr<Connection>(shared_from_this()), std::placeholders::_1));
 
@@ -143,6 +161,8 @@ void Connection::parseHeader(const boost::system::error_code& error)
 	if (connectionState != CONNECTION_STATE_OPEN) {
 		return;
 	}
+
+	enableQuickAck(socket);
 
 	uint32_t timePassed = std::max<uint32_t>(1, (time(nullptr) - timeConnected) + 1);
 	if ((++packetsSent / timePassed) > static_cast<uint32_t>(g_config.getNumber(ConfigManager::MAX_PACKETS_PER_SECOND))) {
@@ -181,6 +201,8 @@ void Connection::parsePacket(const boost::system::error_code& error)
 	if (connectionState != CONNECTION_STATE_OPEN) {
 		return;
 	}
+
+	enableQuickAck(socket);
 
 	//Check packet checksum
 	uint32_t checksum;
@@ -238,6 +260,8 @@ void Connection::send(const OutputMessage_ptr& msg)
 	if (connectionState != CONNECTION_STATE_OPEN) {
 		return;
 	}
+
+	enableQuickAck(socket);
 
 	bool noPendingWrite = messageQueue.empty();
 	messageQueue.emplace_back(msg);

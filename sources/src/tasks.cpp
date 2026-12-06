@@ -20,12 +20,14 @@
 #include "otpch.h"
 
 #include "tasks.h"
+#include "outputmessage.h"
 #include "game.h"
 
 extern Game g_game;
 
 void Dispatcher::threadMain()
 {
+	std::list<Task*> tmpTaskList;
 	// NOTE: second argument defer_lock is to prevent from immediate locking
 	std::unique_lock<std::mutex> taskLockUnique(taskLock, std::defer_lock);
 
@@ -38,12 +40,10 @@ void Dispatcher::threadMain()
 			taskSignal.wait(taskLockUnique);
 		}
 
-		if (!taskList.empty()) {
-			// take the first task
-			Task* task = taskList.front();
-			taskList.pop_front();
-			taskLockUnique.unlock();
+		tmpTaskList.swap(taskList);
+		taskLockUnique.unlock();
 
+		for (Task* task : tmpTaskList) {
 			if (!task->hasExpired()) {
 				++dispatcherCycle;
 				// execute it
@@ -52,9 +52,9 @@ void Dispatcher::threadMain()
 				g_game.map.clearSpectatorCache();
 			}
 			delete task;
-		} else {
-			taskLockUnique.unlock();
 		}
+		tmpTaskList.clear();
+		OutputMessagePool::getInstance().sendAll();
 	}
 }
 

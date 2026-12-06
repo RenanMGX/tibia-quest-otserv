@@ -104,15 +104,15 @@ function Invoke-Compose {
 
     $fileArgs = @("-f", "docker-compose.yml")
     if ($securityEnabled) {
-        $fileArgs += @("-f", "docker-compose.security.yml")
+        $fileArgs += @("-f", "docker/compose/docker-compose.security.yml")
         switch ($traefikMode) {
-            "disabled" { $fileArgs += @("-f", "docker-compose.security.direct.yml") }
-            "bundled"  { $fileArgs += @("-f", "docker-compose.security.traefik.bundled.yml") }
+            "disabled" { $fileArgs += @("-f", "docker/compose/docker-compose.security.direct.yml") }
+            "bundled"  { $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.bundled.yml") }
             "external" {
                 if ($isHostExt) {
-                    $fileArgs += @("-f", "docker-compose.security.traefik.external-host.yml")
+                    $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.external-host.yml")
                 } else {
-                    $fileArgs += @("-f", "docker-compose.security.traefik.external.yml")
+                    $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.external.yml")
                 }
             }
             default {
@@ -121,20 +121,20 @@ function Invoke-Compose {
             }
         }
         if ($securityProtectGame) {
-            $fileArgs += @("-f", "docker-compose.security.game.yml")
+            $fileArgs += @("-f", "docker/compose/docker-compose.security.game.yml")
         } else {
-            $fileArgs += @("-f", "docker-compose.game-ports.yml")
+            $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml")
         }
     } else {
         switch ($traefikMode) {
             "disabled" { $fileArgs += @("-f", "docker-compose.override.yml") }
-            "bundled"  { $fileArgs += @("-f", "docker-compose.game-ports.yml", "-f", "docker-compose.traefik.bundled.yml") }
+            "bundled"  { $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml", "-f", "docker/compose/docker-compose.traefik.bundled.yml") }
             "external" {
-                $fileArgs += @("-f", "docker-compose.game-ports.yml")
+                $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml")
                 if ($isHostExt) {
-                    $fileArgs += @("-f", "docker-compose.traefik.external-host.yml")
+                    $fileArgs += @("-f", "docker/compose/docker-compose.traefik.external-host.yml")
                 } else {
-                    $fileArgs += @("-f", "docker-compose.traefik.external.yml")
+                    $fileArgs += @("-f", "docker/compose/docker-compose.traefik.external.yml")
                 }
             }
             default {

@@ -4,13 +4,13 @@
 # Use este arquivo SEPARADO para melhor proteção do banco
 # 
 # Para INICIAR o banco (separado):
-#   docker-compose -f docker-compose.db.yml up -d
+#   docker compose --project-directory . -f docker/compose/docker-compose.db.yml up -d
 #
 # Para PARAR o banco (SEM deletar dados):
-#   docker-compose -f docker-compose.db.yml down
+#   docker compose --project-directory . -f docker/compose/docker-compose.db.yml down
 #
 # Para DELETAR TUDO (cuidado!):
-#   docker-compose -f docker-compose.db.yml down -v
+#   docker compose --project-directory . -f docker/compose/docker-compose.db.yml down -v
 #   (Mesmo assim, dados em ./data/mysql permanecem!)
 # ============================================================
 

@@ -109,6 +109,9 @@ void ServicePort::onAccept(Connection_ptr connection, const boost::system::error
 			return;
 		}
 
+		boost::system::error_code socketError;
+		connection->getSocket().set_option(boost::asio::ip::tcp::no_delay(true), socketError);
+
 		auto remote_ip = connection->getIP();
 		if (remote_ip != 0 && g_bans.acceptConnection(remote_ip)) {
 			Service_ptr service = services.front();

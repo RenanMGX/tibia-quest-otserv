@@ -2,7 +2,7 @@
 
 ## Antes de pedir ajuda
 
-- Leia o [README](README.md).
+- Leia o [README](../README.md).
 - Execute `docker compose ps` e `docker compose logs`.
 - Confirme que o `.env` foi criado a partir de `.env.example`.
 - Nao publique senhas, tokens ou dumps do banco.

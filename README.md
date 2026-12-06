@@ -196,11 +196,11 @@ docker compose restart otserver-web
 
 ## Seguranca
 
-Consulte [SECURITY.md](SECURITY.md) antes de divulgar vulnerabilidades. Nunca publique senhas, tokens, dump do banco ou dados pessoais em issues publicas.
+Consulte [SECURITY.md](docs/SECURITY.md) antes de divulgar vulnerabilidades. Nunca publique senhas, tokens, dump do banco ou dados pessoais em issues publicas.
 
 ## Contribuindo
 
-Relatos e contribuicoes sao bem-vindos. Leia [CONTRIBUTING.md](CONTRIBUTING.md), siga [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) e use [SUPPORT.md](SUPPORT.md) para solicitar ajuda.
+Relatos e contribuicoes sao bem-vindos. Leia [CONTRIBUTING.md](docs/CONTRIBUTING.md), siga [CODE_OF_CONDUCT.md](docs/CODE_OF_CONDUCT.md) e use [SUPPORT.md](docs/SUPPORT.md) para solicitar ajuda.
 
 ## Licenca
 

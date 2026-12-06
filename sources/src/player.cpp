@@ -1503,7 +1503,7 @@ void Player::setNextActionTask(SchedulerTask* task)
 
 uint32_t Player::getNextActionTime() const
 {
-	return std::max<int64_t>(SCHEDULER_MINTICKS, nextAction - OTSYS_TIME());
+	return std::max<int64_t>(10, nextAction - OTSYS_TIME());
 }
 
 void Player::onThink(uint32_t interval)

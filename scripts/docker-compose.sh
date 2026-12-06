@@ -84,26 +84,26 @@ compose_file_3=""
 compose_file_4=""
 
 if [ "$security_enabled" = "true" ]; then
-    compose_file_2="docker-compose.security.yml"
+    compose_file_2="docker/compose/docker-compose.security.yml"
     if [ "$security_protect_game" = "true" ]; then
-        compose_file_4="docker-compose.security.game.yml"
+        compose_file_4="docker/compose/docker-compose.security.game.yml"
     else
-        compose_file_4="docker-compose.game-ports.yml"
+        compose_file_4="docker/compose/docker-compose.game-ports.yml"
     fi
     case "$traefik_mode" in
         disabled)
-            compose_file_3="docker-compose.security.direct.yml"
+            compose_file_3="docker/compose/docker-compose.security.direct.yml"
             ;;
         bundled)
-            compose_file_3="docker-compose.security.traefik.bundled.yml"
+            compose_file_3="docker/compose/docker-compose.security.traefik.bundled.yml"
             ;;
         external)
             case "$traefik_ext_net_lc" in
                 ""|host|none)
-                    compose_file_3="docker-compose.security.traefik.external-host.yml"
+                    compose_file_3="docker/compose/docker-compose.security.traefik.external-host.yml"
                     ;;
                 *)
-                    compose_file_3="docker-compose.security.traefik.external.yml"
+                    compose_file_3="docker/compose/docker-compose.security.traefik.external.yml"
                     ;;
             esac
             ;;
@@ -118,17 +118,17 @@ else
             compose_file_2="docker-compose.override.yml"
             ;;
         bundled)
-            compose_file_2="docker-compose.game-ports.yml"
-            compose_file_3="docker-compose.traefik.bundled.yml"
+            compose_file_2="docker/compose/docker-compose.game-ports.yml"
+            compose_file_3="docker/compose/docker-compose.traefik.bundled.yml"
             ;;
         external)
-            compose_file_2="docker-compose.game-ports.yml"
+            compose_file_2="docker/compose/docker-compose.game-ports.yml"
             case "$traefik_ext_net_lc" in
                 ""|host|none)
-                    compose_file_3="docker-compose.traefik.external-host.yml"
+                    compose_file_3="docker/compose/docker-compose.traefik.external-host.yml"
                     ;;
                 *)
-                    compose_file_3="docker-compose.traefik.external.yml"
+                    compose_file_3="docker/compose/docker-compose.traefik.external.yml"
                     ;;
             esac
             ;;

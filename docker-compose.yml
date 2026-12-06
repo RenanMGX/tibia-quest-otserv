@@ -140,8 +140,8 @@ services:
       GAME_URL: ${GAME_URL}
       GAME_LOCATION: ${GAME_LOCATION}
     # Portas do game server sao publicadas automaticamente conforme SECURITY_ENABLED:
-    # - false: docker-compose.override.yml / docker-compose.game-ports.yml (direto no otserver-game)
-    # - true:  docker-compose.security.yml (protegido pelo shield L4 em otserver-security)
+    # - false: docker-compose.override.yml / docker/compose/docker-compose.game-ports.yml (direto no otserver-game)
+    # - true:  docker/compose/docker-compose.security.yml (protegido pelo shield L4 em otserver-security)
     volumes:
       - ./server/data:/opt/otserver/data
       - ./.env:/opt/otserver/.env:ro
@@ -254,8 +254,8 @@ services:
       CONTEUDOPAGO_REPORT_URL: ${CONTEUDOPAGO_REPORT_URL:-}
     # Portas HTTP/HTTPS do website sao configuradas automaticamente conforme TRAEFIK_MODE:
     # - disabled (padrao): docker-compose.override.yml (expoe WEB_PORT e WEB_PORT_SSL)
-    # - bundled:           docker-compose.traefik.bundled.yml (Traefik proprio)
-    # - external:          docker-compose.traefik.external.yml (Traefik externo na VPS)
+    # - bundled:           docker/compose/docker-compose.traefik.bundled.yml (Traefik proprio)
+    # - external:          docker/compose/docker-compose.traefik.external.yml (Traefik externo na VPS)
     volumes:
       - ./web_site:/var/www/html
       - ./docker/web/nginx.conf:/etc/nginx/nginx.conf:ro
