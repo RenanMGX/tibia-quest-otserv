@@ -49,15 +49,19 @@ class Highscores extends DatabaseList
 		}
 	}
 
-	public function loadSkill()
+	/**
+	 * Build shared highscore filter excluding deleted, sample, and staff characters.
+	 */
+	private function buildBaseFilter()
 	{
-		$this->setClass('Highscore');
-		$this->addOrder(new SQL_Order(new SQL_Field('skill_' . $this->skillType), SQL_Order::DESC));
-		$this->addOrder(new SQL_Order(new SQL_Field('skill_' . $this->skillType . '_tries'), SQL_Order::DESC));
-		$this->addExtraField(new SQL_Field('flag', 'accounts'));
-		$this->addExtraField(new SQL_Field('skill_' . $this->skillType, 'players', 'value'));
+		$sampleAccountName = getenv('SAMPLE_ACCOUNT_NAME');
+		if($sampleAccountName === false || $sampleAccountName === '')
+			$sampleAccountName = 'otserver_templates';
+
 		$filter = new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::EQUAL, new SQL_Field('id', 'accounts'));
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('hide_char', 'players'), SQL_Filter::EQUAL, 0));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('deleted', 'players'), SQL_Filter::EQUAL, 0));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('name', 'accounts'), SQL_Filter::NOT_EQUAL, $sampleAccountName));
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('name', 'players'), SQL_Filter::NOT_LIKE, '%Sample%'));
 
 		if($this->vocation != '')
 			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));
@@ -70,10 +74,17 @@ class Highscores extends DatabaseList
 			foreach($this->highscoreConfig->getValue('accounts_hidden') as $_account_filter)
 				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::NOT_EQUAL, $_account_filter));
 
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('type', 'accounts'), SQL_Filter::LOWER, 2));
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('page_access', 'accounts'), SQL_Filter::LOWER, 100));
+		return $filter;
+	}
 
-		$this->setFilter($filter);
+	public function loadSkill()
+	{
+		$this->setClass('Highscore');
+		$this->addOrder(new SQL_Order(new SQL_Field('skill_' . $this->skillType), SQL_Order::DESC));
+		$this->addOrder(new SQL_Order(new SQL_Field('skill_' . $this->skillType . '_tries'), SQL_Order::DESC));
+		$this->addExtraField(new SQL_Field('flag', 'accounts'));
+		$this->addExtraField(new SQL_Field('skill_' . $this->skillType, 'players', 'value'));
+		$this->setFilter($this->buildBaseFilter());
 	}
 
 	public function loadMagic()
@@ -82,24 +93,7 @@ class Highscores extends DatabaseList
 		$this->addOrder(new SQL_Order(new SQL_Field('maglevel'), SQL_Order::DESC));
 		$this->addOrder(new SQL_Order(new SQL_Field('manaspent'), SQL_Order::DESC));
 		$this->addExtraField(new SQL_Field('flag', 'accounts'));
-		$filter = new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::EQUAL, new SQL_Field('id', 'accounts'));
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('hide_char', 'players'), SQL_Filter::EQUAL, 0));
-
-		if($this->vocation != '')
-			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));
-
-		if($this->highscoreConfig->isSetKey('groups_hidden'))
-			foreach($this->highscoreConfig->getValue('groups_hidden') as $_group_filter)
-				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('group_id', 'players'), SQL_Filter::NOT_EQUAL, $_group_filter));
-
-		if($this->highscoreConfig->isSetKey('accounts_hidden'))
-			foreach($this->highscoreConfig->getValue('accounts_hidden') as $_account_filter)
-				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::NOT_EQUAL, $_account_filter));;
-
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('type', 'accounts'), SQL_Filter::LOWER, 2));
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('page_access', 'accounts'), SQL_Filter::LOWER, 100));
-
-		$this->setFilter($filter);
+		$this->setFilter($this->buildBaseFilter());
 	}
 
 	public function loadLevel()
@@ -107,23 +101,6 @@ class Highscores extends DatabaseList
 		$this->setClass('Highscore');
 		$this->addOrder(new SQL_Order(new SQL_Field('experience'), SQL_Order::DESC));
 		$this->addExtraField(new SQL_Field('flag', 'accounts'));
-		$filter = new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::EQUAL, new SQL_Field('id', 'accounts'));
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('hide_char', 'players'), SQL_Filter::EQUAL, 0));
-
-		if($this->vocation != '')
-			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));
-
-		if($this->highscoreConfig->isSetKey('groups_hidden'))
-			foreach($this->highscoreConfig->getValue('groups_hidden') as $_group_filter)
-				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('group_id', 'players'), SQL_Filter::NOT_EQUAL, $_group_filter));
-
-		if($this->highscoreConfig->isSetKey('accounts_hidden'))
-			foreach($this->highscoreConfig->getValue('accounts_hidden') as $_account_filter)
-				$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('account_id', 'players'), SQL_Filter::NOT_EQUAL, $_account_filter));
-
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('type', 'accounts'), SQL_Filter::LOWER, 2));
-		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('page_access', 'accounts'), SQL_Filter::LOWER, 100));
-
-		$this->setFilter($filter);
+		$this->setFilter($this->buildBaseFilter());
 	}
 }

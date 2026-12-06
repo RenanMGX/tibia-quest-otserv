@@ -386,14 +386,17 @@ $news_content .= '</div>
 //featured article
 //sem creditos do autor, apenas postado por Dhenyz Shady no X-tibia.
 ///Queries ///
+$sample_account_name = getenv('SAMPLE_ACCOUNT_NAME');
+if($sample_account_name === false || $sample_account_name === '')
+	$sample_account_name = 'otserver_templates';
 $query = $SQL->query('SELECT p.`name`,p.`id`,p.`level`,p.`experience`,p.`group_id`
 	FROM `players` p
 	JOIN `accounts` a ON a.`id` = p.`account_id`
-	WHERE p.`group_id` <= 1
-	AND p.`hide_char` = 0
+	WHERE p.`deleted` = 0
+	AND p.`group_id` <= 1
 	AND p.`account_id` != 1
-	AND a.`type` < 2
-	AND a.`page_access` < 100
+	AND a.`name` != ' . $SQL->quote($sample_account_name) . '
+	AND p.`name` NOT LIKE \'%Sample%\'
 	ORDER BY p.`level` DESC LIMIT 1;')->fetch();
 $query2 = $SQL->query('SELECT `id`, `name` FROM `players` WHERE `hide_char` = 0 ORDER BY `id` DESC LIMIT 1;')->fetch();
 $housesfree = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=0;')->fetch();

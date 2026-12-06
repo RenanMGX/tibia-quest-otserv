@@ -10,6 +10,9 @@ $main_content .= '<div style="text-align: center; font-weight: bold;">Top 30 fra
 		<td class="white" style="text-align: center; font-weight: bold;">Frags</td>
 	</tr>';
 
+$sample_account_name = getenv('SAMPLE_ACCOUNT_NAME');
+if($sample_account_name === false || $sample_account_name === '')
+	$sample_account_name = 'otserver_templates';
 $i = 0;
 foreach($SQL->query('
 	SELECT COUNT(1) frags, p.`name`
@@ -17,11 +20,11 @@ foreach($SQL->query('
 	JOIN `players` p ON p.`name` = pd.`killed_by`
 	JOIN `accounts` a ON a.`id` = p.`account_id`
 	WHERE pd.`is_player` = 1
-	AND p.`hide_char` = 0
+	AND p.`deleted` = 0
 	AND p.`group_id` <= 1
 	AND p.`account_id` != 1
-	AND a.`type` < 2
-	AND a.`page_access` < 100
+	AND a.`name` != ' . $SQL->quote($sample_account_name) . '
+	AND p.`name` NOT LIKE \'%Sample%\'
 	GROUP BY p.`id`, p.`name`
 	ORDER BY frags DESC, p.`name` ASC
 	LIMIT 30;

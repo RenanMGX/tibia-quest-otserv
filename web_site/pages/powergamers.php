@@ -50,12 +50,15 @@ function coloured_value($valuein)
 	else
 		return '<font color="black">'.$value.'</font>';
 }
+$sample_account_name = getenv('SAMPLE_ACCOUNT_NAME');
+if($sample_account_name === false || $sample_account_name === '')
+	$sample_account_name = 'otserver_templates';
 $staffFilter = ' JOIN ' . $SQL->tableName('accounts') . ' a ON a.id = p.account_id
-	WHERE p.' . $SQL->fieldName('group_id') . ' <= 1
-	AND p.' . $SQL->fieldName('hide_char') . ' = 0
+	WHERE p.' . $SQL->fieldName('deleted') . ' = 0
+	AND p.' . $SQL->fieldName('group_id') . ' <= 1
 	AND p.' . $SQL->fieldName('account_id') . ' != 1
-	AND a.type < 2
-	AND a.page_access < 100';
+	AND a.' . $SQL->fieldName('name') . ' != ' . $SQL->quote($sample_account_name) . '
+	AND p.' . $SQL->fieldName('name') . ' NOT LIKE \'%Sample%\'';
 if(empty($type))
 	$players = $SQL->query('SELECT p.* FROM ' . $SQL->tableName('players') . ' p' . $staffFilter . ' ORDER BY p.' . $SQL->fieldName('experience') . '-p.' . $SQL->fieldName('exphist_lastexp') . ' DESC LIMIT ' . $limit)->fetchAll();
 elseif($type == "sum")

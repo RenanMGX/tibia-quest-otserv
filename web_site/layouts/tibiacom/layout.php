@@ -651,15 +651,17 @@ $whoisonlineworld = 'index.php?subtopic=whoisonline&world=0';
         </div>
 <div id="Themeboxes">
 <?php
+$sample_account_name = getenv('SAMPLE_ACCOUNT_NAME');
+if($sample_account_name === false || $sample_account_name === '')
+	$sample_account_name = 'otserver_templates';
 $skills = $SQL->query(
 	'SELECT p.* FROM players p
 	JOIN accounts a ON a.id = p.account_id
 	WHERE p.deleted = 0
-	AND p.hide_char = 0
 	AND p.group_id <= 1
 	AND p.account_id != 1
-	AND a.type < 2
-	AND a.page_access < 100
+	AND a.name != ' . $SQL->quote($sample_account_name) . '
+	AND p.name NOT LIKE \'%Sample%\'
 	ORDER BY p.level DESC LIMIT 5'
 );
 ?>
