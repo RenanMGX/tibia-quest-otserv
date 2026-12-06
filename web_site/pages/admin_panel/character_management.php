@@ -2,111 +2,640 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-$search = isset($_GET['filter_character_name']) ? trim((string)$_GET['filter_character_name']) : '';
-$page = isset($_GET['page']) && is_numeric($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
-$per_page = 20;
-$offset = ($page - 1) * $per_page;
-$search_safe = $SQL->quote('%' . $search . '%');
+$canKick = $admin_panel->hasPermission('kick');
+$canBanAccount = $admin_panel->hasPermission('ban_account');
+$canTeleport = $admin_panel->hasPermission('teleport_temple');
+$canClearSkull = $admin_panel->hasPermission('clear_skull');
+$canManageCoins = $admin_panel->hasPermission('manage_coins');
+$canSendItems = $admin_panel->hasPermission('send_items');
+$canBanIp = $admin_panel->hasPermission('ban_ip');
+$canEditChar = $admin_panel->hasPermission('edit_character');
 
-try
+$csrfToken = AdminPanel::getCSRFToken();
+$notice = '';
+
+function adminEnsureControlPayloadColumn($SQL)
 {
-	$where = '';
-	if($search !== '')
-		$where = ' WHERE p.name LIKE ' . $search_safe;
-
-	$total_row = $SQL->query('SELECT COUNT(*) AS total FROM players p' . $where)->fetch();
-	$total = $total_row ? (int)$total_row['total'] : 0;
-	$total_pages = max(1, (int)ceil($total / $per_page));
-
-	$characters = $SQL->query(
-		'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, a.name AS account_name, a.type AS account_type,
-		 EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id) AS online_status
-		 FROM players p
-		 JOIN accounts a ON a.id = p.account_id' . $where . '
-		 ORDER BY p.level DESC, p.name ASC
-		 LIMIT ' . (int)$offset . ', ' . (int)$per_page
-	)->fetchAll();
-
-	$total_accounts = $SQL->query('SELECT COUNT(*) AS total FROM accounts')->fetch();
-	$online_count = $SQL->query('SELECT COUNT(*) AS total FROM players_online')->fetch();
-}
-catch(PDOException $e)
-{
-	$characters = array();
-	$total = 0;
-	$total_pages = 1;
-	$total_accounts = array('total' => 0);
-	$online_count = array('total' => 0);
-	$error = 'Erro ao carregar personagens: ' . $e->getMessage();
+	try
+	{
+		$SQL->query("CREATE TABLE IF NOT EXISTS `server_control_requests` (
+			`id` INT NOT NULL AUTO_INCREMENT,
+			`action` VARCHAR(64) NOT NULL,
+			`payload` TEXT NULL,
+			`requested_by` VARCHAR(64) NOT NULL DEFAULT '',
+			`status` VARCHAR(20) NOT NULL DEFAULT 'pending',
+			`requested_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			`processed_at` TIMESTAMP NULL DEFAULT NULL,
+			PRIMARY KEY (`id`),
+			KEY `idx_status` (`status`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+		$col = $SQL->query("SHOW COLUMNS FROM `server_control_requests` LIKE 'payload'")->fetch();
+		if(!$col)
+			$SQL->query("ALTER TABLE `server_control_requests` ADD COLUMN `payload` TEXT NULL AFTER `action`");
+	}
+	catch(PDOException $e) {}
 }
 
-$vocations = array(0 => 'Sem vocação', 1 => 'Sorcerer', 2 => 'Druid', 3 => 'Paladin', 4 => 'Knight');
+$vocations = array(
+	0 => 'Sem vocação',
+	1 => 'Sorcerer',
+	2 => 'Druid',
+	3 => 'Paladin',
+	4 => 'Knight',
+	5 => 'Master Sorcerer',
+	6 => 'Elder Druid',
+	7 => 'Royal Paladin',
+	8 => 'Elite Knight'
+);
+
+$manageCharId = isset($_REQUEST['manage_char']) ? (int)$_REQUEST['manage_char'] : 0;
+
+if($_SERVER['REQUEST_METHOD'] === 'POST')
+{
+	if(!AdminPanel::validateCSRFToken())
+	{
+		$notice = '<div class="alert alert-error">Token de segurança inválido. Recarregue a página e tente novamente.</div>';
+	}
+	else
+	{
+		$charAction = isset($_POST['char_action']) ? (string)$_POST['char_action'] : '';
+		$targetCharId = isset($_POST['target_char_id']) ? (int)$_POST['target_char_id'] : 0;
+		$manageCharId = $targetCharId > 0 ? $targetCharId : $manageCharId;
+
+		$targetChar = null;
+		if($targetCharId > 0)
+		{
+			$stmt = $SQL->prepare('SELECT p.*, a.name AS account_name, a.page_access AS account_access, a.premium_points, a.premdays FROM players p JOIN accounts a ON a.id = p.account_id WHERE p.id = ? LIMIT 1');
+			$stmt->execute(array($targetCharId));
+			$targetChar = $stmt->fetch();
+		}
+
+		$isProtectedTarget = $targetChar && (
+			AdminPanel::isOwnerAccount((int)$targetChar['account_id'], (string)$targetChar['account_name']) ||
+			((int)$targetChar['account_access'] >= AdminPanel::PERM_SUPER_ADMIN && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
+		);
+
+		if($charAction === 'kick_player' && $targetChar)
+		{
+			if(!$canKick)
+			{
+				$notice = '<div class="alert alert-error">Você não tem permissão para kickar jogadores.</div>';
+			}
+			else
+			{
+				adminEnsureControlPayloadColumn($SQL);
+				$stmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES ('kick', ?, ?, 'pending')");
+				$stmt->execute(array($targetChar['name'], $account_logged->getName()));
+				AdminPanel::logAction($account_logged->getId(), 'KICK_CHARACTER', 'Kick solicitado para ' . $targetChar['name'], $targetCharId, true);
+				$notice = '<div class="alert alert-success">Kick enviado para <strong>' . htmlspecialchars($targetChar['name']) . '</strong>! O servidor desconectará o personagem em até 10 segundos.</div>';
+			}
+		}
+		elseif(($charAction === 'ban_account' || $charAction === 'unban_account') && $targetChar)
+		{
+			if(!$canBanAccount)
+			{
+				$notice = '<div class="alert alert-error">Você não tem permissão para banir/desbanir contas.</div>';
+			}
+			elseif((int)$targetChar['account_id'] === (int)$account_logged->getId() || $isProtectedTarget)
+			{
+				$notice = '<div class="alert alert-error">Esta conta é protegida e não pode ser banida pelo painel.</div>';
+			}
+			else
+			{
+				if($charAction === 'ban_account')
+				{
+					$reason = trim((string)(isset($_POST['ban_reason']) ? $_POST['ban_reason'] : ''));
+					if($reason === '')
+						$reason = 'Banimento administrativo';
+					$days = max(0, (int)(isset($_POST['ban_days']) ? $_POST['ban_days'] : 0));
+					$expires = $days > 0 ? time() + ($days * 86400) : 0;
+					$mod = $SQL->query('SELECT id FROM players WHERE account_id = ' . (int)$account_logged->getId() . ' ORDER BY id ASC LIMIT 1')->fetch();
+					$bannedBy = $mod ? (int)$mod['id'] : 1;
+
+					$stmt = $SQL->prepare('INSERT INTO account_bans (account_id, reason, banned_at, expires_at, banned_by) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE reason = VALUES(reason), banned_at = VALUES(banned_at), expires_at = VALUES(expires_at), banned_by = VALUES(banned_by)');
+					$stmt->execute(array((int)$targetChar['account_id'], $reason, time(), $expires, $bannedBy));
+
+					adminEnsureControlPayloadColumn($SQL);
+					$kStmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES ('kick', ?, ?, 'pending')");
+					$kStmt->execute(array($targetChar['name'], $account_logged->getName()));
+
+					AdminPanel::logAction($account_logged->getId(), 'BAN_ACCOUNT', 'Conta ' . $targetChar['account_name'] . ' banida via char ' . $targetChar['name'] . ' (' . $reason . ')', (int)$targetChar['account_id'], true);
+					$notice = '<div class="alert alert-success">Conta <strong>' . htmlspecialchars($targetChar['account_name']) . '</strong> banida e kick solicitado!</div>';
+				}
+				else
+				{
+					$stmt = $SQL->prepare('DELETE FROM account_bans WHERE account_id = ?');
+					$stmt->execute(array((int)$targetChar['account_id']));
+					AdminPanel::logAction($account_logged->getId(), 'UNBAN_ACCOUNT', 'Conta ' . $targetChar['account_name'] . ' desbanida via char ' . $targetChar['name'], (int)$targetChar['account_id'], true);
+					$notice = '<div class="alert alert-success">Conta <strong>' . htmlspecialchars($targetChar['account_name']) . '</strong> desbanida com sucesso!</div>';
+				}
+			}
+		}
+		elseif($charAction === 'teleport_temple' && $targetChar)
+		{
+			if(!$canTeleport)
+			{
+				$notice = '<div class="alert alert-error">Sem permissão para teleportar personagem.</div>';
+			}
+			else
+			{
+				$stmt = $SQL->prepare('UPDATE players SET posx = 0, posy = 0, posz = 0 WHERE id = ?');
+				$stmt->execute(array($targetCharId));
+				AdminPanel::logAction($account_logged->getId(), 'TELEPORT_TEMPLE', 'Templo resetado para ' . $targetChar['name'], $targetCharId, true);
+				$notice = '<div class="alert alert-success">Posição de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> resetada para o templo (efetivo no próximo login/se offline).</div>';
+			}
+		}
+		elseif($charAction === 'clear_skull' && $targetChar)
+		{
+			if(!$canClearSkull)
+			{
+				$notice = '<div class="alert alert-error">Sem permissão para limpar skull.</div>';
+			}
+			else
+			{
+				$stmt = $SQL->prepare('UPDATE players SET skull = 0, skulltime = 0 WHERE id = ?');
+				$stmt->execute(array($targetCharId));
+				AdminPanel::logAction($account_logged->getId(), 'CLEAR_SKULL', 'Skull removida de ' . $targetChar['name'], $targetCharId, true);
+				$notice = '<div class="alert alert-success">Skull de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> removida com sucesso.</div>';
+			}
+		}
+		elseif($charAction === 'manage_coins' && $targetChar)
+		{
+			if(!$canManageCoins)
+			{
+				$notice = '<div class="alert alert-error">Apenas Administradores podem alterar Premium Coins.</div>';
+			}
+			else
+			{
+				$coinOp = isset($_POST['coin_op']) ? (string)$_POST['coin_op'] : 'add';
+				$coinAmount = max(0, (int)(isset($_POST['coin_amount']) ? $_POST['coin_amount'] : 0));
+				$currentCoins = (int)$targetChar['premium_points'];
+
+				if($coinOp === 'add')
+					$newCoins = $currentCoins + $coinAmount;
+				elseif($coinOp === 'remove')
+					$newCoins = max(0, $currentCoins - $coinAmount);
+				else
+					$newCoins = $coinAmount;
+
+				$stmt = $SQL->prepare('UPDATE accounts SET premium_points = ? WHERE id = ?');
+				$stmt->execute(array($newCoins, (int)$targetChar['account_id']));
+				AdminPanel::logAction($account_logged->getId(), 'MANAGE_PREMIUM_COINS', 'Conta ' . $targetChar['account_name'] . ': ' . $currentCoins . ' -> ' . $newCoins . ' (' . $coinOp . ' ' . $coinAmount . ')', (int)$targetChar['account_id'], true);
+				$notice = '<div class="alert alert-success">Premium Coins da conta <strong>' . htmlspecialchars($targetChar['account_name']) . '</strong> atualizados: <strong>' . $currentCoins . ' &rarr; ' . $newCoins . '</strong>.</div>';
+			}
+		}
+		elseif($charAction === 'send_items' && $targetChar)
+		{
+			if(!$canSendItems)
+			{
+				$notice = '<div class="alert alert-error">Apenas Administradores podem enviar itens para jogadores.</div>';
+			}
+			else
+			{
+				$itemIds = isset($_POST['item_id']) && is_array($_POST['item_id']) ? $_POST['item_id'] : array();
+				$itemCounts = isset($_POST['item_count']) && is_array($_POST['item_count']) ? $_POST['item_count'] : array();
+				$itemNames = isset($_POST['item_name']) && is_array($_POST['item_name']) ? $_POST['item_name'] : array();
+
+				$sentItems = array();
+				foreach($itemIds as $idx => $rawId)
+				{
+					$itemId = (int)$rawId;
+					$qty = isset($itemCounts[$idx]) ? max(1, (int)$itemCounts[$idx]) : 1;
+					$customName = isset($itemNames[$idx]) ? trim((string)$itemNames[$idx]) : '';
+					if($itemId <= 0)
+						continue;
+
+					$label = $customName !== '' ? $customName : ('Item #' . $itemId . ' (x' . $qty . ')');
+
+					$sqlCom = $SQL->prepare('INSERT INTO z_ots_comunication (name, type, action, param1, param2, param3, param4, param5, param6, param7, delete_it) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)');
+					$sqlCom->execute(array($targetChar['name'], 'login', 'give_item', $itemId, $qty, '', '', 'item', $label, ''));
+					$comId = (int)$SQL->lastInsertId();
+
+					try
+					{
+						$sqlHist = $SQL->prepare('INSERT INTO z_shop_history_item (id, to_name, to_account, from_nick, from_account, price, offer_id, trans_state, trans_start, trans_real) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?, 0)');
+						$sqlHist->execute(array($comId, $targetChar['name'], (int)$targetChar['account_id'], 'Admin: ' . $account_logged->getName(), (int)$account_logged->getId(), $label, 'wait', time()));
+					}
+					catch(PDOException $e) {}
+
+					$sentItems[] = $label . ' [ID ' . $itemId . ' x' . $qty . ']';
+				}
+
+				if(!empty($sentItems))
+				{
+					AdminPanel::logAction($account_logged->getId(), 'SEND_ITEMS_ADMIN', 'Itens enviados para ' . $targetChar['name'] . ': ' . implode(', ', $sentItems), $targetCharId, true);
+					$notice = '<div class="alert alert-success">' . count($sentItems) . ' item(ns) enviado(s) para o Inbox/Depot de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> (entrega em até 30s se online ou no próximo login):<br><small>' . htmlspecialchars(implode(' | ', $sentItems)) . '</small></div>';
+				}
+				else
+				{
+					$notice = '<div class="alert alert-error">Informe pelo menos um ID de item válido maior que 0.</div>';
+				}
+			}
+		}
+		elseif(($charAction === 'ban_ip' || $charAction === 'unban_ip') && $targetChar)
+		{
+			if(!$canBanIp)
+			{
+				$notice = '<div class="alert alert-error">Apenas Administradores podem banir/desbanir por IP.</div>';
+			}
+			elseif($isProtectedTarget)
+			{
+				$notice = '<div class="alert alert-error">Conta protegida: não é permitido banir o IP.</div>';
+			}
+			else
+			{
+				$rawIp = trim((string)(isset($_POST['ip_address']) ? $_POST['ip_address'] : ''));
+				$ipLong = $rawIp !== '' ? ip2long($rawIp) : (int)$targetChar['lastip'];
+				if($ipLong === false || (int)$ipLong === 0)
+				{
+					$notice = '<div class="alert alert-error">Endereço IP inválido ou personagem ainda não possui IP registrado.</div>';
+				}
+				else
+				{
+					$ipUnsigned = sprintf('%u', $ipLong);
+					$ipReadable = long2ip((int)$ipLong);
+					if($charAction === 'ban_ip')
+					{
+						$reason = trim((string)(isset($_POST['ip_ban_reason']) ? $_POST['ip_ban_reason'] : ''));
+						if($reason === '')
+							$reason = 'IP banido administrativamente';
+						$days = max(0, (int)(isset($_POST['ip_ban_days']) ? $_POST['ip_ban_days'] : 0));
+						$expires = $days > 0 ? time() + ($days * 86400) : 0;
+						$mod = $SQL->query('SELECT id FROM players WHERE account_id = ' . (int)$account_logged->getId() . ' ORDER BY id ASC LIMIT 1')->fetch();
+						$bannedBy = $mod ? (int)$mod['id'] : 1;
+
+						$stmt = $SQL->prepare('INSERT INTO ip_bans (ip, reason, banned_at, expires_at, banned_by) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE reason = VALUES(reason), banned_at = VALUES(banned_at), expires_at = VALUES(expires_at), banned_by = VALUES(banned_by)');
+						$stmt->execute(array($ipUnsigned, $reason, time(), $expires, $bannedBy));
+						AdminPanel::logAction($account_logged->getId(), 'BAN_IP', 'IP ' . $ipReadable . ' banido (' . $reason . ')', $targetCharId, true);
+						$notice = '<div class="alert alert-success">IP <strong>' . htmlspecialchars($ipReadable) . '</strong> banido com sucesso!</div>';
+					}
+					else
+					{
+						$stmt = $SQL->prepare('DELETE FROM ip_bans WHERE ip = ?');
+						$stmt->execute(array($ipUnsigned));
+						AdminPanel::logAction($account_logged->getId(), 'UNBAN_IP', 'IP ' . $ipReadable . ' desbanido', $targetCharId, true);
+						$notice = '<div class="alert alert-success">IP <strong>' . htmlspecialchars($ipReadable) . '</strong> desbanido com sucesso!</div>';
+					}
+				}
+			}
+		}
+		elseif($charAction === 'edit_character' && $targetChar)
+		{
+			if(!$canEditChar)
+			{
+				$notice = '<div class="alert alert-error">Apenas Administradores podem editar atributos do personagem.</div>';
+			}
+			else
+			{
+				$newLevel = max(1, (int)(isset($_POST['char_level']) ? $_POST['char_level'] : $targetChar['level']));
+				$newVoc = max(0, (int)(isset($_POST['char_vocation']) ? $_POST['char_vocation'] : $targetChar['vocation']));
+				$newTown = max(1, (int)(isset($_POST['char_town']) ? $_POST['char_town'] : $targetChar['town_id']));
+				$newPremdays = max(0, (int)(isset($_POST['char_premdays']) ? $_POST['char_premdays'] : $targetChar['premdays']));
+
+				$stmt = $SQL->prepare('UPDATE players SET level = ?, vocation = ?, town_id = ? WHERE id = ?');
+				$stmt->execute(array($newLevel, $newVoc, $newTown, $targetCharId));
+				$stmtAcc = $SQL->prepare('UPDATE accounts SET premdays = ? WHERE id = ?');
+				$stmtAcc->execute(array($newPremdays, (int)$targetChar['account_id']));
+
+				AdminPanel::logAction($account_logged->getId(), 'EDIT_CHARACTER', 'Char ' . $targetChar['name'] . ' editado (Lvl ' . $newLevel . ', Voc ' . $newVoc . ', Town ' . $newTown . ', VIP ' . $newPremdays . 'd)', $targetCharId, true);
+				$notice = '<div class="alert alert-success">Dados de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> atualizados!</div>';
+			}
+		}
+	}
+}
 
 $main_content .= '<div class="admin-container">
-	<div class="admin-header"><h1>Gerenciar Personagens</h1><p class="subtitle">Consulta e acompanhamento dos personagens registrados</p></div>
-	<div class="admin-content">
-		<div class="stats-overview">
-			<div class="stat-card"><div class="stat-icon">⚔️</div><div class="stat-info"><h3>Personagens</h3><p class="stat-value">' . $total . '</p></div></div>
-			<div class="stat-card"><div class="stat-icon">👥</div><div class="stat-info"><h3>Contas</h3><p class="stat-value">' . (int)$total_accounts['total'] . '</p></div></div>
-			<div class="stat-card"><div class="stat-icon">ON</div><div class="stat-info"><h3>Online agora</h3><p class="stat-value">' . (int)$online_count['total'] . '</p></div></div>
-		</div>
+	<div class="admin-header">
+		<h1>Gerenciar Personagens</h1>
+		<p class="subtitle">' . ($canManageCoins ? 'Modo Administrador: Moderação completa, Premium Coins, envio de itens e banimento por IP' : 'Modo Moderador: Consulta, Kick, Banimento de Conta, Templo e Skull') . '</p>
+	</div>
+	<div class="admin-content">' . $notice;
 
-		<div class="table-section">
-			<h2>Personagens</h2>
-			<form method="GET" class="filter-form">
-				<input type="hidden" name="subtopic" value="adminpanel">
-				<input type="hidden" name="admin_module" value="character_management">
-				<div class="search-box">
-					<input type="text" name="filter_character_name" value="' . htmlspecialchars($search) . '" placeholder="Buscar personagem..." class="form-control">
-					<button type="submit" class="btn btn-primary">Buscar</button>
-					<a href="?subtopic=adminpanel&amp;admin_module=character_management" class="btn btn-secondary">Limpar</a>
-				</div>
-			</form>
-			<div class="table-section" style="padding:0;margin-top:15px;border:0;">
-				<table class="admin-table">
-					<thead><tr><th>Personagem</th><th>Conta</th><th>Nível</th><th>Vocação</th><th>Último acesso</th><th>Status</th></tr></thead>
-					<tbody>';
-
-if(isset($error))
-	$main_content .= '<tr><td colspan="6" class="alert alert-error">' . htmlspecialchars($error) . '</td></tr>';
-elseif(!empty($characters))
+// Se um personagem específico foi selecionado para gerenciamento
+if($manageCharId > 0)
 {
-	foreach($characters as $character)
+	$stmt = $SQL->prepare('SELECT p.*, a.name AS account_name, a.page_access AS account_access, a.premium_points, a.premdays,
+		EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id) AS online_status,
+		EXISTS(SELECT 1 FROM account_bans b WHERE b.account_id = p.account_id AND (b.expires_at = 0 OR b.expires_at > UNIX_TIMESTAMP())) AS is_banned
+		FROM players p JOIN accounts a ON a.id = p.account_id WHERE p.id = ? LIMIT 1');
+	$stmt->execute(array($manageCharId));
+	$char = $stmt->fetch();
+
+	if($char)
 	{
-		$status = $character['online_status'] ? '<span class="status-success">Online</span>' : '<span class="status-error">Offline</span>';
-		$lastlogin = $character['lastlogin'] ? date('d/m/Y H:i', $character['lastlogin']) : 'Nunca';
-		$vocation = isset($vocations[$character['vocation']]) ? $vocations[$character['vocation']] : (string)$character['vocation'];
-		$main_content .= '<tr>
-			<td><strong>' . ($character['account_type'] == 2 ? '[Tutor] ' : '') . htmlspecialchars($character['name']) . '</strong></td>
-			<td>' . htmlspecialchars($character['account_name']) . '</td>
-			<td>' . (int)$character['level'] . '</td>
-			<td>' . htmlspecialchars($vocation) . '</td>
-			<td>' . htmlspecialchars($lastlogin) . '</td>
-			<td>' . $status . '</td>
-		</tr>';
+		$charIpReadable = ((int)$char['lastip'] !== 0) ? long2ip((int)$char['lastip']) : 'Não registrado';
+		$ipBanned = false;
+		if((int)$char['lastip'] !== 0)
+		{
+			$ipCheck = $SQL->prepare('SELECT 1 FROM ip_bans WHERE ip = ? AND (expires_at = 0 OR expires_at > UNIX_TIMESTAMP()) LIMIT 1');
+			$ipCheck->execute(array(sprintf('%u', (int)$char['lastip'])));
+			$ipBanned = (bool)$ipCheck->fetch();
+		}
+		$vocName = isset($vocations[(int)$char['vocation']]) ? $vocations[(int)$char['vocation']] : 'Vocação #' . (int)$char['vocation'];
+
+		$main_content .= '<div style="margin-bottom:12px;">
+			<a href="?subtopic=adminpanel&amp;admin_module=character_management" class="btn btn-secondary">&laquo; Voltar para lista de personagens</a>
+		</div>';
+
+		$main_content .= '<div class="table-section">
+			<h2>' . htmlspecialchars($char['name']) . ' <small style="font-weight:normal;color:#6b543b;">(' . htmlspecialchars($vocName) . ' &bull; Level ' . (int)$char['level'] . ')</small></h2>
+			<table class="admin-table">
+				<tbody>
+					<tr>
+						<td><strong>Conta:</strong> ' . htmlspecialchars($char['account_name']) . '</td>
+						<td><strong>Status:</strong> ' . ($char['online_status'] ? '<span class="status-success">Online</span>' : '<span class="status-error">Offline</span>') . '</td>
+						<td><strong>Ban Conta:</strong> ' . ($char['is_banned'] ? '<span class="status-error">Banida</span>' : '<span class="status-success">Limpa</span>') . '</td>
+					</tr>
+					<tr>
+						<td><strong>Premium Coins:</strong> <strong>' . (int)$char['premium_points'] . '</strong></td>
+						<td><strong>Dias VIP (Premdays):</strong> ' . (int)$char['premdays'] . ' dias</td>
+						<td><strong>Último IP:</strong> <code>' . htmlspecialchars($charIpReadable) . '</code> ' . ($ipBanned ? '<span class="status-error">(IP Banido)</span>' : '') . '</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>';
+
+		// Ações rápidas de moderação (Moderador e Admin)
+		$main_content .= '<div class="table-section">
+			<h3>Ações de Moderação</h3>
+			<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">';
+
+		if($canKick)
+		{
+			$main_content .= '<form method="post" style="margin:0;">
+				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+				<input type="hidden" name="char_action" value="kick_player">
+				<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+				<button type="submit" class="btn btn-danger">Kickar Jogador (Online)</button>
+			</form>';
+		}
+		if($canTeleport)
+		{
+			$main_content .= '<form method="post" style="margin:0;">
+				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+				<input type="hidden" name="char_action" value="teleport_temple">
+				<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+				<button type="submit" class="btn btn-secondary">Teleportar ao Templo</button>
+			</form>';
+		}
+		if($canClearSkull)
+		{
+			$main_content .= '<form method="post" style="margin:0;">
+				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+				<input type="hidden" name="char_action" value="clear_skull">
+				<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+				<button type="submit" class="btn btn-secondary">Remover Skull</button>
+			</form>';
+		}
+		$main_content .= '</div>';
+
+		if($canBanAccount)
+		{
+			if($char['is_banned'])
+			{
+				$main_content .= '<form method="post" style="margin:0;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="unban_account">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<button type="submit" class="btn btn-success">Desbanir Conta (' . htmlspecialchars($char['account_name']) . ')</button>
+				</form>';
+			}
+			else
+			{
+				$main_content .= '<form method="post" class="staff-form" style="margin-top:6px;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="ban_account">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<input type="text" name="ban_reason" class="form-control-small" placeholder="Motivo do banimento..." required>
+					<input type="number" name="ban_days" class="form-control-small" min="0" value="7" title="0 = permanente" style="width:95px;">
+					<small>(dias, 0 = perm.)</small>
+					<button type="submit" class="btn btn-danger">Banir Conta</button>
+				</form>';
+			}
+		}
+		$main_content .= '</div>';
+
+		// Seção exclusiva de Administrador: Coins, Envio de Itens, IP Ban, Edição
+		if($canManageCoins)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Premium Coins (Saldo atual: ' . (int)$char['premium_points'] . ')</h3>
+				<form method="post" class="staff-form">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="manage_coins">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<select name="coin_op" class="form-control-small">
+						<option value="add">Adicionar (+)</option>
+						<option value="remove">Remover (-)</option>
+						<option value="set">Definir saldo exato (=)</option>
+					</select>
+					<input type="number" name="coin_amount" class="form-control-small" min="1" value="10" required style="width:110px;">
+					<button type="submit" class="btn btn-primary">Aplicar Coins</button>
+				</form>
+			</div>';
+		}
+
+		if($canSendItems)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Enviar Itens para o Inbox / Depot (Igual à Loja)</h3>
+				<p style="font-size:11px;color:#5f4d41;margin-bottom:8px;">Selecione um ou mais itens pelo ID e quantidade. O jogador receberá no Inbox/Depot em até 30 segundos (ou ao logar).</p>
+				<form method="post" id="adminSendItemsForm">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="send_items">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<div id="adminItemRows" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+						<div class="admin-item-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+							<input type="number" name="item_id[]" class="form-control-small" min="100" placeholder="ID do Item (ex: 2160)" required style="width:160px;">
+							<input type="number" name="item_count[]" class="form-control-small" min="1" value="1" placeholder="Qtd" required style="width:90px;">
+							<input type="text" name="item_name[]" class="form-control-small" placeholder="Nome/descrição opcional" style="width:220px;">
+							<button type="button" class="btn btn-danger admin-remove-item-row" style="display:none;">Remover</button>
+						</div>
+					</div>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button type="button" id="adminAddItemRow" class="btn btn-secondary">+ Adicionar outro item</button>
+						<button type="submit" class="btn btn-success">Enviar Item(ns) ao Personagem</button>
+						<a href="?subtopic=adminpanel&amp;admin_module=item_search" target="_blank" class="btn btn-secondary">Consultar IDs de Itens</a>
+					</div>
+				</form>
+			</div>';
+		}
+
+		if($canBanIp)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Banimento por IP (Último IP: ' . htmlspecialchars($charIpReadable) . ')</h3>
+				<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+					<form method="post" class="staff-form" style="margin:0;">
+						<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+						<input type="hidden" name="char_action" value="ban_ip">
+						<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+						<input type="text" name="ip_address" class="form-control-small" value="' . htmlspecialchars($charIpReadable !== 'Não registrado' ? $charIpReadable : '') . '" placeholder="IPv4 (ex: 127.0.0.1)" required style="width:140px;">
+						<input type="text" name="ip_ban_reason" class="form-control-small" placeholder="Motivo do IP ban..." required>
+						<input type="number" name="ip_ban_days" class="form-control-small" min="0" value="30" style="width:85px;">
+						<button type="submit" class="btn btn-danger">Banir IP</button>
+					</form>';
+			if($ipBanned && $charIpReadable !== 'Não registrado')
+			{
+				$main_content .= '<form method="post" style="margin:0;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="unban_ip">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<input type="hidden" name="ip_address" value="' . htmlspecialchars($charIpReadable) . '">
+					<button type="submit" class="btn btn-success">Desbanir IP ' . htmlspecialchars($charIpReadable) . '</button>
+				</form>';
+			}
+			$main_content .= '</div></div>';
+		}
+
+		if($canEditChar)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Editar Personagem &amp; VIP</h3>
+				<form method="post" class="staff-form">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="edit_character">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<label>Level: <input type="number" name="char_level" class="form-control-small" min="1" value="' . (int)$char['level'] . '" style="width:80px;"></label>
+					<label>Vocação: <select name="char_vocation" class="form-control-small">';
+			foreach($vocations as $vId => $vLabel)
+			{
+				$sel = ((int)$char['vocation'] === $vId) ? ' selected' : '';
+				$main_content .= '<option value="' . $vId . '"' . $sel . '>' . htmlspecialchars($vLabel) . '</option>';
+			}
+			$main_content .= '</select></label>
+					<label>Town ID: <input type="number" name="char_town" class="form-control-small" min="1" value="' . (int)$char['town_id'] . '" style="width:70px;"></label>
+					<label>Dias VIP: <input type="number" name="char_premdays" class="form-control-small" min="0" value="' . (int)$char['premdays'] . '" style="width:80px;"></label>
+					<button type="submit" class="btn btn-primary">Salvar Alterações</button>
+				</form>
+			</div>';
+		}
+	}
+	else
+	{
+		$main_content .= '<div class="alert alert-error">Personagem não encontrado.</div>';
 	}
 }
 else
 {
-	$main_content .= '<tr><td colspan="6" class="text-center">Nenhum personagem encontrado.</td></tr>';
-}
+	// Lista de personagens
+	$search = isset($_GET['filter_character_name']) ? trim((string)$_GET['filter_character_name']) : '';
+	$filterOnline = isset($_GET['only_online']) && $_GET['only_online'] === '1';
+	$page = isset($_GET['page']) && is_numeric($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+	$per_page = 20;
+	$offset = ($page - 1) * $per_page;
+	$search_safe = $SQL->quote('%' . $search . '%');
 
-$main_content .= '</tbody></table>';
-
-if($total_pages > 1)
-{
-	$main_content .= '<div class="pagination"><div class="pagination-links">';
-	for($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++)
+	try
 	{
-		$url = '?subtopic=adminpanel&amp;admin_module=character_management&amp;page=' . $i;
+		$conditions = array();
 		if($search !== '')
-			$url .= '&amp;filter_character_name=' . urlencode($search);
-		$main_content .= $i === $page
-			? '<span class="page-link active">' . $i . '</span>'
-			: '<a class="page-link" href="' . $url . '">' . $i . '</a>';
+			$conditions[] = 'p.name LIKE ' . $search_safe;
+		if($filterOnline)
+			$conditions[] = 'EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id)';
+		$where = !empty($conditions) ? (' WHERE ' . implode(' AND ', $conditions)) : '';
+
+		$total_row = $SQL->query('SELECT COUNT(*) AS total FROM players p' . $where)->fetch();
+		$total = $total_row ? (int)$total_row['total'] : 0;
+		$total_pages = max(1, (int)ceil($total / $per_page));
+
+		$characters = $SQL->query(
+			'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, p.lastip, a.name AS account_name, a.type AS account_type, a.premium_points,
+			 EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id) AS online_status,
+			 EXISTS(SELECT 1 FROM account_bans b WHERE b.account_id = a.id AND (b.expires_at = 0 OR b.expires_at > UNIX_TIMESTAMP())) AS is_banned
+			 FROM players p
+			 JOIN accounts a ON a.id = p.account_id' . $where . '
+			 ORDER BY online_status DESC, p.level DESC, p.name ASC
+			 LIMIT ' . (int)$offset . ', ' . (int)$per_page
+		)->fetchAll();
+
+		$total_accounts = $SQL->query('SELECT COUNT(*) AS total FROM accounts')->fetch();
+		$online_count = $SQL->query('SELECT COUNT(*) AS total FROM players_online')->fetch();
 	}
-	$main_content .= '</div></div>';
+	catch(PDOException $e)
+	{
+		$characters = array();
+		$total = 0;
+		$total_pages = 1;
+		$total_accounts = array('total' => 0);
+		$online_count = array('total' => 0);
+		$error = 'Erro ao carregar personagens: ' . $e->getMessage();
+	}
+
+	$main_content .= '<div class="table-section">
+		<form method="GET" class="filter-form">
+			<input type="hidden" name="subtopic" value="adminpanel">
+			<input type="hidden" name="admin_module" value="character_management">
+			<div class="search-box" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+				<input type="text" name="filter_character_name" value="' . htmlspecialchars($search) . '" placeholder="Buscar personagem..." class="form-control" style="max-width:260px;">
+				<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;"><input type="checkbox" name="only_online" value="1"' . ($filterOnline ? ' checked' : '') . '> Somente Online (' . (int)$online_count['total'] . ')</label>
+				<button type="submit" class="btn btn-primary">Buscar</button>
+				<a href="?subtopic=adminpanel&amp;admin_module=character_management" class="btn btn-secondary">Limpar</a>
+			</div>
+		</form>
+		<div class="admin-table-wrap" style="margin-top:12px;">
+			<table class="admin-table">
+				<thead><tr><th>Personagem</th><th>Conta / Coins</th><th>Nível &amp; Vocação</th><th>Último IP</th><th>Status</th><th>Ações</th></tr></thead>
+				<tbody>';
+
+	if(isset($error))
+		$main_content .= '<tr><td colspan="6" class="alert alert-error">' . htmlspecialchars($error) . '</td></tr>';
+	elseif(!empty($characters))
+	{
+		foreach($characters as $character)
+		{
+			$status = $character['online_status'] ? '<span class="status-success">Online</span>' : '<span class="status-error">Offline</span>';
+			if($character['is_banned'])
+				$status .= ' <span class="status-error">(Banido)</span>';
+			$vocation = isset($vocations[(int)$character['vocation']]) ? $vocations[(int)$character['vocation']] : (string)$character['vocation'];
+			$ipStr = ((int)$character['lastip'] !== 0) ? long2ip((int)$character['lastip']) : '-';
+
+			$main_content .= '<tr>
+				<td><strong>' . ($character['account_type'] == 2 ? '[Tutor] ' : '') . htmlspecialchars($character['name']) . '</strong></td>
+				<td>' . htmlspecialchars($character['account_name']) . '<br><small>Coins: <strong>' . (int)$character['premium_points'] . '</strong></small></td>
+				<td>Lvl ' . (int)$character['level'] . '<br><small>' . htmlspecialchars($vocation) . '</small></td>
+				<td><code>' . htmlspecialchars($ipStr) . '</code></td>
+				<td>' . $status . '</td>
+				<td style="white-space:nowrap;">
+					<a class="btn btn-primary" style="padding:4px 9px;font-size:11px;text-decoration:none;" href="?subtopic=adminpanel&amp;admin_module=character_management&amp;manage_char=' . (int)$character['id'] . '">Gerenciar</a>';
+
+			if($character['online_status'] && $canKick)
+			{
+				$main_content .= ' <form method="post" style="display:inline;margin:0;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="kick_player">
+					<input type="hidden" name="target_char_id" value="' . (int)$character['id'] . '">
+					<button type="submit" class="btn btn-danger" style="padding:4px 8px;font-size:11px;">Kick</button>
+				</form>';
+			}
+			$main_content .= '</td></tr>';
+		}
+	}
+	else
+	{
+		$main_content .= '<tr><td colspan="6" class="text-center">Nenhum personagem encontrado.</td></tr>';
+	}
+
+	$main_content .= '</tbody></table></div>';
+
+	if($total_pages > 1)
+	{
+		$main_content .= '<div class="pagination"><div class="pagination-links">';
+		for($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++)
+		{
+			$url = '?subtopic=adminpanel&amp;admin_module=character_management&amp;page=' . $i;
+			if($search !== '')
+				$url .= '&amp;filter_character_name=' . urlencode($search);
+			if($filterOnline)
+				$url .= '&amp;only_online=1';
+			$main_content .= $i === $page
+				? '<span class="page-link active">' . $i . '</span>'
+				: '<a class="page-link" href="' . $url . '">' . $i . '</a>';
+		}
+		$main_content .= '</div></div>';
+	}
+	$main_content .= '</div>';
 }
 
-$main_content .= '</div></div></div></div>';
+$main_content .= '</div></div>';
 ?>

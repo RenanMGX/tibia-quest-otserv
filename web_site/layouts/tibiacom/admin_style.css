@@ -381,34 +381,27 @@
 	--warning-color: #ffc107;
 }
 
-* {
-	margin: 0;
-	padding: 0;
+/* Scoped box-sizing for admin panel instead of global reset */
+.admin-tibia-shell,
+.admin-tibia-shell * {
 	box-sizing: border-box;
 }
 
 body.admin-panel {
 	background-color: var(--background-color);
 	color: var(--text-color);
-	font-family: Arial, sans-serif;
-	line-height: 1.6;
+	font-family: Verdana, Arial, sans-serif;
+	line-height: 1.5;
 }
 
-/* Main Container */
+/* Main Container - single column inside Tibiacom Content box */
 .admin-container {
 	max-width: 100%;
 	margin: 0 auto;
-	padding: 20px;
-	display: grid;
-	grid-template-columns: 1fr;
-	gap: 20px;
-}
-
-@media (min-width: 1024px) {
-	.admin-container {
-		grid-template-columns: 250px 1fr;
-		padding: 20px;
-	}
+	padding: 4px 0;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 }
 
 /* Admin Sidebar Navigation */
@@ -1339,4 +1332,519 @@ body.admin-panel {
 	border-left: 4px solid #ffc107;
 	background-color: #fff3cd;
 	color: #856404;
+}
+
+
+/* ==========================================================================
+   Tibiacom Native Admin Panel Redesign
+   ========================================================================== */
+.admin-tibia-shell {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	color: #3a2b1c;
+	font-family: Verdana, Arial, sans-serif;
+}
+
+.admin-tibia-topbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 10px 12px;
+	background: #f1e0c6;
+	border: 1px solid #8b6d4a;
+	box-shadow: inset 0 0 0 1px #fff5e3, 0 2px 6px rgba(42, 27, 12, 0.14);
+}
+
+.admin-tibia-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.admin-tibia-ornament {
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+}
+
+.admin-tibia-title {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 15px;
+	font-weight: bold;
+	color: #5a2800;
+}
+
+.admin-tibia-title img {
+	width: 18px;
+	height: 18px;
+}
+
+.admin-tibia-breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 11px;
+	color: #6b543b;
+	margin-top: 2px;
+}
+
+.admin-tibia-breadcrumb a {
+	color: #7d1f1f;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.admin-tibia-breadcrumb a:hover {
+	text-decoration: underline;
+}
+
+.admin-tibia-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.admin-tibia-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 9px;
+	border-radius: 3px;
+	border: 1px solid #b59a74;
+	background: #fbf3e4;
+	color: #4b3520;
+	font-size: 11px;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.admin-tibia-pill img {
+	width: 14px;
+	height: 14px;
+}
+
+.admin-tibia-pill.is-online {
+	border-color: #3f7a44;
+	background: #e7f4e8;
+	color: #1f5c24;
+}
+
+.admin-tibia-pill.is-offline {
+	border-color: #9e3a32;
+	background: #fbeae8;
+	color: #7d1f1f;
+}
+
+.admin-tibia-pill.is-link {
+	background: #5f4d41;
+	border-color: #3b2e25;
+	color: #fff !important;
+}
+
+.admin-tibia-pill.is-link:hover {
+	background: #7d1f1f;
+	text-decoration: none;
+}
+
+/* Unified Navigation Box & Tibiacom TableContainer Fixes */
+.admin-tibia-shell .TableContainer {
+	font-size: 12px !important;
+	background: #d4c0a1;
+	border: 1px solid #3c2e24;
+	box-shadow: 0 2px 6px rgba(42, 27, 12, 0.14);
+}
+
+.admin-tibia-shell .TableContainer .CaptionContainer {
+	height: auto !important;
+	font-size: 12px !important;
+}
+
+.admin-tibia-shell .TableContainer .CaptionContainer .CaptionInnerContainer {
+	height: auto !important;
+	padding: 5px 8px;
+}
+
+.admin-tibia-shell .TableContainer .CaptionContainer .Text {
+	margin: 0;
+	padding: 2px 4px;
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+.admin-tibia-shell .TableContainer .InnerTableContainer {
+	position: relative;
+	z-index: 1;
+	padding: 0;
+	font-size: 12px;
+	background: #f1e0c6;
+}
+
+.admin-tibia-shell .TableContent {
+	font-size: 12px;
+	color: #3a2b1c;
+}
+
+.admin-tibia-shell .TableContent td {
+	padding: 6px 8px;
+	font-size: 12px;
+}
+
+.admin-tibia-navbox {
+	background: #f1e0c6;
+}
+
+.admin-nav-caption-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.admin-nav-tools {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.admin-nav-search {
+	padding: 3px 8px;
+	border: 1px solid #3c2e24;
+	border-radius: 3px;
+	background: #fff9ee;
+	color: #3a2b1c;
+	font-size: 11px;
+	width: 165px;
+}
+
+.admin-nav-select {
+	display: none;
+	padding: 3px 6px;
+	border: 1px solid #3c2e24;
+	border-radius: 3px;
+	background: #fff9ee;
+	color: #3a2b1c;
+	font-size: 11px;
+	font-weight: bold;
+}
+
+.admin-tibia-tabs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+	gap: 6px;
+	padding: 10px;
+	background: #d5c0a1;
+}
+
+.admin-tibia-tab {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 7px 9px;
+	border: 1px solid #9d8260;
+	border-radius: 3px;
+	background: #f1e0c6;
+	color: #4b3520 !important;
+	font-size: 11px;
+	font-weight: bold;
+	text-decoration: none !important;
+	transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.admin-tibia-tab img {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+}
+
+.admin-tibia-tab:hover {
+	background: #fff4df;
+	border-color: #7d1f1f;
+	color: #7d1f1f !important;
+	transform: translateY(-1px);
+}
+
+.admin-tibia-tab.active {
+	background: #5f4d41;
+	border-color: #2f231b;
+	color: #fff6dc !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.admin-tibia-tab.is-hidden {
+	display: none;
+}
+
+.admin-tibia-body {
+	min-width: 0;
+}
+
+/* Dashboard Welcome & KPIs */
+.admin-tibia-welcome {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 10px 12px;
+	margin-bottom: 12px;
+	background: #f1e0c6;
+	border: 1px solid #b59a74;
+	text-align: center;
+}
+
+.admin-tibia-welcome-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.admin-tibia-welcome-text strong {
+	font-size: 15px;
+	color: #5a2800;
+}
+
+.admin-tibia-welcome-text span {
+	font-size: 11px;
+	color: #5f4d41;
+}
+
+.admin-dashboard-tibia .admin-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.admin-dashboard-tibia .admin-stat-card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 0;
+	padding: 10px 12px;
+	background: #f1e0c6;
+	border: 1px solid #8b6d4a;
+	box-shadow: inset 0 0 0 1px #fff5e3;
+	border-radius: 3px;
+}
+
+.admin-dashboard-tibia .admin-stat-icon {
+	width: 36px;
+	height: 36px;
+	border-radius: 4px;
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+}
+
+.admin-dashboard-tibia .admin-stat-icon img {
+	width: 18px;
+	height: 18px;
+}
+
+.admin-dashboard-tibia .admin-stat-card span {
+	font-size: 11px;
+	color: #6b543b;
+}
+
+.admin-dashboard-tibia .admin-stat-card strong {
+	font-size: 20px;
+	color: #3a2b1c;
+}
+
+.admin-dashboard-tibia .admin-dashboard-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(240px, 0.75fr);
+	gap: 12px;
+	align-items: start;
+}
+
+.admin-dashboard-tibia .admin-panel-wide {
+	grid-column: auto;
+}
+
+.admin-dashboard-tibia .admin-action-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	padding: 10px;
+	background: #f1e0c6;
+}
+
+.admin-dashboard-tibia .admin-action-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 10px;
+	min-height: 60px;
+	border: 1px solid #b59a74;
+	border-radius: 3px;
+	background: #fbf3e4;
+	color: #3a2b1c !important;
+	text-decoration: none !important;
+}
+
+.admin-dashboard-tibia .admin-action-item:hover {
+	border-color: #7d1f1f;
+	background: #fff9ee;
+}
+
+.admin-dashboard-tibia .admin-action-icon {
+	width: 34px;
+	height: 34px;
+	border-radius: 4px;
+	background: #5f4d41;
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+}
+
+.admin-dashboard-tibia .admin-action-icon img {
+	width: 18px;
+	height: 18px;
+}
+
+.admin-action-copy {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.admin-action-group {
+	font-size: 10px !important;
+	text-transform: uppercase;
+	color: #8b5d44 !important;
+	font-weight: bold;
+}
+
+.admin-action-copy strong {
+	font-size: 12px;
+	color: #4b3520;
+}
+
+.admin-action-copy small {
+	font-size: 11px;
+	color: #6b543b;
+}
+
+.admin-inline-icon {
+	width: 14px;
+	height: 14px;
+	vertical-align: middle;
+	margin-right: 4px;
+}
+
+.admin-muted {
+	color: #7c6d58;
+	font-size: 11px;
+}
+
+.admin-caption-link {
+	color: #ffe6a8 !important;
+	font-size: 11px;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.admin-caption-link:hover {
+	text-decoration: underline;
+}
+
+.admin-tibia-table td,
+.admin-tibia-table th {
+	padding: 6px 8px !important;
+	font-size: 12px;
+}
+
+/* Harmonize legacy module classes (.admin-header, .admin-content, .admin-table, .btn) with Tibiacom */
+.admin-tibia-body .admin-header {
+	background: #5f4d41;
+	color: #fff;
+	padding: 10px 14px;
+	border: 1px solid #2f231b;
+	border-radius: 3px;
+}
+
+.admin-tibia-body .admin-header h1 {
+	margin: 0;
+	font-size: 15px;
+	color: #fff;
+}
+
+.admin-tibia-body .admin-header .subtitle {
+	margin: 2px 0 0;
+	font-size: 11px;
+	color: #ebd9be;
+}
+
+.admin-tibia-body .admin-content {
+	background: #f1e0c6;
+	border: 1px solid #8b6d4a;
+	padding: 12px;
+	border-radius: 3px;
+}
+
+.admin-tibia-body .filter-section,
+.admin-tibia-body .table-section {
+	background: #fbf3e4;
+	border: 1px solid #c7af89;
+	padding: 10px 12px;
+	margin-bottom: 12px;
+	border-radius: 3px;
+}
+
+.admin-tibia-body .admin-table thead,
+.admin-tibia-body .admin-table th {
+	background: #5f4d41;
+	color: #fff;
+}
+
+.admin-tibia-body .admin-table tbody tr:nth-child(odd) {
+	background: #f1e0c6;
+}
+
+.admin-tibia-body .admin-table tbody tr:nth-child(even) {
+	background: #e5d2b3;
+}
+
+.admin-tibia-body .btn-primary,
+.admin-tibia-body .btn-secondary {
+	background: #5f4d41;
+	color: #fff;
+	border: 1px solid #2f231b;
+}
+
+.admin-tibia-body .btn-primary:hover,
+.admin-tibia-body .btn-secondary:hover {
+	background: #7d1f1f;
+}
+
+@media (max-width: 960px) {
+	.admin-dashboard-tibia .admin-stat-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.admin-dashboard-tibia .admin-dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+	.admin-nav-search {
+		display: none;
+	}
+	.admin-nav-select {
+		display: inline-block;
+	}
+}
+
+@media (max-width: 600px) {
+	.admin-dashboard-tibia .admin-stat-grid,
+	.admin-dashboard-tibia .admin-action-grid {
+		grid-template-columns: 1fr;
+	}
+	.admin-tibia-tabs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }

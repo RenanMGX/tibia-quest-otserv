@@ -30,6 +30,7 @@ function SystemToggles.ensureSchema()
 		CREATE TABLE IF NOT EXISTS `server_control_requests` (
 			`id` INT NOT NULL AUTO_INCREMENT,
 			`action` VARCHAR(32) NOT NULL,
+			`payload` TEXT NULL,
 			`requested_by` VARCHAR(64) NOT NULL DEFAULT '',
 			`status` VARCHAR(16) NOT NULL DEFAULT 'pending',
 			`requested_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -38,6 +39,13 @@ function SystemToggles.ensureSchema()
 			KEY `idx_status` (`status`)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 	]])
+
+	local colCheck = db.storeQuery("SHOW COLUMNS FROM `server_control_requests` LIKE 'payload';")
+	if colCheck == false then
+		db.query("ALTER TABLE `server_control_requests` ADD COLUMN `payload` TEXT NULL AFTER `action`;")
+	else
+		result.free(colCheck)
+	end
 
 	for key, defaultVal in pairs(SystemToggles.defaults) do
 		db.query(string.format(
@@ -75,13 +83,14 @@ function SystemToggles.pollControl()
 		return
 	end
 
-	local resultId = db.storeQuery("SELECT `id`, `action`, `requested_by` FROM `server_control_requests` WHERE `status` = 'pending' ORDER BY `id` ASC LIMIT 1;")
+	local resultId = db.storeQuery("SELECT `id`, `action`, COALESCE(`payload`, '') AS `payload`, `requested_by` FROM `server_control_requests` WHERE `status` = 'pending' ORDER BY `id` ASC LIMIT 1;")
 	if resultId == false then
 		return
 	end
 
 	local reqId = result.getDataInt(resultId, "id")
 	local action = result.getDataString(resultId, "action")
+	local payload = result.getDataString(resultId, "payload")
 	local requestedBy = result.getDataString(resultId, "requested_by")
 	result.free(resultId)
 
@@ -102,5 +111,12 @@ function SystemToggles.pollControl()
 		end, 10000)
 	elseif action == "reload_toggles" then
 		SystemToggles.reload()
+	elseif action == "kick" and payload ~= "" then
+		local target = Player(payload)
+		if target then
+			target:remove()
+		end
+	elseif action == "broadcast" and payload ~= "" then
+		Game.broadcastMessage(payload, MESSAGE_STATUS_WARNING)
 	end
 end

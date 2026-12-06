@@ -127,6 +127,35 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				}
 			}
 		}
+		elseif($postAction === 'broadcast_message')
+		{
+			$msg = trim((string)(isset($_POST['broadcast_text']) ? $_POST['broadcast_text'] : ''));
+			if($msg === '')
+			{
+				$feedback = 'Digite a mensagem que deseja enviar aos jogadores.';
+				$feedbackType = 'error';
+			}
+			else
+			{
+				try
+				{
+					$col = $SQL->query("SHOW COLUMNS FROM `server_control_requests` LIKE 'payload'")->fetch();
+					if(!$col)
+						$SQL->query("ALTER TABLE `server_control_requests` ADD COLUMN `payload` TEXT NULL AFTER `action`");
+
+					$stmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES ('broadcast', ?, ?, 'pending')");
+					$stmt->execute(array('[Admin] ' . $msg, $adminName));
+					AdminPanel::logAction($account_logged->getId(), 'SERVER_BROADCAST', 'Broadcast enviado: ' . $msg);
+					$feedback = 'Comunicado global agendado! Será exibido para todos os jogadores online em até 10 segundos.';
+					$feedbackType = 'success';
+				}
+				catch(PDOException $e)
+				{
+					$feedback = 'Erro ao enviar comunicado: ' . $e->getMessage();
+					$feedbackType = 'error';
+				}
+			}
+		}
 		elseif($postAction === 'restart_server')
 		{
 			try
@@ -174,7 +203,7 @@ catch(PDOException $e) {}
 
 $csrfToken = AdminPanel::getCSRFToken();
 
-$main_content .= '<div style="max-width: 980px; margin: 12px auto;">';
+$main_content .= '<div class="admin-container">';
 
 if($feedback !== '')
 {
@@ -232,6 +261,24 @@ foreach($featureCatalog as $fKey => $fInfo)
 }
 
 $main_content .= '
+</table>
+<br>
+
+<table border="0" cellspacing="1" cellpadding="6" width="100%">
+	<tr bgcolor="' . $config['site']['vdarkborder'] . '">
+		<td class="white"><b>Comunicado Global In-Game (Broadcast)</b></td>
+	</tr>
+	<tr bgcolor="' . $config['site']['lightborder'] . '">
+		<td>
+			Envie um aviso global para todos os jogadores online no servidor (exibido em vermelho/aviso em até 10 segundos).<br><br>
+			<form method="post" action="?subtopic=adminpanel&amp;admin_module=server_systems" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0;">
+				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+				<input type="hidden" name="sys_action" value="broadcast_message">
+				<input type="text" name="broadcast_text" maxlength="220" placeholder="Digite a mensagem global para os jogadores..." class="form-control" style="flex:1;min-width:260px;" required>
+				<button type="submit" class="btn btn-primary">Enviar Broadcast</button>
+			</form>
+		</td>
+	</tr>
 </table>
 <br>
 

@@ -56,7 +56,7 @@ class AdminPanel
 			elseif($this->permissionLevel >= self::PERM_MODERATOR)
 			{
 				// Define accessible modules for moderators
-				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'news', 'user_activity');
+				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'news', 'item_search');
 			}
 			else
 			{
@@ -134,12 +134,33 @@ class AdminPanel
 		if(!$this->isAdmin())
 			return false;
 
-		// For now, super admin (9999) has all permissions
 		if($this->permissionLevel >= self::PERM_SUPER_ADMIN)
 			return true;
 
-		// Can be extended with more granular permissions
-		return false;
+		$actionLevels = array(
+			'kick' => self::PERM_MODERATOR,
+			'ban_account' => self::PERM_MODERATOR,
+			'unban_account' => self::PERM_MODERATOR,
+			'teleport_temple' => self::PERM_MODERATOR,
+			'clear_skull' => self::PERM_MODERATOR,
+			'manage_news' => self::PERM_MODERATOR,
+			'manage_coins' => self::PERM_ADMIN,
+			'send_items' => self::PERM_ADMIN,
+			'ban_ip' => self::PERM_ADMIN,
+			'edit_character' => self::PERM_ADMIN,
+			'broadcast' => self::PERM_ADMIN,
+			'manage_staff' => self::PERM_ADMIN,
+			'manage_tutors' => self::PERM_ADMIN,
+			'manage_systems' => self::PERM_ADMIN,
+			'manage_events' => self::PERM_ADMIN,
+			'view_audit' => self::PERM_ADMIN,
+			'manage_permissions' => self::PERM_SUPER_ADMIN
+		);
+
+		if(!isset($actionLevels[$action]))
+			return $this->permissionLevel >= self::PERM_ADMIN;
+
+		return $this->permissionLevel >= $actionLevels[$action];
 	}
 
 	/**
@@ -281,17 +302,17 @@ class AdminPanel
 	public function getAvailableModules()
 	{
 		return array(
-			'dashboard' => array('name' => 'Dashboard', 'icon' => 'dashboard', 'access' => self::PERM_ADMIN),
-			'accounts' => array('name' => 'Gerenciar Contas', 'icon' => 'people', 'access' => self::PERM_ADMIN),
-			'news' => array('name' => 'Gerenciar Notícias', 'icon' => 'newspaper', 'access' => self::PERM_ADMIN),
-			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
-			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
-			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_ADMIN),
+			'dashboard' => array('name' => 'Dashboard', 'icon' => 'dashboard', 'access' => self::PERM_MODERATOR),
+			'accounts' => array('name' => 'Gerenciar Contas', 'icon' => 'people', 'access' => self::PERM_MODERATOR),
+			'character_management' => array('name' => 'Gerenciar Personagens', 'icon' => 'user-friends', 'access' => self::PERM_MODERATOR),
+			'news' => array('name' => 'Gerenciar Notícias', 'icon' => 'newspaper', 'access' => self::PERM_MODERATOR),
+			'item_search' => array('name' => 'Pesquisar Itens', 'icon' => 'box', 'access' => self::PERM_MODERATOR),
 			'staff_management' => array('name' => 'Administradores do Jogo', 'icon' => 'shield', 'access' => self::PERM_ADMIN),
 			'tutors' => array('name' => 'Tutores', 'icon' => 'book', 'access' => self::PERM_ADMIN),
-			'item_search' => array('name' => 'Pesquisar Itens', 'icon' => 'box', 'access' => self::PERM_ADMIN),
 			'server_systems' => array('name' => 'Sistemas & Servidor', 'icon' => 'sliders', 'access' => self::PERM_ADMIN),
 			'seasonal_events' => array('name' => 'Eventos Sazonais', 'icon' => 'calendar', 'access' => self::PERM_ADMIN),
+			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
+			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),
 		);
 	}
 

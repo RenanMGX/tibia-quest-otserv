@@ -92,7 +92,7 @@ $states = SeasonalEvents::getStates($SQL);
 $activeEvent = SeasonalEvents::getActiveEvent($SQL);
 $csrfToken = AdminPanel::getCSRFToken();
 
-$main_content .= '<div style="max-width: 980px; margin: 12px auto;">';
+$main_content .= '<div class="admin-container">';
 
 if($feedback !== '')
 {

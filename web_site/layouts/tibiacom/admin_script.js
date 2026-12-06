@@ -13,6 +13,8 @@
 			this.setupFormValidation();
 			this.setupDeleteConfirmation();
 			this.setupItemSearch();
+			this.setupQuickNavigation();
+			this.setupMultiItemSender();
 		},
 
 		setupEventListeners: function() {
@@ -354,6 +356,85 @@
 					this.showNotification('Erro ao processar requisição: ' + error.message, 'error');
 					throw error;
 				});
+		},
+
+		setupQuickNavigation: function() {
+			const searchInput = document.getElementById('adminQuickJump');
+			const tabsContainer = document.getElementById('adminNavTabs');
+			if(searchInput && tabsContainer) {
+				const tabs = Array.from(tabsContainer.querySelectorAll('.admin-tibia-tab'));
+				searchInput.addEventListener('input', () => {
+					const term = searchInput.value.trim().toLowerCase();
+					tabs.forEach(tab => {
+						const haystack = (tab.getAttribute('data-module-name') || tab.textContent || '').toLowerCase();
+						tab.classList.toggle('is-hidden', term !== '' && haystack.indexOf(term) === -1);
+					});
+				});
+				searchInput.addEventListener('keydown', (e) => {
+					if(e.key === 'Enter') {
+						const firstVisible = tabs.find(t => !t.classList.contains('is-hidden'));
+						if(firstVisible) {
+							window.location.href = firstVisible.href;
+						}
+					}
+				});
+			}
+
+			const mobileSelect = document.getElementById('adminMobileSelect');
+			if(mobileSelect) {
+				mobileSelect.addEventListener('change', () => {
+					if(mobileSelect.value) {
+						window.location.href = mobileSelect.value;
+					}
+				});
+			}
+		},
+
+		setupMultiItemSender: function() {
+			const addBtn = document.getElementById('adminAddItemRow');
+			const container = document.getElementById('adminItemRows');
+			if(!addBtn || !container) {
+				return;
+			}
+
+			const updateRemoveButtons = () => {
+				const rows = container.querySelectorAll('.admin-item-row');
+				rows.forEach(row => {
+					const remBtn = row.querySelector('.admin-remove-item-row');
+					if(remBtn) {
+						remBtn.style.display = rows.length > 1 ? 'inline-block' : 'none';
+					}
+				});
+			};
+
+			addBtn.addEventListener('click', () => {
+				const firstRow = container.querySelector('.admin-item-row');
+				if(!firstRow) {
+					return;
+				}
+				const clone = firstRow.cloneNode(true);
+				clone.querySelectorAll('input').forEach(input => {
+					if(input.name === 'item_count[]') {
+						input.value = '1';
+					} else {
+						input.value = '';
+					}
+				});
+				container.appendChild(clone);
+				updateRemoveButtons();
+			});
+
+			container.addEventListener('click', (e) => {
+				if(e.target.classList.contains('admin-remove-item-row')) {
+					const row = e.target.closest('.admin-item-row');
+					if(row && container.querySelectorAll('.admin-item-row').length > 1) {
+						row.remove();
+						updateRemoveButtons();
+					}
+				}
+			});
+
+			updateRemoveButtons();
 		}
 	};
 
