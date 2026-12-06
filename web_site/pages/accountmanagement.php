@@ -1141,6 +1141,8 @@ setTimeout(updateNewCharOptions, 0);
 					$char_to_copy->setPosZ(0);
 					$char_to_copy->setCreateIP(Visitor::getIP());
 					$char_to_copy->setCreateDate(time());
+					$char_to_copy->setHidden(0);
+					$char_to_copy->setComment('');
 					$char_to_copy->setSave(); // make character saveable
 					$character_saved = $char_to_copy->save(true); // now it will load 'id' of new player
 					if($character_saved && $char_to_copy->isLoaded() && (int) $char_to_copy->getID() > 0)

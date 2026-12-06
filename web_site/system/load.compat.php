@@ -283,60 +283,118 @@ if(!ONLY_PAGE)
 		if($status_var > 0)
 			$statustimeout = $statustimeout * $status_var;
 	$statustimeout = $statustimeout / 1000;
-	$config['status'] = parse_ini_file('cache/DONT_EDIT_serverstatus.txt');
-	if($config['status']['serverStatus_lastCheck']+$statustimeout < time())
+	if($statustimeout <= 0)
+		$statustimeout = 5;
+	$checkInterval = max(8, (int) ceil($statustimeout) + 3);
+
+	$runtimeCacheDir = rtrim(sys_get_temp_dir(), "/\\");
+	$statusCachePath = $runtimeCacheDir . DIRECTORY_SEPARATOR . 'otserver_serverstatus.ini';
+	$statusLockPath = $runtimeCacheDir . DIRECTORY_SEPARATOR . 'otserver_serverstatus.lock';
+
+	$readStatusCache = function($path) use ($checkInterval) {
+		$defaults = array(
+			'serverStatus_checkInterval' => $checkInterval,
+			'serverStatus_lastCheck' => 0,
+			'serverStatus_lastOnline' => 0,
+			'serverStatus_online' => 0,
+			'serverStatus_players' => 0,
+			'serverStatus_playersMax' => 0,
+			'serverStatus_uptime' => '0h 0m',
+			'serverStatus_monsters' => 0
+		);
+		if(!file_exists($path))
+			return $defaults;
+		$parsed = @parse_ini_file($path);
+		if(!is_array($parsed))
+			return $defaults;
+		return array_merge($defaults, $parsed);
+	};
+
+	$config['status'] = $readStatusCache($statusCachePath);
+	$now = time();
+	$lastCheck = isset($config['status']['serverStatus_lastCheck']) ? (int) $config['status']['serverStatus_lastCheck'] : 0;
+	if($lastCheck > $now || $lastCheck + $checkInterval <= $now)
 	{
-		$config['status']['serverStatus_checkInterval'] = $statustimeout+3;
-		$config['status']['serverStatus_lastCheck'] = time();
-		$statusHost = getenv('GAME_STATUS_HOST');
-		if($statusHost === false || trim($statusHost) === '')
-			$statusHost = $config['server']['publicHost'];
-		$statusInfo = new ServerStatus($statusHost, $config['server']['statusProtocolPort'], 1);
-		if($statusInfo->isOnline())
+		$lockHandle = @fopen($statusLockPath, 'c+');
+		if($lockHandle)
+			@flock($lockHandle, LOCK_EX);
+
+		$config['status'] = $readStatusCache($statusCachePath);
+		$now = time();
+		$lastCheck = isset($config['status']['serverStatus_lastCheck']) ? (int) $config['status']['serverStatus_lastCheck'] : 0;
+		if($lastCheck > $now || $lastCheck + $checkInterval <= $now)
 		{
-			$config['status']['serverStatus_online'] = 1;
-			$config['status']['serverStatus_players'] = $statusInfo->getPlayersCount();
-			$config['status']['serverStatus_playersMax'] = $statusInfo->getPlayersMaxCount();
-			$h = floor($statusInfo->getUptime() / 3600);
-			$m = floor(($statusInfo->getUptime() - $h*3600) / 60);
-			$config['status']['serverStatus_uptime'] = $h.'h '.$m.'m';
-			$config['status']['serverStatus_monsters'] = $statusInfo->getMonsters();
+			$previousOnline = isset($config['status']['serverStatus_online']) ? (int) $config['status']['serverStatus_online'] : 0;
+			$lastOnline = isset($config['status']['serverStatus_lastOnline']) ? (int) $config['status']['serverStatus_lastOnline'] : 0;
+			$statusHost = getenv('GAME_STATUS_HOST');
+			if($statusHost === false || trim($statusHost) === '')
+				$statusHost = $config['server']['publicHost'];
+			$statusInfo = new ServerStatus($statusHost, $config['server']['statusProtocolPort'], 2);
+			$isOnline = $statusInfo->isOnline();
+			$now = time();
+
+			if($isOnline)
+			{
+				$config['status']['serverStatus_online'] = 1;
+				$config['status']['serverStatus_lastOnline'] = $now;
+				$config['status']['serverStatus_players'] = (int) $statusInfo->getPlayersCount();
+				$config['status']['serverStatus_playersMax'] = (int) $statusInfo->getPlayersMaxCount();
+				$h = floor($statusInfo->getUptime() / 3600);
+				$m = floor(($statusInfo->getUptime() - $h*3600) / 60);
+				$config['status']['serverStatus_uptime'] = $h.'h '.$m.'m';
+				$config['status']['serverStatus_monsters'] = (int) $statusInfo->getMonsters();
+			}
+			elseif(!($statusInfo->wasConnected() && $previousOnline === 1 && $lastOnline > 0 && ($now - $lastOnline) < 60))
+			{
+				$config['status']['serverStatus_online'] = 0;
+				$config['status']['serverStatus_players'] = 0;
+				$config['status']['serverStatus_playersMax'] = 0;
+			}
+
+			$config['status']['serverStatus_checkInterval'] = $checkInterval;
+			$config['status']['serverStatus_lastCheck'] = $now;
+
+			$file_data = '';
+			foreach($config['status'] as $param => $data)
+				$file_data .= $param . ' = "' . str_replace('"', '', (string) $data) . '"' . "\n";
+
+			$tmpStatusPath = $statusCachePath . '.' . getmypid() . '.tmp';
+			if(@file_put_contents($tmpStatusPath, $file_data) !== false)
+				@rename($tmpStatusPath, $statusCachePath);
 		}
-		else
+
+		if($lockHandle)
 		{
-			$config['status']['serverStatus_online'] = 0;
-			$config['status']['serverStatus_players'] = 0;
-			$config['status']['serverStatus_playersMax'] = 0;
+			@flock($lockHandle, LOCK_UN);
+			@fclose($lockHandle);
 		}
-		$file = fopen("cache/DONT_EDIT_serverstatus.txt", "w");
-		$file_data = '';
-		foreach($config['status'] as $param => $data)
-		{
-	$file_data .= $param.' = "'.str_replace('"', '', $data).'"
-	';
-		}
-		rewind($file);
-		fwrite($file, $file_data);
-		fclose($file);
 	}
 	//PAGE VIEWS COUNTER
 	$views_counter = "cache/DONT_EDIT_usercounter.txt";
-	// checking if the file exists
+	if(!is_writable($views_counter))
+		$views_counter = $runtimeCacheDir . DIRECTORY_SEPARATOR . 'otserver_usercounter.txt';
 	if (file_exists($views_counter))
 	{
-		$actie = fopen($views_counter, "r+"); 
-		$page_views = fgets($actie, 9); 
-		$page_views++; 
-		rewind($actie); 
-		fputs($actie, $page_views, 9); 
-		fclose($actie); 
+		$actie = @fopen($views_counter, "r+");
+		if($actie)
+		{
+			$page_views = (int) fgets($actie, 16);
+			$page_views++;
+			rewind($actie);
+			fputs($actie, (string) $page_views, 16);
+			fclose($actie);
+		}
+		else
+			$page_views = (int) @file_get_contents($views_counter);
 	}
 	else
-	{ 
-		// the file doesn't exist, creating a new one with value 1
-		$actie = fopen($views_counter, "w"); 
-		$page_views = 1; 
-		fputs($actie, $page_views, 9); 
-		fclose($actie); 
+	{
+		$page_views = 1;
+		$actie = @fopen($views_counter, "w");
+		if($actie)
+		{
+			fputs($actie, (string) $page_views, 16);
+			fclose($actie);
+		}
 	}
 }

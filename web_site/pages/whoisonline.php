@@ -11,7 +11,10 @@ if(isset($_REQUEST['order']))
 	elseif($_REQUEST['order'] == 'vocation')
 		$orderby = 'vocation';
 }
-$players_online_data = $SQL->query('SELECT ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('flag') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('vocation') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('level') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('skull') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('looktype') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookaddons') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookhead') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookbody') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('looklegs') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookfeet') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('hide_char') . ' FROM ' . $SQL->tableName('accounts') . ', ' . $SQL->tableName('players') . ', ' . $SQL->tableName('players_online') . ' WHERE ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players_online') . '.' . $SQL->fieldName('player_id') . ' AND ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players') . '.' . $SQL->fieldName('account_id') . ' AND ' . $SQL->tableName('players') . '.' . $SQL->fieldName('hide_char') . ' = 0 ORDER BY ' . $SQL->fieldName($orderby))->fetchAll();
+$players_online_data = $SQL->query('SELECT ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('flag') . ', ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('name') . ' AS account_name, ' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('vocation') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('level') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('skull') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('looktype') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookaddons') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookhead') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookbody') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('looklegs') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookfeet') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('hide_char') . ' FROM ' . $SQL->tableName('accounts') . ', ' . $SQL->tableName('players') . ', ' . $SQL->tableName('players_online') . ' WHERE ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players_online') . '.' . $SQL->fieldName('player_id') . ' AND ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players') . '.' . $SQL->fieldName('account_id') . ' ORDER BY ' . $SQL->tableName('players') . '.' . $SQL->fieldName($orderby))->fetchAll();
+$sample_account_name = getenv('SAMPLE_ACCOUNT_NAME');
+if($sample_account_name === false || $sample_account_name === '')
+	$sample_account_name = 'otserver_templates';
 $can_view_samples = false;
 if($logged)
 {
@@ -24,7 +27,7 @@ if(!$can_view_samples)
 	$filtered_online = array();
 	foreach($players_online_data as $online_player)
 	{
-		if(stripos($online_player['name'], 'Sample') === false)
+		if(stripos($online_player['name'], 'Sample') === false && strcasecmp((string) $online_player['account_name'], $sample_account_name) !== 0)
 			$filtered_online[] = $online_player;
 	}
 	$players_online_data = $filtered_online;
@@ -34,7 +37,10 @@ $vocations_online_count = array(0,0,0,0,0); // change it if you got more then 5 
 $players_rows = '';
 foreach($players_online_data as $player)
 {
-	$vocations_online_count[$player['vocation']] += 1;
+	$vocation_id = (int) $player['vocation'];
+	if(!isset($vocations_online_count[$vocation_id]))
+		$vocations_online_count[$vocation_id] = 0;
+	$vocations_online_count[$vocation_id] += 1;
 	$bgcolor = (($number_of_players_online++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
 	$skull = '';
 	if ($player['skull'] == 4)
@@ -42,7 +48,8 @@ foreach($players_online_data as $player)
 	else if ($player['skull'] == 5)
 		$skull = "<img style='border: 0;' src='./images/skulls/blackskull.gif'/>";
 
-	$players_rows .= '<TR BGCOLOR='.$bgcolor.'><TD WIDTH=65%><A HREF="?subtopic=characters&name='.urlencode($player['name']).'">'.htmlspecialchars($player['name']).$skull.'<TD WIDTH=10%>'.$player['level'].'</TD><TD WIDTH=20%>'.htmlspecialchars($vocation_name[$player['vocation']]).'</TD></TR>';
+	$vocation_label = isset($vocation_name[$vocation_id]) ? $vocation_name[$vocation_id] : 'Unknown';
+	$players_rows .= '<TR BGCOLOR='.$bgcolor.'><TD WIDTH=65%><A HREF="?subtopic=characters&name='.urlencode($player['name']).'">'.htmlspecialchars($player['name']).'</A>'.$skull.'</TD><TD WIDTH=10%>'.$player['level'].'</TD><TD WIDTH=20%>'.htmlspecialchars($vocation_label).'</TD></TR>';
 }		
 if($config['status']['serverStatus_online'] == 0)
 {

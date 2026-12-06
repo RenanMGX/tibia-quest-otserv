@@ -5,6 +5,7 @@ if(!defined('INITIALIZED'))
 class ServerStatus
 {
 	public $isOnline = false;
+	public $connected = false;
 
 	public $ip;
 	public $port;
@@ -69,16 +70,24 @@ class ServerStatus
 		if(!isset($this->answerXML) || $forceReload)
 		{
 			$this->isOnline = false;
+			$this->connected = false;
 			$sock = @fsockopen($this->ip, $this->port, $this->errorNumber, $this->errorMessage, $this->waitAnswerTime);
 			if($sock)
 			{
-				fwrite($sock, $this->packet); 
-				$answer = ''; 
+				$this->connected = true;
+				@stream_set_timeout($sock, max(1, (int) $this->waitAnswerTime));
+				fwrite($sock, $this->packet);
+				$answer = '';
 				while (!feof($sock))
-					$answer .= fgets($sock, 1024);
+				{
+					$chunk = fgets($sock, 1024);
+					if($chunk === false)
+						break;
+					$answer .= $chunk;
+				}
 				fclose($sock);
 				$this->answerXML = new DOMDocument();
-				if(empty($answer) || !$this->answerXML->loadXML($answer))
+				if(empty($answer) || !@$this->answerXML->loadXML($answer))
 					return;
 
 				$this->isOnline = true;
@@ -157,6 +166,11 @@ class ServerStatus
 	{
 		$this->loadStatus($forceReload);
 		return $this->isOnline;
+	}
+
+	public function wasConnected()
+	{
+		return $this->connected;
 	}
 
 	public function getPlayersCount($forceReload = false)
