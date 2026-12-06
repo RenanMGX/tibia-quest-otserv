@@ -125,12 +125,7 @@ local function creatureSayCallback(cid, type, msg)
 			for i = 1, #targetVocation[2] do
 				backpack:addItem(targetVocation[2][i][1], targetVocation[2][i][2])
 			end
-			if player:getStorageValue(Storage.RookgaardApprenticeReward) ~= 1 then
-				local apprenticeOutfit = player:getSex() == PLAYERSEX_FEMALE and 874 or 873
-				player:addOutfit(apprenticeOutfit)
-				player:setStorageValue(Storage.RookgaardApprenticeReward, 1)
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Rookgaard recognizes your journey. You have unlocked the Rookgaard Apprentice outfit.")
-			end
+			RookgaardLegacy.grant(player)
 		else
 			npcHandler:say("THEN WHAT? {KNIGHT}, {PALADIN}, {SORCERER}, OR {DRUID}?", cid)
 			npcHandler.topic[cid] = 2

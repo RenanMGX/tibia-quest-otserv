@@ -891,10 +891,11 @@ setTimeout(updateNewCharOptions, 0);
 						<div>
 							<h3>Seu primeiro grande aprendizado</h3>
 							<p>Ao nascer em Rookgaard, voce comeca como sem profissao. Explore a ilha, complete as tarefas dos NPCs, aprenda a lutar, reunir recursos e sobreviver a seus primeiros desafios.</p>
+							<p>Dizem que a ilha nunca esquece quem caminhou por suas trilhas. Aqueles que escolhem o caminho mais longo chegam ao continente carregando algo que nenhum mercador vende, nenhum mestre ensina e nenhum outro aventureiro pode herdar.</p>
 							<ul class="cc-rook-steps">
 								<li>Cumpra o tutorial e desenvolva suas habilidades basicas.</li>
 								<li>Aumente seu nivel, prepare equipamentos e conheca a ilha.</li>
-								<li>Quando estiver pronto, atravesse para o continente e escolha sua profissao definitiva.</li>
+								<li>Quando estiver pronto, ajoelhe-se diante da Oracle, escolha sua profissao definitiva e descubra o que a ilha reserva para voce.</li>
 							</ul>
 						</div>
 					</div>
@@ -926,7 +927,7 @@ setTimeout(updateNewCharOptions, 0);
 					1 => 'Venore e uma cidade mercantil erguida sobre o pantano, conhecida por seus mercados, navios e oportunidades. O inicio combina facil acesso ao comercio com perigos naturais ao redor, sendo indicado para aventureiros atraidos por riqueza, rotas e exploracao.',
 					2 => 'Thais e a capital tradicional do reino: organizada, centralizada e cheia de servicos, historia e conexoes. E uma boa escolha para quem deseja um ponto de partida classico, proximo a comerciantes, treinamentos e viagens pelo continente.',
 					4 => 'Carlin e a cidade das florestas do norte, governada pela Rainha Eloise e fortemente ligada aos druidas. Jardin, lago, castelo e areas selvagens criam um inicio mais sereno, perfeito para jogadores que valorizam natureza, estrategia e independencia.',
-					6 => 'Rookgaard e a ilha de aprendizado. Quem aceita sua rota mais longa carrega a historia do primeiro passo e parte para o continente com uma marca exclusiva de sua jornada.'
+					6 => 'Rookgaard e a ilha onde todo heroi aprende a dar o primeiro passo. O caminho e mais longo, mas a ilha guarda memoria de cada pegada, e os antigos juram que ela sabe retribuir quem nao teve pressa de partir.'
 				);
 				$townImages = array(
 					1 => 'venore.jpg',
@@ -999,7 +1000,7 @@ setTimeout(updateNewCharOptions, 0);
 							<p class="cc-step-copy">Aqui comeca o aprendizado de todo verdadeiro aventureiro.</p>
 							<div class="cc-rook-card">
 								<div class="cc-rook-scene"><img class="cc-rook-city" src="images/character_creation/rookgard.jpg" alt="Rookgaard" /><img class="cc-rook-character" src="images/character_creation/rookgard_starter.png" alt="Aventureiro humano iniciando em Rookgaard" /></div>
-								<div><h3>Aprenda antes de partir</h3><p>Em Rookgaard, seu personagem inicia sem profissao e escreve sua historia lado a lado com os primeiros desafios da ilha. Entre cavernas, criaturas e moradores antigos, ele aprende os fundamentos de combate, sobrevivencia e cooperacao.</p><p>Os veteranos dizem que Rookgaard nao se despede em silencio. Quando um aprendiz escolhe sua vocacao diante da Oracle e parte para o continente, recebe o outfit exclusivo <strong>Rookgaard Apprentice (Aprendiz de Rookgaard)</strong>: uma lembranca cosmetica permanente, ligada somente a esse personagem. Ela nao concede bonus de combate e nao pode ser trocada ou entregue a outro aventureiro.</p><ul><li>Aprenda combate, movimentacao, coleta e uso de equipamentos.</li><li>Ganhe experiencia, complete tarefas e teste diferentes estilos.</li><li>Confirme sua vocacao com a Oracle para receber a marca da ilha e iniciar sua vida no continente.</li></ul></div>
+								<div><h3>Aprenda antes de partir</h3><p>Em Rookgaard, seu personagem inicia sem profissao e escreve sua historia lado a lado com os primeiros desafios da ilha. Entre cavernas, criaturas e moradores antigos, ele aprende os fundamentos de combate, sobrevivencia e cooperacao.</p><p>Contam os pescadores do porto que Rookgaard nao se despede em silencio. Quando um aprendiz se ajoelha diante da Oracle e pronuncia sua vocacao, a ilha inteira prende a respiracao: os sinos da velha capela tocam sozinhos e uma luz serena desce sobre seus ombros, entrando em sua pele como o calor de uma fogueira antiga. Nao e ouro, nem arma, nem pergaminho: e algo que se funde a quem fez a travessia e que nenhuma mao estranha jamais podera tomar, comprar ou receber de presente.</p><p>No continente, os veteranos reconhecem esses viajantes de longe. Vestem as cores da ilha, caminham sob uma protecao que jamais compraram, carregam um vigor que nao se explica e aprendem depressa, como se a propria Rookgaard sussurrasse conselhos a cada golpe e a cada feitico. Por quanto tempo dura esse sussurro? Os mais velhos apenas sorriem: <em>"ate que a lembranca da ilha se transforme na sua propria lenda."</em></p><ul><li>Aprenda combate, movimentacao, coleta e uso de equipamentos.</li><li>Ganhe experiencia, complete tarefas e teste diferentes estilos.</li><li>Ajoelhe-se diante da Oracle e descubra o que a ilha guarda para quem escolheu o caminho mais longo.</li></ul></div>
 							</div>
 						</div>
 						<div id="newcharvocationcontainer"'.((int)$town === 6 ? ' style="display:none"' : '').'>

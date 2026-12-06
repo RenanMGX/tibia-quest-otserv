@@ -1,0 +1,79 @@
+-- Legado de Rookgaard
+-- Recompensa para quem escolheu o caminho mais longo (iniciar em Rookgaard)
+-- e recebeu sua vocacao diante da Oracle.
+--
+-- Recompensas:
+--  * Outfit exclusivo "Rookgaard Apprentice" (cosmetico, permanente)
+--  * Bencao da Ilha: as 5 bencaos concedidas gratuitamente na partida
+--  * Vigor da Ilha: bonus permanente de vida, mana e capacidade, gravado no
+--    proprio personagem
+--  * Memoria de Rookgaard: bonus de experiencia e de skills ate o nivel maximo
+--    configurado (aplica-se tambem a quem ja deixou a ilha antes desta mudanca)
+--
+-- IMPORTANTE: todas as recompensas sao intransferiveis. Nenhuma delas e um
+-- item; tudo fica preso ao personagem e nao pode ser trocado, vendido,
+-- jogado no chao ou entregue a outro jogador.
+
+RookgaardLegacy = {
+	storage = Storage.RookgaardApprenticeReward,
+
+	outfits = {male = 873, female = 874},
+
+	-- Memoria de Rookgaard
+	bonusMaxLevel = 50,     -- bonus ativo enquanto o nivel for MENOR que este valor
+	expMultiplier = 1.20,   -- +20% de experiencia
+	skillMultiplier = 1.20, -- +20% de tries em skills e magic level
+
+	-- Bencao da Ilha
+	blessings = {1, 2, 3, 4, 5},
+
+	-- Vigor da Ilha (permanente, preso ao personagem)
+	bonusHealth = 50,    -- +50 de vida maxima
+	bonusMana = 50,      -- +50 de mana maxima
+	bonusCapacity = 100, -- +100 oz de capacidade
+}
+
+function RookgaardLegacy.hasMemory(player)
+	if not player then
+		return false
+	end
+	return player:getStorageValue(RookgaardLegacy.storage) == 1
+		and player:getVocation():getId() ~= VOCATION_NONE
+		and player:getLevel() < RookgaardLegacy.bonusMaxLevel
+end
+
+-- Concede o legado completo. Retorna false se o jogador ja o recebeu.
+function RookgaardLegacy.grant(player)
+	if player:getStorageValue(RookgaardLegacy.storage) == 1 then
+		return false
+	end
+
+	local outfit = player:getSex() == PLAYERSEX_FEMALE and RookgaardLegacy.outfits.female or RookgaardLegacy.outfits.male
+	player:addOutfit(outfit)
+
+	for _, blessing in ipairs(RookgaardLegacy.blessings) do
+		if not player:hasBlessing(blessing) then
+			player:addBlessing(blessing)
+		end
+	end
+
+	-- Vigor da Ilha: atributos gravados no personagem (salvos no banco)
+	player:setMaxHealth(player:getMaxHealth() + RookgaardLegacy.bonusHealth)
+	player:addHealth(RookgaardLegacy.bonusHealth)
+	player:setMaxMana(player:getMaxMana() + RookgaardLegacy.bonusMana)
+	player:addMana(RookgaardLegacy.bonusMana)
+	player:setCapacity(player:getCapacity() + RookgaardLegacy.bonusCapacity * 100)
+
+	player:setStorageValue(RookgaardLegacy.storage, 1)
+
+	player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Rookgaard does not forget those who walked the long road. You have unlocked the Rookgaard Apprentice outfit.")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The island's blessing protects you (all 5 blessings).")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The Vigor of the Island flows through you: +%d max health, +%d max mana and +%d oz capacity, bound to you forever.",
+		RookgaardLegacy.bonusHealth, RookgaardLegacy.bonusMana, RookgaardLegacy.bonusCapacity))
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The Memory of Rookgaard guides you: +%d%% experience and +%d%% skill training until level %d.",
+		math.floor((RookgaardLegacy.expMultiplier - 1) * 100 + 0.5),
+		math.floor((RookgaardLegacy.skillMultiplier - 1) * 100 + 0.5),
+		RookgaardLegacy.bonusMaxLevel))
+	return true
+end

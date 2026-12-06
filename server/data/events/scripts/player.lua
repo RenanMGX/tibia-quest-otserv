@@ -246,6 +246,11 @@ function Player:onGainExperience(source, exp, rawExp)
  end
 	-- exp card
 	
+	-- Legado de Rookgaard: Memoria de Rookgaard (bonus de experiencia)
+	if RookgaardLegacy and RookgaardLegacy.hasMemory(self) then
+		exp = exp * RookgaardLegacy.expMultiplier
+	end
+
 	return exp
 end
 
@@ -254,14 +259,20 @@ function Player:onLoseExperience(exp)
 end
 
 function Player:onGainSkillTries(skill, tries)
+	-- Legado de Rookgaard: Memoria de Rookgaard (bonus de treino)
+	local legacyMultiplier = 1
+	if RookgaardLegacy and RookgaardLegacy.hasMemory(self) then
+		legacyMultiplier = RookgaardLegacy.skillMultiplier
+	end
+
 	if APPLY_SKILL_MULTIPLIER == false then
-		return tries
+		return math.floor(tries * legacyMultiplier)
 	end
 
 	if skill == SKILL_MAGLEVEL then
-		return tries * configManager.getNumber(configKeys.RATE_MAGIC)
+		return math.floor(tries * configManager.getNumber(configKeys.RATE_MAGIC) * legacyMultiplier)
 	end
-	return tries * configManager.getNumber(configKeys.RATE_SKILL)
+	return math.floor(tries * configManager.getNumber(configKeys.RATE_SKILL) * legacyMultiplier)
 end
 
 local exhaust = { } -- SSA exhaust
