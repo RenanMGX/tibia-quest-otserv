@@ -51,6 +51,21 @@ case "$security_raw" in
         ;;
 esac
 
+security_game_raw="${SECURITY_PROTECT_GAME:-$(read_env_var SECURITY_PROTECT_GAME)}"
+security_game_raw=$(printf '%s' "$security_game_raw" | tr '[:upper:]' '[:lower:]')
+case "$security_game_raw" in
+    ""|true|1|yes|on)
+        security_protect_game="true"
+        ;;
+    false|0|no|off)
+        security_protect_game="false"
+        ;;
+    *)
+        echo "[ERRO] SECURITY_PROTECT_GAME invalido no .env: '${security_game_raw}'. Valores aceitos: true, false." >&2
+        exit 1
+        ;;
+esac
+
 if [ "${1:-}" = "--traefik-mode" ]; then
     printf '%s\n' "$traefik_mode"
     exit 0
@@ -66,9 +81,15 @@ traefik_ext_net_lc=$(printf '%s' "$traefik_ext_net" | tr '[:upper:]' '[:lower:]'
 
 compose_file_2=""
 compose_file_3=""
+compose_file_4=""
 
 if [ "$security_enabled" = "true" ]; then
     compose_file_2="docker-compose.security.yml"
+    if [ "$security_protect_game" = "true" ]; then
+        compose_file_4="docker-compose.security.game.yml"
+    else
+        compose_file_4="docker-compose.game-ports.yml"
+    fi
     case "$traefik_mode" in
         disabled)
             compose_file_3="docker-compose.security.direct.yml"
@@ -120,7 +141,9 @@ fi
 
 if command -v docker >/dev/null 2>&1; then
     if docker compose version >/dev/null 2>&1; then
-        if [ -n "$compose_file_3" ]; then
+        if [ -n "$compose_file_4" ]; then
+            exec docker compose -f docker-compose.yml -f "$compose_file_2" -f "$compose_file_3" -f "$compose_file_4" "$@"
+        elif [ -n "$compose_file_3" ]; then
             exec docker compose -f docker-compose.yml -f "$compose_file_2" -f "$compose_file_3" "$@"
         else
             exec docker compose -f docker-compose.yml -f "$compose_file_2" "$@"
@@ -129,7 +152,9 @@ if command -v docker >/dev/null 2>&1; then
 fi
 
 if command -v docker-compose >/dev/null 2>&1; then
-    if [ -n "$compose_file_3" ]; then
+    if [ -n "$compose_file_4" ]; then
+        exec docker-compose -f docker-compose.yml -f "$compose_file_2" -f "$compose_file_3" -f "$compose_file_4" "$@"
+    elif [ -n "$compose_file_3" ]; then
         exec docker-compose -f docker-compose.yml -f "$compose_file_2" -f "$compose_file_3" "$@"
     else
         exec docker-compose -f docker-compose.yml -f "$compose_file_2" "$@"

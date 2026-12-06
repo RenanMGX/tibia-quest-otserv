@@ -46,8 +46,9 @@ GAME_CAST_PORT="${GAME_CAST_PORT:-7173}"
 SECURITY_GAME_LOGIN_CONN_PER_IP="${SECURITY_GAME_LOGIN_CONN_PER_IP:-20}"
 SECURITY_GAME_PROTOCOL_CONN_PER_IP="${SECURITY_GAME_PROTOCOL_CONN_PER_IP:-25}"
 SECURITY_GAME_CAST_CONN_PER_IP="${SECURITY_GAME_CAST_CONN_PER_IP:-20}"
-SECURITY_GAME_UPLOAD_RATE="${SECURITY_GAME_UPLOAD_RATE:-512k}"
-SECURITY_GAME_DOWNLOAD_RATE="${SECURITY_GAME_DOWNLOAD_RATE:-2m}"
+# Zero throttling no trafego de jogo (0 = ilimitado, sem delay de pacotes)
+SECURITY_GAME_UPLOAD_RATE="${SECURITY_GAME_UPLOAD_RATE:-0}"
+SECURITY_GAME_DOWNLOAD_RATE="${SECURITY_GAME_DOWNLOAD_RATE:-0}"
 
 # Real IP / Proxy reverso (Traefik, Cloudflare, etc.)
 SECURITY_TRUSTED_PROXIES="${SECURITY_TRUSTED_PROXIES:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}"
@@ -399,9 +400,17 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
 
 # =============================================================================
 # PROTECAO TCP CAMADA 4 PARA O SERVIDOR DE JOGO (LOGIN / GAME / CAST)
+# Otimizado para ZERO LAG:
+# - tcp_nodelay on (desativa algoritmo de Nagle -> pacotes de passo/magia sem atraso)
+# - sem throttling por pacote (upload/download rate 0 por padrao)
+# - verificacao de limite/blacklist ocorre APENAS ao abrir a conexao TCP
 # =============================================================================
 stream {
     resolver 127.0.0.11 valid=10s ipv6=off;
+
+    tcp_nodelay on;
+    proxy_socket_keepalive on;
+    proxy_buffer_size 16k;
 
     limit_conn_zone \$binary_remote_addr zone=game_login_ip:10m;
     limit_conn_zone \$binary_remote_addr zone=game_protocol_ip:10m;

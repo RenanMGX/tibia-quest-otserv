@@ -53,6 +53,34 @@ function Get-SecurityEnabled {
     }
 }
 
+function Get-SecurityProtectGame {
+    $val = $env:SECURITY_PROTECT_GAME
+    if ([string]::IsNullOrWhiteSpace($val) -and (Test-Path ".env")) {
+        $match = Get-Content ".env" | Where-Object { $_ -match '^\s*SECURITY_PROTECT_GAME\s*=' } | Select-Object -Last 1
+        if ($match) {
+            $val = ($match -replace '^\s*SECURITY_PROTECT_GAME\s*=\s*', '') -replace '\s*#.*$', ''
+            $val = $val.Trim().Trim('"').Trim("'")
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($val)) {
+        return $true
+    }
+    switch ($val.ToLowerInvariant()) {
+        "true"  { return $true }
+        "1"     { return $true }
+        "yes"   { return $true }
+        "on"    { return $true }
+        "false" { return $false }
+        "0"     { return $false }
+        "no"    { return $false }
+        "off"   { return $false }
+        default {
+            Write-Host "[ERRO] SECURITY_PROTECT_GAME invalido no .env: '$val'. Valores aceitos: true, false." -ForegroundColor Red
+            exit 1
+        }
+    }
+}
+
 function Invoke-Compose {
     $ComposeArgs = $args
 
@@ -63,6 +91,7 @@ function Invoke-Compose {
 
     $traefikMode = Get-TraefikMode
     $securityEnabled = Get-SecurityEnabled
+    $securityProtectGame = Get-SecurityProtectGame
 
     $extNet = $env:TRAEFIK_EXTERNAL_NETWORK
     if ([string]::IsNullOrWhiteSpace($extNet) -and (Test-Path ".env")) {
@@ -90,6 +119,11 @@ function Invoke-Compose {
                 Write-Host "[ERRO] TRAEFIK_MODE invalido no .env: '$traefikMode'. Valores aceitos: disabled, bundled, external." -ForegroundColor Red
                 exit 1
             }
+        }
+        if ($securityProtectGame) {
+            $fileArgs += @("-f", "docker-compose.security.game.yml")
+        } else {
+            $fileArgs += @("-f", "docker-compose.game-ports.yml")
         }
     } else {
         switch ($traefikMode) {

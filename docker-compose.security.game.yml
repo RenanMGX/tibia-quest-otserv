@@ -1,0 +1,10 @@
+# SECURITY_ENABLED=true + SECURITY_PROTECT_GAME=true
+# Publica as portas do jogo (7171/7172/7173) no otserver-security (shield TCP L4 com tcp_nodelay).
+
+services:
+  otserver-security:
+    ports:
+      - "${GAME_LOGIN_PORT}:${GAME_LOGIN_PORT}"
+      - "${GAME_PROTOCOL_PORT}:${GAME_PROTOCOL_PORT}"
+      - "${GAME_STATUS_PORT}:${GAME_STATUS_PORT}"
+      - "${GAME_CAST_PORT}:${GAME_CAST_PORT}"
