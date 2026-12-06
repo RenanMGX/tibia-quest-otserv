@@ -44,7 +44,16 @@ case "$traefik_mode" in
         compose_override_file="docker-compose.traefik.bundled.yml"
         ;;
     external)
-        compose_override_file="docker-compose.traefik.external.yml"
+        traefik_ext_net="${TRAEFIK_EXTERNAL_NETWORK:-$(read_env_var TRAEFIK_EXTERNAL_NETWORK)}"
+        traefik_ext_net_lc=$(printf '%s' "$traefik_ext_net" | tr '[:upper:]' '[:lower:]')
+        case "$traefik_ext_net_lc" in
+            ""|host|none)
+                compose_override_file="docker-compose.traefik.external-host.yml"
+                ;;
+            *)
+                compose_override_file="docker-compose.traefik.external.yml"
+                ;;
+        esac
         ;;
     *)
         echo "[ERRO] TRAEFIK_MODE invalido no .env: '${traefik_mode}'. Valores aceitos: disabled, bundled, external." >&2

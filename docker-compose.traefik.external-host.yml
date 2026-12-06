@@ -1,0 +1,17 @@
+# Modo TRAEFIK_MODE=external com Traefik externo rodando em network_mode: host
+# Nao anexa o otserver-web na rede 'host' (o Docker nao permite misturar 'host' com bridge);
+# no Linux, o Traefik em modo host alcanca diretamente o IP do otserver-web na rede otserver-net.
+
+services:
+  otserver-web:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}-http.rule=Host(`${GAME_PUBLIC_HOST:-localhost}`)"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}-http.entrypoints=${TRAEFIK_ENTRYPOINT_HTTP:-web}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}-http.service=${TRAEFIK_ROUTER_NAME:-otserver-web}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.rule=Host(`${GAME_PUBLIC_HOST:-localhost}`)"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.tls=${TRAEFIK_TLS_ENABLED:-true}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.service=${TRAEFIK_ROUTER_NAME:-otserver-web}"
+      - "traefik.http.services.${TRAEFIK_ROUTER_NAME:-otserver-web}.loadbalancer.server.port=80"

@@ -37,7 +37,20 @@ function Invoke-Compose {
     switch ($traefikMode) {
         "disabled" { $overrideFile = "docker-compose.override.yml" }
         "bundled"  { $overrideFile = "docker-compose.traefik.bundled.yml" }
-        "external" { $overrideFile = "docker-compose.traefik.external.yml" }
+        "external" {
+            $extNet = $env:TRAEFIK_EXTERNAL_NETWORK
+            if ([string]::IsNullOrWhiteSpace($extNet) -and (Test-Path ".env")) {
+                $m = Get-Content ".env" | Where-Object { $_ -match '^\s*TRAEFIK_EXTERNAL_NETWORK\s*=' } | Select-Object -Last 1
+                if ($m) {
+                    $extNet = (($m -replace '^\s*TRAEFIK_EXTERNAL_NETWORK\s*=\s*', '') -replace '\s*#.*$', '').Trim().Trim('"').Trim("'")
+                }
+            }
+            if ([string]::IsNullOrWhiteSpace($extNet) -or $extNet.ToLowerInvariant() -in @("host", "none")) {
+                $overrideFile = "docker-compose.traefik.external-host.yml"
+            } else {
+                $overrideFile = "docker-compose.traefik.external.yml"
+            }
+        }
         default {
             Write-Host "[ERRO] TRAEFIK_MODE invalido no .env: '$traefikMode'. Valores aceitos: disabled, bundled, external." -ForegroundColor Red
             exit 1
