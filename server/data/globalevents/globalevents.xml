@@ -71,11 +71,11 @@
 	<globalevent name="BF_01" time="13:00:00" script="bf_start.lua" />
 	<globalevent name="BF_04" time="00:30:00" script="bf_start.lua" />
 
+	<!-- Last Man Standing -->
+	<globalevent name="Last Man Standing" time="18:00:00" script="lms.lua"/>
 	<!--
 	<globalevent type="startup" name="NoBugBattle" script="battlefield/battlefieldstart.lua"/> 22:30 	
 	<globalevent type="startup" name="NoBugBattle1" script="battlefield/battlefieldstart1.lua"/> <!-- 16:00 -->	
-	<!--<globalevent name="Last Man Standing" time="18:00:00" script="lms.lua"/> <!-- COLOCAR SÓ FDS 
-	
 	<globalevent interval="55000" name="BattleField" script="battlefield/battlefieldthink.lua"/>
 	<globalevent interval="56000" name="BattleField1" script="battlefield/battlefieldthink1.lua"/>-->
 	
