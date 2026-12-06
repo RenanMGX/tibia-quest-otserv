@@ -22,19 +22,19 @@ function creatureSayCallback(cid, type, msg)
 		if SeasonalEvents then
 			local ok, resultMsg = SeasonalEvents.claimDailyGift(player, "new_year")
 			if ok then
-				npcHandler:say("Feliz Ano Novo! Entreguei sua recompensa diÃ¡ria de RÃ©veillon: " .. resultMsg .. "!", cid)
+				npcHandler:say("Feliz Ano Novo! Entreguei sua recompensa diária de Réveillon: " .. resultMsg .. "!", cid)
 			else
 				npcHandler:say(resultMsg, cid)
 			end
 		else
-			npcHandler:say("O sistema de eventos sazonais nÃ£o estÃ¡ disponÃ­vel no momento.", cid)
+			npcHandler:say("O sistema de eventos sazonais não está disponível no momento.", cid)
 		end
 	elseif msgcontains(lowerMsg, "fogos") or msgcontains(lowerMsg, "fireworks") then
 		player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 		player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_BLUE)
-		npcHandler:say("Soltando fogos para celebrar! VocÃª tambÃ©m pode comprar mais fogos e itens de festa comigo dizendo {trade}.", cid)
-	elseif msgcontains(lowerMsg, "bonus") or msgcontains(lowerMsg, "bÃ´nus") or msgcontains(lowerMsg, "xp") then
-		npcHandler:say("Durante o Evento de Ano Novo, todos os jogadores do servidor ganham +35% de ExperiÃªncia extra!", cid)
+		npcHandler:say("Soltando fogos para celebrar! Você também pode comprar mais fogos e itens de festa comigo dizendo {trade}.", cid)
+	elseif msgcontains(lowerMsg, "bonus") or msgcontains(lowerMsg, "bônus") or msgcontains(lowerMsg, "xp") then
+		npcHandler:say("Durante o Evento de Ano Novo, todos os jogadores do servidor ganham +35% de Experiência extra!", cid)
 	end
 
 	return true

@@ -1,6 +1,6 @@
 function onSay(player, words, param)
 	if not ForgeSystem or not ForgeSystem.isEnabled() then
-		player:sendCancelMessage("O sistema de Forge est√° temporariamente desativado pela administra√ß√£o.")
+		player:sendCancelMessage("O sistema de Forge est· temporariamente desativado pela administraÁ„o.")
 		return false
 	end
 
@@ -10,7 +10,7 @@ function onSay(player, words, param)
 		local dodge = ForgeSystem.getPlayerDodgeChance(player)
 		player:sendTextMessage(
 			MESSAGE_STATUS_CONSOLE_BLUE,
-			string.format("[Forge] B√¥nus ativos: Fatal (Onslaught): %.1f%% (+50%% dano) | Esquiva (Ruse): %.1f%%.", fatal, dodge)
+			string.format("[Forge] BÙnus ativos: Fatal (Onslaught): %.1f%% (+50%% dano) | Esquiva (Ruse): %.1f%%.", fatal, dodge)
 		)
 		return false
 	end

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="iso-8859-1"?>
 <monster name="Furyosa" nameDescription="Furyosa" race="blood" experience="11500" speed="270" manacost="0">
 	<health now="25000" max="25000" />
 	<look type="149" head="94" body="77" legs="96" feet="0" addons="3" corpse="20399" />
@@ -70,7 +70,7 @@
 	</voices>
 	<loot>
 		<item id="2148" countmax="200" chance="100000" />	<!-- gold coin -->
-		<item id="8844" countmax="5" chance="100000" />		<!-- jalapeÃ±o peppers -->
+		<item id="8844" countmax="5" chance="100000" />		<!-- jalapeño peppers -->
 		<item id="21400" chance="45000" />					<!-- silver raid token -->
 		<item id="2152" countmax="25" chance="85000" />		<!-- platinum coin -->
 		<item id="6558" countmax="3" chance="35000" /><!-- concentrated demonic blood -->

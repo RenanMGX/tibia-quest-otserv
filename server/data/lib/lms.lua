@@ -46,12 +46,12 @@ end
 
 function LastManStanding.join(player)
 	if LastManStanding.state ~= "joining" then
-		player:sendCancelMessage("O evento Last Man Standing nÃ£o estÃ¡ aberto para inscriÃ§Ãµes no momento.")
+		player:sendCancelMessage("O evento Last Man Standing não está aberto para inscrições no momento.")
 		return false
 	end
 
 	if player:getLevel() < LastManStanding.minLevel then
-		player:sendCancelMessage(string.format("VocÃª precisa ser nÃ­vel %d+ para entrar no Last Man Standing.", LastManStanding.minLevel))
+		player:sendCancelMessage(string.format("Você precisa ser nível %d+ para entrar no Last Man Standing.", LastManStanding.minLevel))
 		return false
 	end
 
@@ -61,12 +61,12 @@ function LastManStanding.join(player)
 	end
 
 	if LastManStanding.count >= LastManStanding.maxPlayers then
-		player:sendCancelMessage(string.format("O evento atingiu o limite mÃ¡ximo de %d jogadores.", LastManStanding.maxPlayers))
+		player:sendCancelMessage(string.format("O evento atingiu o limite máximo de %d jogadores.", LastManStanding.maxPlayers))
 		return false
 	end
 
 	if LastManStanding.antiMc and LastManStanding.hasSameIp(player:getIp()) then
-		player:sendCancelMessage("NÃ£o Ã© permitido entrar com mais de um personagem pelo mesmo IP (Anti-MC).")
+		player:sendCancelMessage("Não é permitido entrar com mais de um personagem pelo mesmo IP (Anti-MC).")
 		return false
 	end
 
@@ -100,7 +100,7 @@ function LastManStanding.leave(player, silent)
 	LastManStanding.exitPos:sendMagicEffect(CONST_ME_TELEPORT)
 
 	if not silent then
-		player:sendTextMessage(MESSAGE_INFO_DESCR, "[Last Man Standing] VocÃª saiu do evento.")
+		player:sendTextMessage(MESSAGE_INFO_DESCR, "[Last Man Standing] Você saiu do evento.")
 	end
 
 	if LastManStanding.state == "fighting" then
@@ -133,7 +133,7 @@ function LastManStanding.checkWinner()
 		winner:addItem(LastManStanding.rewardTokenId, 1)
 
 		Game.broadcastMessage(
-			string.format("[Last Man Standing] %s foi o Ãºltimo sobrevivente e venceu %d Premium Points + 1 Golden Raid Token!", winner:getName(), LastManStanding.rewardPoints),
+			string.format("[Last Man Standing] %s foi o último sobrevivente e venceu %d Premium Points + 1 Golden Raid Token!", winner:getName(), LastManStanding.rewardPoints),
 			MESSAGE_STATUS_WARNING
 		)
 		LastManStanding.leave(winner, true)
@@ -164,7 +164,7 @@ function LastManStanding.startFight()
 	if LastManStanding.count < LastManStanding.minPlayers then
 		LastManStanding.state = "closed"
 		Game.broadcastMessage(
-			string.format("[Last Man Standing] Evento cancelado por falta de jogadores (mÃ­nimo: %d).", LastManStanding.minPlayers),
+			string.format("[Last Man Standing] Evento cancelado por falta de jogadores (mínimo: %d).", LastManStanding.minPlayers),
 			MESSAGE_STATUS_WARNING
 		)
 		for i = 1, #participants do
@@ -175,7 +175,7 @@ function LastManStanding.startFight()
 
 	LastManStanding.state = "fighting"
 	Game.broadcastMessage(
-		string.format("[Last Man Standing] O portal fechou! %d jogadores foram para a arena. Que venÃ§a o Ãºltimo sobrevivente!", LastManStanding.count),
+		string.format("[Last Man Standing] O portal fechou! %d jogadores foram para a arena. Que vença o último sobrevivente!", LastManStanding.count),
 		MESSAGE_STATUS_WARNING
 	)
 
@@ -187,7 +187,7 @@ function LastManStanding.startFight()
 	addEvent(function()
 		if LastManStanding.state == "fighting" then
 			LastManStanding.state = "closed"
-			Game.broadcastMessage("[Last Man Standing] Tempo mÃ¡ximo atingido! Evento encerrado.", MESSAGE_STATUS_WARNING)
+			Game.broadcastMessage("[Last Man Standing] Tempo máximo atingido! Evento encerrado.", MESSAGE_STATUS_WARNING)
 			for playerId in pairs(LastManStanding.players) do
 				local p = Player(playerId)
 				if p then
@@ -217,7 +217,7 @@ function LastManStanding.openEvent()
 	LastManStanding.portalPos:sendMagicEffect(CONST_ME_TELEPORT)
 
 	Game.broadcastMessage(
-		"[Last Man Standing] O portal foi aberto na Event Room (Templo de Thais) por 5 minutos! NÃ­vel 150+. PrÃªmio: 2 Premium Points + 1 Golden Raid Token!",
+		"[Last Man Standing] O portal foi aberto na Event Room (Templo de Thais) por 5 minutos! Nível 150+. Prêmio: 2 Premium Points + 1 Golden Raid Token!",
 		MESSAGE_STATUS_WARNING
 	)
 

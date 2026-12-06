@@ -9,14 +9,14 @@ function onCreatureSay(cid, type, msg)   npcHandler:onCreatureSay(cid, type, msg
 function onThink()     npcHandler:onThink()     end
  
 local items = {
-          item1 = {6527, 6508}, -- item1 item que ser√° pedido e que ser√° dado na primeira troca
-          item2 = {6527, 6509}, -- item2 item que ser√° pedido e que ser√° dado na segunda troca
-		  item3 = {6527, 6507} -- item3 item que ser√° pedido e que ser√° dado na segunda troca
+          item1 = {6527, 6508}, -- item1 item que ser· pedido e que ser· dado na primeira troca
+          item2 = {6527, 6509}, -- item2 item que ser· pedido e que ser· dado na segunda troca
+		  item3 = {6527, 6507} -- item3 item que ser· pedido e que ser· dado na segunda troca
 }
 local counts = {
-          count1 = {10, 1}, -- count1 quantidade que ser√° pedido e que ser√° dado na primeira troca
-          count2 = {10, 1}, -- count2 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count3 = {10, 1} -- count3 quantidade que ser√° pedido e que ser√° dado na segunda troca
+          count1 = {10, 1}, -- count1 quantidade que ser· pedido e que ser· dado na primeira troca
+          count2 = {10, 1}, -- count2 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count3 = {10, 1} -- count3 quantidade que ser· pedido e que ser· dado na segunda troca
 		 
 }
  

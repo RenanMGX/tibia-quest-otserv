@@ -20,10 +20,10 @@ TaskSystem.config = {
 	ranks = {
 		{ points = 0,   name = "Iniciante" },
 		{ points = 10,  name = "Batedor" },
-		{ points = 25,  name = "Ca√ßador" },
+		{ points = 25,  name = "CaÁador" },
 		{ points = 50,  name = "Veterano" },
-		{ points = 90,  name = "Mestre Ca√ßador" },
-		{ points = 150, name = "Lenda da Ca√ßa" }
+		{ points = 90,  name = "Mestre CaÁador" },
+		{ points = 150, name = "Lenda da CaÁa" }
 	},
 	tasks = {
 		{
@@ -305,20 +305,20 @@ end
 function TaskSystem.startTask(player, taskId)
 	local task = TaskSystem.getTaskById(taskId)
 	if not task then
-		return false, "Tarefa inv√°lida."
+		return false, "Tarefa inv·lida."
 	end
 
 	if player:getLevel() < task.minLevel then
-		return false, string.format("Voc√™ precisa ser n√≠vel %d ou superior para iniciar a task '%s'.", task.minLevel, task.name)
+		return false, string.format("VocÍ precisa ser nÌvel %d ou superior para iniciar a task '%s'.", task.minLevel, task.name)
 	end
 
 	if TaskSystem.getProgress(player, task.id) >= 0 then
-		return false, string.format("A task '%s' j√° est√° ativa (%d/%d).", task.name, TaskSystem.getProgress(player, task.id), task.required)
+		return false, string.format("A task '%s' j· est· ativa (%d/%d).", task.name, TaskSystem.getProgress(player, task.id), task.required)
 	end
 
 	local active = TaskSystem.getActiveTasks(player)
 	if #active >= TaskSystem.config.maxActiveTasks then
-		return false, string.format("Voc√™ j√° tem %d tasks ativas (m√°ximo %d). Conclua ou cancele uma antes de pegar outra.", #active, TaskSystem.config.maxActiveTasks)
+		return false, string.format("VocÍ j· tem %d tasks ativas (m·ximo %d). Conclua ou cancele uma antes de pegar outra.", #active, TaskSystem.config.maxActiveTasks)
 	end
 
 	TaskSystem.setProgress(player, task.id, 0)
@@ -334,11 +334,11 @@ end
 function TaskSystem.cancelTask(player, taskId)
 	local task = TaskSystem.getTaskById(taskId)
 	if not task then
-		return false, "Tarefa inv√°lida."
+		return false, "Tarefa inv·lida."
 	end
 
 	if TaskSystem.getProgress(player, task.id) < 0 then
-		return false, string.format("A task '%s' n√£o est√° ativa no momento.", task.name)
+		return false, string.format("A task '%s' n„o est· ativa no momento.", task.name)
 	end
 
 	TaskSystem.setProgress(player, task.id, -1)
@@ -349,15 +349,15 @@ end
 function TaskSystem.claimTask(player, taskId)
 	local task = TaskSystem.getTaskById(taskId)
 	if not task then
-		return false, "Tarefa inv√°lida."
+		return false, "Tarefa inv·lida."
 	end
 
 	local kills = TaskSystem.getProgress(player, task.id)
 	if kills < 0 then
-		return false, string.format("A task '%s' n√£o est√° ativa.", task.name)
+		return false, string.format("A task '%s' n„o est· ativa.", task.name)
 	end
 	if kills < task.required then
-		return false, string.format("Voc√™ ainda precisa matar mais %d criatura(s) para concluir '%s' (%d/%d).", task.required - kills, task.name, kills, task.required)
+		return false, string.format("VocÍ ainda precisa matar mais %d criatura(s) para concluir '%s' (%d/%d).", task.required - kills, task.name, kills, task.required)
 	end
 
 	-- Reseta task ativa e entrega recompensas
@@ -376,7 +376,7 @@ function TaskSystem.claimTask(player, taskId)
 	player:sendTextMessage(
 		MESSAGE_EVENT_ADVANCE,
 		string.format(
-			"[Task] '%s' conclu√≠da! Recebido: +%d XP, +%d gp, +%d Task Points (Total: %d - %s) e +%d Boss Point (Total: %d). Boss '%s' liberado!",
+			"[Task] '%s' concluÌda! Recebido: +%d XP, +%d gp, +%d Task Points (Total: %d - %s) e +%d Boss Point (Total: %d). Boss '%s' liberado!",
 			task.name, task.exp, task.money, task.taskPoints, totalPts, TaskSystem.getRankName(totalPts), task.bossPoints, totalBossPts, task.boss
 		)
 	)
@@ -386,7 +386,7 @@ end
 function TaskSystem.summonBoss(player, taskId)
 	local task = TaskSystem.getTaskById(taskId)
 	if not task then
-		return false, "Tarefa inv√°lida."
+		return false, "Tarefa inv·lida."
 	end
 
 	if TaskSystem.getCompletions(player, task.id) <= 0 then
@@ -395,13 +395,13 @@ function TaskSystem.summonBoss(player, taskId)
 
 	local bossPoints = TaskSystem.getBossPoints(player)
 	if bossPoints < 1 then
-		return false, "Voc√™ n√£o possui Boss Points suficientes (necess√°rio: 1). Conclua tasks para ganhar Boss Points."
+		return false, "VocÍ n„o possui Boss Points suficientes (necess·rio: 1). Conclua tasks para ganhar Boss Points."
 	end
 
 	local pos = player:getPosition()
 	local tile = Tile(pos)
 	if tile and tile:hasFlag(TILESTATE_PROTECTIONZONE) then
-		return false, "Voc√™ precisa sair da Protection Zone (PZ) para invocar o boss da task."
+		return false, "VocÍ precisa sair da Protection Zone (PZ) para invocar o boss da task."
 	end
 
 	local cooldown = player:getStorageValue(TaskSystem.config.storages.bossCooldown) - os.time()
@@ -411,7 +411,7 @@ function TaskSystem.summonBoss(player, taskId)
 
 	local boss = Game.createMonster(task.boss, pos, true, false)
 	if not boss then
-		return false, "N√£o h√° espa√ßo livre ao seu redor para invocar o boss. Tente em uma √°rea mais aberta."
+		return false, "N„o h· espaÁo livre ao seu redor para invocar o boss. Tente em uma ·rea mais aberta."
 	end
 
 	TaskSystem.addBossPoints(player, -1)
@@ -455,7 +455,7 @@ function TaskSystem.handleKill(player, target)
 				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
 				player:sendTextMessage(
 					MESSAGE_EVENT_ADVANCE,
-					string.format("[Task] '%s' CONCLU√çDA (%d/%d)! Digite !task para resgatar sua recompensa e liberar o boss %s!", task.name, kills, task.required, task.boss)
+					string.format("[Task] '%s' CONCLUÕDA (%d/%d)! Digite !task para resgatar sua recompensa e liberar o boss %s!", task.name, kills, task.required, task.boss)
 				)
 			elseif kills == math.floor(task.required * 0.25) or kills == math.floor(task.required * 0.5) or kills == math.floor(task.required * 0.75) then
 				player:sendTextMessage(
@@ -477,7 +477,7 @@ function TaskSystem.openWindow(player)
 		TaskSystem.getRankName(pts), pts, bossPts, #active, TaskSystem.config.maxActiveTasks
 	)
 
-	local window = ModalWindow(TaskSystem.config.modalId, "Task System - Miss√µes de Ca√ßa", header)
+	local window = ModalWindow(TaskSystem.config.modalId, "Task System - Missıes de CaÁa", header)
 
 	for i = 1, #TaskSystem.config.tasks do
 		local task = TaskSystem.config.tasks[i]

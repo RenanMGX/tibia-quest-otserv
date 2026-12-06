@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="iso-8859-1"?>
 <monsters>
 
 
@@ -93,7 +93,7 @@
 		<monster file="demons/lesser fire devil.xml" name="Lesser Fire Devil"/>
 		<monster file="giants/juvenile cyclops.xml" name="Juvenile Cyclops"/>		
 
-       <!-- ALTEREI ATÃ‰ AQUI -->
+       <!-- ALTEREI ATÉ AQUI -->
 	   
        <!-- VIKING MONSTER -->
 	   <monster file="serpents/seacrest serpent.xml" name="Seacrest Serpent"/>
@@ -148,7 +148,7 @@
 	<monster name="Shaburak Demon" file="arak demons/shaburak demon.xml" />
 	<monster name="Shaburak Lord" file="arak demons/shaburak lord.xml" />
 	<monster name="Shaburak Prince" file="arak demons/shaburak prince.xml" />
-    <!-- ALTEREI ATÃ‰ AQUI -->
+    <!-- ALTEREI ATÉ AQUI -->
 	<!-- Arena -->
 	<!-- Greenhorn -->
 	<monster name="Achad" file="arena/greenhorn/achad.xml" />
@@ -201,7 +201,7 @@
 	<monster name="Bear" file="bears/bear.xml" />
 	<monster name="Panda" file="bears/panda.xml" />
 	<monster name="Polar Bear" file="bears/polar bear.xml" />
-     <!-- ALTEREI ATÃ‰ AQUI -->
+     <!-- ALTEREI ATÉ AQUI -->
 	<!-- Bio-Elementals -->
 	<monster name="Bane Bringer" file="bio-elementals/bane bringer.xml" />
 	<monster name="Blood Beast" file="bio-elementals/blood beast.xml" />
@@ -225,7 +225,7 @@
 	<monster name="Strange Slime" file="bio-elementals/strange slime.xml" />
 	<monster name="Swampling" file="bio-elementals/swampling.xml" />
 	<monster name="Wilting Leaf Golem" file="bio-elementals/wilting leaf golem.xml" />
-    <!-- ALTEREI ATÃ‰ AQUI -->
+    <!-- ALTEREI ATÉ AQUI -->
 	<!-- Birds -->
 	<monster name="Berserker Chicken" file="birds/berserker chicken.xml" />
 	<monster name="Chicken" file="birds/chicken.xml" />
@@ -625,7 +625,7 @@
 	<monster name="Killer Rabbit" file="glires/killer rabbit.xml" />
 	<monster name="Thieving Squirrel" file="glires/thieving squirrel.xml" />
 	
-    <!-- EDITEI ATÃ‰ AQUI -->
+    <!-- EDITEI ATÉ AQUI -->
 	<!-- Geo-Elementals -->
 	<monster name="Armadile" file="geo-elementals/armadile.xml" />
 	<monster name="Clay Guardian" file="geo-elementals/clay guardian.xml" />
@@ -688,7 +688,7 @@
 	<monster name="Water Elemental" file="hydro-elementals/water elemental.xml" />
 
 	<!-- Insects -->
-	<!-- EDITEI ATÃ‰ AQUI -->
+	<!-- EDITEI ATÉ AQUI -->
 	<monster name="Ancient Scarab" file="insects/ancient scarab.xml" />
 	<monster name="Blue Butterfly" file="insects/blue butterfly.xml" />
 	<monster name="Brimstone Bug" file="insects/brimstone bug.xml" />

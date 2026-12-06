@@ -94,7 +94,7 @@ if not Battlefield then
 			end
 		end
 		self.open = true
-		Game.broadcastMessage("[BattleField] As barreiras foram removidas! Que venÃ§a o melhor time!")
+		Game.broadcastMessage("[BattleField] As barreiras foram removidas! Que vença o melhor time!")
 		return true
 	end
 

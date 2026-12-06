@@ -1,6 +1,6 @@
 function onSay(player, words, param)
 	if not SeasonalEvents then
-		player:sendCancelMessage("Sistema de eventos sazonais indisponÃ­vel.")
+		player:sendCancelMessage("Sistema de eventos sazonais indisponível.")
 		return false
 	end
 

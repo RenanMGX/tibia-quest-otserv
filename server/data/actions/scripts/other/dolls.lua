@@ -55,7 +55,7 @@ local dolls = {
 		"I can say 469 and more...",
 		"My dark magic lies on tibialatina.wikia.com"
 	},
-	[24331] = {"Hail Tibia Brasileiros! (Uni√£o&For√ßa)"}
+	[24331] = {"Hail Tibia Brasileiros! (Uni„o&ForÁa)"}
 }
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)

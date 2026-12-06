@@ -32,12 +32,12 @@ local function ZE_Verifica()
 				Game.setStorageValue(ZE.storage, 0)
 				Game.broadcastMessage("[Zombie Event] Evento cancelado por falta de participantes.", MESSAGE_STATUS_WARNING)
 			else
-				Game.broadcastMessage("[Zombie Event] O Zombie Event come√ßou! Fuja dos zumbis!", MESSAGE_STATUS_WARNING)
+				Game.broadcastMessage("[Zombie Event] O Zombie Event comeÁou! Fuja dos zumbis!", MESSAGE_STATUS_WARNING)
 				Game.createMonster("Zumbi", ZE.posEnterEvent, false, true)
 			end
 		else
 			clearZumbis()
-			Game.broadcastMessage("[Zombie Event] O portal foi aberto na Event Room (Templo de Thais) e fechar√° em " .. ZE.tpTimeOpen .. " minutos! N√≠vel 100+.", MESSAGE_STATUS_WARNING)
+			Game.broadcastMessage("[Zombie Event] O portal foi aberto na Event Room (Templo de Thais) e fechar· em " .. ZE.tpTimeOpen .. " minutos! NÌvel 100+.", MESSAGE_STATUS_WARNING)
 			Game.setStorageValue(ZE.storage, 0)
 
 			local teleport = Game.createItem(1387, 1, ZE.tpOpen)

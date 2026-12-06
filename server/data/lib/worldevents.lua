@@ -28,13 +28,13 @@ function WorldEvents.startHappyHour()
 
 	WorldEvents.happyHourUntil = os.time() + WorldEvents.happyHourDurationSeconds
 	Game.broadcastMessage(
-		string.format("[HAPPY HOUR] ComeÃ§ou! Todos os jogadores ganham +%d%% de ExperiÃªncia extra por 1 hora! Aproveite para caÃ§ar!", WorldEvents.happyHourBonusPercent),
+		string.format("[HAPPY HOUR] Começou! Todos os jogadores ganham +%d%% de Experiência extra por 1 hora! Aproveite para caçar!", WorldEvents.happyHourBonusPercent),
 		MESSAGE_STATUS_WARNING
 	)
 
 	addEvent(function()
 		if os.time() >= WorldEvents.happyHourUntil then
-			Game.broadcastMessage("[HAPPY HOUR] A Happy Hour de +30% XP foi encerrada. AtÃ© amanhÃ£ Ã s 21:00!", MESSAGE_STATUS_WARNING)
+			Game.broadcastMessage("[HAPPY HOUR] A Happy Hour de +30% XP foi encerrada. Até amanhã às 21:00!", MESSAGE_STATUS_WARNING)
 		end
 	end, WorldEvents.happyHourDurationSeconds * 1000)
 
@@ -66,7 +66,7 @@ function WorldEvents.runLottery()
 
 	winner:sendTextMessage(
 		MESSAGE_EVENT_ADVANCE,
-		"[LOTERIA] ParabÃ©ns! VocÃª foi sorteado na Loteria Online e ganhou 1x Golden Raid Token + 1x Mystery Box!"
+		"[LOTERIA] Parabéns! Você foi sorteado na Loteria Online e ganhou 1x Golden Raid Token + 1x Mystery Box!"
 	)
 	Game.broadcastMessage(
 		string.format("[LOTERIA ONLINE] %s foi o grande sorteado(a) entre %d jogadores e ganhou 1x Golden Raid Token + 1x Mystery Box!", winner:getName(), #candidates),

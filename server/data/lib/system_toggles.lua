@@ -102,7 +102,7 @@ function SystemToggles.pollControl()
 	if action == "restart" then
 		SystemToggles.restartScheduled = true
 		Game.broadcastMessage(
-			string.format("[SERVIDOR] Reinicializa√ß√£o solicitada pelo painel administrativo (%s). O servidor ser√° salvo e reiniciado em 10 segundos!", requestedBy ~= "" and requestedBy or "Admin"),
+			string.format("[SERVIDOR] ReinicializaÁ„o solicitada pelo painel administrativo (%s). O servidor ser· salvo e reiniciado em 10 segundos!", requestedBy ~= "" and requestedBy or "Admin"),
 			MESSAGE_STATUS_WARNING
 		)
 		addEvent(function()

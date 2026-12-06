@@ -13,7 +13,7 @@ function onStartup()
 	db.asyncQuery('DELETE FROM `guild_wars` WHERE `status` = 2')
 	db.asyncQuery('DELETE FROM `guild_wars` WHERE `status` = 3')
 	
-	-- deletar as guilds que est√£o muito tempo pendentes 3 dias
+	-- deletar as guilds que est„o muito tempo pendentes 3 dias
 	db.asyncQuery('DELETE FROM `guild_wars` WHERE `status` = 0 AND (`started` + 72 * 60 * 60) <= ' .. os.time()) 
 	
 	

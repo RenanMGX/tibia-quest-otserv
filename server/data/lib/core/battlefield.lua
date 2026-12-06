@@ -13,7 +13,7 @@ _Lib_Battle_Days = {
     ["Monday"] = {   -- segunda
 		["22:30"] = {players = 30}
 	},	
-	["Tuesday"] = { -- terÃ§a
+	["Tuesday"] = { -- terça
 		["22:30"] = {players = 30}
 	},
 	["Wednesday"] = { -- quarta 

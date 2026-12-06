@@ -31,8 +31,8 @@ function onTime()
 		tp:setActionId(15153)
 	end
 
-	Game.broadcastMessage("[Capture The Flag] O portal abriu na Event Room (Templo de Thais) por 10 minutos! NÃ­vel 100+.", MESSAGE_STATUS_WARNING)
-	addEvent(Game.broadcastMessage, 5 * 60 * 1000, "[Capture The Flag] Faltam 5 minutos para o inÃ­cio na Event Room (Templo de Thais)!", MESSAGE_STATUS_WARNING)
+	Game.broadcastMessage("[Capture The Flag] O portal abriu na Event Room (Templo de Thais) por 10 minutos! Nível 100+.", MESSAGE_STATUS_WARNING)
+	addEvent(Game.broadcastMessage, 5 * 60 * 1000, "[Capture The Flag] Faltam 5 minutos para o início na Event Room (Templo de Thais)!", MESSAGE_STATUS_WARNING)
 	addEvent(Game.broadcastMessage, 8 * 60 * 1000, "[Capture The Flag] Faltam 2 minutos para o fechamento do portal!", MESSAGE_STATUS_WARNING)
 	addEvent(removeCaputaTp, 10 * 60 * 1000)
 	return true

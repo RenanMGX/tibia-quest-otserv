@@ -31,7 +31,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	item:remove(1)
 	player:addItem(chosen.id, chosen.count)
 	player:getPosition():sendMagicEffect(chosen.rare and CONST_ME_FIREWORK_RED or CONST_ME_FIREWORK_BLUE)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Mystery Box] VocÃª abriu a caixa e ganhou: " .. chosen.name .. "!")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Mystery Box] Você abriu a caixa e ganhou: " .. chosen.name .. "!")
 
 	if chosen.rare then
 		Game.broadcastMessage(

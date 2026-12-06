@@ -16,14 +16,14 @@ local function sendHelp(player)
 			#items,
 			maxSlots
 		),
-		"Comandos dispon√≠veis:",
-		"  !autoloot (ou !autoloot menu) - Abre a janela gr√°fica",
+		"Comandos disponÌveis:",
+		"  !autoloot (ou !autoloot menu) - Abre a janela gr·fica",
 		"  !autoloot on / off - Liga ou desliga o AutoLoot",
 		"  !autoloot add <nome ou id> - Adiciona um item na lista",
 		"  !autoloot remove <nome ou id> - Remove um item da lista",
-		"  !autoloot list - Mostra sua lista e configura√ß√µes",
+		"  !autoloot list - Mostra sua lista e configuraÁıes",
 		"  !autoloot clear - Limpa todos os itens da sua lista",
-		"  !autoloot gold - Liga/desliga coleta autom√°tica de moedas",
+		"  !autoloot gold - Liga/desliga coleta autom·tica de moedas",
 		"  !autoloot msg - Liga/desliga mensagens de coleta no chat",
 		"  !autoloot effect - Liga/desliga efeito visual no corpo",
 		"  !autoloot help - Mostra esta lista de comandos no chat"
@@ -51,7 +51,7 @@ local function sendList(player)
 	)
 
 	if #items == 0 then
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sua lista est√° vazia. Use !autoloot para abrir o menu ou !autoloot add <nome ou id>.")
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sua lista est· vazia. Use !autoloot para abrir o menu ou !autoloot add <nome ou id>.")
 		return
 	end
 
@@ -96,7 +96,7 @@ end
 
 function onSay(player, words, param)
 	if not AutoLoot or (SystemToggles and not SystemToggles.isEnabled("autoloot")) then
-		player:sendCancelMessage("O sistema de AutoLoot est√° temporariamente desativado pela administra√ß√£o.")
+		player:sendCancelMessage("O sistema de AutoLoot est· temporariamente desativado pela administraÁ„o.")
 		return false
 	end
 
@@ -167,9 +167,9 @@ function onSay(player, words, param)
 		local newState = not AutoLoot.isGoldEnabled(player)
 		AutoLoot.setGoldEnabled(player, newState)
 		if newState then
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta autom√°tica de moedas (gold, platinum e crystal) ATIVADA.")
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta autom·tica de moedas (gold, platinum e crystal) ATIVADA.")
 		else
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta autom√°tica de moedas DESATIVADA.")
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta autom·tica de moedas DESATIVADA.")
 		end
 		return false
 	end
@@ -188,6 +188,6 @@ function onSay(player, words, param)
 		return false
 	end
 
-	player:sendCancelMessage("Comando inv√°lido. Digite !autoloot para abrir o menu ou !autoloot help para ver os comandos.")
+	player:sendCancelMessage("Comando inv·lido. Digite !autoloot para abrir o menu ou !autoloot help para ver os comandos.")
 	return false
 end

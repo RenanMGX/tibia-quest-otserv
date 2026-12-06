@@ -2,14 +2,14 @@ local function sendHelp(player)
 	local lines = {
 		"=== Party Finder / LFG ===",
 		"  !lfg (ou !party) - Abre o painel interativo de grupos",
-		"  !lfg add <atividade>, <vocaÃ§Ãµes>, <descriÃ§Ã£o> - Publica anÃºncio personalizado",
+		"  !lfg add <atividade>, <vocações>, <descrição> - Publica anúncio personalizado",
 		"     Ex: !lfg add Hunt, ED/RP, Asura Palace",
 		"     Ex: !lfg add Quest, ALL, Inquisition",
-		"  !lfg remove - Remove seu anÃºncio ativo",
-		"  !lfg range <min> <max> - Altera a faixa de nÃ­vel do seu anÃºncio",
-		"  !lfg share - Liga/desliga Shared XP no seu anÃºncio (e na party se for lÃ­der)",
-		"  !lfg filter <ek|ed|ms|rp|me|all> - Filtra os anÃºncios e abre o painel",
-		"  !lfg invite <jogador> - Convida o jogador para sua party (se vocÃª for lÃ­der)",
+		"  !lfg remove - Remove seu anúncio ativo",
+		"  !lfg range <min> <max> - Altera a faixa de nível do seu anúncio",
+		"  !lfg share - Liga/desliga Shared XP no seu anúncio (e na party se for líder)",
+		"  !lfg filter <ek|ed|ms|rp|me|all> - Filtra os anúncios e abre o painel",
+		"  !lfg invite <jogador> - Convida o jogador para sua party (se você for líder)",
 		"  !lfg list - Lista os grupos ativos no chat"
 	}
 	for i = 1, #lines do
@@ -20,7 +20,7 @@ end
 local function sendList(player)
 	local listings = PartyFinder.getSortedListings(player, "ALL")
 	if #listings == 0 then
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Nenhum anÃºncio ativo no momento. Use !lfg para criar o seu!")
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Nenhum anúncio ativo no momento. Use !lfg para criar o seu!")
 		return
 	end
 
@@ -39,7 +39,7 @@ end
 
 function onSay(player, words, param)
 	if not PartyFinder or (SystemToggles and not SystemToggles.isEnabled("party_finder")) then
-		player:sendCancelMessage("O Party Finder estÃ¡ temporariamente desativado pela administraÃ§Ã£o.")
+		player:sendCancelMessage("O Party Finder está temporariamente desativado pela administração.")
 		return false
 	end
 
@@ -101,7 +101,7 @@ function onSay(player, words, param)
 	if action == "range" or action == "level" or action == "nivel" then
 		local listing = PartyFinder.listings[player:getGuid()]
 		if not listing then
-			player:sendCancelMessage("Crie um anÃºncio primeiro com !lfg antes de alterar a faixa de nÃ­vel.")
+			player:sendCancelMessage("Crie um anúncio primeiro com !lfg antes de alterar a faixa de nível.")
 			return false
 		end
 		local minStr, maxStr = arg:match("(%d+)%D+(%d+)")
@@ -112,7 +112,7 @@ function onSay(player, words, param)
 		end
 		listing.minLevel = minLv
 		listing.maxLevel = maxLv
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, string.format("[Party Finder] Faixa de nÃ­vel atualizada para Lv %d-%d.", minLv, maxLv))
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, string.format("[Party Finder] Faixa de nível atualizada para Lv %d-%d.", minLv, maxLv))
 		return false
 	end
 
@@ -124,7 +124,7 @@ function onSay(player, words, param)
 		if listing then
 			listing.shareXp = not listing.shareXp
 			changed = true
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Shared XP no anÃºncio: " .. (listing.shareXp and "ATIVADO" or "DESATIVADO") .. ".")
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Shared XP no anúncio: " .. (listing.shareXp and "ATIVADO" or "DESATIVADO") .. ".")
 		end
 
 		if party and party:getLeader():getId() == player:getId() then
@@ -135,7 +135,7 @@ function onSay(player, words, param)
 		end
 
 		if not changed then
-			player:sendCancelMessage("Crie um anÃºncio com !lfg ou seja lÃ­der de uma party para alternar o Shared XP.")
+			player:sendCancelMessage("Crie um anúncio com !lfg ou seja líder de uma party para alternar o Shared XP.")
 		end
 		return false
 	end
@@ -149,7 +149,7 @@ function onSay(player, words, param)
 		elseif f == "EK" or f == "ED" or f == "MS" or f == "RP" then
 			PartyFinder.viewerFilters[player:getGuid()] = f
 		else
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Filtros vÃ¡lidos: ek, ed, ms, rp, me ou all.")
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Filtros válidos: ek, ed, ms, rp, me ou all.")
 			return false
 		end
 		PartyFinder.openMainWindow(player)
@@ -163,29 +163,29 @@ function onSay(player, words, param)
 		end
 		local target = Player(arg)
 		if not target then
-			player:sendCancelMessage("Jogador '" .. arg .. "' nÃ£o estÃ¡ online.")
+			player:sendCancelMessage("Jogador '" .. arg .. "' não está online.")
 			return false
 		end
 		if target:getId() == player:getId() then
-			player:sendCancelMessage("VocÃª nÃ£o pode convidar a si mesmo.")
+			player:sendCancelMessage("Você não pode convidar a si mesmo.")
 			return false
 		end
 		local party = player:getParty()
 		if not party then
-			player:sendCancelMessage("Crie uma party primeiro (clique com botÃ£o direito em um jogador -> Invite to Party) ou peÃ§a para ele te convidar.")
+			player:sendCancelMessage("Crie uma party primeiro (clique com botão direito em um jogador -> Invite to Party) ou peça para ele te convidar.")
 			return false
 		end
 		if party:getLeader():getId() ~= player:getId() then
-			player:sendCancelMessage("Apenas o lÃ­der da party pode enviar convites.")
+			player:sendCancelMessage("Apenas o líder da party pode enviar convites.")
 			return false
 		end
 		if target:getParty() then
-			player:sendCancelMessage(target:getName() .. " jÃ¡ estÃ¡ em uma party.")
+			player:sendCancelMessage(target:getName() .. " já está em uma party.")
 			return false
 		end
 		party:addInvite(target)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Convite de party enviado para " .. target:getName() .. ".")
-		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Party Finder] " .. player:getName() .. " convidou vocÃª para a party!")
+		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Party Finder] " .. player:getName() .. " convidou você para a party!")
 		return false
 	end
 

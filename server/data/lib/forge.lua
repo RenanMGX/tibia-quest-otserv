@@ -21,11 +21,11 @@ ForgeSystem.config = {
 		[5] = { goldCost = 2500000, fusionGold = 1250000, chance = 20 }
 	},
 	slots = {
-		{ slot = CONST_SLOT_LEFT,  label = "MÃ£o Esquerda" },
-		{ slot = CONST_SLOT_RIGHT, label = "MÃ£o Direita" },
+		{ slot = CONST_SLOT_LEFT,  label = "Mão Esquerda" },
+		{ slot = CONST_SLOT_RIGHT, label = "Mão Direita" },
 		{ slot = CONST_SLOT_HEAD,  label = "Elmo" },
 		{ slot = CONST_SLOT_ARMOR, label = "Armadura" },
-		{ slot = CONST_SLOT_LEGS,  label = "CalÃ§a" },
+		{ slot = CONST_SLOT_LEGS,  label = "Calça" },
 		{ slot = CONST_SLOT_FEET,  label = "Botas" }
 	}
 }
@@ -148,22 +148,22 @@ end
 
 function ForgeSystem.attemptUpgrade(player, slotConst, useFusion)
 	if not ForgeSystem.isEnabled() then
-		return false, "O sistema de Forge estÃ¡ temporariamente desativado pela administraÃ§Ã£o."
+		return false, "O sistema de Forge está temporariamente desativado pela administração."
 	end
 
 	local item = player:getSlotItem(slotConst)
 	if not item then
-		return false, "NÃ£o hÃ¡ nenhum equipamento neste slot."
+		return false, "Não há nenhum equipamento neste slot."
 	end
 
 	local kind = ForgeSystem.classifyItem(item)
 	if not kind then
-		return false, "Este item nÃ£o pode ser aprimorado na Forge."
+		return false, "Este item não pode ser aprimorado na Forge."
 	end
 
 	local currentTier = ForgeSystem.getItemTier(item)
 	if currentTier >= ForgeSystem.config.maxTier then
-		return false, string.format("Este item jÃ¡ atingiu o Tier mÃ¡ximo (+%d)!", ForgeSystem.config.maxTier)
+		return false, string.format("Este item já atingiu o Tier máximo (+%d)!", ForgeSystem.config.maxTier)
 	end
 
 	local nextTier = currentTier + 1
@@ -175,12 +175,12 @@ function ForgeSystem.attemptUpgrade(player, slotConst, useFusion)
 	if useFusion then
 		sacrificeItem = ForgeSystem.findDuplicateInBackpack(player, item:getId())
 		if not sacrificeItem then
-			return false, string.format("Para fusÃ£o, vocÃª precisa de outro '%s' (Tier 0) dentro da sua backpack!", item:getType():getName())
+			return false, string.format("Para fusão, você precisa de outro '%s' (Tier 0) dentro da sua backpack!", item:getType():getName())
 		end
 	end
 
 	if not chargeGold(player, cost) then
-		return false, string.format("Ouro insuficiente! NecessÃ¡rio: %s (na backpack ou no banco).", ForgeSystem.formatGold(cost))
+		return false, string.format("Ouro insuficiente! Necessário: %s (na backpack ou no banco).", ForgeSystem.formatGold(cost))
 	end
 
 	if sacrificeItem then
@@ -262,7 +262,7 @@ function ForgeSystem.openWindow(player)
 	local dodge = ForgeSystem.getPlayerDodgeChance(player)
 
 	local header = string.format(
-		"Seus bÃ´nus ativos: Fatal (Onslaught): %.1f%% | Esquiva (Ruse): %.1f%%\nSelecione um equipamento equipado para aprimorar (Ouro ou FusÃ£o +20%% chance):",
+		"Seus bônus ativos: Fatal (Onslaught): %.1f%% | Esquiva (Ruse): %.1f%%\nSelecione um equipamento equipado para aprimorar (Ouro ou Fusão +20%% chance):",
 		fatal, dodge
 	)
 
@@ -287,7 +287,7 @@ function ForgeSystem.openWindow(player)
 					local cfg = ForgeSystem.config.tiers[tier + 1]
 					local fusionChance = math.min(100, cfg.chance + ForgeSystem.config.fusionChanceBonus)
 					label = string.format(
-						"[%s] %s [+%d->+%d] Ouro:%s(%d%%) | FusÃ£o:%s(%d%%)",
+						"[%s] %s [+%d->+%d] Ouro:%s(%d%%) | Fusão:%s(%d%%)",
 						entry.label, name, tier, tier + 1,
 						ForgeSystem.formatGold(cfg.goldCost), cfg.chance,
 						ForgeSystem.formatGold(cfg.fusionGold), fusionChance
@@ -299,7 +299,7 @@ function ForgeSystem.openWindow(player)
 	end
 
 	if choiceIdx == 0 then
-		window:addChoice(0, "Equipe uma arma, armadura, elmo, calÃ§a, bota ou escudo primeiro.")
+		window:addChoice(0, "Equipe uma arma, armadura, elmo, calça, bota ou escudo primeiro.")
 	end
 
 	ForgeSystem.viewerSlots[player:getGuid()] = slotMap

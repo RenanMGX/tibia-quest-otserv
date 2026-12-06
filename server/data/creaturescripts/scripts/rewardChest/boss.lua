@@ -203,7 +203,7 @@ function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified,
 		end
 
 		if con.player and reward then
-			local lootMessage = {"[Reward Chest] Sua recompensa de " .. bossName .. " est√° dispon√≠vel no corpo ou no Ba√∫ de Recompensas (Depot): "}
+			local lootMessage = {"[Reward Chest] Sua recompensa de " .. bossName .. " est· disponÌvel no corpo ou no Ba˙ de Recompensas (Depot): "}
 			reward:getContentDescription(lootMessage)
 			table.insert(lootMessage, ".")
 			con.player:sendTextMessage(MESSAGE_EVENT_ADVANCE, table.concat(lootMessage))
@@ -255,7 +255,7 @@ function onHealthChange(creature, attacker, primaryDamage, primaryType, secondar
 	local creatureId, attackerId = creature:getId(), attacker:getId()
 	stats.playerId = creatureId
 
-	-- Conta cura realizada em aliados que est√£o lutando contra o boss
+	-- Conta cura realizada em aliados que est„o lutando contra o boss
 	if primaryType == COMBAT_HEALING and attacker:isPlayer() and attackerId ~= creatureId then
 		local healerStats = getPlayerStats(stats.bossId, attacker:getGuid(), true)
 		healerStats.active = true

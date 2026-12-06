@@ -217,25 +217,25 @@ end
 function AutoLoot.addItem(player, query)
 	local itemType = AutoLoot.resolveItemType(query)
 	if not itemType then
-		return false, "Item n√£o encontrado. Informe o nome exato em ingl√™s ou o ID do item (ex: !autoloot add dragon shield)."
+		return false, "Item n„o encontrado. Informe o nome exato em inglÍs ou o ID do item (ex: !autoloot add dragon shield)."
 	end
 
 	local itemId = itemType:getId()
 	if AutoLoot.config.coins[itemId] then
-		return false, "Moedas n√£o precisam ocupar espa√ßo na lista! Use !autoloot gold (ou o menu gr√°fico) para coletar gold, platinum e crystal automaticamente."
+		return false, "Moedas n„o precisam ocupar espaÁo na lista! Use !autoloot gold (ou o menu gr·fico) para coletar gold, platinum e crystal automaticamente."
 	end
 
 	if not AutoLoot.isLootableItemType(itemType) then
-		return false, string.format("O item '%s' (ID: %d) n√£o pode ser adicionado ao AutoLoot.", itemType:getName(), itemId)
+		return false, string.format("O item '%s' (ID: %d) n„o pode ser adicionado ao AutoLoot.", itemType:getName(), itemId)
 	end
 
 	if AutoLoot.findItemSlot(player, itemId) then
-		return false, string.format("O item '%s' (ID: %d) j√° est√° na sua lista de AutoLoot.", itemType:getName(), itemId)
+		return false, string.format("O item '%s' (ID: %d) j· est· na sua lista de AutoLoot.", itemType:getName(), itemId)
 	end
 
 	local emptySlot = AutoLoot.findEmptySlot(player)
 	if not emptySlot then
-		return false, string.format("Sua lista est√° cheia (%d/%d itens). Remova algum item antes de adicionar outro.", AutoLoot.getMaxSlots(player), AutoLoot.getMaxSlots(player))
+		return false, string.format("Sua lista est· cheia (%d/%d itens). Remova algum item antes de adicionar outro.", AutoLoot.getMaxSlots(player), AutoLoot.getMaxSlots(player))
 	end
 
 	player:setStorageValue(emptySlot, itemId)
@@ -246,13 +246,13 @@ function AutoLoot.removeItem(player, query)
 	local itemType = AutoLoot.resolveItemType(query)
 	local itemId = itemType and itemType:getId() or tonumber(string.trim(tostring(query or "")))
 	if not itemId or itemId <= 0 then
-		return false, "Item n√£o encontrado. Informe o nome ou ID do item que deseja remover."
+		return false, "Item n„o encontrado. Informe o nome ou ID do item que deseja remover."
 	end
 
 	local slot = AutoLoot.findItemSlot(player, itemId)
 	if not slot then
 		local displayName = itemType and itemType:getName() or tostring(itemId)
-		return false, string.format("O item '%s' n√£o est√° na sua lista de AutoLoot.", displayName)
+		return false, string.format("O item '%s' n„o est· na sua lista de AutoLoot.", displayName)
 	end
 
 	player:setStorageValue(slot, -1)
@@ -358,7 +358,7 @@ end
 function AutoLoot.openMainWindow(player, feedbackMsg)
 	local items = AutoLoot.getList(player)
 	local maxSlots = AutoLoot.getMaxSlots(player)
-	local header = buildHeaderText(player, feedbackMsg) .. "\n\nSelecione uma op√ß√£o abaixo:"
+	local header = buildHeaderText(player, feedbackMsg) .. "\n\nSelecione uma opÁ„o abaixo:"
 
 	local window = ModalWindow(AutoLoot.config.modals.main, "AutoLoot - Menu Principal", header)
 	window:addChoice(1, string.format("AutoLoot: [%s]", formatFlag(AutoLoot.isEnabled(player))))
@@ -394,7 +394,7 @@ function AutoLoot.openListWindow(player, feedbackMsg)
 	}
 
 	if #items == 0 then
-		lines[#lines + 1] = string.format("Sua lista est√° vazia (0/%d slots).", maxSlots)
+		lines[#lines + 1] = string.format("Sua lista est· vazia (0/%d slots).", maxSlots)
 		lines[#lines + 1] = "Use 'Voltar' para adicionar itens da backpack, por categorias ou use !autoloot add <nome/id>."
 		local window = ModalWindow(AutoLoot.config.modals.list, "AutoLoot - Minha Lista", table.concat(lines, "\n"))
 		window:addButton(AutoLoot.config.buttons.back, "Voltar")
@@ -406,7 +406,7 @@ function AutoLoot.openListWindow(player, feedbackMsg)
 	end
 
 	lines[#lines + 1] = string.format("Itens na sua lista (%d/%d):", #items, maxSlots)
-	lines[#lines + 1] = "Selecione um item e clique em 'Remover' para tir√°-lo da lista."
+	lines[#lines + 1] = "Selecione um item e clique em 'Remover' para tir·-lo da lista."
 
 	local window = ModalWindow(AutoLoot.config.modals.list, "AutoLoot - Minha Lista", table.concat(lines, "\n"))
 	for i = 1, #items do
@@ -545,11 +545,11 @@ end
 function AutoLoot.openConfirmClearWindow(player)
 	local items = AutoLoot.getList(player)
 	if #items == 0 then
-		return AutoLoot.openMainWindow(player, "Sua lista j√° est√° vazia.")
+		return AutoLoot.openMainWindow(player, "Sua lista j· est· vazia.")
 	end
 
 	local msg = string.format(
-		"Tem certeza que deseja remover TODOS os %d itens da sua lista de AutoLoot?\n\nEsta a√ß√£o n√£o pode ser desfeita.",
+		"Tem certeza que deseja remover TODOS os %d itens da sua lista de AutoLoot?\n\nEsta aÁ„o n„o pode ser desfeita.",
 		#items
 	)
 	local window = ModalWindow(AutoLoot.config.modals.confirmClear, "AutoLoot - Confirmar Limpeza", msg)
@@ -562,11 +562,11 @@ end
 
 function AutoLoot.openHelpWindow(player)
 	local lines = {
-		"Voc√™ pode usar o AutoLoot pela interface gr√°fica OU por comandos no chat:",
+		"VocÍ pode usar o AutoLoot pela interface gr·fica OU por comandos no chat:",
 		"",
-		"!autoloot (ou !autoloot menu) - Abre esta janela gr√°fica",
+		"!autoloot (ou !autoloot menu) - Abre esta janela gr·fica",
 		"!autoloot on / off - Liga ou desliga o AutoLoot",
-		"!autoloot add <nome ou id> - Adiciona qualquer item pelo nome em ingl√™s ou ID",
+		"!autoloot add <nome ou id> - Adiciona qualquer item pelo nome em inglÍs ou ID",
 		"!autoloot remove <nome ou id> - Remove um item da lista",
 		"!autoloot list - Lista seus itens no chat",
 		"!autoloot clear - Limpa todos os itens da lista",
@@ -604,7 +604,7 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 	end
 
 	if SystemToggles and not SystemToggles.isEnabled("autoloot") then
-		player:sendCancelMessage("O sistema de AutoLoot est√° temporariamente desativado pela administra√ß√£o.")
+		player:sendCancelMessage("O sistema de AutoLoot est· temporariamente desativado pela administraÁ„o.")
 		return true
 	end
 
@@ -663,7 +663,7 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 			local session = AutoLoot.sessionChoices[player:getId()]
 			local itemId = session and session.type == "list" and session.items and session.items[choiceId]
 			if not itemId then
-				AutoLoot.openListWindow(player, "Selecione um item v√°lido.")
+				AutoLoot.openListWindow(player, "Selecione um item v·lido.")
 				return true
 			end
 			local _, msg = AutoLoot.removeItem(player, itemId)
@@ -682,7 +682,7 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 			local session = AutoLoot.sessionChoices[player:getId()]
 			local entry = session and session.type == "backpack" and session.items and session.items[choiceId]
 			if not entry then
-				AutoLoot.openBackpackWindow(player, "Selecione um item v√°lido.")
+				AutoLoot.openBackpackWindow(player, "Selecione um item v·lido.")
 				return true
 			end
 			local _, msg = AutoLoot.addItem(player, entry.id)
@@ -715,7 +715,7 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 		if buttonId == btns.primary then
 			local entry = session and session.items and session.items[choiceId]
 			if not entry then
-				AutoLoot.openCategoryItemsWindow(player, categoryIndex, "Selecione um item v√°lido.")
+				AutoLoot.openCategoryItemsWindow(player, categoryIndex, "Selecione um item v·lido.")
 				return true
 			end
 			local ok, msg
@@ -747,11 +747,11 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 			if added > 0 and full then
 				feedback = string.format("%d item(ns) adicionado(s). Sua lista atingiu o limite de slots.", added)
 			elseif added > 0 then
-				feedback = string.format("%d item(ns) adicionado(s) √† sua lista.", added)
+				feedback = string.format("%d item(ns) adicionado(s) ‡ sua lista.", added)
 			elseif full then
-				feedback = "Sua lista j√° est√° cheia."
+				feedback = "Sua lista j· est· cheia."
 			else
-				feedback = "Todos os itens desta categoria j√° est√£o na sua lista."
+				feedback = "Todos os itens desta categoria j· est„o na sua lista."
 			end
 			AutoLoot.openCategoryItemsWindow(player, categoryIndex, feedback)
 		end

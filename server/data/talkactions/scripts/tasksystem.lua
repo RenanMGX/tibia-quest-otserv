@@ -11,7 +11,7 @@ local function sendStatus(player)
 	)
 
 	if #active == 0 then
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Task] Voc√™ n√£o tem tasks ativas. Digite !task para escolher suas miss√µes.")
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Task] VocÍ n„o tem tasks ativas. Digite !task para escolher suas missıes.")
 		return
 	end
 
@@ -28,7 +28,7 @@ end
 
 function onSay(player, words, param)
 	if not TaskSystem or (SystemToggles and not SystemToggles.isEnabled("task_system")) then
-		player:sendCancelMessage("O Task System est√° temporariamente desativado pela administra√ß√£o.")
+		player:sendCancelMessage("O Task System est· temporariamente desativado pela administraÁ„o.")
 		return false
 	end
 
@@ -57,7 +57,7 @@ function onSay(player, words, param)
 			end
 		end
 		if not claimedAny then
-			player:sendCancelMessage("Voc√™ n√£o possui nenhuma task conclu√≠da para resgatar no momento.")
+			player:sendCancelMessage("VocÍ n„o possui nenhuma task concluÌda para resgatar no momento.")
 		end
 		return false
 	end
@@ -69,7 +69,7 @@ function onSay(player, words, param)
 		end
 		local task = TaskSystem.findTaskByName(arg)
 		if not task then
-			player:sendCancelMessage("Task ou boss n√£o encontrado.")
+			player:sendCancelMessage("Task ou boss n„o encontrado.")
 			return false
 		end
 		local ok, err = TaskSystem.summonBoss(player, task.id)
@@ -86,7 +86,7 @@ function onSay(player, words, param)
 		end
 		local task = TaskSystem.findTaskByName(arg)
 		if not task then
-			player:sendCancelMessage("Task n√£o encontrada.")
+			player:sendCancelMessage("Task n„o encontrada.")
 			return false
 		end
 		local ok, err = TaskSystem.cancelTask(player, task.id)

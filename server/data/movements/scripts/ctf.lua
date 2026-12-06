@@ -12,7 +12,7 @@ function onStepIn(creature, item, position, fromPosition)
 		if position ~= fromPosition then
 			creature:teleportTo(fromPosition)
 		end
-		creature:sendCancelMessage('O evento Capture The Flag estÃ¡ fechado no momento.')
+		creature:sendCancelMessage('O evento Capture The Flag está fechado no momento.')
 		return true
 	end
 
@@ -20,19 +20,19 @@ function onStepIn(creature, item, position, fromPosition)
 		local returnPos = Position(32470, 32473, 6)
 		if creature:getLevel() < 100 then
 			creature:teleportTo(returnPos)
-			creature:sendTextMessage(MESSAGE_INFO_DESCR, "VocÃª precisa ser nÃ­vel 100+ para entrar.")
+			creature:sendTextMessage(MESSAGE_INFO_DESCR, "Você precisa ser nível 100+ para entrar.")
 			return false
 		end
 
 		if creature:getCondition(CONDITION_INVISIBLE) then
 			creature:teleportTo(returnPos)
-			creature:sendTextMessage(MESSAGE_INFO_DESCR, "VocÃª nÃ£o pode entrar com Utana Vid (invisÃ­vel).")
+			creature:sendTextMessage(MESSAGE_INFO_DESCR, "Você não pode entrar com Utana Vid (invisível).")
 			return false
 		end
 
 		if creature:getItemCount(2165) > 0 then
 			creature:teleportTo(returnPos)
-			creature:sendTextMessage(MESSAGE_INFO_DESCR, "VocÃª nÃ£o pode entrar carregando Stealth Ring.")
+			creature:sendTextMessage(MESSAGE_INFO_DESCR, "Você não pode entrar carregando Stealth Ring.")
 			return false
 		end
 

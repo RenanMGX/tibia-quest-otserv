@@ -8,7 +8,7 @@ function onStepIn(creature, item, position, fromPosition)
 
 	if player:getLevel() < 100 then
 		player:teleportTo(Position(32477, 32473, 6))
-		player:sendTextMessage(MESSAGE_INFO_DESCR, "VocÃª precisa ser nÃ­vel 100+ para entrar no Zombie Event.")
+		player:sendTextMessage(MESSAGE_INFO_DESCR, "Você precisa ser nível 100+ para entrar no Zombie Event.")
 		return false
 	end
 

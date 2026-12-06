@@ -26,10 +26,10 @@ function onSay(player, words, param)
 	local position = player:getPosition()
 	if hidden then
 		position:sendMagicEffect(CONST_ME_MAGIC_BLUE, player)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Site] VocÃª estÃ¡ invisÃ­vel na pÃ¡gina pÃºblica da equipe.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Site] Você está invisível na página pública da equipe.")
 	else
 		position:sendMagicEffect(CONST_ME_POFF, player)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Site] Sua conta voltou a aparecer na pÃ¡gina pÃºblica da equipe.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Site] Sua conta voltou a aparecer na página pública da equipe.")
 	end
 	return false
 end

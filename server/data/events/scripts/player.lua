@@ -439,7 +439,7 @@ if self:getStorageValue(lionrock.storages.playerCanDoTasks) - os.time() < 0 then
         end
     end
   
- -- se o de cima nÃ£o funfar, testar esse debaixo
+ -- se o de cima não funfar, testar esse debaixo
     local tile = Tile(toPosition)
     if tile and tile:getItemCount() > 26 then
         self:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)

@@ -27,13 +27,13 @@ function onSay(player, words, param)
 			hasAny = true
 			player:sendTextMessage(
 				MESSAGE_INFO_DESCR,
-				string.format("[Daily Reward] BÃ´nus de Treino ativo: +%d%% (%s restantes).", skillPct, DailyReward.formatDuration(skillRem))
+				string.format("[Daily Reward] Bônus de Treino ativo: +%d%% (%s restantes).", skillPct, DailyReward.formatDuration(skillRem))
 			)
 		end
 	end
 
 	if not hasAny then
-		player:sendTextMessage(MESSAGE_INFO_DESCR, "VocÃª nÃ£o possui nenhum bÃ´nus de experiÃªncia ou treino ativo no momento.")
+		player:sendTextMessage(MESSAGE_INFO_DESCR, "Você não possui nenhum bônus de experiência ou treino ativo no momento.")
 	end
 	return false
 end

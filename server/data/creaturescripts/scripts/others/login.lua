@@ -182,7 +182,7 @@ elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab
             local dailyInfo = DailyReward.config.days[dailyStatus.dayInCycle]
             player:sendTextMessage(
                 MESSAGE_EVENT_ADVANCE,
-                string.format("[Daily Reward] %s estÃ¡ disponÃ­vel! Digite !daily para resgatar (SequÃªncia: %d dia(s)).", dailyInfo.title, dailyStatus.nextStreak)
+                string.format("[Daily Reward] %s está disponível! Digite !daily para resgatar (Sequência: %d dia(s)).", dailyInfo.title, dailyStatus.nextStreak)
             )
         end
     end

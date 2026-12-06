@@ -14,9 +14,9 @@ SeasonalEvents.events = {
 		storageDaily = 50301,
 		effect = CONST_ME_GIFT_WRAPS,
 		secondaryEffect = CONST_ME_FIREWORK_RED,
-		startBroadcast = "[EVENTO DE NATAL] Ho Ho Ho! O Evento Sazonal de Natal come√ßou! As cidades est√£o decoradas, todos ganham +25% XP e presentes di√°rios! Digite !natal para resgatar seu presente de hoje.",
+		startBroadcast = "[EVENTO DE NATAL] Ho Ho Ho! O Evento Sazonal de Natal comeÁou! As cidades est„o decoradas, todos ganham +25% XP e presentes di·rios! Digite !natal para resgatar seu presente de hoje.",
 		endBroadcast = "[EVENTO DE NATAL] O Evento Sazonal de Natal foi encerrado. Obrigado por celebrar conosco!",
-		loginMessage = "[EVENTO DE NATAL] Feliz Natal! B√¥nus ativo: +25% XP! Use !natal para ver ou resgatar seu presente di√°rio.",
+		loginMessage = "[EVENTO DE NATAL] Feliz Natal! BÙnus ativo: +25% XP! Use !natal para ver ou resgatar seu presente di·rio.",
 		rewards = {
 			{ id = 6531, count = 1, name = "Santa Hat" },
 			{ id = 2688, count = 5, name = "Candy Cane" },
@@ -39,9 +39,9 @@ SeasonalEvents.events = {
 		storageDaily = 50302,
 		effect = CONST_ME_FIREWORK_YELLOW,
 		secondaryEffect = CONST_ME_FIREWORK_BLUE,
-		startBroadcast = "[EVENTO DE ANO NOVO] Feliz Ano Novo! O Evento Sazonal de R√©veillon come√ßou! As cidades est√£o em festa, todos ganham +35% XP e recompensas di√°rias! Digite !anonovo para resgatar.",
+		startBroadcast = "[EVENTO DE ANO NOVO] Feliz Ano Novo! O Evento Sazonal de RÈveillon comeÁou! As cidades est„o em festa, todos ganham +35% XP e recompensas di·rias! Digite !anonovo para resgatar.",
 		endBroadcast = "[EVENTO DE ANO NOVO] O Evento Sazonal de Ano Novo foi encerrado. Desejamos um excelente ano a todos!",
-		loginMessage = "[EVENTO DE ANO NOVO] Feliz Ano Novo! B√¥nus ativo: +35% XP! Use !anonovo para ver ou resgatar sua recompensa di√°ria.",
+		loginMessage = "[EVENTO DE ANO NOVO] Feliz Ano Novo! BÙnus ativo: +35% XP! Use !anonovo para ver ou resgatar sua recompensa di·ria.",
 		rewards = {
 			{ id = 6578, count = 1, name = "Party Hat" },
 			{ id = 6576, count = 5, name = "Fireworks Rocket" },
@@ -180,9 +180,9 @@ function SeasonalEvents.playEffectForAll(effectId)
 end
 
 -- ============================================================
--- Mundo: decora√ß√£o FIXA por cidade (dados em seasonal_layouts.lua,
+-- Mundo: decoraÁ„o FIXA por cidade (dados em seasonal_layouts.lua,
 -- gerado a partir do mapa real por scripts/seasonal/generate_layouts.py)
--- Tudo √© aplicado/removido em lotes para n√£o travar o servidor.
+-- Tudo È aplicado/removido em lotes para n„o travar o servidor.
 -- ============================================================
 
 local SPAN_BATCH = 400
@@ -254,7 +254,7 @@ function SeasonalEvents.applyWorld(key, onDone)
 	runInBatches(function()
 		local tick = makeTicker()
 		for _, city in pairs(layout) do
-			-- 1) neve no ch√£o (somente cidades de clima frio)
+			-- 1) neve no ch„o (somente cidades de clima frio)
 			for _, group in ipairs(city.snow) do
 				local d = group.d
 				for i = 1, #d, 3 do
@@ -271,7 +271,7 @@ function SeasonalEvents.applyWorld(key, onDone)
 				end
 			end
 
-			-- 2) enfeites (pra√ßas, entradas das casas)
+			-- 2) enfeites (praÁas, entradas das casas)
 			for _, it in ipairs(city.items) do
 				local pos = Position(it[1], it[2], it[3])
 				local tile = Tile(pos)
@@ -284,7 +284,7 @@ function SeasonalEvents.applyWorld(key, onDone)
 				tick(2)
 			end
 
-			-- 3) NPCs tem√°ticos na pra√ßa principal
+			-- 3) NPCs tem·ticos na praÁa principal
 			for _, n in ipairs(city.npcs) do
 				local pos = Position(n[2], n[3], n[4])
 				local npc = Game.createNpc(n[1], pos, false, true)
@@ -296,7 +296,7 @@ function SeasonalEvents.applyWorld(key, onDone)
 				tick(2)
 			end
 
-			-- 4) pontos de efeito (brilho da √°rvore / fogos), fixos por pra√ßa
+			-- 4) pontos de efeito (brilho da ·rvore / fogos), fixos por praÁa
 			for _, e in ipairs(city.emit) do
 				world.emitters[#world.emitters + 1] = { x = e[1], y = e[2], z = e[3], role = e[4] }
 			end
@@ -304,7 +304,7 @@ function SeasonalEvents.applyWorld(key, onDone)
 	end, function()
 		world.applied = key
 		world.busy = false
-		print(string.format("[SeasonalEvents] Decora√ß√£o '%s' aplicada √†s cidades.", key))
+		print(string.format("[SeasonalEvents] DecoraÁ„o '%s' aplicada ‡s cidades.", key))
 	end)
 end
 
@@ -351,7 +351,7 @@ function SeasonalEvents.clearWorld(key, onDone)
 			end
 		end
 	end, function()
-		print(string.format("[SeasonalEvents] Decora√ß√£o '%s' removida das cidades.", key))
+		print(string.format("[SeasonalEvents] DecoraÁ„o '%s' removida das cidades.", key))
 		onDone()
 	end)
 end
@@ -389,7 +389,7 @@ function SeasonalEvents.syncWorld()
 	end
 end
 
--- Efeitos ambientais: SOMENTE em pontos fixos das pra√ßas e s√≥ quando h√° jogador por perto.
+-- Efeitos ambientais: SOMENTE em pontos fixos das praÁas e sÛ quando h· jogador por perto.
 local FIREWORKS = { CONST_ME_FIREWORK_YELLOW, CONST_ME_FIREWORK_RED, CONST_ME_FIREWORK_BLUE }
 
 function SeasonalEvents.runAtmosphereTick()
@@ -407,13 +407,13 @@ function SeasonalEvents.runAtmosphereTick()
 		local fire = false
 		local effect
 		if key == "christmas" then
-			-- brilho de presentes na √°rvore da pra√ßa a cada ~6s (defasado por pra√ßa)
+			-- brilho de presentes na ·rvore da praÁa a cada ~6s (defasado por praÁa)
 			if e.role == 0 and (n + i) % 3 == 0 then
 				fire = true
 				effect = CONST_ME_GIFT_WRAPS
 			end
 		else
-			-- Ano Novo: o centro abre a sequ√™ncia e os cantos respondem em seguida
+			-- Ano Novo: o centro abre a sequÍncia e os cantos respondem em seguida
 			if e.role == 0 and (n + i) % 6 == 0 then
 				fire = true
 				effect = FIREWORKS[(math.floor(n / 6) + i) % 3 + 1]
@@ -471,30 +471,30 @@ function SeasonalEvents.poll()
 		SeasonalEvents.lastAmbientAt = os.time()
 		local ev = SeasonalEvents.events[activeKey]
 		Game.broadcastMessage(
-			string.format("[%s] Evento Sazonal ativo! (+%d%% XP) Use %s para resgatar sua recompensa di√°ria!", string.upper(ev.shortName), ev.xpBonusPercent, ev.command),
+			string.format("[%s] Evento Sazonal ativo! (+%d%% XP) Use %s para resgatar sua recompensa di·ria!", string.upper(ev.shortName), ev.xpBonusPercent, ev.command),
 			MESSAGE_EVENT_ADVANCE
 		)
 	end
 end
 
 -- ============================================================
--- Recompensas di√°rias / login
+-- Recompensas di·rias / login
 -- ============================================================
 
 function SeasonalEvents.claimDailyGift(player, key)
 	local ev = SeasonalEvents.events[key]
 	if not ev then
-		return false, "Evento inv√°lido."
+		return false, "Evento inv·lido."
 	end
 
 	if not SeasonalEvents.isEventActive(key) then
-		return false, string.format("O %s n√£o est√° ativo no momento.", ev.name)
+		return false, string.format("O %s n„o est· ativo no momento.", ev.name)
 	end
 
 	local todayCode = tonumber(os.date("%Y%m%d"))
 	local lastClaim = player:getStorageValue(ev.storageDaily)
 	if lastClaim == todayCode then
-		return false, string.format("Voc√™ j√° resgatou sua recompensa di√°ria do %s hoje! Volte amanh√£.", ev.name)
+		return false, string.format("VocÍ j· resgatou sua recompensa di·ria do %s hoje! Volte amanh„.", ev.name)
 	end
 
 	local deliveredNames = {}
@@ -513,7 +513,7 @@ function SeasonalEvents.claimDailyGift(player, key)
 	local rewardList = table.concat(deliveredNames, ", ")
 	player:sendTextMessage(
 		MESSAGE_EVENT_ADVANCE,
-		string.format("[%s] Voc√™ recebeu sua recompensa di√°ria: %s!", ev.name, rewardList)
+		string.format("[%s] VocÍ recebeu sua recompensa di·ria: %s!", ev.name, rewardList)
 	)
 	return true, rewardList
 end

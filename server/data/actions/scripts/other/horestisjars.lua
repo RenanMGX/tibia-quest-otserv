@@ -10,10 +10,10 @@ local config = {
 
 
 function CriarWalls() --creates walls 
-doCreateItem(3514,1,Poswall1)-- posiÃ§Ã£o da wall 
-doCreateItem(3514,1,Poswall2)-- posiÃ§Ã£o da wall 
-doCreateItem(3514,1,Poswall3)-- posiÃ§Ã£o da wall 
-doCreateItem(3514,1,Poswall4)-- posiÃ§Ã£o da wall 
+doCreateItem(3514,1,Poswall1)-- posição da wall 
+doCreateItem(3514,1,Poswall2)-- posição da wall 
+doCreateItem(3514,1,Poswall3)-- posição da wall 
+doCreateItem(3514,1,Poswall4)-- posição da wall 
 
 end
 

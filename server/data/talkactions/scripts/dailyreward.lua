@@ -5,7 +5,7 @@ local function sendStatus(player)
 
 	player:sendTextMessage(
 		MESSAGE_STATUS_CONSOLE_BLUE,
-		string.format("[Daily Reward] SequÃªncia: %d dia(s) | Recorde: %d | Total resgatado: %d",
+		string.format("[Daily Reward] Sequência: %d dia(s) | Recorde: %d | Total resgatado: %d",
 			status.currentStreak, status.bestStreak, status.totalClaims
 		)
 	)
@@ -14,12 +14,12 @@ local function sendStatus(player)
 		local reward = DailyReward.config.days[status.dayInCycle]
 		player:sendTextMessage(
 			MESSAGE_STATUS_CONSOLE_BLUE,
-			string.format("[Daily Reward] Recompensa disponÃ­vel: %s (%s). Use !daily claim para resgatar.", reward.title, reward.shortDesc)
+			string.format("[Daily Reward] Recompensa disponível: %s (%s). Use !daily claim para resgatar.", reward.title, reward.shortDesc)
 		)
 	else
 		player:sendTextMessage(
 			MESSAGE_STATUS_CONSOLE_BLUE,
-			"[Daily Reward] PrÃ³xima recompensa disponÃ­vel em " .. DailyReward.formatDuration(DailyReward.getSecondsUntilReset()) .. "."
+			"[Daily Reward] Próxima recompensa disponível em " .. DailyReward.formatDuration(DailyReward.getSecondsUntilReset()) .. "."
 		)
 	end
 
@@ -32,7 +32,7 @@ local function sendStatus(player)
 	if skillRem > 0 then
 		player:sendTextMessage(
 			MESSAGE_STATUS_CONSOLE_BLUE,
-			string.format("[Daily Reward] BÃ´nus de Treino ativo: +%d%% (%s restantes).", skillPct, DailyReward.formatDuration(skillRem))
+			string.format("[Daily Reward] Bônus de Treino ativo: +%d%% (%s restantes).", skillPct, DailyReward.formatDuration(skillRem))
 		)
 	end
 end
@@ -43,12 +43,12 @@ local function sendList(player)
 		local info = DailyReward.config.days[day]
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, string.format("  %s: %s", info.title, info.shortDesc))
 	end
-	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "BÃ´nus de sequÃªncia: 14+ dias (+15 min nos boosts) | 30+ dias (+30 min nos boosts).")
+	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "Bônus de sequência: 14+ dias (+15 min nos boosts) | 30+ dias (+30 min nos boosts).")
 end
 
 function onSay(player, words, param)
 	if not DailyReward or (SystemToggles and not SystemToggles.isEnabled("daily_reward")) then
-		player:sendCancelMessage("O sistema de Daily Reward estÃ¡ temporariamente desativado pela administraÃ§Ã£o.")
+		player:sendCancelMessage("O sistema de Daily Reward está temporariamente desativado pela administração.")
 		return false
 	end
 

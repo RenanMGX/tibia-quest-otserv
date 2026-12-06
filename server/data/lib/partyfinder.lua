@@ -21,7 +21,7 @@ PartyFinder.config = {
 		back = 2
 	},
 	presets = {
-		{ activity = "Hunt",  wanted = "ALL",      shareXp = true,  note = "Hunt em grupo (qualquer vocaÃ§Ã£o)" },
+		{ activity = "Hunt",  wanted = "ALL",      shareXp = true,  note = "Hunt em grupo (qualquer vocação)" },
 		{ activity = "Hunt",  wanted = "ED/RP",    shareXp = true,  note = "Hunt em grupo (procurando ED/RP)" },
 		{ activity = "Hunt",  wanted = "EK/ED",    shareXp = true,  note = "Hunt em grupo (procurando EK/ED)" },
 		{ activity = "Hunt",  wanted = "EK/ED/MS/RP", shareXp = true, note = "Hunt x4 (Team Hunt completa)" },
@@ -163,7 +163,7 @@ function PartyFinder.createListing(player, activity, wanted, note, shareXp, minL
 	local shareLabel = listing.shareXp and "Share XP: ON" or "Share XP: OFF"
 	player:sendTextMessage(
 		MESSAGE_EVENT_ADVANCE,
-		string.format("[Party Finder] AnÃºncio publicado! [%s] %s (%s %d) | Procura: %s | Lv %d-%d | %s | %s",
+		string.format("[Party Finder] Anúncio publicado! [%s] %s (%s %d) | Procura: %s | Lv %d-%d | %s | %s",
 			listing.activity, listing.name, listing.vocationShort, listing.level,
 			listing.wanted, listing.minLevel, listing.maxLevel, shareLabel, listing.note
 		)
@@ -175,14 +175,14 @@ function PartyFinder.removeListing(player, silent)
 	local guid = player:getGuid()
 	if not PartyFinder.listings[guid] then
 		if not silent then
-			player:sendCancelMessage("VocÃª nÃ£o possui nenhum anÃºncio ativo no Party Finder.")
+			player:sendCancelMessage("Você não possui nenhum anúncio ativo no Party Finder.")
 		end
 		return false
 	end
 
 	PartyFinder.listings[guid] = nil
 	if not silent then
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Seu anÃºncio foi removido.")
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Seu anúncio foi removido.")
 	end
 	return true
 end
@@ -221,19 +221,19 @@ function PartyFinder.requestJoin(viewer, targetGuid)
 
 	local listing = PartyFinder.listings[targetGuid]
 	if not listing then
-		viewer:sendCancelMessage("Este anÃºncio nÃ£o estÃ¡ mais disponÃ­vel.")
+		viewer:sendCancelMessage("Este anúncio não está mais disponível.")
 		return false
 	end
 
 	if listing.guid == viewer:getGuid() then
-		viewer:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Este Ã© o seu prÃ³prio anÃºncio. Use o botÃ£o 'Remover' ou !lfg remove para encerrÃ¡-lo.")
+		viewer:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Party Finder] Este é o seu próprio anúncio. Use o botão 'Remover' ou !lfg remove para encerrá-lo.")
 		return false
 	end
 
 	local target = Player(listing.playerId)
 	if not target then
 		PartyFinder.listings[targetGuid] = nil
-		viewer:sendCancelMessage("O jogador deste anÃºncio saiu do jogo.")
+		viewer:sendCancelMessage("O jogador deste anúncio saiu do jogo.")
 		return false
 	end
 
@@ -255,7 +255,7 @@ function PartyFinder.requestJoin(viewer, targetGuid)
 	if viewerParty and viewerParty:getLeader():getId() == viewer:getId() and not targetParty then
 		viewerParty:addInvite(target)
 		viewer:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, string.format("[Party Finder] Convite de party enviado para %s (%s %d)!", target:getName(), listing.vocationShort, listing.level))
-		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Party Finder] %s (%s %d) convidou vocÃª para a party dele!", viewer:getName(), viewerVoc, viewer:getLevel()))
+		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Party Finder] %s (%s %d) convidou você para a party dele!", viewer:getName(), viewerVoc, viewer:getLevel()))
 		return true
 	end
 
@@ -274,11 +274,11 @@ function PartyFinder.requestJoin(viewer, targetGuid)
 	-- Caso nenhum dos dois esteja em party ainda
 	viewer:sendTextMessage(
 		MESSAGE_STATUS_CONSOLE_BLUE,
-		string.format("[Party Finder] Interesse enviado para %s (%s %d)! VocÃª tambÃ©m pode mandar mensagem privada ou convidÃ¡-lo para party.", target:getName(), listing.vocationShort, listing.level)
+		string.format("[Party Finder] Interesse enviado para %s (%s %d)! Você também pode mandar mensagem privada ou convidá-lo para party.", target:getName(), listing.vocationShort, listing.level)
 	)
 	target:sendTextMessage(
 		MESSAGE_EVENT_ADVANCE,
-		string.format("[Party Finder] %s (%s %d) quer formar grupo com vocÃª (%s)! Mande PM ou convide-o para party.",
+		string.format("[Party Finder] %s (%s %d) quer formar grupo com você (%s)! Mande PM ou convide-o para party.",
 			viewer:getName(), viewerVoc, viewer:getLevel(), listing.note
 		)
 	)
@@ -291,9 +291,9 @@ function PartyFinder.openMainWindow(player)
 	local listings = PartyFinder.getSortedListings(player, filterMode)
 	local hasOwn = PartyFinder.listings[guid] ~= nil
 
-	local filterLabel = filterMode == "ME" and "CompatÃ­veis comigo" or (filterMode == "ALL" and "Todos" or ("VocaÃ§Ã£o: " .. filterMode))
+	local filterLabel = filterMode == "ME" and "Compatíveis comigo" or (filterMode == "ALL" and "Todos" or ("Vocação: " .. filterMode))
 	local header = string.format(
-		"AnÃºncios ativos: %d | Filtro: %s\nDica: use '!lfg add Hunt, ED/RP, Local' para anÃºncio personalizado.",
+		"Anúncios ativos: %d | Filtro: %s\nDica: use '!lfg add Hunt, ED/RP, Local' para anúncio personalizado.",
 		#listings, filterLabel
 	)
 
@@ -335,11 +335,11 @@ function PartyFinder.openCreateWindow(player)
 	local vocShort = PartyFinder.getVocationInfo(player).short
 
 	local header = string.format(
-		"Seu personagem: %s (Lv %d) | Faixa Shared XP: Lv %d-%d\nEscolha um modelo rÃ¡pido (ou use '!lfg add Hunt, ED/RP, Local'):",
+		"Seu personagem: %s (Lv %d) | Faixa Shared XP: Lv %d-%d\nEscolha um modelo rápido (ou use '!lfg add Hunt, ED/RP, Local'):",
 		vocShort, level, minLv, maxLv
 	)
 
-	local window = ModalWindow(PartyFinder.config.createModalId, "Criar AnÃºncio - Party Finder", header)
+	local window = ModalWindow(PartyFinder.config.createModalId, "Criar Anúncio - Party Finder", header)
 	for i = 1, #PartyFinder.config.presets do
 		local p = PartyFinder.config.presets[i]
 		local shareText = p.shareXp and "Shared XP" or "Sem Shared XP"

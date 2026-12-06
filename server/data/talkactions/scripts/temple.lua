@@ -18,31 +18,31 @@ end
 
 function onSay(player, words, param)
 	if player:isPzLocked() then
-		player:sendCancelMessage("VocÃª nÃ£o pode usar !temple enquanto estiver em combate.")
+		player:sendCancelMessage("Você não pode usar !temple enquanto estiver em combate.")
 		return false
 	end
 
 	local skull = player:getSkull()
 	if skull == SKULL_RED or skull == SKULL_BLACK then
-		player:sendCancelMessage("VocÃª nÃ£o pode usar !temple com caveira vermelha ou preta.")
+		player:sendCancelMessage("Você não pode usar !temple com caveira vermelha ou preta.")
 		return false
 	end
 
 	local remaining = player:getStorageValue(COOLDOWN_STORAGE) - os.time()
 	if remaining > 0 then
-		player:sendCancelMessage("VocÃª poderÃ¡ usar !temple novamente em " .. formatRemainingTime(remaining) .. ".")
+		player:sendCancelMessage("Você poderá usar !temple novamente em " .. formatRemainingTime(remaining) .. ".")
 		return false
 	end
 
 	local town = player:getTown()
 	if not town then
-		player:sendCancelMessage("VocÃª nÃ£o pertence a nenhuma cidade.")
+		player:sendCancelMessage("Você não pertence a nenhuma cidade.")
 		return false
 	end
 
 	local templePosition = town:getTemplePosition()
 	if not templePosition then
-		player:sendCancelMessage("A posiÃ§Ã£o do templo da sua cidade estÃ¡ indisponÃ­vel.")
+		player:sendCancelMessage("A posição do templo da sua cidade está indisponível.")
 		return false
 	end
 
@@ -50,6 +50,6 @@ function onSay(player, words, param)
 	player:teleportTo(templePosition)
 	templePosition:sendMagicEffect(CONST_ME_TELEPORT)
 	player:setStorageValue(COOLDOWN_STORAGE, os.time() + COOLDOWN_SECONDS)
-	player:sendTextMessage(MESSAGE_INFO_DESCR, "VocÃª foi teleportado ao templo da sua cidade.")
+	player:sendTextMessage(MESSAGE_INFO_DESCR, "Você foi teleportado ao templo da sua cidade.")
 	return false
 end

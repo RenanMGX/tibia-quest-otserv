@@ -18,7 +18,7 @@ DailyReward.config = {
 	days = {
 		[1] = {
 			title = "Dia 1 - Kit de Suprimentos",
-			shortDesc = "Po√ß√µes da sua voca√ß√£o",
+			shortDesc = "PoÁıes da sua vocaÁ„o",
 			supplies = true
 		},
 		[2] = {
@@ -28,28 +28,28 @@ DailyReward.config = {
 			items = { {2789, 15} }
 		},
 		[3] = {
-			title = "Dia 3 - B√¥nus de Treino",
+			title = "Dia 3 - BÙnus de Treino",
 			shortDesc = "+25% Skill/ML por 1h",
 			skillBoost = { percent = 25, minutes = 60 }
 		},
 		[4] = {
-			title = "Dia 4 - XP Boost Tempor√°rio",
+			title = "Dia 4 - XP Boost Tempor·rio",
 			shortDesc = "+20% XP por 1h",
 			xpBoost = { percent = 20, minutes = 60 }
 		},
 		[5] = {
 			title = "Dia 5 - Stamina + Suprimentos",
-			shortDesc = "+2h Stamina e po√ß√µes da voca√ß√£o",
+			shortDesc = "+2h Stamina e poÁıes da vocaÁ„o",
 			staminaMinutes = 120,
 			supplies = true
 		},
 		[6] = {
-			title = "Dia 6 - Treino Avan√ßado",
+			title = "Dia 6 - Treino AvanÁado",
 			shortDesc = "+35% Skill/ML por 2h",
 			skillBoost = { percent = 35, minutes = 120 }
 		},
 		[7] = {
-			title = "Dia 7 - Grande Pr√™mio Semanal",
+			title = "Dia 7 - Grande PrÍmio Semanal",
 			shortDesc = "+30% XP por 2h, +2h Stamina e 50x Brown Mushroom",
 			xpBoost = { percent = 30, minutes = 120 },
 			staminaMinutes = 120,
@@ -213,7 +213,7 @@ end
 function DailyReward.claim(player)
 	local status = DailyReward.getStatus(player)
 	if not status.canClaim then
-		return false, "Voc√™ j√° resgatou sua recompensa de hoje! Pr√≥ximo resgate em " .. DailyReward.formatDuration(DailyReward.getSecondsUntilReset()) .. "."
+		return false, "VocÍ j· resgatou sua recompensa de hoje! PrÛximo resgate em " .. DailyReward.formatDuration(DailyReward.getSecondsUntilReset()) .. "."
 	end
 
 	local s = DailyReward.config.storages
@@ -288,7 +288,7 @@ function DailyReward.claim(player)
 	player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 
 	local summary = string.format(
-		"[Daily Reward] %s resgatado (Sequ√™ncia: %d dia(s))! Voc√™ recebeu: %s.",
+		"[Daily Reward] %s resgatado (SequÍncia: %d dia(s))! VocÍ recebeu: %s.",
 		reward.title,
 		newStreak,
 		table.concat(received, ", ")
@@ -303,17 +303,17 @@ function DailyReward.openWindow(player)
 	local skillRem, skillPct = DailyReward.getSkillBoostRemaining(player)
 
 	local lines = {
-		string.format("Sequ√™ncia atual: %d dia(s) | Recorde: %d dia(s)", status.currentStreak, status.bestStreak)
+		string.format("SequÍncia atual: %d dia(s) | Recorde: %d dia(s)", status.currentStreak, status.bestStreak)
 	}
 
 	if status.canClaim then
 		local reward = DailyReward.config.days[status.dayInCycle]
-		lines[#lines + 1] = "Dispon√≠vel hoje: " .. reward.title .. " (" .. reward.shortDesc .. ")"
+		lines[#lines + 1] = "DisponÌvel hoje: " .. reward.title .. " (" .. reward.shortDesc .. ")"
 		if status.extraBoostMinutes > 0 then
-			lines[#lines + 1] = string.format("B√¥nus de fidelidade ativo: +%d min nos boosts!", status.extraBoostMinutes)
+			lines[#lines + 1] = string.format("BÙnus de fidelidade ativo: +%d min nos boosts!", status.extraBoostMinutes)
 		end
 	else
-		lines[#lines + 1] = "Recompensa de hoje j√° resgatada! Pr√≥xima em " .. DailyReward.formatDuration(DailyReward.getSecondsUntilReset()) .. "."
+		lines[#lines + 1] = "Recompensa de hoje j· resgatada! PrÛxima em " .. DailyReward.formatDuration(DailyReward.getSecondsUntilReset()) .. "."
 	end
 
 	if xpRem > 0 then
@@ -325,7 +325,7 @@ function DailyReward.openWindow(player)
 
 	local window = ModalWindow(
 		DailyReward.config.modalId,
-		"Daily Reward - Recompensa Di√°ria",
+		"Daily Reward - Recompensa Di·ria",
 		table.concat(lines, "\n")
 	)
 

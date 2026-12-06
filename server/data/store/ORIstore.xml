@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="iso-8859-1"?>
 <store>
 	
 	 <!-- CUSTOM -->
@@ -216,7 +216,7 @@
 		<offer name="Mage Outfit Addon 2" price="200" icons="Mage2.png" description="Each outfit can be upgraded further by activating so-called addons. Addons are additional acessories which you can buy to enhance your basic outfit.&#10;Here you can purchase an addon for the outfit &quot;Mage&quot;. Note that addons are only available if you have purchased the basic outfit beforehand.&#10;Note: You will purchase the addon only for the character on which you are playing during the purchase in the Store." message="Thank you for your purchase! Your new outfit is now available.&#10;Show off the latest fashion!" script="outfits.lua" />
 		</category>	
 		
-	<!-- TIREI POR CAUSA DOS EVENTOS, NEGO VAI DAR TELEPORTE LÃ DE DENTRO -->
+	<!-- TIREI POR CAUSA DOS EVENTOS, NEGO VAI DAR TELEPORTE LÁ DE DENTRO -->
 	<!--<category name="Transportation" icons="Category_Transportation.png" description="Use a transportation service to save time.">
 	<offer name="Temple Teleport" price="1" icons="Product_Transportation_TempleTeleport.png" description="Need a quick way home? Buy this transportation service to get instantly teleported to your home temple 1x.&#10;&#10;Note, you cannot use this service while having a battle sign or a protection zone block. Further, the service will not work in no-logout zones or close to your home temple." message="Thank you for your purchase!&#10;You are now in your town temple." script="templeteleport.lua" /> 
 	</category>--> 
@@ -335,7 +335,7 @@
   <offer name="Yalahari Mask" price="4" icons="YalahariMask.png" description="(Arm: 5, magic level +2)." message="Thank you for buying this overpriced item." script="items.lua" />
   <offer name="Demon Helmet" price="4" icons="DemonHelmet.png" description="(Arm: 10)." message="Thank you for buying this overpriced item." script="items.lua" />
   <offer name="Elite Draken Helmet" price="6" icons="Elitedrakenhelmet.png" description="(Arm: 9, distance fighting +1, protection death +3%)." message="Thank you for buying this overpriced item." script="items.lua" />
-  <offer name="Depth Galea" price="8" icons="Depthgalea.png" description="(Arm: 8, speed +300 *, protection drowning +100%). O bÃ´nus de velocidade Ã© somente obtido se vocÃª comer um Coconut Shrimp Bake." message="Thank you for buying this overpriced item." script="items.lua" />
+  <offer name="Depth Galea" price="8" icons="Depthgalea.png" description="(Arm: 8, speed +300 *, protection drowning +100%). O bônus de velocidade é somente obtido se você comer um Coconut Shrimp Bake." message="Thank you for buying this overpriced item." script="items.lua" />
   <offer name="Golden Helmet" price="35" icons="Golden_Helmet.png" description="(Arm: 12)." message="Thank you for buying this overpriced item." script="items.lua" />
   <offer name="Werewolf Helmet" price="25" icons="WerewolfHelmet.png" description="(Arm: 9, speed +15)." message="Thank you for buying this overpriced item." script="items.lua" />
   </category> 

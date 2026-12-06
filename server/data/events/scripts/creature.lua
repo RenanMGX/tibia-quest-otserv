@@ -45,7 +45,7 @@ end
  
  local staminaBonus = {
     target = 'Training Monk',
-    period = 120000, -- perÃ­odo em milisegundos
+    period = 120000, -- período em milisegundos
     bonus = 1, -- stamina que ganha
     events = {}
 }

@@ -57,7 +57,7 @@ function onPrepareDeath(player, killer)
 		if killer and killer:isMonster() then
 			killer:say("DEAD!", TALKTYPE_MONSTER_SAY)
 		end
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Zombie Event] VocÃª foi eliminado pelos zumbis (sem perda de level, skills ou itens).")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Zombie Event] Você foi eliminado pelos zumbis (sem perda de level, skills ou itens).")
 		leaveZombieEvent(player, false)
 	end
 
