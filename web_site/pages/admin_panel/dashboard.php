@@ -15,7 +15,8 @@ $moduleIcons = array(
 	'permissions' => 'shield',
 	'user_activity' => 'pulse',
 	'item_search' => 'box',
-	'server_systems' => 'pulse'
+	'server_systems' => 'pulse',
+	'seasonal_events' => 'pulse'
 );
 
 $main_content .= '<div class="admin-shell">

@@ -1,0 +1,128 @@
+/* Seasonal Events Themes (Christmas & New Year) */
+
+#seasonal-particles-layer {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	overflow: hidden;
+	z-index: 9990;
+}
+
+.seasonal-particle {
+	position: absolute;
+	top: -24px;
+	user-select: none;
+	pointer-events: none;
+	will-change: transform, opacity;
+	animation-name: seasonalFall;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+}
+
+@keyframes seasonalFall {
+	0% {
+		transform: translate3d(0, -10px, 0) rotate(0deg);
+		opacity: 0;
+	}
+	10% {
+		opacity: 0.9;
+	}
+	90% {
+		opacity: 0.85;
+	}
+	100% {
+		transform: translate3d(var(--drift, 25px), 105vh, 0) rotate(360deg);
+		opacity: 0;
+	}
+}
+
+.seasonal-banner {
+	margin: 0 0 12px 0;
+	padding: 12px 16px;
+	border-radius: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+}
+
+.seasonal-banner-text strong {
+	display: block;
+	font-size: 14px;
+	margin-bottom: 3px;
+}
+
+.seasonal-banner-text span {
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+.seasonal-banner-badge {
+	padding: 5px 11px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: bold;
+	white-space: nowrap;
+}
+
+/* ==================== CHRISTMAS THEME ==================== */
+body.seasonal-theme-christmas {
+	background-color: #0b1e16 !important;
+}
+
+body.seasonal-theme-christmas #HeaderArtworkDiv::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(140, 20, 20, 0.28) 0%, rgba(15, 65, 35, 0.38) 100%);
+	pointer-events: none;
+}
+
+body.seasonal-theme-christmas .seasonal-banner {
+	background: linear-gradient(135deg, #7f1d1d 0%, #14532d 100%);
+	border: 2px solid #fbbf24;
+	color: #fffbeb;
+}
+
+body.seasonal-theme-christmas .seasonal-banner-badge {
+	background: #fbbf24;
+	color: #450a0a;
+}
+
+body.seasonal-theme-christmas .Box .BorderTitleText {
+	filter: hue-rotate(-35deg) saturate(1.25);
+}
+
+/* ==================== NEW YEAR THEME ==================== */
+body.seasonal-theme-new_year {
+	background-color: #090d1f !important;
+}
+
+body.seasonal-theme-new_year #HeaderArtworkDiv::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(15, 23, 62, 0.38) 0%, rgba(161, 98, 7, 0.28) 100%);
+	pointer-events: none;
+}
+
+body.seasonal-theme-new_year .seasonal-banner {
+	background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #854d0e 100%);
+	border: 2px solid #facc15;
+	color: #fefce8;
+}
+
+body.seasonal-theme-new_year .seasonal-banner-badge {
+	background: #facc15;
+	color: #0f172a;
+}
+
+body.seasonal-theme-new_year .Box .BorderTitleText {
+	filter: sepia(0.55) saturate(1.4) brightness(1.05);
+}

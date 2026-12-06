@@ -184,6 +184,10 @@ elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab
             )
         end
     end
+
+    if SeasonalEvents then
+        SeasonalEvents.onPlayerLogin(player)
+    end
    
     -- Events
     for i = 1, #events do

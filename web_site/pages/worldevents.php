@@ -72,4 +72,40 @@ $main_content .= '
 		</td>
 	</tr>
 </table>';
+
+if(class_exists('SeasonalEvents'))
+{
+	$seasonalStates = SeasonalEvents::getStates($SQL);
+	$main_content .= '<br>
+<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<tr bgcolor="' . $vdark . '">
+		<td class="white" colspan="2"><b>4. Eventos Sazonais Automáticos (Natal &amp; Ano Novo)</b></td>
+	</tr>
+	<tr bgcolor="' . $dark . '">
+		<td colspan="2">Durante alguns dias antes e depois das datas comemorativas, o site e o servidor entram automaticamente no clima festivo com bônus de XP e presentes diários!</td>
+	</tr>';
+
+	$sIdx = 0;
+	foreach($seasonalStates as $st)
+	{
+		$sIdx++;
+		$info = $st['info'];
+		$bg = ($sIdx % 2 === 1) ? $light : $dark;
+		$statusText = $st['active']
+			? '<span style="color:#1b5e20;font-weight:bold;">ATIVO AGORA</span>'
+			: '<span style="color:#666;">Agendado</span>';
+
+		$main_content .= '
+	<tr bgcolor="' . $bg . '">
+		<td width="28%"><b>' . htmlspecialchars($info['name']) . '</b><br><small>' . $statusText . '</small></td>
+		<td>
+			<b>Período:</b> ' . htmlspecialchars($info['period_label']) . '<br>
+			<b>Bônus:</b> +' . (int)$info['xp_bonus'] . '% XP global &bull; <b>Comando:</b> <code>' . htmlspecialchars($info['command']) . '</code><br>
+			<b>Recompensas:</b> ' . htmlspecialchars($info['rewards_summary']) . '
+		</td>
+	</tr>';
+	}
+
+	$main_content .= '</table>';
+}
 ?>

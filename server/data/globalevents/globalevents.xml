@@ -92,6 +92,7 @@
 	<globalevent type="startup" name="ServerStartup" script="startup.lua" />
 	<globalevent type="startup" name="SystemControlStartup" script="others/system_control.lua" />
 	<globalevent name="SystemControlPoll" interval="10000" script="others/system_control.lua" />
+	<globalevent name="SeasonalAtmosphere" interval="2000" script="others/seasonal_atmosphere.lua" />
 	<globalevent name="OnlineLottery" interval="7200000" script="others/lottery.lua" />
 	<globalevent name="HappyHour" time="21:00:00" script="others/happyhour.lua" />
 	<globalevent type="record" name="PlayerRecord" script="record.lua" />

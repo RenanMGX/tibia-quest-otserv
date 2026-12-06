@@ -27,6 +27,8 @@ else
 {
 
 }
+$activeSeasonalEvent = class_exists('SeasonalEvents') ? SeasonalEvents::getActiveEvent($SQL) : null;
+$seasonalBodyClass = $activeSeasonalEvent ? 'seasonal-theme-' . htmlspecialchars($activeSeasonalEvent['info']['key'], ENT_QUOTES, 'UTF-8') : '';
 ?>
 <?php
 if(!defined('INITIALIZED'))
@@ -46,6 +48,7 @@ if(!defined('INITIALIZED'))
   <?PHP echo $layout_header; ?>
   <link href="<?PHP echo $layout_name; ?>/basic.css" rel="stylesheet" type="text/css">
   <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261206" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
+  <link href="<?PHP echo $layout_name; ?>/seasonal.css?v=20261206-2" rel="stylesheet" type="text/css">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
   <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261203"></script>
   <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.2.25/angular.min.js"></script>
@@ -77,7 +80,7 @@ function showSpoiler(obj)
     }
     </script>
 </head>
-<body onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();">
+<body class="<?PHP echo $seasonalBodyClass; ?>" onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();">
 
  <div id="fb-root" ></div><script type="text/javascript" >
   window.fbAsyncInit = function() {
@@ -677,6 +680,15 @@ echo "</div>";
         <div id="ContentColumn">
           <div class="Content">
             <div id="ContentHelper">
+			<?PHP if($activeSeasonalEvent): ?>
+			<div class="seasonal-banner">
+				<div class="seasonal-banner-text">
+					<strong><?PHP echo htmlspecialchars($activeSeasonalEvent['info']['banner_title'], ENT_QUOTES, 'UTF-8'); ?></strong>
+					<span><?PHP echo htmlspecialchars($activeSeasonalEvent['info']['banner_desc'], ENT_QUOTES, 'UTF-8'); ?></span>
+				</div>
+				<div class="seasonal-banner-badge">+<?PHP echo (int)$activeSeasonalEvent['info']['xp_bonus']; ?>% XP &bull; <?PHP echo htmlspecialchars($activeSeasonalEvent['info']['command'], ENT_QUOTES, 'UTF-8'); ?></div>
+			</div>
+			<?PHP endif; ?>
 			<script type="text/javascript" src="<?PHP echo "$layout_name"; ?>/newsticker.js"></script>
 			<?PHP echo "$news_content"; ?>
     <div id="<?PHP echo $subtopic; ?>" class="Box">
@@ -843,5 +855,6 @@ function toggleMobileMenu() {
   }
 }
 </script>
+<script type="text/javascript" src="<?PHP echo $layout_name; ?>/seasonal.js?v=20261206"></script>
 </body>
 </html>

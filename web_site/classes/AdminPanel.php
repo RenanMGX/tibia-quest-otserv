@@ -51,7 +51,7 @@ class AdminPanel
 			if($this->permissionLevel >= self::PERM_ADMIN)
 			{
 				// Define accessible modules for admin users
-				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'tutors', 'staff_management', 'permissions', 'item_search', 'server_systems');
+				$this->accessibleModules = array('dashboard', 'accounts', 'character_management', 'audit_logs', 'news', 'tutors', 'staff_management', 'permissions', 'item_search', 'server_systems', 'seasonal_events');
 			}
 			elseif($this->permissionLevel >= self::PERM_MODERATOR)
 			{
@@ -291,6 +291,7 @@ class AdminPanel
 			'tutors' => array('name' => 'Tutores', 'icon' => 'book', 'access' => self::PERM_ADMIN),
 			'item_search' => array('name' => 'Pesquisar Itens', 'icon' => 'box', 'access' => self::PERM_ADMIN),
 			'server_systems' => array('name' => 'Sistemas & Servidor', 'icon' => 'sliders', 'access' => self::PERM_ADMIN),
+			'seasonal_events' => array('name' => 'Eventos Sazonais', 'icon' => 'calendar', 'access' => self::PERM_ADMIN),
 		);
 	}
 

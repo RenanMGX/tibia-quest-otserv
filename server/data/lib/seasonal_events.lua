@@ -1,0 +1,530 @@
+SeasonalEvents = SeasonalEvents or {}
+
+SeasonalEvents.events = {
+	christmas = {
+		key = "christmas",
+		name = "Evento de Natal",
+		shortName = "Natal",
+		command = "!natal",
+		startMonth = 12,
+		startDay = 20,
+		endMonth = 12,
+		endDay = 28,
+		xpBonusPercent = 25,
+		storageDaily = 50301,
+		effect = CONST_ME_GIFT_WRAPS,
+		secondaryEffect = CONST_ME_FIREWORK_RED,
+		startBroadcast = "[EVENTO DE NATAL] Ho Ho Ho! O Evento Sazonal de Natal começou! As cidades estão decoradas, todos ganham +25% XP e presentes diários! Digite !natal para resgatar seu presente de hoje.",
+		endBroadcast = "[EVENTO DE NATAL] O Evento Sazonal de Natal foi encerrado. Obrigado por celebrar conosco!",
+		loginMessage = "[EVENTO DE NATAL] Feliz Natal! Bônus ativo: +25% XP! Use !natal para ver ou resgatar seu presente diário.",
+		rewards = {
+			{ id = 6531, count = 1, name = "Santa Hat" },
+			{ id = 2688, count = 5, name = "Candy Cane" },
+			{ id = 2111, count = 10, name = "Snowball" },
+			{ id = 21399, count = 1, name = "Golden Raid Token" },
+			{ id = 9074, count = 1, name = "Mystery Box" },
+			{ id = 2160, count = 3, name = "Crystal Coin" }
+		}
+	},
+	new_year = {
+		key = "new_year",
+		name = "Evento de Ano Novo",
+		shortName = "Ano Novo",
+		command = "!anonovo",
+		startMonth = 12,
+		startDay = 29,
+		endMonth = 1,
+		endDay = 4,
+		xpBonusPercent = 35,
+		storageDaily = 50302,
+		effect = CONST_ME_FIREWORK_YELLOW,
+		secondaryEffect = CONST_ME_FIREWORK_BLUE,
+		startBroadcast = "[EVENTO DE ANO NOVO] Feliz Ano Novo! O Evento Sazonal de Réveillon começou! As cidades estão em festa, todos ganham +35% XP e recompensas diárias! Digite !anonovo para resgatar.",
+		endBroadcast = "[EVENTO DE ANO NOVO] O Evento Sazonal de Ano Novo foi encerrado. Desejamos um excelente ano a todos!",
+		loginMessage = "[EVENTO DE ANO NOVO] Feliz Ano Novo! Bônus ativo: +35% XP! Use !anonovo para ver ou resgatar sua recompensa diária.",
+		rewards = {
+			{ id = 6578, count = 1, name = "Party Hat" },
+			{ id = 6576, count = 5, name = "Fireworks Rocket" },
+			{ id = 6572, count = 1, name = "Party Trumpet" },
+			{ id = 21399, count = 2, name = "Golden Raid Token" },
+			{ id = 9074, count = 1, name = "Mystery Box" },
+			{ id = 2160, count = 5, name = "Crystal Coin" }
+		}
+	}
+}
+
+SeasonalEvents.DECOR_ACTION_ID = 50400 -- marca todo enfeite do evento (bloqueia mover/pegar em Player:onMoveItem)
+SeasonalEvents.SNOW_GROUND_ID = 670
+
+SeasonalEvents.modes = SeasonalEvents.modes or {}
+SeasonalEvents.updatedAt = SeasonalEvents.updatedAt or {}
+SeasonalEvents.lastActiveState = SeasonalEvents.lastActiveState or {}
+SeasonalEvents.initialized = SeasonalEvents.initialized or false
+SeasonalEvents.lastAmbientAt = SeasonalEvents.lastAmbientAt or 0
+SeasonalEvents.world = SeasonalEvents.world or { applied = nil, busy = false, token = 0, npcIds = {}, emitters = {}, tick = 0 }
+
+-- ============================================================
+-- Banco de dados / modo (auto, forced_on, forced_off)
+-- ============================================================
+
+function SeasonalEvents.ensureSchema()
+	db.query([[
+		CREATE TABLE IF NOT EXISTS `seasonal_events` (
+			`event_key` VARCHAR(32) NOT NULL,
+			`mode` VARCHAR(16) NOT NULL DEFAULT 'auto',
+			`updated_by` VARCHAR(64) NOT NULL DEFAULT '',
+			`updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY (`event_key`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	]])
+
+	for key, _ in pairs(SeasonalEvents.events) do
+		db.query(string.format(
+			"INSERT IGNORE INTO `seasonal_events` (`event_key`, `mode`, `updated_by`) VALUES (%s, 'auto', 'system');",
+			db.escapeString(key)
+		))
+	end
+end
+
+function SeasonalEvents.reload()
+	local resultId = db.storeQuery("SELECT `event_key`, `mode`, UNIX_TIMESTAMP(`updated_at`) AS `updated_ts` FROM `seasonal_events`;")
+	if resultId ~= false then
+		repeat
+			local key = result.getDataString(resultId, "event_key")
+			local mode = result.getDataString(resultId, "mode")
+			local updatedTs = result.getDataInt(resultId, "updated_ts")
+			SeasonalEvents.modes[key] = mode
+			SeasonalEvents.updatedAt[key] = updatedTs
+		until not result.next(resultId)
+		result.free(resultId)
+	end
+end
+
+function SeasonalEvents.isDateInWindow(ev, nowTable)
+	local md = nowTable.month * 100 + nowTable.day
+	local startMd = ev.startMonth * 100 + ev.startDay
+	local endMd = ev.endMonth * 100 + ev.endDay
+
+	if startMd <= endMd then
+		return md >= startMd and md <= endMd
+	end
+	-- Cruza a virada do ano (ex.: 29/12 .. 04/01)
+	return md >= startMd or md <= endMd
+end
+
+function SeasonalEvents.isEventActive(key)
+	local ev = SeasonalEvents.events[key]
+	if not ev then
+		return false
+	end
+
+	local mode = SeasonalEvents.modes[key] or "auto"
+	if mode == "forced_on" then
+		return true
+	elseif mode == "forced_off" then
+		return false
+	end
+
+	return SeasonalEvents.isDateInWindow(ev, os.date("*t"))
+end
+
+function SeasonalEvents.getActiveEventKey()
+	local activeKeys = {}
+	for key, _ in pairs(SeasonalEvents.events) do
+		if SeasonalEvents.isEventActive(key) then
+			activeKeys[#activeKeys + 1] = key
+		end
+	end
+
+	if #activeKeys == 0 then
+		return nil
+	elseif #activeKeys == 1 then
+		return activeKeys[1]
+	end
+
+	-- Mais de um ativo (admin forçou os dois): vale o alterado por último
+	local bestKey = activeKeys[1]
+	local bestTs = SeasonalEvents.updatedAt[bestKey] or 0
+	for i = 2, #activeKeys do
+		local k = activeKeys[i]
+		local ts = SeasonalEvents.updatedAt[k] or 0
+		if ts > bestTs then
+			bestKey = k
+			bestTs = ts
+		end
+	end
+	return bestKey
+end
+
+function SeasonalEvents.getExpMultiplier()
+	local activeKey = SeasonalEvents.getActiveEventKey()
+	if not activeKey then
+		return 1
+	end
+	return 1 + (SeasonalEvents.events[activeKey].xpBonusPercent / 100)
+end
+
+function SeasonalEvents.playEffectForAll(effectId)
+	local players = Game.getPlayers()
+	for i = 1, #players do
+		local p = players[i]
+		if p then
+			p:getPosition():sendMagicEffect(effectId)
+		end
+	end
+end
+
+-- ============================================================
+-- Mundo: decoração FIXA por cidade (dados em seasonal_layouts.lua,
+-- gerado a partir do mapa real por scripts/seasonal/generate_layouts.py)
+-- Tudo é aplicado/removido em lotes para não travar o servidor.
+-- ============================================================
+
+local SPAN_BATCH = 400
+
+local function runInBatches(fn, onDone)
+	local world = SeasonalEvents.world
+	local token = world.token
+	local co = coroutine.create(fn)
+
+	local function resume()
+		if world.token ~= token then
+			return
+		end
+		local ok, err = coroutine.resume(co)
+		if not ok then
+			print("[SeasonalEvents] erro no processamento em lote: " .. tostring(err))
+			world.busy = false
+			return
+		end
+		if coroutine.status(co) == "dead" then
+			onDone()
+		else
+			addEvent(resume, 120)
+		end
+	end
+	resume()
+end
+
+local function makeTicker()
+	local ops = 0
+	return function(cost)
+		ops = ops + (cost or 1)
+		if ops >= SPAN_BATCH then
+			ops = 0
+			coroutine.yield()
+		end
+	end
+end
+
+local function removeDecorItem(pos, itemId)
+	local tile = Tile(pos)
+	if not tile then
+		return
+	end
+	local items = tile:getItems()
+	if not items then
+		return
+	end
+	for i = 1, #items do
+		local it = items[i]
+		if it:getId() == itemId and it:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+			it:remove()
+			return
+		end
+	end
+end
+
+function SeasonalEvents.applyWorld(key, onDone)
+	local world = SeasonalEvents.world
+	local layout = SeasonalLayouts and SeasonalLayouts[key]
+	if not layout then
+		onDone()
+		return
+	end
+
+	world.emitters = {}
+	world.npcIds = {}
+
+	runInBatches(function()
+		local tick = makeTicker()
+		for _, city in pairs(layout) do
+			-- 1) neve no chão (somente cidades de clima frio)
+			for _, group in ipairs(city.snow) do
+				local d = group.d
+				for i = 1, #d, 3 do
+					local y, x0, x1 = d[i], d[i + 1], d[i + 2]
+					for x = x0, x1 do
+						local pos = Position(x, y, group.z)
+						local tile = Tile(pos)
+						local ground = tile and tile:getGround()
+						if ground and ground:getId() == group.orig then
+							Game.createItem(SeasonalEvents.SNOW_GROUND_ID, 1, pos)
+						end
+						tick()
+					end
+				end
+			end
+
+			-- 2) enfeites (praças, entradas das casas)
+			for _, it in ipairs(city.items) do
+				local pos = Position(it[1], it[2], it[3])
+				local tile = Tile(pos)
+				if tile and tile:getGround() then
+					local item = Game.createItem(it[4], 1, pos)
+					if item then
+						item:setActionId(SeasonalEvents.DECOR_ACTION_ID)
+					end
+				end
+				tick(2)
+			end
+
+			-- 3) NPCs temáticos na praça principal
+			for _, n in ipairs(city.npcs) do
+				local pos = Position(n[2], n[3], n[4])
+				local npc = Game.createNpc(n[1], pos, false, true)
+				if npc then
+					npc:setMasterPos(pos)
+					world.npcIds[#world.npcIds + 1] = npc:getId()
+					pos:sendMagicEffect(CONST_ME_TELEPORT)
+				end
+				tick(2)
+			end
+
+			-- 4) pontos de efeito (brilho da árvore / fogos), fixos por praça
+			for _, e in ipairs(city.emit) do
+				world.emitters[#world.emitters + 1] = { x = e[1], y = e[2], z = e[3], role = e[4] }
+			end
+		end
+	end, function()
+		world.applied = key
+		world.busy = false
+		print(string.format("[SeasonalEvents] Decoração '%s' aplicada às cidades.", key))
+	end)
+end
+
+function SeasonalEvents.clearWorld(key, onDone)
+	local world = SeasonalEvents.world
+	local layout = SeasonalLayouts and SeasonalLayouts[key]
+	world.emitters = {}
+
+	for i = 1, #world.npcIds do
+		local npc = Npc(world.npcIds[i])
+		if npc then
+			npc:getPosition():sendMagicEffect(CONST_ME_POFF)
+			npc:remove()
+		end
+	end
+	world.npcIds = {}
+
+	if not layout then
+		onDone()
+		return
+	end
+
+	runInBatches(function()
+		local tick = makeTicker()
+		for _, city in pairs(layout) do
+			for _, it in ipairs(city.items) do
+				removeDecorItem(Position(it[1], it[2], it[3]), it[4])
+				tick(2)
+			end
+			for _, group in ipairs(city.snow) do
+				local d = group.d
+				for i = 1, #d, 3 do
+					local y, x0, x1 = d[i], d[i + 1], d[i + 2]
+					for x = x0, x1 do
+						local pos = Position(x, y, group.z)
+						local tile = Tile(pos)
+						local ground = tile and tile:getGround()
+						if ground and ground:getId() == SeasonalEvents.SNOW_GROUND_ID then
+							Game.createItem(group.orig, 1, pos)
+						end
+						tick()
+					end
+				end
+			end
+		end
+	end, function()
+		print(string.format("[SeasonalEvents] Decoração '%s' removida das cidades.", key))
+		onDone()
+	end)
+end
+
+function SeasonalEvents.syncWorld()
+	local world = SeasonalEvents.world
+	if world.busy then
+		return
+	end
+
+	local desired = SeasonalEvents.getActiveEventKey()
+	if desired == world.applied then
+		return
+	end
+
+	world.busy = true
+	world.token = world.token + 1
+
+	local function applyDesired()
+		if desired then
+			SeasonalEvents.applyWorld(desired)
+		else
+			world.busy = false
+		end
+	end
+
+	if world.applied then
+		local old = world.applied
+		SeasonalEvents.clearWorld(old, function()
+			world.applied = nil
+			applyDesired()
+		end)
+	else
+		applyDesired()
+	end
+end
+
+-- Efeitos ambientais: SOMENTE em pontos fixos das praças e só quando há jogador por perto.
+local FIREWORKS = { CONST_ME_FIREWORK_YELLOW, CONST_ME_FIREWORK_RED, CONST_ME_FIREWORK_BLUE }
+
+function SeasonalEvents.runAtmosphereTick()
+	local world = SeasonalEvents.world
+	local key = world.applied
+	if not key or world.busy or #world.emitters == 0 then
+		return
+	end
+
+	world.tick = world.tick + 1
+	local n = world.tick
+
+	for i = 1, #world.emitters do
+		local e = world.emitters[i]
+		local fire = false
+		local effect
+		if key == "christmas" then
+			-- brilho de presentes na árvore da praça a cada ~6s (defasado por praça)
+			if e.role == 0 and (n + i) % 3 == 0 then
+				fire = true
+				effect = CONST_ME_GIFT_WRAPS
+			end
+		else
+			-- Ano Novo: o centro abre a sequência e os cantos respondem em seguida
+			if e.role == 0 and (n + i) % 6 == 0 then
+				fire = true
+				effect = FIREWORKS[(math.floor(n / 6) + i) % 3 + 1]
+			elseif e.role == 1 and (n + i) % 6 == 2 then
+				fire = true
+				effect = FIREWORKS[(math.floor(n / 6) + i + 1) % 3 + 1]
+			end
+		end
+
+		if fire then
+			local pos = Position(e.x, e.y, e.z)
+			local spectators = Game.getSpectators(pos, false, true, 11, 11, 8, 8)
+			if spectators and #spectators > 0 then
+				pos:sendMagicEffect(effect)
+			end
+		end
+	end
+end
+
+-- ============================================================
+-- Poll (a cada 10s via SystemControlPoll)
+-- ============================================================
+
+function SeasonalEvents.poll()
+	SeasonalEvents.reload()
+
+	if not SeasonalEvents.initialized then
+		for key, _ in pairs(SeasonalEvents.events) do
+			SeasonalEvents.lastActiveState[key] = SeasonalEvents.isEventActive(key)
+		end
+		SeasonalEvents.initialized = true
+		SeasonalEvents.syncWorld()
+		return
+	end
+
+	for key, ev in pairs(SeasonalEvents.events) do
+		local nowActive = SeasonalEvents.isEventActive(key)
+		local wasActive = SeasonalEvents.lastActiveState[key] == true
+
+		if nowActive ~= wasActive then
+			SeasonalEvents.lastActiveState[key] = nowActive
+			if nowActive then
+				Game.broadcastMessage(ev.startBroadcast, MESSAGE_STATUS_WARNING)
+			else
+				Game.broadcastMessage(ev.endBroadcast, MESSAGE_STATUS_WARNING)
+			end
+		end
+	end
+
+	SeasonalEvents.syncWorld()
+
+	-- Lembrete a cada 30 minutos enquanto houver evento ativo
+	local activeKey = SeasonalEvents.getActiveEventKey()
+	if activeKey and (os.time() - SeasonalEvents.lastAmbientAt) >= 1800 then
+		SeasonalEvents.lastAmbientAt = os.time()
+		local ev = SeasonalEvents.events[activeKey]
+		Game.broadcastMessage(
+			string.format("[%s] Evento Sazonal ativo! (+%d%% XP) Use %s para resgatar sua recompensa diária!", string.upper(ev.shortName), ev.xpBonusPercent, ev.command),
+			MESSAGE_EVENT_ADVANCE
+		)
+	end
+end
+
+-- ============================================================
+-- Recompensas diárias / login
+-- ============================================================
+
+function SeasonalEvents.claimDailyGift(player, key)
+	local ev = SeasonalEvents.events[key]
+	if not ev then
+		return false, "Evento inválido."
+	end
+
+	if not SeasonalEvents.isEventActive(key) then
+		return false, string.format("O %s não está ativo no momento.", ev.name)
+	end
+
+	local todayCode = tonumber(os.date("%Y%m%d"))
+	local lastClaim = player:getStorageValue(ev.storageDaily)
+	if lastClaim == todayCode then
+		return false, string.format("Você já resgatou sua recompensa diária do %s hoje! Volte amanhã.", ev.name)
+	end
+
+	local deliveredNames = {}
+	for i = 1, #ev.rewards do
+		local r = ev.rewards[i]
+		local item = player:addItem(r.id, r.count, true)
+		if item then
+			deliveredNames[#deliveredNames + 1] = string.format("%dx %s", r.count, r.name)
+		end
+	end
+
+	player:setStorageValue(ev.storageDaily, todayCode)
+	player:getPosition():sendMagicEffect(ev.effect)
+	player:getPosition():sendMagicEffect(ev.secondaryEffect)
+
+	local rewardList = table.concat(deliveredNames, ", ")
+	player:sendTextMessage(
+		MESSAGE_EVENT_ADVANCE,
+		string.format("[%s] Você recebeu sua recompensa diária: %s!", ev.name, rewardList)
+	)
+	return true, rewardList
+end
+
+function SeasonalEvents.onPlayerLogin(player)
+	local activeKey = SeasonalEvents.getActiveEventKey()
+	if not activeKey then
+		return
+	end
+
+	local ev = SeasonalEvents.events[activeKey]
+	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, ev.loginMessage)
+	player:getPosition():sendMagicEffect(ev.effect)
+
+	local todayCode = tonumber(os.date("%Y%m%d"))
+	if player:getStorageValue(ev.storageDaily) ~= todayCode then
+		SeasonalEvents.claimDailyGift(player, activeKey)
+	end
+end

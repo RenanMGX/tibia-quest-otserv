@@ -267,6 +267,14 @@ function Player:onGainExperience(source, exp, rawExp)
 		end
 	end
 
+	-- Eventos Sazonais (Natal / Ano Novo)
+	if SeasonalEvents then
+		local seasonalMult = SeasonalEvents.getExpMultiplier()
+		if seasonalMult > 1 then
+			exp = exp * seasonalMult
+		end
+	end
+
 	return exp
 end
 
@@ -301,6 +309,12 @@ end
 
 local exhaust = { } -- SSA exhaust
 function Player:onMoveItem(item, count, fromPosition, toPosition)
+
+	-- Enfeites dos Eventos Sazonais nao podem ser movidos/pegos
+	if SeasonalEvents and item:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+		self:sendCancelMessage("Esta decoracao do evento nao pode ser movida.")
+		return false
+	end
 
 --- LIONS ROCK START 
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<npc name="New Year Herald" script="New Year Herald.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="132" head="79" body="79" legs="82" feet="79" addons="3" />
+	<parameters>
+		<parameter key="module_shop" value="1" />
+		<parameter key="message_greet" value="Feliz Ano Novo, |PLAYERNAME|! Estou aqui para celebrar a virada com {presente} diário, {fogos} de artifício, {bonus} de XP e itens festivos ({trade})!" />
+		<parameter key="message_farewell" value="Que o novo ano traga muitas conquistas!" />
+		<parameter key="shop_buyable" value="
+			party hat,6578,500;
+			party trumpet,6572,250;
+			fireworks rocket,6576,100;
+			balloons,8705,300
+		" />
+	</parameters>
+</npc>

@@ -71,3 +71,5 @@ secrets/
 data/mysql/**
 !data/mysql/.gitkeep
 
+
+scripts/seasonal/*.pkl
