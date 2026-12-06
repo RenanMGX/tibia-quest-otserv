@@ -14,7 +14,7 @@ $main_content .= '
 	<tr bgcolor="' . $dark . '">
 		<td>
 			O <b>AutoLoot</b> permite coletar automaticamente itens e moedas dos monstros que você abate, tornando suas caçadas muito mais rápidas e práticas.<br><br>
-			Ele funciona diretamente dentro do jogo através do comando <b>!autoloot</b>, sem precisar instalar nada extra. Tudo que você configurar fica salvo automaticamente no seu personagem.
+			Ele funciona diretamente dentro do jogo através do comando <b>!autoloot</b> (que abre uma janela gráfica interativa) ou por comandos de texto no chat, sem precisar instalar nada extra. Tudo que você configurar fica salvo automaticamente no seu personagem.
 		</td>
 	</tr>
 </table>
@@ -47,7 +47,12 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td><b>!autoloot</b></td>
-		<td><code>!autoloot</code></td>
+		<td><code>!autoloot</code><br><code>!autoloot menu</code></td>
+		<td>Abre a <b>interface gráfica</b> do AutoLoot para ligar/desligar opções, adicionar itens da backpack ou por categorias, remover itens e limpar a lista.</td>
+	</tr>
+	<tr bgcolor="' . $dark . '">
+		<td><b>!autoloot help</b></td>
+		<td><code>!autoloot help</code></td>
 		<td>Exibe o resumo do seu status atual e a lista rápida de comandos no chat.</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
@@ -84,6 +89,11 @@ $main_content .= '
 		<td><b>!autoloot msg</b></td>
 		<td><code>!autoloot msg</code></td>
 		<td>Ativa ou desativa as mensagens de resumo do loot coletado no chat (ideal para manter o chat limpo em hunts rápidas).</td>
+	</tr>
+	<tr bgcolor="' . $light . '">
+		<td><b>!autoloot effect</b></td>
+		<td><code>!autoloot effect</code></td>
+		<td>Ativa ou desativa o efeito visual no corpo da criatura quando o AutoLoot coleta algum item.</td>
 	</tr>
 </table>
 <br>

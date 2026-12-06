@@ -8,21 +8,25 @@ local function sendHelp(player)
 
 	local lines = {
 		"=== Sistema de AutoLoot ===",
-		string.format("Status: %s | Moedas: %s | Avisos: %s | Lista: %d/%d",
+		string.format("Status: %s | Moedas: %s | Avisos: %s | Efeito: %s | Lista: %d/%d",
 			formatStatus(AutoLoot.isEnabled(player)),
 			formatStatus(AutoLoot.isGoldEnabled(player)),
 			formatStatus(AutoLoot.isMessagesEnabled(player)),
+			formatStatus(AutoLoot.isEffectEnabled(player)),
 			#items,
 			maxSlots
 		),
 		"Comandos disponíveis:",
+		"  !autoloot (ou !autoloot menu) - Abre a janela gráfica",
 		"  !autoloot on / off - Liga ou desliga o AutoLoot",
 		"  !autoloot add <nome ou id> - Adiciona um item na lista",
 		"  !autoloot remove <nome ou id> - Remove um item da lista",
 		"  !autoloot list - Mostra sua lista e configurações",
 		"  !autoloot clear - Limpa todos os itens da sua lista",
 		"  !autoloot gold - Liga/desliga coleta automática de moedas",
-		"  !autoloot msg - Liga/desliga mensagens de coleta no chat"
+		"  !autoloot msg - Liga/desliga mensagens de coleta no chat",
+		"  !autoloot effect - Liga/desliga efeito visual no corpo",
+		"  !autoloot help - Mostra esta lista de comandos no chat"
 	}
 
 	for i = 1, #lines do
@@ -36,17 +40,18 @@ local function sendList(player)
 
 	player:sendTextMessage(
 		MESSAGE_STATUS_CONSOLE_BLUE,
-		string.format("[AutoLoot] Status: %s | Moedas: %s | Avisos: %s | Itens: %d/%d",
+		string.format("[AutoLoot] Status: %s | Moedas: %s | Avisos: %s | Efeito: %s | Itens: %d/%d",
 			formatStatus(AutoLoot.isEnabled(player)),
 			formatStatus(AutoLoot.isGoldEnabled(player)),
 			formatStatus(AutoLoot.isMessagesEnabled(player)),
+			formatStatus(AutoLoot.isEffectEnabled(player)),
 			#items,
 			maxSlots
 		)
 	)
 
 	if #items == 0 then
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sua lista está vazia. Use !autoloot add <nome ou id> para adicionar itens.")
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sua lista está vazia. Use !autoloot para abrir o menu ou !autoloot add <nome ou id>.")
 		return
 	end
 
@@ -97,7 +102,12 @@ function onSay(player, words, param)
 
 	local action, arg = parseCommand(param)
 
-	if action == "" or action == "help" or action == "ajuda" then
+	if action == "" or action == "menu" or action == "gui" or action == "ui" or action == "janela" then
+		AutoLoot.openMainWindow(player)
+		return false
+	end
+
+	if action == "help" or action == "ajuda" then
 		sendHelp(player)
 		return false
 	end
@@ -171,6 +181,13 @@ function onSay(player, words, param)
 		return false
 	end
 
-	player:sendCancelMessage("Comando inválido. Digite !autoloot para ver os comandos disponíveis.")
+	if action == "effect" or action == "efeito" or action == "fx" then
+		local newState = not AutoLoot.isEffectEnabled(player)
+		AutoLoot.setEffectEnabled(player, newState)
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Efeito visual no corpo: " .. formatStatus(newState) .. ".")
+		return false
+	end
+
+	player:sendCancelMessage("Comando inválido. Digite !autoloot para abrir o menu ou !autoloot help para ver os comandos.")
 	return false
 end

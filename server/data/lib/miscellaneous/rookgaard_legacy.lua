@@ -3,8 +3,9 @@
 -- e recebeu sua vocacao diante da Oracle.
 --
 -- Recompensas:
---  * Outfit exclusivo "Ranger" com Full Addons 1 e 2 (cosmetico, permanente)
---  * Montaria exclusiva "Emperor Deer" (cosmetico, permanente)
+--  * Outfit "Citizen" com Full Addons 1 e 2 (cosmetico, permanente)
+--  * Outfit inicial da vocacao escolhida com Full Addons 1 e 2 (cosmetico, permanente)
+--  * Montaria "Donkey" (Burro) (cosmetico, permanente)
 --  * Bencao da Ilha: as 5 bencaos concedidas gratuitamente na partida
 --  * Vigor da Ilha: bonus permanente de vida, mana e capacidade, gravado no
 --    proprio personagem
@@ -18,9 +19,9 @@
 RookgaardLegacy = {
 	storage = Storage.RookgaardApprenticeReward,
 
-	outfits = {male = 684, female = 683},
+	citizenOutfits = {male = 128, female = 136},
 	addons = 3,
-	mountId = 74,
+	mountId = 13, -- Donkey
 
 	-- Memoria de Rookgaard
 	bonusMaxLevel = 50,     -- bonus ativo enquanto o nivel for MENOR que este valor
@@ -48,7 +49,7 @@ RookgaardLegacy = {
 	},
 }
 
-function RookgaardLegacy.grantVocationOutfit(player)
+function RookgaardLegacy.grantVocationOutfit(player, addons)
 	if not player then
 		return false
 	end
@@ -58,6 +59,10 @@ function RookgaardLegacy.grantVocationOutfit(player)
 	end
 	player:addOutfit(outfit.female)
 	player:addOutfit(outfit.male)
+	if addons and addons > 0 then
+		player:addOutfitAddon(outfit.female, addons)
+		player:addOutfitAddon(outfit.male, addons)
+	end
 	return true
 end
 
@@ -103,9 +108,9 @@ function RookgaardLegacy.grant(player)
 		return false
 	end
 
-	RookgaardLegacy.grantVocationOutfit(player)
-	player:addOutfitAddon(RookgaardLegacy.outfits.female, RookgaardLegacy.addons)
-	player:addOutfitAddon(RookgaardLegacy.outfits.male, RookgaardLegacy.addons)
+	RookgaardLegacy.grantVocationOutfit(player, RookgaardLegacy.addons)
+	player:addOutfitAddon(RookgaardLegacy.citizenOutfits.female, RookgaardLegacy.addons)
+	player:addOutfitAddon(RookgaardLegacy.citizenOutfits.male, RookgaardLegacy.addons)
 	player:addMount(RookgaardLegacy.mountId)
 
 	for _, blessing in ipairs(RookgaardLegacy.blessings) do
@@ -124,7 +129,7 @@ function RookgaardLegacy.grant(player)
 	player:setStorageValue(RookgaardLegacy.storage, 1)
 
 	player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Rookgaard does not forget those who walked the long road. You have unlocked the exclusive Ranger outfit (with full addons) and the Emperor Deer mount.")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Rookgaard does not forget those who walked the long road. You have unlocked the Citizen outfit and your vocation outfit (both with full addons), plus the Donkey mount.")
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The island's blessing protects you (all 5 blessings).")
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The Vigor of the Island flows through you: +%d max health, +%d max mana and +%d oz capacity, bound to you forever.",
 		RookgaardLegacy.bonusHealth, RookgaardLegacy.bonusMana, RookgaardLegacy.bonusCapacity))

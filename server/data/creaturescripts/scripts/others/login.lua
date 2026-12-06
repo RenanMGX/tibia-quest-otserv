@@ -53,6 +53,7 @@ local events = {
     'KillCounter',
     'bless1',
     'AutoLoot',
+    'AutoLootModal',
     'DailyRewardModal',
     'TaskSystemKill',
     'TaskSystemModal',

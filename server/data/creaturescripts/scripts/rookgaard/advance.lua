@@ -13,7 +13,7 @@ function onAdvance(player, skill, oldLevel, newLevel)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
 			"Parabens! Voce alcancou o Nivel 8 e ja pode escolher sua classe e cidade! Suba ate o ultimo andar da Academia de Rookgaard e fale com a The Oracle (diga 'hi', 'yes', escolha Thais/Carlin/Venore e Knight/Paladin/Sorcerer/Druid).")
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE,
-			"[Legado de Rookgaard] Ao sair pela The Oracle, voce ganha o outfit Ranger Full, montaria Emperor Deer, 5 bencaos, +50 HP/Mana, +100 Cap e +20% XP/Skills ate o nivel 50! Digite !tutorial para ver o passo a passo.")
+			"[Legado de Rookgaard] Ao sair pela The Oracle, voce ganha o outfit Citizen Full, o outfit da sua classe Full, montaria Donkey (Burro), 5 bencaos, +50 HP/Mana, +100 Cap e +20% XP/Skills ate o nivel 50! Digite !tutorial para ver o passo a passo.")
 	elseif newLevel == 10 or newLevel == 20 or newLevel == 30 then
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
 			string.format("[Guia de Rookgaard] Voce esta no Nivel %d! Lembre-se de ir ate a The Oracle (topo da Academia) antes de passar do Nivel 31 para escolher sua classe e cidade. Digite !tutorial para ajuda.", newLevel))

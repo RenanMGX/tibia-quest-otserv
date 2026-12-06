@@ -25,3 +25,12 @@ function onKill(player, target)
 	addEvent(AutoLoot.scanCorpse, AutoLoot.config.scanDelayMs, player:getId(), target:getPosition(), corpseId, target:getName())
 	return true
 end
+
+function onModalWindow(player, modalWindowId, buttonId, choiceId)
+	if not AutoLoot then
+		return true
+	end
+
+	AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
+	return true
+end
