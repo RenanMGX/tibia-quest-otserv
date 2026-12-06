@@ -313,6 +313,10 @@ end
 
 local exhaust = { } -- SSA exhaust
 function Player:onMoveItem(item, count, fromPosition, toPosition)
+	if item:getActionId() == 50726 then
+		self:sendCancelMessage("Este baú não pode ser movido.")
+		return false
+	end
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
 		local allowed = false
 		if toPosition.x == CONTAINER_POSITION then

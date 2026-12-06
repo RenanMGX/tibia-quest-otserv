@@ -164,6 +164,7 @@
 	
 	<!-- Rookgaard -->
 	<action actionid="50725" script="rookgaard/oracle_scroll.lua" />
+	<action actionid="50726" script="rookgaard/sewer_torch_chest.lua" />
 	<action uniqueid="50081" script="rookgaard/rookgaard tutorial island/snakeHead.lua" />
 	<action itemid="8599" script="rookgaard/rookgaard tutorial island/ladderReqCockroachLegs.lua" />
 	<action itemid="8593" script="rookgaard/rookgaard tutorial island/cockroachDeadBody.lua" />

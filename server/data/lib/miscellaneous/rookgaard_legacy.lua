@@ -53,8 +53,8 @@ RookgaardLegacy = {
 		actionId = 50725,
 		storage = Storage.RookgaardOracleScroll or 50725,
 		oracleFootPos = Position(32104, 32191, 6),
-		name = "Pergaminho do Orï¿½culo",
-		description = "Uso ï¿½nico. Teleporta vocï¿½ diretamente para o pï¿½ da estï¿½tua da The Oracle em Rookgaard, sem restriï¿½ï¿½es. Pessoal e intransferï¿½vel.",
+		name = "Pergaminho do Oráculo",
+		description = "Uso único. Teleporta você diretamente para o pé da estátua da The Oracle em Rookgaard, sem restrições. Pessoal e intransferível.",
 	},
 
 	oracleScroll = {
@@ -62,8 +62,8 @@ RookgaardLegacy = {
 		actionId = 50725,
 		storage = Storage.RookgaardOracleScroll or 50725,
 		oracleFootPos = Position(32104, 32191, 6),
-		name = "Pergaminho do OrÃ¡culo",
-		description = "Uso Ãºnico. Teleporta vocÃª diretamente para o pÃ© da estÃ¡tua da The Oracle em Rookgaard, sem restriÃ§Ãµes. Pessoal e intransferÃ­vel.",
+		name = "Pergaminho do Oráculo",
+		description = "Uso único. Teleporta você diretamente para o pé da estátua da The Oracle em Rookgaard, sem restrições. Pessoal e intransferível.",
 	},
 }
 
@@ -159,7 +159,7 @@ function RookgaardLegacy.grantOracleScroll(player)
 	local scroll = player:addItem(cfg.itemId, 1, false)
 	if not scroll then
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
-			"[The Oracle] Seu inventï¿½rio estï¿½ cheio! Libere 1 espaï¿½o na mochila e relogue para receber o Pergaminho do Orï¿½culo.")
+			"[The Oracle] Seu inventário está cheio! Libere 1 espaço na mochila e relogue para receber o Pergaminho do Oráculo.")
 		return false
 	end
 
@@ -169,9 +169,9 @@ function RookgaardLegacy.grantOracleScroll(player)
 	player:setStorageValue(cfg.storage, 1)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"Vocï¿½ recebeu o [Pergaminho do Orï¿½culo] no seu inventï¿½rio! Use-o a qualquer momento para ser teleportado diretamente para o pï¿½ da estï¿½tua da The Oracle, sem restriï¿½ï¿½es.")
+		"Você recebeu o [Pergaminho do Oráculo] no seu inventário! Use-o a qualquer momento para ser teleportado diretamente para o pé da estátua da The Oracle, sem restrições.")
 	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
-		"[Pergaminho do Orï¿½culo] Este item ï¿½ de uso ï¿½nico (some ao usar), nï¿½o pode ser jogado no chï¿½o nem repassado a outro jogador, e serï¿½ apagado se vocï¿½ for para Main sem usï¿½-lo.")
+		"[Pergaminho do Oráculo] Este item é de uso único (some ao usar), não pode ser jogado no chão nem repassado a outro jogador, e será apagado se você for para Main sem usá-lo.")
 	return true
 end
 
@@ -243,7 +243,7 @@ function RookgaardLegacy.grantOracleScroll(player)
 	local scroll = player:addItem(cfg.itemId, 1, false)
 	if not scroll then
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
-			"[The Oracle] Seu inventÃ¡rio estÃ¡ cheio! Libere 1 espaÃ§o na mochila e relogue para receber o Pergaminho do OrÃ¡culo.")
+			"[The Oracle] Seu inventário está cheio! Libere 1 espaço na mochila e relogue para receber o Pergaminho do Oráculo.")
 		return false
 	end
 
@@ -253,9 +253,9 @@ function RookgaardLegacy.grantOracleScroll(player)
 	player:setStorageValue(cfg.storage, 1)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"VocÃª recebeu o [Pergaminho do OrÃ¡culo] no seu inventÃ¡rio! Use-o a qualquer momento para ser teleportado diretamente para o pÃ© da estÃ¡tua da The Oracle, sem restriÃ§Ãµes.")
+		"Você recebeu o [Pergaminho do Oráculo] no seu inventário! Use-o a qualquer momento para ser teleportado diretamente para o pé da estátua da The Oracle, sem restrições.")
 	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
-		"[Pergaminho do OrÃ¡culo] Este item Ã© de uso Ãºnico (some ao usar), nÃ£o pode ser jogado no chÃ£o nem repassado a outro jogador, e serÃ¡ apagado se vocÃª for para Main sem usÃ¡-lo.")
+		"[Pergaminho do Oráculo] Este item é de uso único (some ao usar), não pode ser jogado no chão nem repassado a outro jogador, e será apagado se você for para Main sem usá-lo.")
 	return true
 end
 

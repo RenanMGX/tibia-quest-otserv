@@ -7,7 +7,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	if player:getVocation():getId() ~= 0 then
 		item:remove(1)
-		player:sendCancelMessage("Este pergaminho sï¿½ pode ser usado antes de escolher uma classe em Rookgaard.")
+		player:sendCancelMessage("Este pergaminho só pode ser usado antes de escolher uma classe em Rookgaard.")
 		return true
 	end
 
@@ -22,6 +22,6 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	item:remove(1)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"Vocï¿½ foi teleportado para o pï¿½ da estï¿½tua da The Oracle! Fale 'hi' para escolher sua classe e cidade.")
+		"Você foi teleportado para o pé da estátua da The Oracle! Fale 'hi' para escolher sua classe e cidade.")
 	return true
 end
