@@ -14,7 +14,8 @@
         <raid name="Draptor" file="Special/Draptor.xml" interval2="270" margin="10"/>
 	<raid name="Midnight Panther" file="Special/Midnight Panther.xml" interval2="280" margin="20"/>
 	<raid name="Undead Cavebear" file="Special/Undead Cavebear.xml" interval2="230" margin="20"/>
-	<raid name="Titanica" file="Special/Titanica.xml" interval2="240" margin="20"/>		
+	<raid name="Titanica" file="Special/Titanica.xml" interval2="240" margin="20"/>
+	<raid name="MantaRay" file="Special/MantaRay.xml" interval2="260" margin="20"/>
 		
 	<!-- Bosses -->
 	<raid name="The Pale Count" file="bosses/The Pale Count.xml" interval2="490" margin="60" /> 
@@ -91,7 +92,7 @@
 	<raid name="BarbaSvar" file="new/barba_svar.xml" interval2="500" margin="80" />
 	<raid name="Beetles" file="new/beetles.xml" interval2="500" margin="70" />
 	<raid name="Cyclops" file="new/cyc.xml" interval2="500" margin="30" />
-	<!--<raid name="Gnarlhounds" file="new/gnarlhounds.xml" interval2="500" margin="20" />-->
+	<raid name="Gnarlhounds" file="new/gnarlhounds.xml" interval2="500" margin="20" />
 	<raid name="GoEdron" file="new/goblins_edron.xml" interval2="500" margin="90" />
 	<raid name="GoFemor" file="new/goblins_femor.xml" interval2="500" margin="70" />
 	<raid name="Hunters" file="new/hunters.xml" interval2="500" margin="65" />
@@ -104,10 +105,11 @@
 	<raid name="MNW" file="new/mnw.xml" interval2="500" margin="100" />
 	<raid name="Orcs" file="new/orcs.xml" interval2="500" margin="100" />
 	<raid name="Orcss" file="new/orcs2.xml" interval2="500" margin="100" />
-	<raid name="Pirates" file="new/pirates.xml" interval2="500" margin="60" />
+	<raid name="PiratesDarashia" file="new/pirates.xml" interval2="500" margin="60" />
 	<raid name="Priestesses" file="new/priestesses.xml" interval2="500" margin="70" />
 	<raid name="Sspawn" file="new/sspawn.xml" interval2="500" margin="60" />
 	<raid name="Terror" file="new/tbird.xml" interval2="500" margin="100" />
 	<raid name="Tigers" file="new/tigers.xml" interval2="500" margin="100" />
 	<raid name="Tortoise" file="new/tortoises.xml" interval2="500" margin="80" />
+	<raid name="Roshamuul" file="new/roshamuul.xml" interval2="420" margin="45" />
 </raids>
