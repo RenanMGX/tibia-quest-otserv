@@ -123,15 +123,18 @@ if not captureTheFlag then
  
     function Flag:remove()
         if not self.holder then
-            local flag = Tile(self:getPosition()):getItemById(self.id)
-            flag:remove()          
+            local tile = Tile(self:getPosition())
+            local flag = tile and tile:getItemById(self.id) or nil
+            if flag then
+                flag:remove()
+            end
         end
- 
+
         if self.event then
             stopEvent(self.event)
             self.event = nil
         end
- 
+
         self.currentPosition = nil
         self.holder = nil
     end
@@ -142,13 +145,16 @@ if not captureTheFlag then
  
     function Flag:doEffect()
         local position = self:getPosition()
-        local holder = Player(self.holder)
+        local holder = self.holder and Player(self.holder) or nil
         if holder then
-			holder:addCondition(captureTheFlag.teams[captureTheFlag.players[holder:getName()].team].outfitFlag)
+            local pInfo = captureTheFlag.players[holder:getName()]
+            if pInfo then
+                holder:addCondition(captureTheFlag.teams[pInfo.team].outfitFlag)
+            end
             position = holder:getPosition()
         end
         position:sendMagicEffect(CONST_ME_TUTORIALARROW)
- 
+
         self.event = addEvent(self.doEffect, self.effectPeriod, self)
     end
  
@@ -179,60 +185,79 @@ if not captureTheFlag then
     captureTheFlag.close = function()
         if not captureTheFlag.open then
             return true
-        end    
- 
-        for _, info in pairs(captureTheFlag.players) do
-            local player = Player(info.name)
-            captureTheFlag.onLeave(player)
         end
- 
+
+        local names = {}
+        for name in pairs(captureTheFlag.players) do
+            names[#names + 1] = name
+        end
+        for i = 1, #names do
+            local player = Player(names[i])
+            if player then
+                captureTheFlag.onLeave(player)
+            else
+                captureTheFlag.players[names[i]] = nil
+            end
+        end
+
         for _, team in ipairs(captureTheFlag.teams) do
             team.flag:remove()
             team.players = 0
             team.score = 0
         end
- 
+
         captureTheFlag.open = false
     end
- 
+
     captureTheFlag.round = function(team)
         if not captureTheFlag.open then
             return true
         end
- 
+
+        if not team and (captureTheFlag.teams[CTF_TEAM_A].players == 0 or captureTheFlag.teams[CTF_TEAM_B].players == 0) then
+            Game.broadcastMessage("[Capture The Flag] Evento cancelado por falta de participantes nos dois times.", MESSAGE_STATUS_WARNING)
+            captureTheFlag.close()
+            return true
+        end
+
         local winner
-        for _, team in ipairs(captureTheFlag.teams) do
-            team.flag:remove()
-            team.flag:drop(team.flag.position)
-            if team.score == captureTheFlag.goal then
-                winner = _
+        for idx, teamObj in ipairs(captureTheFlag.teams) do
+            teamObj.flag:remove()
+            teamObj.flag:drop(teamObj.flag.position)
+            if teamObj.score >= captureTheFlag.goal then
+                winner = idx
             end
         end
- 
+
         if not winner then
-            local status = 'Team A: ' .. captureTheFlag.teams[CTF_TEAM_A].score .. ' x Team B: ' .. captureTheFlag.teams[CTF_TEAM_B].score
+            local status = 'Time A: ' .. captureTheFlag.teams[CTF_TEAM_A].score .. ' x Time B: ' .. captureTheFlag.teams[CTF_TEAM_B].score
             if team then
-                status = string.format('Team %s has returned the flag and won the round. %s', team == CTF_TEAM_A and 'A' or 'B', status)
+                status = string.format('[Capture The Flag] Time %s marcou ponto! Placar: %s', team == CTF_TEAM_A and 'A (Vermelho)' or 'B (Azul)', status)
             end
             for _, info in pairs(captureTheFlag.players) do
                 local player = Player(info.name)
-                player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, status)
-                player:teleportTo(captureTheFlag.teams[info.team].base)
-				player:addCondition(captureTheFlag.teams[info.team].outfit)
-                info.state = CTF_STATE_FIGHT
+                if player then
+                    player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, status)
+                    player:teleportTo(captureTheFlag.teams[info.team].base)
+                    player:addCondition(captureTheFlag.teams[info.team].outfit)
+                    info.state = CTF_STATE_FIGHT
+                end
             end
         else
-            local status = 'Team ' .. (winner == CTF_TEAM_A and 'A' or 'B') .. ' has won!'
+            local status = '[Capture The Flag] Time ' .. (winner == CTF_TEAM_A and 'A (Vermelho)' or 'B (Azul)') .. ' venceu o evento!'
+            Game.broadcastMessage(status, MESSAGE_STATUS_WARNING)
             for _, info in pairs(captureTheFlag.players) do
                 local player = Player(info.name)
-                player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, status)
-                if info.team == winner then
-                    for i, reward in ipairs(captureTheFlag.rewards) do
-                        player:addItem(reward[1], reward[2])
+                if player then
+                    player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, status)
+                    if info.team == winner then
+                        for _, reward in ipairs(captureTheFlag.rewards) do
+                            player:addItem(reward[1], reward[2])
+                        end
                     end
                 end
             end
- 
+
             captureTheFlag.close()
         end
     end
@@ -250,6 +275,9 @@ if not captureTheFlag then
     end
  
     captureTheFlag.onJoin = function(player)
+        if captureTheFlag.players[player:getName()] then
+            return
+        end
         local info = {name = player:getName(), state = CTF_STATE_WAIT, flag = false}
         local playersA, playersB = captureTheFlag.teams[CTF_TEAM_A].players, captureTheFlag.teams[CTF_TEAM_B].players
         if playersA == playersB then
@@ -309,7 +337,10 @@ if not captureTheFlag then
         end
  
         player:teleportTo(captureTheFlag.exit)
-		player:removeCondition(CONDITION_OUTFIT)
+        player:addHealth(player:getMaxHealth())
+        player:addMana(player:getMaxMana())
+        player:removeCondition(CONDITION_INFIGHT)
+        player:removeCondition(CONDITION_OUTFIT)
         player:unregisterEvent('CTFHealthChange')
         player:unregisterEvent('CTFDeath')
     end
