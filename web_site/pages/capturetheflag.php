@@ -19,7 +19,7 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td width="28%"><b>Horários Automáticos</b></td>
-		<td>Todos os dias às <b>02:00</b>, <b>09:30</b> e <b>11:30</b> (horário do servidor).</td>
+		<td><b>Quartas-feiras</b> às <b>20:00</b> | <b>Sábados e Domingos</b> às <b>16:00</b> (horário do servidor).</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
 		<td><b>Onde Entrar</b></td>

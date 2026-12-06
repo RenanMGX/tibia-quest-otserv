@@ -14,6 +14,14 @@ function removeCaputaTp()
 end
 
 function onTime()
+	-- Quarta-feira (4) as 20:00 | Sabado (7) e Domingo (1) as 16:00
+	local now = os.date("*t")
+	local isWednesday20 = (now.wday == 4 and now.hour == 20)
+	local isWeekend16 = ((now.wday == 7 or now.wday == 1) and now.hour == 16)
+	if not isWednesday20 and not isWeekend16 then
+		return true
+	end
+
 	captureTheFlag.close()
 	captureTheFlag.start()
 	addEvent(captureTheFlag.round, 10 * 60 * 1000)

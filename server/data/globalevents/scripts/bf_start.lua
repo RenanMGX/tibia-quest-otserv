@@ -25,6 +25,12 @@ local function closeBattlefield()
 end
 
 function onTime(interval)
+	-- Sexta (6), Sabado (7) e Domingo (1) as 20:00
+	local wday = os.date("*t").wday
+	if wday ~= 6 and wday ~= 7 and wday ~= 1 then
+		return true
+	end
+
 	Game.broadcastMessage("Teleport for The BattleField Event was created in Event Room, you have 10 minutes for join if you want.")
 	local tp = Game.createItem(TELEPORT_ITEMID, 1, TELEPORT_POSITION)
 	if not tp then

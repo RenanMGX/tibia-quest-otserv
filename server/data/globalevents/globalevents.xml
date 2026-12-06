@@ -64,14 +64,12 @@
 	<!-- BattleField Event -->
 	<globalevent name="Zumbi_Event" time="17:00:00" script="ZE_globalevents.lua"/>
 	
-	<globalevent name="Capture The Flag" time="09:30:00" script="capture.lua" />
-	<globalevent name="Capture The Flag1" time="11:30:00" script="capture.lua" />
-	<globalevent name="Capture The Flag4" time="02:00:00" script="capture.lua" />
+	<globalevent name="Capture The Flag" time="20:00:00" script="capture.lua" />
+	<globalevent name="Capture The Flag1" time="16:00:00" script="capture.lua" />
 	
-	<globalevent name="BF_01" time="13:00:00" script="bf_start.lua" />
-	<globalevent name="BF_04" time="00:30:00" script="bf_start.lua" />
+	<globalevent name="BF_01" time="20:00:00" script="bf_start.lua" />
 
-	<!-- Last Man Standing -->
+	<!-- Last Man Standing (FDS 18:00) -->
 	<globalevent name="Last Man Standing" time="18:00:00" script="lms.lua"/>
 	<!--
 	<globalevent type="startup" name="NoBugBattle" script="battlefield/battlefieldstart.lua"/> 22:30 	
