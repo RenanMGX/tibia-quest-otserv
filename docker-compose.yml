@@ -26,6 +26,7 @@ services:
       - ./docker/mysql/entrypoint.sh:/usr/local/bin/otserver-mysql-entrypoint.sh:ro
     networks:
       - otserver-net
+    cpu_shares: 2048
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${MYSQL_USER}", "-p${MYSQL_PASSWORD}"]
@@ -147,9 +148,12 @@ services:
       - otserver-game-logs:/opt/otserver/logs
     networks:
       - otserver-net
+    # Prioridade maxima de CPU no kernel Linux (16x acima dos servicos secundarios)
+    # para que o loop principal do TFS nunca sofra engasgos durante downloads/acessos web
+    cpu_shares: 4096
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "nc", "-zv", "localhost", "${GAME_LOGIN_PORT}"]
+      test: ["CMD-SHELL", "pidof forgottenserver >/dev/null || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -164,6 +168,7 @@ services:
         GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
     container_name: otserver-client
+    cpu_shares: 256
     networks:
       - otserver-net
     restart: unless-stopped
@@ -176,6 +181,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.web
     container_name: otserver-web
+    cpu_shares: 512
     depends_on:
       otserver-db:
         condition: service_healthy
@@ -274,6 +280,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile.payment-worker
     container_name: otserver-payment-worker
+    cpu_shares: 256
     env_file:
       - .env
     depends_on:

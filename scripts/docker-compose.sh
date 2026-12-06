@@ -54,10 +54,10 @@ esac
 security_game_raw="${SECURITY_PROTECT_GAME:-$(read_env_var SECURITY_PROTECT_GAME)}"
 security_game_raw=$(printf '%s' "$security_game_raw" | tr '[:upper:]' '[:lower:]')
 case "$security_game_raw" in
-    ""|true|1|yes|on)
+    true|1|yes|on)
         security_protect_game="true"
         ;;
-    false|0|no|off)
+    ""|false|0|no|off)
         security_protect_game="false"
         ;;
     *)

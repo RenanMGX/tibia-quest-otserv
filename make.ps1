@@ -63,7 +63,7 @@ function Get-SecurityProtectGame {
         }
     }
     if ([string]::IsNullOrWhiteSpace($val)) {
-        return $true
+        return $false
     }
     switch ($val.ToLowerInvariant()) {
         "true"  { return $true }

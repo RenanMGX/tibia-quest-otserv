@@ -25,19 +25,20 @@ SECURITY_ATTACK_PHP_RATE_BURST="${SECURITY_ATTACK_PHP_RATE_BURST:-15}"
 SECURITY_ATTACK_HTTP_CONN_PER_IP="${SECURITY_ATTACK_HTTP_CONN_PER_IP:-25}"
 
 # Protecao do Download do Client (/download/client.zip)
-# Modo normal: experiencia fluida sem derrubar a rede
-SECURITY_CLIENT_DOWNLOAD_RATE="${SECURITY_CLIENT_DOWNLOAD_RATE:-4m}"
-SECURITY_CLIENT_DOWNLOAD_RATE_AFTER="${SECURITY_CLIENT_DOWNLOAD_RATE_AFTER:-2m}"
+# Limita banda para evitar bufferbloat na placa de rede da VPS (que geraria lag/jitter no jogo)
+SECURITY_CLIENT_DOWNLOAD_RATE="${SECURITY_CLIENT_DOWNLOAD_RATE:-2m}"
+SECURITY_CLIENT_DOWNLOAD_RATE_AFTER="${SECURITY_CLIENT_DOWNLOAD_RATE_AFTER:-512k}"
 SECURITY_CLIENT_DOWNLOAD_CONN_PER_IP="${SECURITY_CLIENT_DOWNLOAD_CONN_PER_IP:-2}"
-SECURITY_CLIENT_DOWNLOAD_CONN_TOTAL="${SECURITY_CLIENT_DOWNLOAD_CONN_TOTAL:-25}"
+SECURITY_CLIENT_DOWNLOAD_CONN_TOTAL="${SECURITY_CLIENT_DOWNLOAD_CONN_TOTAL:-10}"
 SECURITY_CLIENT_DOWNLOAD_REQ_LIMIT="${SECURITY_CLIENT_DOWNLOAD_REQ_LIMIT:-10r/m}"
 
-# Download em modo UNDER_ATTACK (economiza banda para manter site e jogo de pe)
-SECURITY_ATTACK_CLIENT_DOWNLOAD_RATE="${SECURITY_ATTACK_CLIENT_DOWNLOAD_RATE:-1m}"
+# Download em modo UNDER_ATTACK (economiza banda maxima para manter o jogo liso)
+SECURITY_ATTACK_CLIENT_DOWNLOAD_RATE="${SECURITY_ATTACK_CLIENT_DOWNLOAD_RATE:-512k}"
 SECURITY_ATTACK_CLIENT_DOWNLOAD_CONN_PER_IP="${SECURITY_ATTACK_CLIENT_DOWNLOAD_CONN_PER_IP:-1}"
-SECURITY_ATTACK_CLIENT_DOWNLOAD_CONN_TOTAL="${SECURITY_ATTACK_CLIENT_DOWNLOAD_CONN_TOTAL:-10}"
+SECURITY_ATTACK_CLIENT_DOWNLOAD_CONN_TOTAL="${SECURITY_ATTACK_CLIENT_DOWNLOAD_CONN_TOTAL:-5}"
 
-# Limites TCP do Game Server (Camada 4 - folgados para LAN/Wi-Fi compartilhado)
+# Por padrao false: jogadores conectam 100% direto no otserver-game (0 hops, 0 lag)
+SECURITY_PROTECT_GAME="${SECURITY_PROTECT_GAME:-false}"
 GAME_LOGIN_PORT="${GAME_LOGIN_PORT:-7171}"
 GAME_PROTOCOL_PORT="${GAME_PROTOCOL_PORT:-7172}"
 GAME_STATUS_PORT="${GAME_STATUS_PORT:-7171}"
@@ -46,7 +47,6 @@ GAME_CAST_PORT="${GAME_CAST_PORT:-7173}"
 SECURITY_GAME_LOGIN_CONN_PER_IP="${SECURITY_GAME_LOGIN_CONN_PER_IP:-20}"
 SECURITY_GAME_PROTOCOL_CONN_PER_IP="${SECURITY_GAME_PROTOCOL_CONN_PER_IP:-25}"
 SECURITY_GAME_CAST_CONN_PER_IP="${SECURITY_GAME_CAST_CONN_PER_IP:-20}"
-# Zero throttling no trafego de jogo (0 = ilimitado, sem delay de pacotes)
 SECURITY_GAME_UPLOAD_RATE="${SECURITY_GAME_UPLOAD_RATE:-0}"
 SECURITY_GAME_DOWNLOAD_RATE="${SECURITY_GAME_DOWNLOAD_RATE:-0}"
 
@@ -126,6 +126,59 @@ if [ "$GAME_STATUS_PORT" != "$GAME_LOGIN_PORT" ] && [ "$GAME_STATUS_PORT" != "$G
         proxy_pass \$game_status_upstream;
     }"
 fi
+
+STREAM_CONFIG_BLOCK=""
+case "$(printf '%s' "$SECURITY_PROTECT_GAME" | tr '[:upper:]' '[:lower:]')" in
+    true|1|yes|on)
+        STREAM_CONFIG_BLOCK="
+stream {
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    tcp_nodelay on;
+    proxy_socket_keepalive on;
+    proxy_buffer_size 16k;
+
+    limit_conn_zone \$binary_remote_addr zone=game_login_ip:10m;
+    limit_conn_zone \$binary_remote_addr zone=game_protocol_ip:10m;
+    limit_conn_zone \$binary_remote_addr zone=game_cast_ip:10m;
+
+    include /etc/nginx/stream.d/blacklist-stream.conf;
+
+    server {
+        listen ${GAME_LOGIN_PORT};
+        limit_conn game_login_ip ${SECURITY_GAME_LOGIN_CONN_PER_IP};
+        proxy_connect_timeout 5s;
+        proxy_timeout 60s;
+        proxy_upload_rate ${SECURITY_GAME_UPLOAD_RATE};
+        proxy_download_rate ${SECURITY_GAME_DOWNLOAD_RATE};
+        set \$game_login_upstream otserver-game:${GAME_LOGIN_PORT};
+        proxy_pass \$game_login_upstream;
+    }
+
+    server {
+        listen ${GAME_PROTOCOL_PORT};
+        limit_conn game_protocol_ip ${SECURITY_GAME_PROTOCOL_CONN_PER_IP};
+        proxy_connect_timeout 5s;
+        proxy_timeout 1800s;
+        proxy_upload_rate ${SECURITY_GAME_UPLOAD_RATE};
+        proxy_download_rate ${SECURITY_GAME_DOWNLOAD_RATE};
+        set \$game_protocol_upstream otserver-game:${GAME_PROTOCOL_PORT};
+        proxy_pass \$game_protocol_upstream;
+    }
+
+    server {
+        listen ${GAME_CAST_PORT};
+        limit_conn game_cast_ip ${SECURITY_GAME_CAST_CONN_PER_IP};
+        proxy_connect_timeout 5s;
+        proxy_timeout 1800s;
+        proxy_upload_rate ${SECURITY_GAME_UPLOAD_RATE};
+        proxy_download_rate ${SECURITY_GAME_DOWNLOAD_RATE};
+        set \$game_cast_upstream otserver-game:${GAME_CAST_PORT};
+        proxy_pass \$game_cast_upstream;
+    }${STATUS_STREAM_BLOCK}
+}"
+        ;;
+esac
 
 cat > /etc/nginx/nginx.conf <<EOF
 user nginx;
@@ -396,61 +449,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_read_timeout 60s;
         }
     }
-}
-
-# =============================================================================
-# PROTECAO TCP CAMADA 4 PARA O SERVIDOR DE JOGO (LOGIN / GAME / CAST)
-# Otimizado para ZERO LAG:
-# - tcp_nodelay on (desativa algoritmo de Nagle -> pacotes de passo/magia sem atraso)
-# - sem throttling por pacote (upload/download rate 0 por padrao)
-# - verificacao de limite/blacklist ocorre APENAS ao abrir a conexao TCP
-# =============================================================================
-stream {
-    resolver 127.0.0.11 valid=10s ipv6=off;
-
-    tcp_nodelay on;
-    proxy_socket_keepalive on;
-    proxy_buffer_size 16k;
-
-    limit_conn_zone \$binary_remote_addr zone=game_login_ip:10m;
-    limit_conn_zone \$binary_remote_addr zone=game_protocol_ip:10m;
-    limit_conn_zone \$binary_remote_addr zone=game_cast_ip:10m;
-
-    include /etc/nginx/stream.d/blacklist-stream.conf;
-
-    server {
-        listen ${GAME_LOGIN_PORT};
-        limit_conn game_login_ip ${SECURITY_GAME_LOGIN_CONN_PER_IP};
-        proxy_connect_timeout 5s;
-        proxy_timeout 60s;
-        proxy_upload_rate ${SECURITY_GAME_UPLOAD_RATE};
-        proxy_download_rate ${SECURITY_GAME_DOWNLOAD_RATE};
-        set \$game_login_upstream otserver-game:${GAME_LOGIN_PORT};
-        proxy_pass \$game_login_upstream;
-    }
-
-    server {
-        listen ${GAME_PROTOCOL_PORT};
-        limit_conn game_protocol_ip ${SECURITY_GAME_PROTOCOL_CONN_PER_IP};
-        proxy_connect_timeout 5s;
-        proxy_timeout 1800s;
-        proxy_upload_rate ${SECURITY_GAME_UPLOAD_RATE};
-        proxy_download_rate ${SECURITY_GAME_DOWNLOAD_RATE};
-        set \$game_protocol_upstream otserver-game:${GAME_PROTOCOL_PORT};
-        proxy_pass \$game_protocol_upstream;
-    }
-
-    server {
-        listen ${GAME_CAST_PORT};
-        limit_conn game_cast_ip ${SECURITY_GAME_CAST_CONN_PER_IP};
-        proxy_connect_timeout 5s;
-        proxy_timeout 1800s;
-        proxy_upload_rate ${SECURITY_GAME_UPLOAD_RATE};
-        proxy_download_rate ${SECURITY_GAME_DOWNLOAD_RATE};
-        set \$game_cast_upstream otserver-game:${GAME_CAST_PORT};
-        proxy_pass \$game_cast_upstream;
-    }${STATUS_STREAM_BLOCK}
-}
+}${STREAM_CONFIG_BLOCK}
 EOF
 
 echo "[SECURITY] Validando configuracao do Nginx..."
