@@ -156,6 +156,7 @@ $config['site']['shop_categories'] = array(
     "Itens" => array("id" => 2, "description" => "Sets Endgame e armas top-tier para dominar qualquer hunt.", "new" => 0, "enabled" => true),
     "Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
     "Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
+    "Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
 );
 
 # Database Connection String (for reference)

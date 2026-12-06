@@ -179,6 +179,8 @@ $config['site']['shop_categories'] = array(
     "Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
 	#Montarias
     "Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
+	#Outfits
+    "Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
 );
 
 # Admin Panel Config

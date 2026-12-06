@@ -1,6 +1,9 @@
 <link href="<?PHP echo $layout_name; ?>/shop.css" rel="stylesheet" type="text/css">
 
 <?php
+require_once __DIR__ . '/../config/shop_catalog.php';
+ensureShopCatalogSeeded($SQL);
+
 if ($logged) {
     $user_premium_points = $account_logged->getCustomField('premium_points');
     $staff_account = $SQL->query('SELECT type, page_access FROM accounts WHERE id = ' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
@@ -37,6 +40,9 @@ if ($logged) {
         $type = isset($offer['type']) ? $offer['type'] : 'item';
         if ($type === 'mount') {
             return './images/mounts/' . (int) $offer['item_id'] . '.gif';
+        }
+        if ($type === 'addon' || $type === 'outfit') {
+            return './images/addons/' . (int) $offer['item_id'] . '.gif';
         }
         return './images/items/' . (int) $offer['item_id'] . '.gif';
     }

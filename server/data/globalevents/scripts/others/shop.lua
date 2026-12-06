@@ -47,12 +47,18 @@ function onThink(interval, lastExecution)
 					end
 					player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Voce recebeu >> '.. item_name ..' << do WebShop em seu depot.')
 
-				-- ADDON
-				elseif offer_type == 'addon' then
-					player:addOutfitAddon(item_id, 3)
-					player:addOutfitAddon(item_count, 3)
+				-- ADDON / OUTFIT FULL
+				elseif offer_type == 'addon' or offer_type == 'outfit' then
+					if item_id > 0 then
+						player:addOutfit(item_id)
+						player:addOutfitAddon(item_id, 3)
+					end
+					if item_count > 0 then
+						player:addOutfit(item_count)
+						player:addOutfitAddon(item_count, 3)
+					end
 					player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
-					player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Voce recebeu >> '.. item_name ..' << do WebShop.')
+					player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Voce recebeu o outfit completo >> '.. item_name ..' << (Addons 1 e 2) do WebShop!')
 
 				-- MOUNT
 				elseif offer_type == 'mount' then
