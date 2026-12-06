@@ -248,9 +248,10 @@ services:
       CONTEUDOPAGO_SERVICE_ID: ${CONTEUDOPAGO_SERVICE_ID:-11253}
       CONTEUDOPAGO_POINTS: ${CONTEUDOPAGO_POINTS:-1}
       CONTEUDOPAGO_REPORT_URL: ${CONTEUDOPAGO_REPORT_URL:-}
-    ports:
-      - "${WEB_PORT}:80"
-      - "${WEB_PORT_SSL}:443"
+    # Portas HTTP/HTTPS do website sao configuradas automaticamente conforme TRAEFIK_MODE:
+    # - disabled (padrao): docker-compose.override.yml (expoe WEB_PORT e WEB_PORT_SSL)
+    # - bundled:           docker-compose.traefik.bundled.yml (Traefik proprio)
+    # - external:          docker-compose.traefik.external.yml (Traefik externo na VPS)
     volumes:
       - ./web_site:/var/www/html
       - ./docker/web/nginx.conf:/etc/nginx/nginx.conf:ro

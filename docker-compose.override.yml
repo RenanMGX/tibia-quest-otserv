@@ -1,0 +1,9 @@
+# Configuracao padrao (TRAEFIK_MODE=disabled)
+# Carregado automaticamente pelo Docker Compose quando executado sem flags -f,
+# mantendo o comportamento original do projeto sem Traefik.
+
+services:
+  otserver-web:
+    ports:
+      - "${WEB_PORT:-80}:80"
+      - "${WEB_PORT_SSL:-443}:443"

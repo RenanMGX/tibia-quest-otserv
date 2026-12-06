@@ -7,9 +7,61 @@ param(
 )
 
 # Variables
-$COMPOSE = "docker-compose"
 $PROJECT_NAME = "otserver"
 $DOCKER_NETWORK = "otserver-net"
+
+function Get-TraefikMode {
+    $mode = $env:TRAEFIK_MODE
+    if ([string]::IsNullOrWhiteSpace($mode) -and (Test-Path ".env")) {
+        $match = Get-Content ".env" | Where-Object { $_ -match '^\s*TRAEFIK_MODE\s*=' } | Select-Object -Last 1
+        if ($match) {
+            $mode = ($match -replace '^\s*TRAEFIK_MODE\s*=\s*', '') -replace '\s*#.*$', ''
+            $mode = $mode.Trim().Trim('"').Trim("'")
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($mode)) {
+        return "disabled"
+    }
+    return $mode.ToLowerInvariant()
+}
+
+function Invoke-Compose {
+    $ComposeArgs = $args
+
+    if (-not (Test-Path ".env")) {
+        Write-Host "[ERRO] Arquivo .env nao encontrado. Execute 'make.ps1 env-init' primeiro." -ForegroundColor Red
+        exit 1
+    }
+
+    $traefikMode = Get-TraefikMode
+    switch ($traefikMode) {
+        "disabled" { $overrideFile = "docker-compose.override.yml" }
+        "bundled"  { $overrideFile = "docker-compose.traefik.bundled.yml" }
+        "external" { $overrideFile = "docker-compose.traefik.external.yml" }
+        default {
+            Write-Host "[ERRO] TRAEFIK_MODE invalido no .env: '$traefikMode'. Valores aceitos: disabled, bundled, external." -ForegroundColor Red
+            exit 1
+        }
+    }
+
+    $baseArgs = @("-f", "docker-compose.yml", "-f", $overrideFile) + $ComposeArgs
+
+    if (Get-Command docker -ErrorAction SilentlyContinue) {
+        & docker compose version *> $null
+        if ($LASTEXITCODE -eq 0) {
+            & docker compose @baseArgs
+            return
+        }
+    }
+
+    if (Get-Command docker-compose -ErrorAction SilentlyContinue) {
+        & docker-compose @baseArgs
+        return
+    }
+
+    Write-Host "[ERRO] Docker Compose nao encontrado." -ForegroundColor Red
+    exit 1
+}
 
 function Show-Help {
     Write-Host "OTServer Docker Compose Makefile" -ForegroundColor Blue
@@ -17,6 +69,7 @@ function Show-Help {
     Write-Host ""
     Write-Host "INICIAR/PARAR:" -ForegroundColor Yellow
     Write-Host "  make.ps1 up              Iniciar todos os servicos"
+    Write-Host "  make.ps1 run             Iniciar com atualizacao instantanea do web"
     Write-Host "  make.ps1 down            Parar todos os servicos"
     Write-Host "  make.ps1 restart         Reiniciar todos os servicos"
     Write-Host "  make.ps1 stop            Parar sem remover containers"
@@ -38,6 +91,7 @@ function Show-Help {
     Write-Host "  make.ps1 logs-game       Ver logs do game server"
     Write-Host "  make.ps1 logs-web        Ver logs do website"
     Write-Host "  make.ps1 logs-db         Ver logs do banco"
+    Write-Host "  make.ps1 logs-traefik    Ver logs do Traefik proprio"
     Write-Host "  make.ps1 ps              Listar containers rodando"
     Write-Host ""
     Write-Host "SHELL/ACESSO:" -ForegroundColor Yellow
@@ -57,13 +111,17 @@ function Show-Help {
     Write-Host ""
     Write-Host "LIMPEZA:" -ForegroundColor Yellow
     Write-Host "  make.ps1 prune-images    Remover apenas imagens soltas"
+    Write-Host "  make.ps1 prune-docker    Remover recursos Docker nao usados e build cache"
     Write-Host "  make.ps1 clean           Remover containers nao usados"
     Write-Host "  make.ps1 clean-volumes   Remover volumes (DELETA DADOS)"
     Write-Host "  make.ps1 destroy         Remover tudo"
     Write-Host ""
     Write-Host "QUICK START:" -ForegroundColor Yellow
     Write-Host "  make.ps1 env-init        Criar .env a partir do template com senhas aleatorias"
+    Write-Host "  make.ps1 env-update      Adicionar variaveis novas do .env.example sem sobrescrever .env"
     Write-Host "  make.ps1 quickstart      validate + build + up + init + status"
+    Write-Host "  make.ps1 info            Mostrar informacoes do sistema e modo Traefik"
+    Write-Host "  make.ps1 version         Mostrar versoes do Docker e Compose"
     Write-Host ""
 }
 
@@ -75,134 +133,163 @@ function Execute-PruneImages {
     Write-Host "[OK] Dangling images removed; build cache preserved" -ForegroundColor Green
 }
 
+function Execute-PruneDocker {
+    Write-Host "Removing unused Docker resources..." -ForegroundColor Yellow
+    docker container prune -f
+    docker image prune -a -f
+    docker network prune -f
+    docker builder prune -a -f
+    Write-Host "[OK] Unused Docker resources removed; volumes preserved" -ForegroundColor Green
+}
+
 function Execute-Build {
     Write-Host "Building docker images..." -ForegroundColor Green
-    & $COMPOSE build
+    Invoke-Compose build
     Execute-PruneImages
     Write-Host "[OK] Images built" -ForegroundColor Green
 }
 
 function Execute-BuildFast {
     Write-Host "Building docker images (fast)..." -ForegroundColor Green
-    & $COMPOSE build
+    Invoke-Compose build
     Execute-PruneImages
     Write-Host "[OK] Images built" -ForegroundColor Green
 }
 
 function Execute-BuildUp {
-    Write-Host "Building and starting OTServer services..." -ForegroundColor Green
-    & $COMPOSE up --build -d
+    $traefikMode = Get-TraefikMode
+    Write-Host "Building and starting OTServer services (TRAEFIK_MODE=$traefikMode)..." -ForegroundColor Green
+    Invoke-Compose up -d otserver-db otserver-client
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Invoke-Compose up --build -d --remove-orphans otserver-game otserver-payment-worker otserver-web
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if ($traefikMode -eq "bundled") {
+        Write-Host "Starting bundled Traefik proxy..." -ForegroundColor Green
+        Invoke-Compose up -d otserver-traefik
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
     Execute-PruneImages
     Write-Host "[OK] Services started" -ForegroundColor Green
     Show-Status
 }
 
 function Execute-Up {
-    Write-Host "Starting OTServer services..." -ForegroundColor Green
-    & $COMPOSE up -d
+    $traefikMode = Get-TraefikMode
+    Write-Host "Starting OTServer services (TRAEFIK_MODE=$traefikMode)..." -ForegroundColor Green
+    Invoke-Compose up -d --remove-orphans
     Write-Host "[OK] Services started" -ForegroundColor Green
     Show-Status
 }
 
+function Execute-Run {
+    Execute-Up
+    Write-Host "Website live directory: ./web_site -> /var/www/html" -ForegroundColor Blue
+    Write-Host "Edit PHP, HTML, CSS or JS and refresh the browser" -ForegroundColor Blue
+}
+
 function Execute-Down {
     Write-Host "Stopping OTServer services..." -ForegroundColor Yellow
-    & $COMPOSE down
+    Invoke-Compose down --remove-orphans
     Write-Host "[OK] Services stopped" -ForegroundColor Green
 }
 
 function Execute-Stop {
     Write-Host "Stopping services..." -ForegroundColor Yellow
-    & $COMPOSE stop
+    Invoke-Compose stop
     Write-Host "[OK] Services stopped" -ForegroundColor Green
 }
 
 function Execute-Start {
     Write-Host "Starting services..." -ForegroundColor Green
-    & $COMPOSE start
+    Invoke-Compose start
     Write-Host "[OK] Services started" -ForegroundColor Green
 }
 
 function Execute-Restart {
     Write-Host "Restarting services..." -ForegroundColor Yellow
-    & $COMPOSE restart
+    Invoke-Compose restart
     Write-Host "[OK] Services restarted" -ForegroundColor Green
 }
 
 function Execute-StopGame {
     Write-Host "Stopping game server..." -ForegroundColor Yellow
-    & $COMPOSE stop otserver-game
+    Invoke-Compose stop otserver-game
     Write-Host "[OK] Game server stopped" -ForegroundColor Green
 }
 
 function Execute-StartGame {
     Write-Host "Starting game server..." -ForegroundColor Green
-    & $COMPOSE start otserver-game
+    Invoke-Compose start otserver-game
     Write-Host "[OK] Game server started" -ForegroundColor Green
 }
 
 function Execute-RestartGame {
     Write-Host "Restarting game server..." -ForegroundColor Yellow
-    & $COMPOSE restart otserver-game
+    Invoke-Compose restart otserver-game
     Write-Host "[OK] Game server restarted" -ForegroundColor Green
 }
 
 function Execute-BuildGame {
     Write-Host "Building game server image..." -ForegroundColor Green
-    & $COMPOSE build otserver-game
+    Invoke-Compose build otserver-game
     Execute-PruneImages
     Write-Host "[OK] Game server image built" -ForegroundColor Green
 }
 
 function Execute-BuildWeb {
     Write-Host "Building website image..." -ForegroundColor Green
-    & $COMPOSE build otserver-web
+    Invoke-Compose build otserver-web
     Execute-PruneImages
     Write-Host "[OK] Website image built" -ForegroundColor Green
 }
 
 function Execute-Logs {
-    & $COMPOSE logs -f
+    Invoke-Compose logs -f
 }
 
 function Execute-LogsGame {
-    & $COMPOSE logs -f otserver-game
+    Invoke-Compose logs -f otserver-game
 }
 
 function Execute-LogsWeb {
-    & $COMPOSE logs -f otserver-web
+    Invoke-Compose logs -f otserver-web
 }
 
 function Execute-LogsDb {
-    & $COMPOSE logs -f otserver-db
+    Invoke-Compose logs -f otserver-db
+}
+
+function Execute-LogsTraefik {
+    Invoke-Compose logs -f otserver-traefik
 }
 
 function Show-Status {
     Write-Host "OTServer Services Status:" -ForegroundColor Blue
-    & $COMPOSE ps
+    Invoke-Compose ps
 }
 
 function Show-PS {
     Write-Host "OTServer Services Status:" -ForegroundColor Blue
-    & $COMPOSE ps
+    Invoke-Compose ps
 }
 
 function Execute-ShellGame {
-    & $COMPOSE exec otserver-game bash
+    Invoke-Compose exec otserver-game bash
 }
 
 function Execute-ShellWeb {
-    & $COMPOSE exec otserver-web sh
+    Invoke-Compose exec otserver-web sh
 }
 
 function Execute-ShellDb {
     $env_content = Get-Content .env -ErrorAction SilentlyContinue
     $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
-    & $COMPOSE exec otserver-db mysql -u root -p"$mysql_root_password"
+    Invoke-Compose exec otserver-db mysql -u root -p"$mysql_root_password"
 }
 
 function Execute-Validate {
     Write-Host "Validating docker-compose.yml..." -ForegroundColor Green
-    $output = & $COMPOSE config 2>&1
+    $output = Invoke-Compose config 2>&1
     if ($LASTEXITCODE -eq 0) {
         Write-Host "[OK] Configuration is valid" -ForegroundColor Green
     } else {
@@ -215,16 +302,16 @@ function Execute-Test {
     Write-Host "Checking database connection..." -ForegroundColor Blue
     $env_content = Get-Content .env -ErrorAction SilentlyContinue
     $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
-    & $COMPOSE exec -T otserver-db mysqladmin ping -h localhost -uroot -p"$mysql_root_password"
+    Invoke-Compose exec -T otserver-db mysqladmin ping -h localhost -uroot -p"$mysql_root_password"
     
     Write-Host "Checking game server..." -ForegroundColor Blue
-    & $COMPOSE exec -T otserver-game nc -zv localhost 7171 2>&1 | Out-Null
+    Invoke-Compose exec -T otserver-game nc -zv localhost 7171 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Game server not ready yet" -ForegroundColor Yellow
     }
     
     Write-Host "Checking website..." -ForegroundColor Blue
-    & $COMPOSE exec -T otserver-web curl -f http://localhost/index.php 2> $null
+    Invoke-Compose exec -T otserver-web curl -f http://localhost/index.php 2> $null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "[OK] Website is responding" -ForegroundColor Green
     } else {
@@ -238,7 +325,7 @@ function Execute-Init {
         Write-Host "Loading database schema only..." -ForegroundColor Blue
         $env_content = Get-Content .env -ErrorAction SilentlyContinue
         $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
-        Get-Content "sources\schema.sql" | & $COMPOSE exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
+        Get-Content "sources\schema.sql" | Invoke-Compose exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
         Write-Host "[OK] Database schema initialized" -ForegroundColor Green
     } else {
         Write-Host "[ERROR] sources\schema.sql not found" -ForegroundColor Red
@@ -249,7 +336,7 @@ function Execute-DbMigrate {
     Write-Host "Applying website database migration..." -ForegroundColor Green
     $env_content = Get-Content .env -ErrorAction SilentlyContinue
     $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
-    Get-Content "sources\schema_website.sql" | & $COMPOSE exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
+    Get-Content "sources\schema_website.sql" | Invoke-Compose exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
     Write-Host "[OK] Website database migration applied" -ForegroundColor Green
 }
 
@@ -261,7 +348,7 @@ function Execute-DbBackup {
     $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $env_content = Get-Content .env -ErrorAction SilentlyContinue
     $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
-    & $COMPOSE exec -T otserver-db mysqldump -u root -p"$mysql_root_password" --all-databases | Out-File "backups\otserver-backup-$timestamp.sql"
+    Invoke-Compose exec -T otserver-db mysqldump -u root -p"$mysql_root_password" --all-databases | Out-File "backups\otserver-backup-$timestamp.sql"
     Write-Host "[OK] Backup created" -ForegroundColor Green
 }
 
@@ -275,7 +362,7 @@ function Execute-CleanVolumes {
     Write-Host "WARNING: This will delete all data in volumes!" -ForegroundColor Red
     $response = Read-Host "Are you sure? [y/N]"
     if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
-        & $COMPOSE down -v
+        Invoke-Compose down -v --remove-orphans
         if (Test-Path ".\data\mysql") {
             Remove-Item ".\data\mysql" -Recurse -Force
         }
@@ -290,7 +377,7 @@ function Execute-DbReset {
     Write-Host "WARNING: This permanently deletes .\data\mysql and every database record!" -ForegroundColor Red
     $response = Read-Host "Are you sure? [y/N]"
     if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
-        & $COMPOSE down
+        Invoke-Compose down --remove-orphans
         if (Test-Path ".\data\mysql") {
             Remove-Item ".\data\mysql" -Recurse -Force
         }
@@ -304,7 +391,7 @@ function Execute-DbReset {
 
 function Execute-Destroy {
     Write-Host "Destroying entire OTServer Docker setup..." -ForegroundColor Red
-    & $COMPOSE down -v
+    Invoke-Compose down -v --remove-orphans
     docker network rm $DOCKER_NETWORK 2> $null
     Write-Host "[OK] Complete destruction done" -ForegroundColor Green
 }
@@ -334,6 +421,33 @@ function Execute-EnvInit {
     }
 }
 
+function Execute-EnvUpdate {
+    if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+        & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\update-env.ps1"
+    } elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\update-env.ps1"
+    } else {
+        Write-Host "[ERRO] Nenhum PowerShell encontrado." -ForegroundColor Red
+    }
+}
+
+function Execute-Version {
+    Write-Host "Docker Versions:" -ForegroundColor Blue
+    docker --version
+    Invoke-Compose version
+}
+
+function Execute-Info {
+    Write-Host "OTServer System Information:" -ForegroundColor Blue
+    Write-Host "Project Name: $PROJECT_NAME"
+    Write-Host "Network: $DOCKER_NETWORK"
+    Write-Host "Traefik Mode: $(Get-TraefikMode)"
+    Write-Host ""
+    Execute-Version
+    Write-Host ""
+    Show-Status
+}
+
 # Main switch
 switch -CaseSensitive ($Command.ToLower()) {
     "help" { Show-Help }
@@ -341,6 +455,7 @@ switch -CaseSensitive ($Command.ToLower()) {
     "build-fast" { Execute-BuildFast }
     "build-up" { Execute-BuildUp }
     "up" { Execute-Up }
+    "run" { Execute-Run }
     "down" { Execute-Down }
     "stop" { Execute-Stop }
     "start" { Execute-Start }
@@ -354,6 +469,7 @@ switch -CaseSensitive ($Command.ToLower()) {
     "logs-game" { Execute-LogsGame }
     "logs-web" { Execute-LogsWeb }
     "logs-db" { Execute-LogsDb }
+    "logs-traefik" { Execute-LogsTraefik }
     "status" { Show-Status }
     "ps" { Show-PS }
     "shell-game" { Execute-ShellGame }
@@ -367,10 +483,14 @@ switch -CaseSensitive ($Command.ToLower()) {
     "db-reset" { Execute-DbReset }
     "clean" { Execute-Clean }
     "prune-images" { Execute-PruneImages }
+    "prune-docker" { Execute-PruneDocker }
     "clean-volumes" { Execute-CleanVolumes }
     "destroy" { Execute-Destroy }
     "quickstart" { Execute-QuickStart }
     "env-init" { Execute-EnvInit }
+    "env-update" { Execute-EnvUpdate }
+    "version" { Execute-Version }
+    "info" { Execute-Info }
     default {
         Write-Host "Unknown command: $Command" -ForegroundColor Red
         Write-Host ""

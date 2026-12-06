@@ -85,11 +85,19 @@ fi
 
 echo "[DEPLOY] Mapa validado: ${map_file}"
 
+traefik_mode=$(sh ./scripts/docker-compose.sh --traefik-mode)
+echo "[DEPLOY] Modo Traefik ativo: ${traefik_mode}"
+
 echo "[DEPLOY] Iniciando banco e cliente existentes..."
 sh ./scripts/docker-compose.sh up -d otserver-db otserver-client
 
 echo "[DEPLOY] Reconstruindo web, servidor de jogo e worker..."
-sh ./scripts/docker-compose.sh up --build -d otserver-game otserver-payment-worker otserver-web
+sh ./scripts/docker-compose.sh up --build -d --remove-orphans otserver-game otserver-payment-worker otserver-web
+
+if [ "$traefik_mode" = "bundled" ]; then
+    echo "[DEPLOY] Iniciando Traefik proprio (TRAEFIK_MODE=bundled)..."
+    sh ./scripts/docker-compose.sh up -d otserver-traefik
+fi
 
 container_map="/opt/otserver/data/world/${map_name}.otbm"
 if ! sh ./scripts/docker-compose.sh exec -T otserver-game test -f "$container_map"; then

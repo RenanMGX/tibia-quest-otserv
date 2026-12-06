@@ -1,6 +1,6 @@
-.PHONY: help env env-init deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
+.PHONY: help env env-init env-update deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
 	stop-game start-game restart-game build-game build-client build-web build-db build-web-fast build-web-fast-nocache \
-	logs logs-game logs-web logs-db status ps ps-detailed shell-game shell-web shell-db \
+	logs logs-game logs-web logs-db logs-traefik status ps ps-detailed shell-game shell-web shell-db \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
 
@@ -41,18 +41,26 @@ help: ## Show this help message
 
 # Docker Compose Commands
 build-up: ## Build docker images using cache and start services
-	@echo "$(GREEN)Building and starting OTServer services...$(RESET)"
-	@echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"
-	@echo "$(GREEN)Starting OTServer services...$(RESET)"
-	$(COMPOSE) up -d otserver-db otserver-client
-	$(COMPOSE) up --build -d otserver-game otserver-payment-worker otserver-web
+	@set -e; \
+	TRAEFIK_MODE=$$($(COMPOSE) --traefik-mode); \
+	echo "$(GREEN)Building and starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE)...$(RESET)"; \
+	echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"; \
+	echo "$(GREEN)Starting OTServer services...$(RESET)"; \
+	$(COMPOSE) up -d otserver-db otserver-client; \
+	$(COMPOSE) up --build -d --remove-orphans otserver-game otserver-payment-worker otserver-web; \
+	if [ "$$TRAEFIK_MODE" = "bundled" ]; then \
+		echo "$(GREEN)Starting bundled Traefik proxy...$(RESET)"; \
+		$(COMPOSE) up -d otserver-traefik; \
+	fi
 	@echo "$(GREEN)✓ Services started$(RESET)"
 	@$(MAKE) prune-images
 	@$(MAKE) status
 
 up: ## Start all services (docker-compose up -d)
-	@echo "$(GREEN)Starting OTServer services...$(RESET)"
-	$(COMPOSE) up -d
+	@set -e; \
+	TRAEFIK_MODE=$$($(COMPOSE) --traefik-mode); \
+	echo "$(GREEN)Starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE)...$(RESET)"; \
+	$(COMPOSE) up -d --remove-orphans
 	@echo "$(GREEN)✓ Services started$(RESET)"
 	@$(MAKE) status
 
@@ -62,7 +70,7 @@ run: up ## Start all services with live web file updates
 
 down: ## Stop all services (docker-compose down)
 	@echo "$(YELLOW)Stopping OTServer services...$(RESET)"
-	$(COMPOSE) down
+	$(COMPOSE) down --remove-orphans
 	@echo "$(GREEN)✓ Services stopped$(RESET)"
 
 stop: ## Stop services without removing containers
@@ -176,6 +184,9 @@ logs-web: ## Show website logs
 
 logs-db: ## Show database logs
 	$(COMPOSE) logs -f otserver-db
+
+logs-traefik: ## Show bundled Traefik logs (TRAEFIK_MODE=bundled)
+	$(COMPOSE) logs -f otserver-traefik
 
 # Status Commands
 status: ps ## Show services status (alias for ps)
@@ -303,6 +314,17 @@ env-init: ## Criar .env a partir de .env.example com senhas fortes aleatorias
 		echo "$(RED)Erro: scripts/init-env.sh nao encontrado e nem pwsh nem powershell.exe esta disponivel$(RESET)"; exit 1; \
 	fi
 
+env-update: ## Adicionar novas variaveis do .env.example no .env sem alterar valores existentes
+	@if [ -f ./scripts/update-env.sh ]; then \
+		sh ./scripts/update-env.sh; \
+	elif command -v pwsh >/dev/null 2>&1; then \
+		pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/update-env.ps1; \
+	elif command -v powershell.exe >/dev/null 2>&1; then \
+		powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\update-env.ps1; \
+	else \
+		echo "$(RED)Erro: scripts/update-env.sh nao encontrado e nem pwsh nem powershell.exe esta disponivel$(RESET)"; exit 1; \
+	fi
+
 env: ## Show environment variables from .env
 	@echo "$(BLUE)OTServer Environment Variables:$(RESET)"
 	@if [ -f .env ]; then cat .env | grep -v '^#' | grep -v '^$$'; else echo "$(RED)Erro: .env nao encontrado. Execute 'make env-init'$(RESET)"; exit 1; fi
@@ -322,6 +344,7 @@ info: ## Show full system information
 	@echo "$(BLUE)OTServer System Information:$(RESET)"
 	@echo "Project Name: $(PROJECT_NAME)"
 	@echo "Network: $(DOCKER_NETWORK)"
+	@echo "Traefik Mode: $$($(COMPOSE) --traefik-mode)"
 	@echo ""
 	@$(MAKE) version
 	@echo ""

@@ -22,16 +22,51 @@ if [ ! -f .env ]; then
     exit 1
 fi
 
+read_env_var() {
+    var_name="$1"
+    sed -n "s/^[[:space:]]*${var_name}[[:space:]]*=[[:space:]]*//p" .env \
+        | tr -d '\r' \
+        | tail -n 1 \
+        | sed -e 's/[[:space:]]*#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
+}
+
+traefik_mode="${TRAEFIK_MODE:-$(read_env_var TRAEFIK_MODE)}"
+traefik_mode=$(printf '%s' "$traefik_mode" | tr '[:upper:]' '[:lower:]')
+if [ -z "$traefik_mode" ]; then
+    traefik_mode="disabled"
+fi
+
+case "$traefik_mode" in
+    disabled)
+        compose_override_file="docker-compose.override.yml"
+        ;;
+    bundled)
+        compose_override_file="docker-compose.traefik.bundled.yml"
+        ;;
+    external)
+        compose_override_file="docker-compose.traefik.external.yml"
+        ;;
+    *)
+        echo "[ERRO] TRAEFIK_MODE invalido no .env: '${traefik_mode}'. Valores aceitos: disabled, bundled, external." >&2
+        exit 1
+        ;;
+esac
+
+if [ "${1:-}" = "--traefik-mode" ]; then
+    printf '%s\n' "$traefik_mode"
+    exit 0
+fi
+
 if command -v docker >/dev/null 2>&1; then
     if docker compose version >/dev/null 2>&1; then
-        exec docker compose "$@"
+        exec docker compose -f docker-compose.yml -f "$compose_override_file" "$@"
     fi
 elif command -v docker-compose >/dev/null 2>&1; then
-    exec docker-compose "$@"
+    exec docker-compose -f docker-compose.yml -f "$compose_override_file" "$@"
 fi
 
 if command -v docker-compose >/dev/null 2>&1; then
-    exec docker-compose "$@"
+    exec docker-compose -f docker-compose.yml -f "$compose_override_file" "$@"
 fi
 
 echo "[ERRO] Docker Compose nao encontrado. Instale o Docker Compose V2 ('docker compose') ou V1 ('docker-compose')." >&2
