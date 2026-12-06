@@ -38,7 +38,8 @@ WORKDIR ${OTSERVER_PATH}
 # Copy the config template and entrypoint script
 COPY docker/game/config.lua.template ${OTSERVER_PATH}/config.lua.template
 COPY docker/game/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh \
+    && chmod +x /entrypoint.sh
 
 # Copy and install admin CLI
 COPY docker/game/admin-cli.sh /usr/local/bin/admin

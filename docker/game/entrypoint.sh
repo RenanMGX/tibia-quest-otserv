@@ -8,10 +8,22 @@ OTSERVER_PATH="/opt/otserver"
 # Reload mounted .env if present so container restarts pick up updated values
 if [ -f "${OTSERVER_PATH}/.env" ]; then
     echo "Loading environment overrides from ${OTSERVER_PATH}/.env..."
-    set -a
-    # shellcheck disable=SC1090
-    source <(tr -d '\r' < "${OTSERVER_PATH}/.env")
-    set +a
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%$'\r'}"
+        if [[ -z "$line" || "$line" =~ ^[[:space:]]*# ]]; then
+            continue
+        fi
+        if [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$ ]]; then
+            key="${BASH_REMATCH[2]}"
+            val="${BASH_REMATCH[3]}"
+            if [[ "$val" == \"*\" && ${#val} -ge 2 ]]; then
+                val="${val:1:${#val}-2}"
+            elif [[ "$val" == \'*\' && ${#val} -ge 2 ]]; then
+                val="${val:1:${#val}-2}"
+            fi
+            export "${key}=${val}"
+        fi
+    done < "${OTSERVER_PATH}/.env"
 fi
 
 # Wait for MySQL to accept authenticated queries
