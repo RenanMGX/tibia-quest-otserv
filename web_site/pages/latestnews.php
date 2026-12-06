@@ -1,4 +1,5 @@
-<?php error_reporting(E_ALL || ~E_WARNING);
+<?php
+// News page & admin posting handlers
 $main_content .= '
 <div class="InnerTableContainer">
 	<table>
@@ -58,11 +59,115 @@ $main_content .= '
 if(!defined('INITIALIZED'))
 	exit;
 
-$tickerSql = $SQL->query("SELECT ");
+$access_admin = isset($config['site']['access_admin_panel']) ? (int) $config['site']['access_admin_panel'] : 9999;
+$access_news = isset($config['site']['access_news']) ? (int) $config['site']['access_news'] : $access_admin;
+$access_tickers = isset($config['site']['access_tickers']) ? (int) $config['site']['access_tickers'] : $access_admin;
+
+function renderNewsCharacterOptions($account_logged, $selectedCharId = 0)
+{
+	$players = $account_logged->getPlayers();
+	$playerCount = count($players);
+	if($playerCount === 0)
+		return '<option value="0" selected="selected">(No character - Admin)</option>';
+
+	$options = '<option value="0">(Choose character)</option>';
+	foreach($players as $player)
+	{
+		$playerId = (int) $player->getID();
+		$isSelected = ($selectedCharId > 0 && $playerId === (int) $selectedCharId) || ($selectedCharId === 0 && $playerCount === 1);
+		$options .= '<option value="' . $playerId . '"' . ($isSelected ? ' selected="selected"' : '') . '>' . htmlspecialchars($player->getName()) . '</option>';
+	}
+	return $options;
+}
+
+function renderAddNewsForm($layout_name, $account_logged, $selectedIcon = 0, $postTopic = '', $text = '', $selectedCharId = 0, $includeCancel = false)
+{
+	$selectedIcon = (int) $selectedIcon;
+	if($selectedIcon < 0 || $selectedIcon > 4)
+		$selectedIcon = 0;
+
+	$iconHeaders = '';
+	$iconRadios = '';
+	for($i = 0; $i <= 4; $i++)
+	{
+		$iconHeaders .= '<td><img src="' . $layout_name . '/images/news/icon_' . $i . '.gif" width="20"></td>';
+		$checked = ($i === $selectedIcon) ? ' checked="checked"' : '';
+		$iconRadios .= '<td><input type="radio" name="icon_id" value="' . $i . '"' . $checked . ' /></td>';
+	}
+
+	$tinyMceHtml = '';
+	if(file_exists($layout_name . '/tiny_mce/tiny_mce.js'))
+	{
+		$tinyMceHtml = '
+			<script type="text/javascript" src="' . $layout_name . '/tiny_mce/tiny_mce.js"></script>
+			<script type="text/javascript">
+				tinyMCE.init({
+					mode : "textareas",
+					theme : "advanced",
+					plugins : "autolink,lists,pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave,visualblocks",
+					theme_advanced_buttons1 : "newdocument,|,bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,styleselect,formatselect,fontselect,fontsizeselect",
+					theme_advanced_buttons2 : "cut,copy,paste,pastetext,pasteword,|,search,replace,|,bullist,numlist,|,outdent,indent,blockquote,|,link,unlink,anchor,image,cleanup,code,|,insertdate,inserttime,preview,|,forecolor,backcolor",
+					theme_advanced_buttons3 : "tablecontrols,|,hr,removeformat,visualaid,|,sub,sup,|,charmap,emotions,iespell,media,advhr,|,ltr,rtl",
+					theme_advanced_buttons4 : "insertlayer,moveforward,movebackward,absolute,|,styleprops,|,cite,abbr,acronym,del,ins,attribs,|,visualchars,nonbreaking,template,pagebreak,restoredraft,visualblocks",
+					theme_advanced_toolbar_location : "top",
+					theme_advanced_toolbar_align : "left",
+					theme_advanced_statusbar_location : "bottom",
+					theme_advanced_resizing : true
+				});
+			</script>';
+	}
+
+	$cancelButton = '';
+	if($includeCancel)
+	{
+		$cancelButton = '<div class="BigButton" style="background-image:url(' . $layout_name . '/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url(' . $layout_name . '/images/buttons/sbutton_over.gif);" ></div><img class="ButtonText" id="CancelAddNews" src="' . $layout_name . '/images/buttons/_sbutton_cancel.gif" onClick="location.href=\'index.php?subtopic=latestnews\';" alt="CancelAddNews" /></div></div>';
+	}
+
+	return '
+		<form action="index.php?subtopic=latestnews&action=newnews" method="post">
+			<table border="0">
+				<tr>
+					<td bgcolor="D4C0A1" align="center"><b>Select icon:</b></td>
+					<td>
+						<table border="0" bgcolor="F1E0C6">
+							<tr>' . $iconHeaders . '</tr>
+							<tr bgcolor="D4C0A1">' . $iconRadios . '</tr>
+						</table>
+					</td>
+				</tr>
+				<tr>
+					<td align="center" bgcolor="F1E0C6"><b>Topic:</b></td>
+					<td><input type="text" name="topic" maxlength="255" style="width: 300px" value="' . htmlspecialchars($postTopic) . '"></td>
+				</tr>
+				<tr>
+					<td align="center" bgcolor="D4C0A1"><b>News<br>text:</b></td>
+					' . $tinyMceHtml . '
+					<td bgcolor="F1E0C6">
+						<textarea name="text" id="elm1" rows="6" cols="60">' . htmlspecialchars($text) . '</textarea>
+					</td>
+				</tr>
+				<tr>
+					<td width="180"><b>Character:</b></td>
+					<td>
+						<select name="char_id">' . renderNewsCharacterOptions($account_logged, $selectedCharId) . '</select>
+					</td>
+				</tr>
+				<tr>
+					<td></td>
+					<td>
+						<div class="BigButton" style="background-image:url(' . $layout_name . '/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url(' . $layout_name . '/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Submit" alt="Submit" src="' . $layout_name . '/images/buttons/_sbutton_submit.gif" ></div></div>
+						' . $cancelButton . '
+					</td>
+				</tr>
+			</table>
+		</form>';
+}
+
 //NEWSTICKER
 $time = time();
 $vTick = $SQL->query("SELECT " .$SQL->fieldName('date'). " FROM " .$SQL->tableName('z_news_tickers'). " WHERE " .$SQL->fieldName('hide_ticker'). " = '0'")->fetch();
-if(isset($vTick['date'])){
+$isTickerAdmin = $logged && $group_id_of_acc_logged >= $access_tickers;
+if(isset($vTick['date']) || $isTickerAdmin || $action == 'newticker' || $action == 'deleteticker'){
 $news_content .= '
 	<div id="NewsTicker" class="Box">
     	<div class="Corner-tl" style="background-image: url('.$layout_name.'/images/content/corner-tl.gif);"></div>
@@ -75,19 +180,26 @@ $news_content .= '
         			<div class="BoxContent" style="background-image: url('.$layout_name.'/images/content/scroll.gif);">';
 					//##################### ADD NEW TICKER #####################
 					if($action == "newticker") {
-						if($group_id_of_acc_logged >= $config['site']['access_tickers']) {
-							$ticker_text = stripslashes(trim($_POST['new_ticker']));
-							$ticker_icon = (int) $_POST['icon_id'];
+						if($logged && $group_id_of_acc_logged >= $access_tickers) {
+							$ticker_text = isset($_POST['new_ticker']) ? trim((string) $_POST['new_ticker']) : '';
+							$ticker_icon = isset($_POST['icon_id']) ? (int) $_POST['icon_id'] : 0;
+							if($ticker_icon < 0 || $ticker_icon > 4) {
+								$ticker_icon = 0;
+							}
 							if(empty($ticker_text)) {
 								$news_content .= 'You can\'t add empty ticker.';
 							}
 							else
 							{
-							if(empty($ticker_icon)) {
-								$news_icon = 0;
-							}
-					$SQL->query('INSERT INTO '.$SQL->tableName('z_news_tickers').' (date, author, image_id, text, hide_ticker) VALUES ('.$SQL->quote($time).', '.$account_logged->getId().', '.$ticker_icon.', '.$SQL->quote($ticker_text).', 0)');
-					$news_content .= '
+								while($SQL->query('SELECT `date` FROM ' . $SQL->tableName('z_news_tickers') . ' WHERE `date` = ' . (int) $time . ' LIMIT 1')->fetch()) {
+									$time++;
+								}
+								$tickerInsert = $SQL->query('INSERT INTO '.$SQL->tableName('z_news_tickers').' (date, author, image_id, text, hide_ticker) VALUES ('.(int) $time.', '.(int) $account_logged->getId().', '.(int) $ticker_icon.', '.$SQL->quote($ticker_text).', 0)');
+								if($tickerInsert === false) {
+									$news_content .= 'Failed to add new ticker.';
+								}
+								else {
+									$news_content .= '
 						<center>
 							<h2>
 								<font color="red">Added new ticker:</font>
@@ -97,45 +209,40 @@ $news_content .= '
 						<div id="newsticker" class="Box">
 							<div id="TickerEntry-1" class="Row" onclick=\'TickerAction("TickerEntry-1")\'>
   								<div class="Odd">
-    								<div class="NewsTickerIcon" style="background-image: url('.$layout_name.'/images/news/icon_'.$ticker['image_id'].'.gif);"></div>
+    								<div class="NewsTickerIcon" style="background-image: url('.$layout_name.'/images/news/icon_'.$ticker_icon.'.gif);"></div>
     								<div id="TickerEntry-1-Button" class="NewsTickerExtend" style="background-image: url('.$layout_name.'/images/general/plus.gif);"></div>
     								<div class="NewsTickerText">
       										<span class="NewsTickerDate">'.date("d/m/Y", $time).' -</span> 
       										<div id="TickerEntry-1-ShortText" class="NewsTickerShortText">';
-					$news_content .= '
+									$news_content .= '
 						<a href="?subtopic=latestnews&action=deleteticker&id='.$time.'">
 							<img src="'.$layout_name.'/images/news/delete.png" border="0">
 						</a>';
-					$news_content .= short_text($ticker_text, 60).'</div>
+									$news_content .= htmlspecialchars(short_text($ticker_text, 60)).'</div>
       					<div id="TickerEntry-1-FullText" class="NewsTickerFullText">';
-					$news_content .= '<a href="?subtopic=latestnews&action=deleteticker&id='.$time.'"><img src="'.$layout_name.'/images/news/delete.png" border="0"></a>';
-					$news_content .= $ticker_text.'
+									$news_content .= '<a href="?subtopic=latestnews&action=deleteticker&id='.$time.'"><img src="'.$layout_name.'/images/news/delete.png" border="0"></a>';
+									$news_content .= htmlspecialchars($ticker_text).'
 						</div>
     				</div>
   				</div>
 			</div>
 		</div>
 	<hr/>';
-	}
-}
-else
-{
-	$news_content .= 'You don\'t have admin rights. You can\'t add new ticker.';
-}
-	$news_content .= '<form action="?subtopic=latestnews" METHOD=post><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Back" alt="Back" src="'.$layout_name.'/images/buttons/_sbutton_back.gif" ></div></div></form>';
-}
+								}
+							}
+						}
+						else
+						{
+							$news_content .= 'You don\'t have admin rights. You can\'t add new ticker.';
+						}
+						$news_content .= '<form action="?subtopic=latestnews" METHOD=post><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Back" alt="Back" src="'.$layout_name.'/images/buttons/_sbutton_back.gif" ></div></div></form>';
+					}
 //#################### DELETE (HIDE only!) TICKER ############################
 if($action == "deleteticker") {
-if($group_id_of_acc_logged >= $config['site']['access_tickers']) {
-header("Location: ");
-$date = (int) $_REQUEST['id'];
+if($logged && $group_id_of_acc_logged >= $access_tickers) {
+$date = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
 $SQL->query('UPDATE '.$SQL->tableName('z_news_tickers').' SET hide_ticker = 1 WHERE '.$SQL->fieldName('date').' = '.$date.';');
-$news_content .= '<center>News tickets with <b>date '.date("j F Y, g:i a", $date).'</b> has been deleted.<form action="?subtopic=latestnews" METHOD=post><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Back" alt="Back" src="'.$layout_name.'/images/buttons/_sbutton_back.gif" ></div></div></form></center></div></div>
-    </div>
-    <div class="Border_1" style="background-image: url('.$layout_name.'/images/content/border-1.gif);"></div>
-    <div class="CornerWrapper-b"><div class="Corner-bl" style="background-image: url('.$layout_name.'/images/content/corner-bl.gif);"></div></div>
-    <div class="CornerWrapper-b"><div class="Corner-br" style="background-image: url('.$layout_name.'/images/content/corner-br.gif);"></div></div>
-  </div>';
+$news_content .= '<center>News tickets with <b>date '.date("j F Y, g:i a", $date).'</b> has been deleted.<form action="?subtopic=latestnews" METHOD=post><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Back" alt="Back" src="'.$layout_name.'/images/buttons/_sbutton_back.gif" ></div></div></form></center>';
 }
 else
 {
@@ -145,6 +252,7 @@ $news_content .= '<center>You don\'t have admin rights. You can\'t delete ticker
 //show tickers if any in database or not blocked (tickers limit = 0)
 $tickers = $SQL->query('SELECT * FROM `z_news_tickers` WHERE hide_ticker != 1 ORDER BY date DESC LIMIT 5;');
 $number_of_tickers = 0;
+$tickers_to_add = '';
 if(is_object($tickers)) {
 foreach($tickers as $ticker) {
 if(is_int($number_of_tickers / 2))
@@ -159,13 +267,13 @@ $tickers_to_add .= '<div id="TickerEntry-'.$number_of_tickers.'" class="Row" onc
       <span class="NewsTickerDate">'.date("d/m/Y", $ticker['date']).' -</span>
       <div id="TickerEntry-'.$number_of_tickers.'-ShortText" class="NewsTickerShortText">';
 //if admin show button to delete (hide) ticker
-if($group_id_of_acc_logged >= $config['site']['access_admin_panel']) {
+if($logged && $group_id_of_acc_logged >= $access_tickers) {
 $tickers_to_add .= '<a href="?subtopic=latestnews&action=deleteticker&id='.$ticker['date'].'"><img src="'.$layout_name.'/images/news/delete.png" border="0"></a>';
 }
 $tickers_to_add .= short_text($ticker['text'], 60).'</div>
       <div id="TickerEntry-'.$number_of_tickers.'-FullText" class="NewsTickerFullText">';
 //if admin show button to delete (hide) ticker
-if($group_id_of_acc_logged >= $config['site']['access_admin_panel']) {
+if($logged && $group_id_of_acc_logged >= $access_tickers) {
 $tickers_to_add .= '<a href="?subtopic=latestnews&action=deleteticker&id='.$ticker['date'].'"><img src="'.$layout_name.'/images/news/delete.png" border="0"></a>';
 }
 $tickers_to_add .= $ticker['text'].'</div>
@@ -179,41 +287,64 @@ $number_of_tickers++;
 
 //adding news
 if($action == "newnews") {
-if($group_id_of_acc_logged >= $config['site']['access_news']) {
-$text = ($_REQUEST['text']);
-$char_id = (int) $_REQUEST['char_id'];
-$post_topic = stripslashes(trim($_REQUEST['topic']));
-$smile = (int) $_REQUEST['smile'];
-$news_icon = (int) $_REQUEST['icon_id'];
-if(empty($news_icon)) {
+if($logged && $group_id_of_acc_logged >= $access_news) {
+$text = isset($_REQUEST['text']) ? (string) $_REQUEST['text'] : '';
+$char_id = isset($_REQUEST['char_id']) ? (int) $_REQUEST['char_id'] : 0;
+$post_topic = isset($_REQUEST['topic']) ? trim((string) $_REQUEST['topic']) : '';
+$smile = isset($_REQUEST['smile']) ? (int) $_REQUEST['smile'] : 0;
+$news_icon = isset($_REQUEST['icon_id']) ? (int) $_REQUEST['icon_id'] : 0;
+if($news_icon < 0 || $news_icon > 4) {
 $news_icon = 0;
 }
+$an_errors = array();
 if(empty($post_topic)) {
-$an_errors[] .= 'You can\'t add news without topic.';
+$an_errors[] = 'You can\'t add news without topic.';
 }
-if(empty($text)) {
-$an_errors[] .= 'You can\'t add empty news.';
+if(trim($text) === '') {
+$an_errors[] = 'You can\'t add empty news.';
 }
-if(empty($char_id)) {
-$an_errors[] .= 'Select character.';
+$accountPlayers = $account_logged->getPlayers();
+if(count($accountPlayers) > 0) {
+	if($char_id <= 0) {
+		$an_errors[] = 'Select character.';
+	} else {
+		$ownsChar = false;
+		foreach($accountPlayers as $accountPlayer) {
+			if((int) $accountPlayer->getID() === $char_id) {
+				$ownsChar = true;
+				break;
+			}
+		}
+		if(!$ownsChar) {
+			$an_errors[] = 'Selected character does not belong to your account.';
+		}
+	}
+} else {
+	$char_id = 0;
 }
 //execute query
 if(empty($an_errors)) {
-$SQL->query("INSERT INTO `z_forum` (`id` ,`first_post` ,`last_post` ,`section` ,`replies` ,`views` ,`author_aid` ,`author_guid` ,`post_text` ,`post_topic` ,`post_smile` ,`post_date` ,`last_edit_aid` ,`edit_date`, `post_ip`, `icon_id`) VALUES ('NULL', '0', '".time()."', '1', '0', '0', '".$account_logged->getId()."', '".(int) $char_id."', ".$SQL->quote($text).", ".$SQL->quote($post_topic).", '".(int) $smile."', '".time()."', '0', '0', '".$_SERVER['REMOTE_ADDR']."', '".$news_icon."')");
-$thread_id = $SQL->lastInsertId();
-$SQL->query("UPDATE `z_forum` SET `first_post`=".(int) $thread_id." WHERE `id` = ".(int) $thread_id);//show added data
-$main_content .= '<form action="index.php?subtopic=latestnews" METHOD=post><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Back" alt="Back" src="'.$layout_name.'/images/buttons/_sbutton_back.gif" ></div></div></form>';
+$now = time();
+$postIp = isset($_SERVER['REMOTE_ADDR']) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+$insertNews = $SQL->query("INSERT INTO `z_forum` (`first_post`, `last_post`, `section`, `replies`, `views`, `author_aid`, `author_guid`, `post_text`, `post_topic`, `post_smile`, `post_date`, `last_edit_aid`, `edit_date`, `post_ip`, `icon_id`) VALUES ('0', '".$now."', '1', '0', '0', '".(int) $account_logged->getId()."', '".(int) $char_id."', ".$SQL->quote($text).", ".$SQL->quote($post_topic).", '".(int) $smile."', '".$now."', '0', '0', ".$SQL->quote($postIp).", '".(int) $news_icon."')");
+$thread_id = ($insertNews !== false) ? (int) $SQL->lastInsertId() : 0;
+if($insertNews !== false && $thread_id > 0) {
+$SQL->query("UPDATE `z_forum` SET `first_post`=".$thread_id." WHERE `id` = ".$thread_id);
+$main_content .= '<div style="margin: 10px 0; padding: 8px 12px; background-color: #dff0d8; border: 1px solid #5cb85c; color: #2b542c;"><b>News added successfully.</b></div>';
+$main_content .= '<form action="index.php?subtopic=latestnews" METHOD=post><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Back" alt="Back" src="'.$layout_name.'/images/buttons/_sbutton_back.gif" ></div></div></form><hr/>';
+} else {
+$an_errors[] = 'Database error while saving news post.';
 }
-else
+}
+if(!empty($an_errors))
 {
 //show errors
 $main_content .= '<div class="SmallBox" >  <div class="MessageContainer" >    <div class="BoxFrameHorizontal" style="background-image:url('.$layout_name.'/images/content/box-frame-horizontal.gif);" /></div>    <div class="BoxFrameEdgeLeftTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="BoxFrameEdgeRightTop" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="ErrorMessage" >      <div class="BoxFrameVerticalLeft" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);" /></div>      <div class="BoxFrameVerticalRight" style="background-image:url('.$layout_name.'/images/content/box-frame-vertical.gif);" /></div>      <div class="AttentionSign" style="background-image:url('.$layout_name.'/images/content/attentionsign.gif);" /></div><b>The Following Errors Have Occurred:</b><br/>';
 foreach($an_errors as $an_error) {
-	$main_content .= '<li>'.$an_error;
+	$main_content .= '<li>'.htmlspecialchars($an_error);
 }
 $main_content .= '</div>    <div class="BoxFrameHorizontal" style="background-image:url('.$layout_name.'/images/content/box-frame-horizontal.gif);" /></div>    <div class="BoxFrameEdgeRightBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="BoxFrameEdgeLeftBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>  </div></div><br/>';
-//okno edycji newsa z wpisanymi danymi przeslanymi wczesniej
-$main_content .= '<form action="index.php?subtopic=latestnews&action=newnews" method="post" ><table border="0"><tr><td bgcolor="D4C0A1" align="center"><b>Select icon:</b></td><td><table border="0" bgcolor="F1E0C6"><tr><td><img src="'.$layout_name.'/images/news/icon_0.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_1.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_2.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_3.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_4.gif" width="20"></td></tr><tr><td><input type="radio" name="icon_id" value="0" checked="checked"></td><td><input type="radio" name="icon_id" value="1"></td><td><input type="radio" name="icon_id" value="2"></td><td><input type="radio" name="icon_id" value="3"></td><td><input type="radio" name="icon_id" value="4"></td></tr></table></td></tr><tr><td align="center" bgcolor="F1E0C6"><b>Topic:</b></td><td><input type="text" name="topic" maxlenght="50" style="width: 300px" value="'.$post_topic.'"></td></tr><tr><td align="center" bgcolor="D4C0A1"><b>News<br>text:</b></td><td bgcolor="F1E0C6"><textarea name="text" rows="6" cols="60">'.$text.'</textarea></td></tr><tr><td width="180"><b>Character:</b></td><td><select name="char_id"><option value="0">(Choose character)</option>'.$str.'</select></td></tr><tr><td><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Submit" alt="Submit" src="'.$layout_name.'/images/buttons/_sbutton_submit.gif" ></div></div></form><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><img class="ButtonText" id="CancelAddNews" src="'.$layout_name.'/images/buttons/_sbutton_cancel.gif" onClick="location.href=\'index.php?subtopic=latestnews\';" alt="CancelAddNews" /></div></div></td></tr></table>';
+$main_content .= renderAddNewsForm($layout_name, $account_logged, $news_icon, $post_topic, $text, $char_id, true);
 }
 }
 else
@@ -221,16 +352,14 @@ else
 $main_content .= 'You don\'t have site-admin rights. You can\'t add news.';}
 }
 
-if(!empty($tickers_to_add)) {
-//show table with tickers
-
-if($group_id_of_acc_logged >= $config['site']['access_admin_panel'] && $action!=newticker)
+if(isset($vTick['date']) || $isTickerAdmin || $action == 'newticker' || $action == 'deleteticker') {
+if($logged && $group_id_of_acc_logged >= $access_tickers && $action != 'newticker')
 $news_content .= '<script type="text/javascript">
 var showednewticker_state = "0";
 function showNewTickerForm()
 {
 if(showednewticker_state == "0") {
-document.getElementById("newtickerform").innerHTML = \'<form action="?subtopic=latestnews&action=newticker" method="post" ><table border="0"><tr><td bgcolor="D4C0A1" align="center"><b>Select icon:</b></td><td><table border="0" bgcolor="F1E0C6"><tr><td><img src="images/news/icon_0.gif" width="20"></td><td><img src="images/news/icon_1.gif" width="20"></td><td><img src="images/news/icon_2.gif" width="20"></td><td><img src="images/news/icon_3.gif" width="20"></td><td><img src="images/news/icon_4.gif" width="20"></td></tr><tr><td><input type="radio" name="icon_id" value="0" checked="checked"></td><td><input type="radio" name="icon_id" value="1"></td><td><input type="radio" name="icon_id" value="2"></td><td><input type="radio" name="icon_id" value="3"></td><td><input type="radio" name="icon_id" value="4"></td></tr></table></td></tr><tr><td align="center" bgcolor="D4C0A1"><b>New<br>ticker<br>text:</b></td><td bgcolor="F1E0C6"><textarea name="new_ticker" rows="3" cols="45"></textarea></td></tr><tr><td><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Submit" alt="Submit" src="'.$layout_name.'/images/buttons/_sbutton_submit.gif" ></div></div></form><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><img class="ButtonText" id="AddTicker" src="'.$layout_name.'/images/buttons/_sbutton_cancel.gif" onClick="showNewTickerForm()" alt="AddTicker" /></div></div></td></tr></table>\';
+document.getElementById("newtickerform").innerHTML = \'<form action="?subtopic=latestnews&action=newticker" method="post" ><table border="0"><tr><td bgcolor="D4C0A1" align="center"><b>Select icon:</b></td><td><table border="0" bgcolor="F1E0C6"><tr><td><img src="'.$layout_name.'/images/news/icon_0.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_1.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_2.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_3.gif" width="20"></td><td><img src="'.$layout_name.'/images/news/icon_4.gif" width="20"></td></tr><tr><td><input type="radio" name="icon_id" value="0" checked="checked"></td><td><input type="radio" name="icon_id" value="1"></td><td><input type="radio" name="icon_id" value="2"></td><td><input type="radio" name="icon_id" value="3"></td><td><input type="radio" name="icon_id" value="4"></td></tr></table></td></tr><tr><td align="center" bgcolor="D4C0A1"><b>New<br>ticker<br>text:</b></td><td bgcolor="F1E0C6"><textarea name="new_ticker" rows="3" cols="45"></textarea></td></tr><tr><td></td><td><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><input class="ButtonText" type="image" name="Submit" alt="Submit" src="'.$layout_name.'/images/buttons/_sbutton_submit.gif" ></div></div><div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div><img class="ButtonText" id="AddTicker" src="'.$layout_name.'/images/buttons/_sbutton_cancel.gif" onClick="showNewTickerForm()" alt="AddTicker" /></div></div></td></tr></table></form>\';
 document.getElementById("jajo").innerHTML = \'\';
 showednewticker_state = "1";
 }
@@ -416,119 +545,15 @@ function showPost($topic, $text, $smile)
     return $post;
 }
 
-if($group_id_of_acc_logged >= $config['site']['access_admin_panel'] && $action != 'newnews')
-	{
-		$main_content .= '
-			<font style="font-size: 16px; font-weight: bold; margin-left: 20px;">Adding News</font>
-			<form action="index.php?subtopic=latestnews&action=newnews" method="post" >
-				<table border="0">
-					<tr>
-						<td bgcolor="D4C0A1" align="center"><b>Select icon:</b></td>
-						<td>
-							<table border="0">
-								<tr bgcolor="F1E0C6">
-									<td><img src="'.$layout_name.'/images/news/icon_0.gif" width="20"></td>
-									<td><img src="'.$layout_name.'/images/news/icon_1.gif" width="20"></td>
-									<td><img src="'.$layout_name.'/images/news/icon_2.gif" width="20"></td>
-									<td><img src="'.$layout_name.'/images/news/icon_3.gif" width="20"></td>
-									<td><img src="'.$layout_name.'/images/news/icon_4.gif" width="20"></td>
-								</tr>
-								<tr bgcolor="D4C0A1">
-									<td><input type="radio" name="icon_id" value="0" checked="checked"></td>
-									<td><input type="radio" name="icon_id" value="1" /></td>
-									<td><input type="radio" name="icon_id" value="2" /></td>
-									<td><input type="radio" name="icon_id" value="3" /></td>
-									<td><input type="radio" name="icon_id" value="4" /></td>
-								</tr>
-							</table>
-						</td>
-					</tr>
-				<tr>
-					<td align="center" bgcolor="F1E0C6"><b>Topic:</b></td>
-					<td><input type="text" name="topic" maxlenght="50" style="width: 300px" ></td>
-				</tr>
-				<tr>
-					<td align="center" bgcolor="D4C0A1"><b>News<br>text:</b></td>';
-				//Tiny Editor
-				$main_content .= '
-					<script type="text/javascript" src="'.$layout_name.'/tiny_mce/tiny_mce.js"></script>
-					<script type="text/javascript">
-						tinyMCE.init({
-							// General options
-							mode : "textareas",
-							theme : "advanced",
-							plugins : "autolink,lists,pagebreak,style,layer,table,save,advhr,advimage,advlink,emotions,iespell,inlinepopups,insertdatetime,preview,media,searchreplace,print,contextmenu,paste,directionality,fullscreen,noneditable,visualchars,nonbreaking,xhtmlxtras,template,wordcount,advlist,autosave,visualblocks",
-					
-							// Theme options
-							theme_advanced_buttons1 : "newdocument,|,bold,italic,underline,strikethrough,|,justifyleft,justifycenter,justifyright,justifyfull,styleselect,formatselect,fontselect,fontsizeselect",
-							theme_advanced_buttons2 : "cut,copy,paste,pastetext,pasteword,|,search,replace,|,bullist,numlist,|,outdent,indent,blockquote,|,link,unlink,anchor,image,cleanup,code,|,insertdate,inserttime,preview,|,forecolor,backcolor",
-							theme_advanced_buttons3 : "tablecontrols,|,hr,removeformat,visualaid,|,sub,sup,|,charmap,emotions,iespell,media,advhr,|,ltr,rtl",
-							theme_advanced_buttons4 : "insertlayer,moveforward,movebackward,absolute,|,styleprops,|,cite,abbr,acronym,del,ins,attribs,|,visualchars,nonbreaking,template,pagebreak,restoredraft,visualblocks",
-							theme_advanced_toolbar_location : "top",
-							theme_advanced_toolbar_align : "left",
-							theme_advanced_statusbar_location : "bottom",
-							theme_advanced_resizing : true,
-					
-							// Example content CSS (should be your site CSS)
-							content_css : "css/content.css",
-					
-							// Drop lists for link/image/media/template dialogs
-							template_external_list_url : "lists/template_list.js",
-							external_link_list_url : "lists/link_list.js",
-							external_image_list_url : "lists/image_list.js",
-							media_external_list_url : "lists/media_list.js",
-					
-							// Style formats
-							style_formats : [
-								{title : \'Bold text\', inline : \'b\'},
-								{title : \'Red text\', inline : \'span\', styles : {color : \'#ff0000\'}},
-								{title : \'Red header\', block : \'h1\', styles : {color : \'#ff0000\'}},
-								{title : \'Example 1\', inline : \'span\', classes : \'example1\'},
-								{title : \'Example 2\', inline : \'span\', classes : \'example2\'},
-								{title : \'Table styles\'},
-								{title : \'Table row 1\', selector : \'tr\', classes : \'tablerow1\'}
-							],
-					
-							// Replace values for the template plugin
-							template_replace_values : {
-								username : "Some User",
-								staffid : "991234"
-							}
-						});
-					</script>';
-				$main_content .= '
-					<td bgcolor="F1E0C6">
-						<textarea name="text" id="elm1" rows="6" cols="60"></textarea>
-					</td>
-				</tr>
-				<tr>
-					<td width="180"><b>Character:</b></td>
-					<td>
-						<select name="char_id">
-						   <option value="0">(Choose character)</option>';
-							foreach($account_logged->getPlayers() as $player)
-							{
-							 $main_content .= '<option value="'.$player->getID().'">'.$player->getName().'</option>';
-							}       
-							$main_content .= '       
-						  </select>
-					</td>
-				</tr>
-				<tr>
-					<td>
-						<div class="BigButton" style="background-image:url('.$layout_name.'/images/buttons/sbutton.gif)" ><div onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" ><div class="BigButtonOver" style="background-image:url('.$layout_name.'/images/buttons/sbutton_over.gif);" ></div>
-						<input class="ButtonText" type="image" name="Submit" alt="Submit" src="'.$layout_name.'/images/buttons/_sbutton_submit.gif" >
-					</div>
-				</div>
-			</form>
-		</td>
-	</tr>
-</table>
-<hr/>';
+if($logged && $group_id_of_acc_logged >= $access_news && $action != 'newnews')
+{
+	$main_content .= '<font style="font-size: 16px; font-weight: bold; margin-left: 20px;">Adding News</font>';
+	$main_content .= renderAddNewsForm($layout_name, $account_logged);
+	$main_content .= '<hr/>';
 }
 
 
-    $last_threads = $SQL->query('SELECT ' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_text') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_topic') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('icon_id') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_smile') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('id') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('replies') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_date') . ' FROM ' . $SQL->tableName('players') . ', ' . $SQL->tableName('z_forum') . ' WHERE ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('author_guid') . ' AND ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('section') . ' = 1 AND ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('first_post') . ' = ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('id') . ' ORDER BY ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('last_post') . ' DESC LIMIT ' . $config['site']['news_limit'])->fetchAll();
+    $last_threads = $SQL->query('SELECT ' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_text') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_topic') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('icon_id') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_smile') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('id') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('replies') . ', ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('post_date') . ' FROM ' . $SQL->tableName('z_forum') . ' LEFT JOIN ' . $SQL->tableName('players') . ' ON ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('author_guid') . ' WHERE ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('section') . ' = 1 AND ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('first_post') . ' = ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('id') . ' ORDER BY ' . $SQL->tableName('z_forum') . '.' . $SQL->fieldName('last_post') . ' DESC LIMIT ' . $config['site']['news_limit'])->fetchAll();
 	
 	//Here start news
     if(isset($last_threads[0]))

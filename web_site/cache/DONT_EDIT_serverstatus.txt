@@ -1,8 +1,8 @@
 serverStatus_checkInterval = "8"
-	serverStatus_lastCheck = "1796458217"
+	serverStatus_lastCheck = "1796534314"
 	serverStatus_online = "1"
-	serverStatus_players = "1"
+	serverStatus_players = "0"
 	serverStatus_playersMax = "2100"
-	serverStatus_uptime = "2h 2m"
-	serverStatus_monsters = "64566"
+	serverStatus_uptime = "1h 23m"
+	serverStatus_monsters = "64707"
 	
