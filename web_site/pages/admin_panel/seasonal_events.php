@@ -59,7 +59,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 					AdminPanel::logAction($account_logged->getId(), 'seasonal_event_' . $newMode, 'Evento: ' . $eventKey . ' -> ' . $newMode);
 
 					if($newMode === 'forced_on')
-						$feedback = 'Evento "' . $catalog[$eventKey]['name'] . '" INICIADO manualmente! O site já está no tema e o servidor aplicará em até 10 segundos.';
+						$feedback = 'Evento "' . $catalog[$eventKey]['name'] . '" INICIADO manualmente! Qualquer outro evento ativo foi encerrado automaticamente (apenas 1 evento por vez). O site já está no tema e o servidor aplicará em até 10 segundos.';
 					elseif($newMode === 'forced_off')
 						$feedback = 'Evento "' . $catalog[$eventKey]['name'] . '" FINALIZADO manualmente! O tema do site foi removido e o servidor encerrará em até 10 segundos.';
 					else
@@ -112,7 +112,8 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $config['site']['darkborder'] . '">
 		<td colspan="4">
-			Os eventos sazonais iniciam e terminam <b>automaticamente</b> nas datas programadas (alguns dias antes e depois da data comemorativa), alterando o <b>tema do site</b> e ativando <b>bônus de XP, efeitos visuais e recompensas diárias no jogo</b>.<br>
+			Os eventos sazonais iniciam e terminam <b>automaticamente</b> nas datas programadas (alguns dias antes e depois da data comemorativa), alterando o <b>tema do site</b> e ativando <b>bônus de XP, decoração nas cidades, NPCs e recompensas diárias no jogo</b>.<br>
+			<b>Regra de exclusividade:</b> apenas <b>1 evento sazonal</b> pode ficar ativo por vez — ao iniciar um evento manualmente, qualquer outro evento ativo é encerrado automaticamente.<br>
 			Para testes, use os botões <b>Iniciar Agora (Teste)</b> ou <b>Finalizar Agora</b>. O site muda imediatamente e o servidor sincroniza em até <b>10 segundos</b>.<br>
 			<div style="margin-top:6px;"><b>Estado atual:</b> ' . $activeSummary . '</div>
 		</td>

@@ -1,0 +1,6 @@
+# Instruções para Agentes de IA (OTServer)
+
+Antes de explorar o repositório ou ler arquivos grandes (como `map1.otbm`, `items.xml` ou `items.otb`), verifique os guias de arquitetura em `docs/`:
+
+- **Eventos Sazonais (Natal, Ano Novo e criação de novos eventos):** leia primeiro [docs/SEASONAL_EVENTS.md](docs/SEASONAL_EVENTS.md). Ele já contém todas as coordenadas das 17 cidades válidas, IDs de itens/efeitos verificados para OTX 3.7, mapa de arquivos (Lua, PHP, CSS/JS, Python) e instruções para regenerar `server/data/lib/seasonal_layouts.lua` sem reler o mapa.
+- **Sistemas do Servidor & Painel Admin:** a sincronização entre `web_site/` e `server/data/` usa `server_features`, `server_control_requests` (`server/data/lib/system_toggles.lua`) e `seasonal_events` (`server/data/lib/seasonal_events.lua`) via polling de 10s em `SystemControlPoll`.

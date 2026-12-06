@@ -112,7 +112,7 @@ function SeasonalEvents.isDateInWindow(ev, nowTable)
 	return md >= startMd or md <= endMd
 end
 
-function SeasonalEvents.isEventActive(key)
+function SeasonalEvents.isEventEligible(key)
 	local ev = SeasonalEvents.events[key]
 	if not ev then
 		return false
@@ -131,7 +131,7 @@ end
 function SeasonalEvents.getActiveEventKey()
 	local activeKeys = {}
 	for key, _ in pairs(SeasonalEvents.events) do
-		if SeasonalEvents.isEventActive(key) then
+		if SeasonalEvents.isEventEligible(key) then
 			activeKeys[#activeKeys + 1] = key
 		end
 	end
@@ -142,7 +142,8 @@ function SeasonalEvents.getActiveEventKey()
 		return activeKeys[1]
 	end
 
-	-- Mais de um ativo (admin forçou os dois): vale o alterado por último
+	-- Regra de exclusividade: apenas 1 evento sazonal ativo por vez (vale o alterado por ultimo)
+	table.sort(activeKeys)
 	local bestKey = activeKeys[1]
 	local bestTs = SeasonalEvents.updatedAt[bestKey] or 0
 	for i = 2, #activeKeys do
@@ -154,6 +155,10 @@ function SeasonalEvents.getActiveEventKey()
 		end
 	end
 	return bestKey
+end
+
+function SeasonalEvents.isEventActive(key)
+	return SeasonalEvents.getActiveEventKey() == key
 end
 
 function SeasonalEvents.getExpMultiplier()

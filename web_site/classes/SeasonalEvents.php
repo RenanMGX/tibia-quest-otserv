@@ -88,6 +88,7 @@ class SeasonalEvents
 		}
 
 		$states = array();
+		$eligible = array();
 		foreach($catalog as $key => $info)
 		{
 			$row = isset($rowsByKey[$key]) ? $rowsByKey[$key] : array(
@@ -100,21 +101,41 @@ class SeasonalEvents
 			$inWindow = self::isDateInWindow($info);
 
 			if($mode === 'forced_on')
-				$active = true;
+				$isEligible = true;
 			elseif($mode === 'forced_off')
-				$active = false;
+				$isEligible = false;
 			else
-				$active = $inWindow;
+				$isEligible = $inWindow;
+
+			if($isEligible)
+				$eligible[$key] = (int)$row['updated_ts'];
 
 			$states[$key] = array(
 				'info' => $info,
 				'mode' => $mode,
 				'in_window' => $inWindow,
-				'active' => $active,
+				'active' => false,
 				'updated_by' => (string)$row['updated_by'],
 				'updated_at' => (string)$row['updated_at'],
 				'updated_ts' => (int)$row['updated_ts']
 			);
+		}
+
+		// Regra de exclusividade: apenas 1 evento sazonal ativo por vez
+		if(!empty($eligible))
+		{
+			$winnerKey = null;
+			$winnerTs = -1;
+			foreach($eligible as $k => $ts)
+			{
+				if($winnerKey === null || $ts > $winnerTs)
+				{
+					$winnerKey = $k;
+					$winnerTs = $ts;
+				}
+			}
+			if($winnerKey !== null && isset($states[$winnerKey]))
+				$states[$winnerKey]['active'] = true;
 		}
 
 		return $states;
@@ -175,6 +196,28 @@ class SeasonalEvents
 			return false;
 
 		self::ensureSchema($SQL);
+
+		// Se estiver iniciando este evento manualmente, garante que nenhum outro fique ativo ao mesmo tempo
+		if($mode === 'forced_on')
+		{
+			$currentStates = self::getStates($SQL);
+			$offStmt = $SQL->prepare("
+				INSERT INTO `seasonal_events` (`event_key`, `mode`, `updated_by`)
+				VALUES (?, ?, ?)
+				ON DUPLICATE KEY UPDATE `mode` = VALUES(`mode`), `updated_by` = VALUES(`updated_by`), `updated_at` = NOW()
+			");
+			foreach($currentStates as $otherKey => $otherState)
+			{
+				if($otherKey === $eventKey)
+					continue;
+				if($otherState['active'] || $otherState['mode'] === 'forced_on')
+				{
+					$fallbackMode = $otherState['in_window'] ? 'forced_off' : 'auto';
+					$offStmt->execute(array($otherKey, $fallbackMode, (string)$adminName));
+				}
+			}
+		}
+
 		$stmt = $SQL->prepare("
 			INSERT INTO `seasonal_events` (`event_key`, `mode`, `updated_by`)
 			VALUES (?, ?, ?)
