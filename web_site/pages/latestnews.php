@@ -398,13 +398,61 @@ $query = $SQL->query('SELECT p.`name`,p.`id`,p.`level`,p.`experience`,p.`group_i
 	AND a.`name` != ' . $SQL->quote($sample_account_name) . '
 	AND p.`name` NOT LIKE \'%Sample%\'
 	ORDER BY p.`level` DESC LIMIT 1;')->fetch();
-$query2 = $SQL->query('SELECT `id`, `name` FROM `players` WHERE `hide_char` = 0 ORDER BY `id` DESC LIMIT 1;')->fetch();
-$housesfree = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=0;')->fetch();
-$housesrented = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner`=1;')->fetch();
-$players = $SQL->query('SELECT COUNT(*) FROM `players` WHERE `id`>0 AND `hide_char` = 0;')->fetch();
-$accounts = $SQL->query('SELECT COUNT(*) FROM `accounts` WHERE `id`>0;')->fetch();
-$banned = $SQL->query('SELECT COUNT(*) FROM `account_bans` WHERE `account_id`>0;')->fetch();
-$guilds = $SQL->query('SELECT COUNT(*) FROM `guilds` WHERE `id`>0;')->fetch();
+$query2 = $SQL->query('SELECT p.`id`, p.`name`
+	FROM `players` p
+	JOIN `accounts` a ON a.`id` = p.`account_id`
+	WHERE p.`deleted` = 0
+	AND p.`hide_char` = 0
+	AND p.`group_id` <= 1
+	AND p.`account_id` != 1
+	AND a.`name` != ' . $SQL->quote($sample_account_name) . '
+	AND p.`name` NOT LIKE \'%Sample%\'
+	ORDER BY p.`id` DESC LIMIT 1;')->fetch();
+$housesfree = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner` = 0;')->fetch();
+$housesrented = $SQL->query('SELECT COUNT(*) FROM `houses` WHERE `owner` > 0;')->fetch();
+$players = $SQL->query('SELECT COUNT(*)
+	FROM `players` p
+	JOIN `accounts` a ON a.`id` = p.`account_id`
+	WHERE p.`id` > 0
+	AND p.`deleted` = 0
+	AND p.`hide_char` = 0
+	AND p.`group_id` <= 1
+	AND p.`account_id` != 1
+	AND a.`name` != ' . $SQL->quote($sample_account_name) . '
+	AND p.`name` NOT LIKE \'%Sample%\';')->fetch();
+$accounts = $SQL->query('SELECT COUNT(*) FROM `accounts` WHERE `id` > 0;')->fetch();
+$banned = $SQL->query('SELECT COUNT(*) FROM `account_bans` WHERE `account_id` > 0;')->fetch();
+$guilds = $SQL->query('SELECT COUNT(*) FROM `guilds` WHERE `id` > 0;')->fetch();
+
+$isServerOnline = isset($config['status']['serverStatus_online']) && (int) $config['status']['serverStatus_online'] === 1;
+$playersOnline = $isServerOnline && isset($config['status']['serverStatus_players']) ? (int) $config['status']['serverStatus_players'] : 0;
+$playersMax = $isServerOnline && isset($config['status']['serverStatus_playersMax']) ? (int) $config['status']['serverStatus_playersMax'] : 0;
+$serverUptime = $isServerOnline && !empty($config['status']['serverStatus_uptime']) ? htmlspecialchars($config['status']['serverStatus_uptime']) : '0h 0m';
+$serverStatusHtml = $isServerOnline
+	? '<font color="green"><b>ONLINE</b></font>'
+	: '<font color="red"><b>OFFLINE</b></font>';
+$onlineDisplay = $playersMax > 0 ? $playersOnline . ' / ' . $playersMax : (string) $playersOnline;
+
+$worldType = !empty($config['server']['worldType']) ? ucfirst(htmlspecialchars($config['server']['worldType'])) : 'Open';
+$rateSkill = isset($config['server']['rateSkill']) ? rtrim(rtrim((string) (float) $config['server']['rateSkill'], '0'), '.') : '5';
+$rateMagic = isset($config['server']['rateMagic']) ? rtrim(rtrim((string) (float) $config['server']['rateMagic'], '0'), '.') : '4';
+$rateLoot = isset($config['server']['rateLoot']) ? rtrim(rtrim((string) (float) $config['server']['rateLoot'], '0'), '.') : '2';
+
+$newestPlayerHtml = 'Nenhum jogador criado ainda.';
+if($query2 && !empty($query2['name']))
+{
+	$newestPlayerName = htmlspecialchars($query2['name']);
+	$newestPlayerUrl = '?subtopic=characters&name=' . urlencode($query2['name']);
+	$newestPlayerHtml = '<a href="' . $newestPlayerUrl . '">' . $newestPlayerName . '</a>, player number ' . (int) $query2['id'] . '. Bem-vindo e tenha um bom jogo!';
+}
+
+$topPlayerHtml = 'N/A';
+if($query && !empty($query['name']))
+{
+	$topPlayerName = htmlspecialchars($query['name']);
+	$topPlayerUrl = '?subtopic=characters&name=' . urlencode($query['name']);
+	$topPlayerHtml = '<a href="' . $topPlayerUrl . '">' . $topPlayerName . '</a> (Lv. ' . (int) $query['level'] . ')';
+}
 
 ///End Queries ///
 
@@ -419,21 +467,46 @@ $news_content .= '
         <div class="Border_3">
             <div class="BoxContent" style="background-image:url('.$layout_name.'/images/content/scroll.gif);">
 	<table bgcolor='.$config['site']['darkborder'].' border=0 cellpadding=1 cellspacing=1 width=100%>
-    <tr bgcolor='. $config['site']['vdarkborder'] .'><td align="center" class=white colspan=1><b>Bem-vindo ao '.$config['server']['serverName'].' Global</b></td></tr>
-    <tr><td><table border=0 cellpadding=1 cellspacing=1 width=100%>
- 
-    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>IP:</b> '.htmlspecialchars($config['server']['publicHost']).'</center></td>
-    <td><center><b>Version:</b> '.$config['server']['clientVersionMin'].'/'.$config['server']['clientVersionMax'].'</center></td><td><center><b>Porta:</b> '.$config['server']['loginProtocolPort'].'</center></td></tr>
-    <table border=0 cellpadding=1 cellspacing=1 width=100%>
-    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>Novo Player Criado</b>: <a href="?subtopic=characters&name='.urlencode($query2['name']).'">'.$query2['name'].'</a>, player number '.$query2['id'].'. Bem-vindo e tenha um bom jogo!</center></td></tr>
-    <table border=0 cellpadding=0 cellspacing=1 width=100%>
-    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>Casas Vazias:</b> '.$housesfree[0].'</center></td>
-    <td><center><b>Casas Alugadas:</b> '.$housesrented[0].'</center></td></tr>      
-    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>Accounts Criadas</b>: '.$accounts[0].'</center></td>
-    <td><center><b>Players Criados</b>: '.$players[0].'</center></td></tr>
-    <tr bgcolor='. $config['site']['lightborder'] .'><td><center><b>Contas Banidas</b>: '.$banned[0].'</center></td>
-    <td><center><b>Guilds Fundadas</b>: '.$guilds[0].'</center></td></tr>
-    </table></td></tr></table></table>
+    <tr bgcolor='. $config['site']['vdarkborder'] .'><td align="center" class=white><b>Bem-vindo ao '.htmlspecialchars($config['server']['serverName']).' Global</b></td></tr>
+    <tr><td>
+      <table border=0 cellpadding=2 cellspacing=1 width=100%>
+        <tr bgcolor='. $config['site']['lightborder'] .'>
+          <td width="34%" align="center"><b>IP:</b> '.htmlspecialchars($config['server']['publicHost']).'</td>
+          <td width="33%" align="center"><b>Version:</b> '.htmlspecialchars($config['server']['clientVersionMin']).'/'.htmlspecialchars($config['server']['clientVersionMax']).'</td>
+          <td width="33%" align="center"><b>Porta:</b> '.(int) $config['server']['loginProtocolPort'].'</td>
+        </tr>
+        <tr bgcolor='. $config['site']['darkborder'] .'>
+          <td align="center"><b>Status:</b> '.$serverStatusHtml.'</td>
+          <td align="center"><b>Online:</b> '.$onlineDisplay.'</td>
+          <td align="center"><b>Uptime:</b> '.$serverUptime.'</td>
+        </tr>
+      </table>
+      <table border=0 cellpadding=2 cellspacing=1 width=100%>
+        <tr bgcolor='. $config['site']['lightborder'] .'>
+          <td colspan="2" align="center"><b>Novo Player Criado</b>: '.$newestPlayerHtml.'</td>
+        </tr>
+        <tr bgcolor='. $config['site']['darkborder'] .'>
+          <td width="50%" align="center"><b>Top Level:</b> '.$topPlayerHtml.'</td>
+          <td width="50%" align="center"><b>World Type:</b> '.$worldType.' PvP</td>
+        </tr>
+        <tr bgcolor='. $config['site']['lightborder'] .'>
+          <td colspan="2" align="center"><b>Rates:</b> Exp Stages (<a href="?subtopic=serverinfo">ver tabela</a>) | <b>Skill:</b> '.$rateSkill.'x | <b>Magic:</b> '.$rateMagic.'x | <b>Loot:</b> '.$rateLoot.'x</td>
+        </tr>
+        <tr bgcolor='. $config['site']['darkborder'] .'>
+          <td align="center"><b>Casas Vazias:</b> '.(int) $housesfree[0].'</td>
+          <td align="center"><b>Casas Alugadas:</b> '.(int) $housesrented[0].'</td>
+        </tr>
+        <tr bgcolor='. $config['site']['lightborder'] .'>
+          <td align="center"><b>Accounts Criadas:</b> '.(int) $accounts[0].'</td>
+          <td align="center"><b>Players Criados:</b> '.(int) $players[0].'</td>
+        </tr>
+        <tr bgcolor='. $config['site']['darkborder'] .'>
+          <td align="center"><b>Contas Banidas:</b> '.(int) $banned[0].'</td>
+          <td align="center"><b>Guilds Fundadas:</b> '.(int) $guilds[0].'</td>
+        </tr>
+      </table>
+    </td></tr>
+	</table>
 				</br></br>
 				<table border="0" align="center" width=100%">
 						<tr>
