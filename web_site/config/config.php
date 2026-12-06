@@ -172,13 +172,13 @@ MEIO DE PAGAMENTO DESATIVADO
 # Seções Shop Gesior Premium
 $config['site']['shop_categories'] = array(
 	#ITEMS VIPS
-	"Items Vips" => array("id" => 1, "description" => "Items donates que so podem ser adquiridos por shop coins.", "new" => 0, "enabled" => true),
+	"Items Vips" => array("id" => 1, "description" => "Armas Umbral Master, reliquias lendarias e equipamentos exclusivos de alto prestigio.", "new" => 1, "enabled" => true),
 	#ITEMS NORMAIS
-	"Itens" => array("id" => 2, "description" => "Items para te ajudar na sua jogarda..","new" => 0, "enabled" => true),
+	"Itens" => array("id" => 2, "description" => "Sets Endgame e armas top-tier para dominar qualquer hunt.", "new" => 0, "enabled" => true),
     #UTILITARIOS
-    "Utilitarios" => array("id" => 3, "description" => "Torne-se diferenciado.","new" => 0, "enabled" => true),
+    "Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
 	#Montarias
-    "Montarias" => array("id" => 4, "description" => "Torne-se diferenciado.","new" => 0, "enabled" => true),
+    "Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
 );
 
 # Admin Panel Config

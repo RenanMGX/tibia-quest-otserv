@@ -152,10 +152,10 @@ $config['mercadopago']['environment'] = envValue('MERCADOPAGO_ENVIRONMENT', 'tes
 
 # Shop Categories
 $config['site']['shop_categories'] = array(
-    "Items Vips" => array("id" => 1, "description" => "Items donates que so podem ser adquiridos por shop coins.", "new" => 0, "enabled" => true),
-    "Itens" => array("id" => 2, "description" => "Items para te ajudar na sua jogada.", "new" => 0, "enabled" => true),
-    "Utilitarios" => array("id" => 3, "description" => "Torne-se diferenciado.", "new" => 0, "enabled" => true),
-    "Montarias" => array("id" => 4, "description" => "Torne-se diferenciado.", "new" => 0, "enabled" => true),
+    "Items Vips" => array("id" => 1, "description" => "Armas Umbral Master, reliquias lendarias e equipamentos exclusivos de alto prestigio.", "new" => 1, "enabled" => true),
+    "Itens" => array("id" => 2, "description" => "Sets Endgame e armas top-tier para dominar qualquer hunt.", "new" => 0, "enabled" => true),
+    "Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
+    "Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
 );
 
 # Database Connection String (for reference)

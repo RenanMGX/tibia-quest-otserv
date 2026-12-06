@@ -67,138 +67,145 @@ $mysqli->query(
 	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
 );
 
+$mysqli->query(
+	'CREATE TABLE IF NOT EXISTS `z_shop_catalog_version` (
+		`version` varchar(64) NOT NULL,
+		`applied_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		PRIMARY KEY (`version`)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+);
+
+// Catalogo reformulado (escala Mercado Pago: 100 TP$ = R$ 1,00)
+// Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
+$shopCatalogVersion = 'v2_premium_rework';
 $shopOffers = array(
-	array(50, 2165, 1, 'item', 'Ring with invisibility properties.', 'Stealth Ring', 1),
-	array(30, 2168, 1, 'item', 'Faster regeneration while hunting.', 'Life Ring', 1),
-	array(40, 2167, 1, 'item', 'Magic shield support for mages.', 'Energy Ring', 1),
-	array(40, 2166, 1, 'item', 'Improves fist combat damage.', 'Power Ring', 1),
-	array(35, 2164, 1, 'item', 'Strong melee protection ring.', 'Might Ring', 1),
-	array(45, 2213, 1, 'item', 'Heavy dwarven ring.', 'Dwarven Ring', 1),
-	array(60, 2171, 1, 'item', 'Valuable platinum amulet.', 'Platinum Amulet', 1),
-	array(70, 2138, 1, 'item', 'Powerful sapphire amulet.', 'Sapphire Amulet', 1),
-	array(90, 2197, 1, 'item', 'Protective stone skin amulet.', 'Stone Skin Amulet', 1),
-	array(50, 2175, 1, 'item', 'Open your spellbook anywhere.', 'Spellbook', 1),
-	array(55, 2186, 1, 'item', 'Balanced magical rod.', 'Moonlight Rod', 1),
-	array(60, 2181, 1, 'item', 'Earth elemental wand for druids.', 'Terra Rod', 1),
-	array(70, 2183, 1, 'item', 'Ice elemental rod for druids.', 'Hailstorm Rod', 1),
-	array(80, 2189, 1, 'item', 'Energetic wand for sorcerers.', 'Wand of Cosmic Energy', 1),
-	array(70, 2191, 1, 'item', 'Fire breath wand for sorcerers.', 'Wand of Dragonbreath', 1),
-	array(180, 2136, 1, 'item', 'Rare demonbone amulet.', 'Demonbone Amulet', 1),
-	array(160, 2141, 1, 'item', 'Rare holy falcon accessory.', 'Holy Falcon', 1),
-	array(220, 18407, 1, 'item', 'Rare prismatic necklace.', 'Prismatic Necklace', 1),
-	array(200, 18408, 1, 'item', 'Rare prismatic ring.', 'Prismatic Ring', 1),
+	// === CATEGORIA 1: ITEMS VIPS (Armas Umbral Master, Reliquias Lendarias e Exclusivos) ===
+	array(4500, 22400, 1, 'item', 'Espada de uma mao lendaria. O apice de ataque e poder para Knights de elite.', 'Umbral Masterblade', 1, 1),
+	array(5000, 22403, 1, 'item', 'Espada de duas maos devastadora para hunts de altissimo nivel e PvP.', 'Umbral Master Slayer', 1, 1),
+	array(4500, 22406, 1, 'item', 'Machado de uma mao lendario com dano brutal para guerreiros implacaveis.', 'Umbral Master Axe', 1, 1),
+	array(5000, 22409, 1, 'item', 'Machado de duas maos lendario feito para destruir qualquer alvo.', 'Umbral Master Chopper', 1, 1),
+	array(4500, 22412, 1, 'item', 'Clava de uma mao lendaria com ataque extremo para mestres de Club.', 'Umbral Master Mace', 1, 1),
+	array(5000, 22415, 1, 'item', 'Martelo de duas maos lendario de impacto esmagador.', 'Umbral Master Hammer', 1, 1),
+	array(5000, 22418, 1, 'item', 'Arco lendario com precisao absoluta e dano inigualavel para Paladins.', 'Umbral Master Bow', 1, 1),
+	array(5000, 22421, 1, 'item', 'Besta lendaria de impacto massivo para Paladins dominarem bosses e guerras.', 'Umbral Master Crossbow', 1, 1),
+	array(4500, 22424, 1, 'item', 'Livro arcano lendario com +4 Magic Level e protecoes elementais para Mages.', 'Umbral Master Spellbook', 1, 1),
+	array(6000, 2390, 1, 'item', 'A mitica Cyclopmania Sword. Reliquia lendaria de ataque colossal e prestigio supremo.', 'Magic Longsword', 1, 1),
+	array(5500, 5903, 1, 'item', 'O chapeu mais cobicado do Tibia! Desbloqueia o lendario Mage Addon completo.', 'Ferumbras Hat', 1, 1),
+	array(3500, 8925, 1, 'item', 'Machado raro de uma mao com ataque altissimo e prestigio lendario.', 'Solar Axe', 1, 0),
+	array(3800, 8926, 1, 'item', 'Machado demoniaco de duas maos com poder ofensivo brutal.', 'Demonwing Axe', 1, 0),
+	array(3500, 8927, 1, 'item', 'Clava rarissima de uma mao forjada para guerreiros de elite.', 'Dark Trinity Mace', 1, 0),
+	array(3500, 2646, 1, 'item', 'Botas douradas rarissimas, simbolo maximo de poder, defesa e ostentacao.', 'Golden Boots', 1, 1),
+	array(2000, 6132, 1, 'item', 'Regeneracao acelerada de vida e mana. Indispensavel para lucrar em qualquer hunt.', 'Pair of Soft Boots', 1, 1),
+	array(1800, 9932, 1, 'item', 'Protecao contra fogo e visual marcante para hunts perigosas.', 'Firewalker Boots', 1, 0),
+	array(3000, 8905, 1, 'item', 'Escudo rarissimo encantavel que se adapta a qualquer situacao de combate.', 'Rainbow Shield', 1, 0),
+	array(2800, 12644, 1, 'item', 'Escudo lendario com +3 Sword Fighting e defesa de elite.', 'Shield of Corruption', 1, 0),
+	array(2800, 16112, 1, 'item', 'Spellbook de elite com +4 Magic Level para explosoes de dano magico.', 'Spellbook of Ancient Arcana', 1, 0),
 
-	array(15, 1988, 1, 'item', 'Standard backpack.', 'Backpack', 2),
-	array(30, 2001, 1, 'item', 'Purple backpack.', 'Purple Backpack', 2),
-	array(50, 2004, 1, 'item', 'Golden backpack.', 'Golden Backpack', 2),
-	array(20, 2376, 1, 'item', 'Reliable one-handed sword.', 'Sword', 2),
-	array(80, 2377, 1, 'item', 'Heavy two-handed sword.', 'Two Handed Sword', 2),
-	array(150, 2392, 1, 'item', 'Powerful enchanted fire sword.', 'Fire Sword', 2),
-	array(250, 2400, 1, 'item', 'Legendary magic sword.', 'Magic Sword', 2),
-	array(70, 2383, 1, 'item', 'Sharp spike sword.', 'Spike Sword', 2),
-	array(180, 2432, 1, 'item', 'Powerful fire axe.', 'Fire Axe', 2),
-	array(200, 2454, 1, 'item', 'Heavy war axe.', 'War Axe', 2),
-	array(30, 2457, 1, 'item', 'Standard steel helmet.', 'Steel Helmet', 2),
-	array(150, 2471, 1, 'item', 'Golden helmet.', 'Golden Helmet', 2),
-	array(200, 2498, 1, 'item', 'Royal knight helmet.', 'Royal Helmet', 2),
-	array(260, 2493, 1, 'item', 'Demon-themed helmet.', 'Demon Helmet', 2),
-	array(40, 2465, 1, 'item', 'Light chain armor.', 'Chain Armor', 2),
-	array(200, 2466, 1, 'item', 'Premium golden armor.', 'Golden Armor', 2),
-	array(300, 2472, 1, 'item', 'Legendary magic plate armor.', 'Magic Plate Armor', 2),
-	array(120, 2476, 1, 'item', 'Heavy knight armor.', 'Knight Armor', 2),
-	array(180, 2487, 1, 'item', 'Elegant crown armor.', 'Crown Armor', 2),
-	array(300, 2494, 1, 'item', 'Elite demon armor.', 'Demon Armor', 2),
-	array(10, 2512, 1, 'item', 'Light wooden shield.', 'Wooden Shield', 2),
-	array(20, 2509, 1, 'item', 'Reliable steel shield.', 'Steel Shield', 2),
-	array(180, 2516, 1, 'item', 'Strong dragon shield.', 'Dragon Shield', 2),
-	array(220, 2520, 1, 'item', 'Powerful demon shield.', 'Demon Shield', 2),
-	array(280, 2523, 1, 'item', 'Exceptional blessed shield.', 'Blessed Shield', 2),
+	// === CATEGORIA 2: ITENS (Sets Endgame e Armas Top-Tier) ===
+	array(2200, 15406, 1, 'item', 'Armadura top-tier para Knights com protecao fisica superior.', 'Ornate Chestplate', 2, 1),
+	array(1600, 15412, 1, 'item', 'Calca de elite para Knights com excelente reducao de dano fisico.', 'Ornate Legs', 2, 0),
+	array(1500, 15413, 1, 'item', 'Escudo pesado de elite com protecao fisica para tanques de linha de frente.', 'Ornate Shield', 2, 0),
+	array(1400, 15410, 1, 'item', 'Botas pesadas de elite com protecao fisica para Knights.', 'Depth Calcei', 2, 0),
+	array(2000, 15407, 1, 'item', 'Armadura top-tier para Paladins com bonus de Distance e protecao Death.', 'Depth Lorica', 2, 1),
+	array(1500, 18404, 1, 'item', 'Armadura prismatica agil com velocidade e protecao fisica.', 'Prismatic Armor', 2, 0),
+	array(1400, 18405, 1, 'item', 'Calca prismatica de alto nivel com Distance Fighting e protecao fisica.', 'Prismatic Legs', 2, 0),
+	array(1300, 18403, 1, 'item', 'Elmo prismatico com protecao fisica para hunts intensas.', 'Prismatic Helmet', 2, 0),
+	array(1200, 18406, 1, 'item', 'Botas velozes com protecao fisica para sobreviver a qualquer lure.', 'Prismatic Boots', 2, 0),
+	array(1400, 18410, 1, 'item', 'Escudo prismatico com bonus de Shielding e reducao de dano fisico.', 'Prismatic Shield', 2, 0),
+	array(1300, 18398, 1, 'item', 'Elmo de elite para Mages com bonus de Magic Level e protecao Earth.', 'Gill Gugel', 2, 0),
+	array(1600, 18399, 1, 'item', 'Manto arcano de elite com Magic Level para maximizar seu dano magico.', 'Gill Coat', 2, 1),
+	array(1400, 18400, 1, 'item', 'Calca arcana de elite com bonus de Magic Level para Mages.', 'Gill Legs', 2, 0),
+	array(1800, 12643, 1, 'item', 'Manto lendario para Mages com Magic Level e protecao contra Fire.', 'Royal Scale Robe', 2, 0),
+	array(1800, 12642, 1, 'item', 'Armadura pesada com bonus de Shielding e forte protecao fisica.', 'Royal Draken Mail', 2, 0),
+	array(1100, 9778, 1, 'item', 'Mascara classica de Mages com +2 Magic Level.', 'Yalahari Mask', 2, 0),
+	array(1100, 9777, 1, 'item', 'Calca de Paladins com Distance Fighting e protecao contra Death.', 'Yalahari Leg Piece', 2, 0),
+	array(2000, 18465, 1, 'item', 'Espada de uma mao top-tier com bonus de Sword Fighting e brilho proprio.', 'Shiny Blade', 2, 1),
+	array(2000, 18451, 1, 'item', 'Machado cristalino de altissimo ataque e bonus de Axe Fighting.', 'Crystalline Axe', 2, 1),
+	array(2000, 18452, 1, 'item', 'Clava poderosa de uma mao com bonus de Club Fighting.', 'Mycological Mace', 2, 1),
+	array(1900, 18454, 1, 'item', 'Arco preciso de alto nivel com excelente bonus de ataque para Paladins.', 'Mycological Bow', 2, 0),
+	array(2100, 16111, 1, 'item', 'Besta brutal de dano massivo para Paladins explodirem bosses.', 'Thorn Spitter', 2, 1),
+	array(1200, 18390, 1, 'item', 'Varinha de energia de alto nivel com bonus de Magic Level para Sorcerers.', 'Wand of Defiance', 2, 0),
+	array(1200, 18409, 1, 'item', 'Varinha de fogo de alto nivel com bonus de Magic Level para Sorcerers.', 'Wand of Everblazing', 2, 0),
+	array(1200, 18412, 1, 'item', 'Cajado de gelo de alto nivel com bonus de Magic Level para Druids.', 'Glacial Rod', 2, 0),
+	array(1200, 18411, 1, 'item', 'Cajado de terra de alto nivel com bonus de Magic Level para Druids.', 'Muck Rod', 2, 0),
+	array(1500, 2503, 1, 'item', 'Armadura rara e leve com excelente protecao fisica.', 'Dwarven Armor', 2, 0),
+	array(1000, 2504, 1, 'item', 'Calca classica com reducao de dano fisico para qualquer vocacao.', 'Dwarven Legs', 2, 0),
 
-	array(320, 7382, 1, 'item', 'Demonrage sword with extreme melee power.', 'Demonrage Sword', 2),
-	array(260, 2446, 1, 'item', 'Rare pharaoh sword with exceptional value.', 'Pharaoh Sword', 2),
-	array(300, 7434, 1, 'item', 'Royal axe forged for elite warriors.', 'Royal Axe', 2),
-	array(220, 7411, 1, 'item', 'Rare ornamented axe.', 'Ornamented Axe', 2),
-	array(240, 7429, 1, 'item', 'Blessed sceptre sought for protection quests.', 'Blessed Sceptre', 2),
-	array(180, 2408, 1, 'item', 'Powerful warlord sword.', 'Warlord Sword', 2),
-	array(170, 2414, 1, 'item', 'Balanced dragon lance for paladins.', 'Dragon Lance', 2),
-	array(420, 2492, 1, 'item', 'Rare dragon scale mail.', 'Dragon Scale Mail', 2),
-	array(380, 2469, 1, 'item', 'Rare dragon scale legs.', 'Dragon Scale Legs', 2),
-	array(400, 2495, 1, 'item', 'Heavy demon legs.', 'Demon Legs', 2),
-	array(360, 2515, 1, 'item', 'Guardian shield for demanding hunts.', 'Guardian Shield', 2),
-	array(340, 2514, 1, 'item', 'Mastermind shield with rare magical protection.', 'Mastermind Shield', 2),
-	array(350, 2524, 1, 'item', 'Ornamented shield of great historical value.', 'Ornamented Shield', 2),
-	array(450, 12642, 1, 'item', 'Royal draken mail for advanced warriors.', 'Royal Draken Mail', 2),
-	array(430, 12643, 1, 'item', 'Royal scale robe for advanced casters.', 'Royal Scale Robe', 2),
-	array(380, 11118, 1, 'item', 'Rare dragon scale boots.', 'Dragon Scale Boots', 2),
-	array(360, 11240, 1, 'item', 'Guardian boots for difficult hunts.', 'Guardian Boots', 2),
-	array(470, 18403, 1, 'item', 'High-level prismatic helmet.', 'Prismatic Helmet', 2),
-	array(500, 18404, 1, 'item', 'High-level prismatic armor.', 'Prismatic Armor', 2),
-	array(480, 18405, 1, 'item', 'High-level prismatic legs.', 'Prismatic Legs', 2),
-	array(460, 18406, 1, 'item', 'High-level prismatic boots.', 'Prismatic Boots', 2),
-	array(420, 18410, 1, 'item', 'High-level prismatic shield.', 'Prismatic Shield', 2),
+	// === CATEGORIA 3: UTILITARIOS (Boosts, Conforto VIP, PvP e Kits de Guerra) ===
+	array(500, 8981, 1, 'item', 'Ativa +30% de Experiencia por 12 horas! Acumula com stamina verde e outros cards.', 'Experience Card (+30% XP / 12h)', 3, 1),
+	array(600, 12544, 1, 'item', 'Restaura sua Stamina instantaneamente para 42 horas completas! Volte a upar com bonus agora.', 'Stamina Refiller (42h Full)', 3, 1),
+	array(1200, 11144, 1, 'item', 'Remove Red Skull ou Black Skull imediatamente e limpa seus frags injustificados!', 'Frag & Skull Remover', 3, 1),
+	array(350, 2173, 1, 'bless', 'Ativa todas as 5 Blessings instantaneamente no seu personagem sem precisar viajar pelo mapa!', 'Pacote Full Blessings (5/5)', 3, 1),
+	array(1000, 16101, 30, 'pacc', 'Adiciona 30 dias de Premium Account imediatamente na sua conta!', '30 Dias de Premium Account', 3, 1),
+	array(900, 2365, 1, 'item', 'Mochila rarissima de 24 espacos e peso leve. Carregue muito mais loot e suprimentos!', 'Backpack of Holding', 3, 1),
+	array(450, 5801, 1, 'item', 'Mochila rara de 22 espacos para organizacao e hunts longas.', 'Jewelled Backpack', 3, 0),
+	array(400, 10518, 1, 'item', 'Mochila estilosa de 20 espacos para aventureiros de elite.', 'Demon Backpack', 3, 0),
+	array(450, 18408, 1, 'item', 'Anel prismatico com protecao fisica e energia para sobreviver a combos pesados.', 'Prismatic Ring', 3, 0),
+	array(400, 18407, 1, 'item', 'Colar prismatico com protecao fisica e energia para bosses e guerras.', 'Prismatic Necklace', 3, 0),
+	array(350, 2197, 5, 'item', 'Kit com 5 Stone Skin Amulets completos (80% de protecao fisica e death) para PvP e bosses.', 'Kit 5x Stone Skin Amulet', 3, 0),
+	array(300, 2164, 5, 'item', 'Kit com 5 Might Rings completos (20% de protecao contra todos os danos).', 'Kit 5x Might Ring', 3, 0),
+	array(250, 2268, 200, 'item', 'Pacote de guerra com 200 Sudden Death Runes entregue direto no seu depot.', 'Pacote 200x Sudden Death', 3, 0),
+	array(250, 2293, 200, 'item', 'Pacote de PvP com 200 Magic Wall Runes para controlar qualquer batalha.', 'Pacote 200x Magic Wall', 3, 0),
+	array(250, 8473, 200, 'item', 'Pacote de sobrevivencia com 200 Ultimate Health Potions.', 'Pacote 200x Ultimate Health Potion', 3, 0),
+	array(250, 7590, 200, 'item', 'Pacote de hunt com 200 Great Mana Potions para Mages.', 'Pacote 200x Great Mana Potion', 3, 0),
+	array(250, 8472, 200, 'item', 'Pacote de hunt com 200 Great Spirit Potions para Paladins.', 'Pacote 200x Great Spirit Potion', 3, 0),
 
-	array(10, 2120, 1, 'item', 'Useful rope for your adventures.', 'Rope', 3),
-	array(10, 2554, 1, 'item', 'Basic tool for digging.', 'Shovel', 3),
-	array(5, 2595, 1, 'item', 'Package for in-game mail and delivery.', 'Parcel', 3),
-	array(20, 7618, 100, 'item', 'Bundle of health potions.', 'Health Potion', 3),
-	array(40, 7588, 100, 'item', 'Bundle of strong health potions.', 'Strong Health Potion', 3),
-	array(60, 7591, 100, 'item', 'Bundle of great health potions.', 'Great Health Potion', 3),
-	array(100, 8473, 100, 'item', 'Bundle of ultimate health potions.', 'Ultimate Health Potion', 3),
-	array(30, 2265, 100, 'item', 'Bundle of intense healing runes.', 'Intense Healing Rune', 3),
-	array(50, 2273, 100, 'item', 'Bundle of ultimate healing runes.', 'Ultimate Healing Rune', 3),
-	array(60, 2268, 100, 'item', 'Bundle of sudden death runes.', 'Sudden Death Rune', 3),
-	array(40, 2313, 100, 'item', 'Bundle of explosion runes.', 'Explosion Rune', 3),
-	array(30, 2302, 100, 'item', 'Bundle of fireball runes.', 'Fireball Rune', 3),
-	array(45, 2304, 100, 'item', 'Bundle of great fireball runes.', 'Great Fireball Rune', 3),
-	array(35, 2303, 100, 'item', 'Bundle of fire wall runes.', 'Fire Wall Rune', 3),
-	array(10, 2287, 100, 'item', 'Bundle of light magic missile runes.', 'Light Magic Missile Rune', 3),
-	array(60, 2293, 100, 'item', 'Bundle of magic wall runes.', 'Magic Wall Rune', 3),
-	array(25, 2292, 100, 'item', 'Bundle of stalagmite runes.', 'Stalagmite Rune', 3),
-	array(15, 2261, 100, 'item', 'Bundle of destroy field runes.', 'Destroy Field Rune', 3),
-	array(30, 2269, 100, 'item', 'Bundle of wild growth runes.', 'Wild Growth Rune', 3),
-	array(35, 2262, 100, 'item', 'Bundle of energy bomb runes.', 'Energy Bomb Rune', 3),
-	array(25, 2285, 100, 'item', 'Bundle of poison field runes.', 'Poison Field Rune', 3),
-	array(20, 2266, 100, 'item', 'Bundle of cure poison runes.', 'Cure Poison Rune', 3)
-	,array(180, 26031, 100, 'item', 'Bundle of supreme health potions.', 'Supreme Health Potion', 3)
-	,array(160, 26030, 100, 'item', 'Bundle of ultimate spirit potions.', 'Ultimate Spirit Potion', 3)
-	,array(160, 26029, 100, 'item', 'Bundle of ultimate mana potions.', 'Ultimate Mana Potion', 3)
-	,array(100, 2278, 100, 'item', 'Bundle of paralyze runes.', 'Paralyze Rune', 3)
-	,array(80, 2308, 100, 'item', 'Bundle of soulfire runes.', 'Soulfire Rune', 3)
-	,array(90, 2315, 100, 'item', 'Bundle of thunderstorm runes.', 'Thunderstorm Rune', 3)
-	,array(70, 2279, 100, 'item', 'Bundle of energy wall runes.', 'Energy Wall Rune', 3)
-	,array(75, 2289, 100, 'item', 'Bundle of poison wall runes.', 'Poison Wall Rune', 3)
-	,array(65, 2295, 100, 'item', 'Bundle of holy missile runes.', 'Holy Missile Rune', 3)
-	,array(85, 2316, 100, 'item', 'Bundle of animate dead runes.', 'Animate Dead Rune', 3)
-	,array(55, 2310, 100, 'item', 'Bundle of disintegrate runes.', 'Disintegrate Rune', 3)
+	// === CATEGORIA 4: MONTARIAS (Raras e Exclusivas, +20 Velocidade Permanente) ===
+	array(2500, 87, 1, 'mount', 'Montaria mitica da fenda dimensional (+20 velocidade). O topo absoluto da ostentacao.', 'Rift Runner', 4, 1),
+	array(2300, 53, 1, 'mount', 'Fera colossal anunciadora da ruina (+20 velocidade). Presenca intimidadora garantida.', 'Doombringer', 4, 1),
+	array(2200, 24, 1, 'mount', 'Draptor das sombras exclusivo de loja (+20 velocidade). Destaque em qualquer cidade.', 'Shadow Draptor', 4, 1),
+	array(2200, 47, 1, 'mount', 'Corcel de chamas infernais (+20 velocidade). Visual lendario que chama atencao de longe.', 'Flamesteed', 4, 1),
+	array(2200, 50, 1, 'mount', 'Corcel espectral das trevas (+20 velocidade). Elegancia sombria de alto prestigio.', 'Nethersteed', 4, 1),
+	array(2000, 5, 1, 'mount', 'Uma das montarias mais raras e cobicadas do Tibia (+20 velocidade).', 'Midnight Panther', 4, 1),
+	array(2000, 52, 1, 'mount', 'Montaria real gelida de rara beleza (+20 velocidade).', 'Winter King', 4, 0),
+	array(2000, 66, 1, 'mount', 'Tapete magico voador classico e exclusivo (+20 velocidade).', 'Magic Carpet', 4, 1),
+	array(1800, 6, 1, 'mount', 'Dragao veloz de invasoes raras (+20 velocidade). Imponencia garantida.', 'Draptor', 4, 0),
+	array(1800, 12, 1, 'mount', 'Urso sombrio lendario (+20 velocidade). Perfeito para guerreiros destemidos.', 'Undead Cavebear', 4, 0),
+	array(1800, 31, 1, 'mount', 'Dragao flamejante raro (+20 velocidade) com visual marcante.', 'Dragonling', 4, 0),
+	array(1700, 33, 1, 'mount', 'Arraia carmesim exclusiva (+20 velocidade) com estilo diferenciado.', 'Crimson Ray', 4, 0),
+	array(1600, 23, 1, 'mount', 'Cavalo de guerra blindado (+20 velocidade) digno de um comandante.', 'Armoured War Horse', 4, 0),
+	array(1600, 34, 1, 'mount', 'Passaro blindado raro (+20 velocidade) para viajar com imponencia.', 'Steelbeak', 4, 0),
 );
 
-$checkShopOffer = $mysqli->prepare('SELECT id FROM `z_shop_offer` WHERE `offer_name` = ? AND `offer_category` = ? LIMIT 1');
-$insertShopOffer = $mysqli->prepare(
-	'INSERT INTO `z_shop_offer`
-	 (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`)
-	 VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?, 0, 0)'
-);
-foreach ($shopOffers as $offer) {
-	$checkShopOffer->bind_param('si', $offer[5], $offer[6]);
-	$checkShopOffer->execute();
-	$checkShopOffer->store_result();
-	if ($checkShopOffer->num_rows === 0) {
+$checkVersion = $mysqli->prepare('SELECT `version` FROM `z_shop_catalog_version` WHERE `version` = ? LIMIT 1');
+$checkVersion->bind_param('s', $shopCatalogVersion);
+$checkVersion->execute();
+$checkVersion->store_result();
+$catalogApplied = ($checkVersion->num_rows > 0);
+$checkVersion->free_result();
+$checkVersion->close();
+
+if (!$catalogApplied) {
+	$mysqli->query('DELETE FROM `z_shop_offer`');
+	$mysqli->query('ALTER TABLE `z_shop_offer` AUTO_INCREMENT = 1');
+
+	$insertShopOffer = $mysqli->prepare(
+		'INSERT INTO `z_shop_offer`
+		 (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`)
+		 VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?, ?, 0)'
+	);
+	foreach ($shopOffers as $offer) {
+		$offerNew = isset($offer[7]) ? (int) $offer[7] : 0;
 		$insertShopOffer->bind_param(
-			'iiisssi',
+			'iiisssii',
 			$offer[0],
 			$offer[1],
 			$offer[2],
 			$offer[3],
 			$offer[4],
 			$offer[5],
-			$offer[6]
+			$offer[6],
+			$offerNew
 		);
 		$insertShopOffer->execute();
 	}
-	$checkShopOffer->free_result();
+	$insertShopOffer->close();
+
+	$saveVersion = $mysqli->prepare('INSERT IGNORE INTO `z_shop_catalog_version` (`version`) VALUES (?)');
+	$saveVersion->bind_param('s', $shopCatalogVersion);
+	$saveVersion->execute();
+	$saveVersion->close();
 }
-$checkShopOffer->close();
-$insertShopOffer->close();
 
 if($accountPassword !== '')
 {
