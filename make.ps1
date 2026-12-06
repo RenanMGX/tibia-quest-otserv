@@ -119,6 +119,7 @@ function Show-Help {
     Write-Host "QUICK START:" -ForegroundColor Yellow
     Write-Host "  make.ps1 env-init        Criar .env a partir do template com senhas aleatorias"
     Write-Host "  make.ps1 env-update      Adicionar variaveis novas do .env.example sem sobrescrever .env"
+    Write-Host "  make.ps1 traefik-detect  Detectar Traefik externo rodando e configurar no .env"
     Write-Host "  make.ps1 quickstart      validate + build + up + init + status"
     Write-Host "  make.ps1 info            Mostrar informacoes do sistema e modo Traefik"
     Write-Host "  make.ps1 version         Mostrar versoes do Docker e Compose"
@@ -431,6 +432,16 @@ function Execute-EnvUpdate {
     }
 }
 
+function Execute-TraefikDetect {
+    if (Get-Command pwsh -ErrorAction SilentlyContinue) {
+        & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\detect-traefik.ps1"
+    } elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+        & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\detect-traefik.ps1"
+    } else {
+        Write-Host "[ERRO] Nenhum PowerShell encontrado." -ForegroundColor Red
+    }
+}
+
 function Execute-Version {
     Write-Host "Docker Versions:" -ForegroundColor Blue
     docker --version
@@ -489,6 +500,7 @@ switch -CaseSensitive ($Command.ToLower()) {
     "quickstart" { Execute-QuickStart }
     "env-init" { Execute-EnvInit }
     "env-update" { Execute-EnvUpdate }
+    "traefik-detect" { Execute-TraefikDetect }
     "version" { Execute-Version }
     "info" { Execute-Info }
     default {

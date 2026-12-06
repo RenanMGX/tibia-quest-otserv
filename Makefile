@@ -1,4 +1,4 @@
-.PHONY: help env env-init env-update deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
+.PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
 	stop-game start-game restart-game build-game build-client build-web build-db build-web-fast build-web-fast-nocache \
 	logs logs-game logs-web logs-db logs-traefik status ps ps-detailed shell-game shell-web shell-db \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
@@ -323,6 +323,17 @@ env-update: ## Adicionar novas variaveis do .env.example no .env sem alterar val
 		powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\update-env.ps1; \
 	else \
 		echo "$(RED)Erro: scripts/update-env.sh nao encontrado e nem pwsh nem powershell.exe esta disponivel$(RESET)"; exit 1; \
+	fi
+
+traefik-detect: ## Detectar Traefik externo rodando na VPS e configurar automaticamente no .env
+	@if [ -f ./scripts/detect-traefik.sh ]; then \
+		sh ./scripts/detect-traefik.sh; \
+	elif command -v pwsh >/dev/null 2>&1; then \
+		pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/detect-traefik.ps1; \
+	elif command -v powershell.exe >/dev/null 2>&1; then \
+		powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\detect-traefik.ps1; \
+	else \
+		echo "$(RED)Erro: scripts/detect-traefik.sh nao encontrado e nem pwsh nem powershell.exe esta disponivel$(RESET)"; exit 1; \
 	fi
 
 env: ## Show environment variables from .env
