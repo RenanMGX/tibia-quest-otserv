@@ -4,14 +4,14 @@ local STORAGE_KEY = Storage.RookgaardSewerTorchChest or 50726
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	if player:getStorageValue(STORAGE_KEY) == 1 then
-		player:sendTextMessage(MESSAGE_INFO_DESCR, "O baï¿½ estï¿½ vazio.")
+		player:sendTextMessage(MESSAGE_INFO_DESCR, "O baú está vazio.")
 		return true
 	end
 
 	local totalWeight = ItemType(TORCH_ID):getWeight(TORCH_COUNT)
 	if player:getFreeCapacity() < totalWeight then
 		player:sendTextMessage(MESSAGE_INFO_DESCR,
-			string.format("Vocï¿½ encontrou %d tochas, mas elas pesam %.2f oz e vocï¿½ nï¿½o tem capacidade suficiente.", TORCH_COUNT, totalWeight / 100))
+			string.format("Você encontrou %d tochas, mas elas pesam %.2f oz e você não tem capacidade suficiente.", TORCH_COUNT, totalWeight / 100))
 		return true
 	end
 
@@ -23,7 +23,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 				prev:remove()
 			end
 			player:sendTextMessage(MESSAGE_INFO_DESCR,
-				string.format("Vocï¿½ encontrou %d tochas, mas precisa de %d espaï¿½os livres na mochila para pegï¿½-las.", TORCH_COUNT, TORCH_COUNT))
+				string.format("Você encontrou %d tochas, mas precisa de %d espaços livres na mochila para pegá-las.", TORCH_COUNT, TORCH_COUNT))
 			return true
 		end
 		added[#added + 1] = torch
@@ -31,6 +31,6 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	player:setStorageValue(STORAGE_KEY, 1)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"Vocï¿½ encontrou 5 tochas! Elas servem para iluminar locais escuros como bueiros e cavernas. Clique com o botï¿½o direito em uma tocha para acendï¿½-la e equipe-a no slot de luz/muniï¿½ï¿½o ou na mï¿½o.")
+		"Você encontrou 5 tochas! Elas servem para iluminar locais escuros como bueiros e cavernas. Clique com o botão direito em uma tocha para acendê-la e equipe-a no slot de luz/munição ou na mão.")
 	return true
 end
