@@ -2396,3 +2396,7 @@ border-color: #C6D880;
 #HelperDivContainer .Ornament {
   width: 220px;
 }
+
+#MobileHeader {
+  display: none;
+}

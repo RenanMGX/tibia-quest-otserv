@@ -1,0 +1,294 @@
+/* Mobile / Smartphone responsive styles (strictly <= 960px; desktop >= 961px is untouched) */
+@media screen and (max-width: 960px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  #ArtworkHelper {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  #HeaderArtworkDiv {
+    height: 180px;
+    background-size: cover;
+    background-position: top center;
+  }
+
+  #Bodycontainer {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Mobile Top Header Bar */
+  #MobileHeader {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: linear-gradient(to bottom, #13253b, #081321);
+    border-bottom: 2px solid #5A2800;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    position: relative;
+    z-index: 200;
+  }
+
+  #MobileMenuToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(to bottom, #2f557a, #1b344d);
+    color: #fff2db;
+    border: 1px solid #8a6d3b;
+    border-radius: 4px;
+    padding: 7px 12px;
+    font-family: Verdana, Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  #MobileBrand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #cfa600;
+    font-family: Verdana, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px #000;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #MobileOnlineBadge {
+    display: inline-block;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid #5A2800;
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-family: Verdana, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: bold;
+    color: #cfa600;
+    text-decoration: none;
+    text-align: center;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  #ContentRow {
+    position: relative;
+    top: 0 !important;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 8px 6px 16px 6px;
+    box-sizing: border-box;
+  }
+
+  /* Hide desktop-only floating header artworks on mobile */
+  #LeftArtwork,
+  #RightArtwork {
+    display: none !important;
+  }
+
+  /* Collapsible Menu Column on Mobile */
+  #MenuColumn {
+    display: none;
+    position: static !important;
+    width: 100% !important;
+    max-width: 240px;
+    margin: 8px auto 16px auto !important;
+    padding: 10px 0 0 0 !important;
+    float: none !important;
+  }
+
+  #MenuColumn.mobile-menu-open {
+    display: block !important;
+  }
+
+  #Loginbox {
+    left: 0 !important;
+    top: 0 !important;
+    width: 180px !important;
+    margin: 0 auto 30px auto !important;
+  }
+
+  #SocialLinkup {
+    left: 0 !important;
+    top: 0 !important;
+    margin: 0 auto 22px auto !important;
+  }
+
+  #Menu {
+    left: 0 !important;
+    top: 0 !important;
+    width: 180px !important;
+    margin: 0 auto !important;
+  }
+
+  /* Main Content Column */
+  #ContentColumn {
+    position: static !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .Content .Box {
+    margin: 4px 0 14px 0 !important;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .Content .Title {
+    max-width: calc(100% - 10px);
+    height: auto;
+  }
+
+  .Content .BoxContent {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 8px !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    word-wrap: break-word;
+  }
+
+  .Content .BoxContent img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .Content .BoxContent input[type="text"],
+  .Content .BoxContent input[type="password"],
+  .Content .BoxContent input[type="email"],
+  .Content .BoxContent input[type="number"],
+  .Content .BoxContent select,
+  .Content .BoxContent textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* Tables inside content */
+  .TableContainer {
+    width: 100% !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .TableContainer table {
+    max-width: 100%;
+  }
+
+  /* News Ticker adjustments */
+  .Content #NewsTicker .NewsTickerDate {
+    position: static !important;
+    float: none !important;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .Content #NewsTicker .NewsTickerShortText,
+  .Content #NewsTicker .NewsTickerFullText {
+    margin-left: 0 !important;
+    margin-right: 16px !important;
+    height: auto !important;
+  }
+
+  /* News Headline adjustments */
+  .Content .NewsHeadlineBackground,
+  .Content #FeaturedArticle .NewsHeadlineBackground,
+  .Content #News .NewsHeadlineBackground,
+  .Content #NewsArchive .NewsHeadlineBackground {
+    height: auto !important;
+    min-height: 28px;
+    padding: 4px 8px 4px 42px;
+    box-sizing: border-box;
+  }
+
+  .Content .NewsHeadlineDate,
+  .Content #FeaturedArticle .NewsHeadlineDate,
+  .Content #News .NewsHeadlineDate,
+  .Content #NewsArchive .NewsHeadlineDate {
+    position: static !important;
+    display: block;
+    width: auto !important;
+    margin-bottom: 2px;
+  }
+
+  .Content .NewsHeadlineText,
+  .Content #FeaturedArticle .NewsHeadlineText,
+  .Content #News .NewsHeadlineText,
+  .Content #NewsArchive .NewsHeadlineText {
+    position: static !important;
+    display: block;
+    left: auto !important;
+    top: auto !important;
+    word-break: break-word;
+  }
+
+  /* Featured Article adjustments */
+  .Content #FeaturedArticle .BoxContent {
+    height: auto !important;
+  }
+
+  .Content #FeaturedArticle #TeaserThumbnail {
+    float: none !important;
+    margin: 0 auto 8px auto !important;
+  }
+
+  .Content #FeaturedArticle #TeaserText {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .Content #FeaturedArticle #Link {
+    position: static !important;
+    margin: 8px 0 0 0 !important;
+    text-align: right;
+  }
+
+  /* Themeboxes Column stacked cleanly below content */
+  #ThemeboxesColumn {
+    position: static !important;
+    width: 100% !important;
+    margin: 12px 0 0 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #Themeboxes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .Themebox,
+  .Toplevelbox {
+    top: 0 !important;
+    margin-bottom: 8px !important;
+  }
+
+  #Footer {
+    padding: 14px 10px !important;
+    box-sizing: border-box;
+  }
+}

@@ -39,11 +39,13 @@ if(!defined('INITIALIZED'))
   <meta name="author" content="Gesior" />
   <meta http-equiv="content-language" content="en" />
   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="keywords" content="Globalzera, Servidor de otserv,Servidor de tibia, jogo gratis, jogo legal, free online game, free multiplayer game, free online rpg, free mmorpg, mmorpg, mmog, online role playing game, online multiplayer game, internet game, online rpg, rpg,tibia, br, tibiabr, downloads, magias, magic, brasil, tibiabrasil, macetes, tibiarpgbrasil, dicas, tibiagg, mapas, rpg, graphical mud, rpg, game, fantasy, medieval, roleplaying game, mmorpg, massively multiplayer, online game, persistent online game, online world, persistent online world, massively multi-user, massively multi user, multi-user-dungeon, multiuser dungeon, internet game, online spiel, internet spiel, rollenspiel, multiplayer spiel, multiplayer game, free game, kostenloses spiel, free internet game, free online game, Página Inicial" />
   <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/server.ico" type="image/x-icon">
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <?PHP echo $layout_header; ?>
   <link href="<?PHP echo $layout_name; ?>/basic.css" rel="stylesheet" type="text/css">
+  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261206" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
   <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261203"></script>
   <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.2.25/angular.min.js"></script>
@@ -128,6 +130,21 @@ function showSpoiler(obj)
 <a name="top"></a>
 <div id="HeaderArtworkDiv" style="background-image:url(<?PHP echo $layout_name; ?>/images/header/background-artwork.jpg);"></div>
 <div id="Bodycontainer">
+<div id="MobileHeader">
+  <button type="button" id="MobileMenuToggle" aria-expanded="false" aria-controls="MenuColumn" onclick="toggleMobileMenu()">&#9776; Menu</button>
+  <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo htmlspecialchars($config['site']['serverName'], ENT_QUOTES, 'UTF-8'); ?></a>
+  <?PHP
+    $mobileOnlineHref = (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
+  ?>
+  <a id="MobileOnlineBadge" href="<?PHP echo $mobileOnlineHref; ?>">
+    <?PHP
+      if($config['status']['serverStatus_online'] == 1)
+        echo (int)$config['status']['serverStatus_players'] . ' Online';
+      else
+        echo '<span style="color:#ff5555;">OFFLINE</span>';
+    ?>
+  </a>
+</div>
 <div id="ContentRow">
 <div id="MenuColumn">
 <div id="LeftArtwork">
@@ -815,5 +832,16 @@ $skills = $SQL->query(
      </div>
     </div>
   </div>
+<script type="text/javascript">
+function toggleMobileMenu() {
+  var menuCol = document.getElementById('MenuColumn');
+  var toggleBtn = document.getElementById('MobileMenuToggle');
+  if (!menuCol) return;
+  var isOpen = menuCol.classList.toggle('mobile-menu-open');
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+}
+</script>
 </body>
 </html>
