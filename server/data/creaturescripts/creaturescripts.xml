@@ -150,4 +150,6 @@
 	<event type="modalwindow" name="DailyRewardModal" script="others/dailyreward.lua" />
 	<event type="kill" name="TaskSystemKill" script="others/tasksystem.lua" />
 	<event type="modalwindow" name="TaskSystemModal" script="others/tasksystem.lua" />
+	<event type="modalwindow" name="PartyFinderModal" script="others/partyfinder.lua" />
+	<event type="logout" name="PartyFinderLogout" script="others/partyfinder.lua" />
 </creaturescripts>

@@ -55,7 +55,9 @@ local events = {
     'AutoLoot',
     'DailyRewardModal',
     'TaskSystemKill',
-    'TaskSystemModal'
+    'TaskSystemModal',
+    'PartyFinderModal',
+    'PartyFinderLogout'
  
 }
  
