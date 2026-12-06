@@ -1,6 +1,6 @@
 .PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
-	stop-game start-game restart-game build-game build-client build-web build-db build-web-fast build-web-fast-nocache \
-	logs logs-game logs-web logs-db logs-traefik status ps ps-detailed shell-game shell-web shell-db \
+	stop-game start-game restart-game build-game build-client build-web build-security build-db build-web-fast build-web-fast-nocache \
+	logs logs-game logs-web logs-db logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
 
@@ -43,11 +43,16 @@ help: ## Show this help message
 build-up: ## Build docker images using cache and start services
 	@set -e; \
 	TRAEFIK_MODE=$$($(COMPOSE) --traefik-mode); \
-	echo "$(GREEN)Building and starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE)...$(RESET)"; \
+	SECURITY_ENABLED=$$($(COMPOSE) --security-enabled); \
+	echo "$(GREEN)Building and starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE, SECURITY_ENABLED=$$SECURITY_ENABLED)...$(RESET)"; \
 	echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"; \
 	echo "$(GREEN)Starting OTServer services...$(RESET)"; \
 	$(COMPOSE) up -d otserver-db otserver-client; \
-	$(COMPOSE) up --build -d --remove-orphans otserver-game otserver-payment-worker otserver-web; \
+	SERVICES="otserver-game otserver-payment-worker otserver-web"; \
+	if [ "$$SECURITY_ENABLED" = "true" ]; then \
+		SERVICES="$$SERVICES otserver-security"; \
+	fi; \
+	$(COMPOSE) up --build -d --remove-orphans $$SERVICES; \
 	if [ "$$TRAEFIK_MODE" = "bundled" ]; then \
 		echo "$(GREEN)Starting bundled Traefik proxy...$(RESET)"; \
 		$(COMPOSE) up -d otserver-traefik; \
@@ -59,7 +64,8 @@ build-up: ## Build docker images using cache and start services
 up: ## Start all services (docker-compose up -d)
 	@set -e; \
 	TRAEFIK_MODE=$$($(COMPOSE) --traefik-mode); \
-	echo "$(GREEN)Starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE)...$(RESET)"; \
+	SECURITY_ENABLED=$$($(COMPOSE) --security-enabled); \
+	echo "$(GREEN)Starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE, SECURITY_ENABLED=$$SECURITY_ENABLED)...$(RESET)"; \
 	$(COMPOSE) up -d --remove-orphans
 	@echo "$(GREEN)✓ Services started$(RESET)"
 	@$(MAKE) status
@@ -169,6 +175,14 @@ build-web: ## Build only website image
 	@$(MAKE) prune-images
 	@echo "$(GREEN)✓ Website image built and Docker cache preserved$(RESET)"
 
+build-security: ## Build and restart only the security shield container (SECURITY_ENABLED=true)
+	@echo "$(GREEN)Building security shield image...$(RESET)"
+	$(COMPOSE) build otserver-security
+	@$(MAKE) prune-images
+	@echo "$(GREEN)Restarting security shield service...$(RESET)"
+	$(COMPOSE) up -d otserver-security
+	@echo "$(GREEN)✓ Security shield rebuilt and restarted$(RESET)"
+
 build-db: ## Build only database image (pulls from Docker Hub)
 	@echo "$(BLUE)MySQL image uses official Docker Hub image (no build needed)$(RESET)"
 
@@ -187,6 +201,26 @@ logs-db: ## Show database logs
 
 logs-traefik: ## Show bundled Traefik logs (TRAEFIK_MODE=bundled)
 	$(COMPOSE) logs -f otserver-traefik
+
+logs-security: ## Show security shield logs (SECURITY_ENABLED=true)
+	$(COMPOSE) logs -f otserver-security
+
+security-status: ## Show banned IPs and security shield status
+	$(COMPOSE) exec otserver-security python3 /usr/local/bin/otserver-guardian.py status
+
+security-ban: ## Manually ban an IP in the security shield (use: make security-ban IP=1.2.3.4 [TTL=3600])
+	@if [ -z "$(IP)" ]; then \
+		echo "$(RED)Error: specify IP with IP=x.x.x.x$(RESET)"; \
+		exit 1; \
+	fi
+	$(COMPOSE) exec otserver-security python3 /usr/local/bin/otserver-guardian.py ban $(IP) $(TTL)
+
+security-unban: ## Manually unban an IP in the security shield (use: make security-unban IP=1.2.3.4)
+	@if [ -z "$(IP)" ]; then \
+		echo "$(RED)Error: specify IP with IP=x.x.x.x$(RESET)"; \
+		exit 1; \
+	fi
+	$(COMPOSE) exec otserver-security python3 /usr/local/bin/otserver-guardian.py unban $(IP)
 
 # Status Commands
 status: ps ## Show services status (alias for ps)
@@ -356,6 +390,7 @@ info: ## Show full system information
 	@echo "Project Name: $(PROJECT_NAME)"
 	@echo "Network: $(DOCKER_NETWORK)"
 	@echo "Traefik Mode: $$($(COMPOSE) --traefik-mode)"
+	@echo "Security Shield: $$($(COMPOSE) --security-enabled)"
 	@echo ""
 	@$(MAKE) version
 	@echo ""

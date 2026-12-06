@@ -25,6 +25,34 @@ function Get-TraefikMode {
     return $mode.ToLowerInvariant()
 }
 
+function Get-SecurityEnabled {
+    $val = $env:SECURITY_ENABLED
+    if ([string]::IsNullOrWhiteSpace($val) -and (Test-Path ".env")) {
+        $match = Get-Content ".env" | Where-Object { $_ -match '^\s*SECURITY_ENABLED\s*=' } | Select-Object -Last 1
+        if ($match) {
+            $val = ($match -replace '^\s*SECURITY_ENABLED\s*=\s*', '') -replace '\s*#.*$', ''
+            $val = $val.Trim().Trim('"').Trim("'")
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($val)) {
+        return $false
+    }
+    switch ($val.ToLowerInvariant()) {
+        "true"  { return $true }
+        "1"     { return $true }
+        "yes"   { return $true }
+        "on"    { return $true }
+        "false" { return $false }
+        "0"     { return $false }
+        "no"    { return $false }
+        "off"   { return $false }
+        default {
+            Write-Host "[ERRO] SECURITY_ENABLED invalido no .env: '$val'. Valores aceitos: true, false." -ForegroundColor Red
+            exit 1
+        }
+    }
+}
+
 function Invoke-Compose {
     $ComposeArgs = $args
 
@@ -34,30 +62,55 @@ function Invoke-Compose {
     }
 
     $traefikMode = Get-TraefikMode
-    switch ($traefikMode) {
-        "disabled" { $overrideFile = "docker-compose.override.yml" }
-        "bundled"  { $overrideFile = "docker-compose.traefik.bundled.yml" }
-        "external" {
-            $extNet = $env:TRAEFIK_EXTERNAL_NETWORK
-            if ([string]::IsNullOrWhiteSpace($extNet) -and (Test-Path ".env")) {
-                $m = Get-Content ".env" | Where-Object { $_ -match '^\s*TRAEFIK_EXTERNAL_NETWORK\s*=' } | Select-Object -Last 1
-                if ($m) {
-                    $extNet = (($m -replace '^\s*TRAEFIK_EXTERNAL_NETWORK\s*=\s*', '') -replace '\s*#.*$', '').Trim().Trim('"').Trim("'")
+    $securityEnabled = Get-SecurityEnabled
+
+    $extNet = $env:TRAEFIK_EXTERNAL_NETWORK
+    if ([string]::IsNullOrWhiteSpace($extNet) -and (Test-Path ".env")) {
+        $m = Get-Content ".env" | Where-Object { $_ -match '^\s*TRAEFIK_EXTERNAL_NETWORK\s*=' } | Select-Object -Last 1
+        if ($m) {
+            $extNet = (($m -replace '^\s*TRAEFIK_EXTERNAL_NETWORK\s*=\s*', '') -replace '\s*#.*$', '').Trim().Trim('"').Trim("'")
+        }
+    }
+    $isHostExt = [string]::IsNullOrWhiteSpace($extNet) -or ($extNet.ToLowerInvariant() -in @("host", "none"))
+
+    $fileArgs = @("-f", "docker-compose.yml")
+    if ($securityEnabled) {
+        $fileArgs += @("-f", "docker-compose.security.yml")
+        switch ($traefikMode) {
+            "disabled" { $fileArgs += @("-f", "docker-compose.security.direct.yml") }
+            "bundled"  { $fileArgs += @("-f", "docker-compose.security.traefik.bundled.yml") }
+            "external" {
+                if ($isHostExt) {
+                    $fileArgs += @("-f", "docker-compose.security.traefik.external-host.yml")
+                } else {
+                    $fileArgs += @("-f", "docker-compose.security.traefik.external.yml")
                 }
             }
-            if ([string]::IsNullOrWhiteSpace($extNet) -or $extNet.ToLowerInvariant() -in @("host", "none")) {
-                $overrideFile = "docker-compose.traefik.external-host.yml"
-            } else {
-                $overrideFile = "docker-compose.traefik.external.yml"
+            default {
+                Write-Host "[ERRO] TRAEFIK_MODE invalido no .env: '$traefikMode'. Valores aceitos: disabled, bundled, external." -ForegroundColor Red
+                exit 1
             }
         }
-        default {
-            Write-Host "[ERRO] TRAEFIK_MODE invalido no .env: '$traefikMode'. Valores aceitos: disabled, bundled, external." -ForegroundColor Red
-            exit 1
+    } else {
+        switch ($traefikMode) {
+            "disabled" { $fileArgs += @("-f", "docker-compose.override.yml") }
+            "bundled"  { $fileArgs += @("-f", "docker-compose.game-ports.yml", "-f", "docker-compose.traefik.bundled.yml") }
+            "external" {
+                $fileArgs += @("-f", "docker-compose.game-ports.yml")
+                if ($isHostExt) {
+                    $fileArgs += @("-f", "docker-compose.traefik.external-host.yml")
+                } else {
+                    $fileArgs += @("-f", "docker-compose.traefik.external.yml")
+                }
+            }
+            default {
+                Write-Host "[ERRO] TRAEFIK_MODE invalido no .env: '$traefikMode'. Valores aceitos: disabled, bundled, external." -ForegroundColor Red
+                exit 1
+            }
         }
     }
 
-    $baseArgs = @("-f", "docker-compose.yml", "-f", $overrideFile) + $ComposeArgs
+    $baseArgs = $fileArgs + $ComposeArgs
 
     if (Get-Command docker -ErrorAction SilentlyContinue) {
         & docker compose version *> $null
@@ -97,6 +150,7 @@ function Show-Help {
     Write-Host "  make.ps1 build-up        Build + start de todos os servicos"
     Write-Host "  make.ps1 build-game      Build apenas do game server"
     Write-Host "  make.ps1 build-web       Build apenas do website"
+    Write-Host "  make.ps1 build-security  Build apenas do container de seguranca"
     Write-Host ""
     Write-Host "LOGS E STATUS:" -ForegroundColor Yellow
     Write-Host "  make.ps1 status          Mostrar status dos containers"
@@ -105,6 +159,8 @@ function Show-Help {
     Write-Host "  make.ps1 logs-web        Ver logs do website"
     Write-Host "  make.ps1 logs-db         Ver logs do banco"
     Write-Host "  make.ps1 logs-traefik    Ver logs do Traefik proprio"
+    Write-Host "  make.ps1 logs-security   Ver logs do container de seguranca"
+    Write-Host "  make.ps1 security-status Ver IPs banidos e status do shield"
     Write-Host "  make.ps1 ps              Listar containers rodando"
     Write-Host ""
     Write-Host "SHELL/ACESSO:" -ForegroundColor Yellow
@@ -172,10 +228,15 @@ function Execute-BuildFast {
 
 function Execute-BuildUp {
     $traefikMode = Get-TraefikMode
-    Write-Host "Building and starting OTServer services (TRAEFIK_MODE=$traefikMode)..." -ForegroundColor Green
+    $securityEnabled = Get-SecurityEnabled
+    Write-Host "Building and starting OTServer services (TRAEFIK_MODE=$traefikMode, SECURITY_ENABLED=$securityEnabled)..." -ForegroundColor Green
     Invoke-Compose up -d otserver-db otserver-client
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Invoke-Compose up --build -d --remove-orphans otserver-game otserver-payment-worker otserver-web
+    $services = @("otserver-game", "otserver-payment-worker", "otserver-web")
+    if ($securityEnabled) {
+        $services += "otserver-security"
+    }
+    Invoke-Compose up --build -d --remove-orphans @services
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     if ($traefikMode -eq "bundled") {
         Write-Host "Starting bundled Traefik proxy..." -ForegroundColor Green
@@ -189,7 +250,8 @@ function Execute-BuildUp {
 
 function Execute-Up {
     $traefikMode = Get-TraefikMode
-    Write-Host "Starting OTServer services (TRAEFIK_MODE=$traefikMode)..." -ForegroundColor Green
+    $securityEnabled = Get-SecurityEnabled
+    Write-Host "Starting OTServer services (TRAEFIK_MODE=$traefikMode, SECURITY_ENABLED=$securityEnabled)..." -ForegroundColor Green
     Invoke-Compose up -d --remove-orphans
     Write-Host "[OK] Services started" -ForegroundColor Green
     Show-Status
@@ -257,6 +319,14 @@ function Execute-BuildWeb {
     Write-Host "[OK] Website image built" -ForegroundColor Green
 }
 
+function Execute-BuildSecurity {
+    Write-Host "Building security shield image..." -ForegroundColor Green
+    Invoke-Compose build otserver-security
+    Execute-PruneImages
+    Invoke-Compose up -d otserver-security
+    Write-Host "[OK] Security shield image built and restarted" -ForegroundColor Green
+}
+
 function Execute-Logs {
     Invoke-Compose logs -f
 }
@@ -275,6 +345,14 @@ function Execute-LogsDb {
 
 function Execute-LogsTraefik {
     Invoke-Compose logs -f otserver-traefik
+}
+
+function Execute-LogsSecurity {
+    Invoke-Compose logs -f otserver-security
+}
+
+function Execute-SecurityStatus {
+    Invoke-Compose exec otserver-security python3 /usr/local/bin/otserver-guardian.py status
 }
 
 function Show-Status {
@@ -466,6 +544,7 @@ function Execute-Info {
     Write-Host "Project Name: $PROJECT_NAME"
     Write-Host "Network: $DOCKER_NETWORK"
     Write-Host "Traefik Mode: $(Get-TraefikMode)"
+    Write-Host "Security Shield: $(Get-SecurityEnabled)"
     Write-Host ""
     Execute-Version
     Write-Host ""
@@ -489,11 +568,14 @@ switch -CaseSensitive ($Command.ToLower()) {
     "restart-game" { Execute-RestartGame }
     "build-game" { Execute-BuildGame }
     "build-web" { Execute-BuildWeb }
+    "build-security" { Execute-BuildSecurity }
     "logs" { Execute-Logs }
     "logs-game" { Execute-LogsGame }
     "logs-web" { Execute-LogsWeb }
     "logs-db" { Execute-LogsDb }
     "logs-traefik" { Execute-LogsTraefik }
+    "logs-security" { Execute-LogsSecurity }
+    "security-status" { Execute-SecurityStatus }
     "status" { Show-Status }
     "ps" { Show-PS }
     "shell-game" { Execute-ShellGame }

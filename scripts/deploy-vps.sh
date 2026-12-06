@@ -86,13 +86,18 @@ fi
 echo "[DEPLOY] Mapa validado: ${map_file}"
 
 traefik_mode=$(sh ./scripts/docker-compose.sh --traefik-mode)
-echo "[DEPLOY] Modo Traefik ativo: ${traefik_mode}"
+security_enabled=$(sh ./scripts/docker-compose.sh --security-enabled)
+echo "[DEPLOY] Modo Traefik ativo: ${traefik_mode} | Security Shield: ${security_enabled}"
 
 echo "[DEPLOY] Iniciando banco e cliente existentes..."
 sh ./scripts/docker-compose.sh up -d otserver-db otserver-client
 
 echo "[DEPLOY] Reconstruindo web, servidor de jogo e worker..."
-sh ./scripts/docker-compose.sh up --build -d --remove-orphans otserver-game otserver-payment-worker otserver-web
+deploy_services="otserver-game otserver-payment-worker otserver-web"
+if [ "$security_enabled" = "true" ]; then
+    deploy_services="${deploy_services} otserver-security"
+fi
+sh ./scripts/docker-compose.sh up --build -d --remove-orphans $deploy_services
 
 if [ "$traefik_mode" = "bundled" ]; then
     echo "[DEPLOY] Iniciando Traefik proprio (TRAEFIK_MODE=bundled)..."

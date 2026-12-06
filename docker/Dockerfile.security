@@ -1,0 +1,30 @@
+# syntax=docker/dockerfile:1
+
+FROM nginx:1.27-alpine
+
+RUN apk add --no-cache \
+    python3 \
+    openssl \
+    curl \
+    tzdata
+
+RUN mkdir -p \
+    /etc/nginx/conf.d \
+    /etc/nginx/stream.d \
+    /etc/nginx/security \
+    /etc/nginx/certs \
+    /var/lib/otserver-security \
+    /var/log/nginx
+
+COPY docker/security/waf.conf /etc/nginx/security/waf.conf
+COPY docker/security/guardian.py /usr/local/bin/otserver-guardian.py
+COPY docker/security/entrypoint.sh /usr/local/bin/otserver-security-entrypoint.sh
+
+RUN chmod +x /usr/local/bin/otserver-guardian.py /usr/local/bin/otserver-security-entrypoint.sh
+
+EXPOSE 80 443 7171 7172 7173
+
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 \
+    CMD curl -fsS http://127.0.0.1/security-health >/dev/null || exit 1
+
+ENTRYPOINT ["/usr/local/bin/otserver-security-entrypoint.sh"]

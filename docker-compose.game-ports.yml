@@ -1,0 +1,10 @@
+# Publicacao direta das portas do game server (quando SECURITY_ENABLED=false
+# e TRAEFIK_MODE=bundled ou external).
+
+services:
+  otserver-game:
+    ports:
+      - "${GAME_LOGIN_PORT}:${GAME_LOGIN_PORT}"
+      - "${GAME_PROTOCOL_PORT}:${GAME_PROTOCOL_PORT}"
+      - "${GAME_STATUS_PORT}:${GAME_STATUS_PORT}"
+      - "${GAME_CAST_PORT}:${GAME_CAST_PORT}"

@@ -1,0 +1,8 @@
+# SECURITY_ENABLED=true + TRAEFIK_MODE=disabled
+# Publica as portas HTTP/HTTPS diretamente no container de seguranca.
+
+services:
+  otserver-security:
+    ports:
+      - "${WEB_PORT:-80}:80"
+      - "${WEB_PORT_SSL:-443}:443"

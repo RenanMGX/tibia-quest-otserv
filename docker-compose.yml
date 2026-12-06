@@ -138,11 +138,9 @@ services:
       GAME_OWNER_EMAIL: ${GAME_OWNER_EMAIL}
       GAME_URL: ${GAME_URL}
       GAME_LOCATION: ${GAME_LOCATION}
-    ports:
-      - "${GAME_LOGIN_PORT}:${GAME_LOGIN_PORT}"
-      - "${GAME_PROTOCOL_PORT}:${GAME_PROTOCOL_PORT}"
-      - "${GAME_STATUS_PORT}:${GAME_STATUS_PORT}"
-      - "${GAME_CAST_PORT}:${GAME_CAST_PORT}"
+    # Portas do game server sao publicadas automaticamente conforme SECURITY_ENABLED:
+    # - false: docker-compose.override.yml / docker-compose.game-ports.yml (direto no otserver-game)
+    # - true:  docker-compose.security.yml (protegido pelo shield L4 em otserver-security)
     volumes:
       - ./server/data:/opt/otserver/data
       - ./.env:/opt/otserver/.env:ro

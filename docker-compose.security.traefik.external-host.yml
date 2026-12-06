@@ -1,0 +1,16 @@
+# SECURITY_ENABLED=true + TRAEFIK_MODE=external (Traefik em network_mode: host)
+# Expoe o otserver-security via labels para o Traefik externo em modo host.
+
+services:
+  otserver-security:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}-http.rule=Host(`${GAME_PUBLIC_HOST:-localhost}`)"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}-http.entrypoints=${TRAEFIK_ENTRYPOINT_HTTP:-web}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}-http.service=${TRAEFIK_ROUTER_NAME:-otserver-web}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.rule=Host(`${GAME_PUBLIC_HOST:-localhost}`)"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.entrypoints=${TRAEFIK_ENTRYPOINT_HTTPS:-websecure}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.tls=${TRAEFIK_TLS_ENABLED:-true}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.tls.certresolver=${TRAEFIK_CERT_RESOLVER:-letsencrypt}"
+      - "traefik.http.routers.${TRAEFIK_ROUTER_NAME:-otserver-web}.service=${TRAEFIK_ROUTER_NAME:-otserver-web}"
+      - "traefik.http.services.${TRAEFIK_ROUTER_NAME:-otserver-web}.loadbalancer.server.port=80"

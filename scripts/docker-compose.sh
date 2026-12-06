@@ -36,27 +36,17 @@ if [ -z "$traefik_mode" ]; then
     traefik_mode="disabled"
 fi
 
-case "$traefik_mode" in
-    disabled)
-        compose_override_file="docker-compose.override.yml"
+security_raw="${SECURITY_ENABLED:-$(read_env_var SECURITY_ENABLED)}"
+security_raw=$(printf '%s' "$security_raw" | tr '[:upper:]' '[:lower:]')
+case "$security_raw" in
+    true|1|yes|on)
+        security_enabled="true"
         ;;
-    bundled)
-        compose_override_file="docker-compose.traefik.bundled.yml"
-        ;;
-    external)
-        traefik_ext_net="${TRAEFIK_EXTERNAL_NETWORK:-$(read_env_var TRAEFIK_EXTERNAL_NETWORK)}"
-        traefik_ext_net_lc=$(printf '%s' "$traefik_ext_net" | tr '[:upper:]' '[:lower:]')
-        case "$traefik_ext_net_lc" in
-            ""|host|none)
-                compose_override_file="docker-compose.traefik.external-host.yml"
-                ;;
-            *)
-                compose_override_file="docker-compose.traefik.external.yml"
-                ;;
-        esac
+    ""|false|0|no|off)
+        security_enabled="false"
         ;;
     *)
-        echo "[ERRO] TRAEFIK_MODE invalido no .env: '${traefik_mode}'. Valores aceitos: disabled, bundled, external." >&2
+        echo "[ERRO] SECURITY_ENABLED invalido no .env: '${security_raw}'. Valores aceitos: true, false." >&2
         exit 1
         ;;
 esac
@@ -66,16 +56,84 @@ if [ "${1:-}" = "--traefik-mode" ]; then
     exit 0
 fi
 
+if [ "${1:-}" = "--security-enabled" ]; then
+    printf '%s\n' "$security_enabled"
+    exit 0
+fi
+
+traefik_ext_net="${TRAEFIK_EXTERNAL_NETWORK:-$(read_env_var TRAEFIK_EXTERNAL_NETWORK)}"
+traefik_ext_net_lc=$(printf '%s' "$traefik_ext_net" | tr '[:upper:]' '[:lower:]')
+
+compose_file_2=""
+compose_file_3=""
+
+if [ "$security_enabled" = "true" ]; then
+    compose_file_2="docker-compose.security.yml"
+    case "$traefik_mode" in
+        disabled)
+            compose_file_3="docker-compose.security.direct.yml"
+            ;;
+        bundled)
+            compose_file_3="docker-compose.security.traefik.bundled.yml"
+            ;;
+        external)
+            case "$traefik_ext_net_lc" in
+                ""|host|none)
+                    compose_file_3="docker-compose.security.traefik.external-host.yml"
+                    ;;
+                *)
+                    compose_file_3="docker-compose.security.traefik.external.yml"
+                    ;;
+            esac
+            ;;
+        *)
+            echo "[ERRO] TRAEFIK_MODE invalido no .env: '${traefik_mode}'. Valores aceitos: disabled, bundled, external." >&2
+            exit 1
+            ;;
+    esac
+else
+    case "$traefik_mode" in
+        disabled)
+            compose_file_2="docker-compose.override.yml"
+            ;;
+        bundled)
+            compose_file_2="docker-compose.game-ports.yml"
+            compose_file_3="docker-compose.traefik.bundled.yml"
+            ;;
+        external)
+            compose_file_2="docker-compose.game-ports.yml"
+            case "$traefik_ext_net_lc" in
+                ""|host|none)
+                    compose_file_3="docker-compose.traefik.external-host.yml"
+                    ;;
+                *)
+                    compose_file_3="docker-compose.traefik.external.yml"
+                    ;;
+            esac
+            ;;
+        *)
+            echo "[ERRO] TRAEFIK_MODE invalido no .env: '${traefik_mode}'. Valores aceitos: disabled, bundled, external." >&2
+            exit 1
+            ;;
+    esac
+fi
+
 if command -v docker >/dev/null 2>&1; then
     if docker compose version >/dev/null 2>&1; then
-        exec docker compose -f docker-compose.yml -f "$compose_override_file" "$@"
+        if [ -n "$compose_file_3" ]; then
+            exec docker compose -f docker-compose.yml -f "$compose_file_2" -f "$compose_file_3" "$@"
+        else
+            exec docker compose -f docker-compose.yml -f "$compose_file_2" "$@"
+        fi
     fi
-elif command -v docker-compose >/dev/null 2>&1; then
-    exec docker-compose -f docker-compose.yml -f "$compose_override_file" "$@"
 fi
 
 if command -v docker-compose >/dev/null 2>&1; then
-    exec docker-compose -f docker-compose.yml -f "$compose_override_file" "$@"
+    if [ -n "$compose_file_3" ]; then
+        exec docker-compose -f docker-compose.yml -f "$compose_file_2" -f "$compose_file_3" "$@"
+    else
+        exec docker-compose -f docker-compose.yml -f "$compose_file_2" "$@"
+    fi
 fi
 
 echo "[ERRO] Docker Compose nao encontrado. Instale o Docker Compose V2 ('docker compose') ou V1 ('docker-compose')." >&2

@@ -1,8 +1,15 @@
-# Configuracao padrao (TRAEFIK_MODE=disabled)
+# Configuracao padrao (TRAEFIK_MODE=disabled e SECURITY_ENABLED=false)
 # Carregado automaticamente pelo Docker Compose quando executado sem flags -f,
-# mantendo o comportamento original do projeto sem Traefik.
+# mantendo o comportamento original do projeto sem Traefik nem container de seguranca.
 
 services:
+  otserver-game:
+    ports:
+      - "${GAME_LOGIN_PORT}:${GAME_LOGIN_PORT}"
+      - "${GAME_PROTOCOL_PORT}:${GAME_PROTOCOL_PORT}"
+      - "${GAME_STATUS_PORT}:${GAME_STATUS_PORT}"
+      - "${GAME_CAST_PORT}:${GAME_CAST_PORT}"
+
   otserver-web:
     ports:
       - "${WEB_PORT:-80}:80"
