@@ -586,6 +586,14 @@ echo "<a href='?subtopic=serverinfo'>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
+<a href='?subtopic=worldevents'>
+  <div id='submenu_worldevents' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_worldevents' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="yellow">Loteria &amp; Happy Hour</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
 </div>
 </div>
 

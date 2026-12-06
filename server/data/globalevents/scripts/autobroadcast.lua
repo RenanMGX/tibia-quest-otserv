@@ -22,6 +22,8 @@ function onThink(interval, lastExecution)
 		"[LIVE CAST] Quer transmitir sua hunt ao vivo? Use !cast (ou !cast senha) e apareça na página Live Cast do site!",
 		"[RECOMPENSA DE NÍVEL] Alcance os níveis 8, 40, 50, 75, 100, 150 e 200 para ganhar bônus automáticos em ouro e itens!",
 		"[RAIDS] Fique atento aos avisos de invasão! Montarias raras (Draptor, Panther, Cavebear, Manta Ray, Crustacea), Roshamuul e Bosses acontecem o dia todo — veja a lista completa na aba Raids do site.",
+		"[LOTERIA & MYSTERY BOX] A cada 2 horas um jogador online (Lv 20+) ganha 1x Golden Raid Token + 1x Mystery Box! Você também pode trocar Tokens por Mystery Boxes em !eventshop.",
+		"[HAPPY HOUR] Todos os dias às 21:00 começa a Happy Hour com +30% de XP global por 1 hora! Reúna seu time com !lfg.",
 		"[SEGURANÇA] Nunca compartilhe sua senha. Use uma senha diferente das usadas em outros servidores.",
 		"[REGRAS] Respeite os jogadores e a equipe. Acusações e denúncias devem ser enviadas pelos canais oficiais.",
 		"[CASAS] Use !buyhouse próximo à casa desejada para comprar ou conferir a disponibilidade.",

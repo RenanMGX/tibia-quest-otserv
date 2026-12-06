@@ -259,6 +259,14 @@ function Player:onGainExperience(source, exp, rawExp)
 		end
 	end
 
+	-- Happy Hour: +30% XP Global
+	if WorldEvents then
+		local happyMult = WorldEvents.getHappyHourMultiplier()
+		if happyMult > 1 then
+			exp = exp * happyMult
+		end
+	end
+
 	return exp
 end
 

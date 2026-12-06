@@ -37,6 +37,16 @@ $featureCatalog = array(
 		'name' => 'Forge / Item Upgrade & Tier',
 		'cmd' => '!forge',
 		'desc' => 'Aprimoramento (+1 a +5) e fusão de itens iguais com bônus de Fatal e Esquiva.'
+	),
+	'online_lottery' => array(
+		'name' => 'Loteria Online (2h em 2h)',
+		'cmd' => 'Automático',
+		'desc' => 'Sorteia 1 jogador online (Lv 20+) a cada 2h com Token + Mystery Box.'
+	),
+	'happy_hour' => array(
+		'name' => 'Happy Hour (+30% XP)',
+		'cmd' => '21:00 diário',
+		'desc' => 'Ativa +30% de Experiência global por 1 hora todos os dias às 21:00.'
 	)
 );
 

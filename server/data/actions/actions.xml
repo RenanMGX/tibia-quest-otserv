@@ -817,6 +817,7 @@
 	<!-- Gold -->
 	<action itemid="2148" script="other/changegold.lua" />
 	<action itemid="21399" script="other/eventshop.lua" />
+	<action itemid="9074" script="other/mysterybox.lua" />
 	<action itemid="2152" script="other/changegold.lua" />
 	<action itemid="2160" script="other/changegold.lua" />
 

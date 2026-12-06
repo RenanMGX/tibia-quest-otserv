@@ -9,6 +9,7 @@ EventShop.config = {
 	},
 	items = {
 		{ id = 2798,  count = 3,  cost = 1,  name = "3x Blood Herb",           desc = "Item clássico de decoração/troca" },
+		{ id = 9074,  count = 1,  cost = 2,  name = "Mystery Box (Sorte)",     desc = "Caixa surpresa com chance de Soft Boots e Mounts!" },
 		{ id = 2160,  count = 10, cost = 2,  name = "100k Gold (10x Crystal)", desc = "Dinheiro extra para hunts ou Forge (!forge)" },
 		{ id = 5908,  count = 1,  cost = 2,  name = "Obsidian Knife",          desc = "Ferramenta para extrair itens raros de monstros" },
 		{ id = 5942,  count = 1,  cost = 2,  name = "Blessed Wooden Stake",    desc = "Ferramenta para coletar dusts de vampiros e demons" },

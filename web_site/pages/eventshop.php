@@ -9,6 +9,7 @@ $light = $config['site']['lightborder'];
 
 $shopItems = array(
 	array('/images/originals/Blood_Herb.gif', '3x Blood Herb', 'Conjunto com 3 Blood Herbs clássicas para decoração ou troca.', '1 Token'),
+	array('/images/originals/Zaoan_Chess_Box.gif', 'Mystery Box (Caixa da Sorte)', 'Caixa surpresa com chance de Crystal Coins, Stamina Refill, XP Card, Soft Boots e Mounts raras!', '2 Tokens'),
 	array('/images/originals/Bar_of_Gold.gif', '100k Gold (10x Crystal Coins)', 'Dinheiro extra para financiar suas hunts, bênçãos ou aprimoramentos na Forge (!forge).', '2 Tokens'),
 	array('/images/originals/Essence_of_Wishful_Thinking.gif', 'Obsidian Knife', 'Ferramenta essencial para extrair couros e itens raros de monstros.', '2 Tokens'),
 	array('/images/originals/Essence_of_Wishful_Thinking.gif', 'Blessed Wooden Stake', 'Ferramenta para coletar Vampire Dusts e Demon Dusts.', '2 Tokens'),

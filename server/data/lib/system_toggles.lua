@@ -7,7 +7,9 @@ SystemToggles.defaults = {
 	task_system = true,
 	party_finder = true,
 	forge_system = true,
-	coin_converter = true
+	coin_converter = true,
+	online_lottery = true,
+	happy_hour = true
 }
 
 SystemToggles.cache = SystemToggles.cache or {}
