@@ -103,5 +103,8 @@
 	<talkaction words="!eventshop" script="eventshop.lua" level="player" />
 	<talkaction words="!natal" script="seasonal_events.lua" level="player" />
 	<talkaction words="!anonovo" script="seasonal_events.lua" level="player" />
+	<talkaction words="!tutorial" script="rookgaard_tutorial.lua" level="player" />
+	<talkaction words="!guia" script="rookgaard_tutorial.lua" level="player" />
+	<talkaction words="!rook" script="rookgaard_tutorial.lua" level="player" />
 
 </talkactions>

@@ -34,7 +34,59 @@ RookgaardLegacy = {
 	bonusHealth = 50,    -- +50 de vida maxima
 	bonusMana = 50,      -- +50 de mana maxima
 	bonusCapacity = 100, -- +100 oz de capacidade
+
+	-- Outfit inicial de cada vocacao (Citizen ja e liberado para todos em outfits.xml)
+	vocationOutfits = {
+		[1] = {female = 138, male = 130}, -- Sorcerer -> Mage
+		[2] = {female = 148, male = 144}, -- Druid -> Druid
+		[3] = {female = 137, male = 129}, -- Paladin -> Hunter
+		[4] = {female = 139, male = 131}, -- Knight -> Knight
+		[5] = {female = 138, male = 130}, -- Master Sorcerer -> Mage
+		[6] = {female = 148, male = 144}, -- Elder Druid -> Druid
+		[7] = {female = 137, male = 129}, -- Royal Paladin -> Hunter
+		[8] = {female = 139, male = 131}, -- Elite Knight -> Knight
+	},
 }
+
+function RookgaardLegacy.grantVocationOutfit(player)
+	if not player then
+		return false
+	end
+	local outfit = RookgaardLegacy.vocationOutfits[player:getVocation():getId()]
+	if not outfit then
+		return false
+	end
+	player:addOutfit(outfit.female)
+	player:addOutfit(outfit.male)
+	return true
+end
+
+-- Garante o outfit da classe (para quem tem vocacao) e remove outfit equipado
+-- caso o jogador nao o possua mais (preservando tudo que foi obtido via quest/loja).
+function RookgaardLegacy.syncPlayerOutfits(player)
+	if not player then
+		return false
+	end
+
+	RookgaardLegacy.grantVocationOutfit(player)
+
+	if player:getGroup():getAccess() then
+		return true
+	end
+
+	local current = player:getOutfit()
+	if not player:hasOutfit(current.lookType, current.lookAddons) then
+		if player:hasOutfit(current.lookType, 0) then
+			current.lookAddons = 0
+		else
+			local fallback = RookgaardLegacy.vocationOutfits[player:getVocation():getId()] or {female = 136, male = 128}
+			current.lookType = (player:getSex() == PLAYERSEX_FEMALE) and fallback.female or fallback.male
+			current.lookAddons = 0
+		end
+		player:setOutfit(current)
+	end
+	return true
+end
 
 function RookgaardLegacy.hasMemory(player)
 	if not player then
@@ -51,6 +103,7 @@ function RookgaardLegacy.grant(player)
 		return false
 	end
 
+	RookgaardLegacy.grantVocationOutfit(player)
 	player:addOutfitAddon(RookgaardLegacy.outfits.female, RookgaardLegacy.addons)
 	player:addOutfitAddon(RookgaardLegacy.outfits.male, RookgaardLegacy.addons)
 	player:addMount(RookgaardLegacy.mountId)

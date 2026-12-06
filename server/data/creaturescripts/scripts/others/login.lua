@@ -60,7 +60,8 @@ local events = {
     'PartyFinderLogout',
     'ForgeModal',
     'ForgePlayerDodge',
-    'EventShopModal'
+    'EventShopModal',
+    'RookgaardTutorialModal'
  
 }
  
@@ -185,8 +186,16 @@ elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab
         end
     end
 
+    if RookgaardLegacy then
+        RookgaardLegacy.syncPlayerOutfits(player)
+    end
+
     if SeasonalEvents then
         SeasonalEvents.onPlayerLogin(player)
+    end
+
+    if RookgaardTutorial then
+        RookgaardTutorial.onPlayerLogin(player)
     end
    
     -- Events

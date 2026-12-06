@@ -159,4 +159,5 @@
 	<event type="preparedeath" name="LMSPrepareDeath" script="others/lms.lua" />
 	<event type="logout" name="LMSLogout" script="others/lms.lua" />
 	<event type="modalwindow" name="EventShopModal" script="others/eventshop.lua" />
+	<event type="modalwindow" name="RookgaardTutorialModal" script="others/rookgaard_tutorial.lua" />
 </creaturescripts>
