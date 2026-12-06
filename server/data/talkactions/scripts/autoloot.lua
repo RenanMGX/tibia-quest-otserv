@@ -8,10 +8,9 @@ local function sendHelp(player)
 
 	local lines = {
 		"=== Sistema de AutoLoot ===",
-		string.format("Status: %s | Moedas: %s | Banco: %s | Avisos: %s | Lista: %d/%d",
+		string.format("Status: %s | Moedas: %s | Avisos: %s | Lista: %d/%d",
 			formatStatus(AutoLoot.isEnabled(player)),
 			formatStatus(AutoLoot.isGoldEnabled(player)),
-			formatStatus(AutoLoot.isBankEnabled(player)),
 			formatStatus(AutoLoot.isMessagesEnabled(player)),
 			#items,
 			maxSlots
@@ -23,7 +22,6 @@ local function sendHelp(player)
 		"  !autoloot list - Mostra sua lista e configurações",
 		"  !autoloot clear - Limpa todos os itens da sua lista",
 		"  !autoloot gold - Liga/desliga coleta automática de moedas",
-		"  !autoloot bank - Envia moedas coletadas direto para o banco",
 		"  !autoloot msg - Liga/desliga mensagens de coleta no chat"
 	}
 
@@ -38,10 +36,9 @@ local function sendList(player)
 
 	player:sendTextMessage(
 		MESSAGE_STATUS_CONSOLE_BLUE,
-		string.format("[AutoLoot] Status: %s | Moedas: %s | Banco: %s | Avisos: %s | Itens: %d/%d",
+		string.format("[AutoLoot] Status: %s | Moedas: %s | Avisos: %s | Itens: %d/%d",
 			formatStatus(AutoLoot.isEnabled(player)),
 			formatStatus(AutoLoot.isGoldEnabled(player)),
-			formatStatus(AutoLoot.isBankEnabled(player)),
 			formatStatus(AutoLoot.isMessagesEnabled(player)),
 			#items,
 			maxSlots
@@ -163,20 +160,6 @@ function onSay(player, words, param)
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta automática de moedas (gold, platinum e crystal) ATIVADA.")
 		else
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta automática de moedas DESATIVADA.")
-		end
-		return false
-	end
-
-	if action == "bank" or action == "banco" then
-		local newState = not AutoLoot.isBankEnabled(player)
-		AutoLoot.setBankEnabled(player, newState)
-		if newState then
-			if not AutoLoot.isGoldEnabled(player) then
-				AutoLoot.setGoldEnabled(player, true)
-			end
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Depósito automático no banco ATIVADO (coleta de moedas também ativada).")
-		else
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Depósito automático no banco DESATIVADO. As moedas irão para sua backpack.")
 		end
 		return false
 	end

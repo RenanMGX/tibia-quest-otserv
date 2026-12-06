@@ -90,7 +90,7 @@ $descriptions = array(
 	'!exp' => 'Mostra experiência ou informações relacionadas.',
 	'!points' => 'Mostra ou gerencia pontos do servidor.',
 	'!temple' => 'Teleporta o personagem ao templo da sua cidade uma vez a cada ' . $templeCooldownMinutes . ' minuto(s). Não pode ser usado em combate ou com caveira vermelha/preta.',
-	'!autoloot' => 'Configura o sistema de AutoLoot (on/off, add, remove, list, clear, gold, bank e msg). Veja o guia completo na página AutoLoot.'
+	'!autoloot' => 'Configura o sistema de AutoLoot (on/off, add, remove, list, clear, gold e msg). Veja o guia completo na página AutoLoot.'
 );
 
 $god_scripts = array('add_skill.lua','removething.lua','chameleon.lua','clean.lua','closeserver.lua','save.lua','create_item.lua','ghost.lua','hide.lua','mccheck.lua','openserver.lua','owner.lua','place_monster.lua','place_npc.lua','place_summon.lua','portal.lua','achievements.lua','add_skill.lua');

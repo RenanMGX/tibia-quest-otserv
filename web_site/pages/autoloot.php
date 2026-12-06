@@ -26,7 +26,7 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td width="16%"><b>Passo 1</b></td>
-		<td>Ative a coleta de moedas digitando <b>!autoloot gold</b> (vai para a backpack) ou <b>!autoloot bank</b> (deposita o dinheiro direto no seu banco, sem ocupar peso!).</td>
+		<td>Ative a coleta automática de moedas digitando <b>!autoloot gold</b> (gold, platinum e crystal coins vão direto para sua backpack).</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
 		<td><b>Passo 2</b></td>
@@ -81,11 +81,6 @@ $main_content .= '
 		<td>Ativa ou desativa a coleta automática de <b>Gold Coins</b>, <b>Platinum Coins</b> e <b>Crystal Coins</b> sem gastar slots da sua lista.</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
-		<td><b>!autoloot bank</b></td>
-		<td><code>!autoloot bank</code></td>
-		<td>Ativa ou desativa o depósito automático de moedas direto no seu saldo do banco (também ativa a coleta de moedas automaticamente).</td>
-	</tr>
-	<tr bgcolor="' . $light . '">
 		<td><b>!autoloot msg</b></td>
 		<td><code>!autoloot msg</code></td>
 		<td>Ativa ou desativa as mensagens de resumo do loot coletado no chat (ideal para manter o chat limpo em hunts rápidas).</td>
@@ -101,11 +96,12 @@ $main_content .= '
 		<td>
 			<ul style="margin: 6px 0 6px 18px; padding: 0;">
 				<li><b>Limite de itens na lista:</b> até <b>30 itens</b> para contas Free e até <b>50 itens</b> para contas Premium.</li>
-				<li><b>Moedas não ocupam slots:</b> Gold, Platinum e Crystal Coins são controladas separadamente por <b>!autoloot gold</b> e <b>!autoloot bank</b>.</li>
+				<li><b>Moedas não ocupam slots:</b> Gold, Platinum e Crystal Coins são controladas separadamente por <b>!autoloot gold</b>.</li>
+				<li><b>Conversão rápida de moedas (1 clique):</b> clique com o botão direito em <b>100 Gold Coins</b> para virar <b>1 Platinum Coin</b>, ou em <b>100 Platinum Coins</b> para virar <b>1 Crystal Coin</b>. Clicar em menos de 100 Platinum ou Crystal Coins converte 1 moeda de volta para 100 da moeda anterior (100 Crystal Coins e menos de 100 Gold Coins não são alterados).</li>
 				<li><b>Segurança de capacidade e backpack:</b> se sua backpack estiver cheia ou faltar capacidade (cap), o item <b>não é perdido</b> — ele permanece normalmente dentro do corpo da criatura.</li>
 				<li><b>Backpacks dentro de backpacks:</b> o sistema procura espaço automaticamente nas suas backpacks internas e empilha itens acumuláveis.</li>
 				<li><b>Caçadas em grupo (Party):</b> apenas o jogador dono do corpo (quem causou mais dano na criatura) executa a coleta automática.</li>
-				<li><b>Comandos em português também funcionam:</b> você pode usar <code>adicionar</code>, <code>remover</code>, <code>lista</code>, <code>limpar</code>, <code>moedas</code>, <code>banco</code> e <code>avisos</code>.</li>
+				<li><b>Comandos em português também funcionam:</b> você pode usar <code>adicionar</code>, <code>remover</code>, <code>lista</code>, <code>limpar</code>, <code>moedas</code> e <code>avisos</code>.</li>
 			</ul>
 		</td>
 	</tr>

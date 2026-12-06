@@ -13,8 +13,12 @@ function onUse(player, item, fromPosition, itemEx, toPosition, isHotkey)
 	if coin.changeTo and item.type == 100 then
 		item:remove()
 		player:addItem(coin.changeTo, 1)
-	elseif coin.changeBack then
-		item:transform(item.itemid, item.type - 1)
+	elseif coin.changeBack and item.type < 100 then
+		if item.type > 1 then
+			item:transform(item.itemid, item.type - 1)
+		else
+			item:remove()
+		end
 		player:addItem(coin.changeBack, 100)
 	else
 		return false

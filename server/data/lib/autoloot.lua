@@ -4,7 +4,6 @@ AutoLoot.config = {
 	storages = {
 		enabled = 78000,   -- -1 ou 1 = ativo, 0 = desativado
 		gold = 78001,      -- 1 = coleta gold/platinum/crystal automaticamente
-		bank = 78002,      -- 1 = deposita moedas coletadas direto no banco
 		messages = 78003,  -- -1 ou 1 = mostra avisos no chat, 0 = silencioso
 		slotStart = 78010  -- 78010 .. 78059 (ate 50 slots)
 	},
@@ -32,14 +31,6 @@ end
 
 function AutoLoot.setGoldEnabled(player, enabled)
 	player:setStorageValue(AutoLoot.config.storages.gold, enabled and 1 or 0)
-end
-
-function AutoLoot.isBankEnabled(player)
-	return player:getStorageValue(AutoLoot.config.storages.bank) == 1
-end
-
-function AutoLoot.setBankEnabled(player, enabled)
-	player:setStorageValue(AutoLoot.config.storages.bank, enabled and 1 or 0)
 end
 
 function AutoLoot.isMessagesEnabled(player)
@@ -204,34 +195,19 @@ function AutoLoot.clearList(player)
 	return removed
 end
 
-local function lootContainerRecursive(player, container, listSet, goldEnabled, bankEnabled, summary)
+local function lootContainerRecursive(player, container, listSet, goldEnabled, summary)
 	for i = container:getSize() - 1, 0, -1 do
 		local item = container:getItem(i)
 		if item then
 			if item:isContainer() then
-				lootContainerRecursive(player, item, listSet, goldEnabled, bankEnabled, summary)
+				lootContainerRecursive(player, item, listSet, goldEnabled, summary)
 			end
 
 			local itemId = item:getId()
 			local coinValue = AutoLoot.config.coins[itemId]
 			local count = item:getCount()
 
-			if goldEnabled and coinValue then
-				if bankEnabled then
-					local gp = coinValue * count
-					if item:remove() then
-						player:setBankBalance(player:getBankBalance() + gp)
-						summary.bankGold = summary.bankGold + gp
-					end
-				else
-					local itemWeight = item:getWeight()
-					if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
-						summary.items[#summary.items + 1] = string.format("%dx %s", count, count > 1 and item:getPluralName() or item:getName())
-					else
-						summary.failedCount = summary.failedCount + 1
-					end
-				end
-			elseif listSet[itemId] then
+			if (goldEnabled and coinValue) or listSet[itemId] then
 				local itemName = count > 1 and item:getPluralName() or item:getName()
 				local itemWeight = item:getWeight()
 				if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
@@ -283,33 +259,23 @@ function AutoLoot.scanCorpse(playerId, pos, expectedCorpseId, monsterName)
 	end
 
 	local goldEnabled = AutoLoot.isGoldEnabled(player)
-	local bankEnabled = AutoLoot.isBankEnabled(player)
 	local listSet = AutoLoot.getListSet(player)
 
 	local summary = {
 		items = {},
-		bankGold = 0,
 		failedCount = 0
 	}
 
-	lootContainerRecursive(player, corpse, listSet, goldEnabled, bankEnabled, summary)
+	lootContainerRecursive(player, corpse, listSet, goldEnabled, summary)
 
 	if not AutoLoot.isMessagesEnabled(player) then
 		return
 	end
 
-	local parts = {}
 	if #summary.items > 0 then
-		parts[#parts + 1] = table.concat(summary.items, ", ")
-	end
-	if summary.bankGold > 0 then
-		parts[#parts + 1] = string.format("+%d gp no banco", summary.bankGold)
-	end
-
-	if #parts > 0 then
 		player:sendTextMessage(
 			MESSAGE_STATUS_DEFAULT,
-			string.format("[AutoLoot] %s: %s.", monsterName or "Criatura", table.concat(parts, " | "))
+			string.format("[AutoLoot] %s: %s.", monsterName or "Criatura", table.concat(summary.items, ", "))
 		)
 	end
 

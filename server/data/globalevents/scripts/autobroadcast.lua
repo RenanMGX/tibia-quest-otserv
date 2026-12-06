@@ -12,7 +12,7 @@ function onThink(interval, lastExecution)
 		"[COMANDOS] Use !serverinfo para ver experiência, loot, magia e outras informações do servidor.",
 		"[COMANDOS] Use !uptime para saber há quanto tempo o servidor está online.",
 		"[AUTOLOOT] Colete itens e moedas automaticamente! Digite !autoloot no jogo ou veja o guia completo na aba AutoLoot do site.",
-		"[AUTOLOOT] Quer mandar o ouro das hunts direto para o banco? Use !autoloot bank e adicione itens com !autoloot add <item>.",
+		"[AUTOLOOT] Ative a coleta de moedas com !autoloot gold e adicione seus itens favoritos com !autoloot add <item>.",
 		"[SEGURANÇA] Nunca compartilhe sua senha. Use uma senha diferente das usadas em outros servidores.",
 		"[REGRAS] Respeite os jogadores e a equipe. Acusações e denúncias devem ser enviadas pelos canais oficiais.",
 		"[CASAS] Use !buyhouse próximo à casa desejada para comprar ou conferir a disponibilidade.",
