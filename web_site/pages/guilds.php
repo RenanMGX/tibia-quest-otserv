@@ -36,8 +36,13 @@ if($action == '')
 	$guilds_list = new DatabaseList('Guild');
 	$guilds_list->addOrder(new SQL_Order(new SQL_Field('name'), SQL_Order::ASC));
 	
-	$main_content .= '<h2><center>Guilds on '.htmlspecialchars($world_name).'</center></h2><TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%>
-	<TR BGCOLOR='.$config['site']['vdarkborder'].'><TD COLSPAN=3 CLASS=white><B>Guilds on '.htmlspecialchars($world_name).'</B></TD></TR>
+	$main_content .= '<h2><center>Guilds on '.htmlspecialchars($world_name).'</center></h2>
+	<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:'.$config['site']['darkborder'].';border:1px solid #8a7352;padding:8px;margin-bottom:8px;">
+		<input type="text" id="guildSearchInput" placeholder="Search guild by name or description..." style="flex:1 1 200px;padding:4px 6px;border:1px solid #8a7352;font-size:12px;" />
+		<a href="?subtopic=wars" style="padding:4px 10px;background:'.$config['site']['vdarkborder'].';color:#fff;text-decoration:none;font-size:11px;font-weight:bold;border-radius:2px;">Guild Wars</a>
+	</div>
+	<TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%>
+	<TR BGCOLOR='.$config['site']['vdarkborder'].'><TD COLSPAN=3 CLASS=white><B>Guilds on '.htmlspecialchars($world_name).' ('.count($guilds_list).')</B></TD></TR>
 	<TR BGCOLOR='.$config['site']['darkborder'].'><TD WIDTH=64><B>Logo</B></TD>
 	<TD WIDTH=100%><B>Description</B></TD>
 	<TD WIDTH=56><B>&#160;</B></TD></TR>';
@@ -52,8 +57,9 @@ if($action == '')
 			$description_with_lines = str_replace($newlines, '<br />', $description, $count);
 			if($count < $config['site']['guild_description_lines_limit'])
 				$description = $description_with_lines;
-			$main_content .= '<TR BGCOLOR="'.$bgcolor.'"><TD><IMG SRC="'. $guild->getGuildLogoLink() .'" WIDTH=64 HEIGHT=64></TD>
-			<TD valign="top"><B>'.htmlspecialchars($guild->getName()).'</B><BR/>'.$description.'';
+			$searchAttr = htmlspecialchars(strtolower($guild->getName() . ' ' . strip_tags($description)));
+			$main_content .= '<TR BGCOLOR="'.$bgcolor.'" class="guild-list-row" data-search="'.$searchAttr.'"><TD><IMG SRC="'. $guild->getGuildLogoLink() .'" WIDTH=64 HEIGHT=64></TD>
+			<TD valign="top"><B><a href="?subtopic=guilds&action=show&guild='.$guild->getId().'">'.htmlspecialchars($guild->getName()).'</a></B><BR/>'.$description.'';
 			if($group_id_of_acc_logged >= $config['site']['access_admin_panel'])
 				$main_content .= '<br /><a href="?subtopic=guilds&action=deletebyadmin&guild='.$guild->getId().'">Delete this guild (for ADMIN only!)</a>';
 			$main_content .= '</TD><TD><TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION="?subtopic=guilds&action=show&guild='.$guild->getId().'" METHOD=post><TR><TD>
@@ -68,7 +74,20 @@ if($action == '')
 		<TD><TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION="?subtopic=guilds&action=createguild" METHOD=post><TR><TD>
 		<INPUT TYPE=image NAME="Create Guild" ALT="Create Guild" SRC="'.$layout_name.'/images/buttons/sbutton_createguild.png" BORDER=0 WIDTH=120 HEIGHT=18>
 		</TD></TR></FORM></TABLE></TD></TR>';
-	$main_content .= '</TABLE><br><br>';
+	$main_content .= '</TABLE>
+	<script type="text/javascript">
+	(function() {
+		var inp = document.getElementById("guildSearchInput");
+		if (!inp) return;
+		inp.addEventListener("input", function() {
+			var q = this.value.toLowerCase().trim();
+			var rows = document.querySelectorAll(".guild-list-row");
+			for (var i = 0; i < rows.length; i++) {
+				rows[i].style.display = (q === "" || rows[i].getAttribute("data-search").indexOf(q) !== -1) ? "" : "none";
+			}
+		});
+	})();
+	</script><br><br>';
 	if($logged)
 		$main_content .= '<TABLE BORDER=0 WIDTH=100%><TR><TD ALIGN=center><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=80 HEIGHT=1 BORDER=0<BR></TD><TD ALIGN=center><TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION="?subtopic=guilds&action=createguild" METHOD=post><TR><TD>
 		<INPUT TYPE=image NAME="Create Guild" ALT="Create Guild" SRC="'.$layout_name.'/images/buttons/sbutton_createguild.png" BORDER=0 WIDTH=120 HEIGHT=18>

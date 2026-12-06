@@ -285,5 +285,32 @@ if(!empty($search_errors))
 		$main_content .= '<li>'.$search_error;
 	$main_content .= '</div>    <div class="BoxFrameHorizontal" style="background-image:url('.$layout_name.'/images/content/box-frame-horizontal.gif);" /></div>    <div class="BoxFrameEdgeRightBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>    <div class="BoxFrameEdgeLeftBottom" style="background-image:url('.$layout_name.'/images/content/box-frame-edge.gif);" /></div>  </div></div><br/>';
 }
-$main_content .= '<BR><BR><FORM ACTION="?subtopic=characters" METHOD=post><TABLE WIDTH=100% BORDER=0 CELLSPACING=1 CELLPADDING=4><TR><TD BGCOLOR="'.$config['site']['vdarkborder'].'" CLASS=white><B>Search Character</B></TD></TR><TR><TD BGCOLOR="'.$config['site']['darkborder'].'"><TABLE BORDER=0 CELLPADDING=1><TR><TD>Name:</TD><TD><INPUT NAME="name" VALUE=""SIZE=29 MAXLENGTH=29></TD><TD><INPUT TYPE=image NAME="Submit" SRC="'.$layout_name.'/images/buttons/sbutton_submit.gif" BORDER=0 WIDTH=120 HEIGHT=18></TD></TR></TABLE></TD></TR></TABLE></FORM>';
+$main_content .= '<BR><BR><FORM ACTION="?subtopic=characters" METHOD=post id="charSearchForm"><TABLE WIDTH=100% BORDER=0 CELLSPACING=1 CELLPADDING=4><TR><TD BGCOLOR="'.$config['site']['vdarkborder'].'" CLASS=white><B>Search Character</B></TD></TR><TR><TD BGCOLOR="'.$config['site']['darkborder'].'"><TABLE BORDER=0 CELLPADDING=1><TR><TD>Name:</TD><TD><INPUT NAME="name" id="charSearchInput" VALUE="'.htmlspecialchars($name).'" SIZE=29 MAXLENGTH=29 placeholder="Enter character name..."></TD><TD><INPUT TYPE=image NAME="Submit" SRC="'.$layout_name.'/images/buttons/sbutton_submit.gif" BORDER=0 WIDTH=120 HEIGHT=18></TD></TR></TABLE><div id="charRecentWrap" style="margin-top:6px;font-size:11px;display:none;"><b>Recent:</b> <span id="charRecentLinks"></span></div></TD></TR></TABLE></FORM>';
+$main_content .= '<script type="text/javascript">
+(function() {
+	var currentName = '.json_encode(trim((string)$name)).';
+	var key = "ot_recent_chars";
+	var list = [];
+	try { list = JSON.parse(localStorage.getItem(key) || "[]"); } catch(e) { list = []; }
+	if (!Array.isArray(list)) list = [];
+	if (currentName && '.(isset($player) && $player->isLoaded() ? 'true' : 'false').') {
+		list = list.filter(function(n) { return n.toLowerCase() !== currentName.toLowerCase(); });
+		list.unshift(currentName);
+		list = list.slice(0, 6);
+		try { localStorage.setItem(key, JSON.stringify(list)); } catch(e) {}
+	}
+	var wrap = document.getElementById("charRecentWrap");
+	var links = document.getElementById("charRecentLinks");
+	if (wrap && links && list.length > 0) {
+		links.innerHTML = list.map(function(n) {
+			return "<a href=\"?subtopic=characters&name=" + encodeURIComponent(n) + "\" style=\"margin-right:8px;\">" + n.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + "</a>";
+		}).join("");
+		wrap.style.display = "block";
+	}
+	if (!currentName) {
+		var inp = document.getElementById("charSearchInput");
+		if (inp) inp.focus();
+	}
+})();
+</script>';
 $main_content .= '</TABLE>';

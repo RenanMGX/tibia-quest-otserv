@@ -177,8 +177,11 @@ if($action == '')
 
 if($action == 'show_board')
 {
-    $section_id = (int) $_REQUEST['id'];
-    $page = (int) $_REQUEST['page'];
+    $section_id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
+    $page = isset($_REQUEST['page']) ? max(0, (int) $_REQUEST['page']) : 0;
+    $links_to_pages = '';
+    $number_of_rows = 0;
+    $section_title = isset($sections[$section_id]) ? $sections[$section_id] : 'Unknown Board';
     $threads_count = $SQL->query("SELECT COUNT(" . $SQL->tableName('z_forum') . "." . $SQL->fieldName('id') . ") AS threads_count FROM " . $SQL->tableName('players') . ", " . $SQL->tableName('z_forum') . " WHERE " . $SQL->tableName('players') . "." . $SQL->fieldName('id') . " = " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('author_guid') . " AND " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('section') . " = ".(int) $section_id." AND " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('first_post') . " = " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('id') . "")->fetch();
     for($i = 0; $i < $threads_count['threads_count'] / $threads_per_page; $i++)
     {
@@ -187,7 +190,7 @@ if($action == 'show_board')
         else
             $links_to_pages .= '<b>'.($i + 1).' </b>';
     }
-    $main_content .= '<a href="?subtopic=forum">Boards</a> >> <b>'.$sections[$section_id].'</b><br /><br /><a href="?subtopic=forum&action=new_topic&section_id='.$section_id.'"><img src="images/forum/topic.gif" border="0" /></a><br /><br />Page: '.$links_to_pages.'<br />';
+    $main_content .= '<a href="?subtopic=forum">Boards</a> >> <b>'.htmlspecialchars($section_title).'</b><br /><br /><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;"><a href="?subtopic=forum&action=new_topic&section_id='.$section_id.'"><img src="images/forum/topic.gif" border="0" /></a><input type="text" id="forumBoardSearch" placeholder="Filter threads..." style="padding:4px 6px;border:1px solid #8a7352;font-size:12px;width:200px;" /></div>Page: '.$links_to_pages.'<br />';
     $last_threads = $SQL->query("SELECT " . $SQL->tableName('players') . "." . $SQL->fieldName('name') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('post_text') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('post_topic') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('id') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('last_post') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('replies') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('views') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('post_date') . " FROM " . $SQL->tableName('players') . ", " . $SQL->tableName('z_forum') . " WHERE " . $SQL->tableName('players') . "." . $SQL->fieldName('id') . " = " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('author_guid') . " AND " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('section') . " = ".(int) $section_id." AND " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('first_post') . " = " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('id') . " ORDER BY " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('last_post') . " DESC LIMIT ".$threads_per_page." OFFSET ".($page * $threads_per_page))->fetchAll();
     if(isset($last_threads[0]))
     {
@@ -195,7 +198,8 @@ if($action == 'show_board')
         foreach($last_threads as $thread)
         {
             if(!is_int($number_of_rows / 2)) { $bgcolor = $config['site']['darkborder']; } else { $bgcolor = $config['site']['lightborder']; } $number_of_rows++;
-            $main_content .= '<tr bgcolor="'.$bgcolor.'"><td>';
+            $threadSearch = htmlspecialchars(strtolower($thread['post_topic'] . ' ' . $thread['name']));
+            $main_content .= '<tr bgcolor="'.$bgcolor.'" class="forum-thread-row" data-search="'.$threadSearch.'"><td>';
             if($logged && $group_id_of_acc_logged >= $group_not_blocked)
                 $main_content .= '<a href="?subtopic=forum&action=remove_post&id='.$thread['id'].'" onclick="return confirm(\'Are you sure you want remove thread > '.htmlspecialchars($thread['post_topic']).' <?\')"><font color="red">[REMOVE]</font></a>  ';
             $main_content .= '<a href="?subtopic=forum&action=show_thread&id='.$thread['id'].'">'.htmlspecialchars($thread['post_topic']).'</a><br /><small>'.htmlspecialchars(substr(removeBBCode($thread['post_text']), 0, 50)).'...</small></td><td><a href="?subtopic=characters&name='.urlencode($thread['name']).'">'.$thread['name'].'</a></td><td>'.(int) $thread['replies'].'</td><td>'.(int) $thread['views'].'</td><td>';
@@ -211,15 +215,29 @@ if($action == 'show_board')
                 $main_content .= date('d.m.y H:i:s', $thread['post_date']).'<br />by <a href="?subtopic=characters&name='.urlencode($thread['name']).'">'.$thread['name'].'</a>';
             $main_content .= '</td></tr>';
         }
-        $main_content .= '</table><br /><a href="?subtopic=forum&action=new_topic&section_id='.$section_id.'"><img src="images/forum/topic.gif" border="0" /></a>';
+        $main_content .= '</table><br /><a href="?subtopic=forum&action=new_topic&section_id='.$section_id.'"><img src="images/forum/topic.gif" border="0" /></a>
+        <script type="text/javascript">
+        (function() {
+            var inp = document.getElementById("forumBoardSearch");
+            if (!inp) return;
+            inp.addEventListener("input", function() {
+                var q = this.value.toLowerCase().trim();
+                var rows = document.querySelectorAll(".forum-thread-row");
+                for (var i = 0; i < rows.length; i++) {
+                    rows[i].style.display = (q === "" || rows[i].getAttribute("data-search").indexOf(q) !== -1) ? "" : "none";
+                }
+            });
+        })();
+        </script>';
     }
     else
         $main_content .= '<h3>No threads in this board.</h3>';
 }
 if($action == 'show_thread')
 {
-    $thread_id = (int) $_REQUEST['id'];
-    $page = (int) $_REQUEST['page'];
+    $thread_id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
+    $page = isset($_REQUEST['page']) ? max(0, (int) $_REQUEST['page']) : 0;
+    $links_to_pages = '';
     $thread_name = $SQL->query("SELECT " . $SQL->tableName('players') . "." . $SQL->fieldName('name') . ", " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('post_topic') . " FROM " . $SQL->tableName('players') . ", " . $SQL->tableName('z_forum') . " WHERE " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('first_post') . " = ".(int) $thread_id." AND " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('id') . " = " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('first_post') . " AND " . $SQL->tableName('players') . "." . $SQL->fieldName('id') . " = " . $SQL->tableName('z_forum') . "." . $SQL->fieldName('author_guid') . " LIMIT 1")->fetch();
     if(!empty($thread_name['name']))
     {

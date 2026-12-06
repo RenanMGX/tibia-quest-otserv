@@ -3,68 +3,68 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-$list = 'experience';
-if(isset($_REQUEST['list']))
-	$list = $_REQUEST['list'];
+$vdark = $config['site']['vdarkborder'];
+$dark  = $config['site']['darkborder'];
+$light = $config['site']['lightborder'];
 
-$page = 0;
-if(isset($_REQUEST['page']))
-	$page = min(50, $_REQUEST['page']);
+$list = isset($_REQUEST['list']) ? (string)$_REQUEST['list'] : 'experience';
+$page = isset($_REQUEST['page']) ? max(0, min(50, (int)$_REQUEST['page'])) : 0;
+$vocation = (isset($_REQUEST['vocation']) && $_REQUEST['vocation'] !== '') ? (string)((int)$_REQUEST['vocation']) : '';
 
-$vocation = '';
-if(isset($_REQUEST['vocation']))
-	$vocation = $_REQUEST['vocation'];
+$skillMap = array(
+	'experience' => array(Highscores::SKILL__LEVEL, 'Experience'),
+	'magic'      => array(Highscores::SKILL__MAGLEVEL, 'Magic Level'),
+	'shield'     => array(Highscores::SKILL_SHIELD, 'Shielding'),
+	'distance'   => array(Highscores::SKILL_DISTANCE, 'Distance Fighting'),
+	'club'       => array(Highscores::SKILL_CLUB, 'Club Fighting'),
+	'sword'      => array(Highscores::SKILL_SWORD, 'Sword Fighting'),
+	'axe'        => array(Highscores::SKILL_AXE, 'Axe Fighting'),
+	'fist'       => array(Highscores::SKILL_FIST, 'Fist Fighting'),
+	'fishing'    => array(Highscores::SKILL_FISHING, 'Fishing'),
+);
 
-switch($list)
-{
-	case "fist":
-		$id=Highscores::SKILL_FIST;
-		$list_name='Fist Fighting';
-		break;
-	case "club":
-		$id=Highscores::SKILL_CLUB;
-		$list_name='Club Fighting';
-		break;
-	case "sword":
-		$id=Highscores::SKILL_SWORD;
-		$list_name='Sword Fighting';
-		break;
-	case "axe":
-		$id=Highscores::SKILL_AXE;
-		$list_name='Axe Fighting';
-		break;
-	case "distance":
-		$id=Highscores::SKILL_DISTANCE;
-		$list_name='Distance Fighting';
-		break;
-	case "shield":
-		$id=Highscores::SKILL_SHIELD;
-		$list_name='Shielding';
-		break;
-	case "fishing":
-		$id=Highscores::SKILL_FISHING;
-		$list_name='Fishing';
-		break;
-	case "magic":
-		$id=Highscores::SKILL__MAGLEVEL;
-		$list_name='Magic';
-		break;
-	default:
-		$id=Highscores::SKILL__LEVEL;
-		$list_name='Experience';
-		break;
-}
+if(!isset($skillMap[$list]))
+	$list = 'experience';
+
+$id = $skillMap[$list][0];
+$list_name = $skillMap[$list][1];
 $world_name = $config['server']['serverName'];
-
 $offset = $page * 100;
 $skills = new Highscores($id, 100, $page, $vocation);
-$main_content .= '<TABLE BORDER=0 CELLPADDING=0 CELLSPACING=0 WIDTH=100%><TR><TD><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=10 HEIGHT=1 BORDER=0></TD><TD><CENTER><H2>Ranking for '.htmlspecialchars($list_name).' on '.htmlspecialchars($world_name).'</H2></CENTER><BR>';
 
-$main_content .= '<br><TABLE BORDER=0 CELLPADDING=4 CELLSPACING=1 WIDTH=100%></TABLE><TABLE BORDER=0 CELLPADDING=4 CELLSPACING=1 WIDTH=100%><TR BGCOLOR="'.$config['site']['vdarkborder'].'"><TD CLASS=whites><B>Rank</B></TD><TD WIDTH=75% CLASS=whites><B>Name</B></TD><TD WIDTH=15% CLASS=whites><b><center>Level</center></B></TD>';
+$main_content .= '<table border="0" cellpadding="0" cellspacing="0" width="100%"><tr>
+<td valign="top" width="80%">
+	<center><h2 style="margin-top:0;">Ranking for '.htmlspecialchars($list_name).' on '.htmlspecialchars($world_name).'</h2></center>
+	<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:'.$dark.';border:1px solid #8a7352;padding:8px;margin-bottom:8px;">
+		<form action="index.php" method="get" style="display:flex;gap:6px;align-items:center;margin:0;">
+			<input type="hidden" name="subtopic" value="highscores" />
+			<input type="hidden" name="list" value="'.htmlspecialchars($list).'" />
+			<label for="hsVocSelect" style="font-size:12px;font-weight:bold;">Vocation:</label>
+			<select name="vocation" id="hsVocSelect" onchange="this.form.submit()" style="padding:3px 6px;border:1px solid #8a7352;font-size:12px;">
+				<option value="">All Vocations</option>';
+				if(isset($vocation_name) && is_array($vocation_name))
+				{
+					foreach($vocation_name as $vid => $vname)
+					{
+						$sel = ($vocation !== '' && (int)$vocation === (int)$vid) ? ' selected="selected"' : '';
+						$main_content .= '<option value="'.(int)$vid.'"'.$sel.'>'.htmlspecialchars($vname).'</option>';
+					}
+				}
+$main_content .= '
+			</select>
+		</form>
+		<input type="text" id="hsQuickSearch" placeholder="Filter this page by name..." style="flex:1 1 160px;padding:4px 6px;border:1px solid #8a7352;font-size:12px;" />
+	</div>
+
+	<table border="0" cellpadding="4" cellspacing="1" width="100%">
+		<tr bgcolor="'.$vdark.'">
+			<td class="whites" width="45" align="right"><b>Rank</b></td>
+			<td class="whites"><b>Name</b></td>
+			<td class="whites" width="90" align="center"><b>'.($list === 'experience' ? 'Level' : 'Skill').'</b></td>';
 if($list == "experience")
-	$main_content .= '<TD CLASS=whites><b><center>Experience</center></B></TD>';
-//$main_content .= '</TR><TR>';
-$main_content .= '</TR>';
+	$main_content .= '<td class="whites" width="120" align="center"><b>Experience</b></td>';
+$main_content .= '</tr>';
+
 $number_of_rows = 0;
 foreach($skills as $skill)
 {
@@ -74,15 +74,56 @@ foreach($skills as $skill)
 		$value = $skill->getLevel();
 	else
 		$value = $skill->getScore();
-	$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
-	$main_content .= '<tr bgcolor="'.$bgcolor.'"><td style="text-align:right">'.($offset + $number_of_rows).'.</td><td><a href="?subtopic=characters&name='.urlencode($skill->getName()).'">'.($skill->getOnline()>0 ? "<font color=\"green\">".htmlspecialchars($skill->getName())."</font>" : "<font color=\"red\">".htmlspecialchars($skill->getName())."</font>").'</a><br><small>'.$skill->getLevel().' '.htmlspecialchars(Website::getVocationName($skill->getVocation())).'</small></td><td><center>'.$value.'</center></td>';
+	$bgcolor = (($number_of_rows++ % 2 == 1) ? $dark : $light);
+	$nameColor = ($skill->getOnline() > 0) ? 'green' : '#b30000';
+	$main_content .= '<tr bgcolor="'.$bgcolor.'" class="hs-row" data-name="'.htmlspecialchars(strtolower($skill->getName())).'">
+		<td style="text-align:right">'.($offset + $number_of_rows).'.</td>
+		<td><a href="?subtopic=characters&name='.urlencode($skill->getName()).'" style="color:'.$nameColor.';"><b>'.htmlspecialchars($skill->getName()).'</b></a><br><small>'.(int)$skill->getLevel().' '.htmlspecialchars(Website::getVocationName($skill->getVocation())).'</small></td>
+		<td align="center"><b>'.number_format((int)$value).'</b></td>';
 	if($list == "experience")
-		$main_content .= '<td><center>'.$skill->getExperience().'</center></td>';
+		$main_content .= '<td align="center">'.number_format((float)$skill->getExperience()).'</td>';
 	$main_content .= '</tr>';
 }
-$main_content .= '</TABLE><TABLE BORDER=0 CELLPADDING=4 CELLSPACING=1 WIDTH=100%>';
+
+if($number_of_rows === 0)
+{
+	$colspan = ($list === 'experience') ? 4 : 3;
+	$main_content .= '<tr bgcolor="'.$light.'"><td colspan="'.$colspan.'" align="center" style="padding:12px;">No players found on this page.</td></tr>';
+}
+
+$main_content .= '</table>
+	<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+		<div>';
 if($page > 0)
-	$main_content .= '<TR><TD WIDTH=100% ALIGN=right VALIGN=bottom><A HREF="?subtopic=highscores&list='.urlencode($list).'&page='.($page - 1).'&vocation=' . urlencode($vocation) . '" CLASS="size_xxs">Previous Page</A></TD></TR>';
-if($page < 50)
-	$main_content .= '<TR><TD WIDTH=100% ALIGN=right VALIGN=bottom><A HREF="?subtopic=highscores&list='.urlencode($list).'&page='.($page + 1).'&vocation=' . urlencode($vocation) . '" CLASS="size_xxs">Next Page</A></TD></TR>';
-$main_content .= '</TABLE></TD><TD WIDTH=5%><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=1 HEIGHT=1 BORDER=0></TD><TD WIDTH=15% VALIGN=top ALIGN=right><TABLE BORDER=0 CELLPADDING=4 CELLSPACING=1><TR BGCOLOR="'.$config['site']['vdarkborder'].'"><TD CLASS=whites><B>Choose a skill</B></TD></TR><TR BGCOLOR="'.$config['site']['lightborder'].'"><TD><A HREF="?subtopic=highscores&list=experience" CLASS="size_xs">Experience</A><BR><A HREF="?subtopic=highscores&list=magic" CLASS="size_xs">Magic</A><BR><A HREF="?subtopic=highscores&list=shield" CLASS="size_xs">Shielding</A><BR><A HREF="?subtopic=highscores&list=distance" CLASS="size_xs">Distance</A><BR><A HREF="?subtopic=highscores&list=club" CLASS="size_xs">Club</A><BR><A HREF="?subtopic=highscores&list=sword" CLASS="size_xs">Sword</A><BR><A HREF="?subtopic=highscores&list=axe" CLASS="size_xs">Axe</A><BR><A HREF="?subtopic=highscores&list=fist" CLASS="size_xs">Fist</A><BR><A HREF="?subtopic=highscores&list=fishing" CLASS="size_xs">Fishing</A><BR></TD></TR></TABLE></TD><TD><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=10 HEIGHT=1 BORDER=0></TD></TR></TABLE>';
+	$main_content .= '<a href="?subtopic=highscores&list='.urlencode($list).'&page='.($page - 1).'&vocation='.urlencode($vocation).'">&laquo; Previous Page</a>';
+$main_content .= '</div><div><small>Page '.($page + 1).'</small></div><div>';
+if($page < 50 && $number_of_rows >= 100)
+	$main_content .= '<a href="?subtopic=highscores&list='.urlencode($list).'&page='.($page + 1).'&vocation='.urlencode($vocation).'">Next Page &raquo;</a>';
+$main_content .= '</div></div>
+</td>
+<td width="12">&nbsp;</td>
+<td width="18%" valign="top">
+	<table border="0" cellpadding="4" cellspacing="1" width="100%">
+		<tr bgcolor="'.$vdark.'"><td class="whites"><b>Choose a skill</b></td></tr>
+		<tr bgcolor="'.$light.'"><td style="line-height:1.7;">';
+foreach($skillMap as $sKey => $sInfo)
+{
+	$activeStyle = ($sKey === $list) ? 'font-weight:bold;text-decoration:underline;' : '';
+	$main_content .= '<a href="?subtopic=highscores&list='.urlencode($sKey).'&vocation='.urlencode($vocation).'" class="size_xs" style="'.$activeStyle.'">'.htmlspecialchars($sInfo[1]).'</a><br>';
+}
+$main_content .= '</td></tr></table>
+</td></tr></table>
+
+<script type="text/javascript">
+(function() {
+	var inp = document.getElementById("hsQuickSearch");
+	if (!inp) return;
+	inp.addEventListener("input", function() {
+		var q = this.value.toLowerCase().trim();
+		var rows = document.querySelectorAll(".hs-row");
+		for (var i = 0; i < rows.length; i++) {
+			rows[i].style.display = (q === "" || rows[i].getAttribute("data-name").indexOf(q) !== -1) ? "" : "none";
+		}
+	});
+})();
+</script>';
