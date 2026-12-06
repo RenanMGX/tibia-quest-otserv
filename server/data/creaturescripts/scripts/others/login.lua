@@ -51,7 +51,8 @@ local events = {
 	'VibrantEgg',
     'DeathCounter',
     'KillCounter',
-    'bless1'
+    'bless1',
+    'AutoLoot'
  
 }
  
@@ -163,6 +164,7 @@ elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[Bugs Fixed] !')
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[BONUS EXP] Command for check !exp.')
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[GUILD LEADER COMMAND] Will change all outfits from members !outfit.')
+        player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[AUTOLOOT] Use !autoloot para configurar coleta automatica de itens e moedas.')
    
     -- Events
     for i = 1, #events do
