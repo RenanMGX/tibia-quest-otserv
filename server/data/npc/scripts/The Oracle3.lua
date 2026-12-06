@@ -111,6 +111,7 @@ local function creatureSayCallback(cid, type, msg)
 	elseif npcHandler.topic[cid] == 3 then
 		if msgcontains(msg, "yes") then
 			npcHandler:say("SO BE IT!", cid)
+			RookgaardLegacy.clearInventory(player)
 			player:setVocation(Vocation(vocation[cid]))
 			player:setTown(Town(town[cid]))
 			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)

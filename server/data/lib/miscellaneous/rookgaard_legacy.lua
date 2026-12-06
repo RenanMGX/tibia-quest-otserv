@@ -102,6 +102,20 @@ function RookgaardLegacy.hasMemory(player)
 		and player:getLevel() < RookgaardLegacy.bonusMaxLevel
 end
 
+-- Remove todos os itens equipados e mochilas de Rookgaard antes de entregar os itens de main.
+function RookgaardLegacy.clearInventory(player)
+	if not player then
+		return false
+	end
+	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
+		local item = player:getSlotItem(slot)
+		if item then
+			item:remove()
+		end
+	end
+	return true
+end
+
 -- Concede o legado completo. Retorna false se o jogador ja o recebeu.
 function RookgaardLegacy.grant(player)
 	if player:getStorageValue(RookgaardLegacy.storage) == 1 then
