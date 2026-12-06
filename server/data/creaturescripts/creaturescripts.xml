@@ -147,4 +147,5 @@
 	<event type="death" name="WhiteDeerDeath" script="others/whitedeer.lua" />
 	<event type="death" name="WhiteDeerScoutsDeath" script="others/whitedeer_scouts.lua" />
 	<event type="kill" name="AutoLoot" script="others/autoloot.lua" />
+	<event type="modalwindow" name="DailyRewardModal" script="others/dailyreward.lua" />
 </creaturescripts>

@@ -251,6 +251,14 @@ function Player:onGainExperience(source, exp, rawExp)
 		exp = exp * RookgaardLegacy.expMultiplier
 	end
 
+	-- Daily Reward: XP Boost temporario
+	if DailyReward then
+		local dailyExpMult = DailyReward.getExpMultiplier(self)
+		if dailyExpMult > 1 then
+			exp = exp * dailyExpMult
+		end
+	end
+
 	return exp
 end
 
@@ -263,6 +271,14 @@ function Player:onGainSkillTries(skill, tries)
 	local legacyMultiplier = 1
 	if RookgaardLegacy and RookgaardLegacy.hasMemory(self) then
 		legacyMultiplier = RookgaardLegacy.skillMultiplier
+	end
+
+	-- Daily Reward: Bonus de treino temporario
+	if DailyReward then
+		local dailySkillMult = DailyReward.getSkillMultiplier(self)
+		if dailySkillMult > 1 then
+			legacyMultiplier = legacyMultiplier * dailySkillMult
+		end
 	end
 
 	if APPLY_SKILL_MULTIPLIER == false then

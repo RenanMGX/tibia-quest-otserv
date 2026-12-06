@@ -23,3 +23,4 @@ dofile('data/lib/battlefield.lua')
 
 dofile('data/lib/lionrock.lua')
 dofile('data/lib/autoloot.lua')
+dofile('data/lib/dailyreward.lua')

@@ -95,5 +95,6 @@
 	<!--<talkaction words="Allwords" script="antidivulguer.lua" /> -->
 	<talkaction words="!exp" script="exp.lua" /> 
 	<talkaction words="!autoloot" separator=" " script="autoloot.lua" level="player" />
+	<talkaction words="!daily" separator=" " script="dailyreward.lua" level="player" />
 
 </talkactions>

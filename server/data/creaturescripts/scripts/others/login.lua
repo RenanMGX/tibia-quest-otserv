@@ -52,7 +52,8 @@ local events = {
     'DeathCounter',
     'KillCounter',
     'bless1',
-    'AutoLoot'
+    'AutoLoot',
+    'DailyRewardModal'
  
 }
  
@@ -165,6 +166,17 @@ elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[BONUS EXP] Command for check !exp.')
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[GUILD LEADER COMMAND] Will change all outfits from members !outfit.')
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[AUTOLOOT] Use !autoloot para configurar coleta automatica de itens e moedas.')
+
+    if DailyReward then
+        local dailyStatus = DailyReward.getStatus(player)
+        if dailyStatus.canClaim then
+            local dailyInfo = DailyReward.config.days[dailyStatus.dayInCycle]
+            player:sendTextMessage(
+                MESSAGE_EVENT_ADVANCE,
+                string.format("[Daily Reward] %s está disponível! Digite !daily para resgatar (Sequência: %d dia(s)).", dailyInfo.title, dailyStatus.nextStreak)
+            )
+        end
+    end
    
     -- Events
     for i = 1, #events do
