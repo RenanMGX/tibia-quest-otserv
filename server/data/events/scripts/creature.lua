@@ -72,7 +72,9 @@ function Creature:onTargetCombat(target)
     end
     if not __picif[target.uid] then
         if target:isMonster() then
-            target:registerEvent("RewardSystemSlogan")
+            if target:getType():isRewardBoss() and not globalBosses[target:getId()] then
+                target:setReward(true)
+            end
             __picif[target.uid] = {}
         end
     end

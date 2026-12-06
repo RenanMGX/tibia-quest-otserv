@@ -18,6 +18,9 @@ function onKill(player, target)
 	end
 
 	local monsterType = target:getType()
+	if monsterType and monsterType:isRewardBoss() then
+		return true
+	end
 	local corpseId = monsterType and monsterType:getCorpseId() or 0
 	addEvent(AutoLoot.scanCorpse, AutoLoot.config.scanDelayMs, player:getId(), target:getPosition(), corpseId, target:getName())
 	return true
