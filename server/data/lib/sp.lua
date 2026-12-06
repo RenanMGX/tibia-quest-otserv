@@ -31,6 +31,7 @@ local skills = {
 }
  
 local skillForVoc = {
+    [0] = {1, 2, 3, 10, 11}, -- none (Rookgaard)
     [1] = {1, 2, 3, 4, 10, 11}, -- sorcerer
     [2] = {1, 2, 3, 4, 10, 11}, -- druid
     [3] = {1, 2, 3, 4, 9, 10, 11}, -- paladin
@@ -38,11 +39,15 @@ local skillForVoc = {
 }
  
 function Player:getBaseVocId()
-    local basevoc = self:getVocation():getDemotion()
+    local voc = self:getVocation()
+    if not voc then
+        return 0
+    end
+    local basevoc = voc:getDemotion()
     if basevoc then
         return basevoc:getId()
     end
-    return self:getVocation():getId()
+    return voc:getId()
 end
  
 function getExpForLevel(level)
@@ -91,8 +96,9 @@ function Player:sendSkillPointsWindow()
     window:addButton(1, "Assign")
     window:addButton(2, "Exit")
  
+    local vocChoices = skillForVoc[self:getBaseVocId()] or skillForVoc[0]
     for i = 1, #skills do
-        if isInArray(skillForVoc[self:getBaseVocId()], i) then
+        if isInArray(vocChoices, i) then
             window:addChoice(i, skills[i][1] .. ": [" .. skills[i][2](self) .. "][cost: " .. skills[i][4] .. "]")
         end
     end
