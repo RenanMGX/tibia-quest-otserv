@@ -7,7 +7,7 @@ function onKill(player, target)
 		return true
 	end
 
-	if not AutoLoot or not AutoLoot.isEnabled(player) then
+	if not AutoLoot or (SystemToggles and not SystemToggles.isEnabled("autoloot")) or not AutoLoot.isEnabled(player) then
 		return true
 	end
 

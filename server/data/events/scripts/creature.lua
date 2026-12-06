@@ -72,9 +72,10 @@ function Creature:onTargetCombat(target)
     end
     if not __picif[target.uid] then
         if target:isMonster() then
-            if target:getType():isRewardBoss() and not globalBosses[target:getId()] then
+            if target:getType():isRewardBoss() and not globalBosses[target:getId()] and (not SystemToggles or SystemToggles.isEnabled("reward_chest")) then
                 target:setReward(true)
             end
+            target:registerEvent("ForgeMonsterFatal")
             __picif[target.uid] = {}
         end
     end

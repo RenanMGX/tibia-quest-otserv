@@ -99,5 +99,6 @@
 	<talkaction words="!task" separator=" " script="tasksystem.lua" level="player" />
 	<talkaction words="!lfg" separator=" " script="partyfinder.lua" level="player" />
 	<talkaction words="!party" separator=" " script="partyfinder.lua" level="player" />
+	<talkaction words="!forge" separator=" " script="forge.lua" level="player" />
 
 </talkactions>

@@ -5,6 +5,15 @@ echo "Starting OTServer Game Server..."
 
 OTSERVER_PATH="/opt/otserver"
 
+# Reload mounted .env if present so container restarts pick up updated values
+if [ -f "${OTSERVER_PATH}/.env" ]; then
+    echo "Loading environment overrides from ${OTSERVER_PATH}/.env..."
+    set -a
+    # shellcheck disable=SC1090
+    source <(tr -d '\r' < "${OTSERVER_PATH}/.env")
+    set +a
+fi
+
 # Wait for MySQL to accept authenticated queries
 echo "Waiting for MySQL connection..."
 max_attempts=60

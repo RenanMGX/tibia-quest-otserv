@@ -145,6 +145,7 @@ services:
       - "${GAME_CAST_PORT}:${GAME_CAST_PORT}"
     volumes:
       - ./server/data:/opt/otserver/data
+      - ./.env:/opt/otserver/.env:ro
       - otserver-game-logs:/opt/otserver/logs
     networks:
       - otserver-net

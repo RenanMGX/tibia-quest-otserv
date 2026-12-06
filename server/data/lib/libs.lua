@@ -22,7 +22,9 @@ dofile('data/lib/battlefield.lua')
 
 
 dofile('data/lib/lionrock.lua')
+dofile('data/lib/system_toggles.lua')
 dofile('data/lib/autoloot.lua')
 dofile('data/lib/dailyreward.lua')
 dofile('data/lib/tasksystem.lua')
 dofile('data/lib/partyfinder.lua')
+dofile('data/lib/forge.lua')

@@ -1,0 +1,104 @@
+SystemToggles = SystemToggles or {}
+
+SystemToggles.defaults = {
+	autoloot = true,
+	reward_chest = true,
+	daily_reward = true,
+	task_system = true,
+	party_finder = true,
+	forge_system = true,
+	coin_converter = true
+}
+
+SystemToggles.cache = SystemToggles.cache or {}
+SystemToggles.restartScheduled = SystemToggles.restartScheduled or false
+
+function SystemToggles.ensureSchema()
+	db.query([[
+		CREATE TABLE IF NOT EXISTS `server_features` (
+			`feature_key` VARCHAR(64) NOT NULL,
+			`enabled` TINYINT(1) NOT NULL DEFAULT 1,
+			`updated_by` VARCHAR(64) NOT NULL DEFAULT '',
+			`updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY (`feature_key`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	]])
+
+	db.query([[
+		CREATE TABLE IF NOT EXISTS `server_control_requests` (
+			`id` INT NOT NULL AUTO_INCREMENT,
+			`action` VARCHAR(32) NOT NULL,
+			`requested_by` VARCHAR(64) NOT NULL DEFAULT '',
+			`status` VARCHAR(16) NOT NULL DEFAULT 'pending',
+			`requested_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+			`processed_at` TIMESTAMP NULL DEFAULT NULL,
+			PRIMARY KEY (`id`),
+			KEY `idx_status` (`status`)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	]])
+
+	for key, defaultVal in pairs(SystemToggles.defaults) do
+		db.query(string.format(
+			"INSERT IGNORE INTO `server_features` (`feature_key`, `enabled`, `updated_by`) VALUES (%s, %d, 'system');",
+			db.escapeString(key),
+			defaultVal and 1 or 0
+		))
+	end
+end
+
+function SystemToggles.reload()
+	local resultId = db.storeQuery("SELECT `feature_key`, `enabled` FROM `server_features`;")
+	if resultId ~= false then
+		repeat
+			local key = result.getDataString(resultId, "feature_key")
+			local enabled = result.getDataInt(resultId, "enabled") == 1
+			SystemToggles.cache[key] = enabled
+		until not result.next(resultId)
+		result.free(resultId)
+	end
+end
+
+function SystemToggles.isEnabled(key)
+	local val = SystemToggles.cache[key]
+	if val ~= nil then
+		return val
+	end
+	return SystemToggles.defaults[key] ~= false
+end
+
+function SystemToggles.pollControl()
+	SystemToggles.reload()
+
+	if SystemToggles.restartScheduled then
+		return
+	end
+
+	local resultId = db.storeQuery("SELECT `id`, `action`, `requested_by` FROM `server_control_requests` WHERE `status` = 'pending' ORDER BY `id` ASC LIMIT 1;")
+	if resultId == false then
+		return
+	end
+
+	local reqId = result.getDataInt(resultId, "id")
+	local action = result.getDataString(resultId, "action")
+	local requestedBy = result.getDataString(resultId, "requested_by")
+	result.free(resultId)
+
+	db.query(string.format(
+		"UPDATE `server_control_requests` SET `status` = 'done', `processed_at` = NOW() WHERE `id` = %d;",
+		reqId
+	))
+
+	if action == "restart" then
+		SystemToggles.restartScheduled = true
+		Game.broadcastMessage(
+			string.format("[SERVIDOR] Reinicialização solicitada pelo painel administrativo (%s). O servidor será salvo e reiniciado em 10 segundos!", requestedBy ~= "" and requestedBy or "Admin"),
+			MESSAGE_STATUS_WARNING
+		)
+		addEvent(function()
+			saveServer()
+			Game.setGameState(GAME_STATE_SHUTDOWN)
+		end, 10000)
+	elseif action == "reload_toggles" then
+		SystemToggles.reload()
+	end
+end

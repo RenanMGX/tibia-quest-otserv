@@ -17,6 +17,7 @@ function onThink(interval, lastExecution)
 		"[DAILY REWARD] Já pegou sua recompensa diária hoje? Digite !daily para resgatar suprimentos, stamina, bônus de treino e XP boost progressivo!",
 		"[TASKS] Aceite missões de caça com !task, acompanhe o contador na tela e ganhe XP, gold, Task Points e Boss Points para enfrentar bosses exclusivos!",
 		"[PARTY FINDER] Procurando time para hunt, quest ou boss? Digite !lfg (ou !party) para anunciar seu grupo ou encontrar jogadores compatíveis com seu nível e vocação!",
+		"[FORGE] Aprimore seus equipamentos até +5 ou funda itens iguais com !forge para ganhar bônus de atributo, Fatal (Onslaught) e Esquiva (Ruse)!",
 		"[SEGURANÇA] Nunca compartilhe sua senha. Use uma senha diferente das usadas em outros servidores.",
 		"[REGRAS] Respeite os jogadores e a equipe. Acusações e denúncias devem ser enviadas pelos canais oficiais.",
 		"[CASAS] Use !buyhouse próximo à casa desejada para comprar ou conferir a disponibilidade.",

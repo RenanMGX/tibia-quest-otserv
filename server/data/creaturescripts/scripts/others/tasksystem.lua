@@ -1,5 +1,5 @@
 function onKill(player, target)
-	if TaskSystem then
+	if TaskSystem and (not SystemToggles or SystemToggles.isEnabled("task_system")) then
 		TaskSystem.handleKill(player, target)
 	end
 	return true

@@ -47,8 +47,8 @@ local function sendList(player)
 end
 
 function onSay(player, words, param)
-	if not DailyReward then
-		player:sendCancelMessage("O sistema de Daily Reward não está carregado.")
+	if not DailyReward or (SystemToggles and not SystemToggles.isEnabled("daily_reward")) then
+		player:sendCancelMessage("O sistema de Daily Reward está temporariamente desativado pela administração.")
 		return false
 	end
 

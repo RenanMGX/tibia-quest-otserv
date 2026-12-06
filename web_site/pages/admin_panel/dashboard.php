@@ -14,7 +14,8 @@ $moduleIcons = array(
 	'audit_logs' => 'scroll',
 	'permissions' => 'shield',
 	'user_activity' => 'pulse',
-	'item_search' => 'box'
+	'item_search' => 'box',
+	'server_systems' => 'pulse'
 );
 
 $main_content .= '<div class="admin-shell">

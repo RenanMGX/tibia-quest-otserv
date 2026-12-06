@@ -38,8 +38,8 @@ local function sendList(player)
 end
 
 function onSay(player, words, param)
-	if not PartyFinder then
-		player:sendCancelMessage("O Party Finder não está carregado.")
+	if not PartyFinder or (SystemToggles and not SystemToggles.isEnabled("party_finder")) then
+		player:sendCancelMessage("O Party Finder está temporariamente desativado pela administração.")
 		return false
 	end
 

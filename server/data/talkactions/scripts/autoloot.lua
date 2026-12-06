@@ -90,8 +90,8 @@ local function parseCommand(param)
 end
 
 function onSay(player, words, param)
-	if not AutoLoot then
-		player:sendCancelMessage("O sistema de AutoLoot não está carregado.")
+	if not AutoLoot or (SystemToggles and not SystemToggles.isEnabled("autoloot")) then
+		player:sendCancelMessage("O sistema de AutoLoot está temporariamente desativado pela administração.")
 		return false
 	end
 

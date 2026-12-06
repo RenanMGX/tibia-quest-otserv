@@ -5,6 +5,10 @@ local config = {
 }
 
 function onUse(player, item, fromPosition, itemEx, toPosition, isHotkey)
+	if SystemToggles and not SystemToggles.isEnabled("coin_converter") then
+		return false
+	end
+
 	local coin = config[item.itemid]
 	if not coin then
 		return false

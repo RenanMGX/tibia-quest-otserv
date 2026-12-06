@@ -27,8 +27,8 @@ local function sendStatus(player)
 end
 
 function onSay(player, words, param)
-	if not TaskSystem then
-		player:sendCancelMessage("O Task System não está carregado.")
+	if not TaskSystem or (SystemToggles and not SystemToggles.isEnabled("task_system")) then
+		player:sendCancelMessage("O Task System está temporariamente desativado pela administração.")
 		return false
 	end
 

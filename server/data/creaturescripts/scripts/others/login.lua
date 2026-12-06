@@ -57,7 +57,9 @@ local events = {
     'TaskSystemKill',
     'TaskSystemModal',
     'PartyFinderModal',
-    'PartyFinderLogout'
+    'PartyFinderLogout',
+    'ForgeModal',
+    'ForgePlayerDodge'
  
 }
  
@@ -171,7 +173,7 @@ elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[GUILD LEADER COMMAND] Will change all outfits from members !outfit.')
         player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[AUTOLOOT] Use !autoloot para configurar coleta automatica de itens e moedas.')
 
-    if DailyReward then
+    if DailyReward and (not SystemToggles or SystemToggles.isEnabled("daily_reward")) then
         local dailyStatus = DailyReward.getStatus(player)
         if dailyStatus.canClaim then
             local dailyInfo = DailyReward.config.days[dailyStatus.dayInCycle]
