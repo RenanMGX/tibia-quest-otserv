@@ -3,6 +3,8 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+require_once __DIR__ . '/../system/outfit_helper.php';
+
 $name = '';
 if(isset($_REQUEST['name']))
 	$name = (string) $_REQUEST['name'];
@@ -91,6 +93,106 @@ if(!empty($name) && empty($stop_character_search))
 		$main_content .= ($account->isPremium() > 0) ? 'Premium Account' : 'Premium Account';
 		$main_content .= '</TABLE>';
 		$main_content .= '</br>';
+
+		$outfitsMap = loadServerOutfitsMap();
+		$lookType = (int)$player->getLookType();
+		$lookAddons = (int)$player->getLookAddons();
+		$lookHead = (int)$player->getLookHead();
+		$lookBody = (int)$player->getLookBody();
+		$lookLegs = (int)$player->getLookLegs();
+		$lookFeet = (int)$player->getLookFeet();
+		$equippedMount = getPlayerEquippedMount($SQL, (int)$player->getID());
+		$mountClientId = (int)$equippedMount['clientid'];
+		$outfitName = isset($outfitsMap[$lookType]) ? $outfitsMap[$lookType] : ('Outfit #' . $lookType);
+		$addonsLabel = getOutfitAddonsLabel($lookAddons);
+		$mountLabel = ($equippedMount['id'] > 0) ? $equippedMount['name'] : 'None';
+		$charOutfitUrl = buildOutfitImageUrl($lookType, $lookAddons, $lookHead, $lookBody, $lookLegs, $lookFeet, 0, 3, true);
+		$charMountUrl = ($mountClientId > 0) ? buildOutfitImageUrl($mountClientId, 0, 0, 0, 0, 0, 0, 3, true) : '';
+		$charOutfitBase = getOutfitBaseUrl(true);
+
+		$main_content .= '
+		<style>
+			.char-appearance-grid { display:flex; flex-wrap:wrap; gap:12px; padding:10px; background:'.$config['site']['lightborder'].'; }
+			.char-appearance-card { flex:1 1 240px; display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#f9f1d8 0%,#edd6ad 100%); border:1px solid #8a7352; border-radius:6px; padding:10px 12px; box-shadow:inset 0 0 0 1px rgba(255,250,232,.75); }
+			.char-outfit-stage { position:relative; width:90px; height:96px; flex:0 0 90px; display:block; overflow:hidden; border:2px solid #8a7458; border-radius:8px 8px 5px 5px; background:radial-gradient(circle at 50% 74%,#fffbea 0,#ead3a5 58%,#c7a66d 100%); box-shadow:inset 0 0 0 3px #f8ecc9,0 2px 5px rgba(72,51,31,.22); }
+			.char-outfit-stage:before { content:""; position:absolute; left:11px; right:11px; bottom:-7px; height:18px; border:1px solid rgba(91,69,45,.25); border-radius:50%; background:rgba(103,79,48,.14); }
+			.char-outfit-stage img { position:absolute; z-index:1; left:50%; bottom:10px; width:76px; height:76px; max-width:none; max-height:none; image-rendering:auto; transform:translateX(-72%); filter:drop-shadow(0 2px 3px rgba(60,40,20,.28)); pointer-events:none; }
+			.char-stage-empty { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:11px; color:#7a654a; padding:6px; font-weight:bold; }
+			.char-appearance-info { flex:1 1 130px; line-height:1.55; font-size:12px; }
+			.char-appearance-title { font-size:12px; font-weight:bold; color:#5A2800; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px; border-bottom:1px solid rgba(104,82,57,.22); padding-bottom:2px; }
+			.char-appearance-controls { margin-top:7px; display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
+			.char-ctrl-btn { padding:3px 7px; background:'.$config['site']['vdarkborder'].'; color:#fff; border:1px solid #3a230a; border-radius:2px; font-size:11px; font-weight:bold; cursor:pointer; }
+			.char-ctrl-btn:hover { opacity:0.88; }
+		</style>
+		<table border="0" cellspacing="1" cellpadding="4" width="100%">
+			<tr bgcolor="'.$config['site']['vdarkborder'].'"><td style="font-weight:bold;color:white">Character Appearance</td></tr>
+			<tr><td style="padding:0;">
+				<div class="char-appearance-grid">
+					<div class="char-appearance-card">
+						<div class="char-outfit-stage">
+							<img id="charOutfitImg" src="'.htmlspecialchars($charOutfitUrl).'" alt="Outfit de '.htmlspecialchars($player->getName()).'" />
+						</div>
+						<div class="char-appearance-info">
+							<div class="char-appearance-title">Outfit</div>
+							<div><b>Name:</b> '.htmlspecialchars($outfitName).'</div>
+							<div><b>Addons:</b> '.htmlspecialchars($addonsLabel).'</div>
+							<div class="char-appearance-controls">
+								<button type="button" class="char-ctrl-btn" id="charOutfitPrev">&laquo; Turn</button>
+								<button type="button" class="char-ctrl-btn" id="charOutfitNext">Turn &raquo;</button>
+							</div>
+						</div>
+					</div>
+					<div class="char-appearance-card">
+						<div class="char-outfit-stage">'.
+							($charMountUrl !== ''
+								? '<img id="charMountImg" src="'.htmlspecialchars($charMountUrl).'" alt="Mount de '.htmlspecialchars($player->getName()).'" />'
+								: '<div class="char-stage-empty">No Mount</div>').'
+						</div>
+						<div class="char-appearance-info">
+							<div class="char-appearance-title">Mount</div>
+							<div><b>Equipped:</b> '.htmlspecialchars($mountLabel).'</div>'.
+							($charMountUrl !== ''
+								? '<div class="char-appearance-controls">
+									<button type="button" class="char-ctrl-btn" id="charMountPrev">&laquo; Turn</button>
+									<button type="button" class="char-ctrl-btn" id="charMountNext">Turn &raquo;</button>
+								   </div>'
+								: '<div style="font-size:11px;color:#7a654a;margin-top:2px;">This character has no mount equipped.</div>').'
+						</div>
+					</div>
+				</div>
+			</td></tr>
+		</table>
+		<br />
+		<script type="text/javascript">
+		(function() {
+			var base = '.json_encode($charOutfitBase).';
+			var dirs = [3, 2, 1, 4];
+
+			var outfitImg = document.getElementById("charOutfitImg");
+			if (outfitImg) {
+				var oDirIdx = 0;
+				function updateOutfit() {
+					outfitImg.src = base + "?id='.$lookType.'&addons='.$lookAddons.'&head='.$lookHead.'&body='.$lookBody.'&legs='.$lookLegs.'&feet='.$lookFeet.'&mount=0&direction=" + dirs[oDirIdx];
+				}
+				var oPrev = document.getElementById("charOutfitPrev");
+				var oNext = document.getElementById("charOutfitNext");
+				if (oPrev) oPrev.addEventListener("click", function() { oDirIdx = (oDirIdx + 3) % 4; updateOutfit(); });
+				if (oNext) oNext.addEventListener("click", function() { oDirIdx = (oDirIdx + 1) % 4; updateOutfit(); });
+			}
+
+			var mountImg = document.getElementById("charMountImg");
+			if (mountImg && '.$mountClientId.' > 0) {
+				var mDirIdx = 0;
+				function updateMount() {
+					mountImg.src = base + "?id='.$mountClientId.'&addons=0&head=0&body=0&legs=0&feet=0&mount=0&direction=" + dirs[mDirIdx];
+				}
+				var mPrev = document.getElementById("charMountPrev");
+				var mNext = document.getElementById("charMountNext");
+				if (mPrev) mPrev.addEventListener("click", function() { mDirIdx = (mDirIdx + 3) % 4; updateMount(); });
+				if (mNext) mNext.addEventListener("click", function() { mDirIdx = (mDirIdx + 1) % 4; updateMount(); });
+			}
+		})();
+		</script>';
 
 	$main_content .= '<table width=100%><tr>';
 		$itemsList = $player->getItems();

@@ -2,6 +2,8 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+require_once __DIR__ . '/../system/outfit_helper.php';
+
 try
 {
 	$SQL->query("CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
@@ -33,13 +35,13 @@ $main_content .= '
 .staff-card-gm { border-color:#667982; }
 .staff-card-admin { border-color:#80604f; }
 .staff-card-owner { border-color:#98824f; box-shadow:0 4px 9px rgba(75,57,39,.22),inset 0 0 0 2px #fff0b8; }
-.staff-outfit { position:relative; width:82px; height:104px; flex:0 0 82px; display:flex; align-items:flex-end; justify-content:center; overflow:hidden; border:2px solid #8a7458; border-radius:8px 8px 5px 5px; background:radial-gradient(circle at 50% 72%,#fffbea 0,#ead3a5 58%,#c7a66d 100%); box-shadow:inset 0 0 0 3px #f8ecc9,0 2px 5px rgba(72,51,31,.22); }
-.staff-outfit:before { content:""; position:absolute; left:9px; right:9px; bottom:-8px; height:18px; border:1px solid rgba(91,69,45,.25); border-radius:50%; background:rgba(103,79,48,.12); }
+.staff-outfit { position:relative; width:86px; height:96px; flex:0 0 86px; display:block; overflow:hidden; border:2px solid #8a7458; border-radius:8px 8px 5px 5px; background:radial-gradient(circle at 50% 74%,#fffbea 0,#ead3a5 58%,#c7a66d 100%); box-shadow:inset 0 0 0 3px #f8ecc9,0 2px 5px rgba(72,51,31,.22); }
+.staff-outfit:before { content:""; position:absolute; left:11px; right:11px; bottom:-7px; height:18px; border:1px solid rgba(91,69,45,.25); border-radius:50%; background:rgba(103,79,48,.14); }
 .staff-card-tutor .staff-outfit { border-color:#65795f; }
 .staff-card-gm .staff-outfit { border-color:#647985; }
 .staff-card-admin .staff-outfit { border-color:#7b5a4c; }
-.staff-card-owner .staff-outfit { border:3px double #a88943; background:radial-gradient(circle at 50% 72%,#fffbe8 0,#efdba7 58%,#c3a45d 100%); box-shadow:inset 0 0 0 3px #fff3c5,0 3px 7px rgba(91,68,34,.28); }
-.staff-outfit img { position:absolute; z-index:1; left:50%; bottom:10px; width:64px; height:64px; object-fit:contain; object-position:center bottom; image-rendering:auto; transform:translateX(-50%); transform-origin:center bottom; }
+.staff-card-owner .staff-outfit { border:3px double #a88943; background:radial-gradient(circle at 50% 74%,#fffbe8 0,#efdba7 58%,#c3a45d 100%); box-shadow:inset 0 0 0 3px #fff3c5,0 3px 7px rgba(91,68,34,.28); }
+.staff-outfit img { position:absolute; z-index:1; left:50%; bottom:10px; width:76px; height:76px; max-width:none; max-height:none; image-rendering:auto; transform:translateX(-72%); filter:drop-shadow(0 2px 3px rgba(60,40,20,.28)); pointer-events:none; }
 .staff-card-body { min-width:0; flex:1; }
 .staff-name { display:block; margin-bottom:5px; overflow:hidden; text-overflow:ellipsis; }
 .staff-status { display:inline-block; padding:3px 7px; border-radius:10px; font-size:12px; font-weight:bold; }
@@ -140,23 +142,18 @@ try
 				? '<span class="staff-status online">Online</span>'
 				: '<span class="staff-status offline">Offline</span>';
 			$display_name = $member['name'];
-			$outfitCacheKey = substr(hash('sha256',
-				(int)$member['looktype'] . '-' .
-				(int)$member['lookaddons'] . '-' .
-				(int)$member['lookhead'] . '-' .
-				(int)$member['lookbody'] . '-' .
-				(int)$member['looklegs'] . '-' .
-				(int)$member['lookfeet']), 0, 12);
-			$outfitUrl = str_replace('http://', 'https://', $config['site']['outfit_images_url']);
-			$outfit = '<img src="' . htmlspecialchars($outfitUrl) .
-				'?id=' . (int)$member['looktype'] .
-				'&addons=' . (int)$member['lookaddons'] .
-				'&head=' . (int)$member['lookhead'] .
-				'&body=' . (int)$member['lookbody'] .
-				'&legs=' . (int)$member['looklegs'] .
-				'&feet=' . (int)$member['lookfeet'] .
-				'&mount=0&direction=2' .
-				'&cache=' . $outfitCacheKey . '" height="92" alt="Outfit de ' . htmlspecialchars($display_name) . '">';
+			$outfitImgUrl = buildOutfitImageUrl(
+				(int)$member['looktype'],
+				(int)$member['lookaddons'],
+				(int)$member['lookhead'],
+				(int)$member['lookbody'],
+				(int)$member['looklegs'],
+				(int)$member['lookfeet'],
+				0,
+				3,
+				true
+			);
+			$outfit = '<img src="' . htmlspecialchars($outfitImgUrl) . '" alt="Outfit de ' . htmlspecialchars($display_name) . '">';
 			$availability = $member['is_online'] ? 'Disponivel agora' : 'Atendimento offline';
 
 			$main_content .= '<article class="staff-card staff-card-' . $roleClass . '">
