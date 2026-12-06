@@ -3,7 +3,8 @@
 -- e recebeu sua vocacao diante da Oracle.
 --
 -- Recompensas:
---  * Outfit exclusivo "Rookgaard Apprentice" (cosmetico, permanente)
+--  * Outfit exclusivo "Ranger" com Full Addons 1 e 2 (cosmetico, permanente)
+--  * Montaria exclusiva "Emperor Deer" (cosmetico, permanente)
 --  * Bencao da Ilha: as 5 bencaos concedidas gratuitamente na partida
 --  * Vigor da Ilha: bonus permanente de vida, mana e capacidade, gravado no
 --    proprio personagem
@@ -17,7 +18,9 @@
 RookgaardLegacy = {
 	storage = Storage.RookgaardApprenticeReward,
 
-	outfits = {male = 873, female = 874},
+	outfits = {male = 684, female = 683},
+	addons = 3,
+	mountId = 74,
 
 	-- Memoria de Rookgaard
 	bonusMaxLevel = 50,     -- bonus ativo enquanto o nivel for MENOR que este valor
@@ -48,8 +51,9 @@ function RookgaardLegacy.grant(player)
 		return false
 	end
 
-	local outfit = player:getSex() == PLAYERSEX_FEMALE and RookgaardLegacy.outfits.female or RookgaardLegacy.outfits.male
-	player:addOutfit(outfit)
+	player:addOutfitAddon(RookgaardLegacy.outfits.female, RookgaardLegacy.addons)
+	player:addOutfitAddon(RookgaardLegacy.outfits.male, RookgaardLegacy.addons)
+	player:addMount(RookgaardLegacy.mountId)
 
 	for _, blessing in ipairs(RookgaardLegacy.blessings) do
 		if not player:hasBlessing(blessing) then
@@ -67,7 +71,7 @@ function RookgaardLegacy.grant(player)
 	player:setStorageValue(RookgaardLegacy.storage, 1)
 
 	player:getPosition():sendMagicEffect(CONST_ME_HOLYAREA)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Rookgaard does not forget those who walked the long road. You have unlocked the Rookgaard Apprentice outfit.")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Rookgaard does not forget those who walked the long road. You have unlocked the exclusive Ranger outfit (with full addons) and the Emperor Deer mount.")
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The island's blessing protects you (all 5 blessings).")
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("The Vigor of the Island flows through you: +%d max health, +%d max mana and +%d oz capacity, bound to you forever.",
 		RookgaardLegacy.bonusHealth, RookgaardLegacy.bonusMana, RookgaardLegacy.bonusCapacity))
