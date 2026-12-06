@@ -1,9 +1,26 @@
--- <globalevent name="Zumbi_Event" time="03:46:00" script="ZE_globalevents.lua"/>
-
 dofile('data/lib/ZE_config.lua')
 
-zeArenaFromPosition = Position(32442, 32522, 7) --pos of top left corner {x = 32442, y = 32522, z = 7}
-zeArenaToPosition = Position(32457, 32538, 7) --pos of bottom right corner {x = 32457, y = 32538, z = 7}
+zeArenaFromPosition = Position(32442, 32522, 7)
+zeArenaToPosition = Position(32457, 32538, 7)
+
+local function clearZumbis()
+	for x = zeArenaFromPosition.x, zeArenaToPosition.x do
+		for y = zeArenaFromPosition.y, zeArenaToPosition.y do
+			local tile = Tile(x, y, zeArenaFromPosition.z)
+			if tile then
+				local creatures = tile:getCreatures()
+				if creatures then
+					for i = 1, #creatures do
+						local c = creatures[i]
+						if c and c:isMonster() and c:getName() == "Zumbi" then
+							c:remove()
+						end
+					end
+				end
+			end
+		end
+	end
+end
 
 local function ZE_Verifica()
 	local tile = Tile(ZE.tpOpen)
@@ -11,12 +28,18 @@ local function ZE_Verifica()
 		local item = tile:getItemById(1387)
 		if item then
 			item:remove()
-			broadcastMessage("the Zombie Event will start now!", MESSAGE_STATUS_WARNING)
-			doSummonCreature("Zumbi", ZE.posEnterEvent, false, true)
-		else			
-			broadcastMessage("The Zombie Event was opened and will be closed in ".. ZE.tpTimeOpen .." minutes.", MESSAGE_STATUS_WARNING)
-			setGlobalStorageValue(ZE.storage, 0)
-			
+			if (Game.getStorageValue(ZE.storage) or 0) <= 0 then
+				Game.setStorageValue(ZE.storage, 0)
+				Game.broadcastMessage("[Zombie Event] Evento cancelado por falta de participantes.", MESSAGE_STATUS_WARNING)
+			else
+				Game.broadcastMessage("[Zombie Event] O Zombie Event começou! Fuja dos zumbis!", MESSAGE_STATUS_WARNING)
+				Game.createMonster("Zumbi", ZE.posEnterEvent, false, true)
+			end
+		else
+			clearZumbis()
+			Game.broadcastMessage("[Zombie Event] O portal foi aberto na Event Room (Templo de Thais) e fechará em " .. ZE.tpTimeOpen .. " minutos! Nível 100+.", MESSAGE_STATUS_WARNING)
+			Game.setStorageValue(ZE.storage, 0)
+
 			local teleport = Game.createItem(1387, 1, ZE.tpOpen)
 			if teleport then
 				teleport:setActionId(45110)
@@ -26,29 +49,36 @@ local function ZE_Verifica()
 end
 
 local function warnEvents(i)
-	Game.broadcastMessage("The Zombie event was opened, entrance through Temple of Thais!")
-	if i > 1 then
-		addEvent(warnEvents, 2 * 60 * 1000, i - 1)
+	local tile = Tile(ZE.tpOpen)
+	if tile and tile:getItemById(1387) then
+		Game.broadcastMessage("[Zombie Event] Portal aberto na Event Room (entrada pelo Templo de Thais)!", MESSAGE_STATUS_WARNING)
+		if i > 1 then
+			addEvent(warnEvents, 2 * 60 * 1000, i - 1)
+		end
 	end
 end
 
-
---- TESTE
 local function SumonarZumbis(b)
+	if (Game.getStorageValue(ZE.storage) or 0) <= 0 then
+		clearZumbis()
+		return
+	end
 
-Game.createMonster("Zumbi", {x = math.random(zeArenaFromPosition.x, zeArenaToPosition.x), y = math.random(zeArenaFromPosition.y, zeArenaToPosition.y), z = math.random(zeArenaFromPosition.z, zeArenaToPosition.z)}, false, true)
+	Game.createMonster("Zumbi", Position(
+		math.random(zeArenaFromPosition.x, zeArenaToPosition.x),
+		math.random(zeArenaFromPosition.y, zeArenaToPosition.y),
+		math.random(zeArenaFromPosition.z, zeArenaToPosition.z)
+	), false, true)
 
-if b > 1 then
-		addEvent(SumonarZumbis, 1 * 60 * 1000, b - 1)
+	if b > 1 then
+		addEvent(SumonarZumbis, 60 * 1000, b - 1)
 	end
 end
--- TESTE 
 
 function onTime(interval)
-
 	ZE_Verifica()
 	addEvent(ZE_Verifica, ZE.tpTimeOpen * 60 * 1000)
 	addEvent(warnEvents, 2 * 60 * 1000, 4)
-	addEvent(SumonarZumbis, 10 * 60 * 1000, 16)
+	addEvent(SumonarZumbis, ZE.tpTimeOpen * 60 * 1000, 16)
 	return true
 end

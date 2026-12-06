@@ -59,7 +59,8 @@
 	<event type="kill" name="bossesWarzone" script="gnomebase/bossesWarzone.lua"/>
 
 
-  <event type="preparedeath" name="ZumbiDeath" script="ZE_creaturescript.lua"/> 
+  <event type="preparedeath" name="ZumbiDeath" script="ZE_creaturescript.lua"/>
+  <event type="logout" name="ZumbiLogout" script="ZE_creaturescript.lua"/> 
  <!--<event type="preparedeath" name="ZumbiDeath1" script="ZE_creaturescript1.lua"/>-->
 	 <!-- REWARD CHEST -->
 
