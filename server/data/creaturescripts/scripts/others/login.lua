@@ -59,7 +59,8 @@ local events = {
     'PartyFinderModal',
     'PartyFinderLogout',
     'ForgeModal',
-    'ForgePlayerDodge'
+    'ForgePlayerDodge',
+    'EventShopModal'
  
 }
  

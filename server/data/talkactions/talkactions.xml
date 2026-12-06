@@ -100,5 +100,6 @@
 	<talkaction words="!lfg" separator=" " script="partyfinder.lua" level="player" />
 	<talkaction words="!party" separator=" " script="partyfinder.lua" level="player" />
 	<talkaction words="!forge" separator=" " script="forge.lua" level="player" />
+	<talkaction words="!eventshop" script="eventshop.lua" level="player" />
 
 </talkactions>

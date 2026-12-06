@@ -95,13 +95,14 @@ $descriptions = array(
 	'!task' => 'Abre a janela do Task System com contador na tela (ou use !task status, !task claim, !task boss e !task cancel).',
 	'!lfg' => 'Abre o painel do Party Finder / LFG para anunciar ou encontrar grupos por vocação, nível e Shared XP.',
 	'!party' => 'Atalho para o painel do Party Finder / LFG (!lfg).',
-	'!forge' => 'Abre o sistema de Forge / Tier (+1 a +5) para aprimorar ou fundir equipamentos com bônus de Fatal e Esquiva.'
+	'!forge' => 'Abre o sistema de Forge / Tier (+1 a +5) para aprimorar ou fundir equipamentos com bônus de Fatal e Esquiva.',
+	'!eventshop' => 'Abre o Event Shop para trocar Golden Raid Tokens ganhos nos eventos por recompensas exclusivas.'
 );
 
 $god_scripts = array('add_skill.lua','removething.lua','chameleon.lua','clean.lua','closeserver.lua','save.lua','create_item.lua','ghost.lua','hide.lua','mccheck.lua','openserver.lua','owner.lua','place_monster.lua','place_npc.lua','place_summon.lua','portal.lua','achievements.lua','add_skill.lua');
 $gm_scripts = array('ban.lua','ipban.lua','unban.lua','up.lua','down.lua','teleport_creature_here.lua','teleport_to_creature.lua','teleport_to_pos.lua','teleport_home.lua','teleport_to_town.lua','teleport_ntiles.lua','position.lua','info.lua','kick.lua','broadcast.lua','looktype.lua','ghost1.lua','mute.lua','mute2.lua','hidewebsite.lua','add_tutor.lua','remove_tutor.lua','wardarashia.lua','waredron.lua','warlb.lua');
 $tutor_scripts = array('mute.lua','mute2.lua');
-$player_scripts = array('buyhouse.lua','leavehouse.lua','uptime.lua','spectators.lua','start_cast.lua','stop_cast.lua','guild_outfit.lua','kills.lua','online.lua','guildpoints.lua','serverinfo.lua','aol.lua','bless.lua','exp.lua','sp.lua','temple.lua','autoloot.lua','dailyreward.lua','tasksystem.lua','partyfinder.lua','forge.lua');
+$player_scripts = array('buyhouse.lua','leavehouse.lua','uptime.lua','spectators.lua','start_cast.lua','stop_cast.lua','guild_outfit.lua','kills.lua','online.lua','guildpoints.lua','serverinfo.lua','aol.lua','bless.lua','exp.lua','sp.lua','temple.lua','autoloot.lua','dailyreward.lua','tasksystem.lua','partyfinder.lua','forge.lua','eventshop.lua');
 
 $xml_paths = array(
 	'/opt/otserver/data/talkactions/talkactions.xml',

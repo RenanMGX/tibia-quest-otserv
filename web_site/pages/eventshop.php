@@ -1,22 +1,70 @@
-	<img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-eventshop.png" alt="Contentbox headline">
- 
-<center><h2><b><font color=red>EVENT SHOP</font></b></h2></center>
-<br>
-<br>
-<table style='width:90%;margin-left:auto;margin-right:auto'><tr bgcolor='#BDB76B'><td colspan='2' style='color:white;font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif' width=20 height=20/>Como conseguir BAR OF GOLD?<img src='/images/originals/Bar_of_Gold.gif' width=20 height=20/></center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'>Para conseguir <b>BAR OF GOLD</b> é necessario participar de eventos do servidor ou comprar de outros jogadores, atualmente temos o      <A href='http://aurera-global.com/index.php?subtopic=battlefield'><b>BATTLEFIELD</b></A> e o <A href='http://aurera-global.com/index.php?subtopic=CapturetheFlag'><b>CAPTURE THE FLAG</b></A>, ambos oferece como recompensa a quantidade de <b>10 BAR OF GOLD</b>.</td></tr>
-</table><br><br>
+<img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-eventshop.png" alt="Contentbox headline">
+<?php
+if(!defined('INITIALIZED'))
+	exit;
 
-<table style='width:90%;margin-left:auto;margin-right:auto'><tr bgcolor='#BDB76B'><td colspan='2' style='color:white;font-weight:bold'><center><img src='/images/originals/Map_(Colour).gif' width=20 height=20/>Onde Trocar<img src='/images/originals/Map_(Colour).gif' width=20 height=20/></center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'>Para trocar suas <b>BARRAS DE OURO</b> por itens, o jogador deve escolher o item desejado na tabela abaixo e em seguida ir até o <b>NPC KATABUM</b> que está localizado no sub solo do <b>TEMPLO DE CARLIN</b>, o npc só aparecerá aos <u>sabados</u> e <u>domingos</u>.</td></tr>
-</table><br><br>
+$vdark = $config['site']['vdarkborder'];
+$dark = $config['site']['darkborder'];
+$light = $config['site']['lightborder'];
 
-<table style='width:90%;margin-left:auto;margin-right:auto'><tr bgcolor='#BDB76B'><td colspan='2' style='color:white;font-weight:bold'><center>Imagem</center></td><td colspan='2' style='color:white;font-weight:bold'><center>Descrição</center></td><td colspan='2' style='color:white;font-weight:bold'><center>Quant.(BOG)</center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Essence_of_Wishful_Thinking.gif'/></center></td><td colspan='2' font-weight:bold'><b>Small Stamina Refil</b><br>You see small stamina refil. <br>It weighs 0.30 oz. <br>Use to 3 hours regeneration stamina.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>50</center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Zaoan_Chess_Box.gif'/></center></td><td colspan='2' font-weight:bold'><b>Zaoan Chess Box</b><br>(Vol: 32).<br>It weighs 38.00 oz.<br>This chess box is made of jade and obsidian. It will hold a full set of 32 Zaoan chess figures.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>100</b></center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Pannier_Backpack.gif'/></center></td><td colspan='2' font-weight:bold'><b>Pannier Backpack</b><br>(Vol: 20).<br>It weighs 18.00 oz.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>70</center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Green_Light.gif'/></center></td><td colspan='2' font-weight:bold'><b>Green Light</b><br>It weighs 0.20 oz.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>70</b></center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Blood_Herb.gif'/></center></td><td colspan='2' font-weight:bold'><b>03 Blood Herb</b><br>It weighs 3.60 oz.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>10</b></center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Draken_Doll.gif'/></center></td><td colspan='2' font-weight:bold'><b>Draken doll</b><br>It weighs 15.00 oz.<br>This doll seems to be the favourite doll of the emperor. It was rewarded by TibiaJourney.com.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>70</b></center></td></tr>
-<tr bgcolor='#EEE8AA'><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bear_Doll.gif'/></center></td><td colspan='2' font-weight:bold'><b>Bear doll</b><br>It weighs 5.90 oz.</td><td colspan='2' font-weight:bold'><center><img src='/images/originals/Bar_of_Gold.gif'/><br><b>70</b></center></td></tr>
+$shopItems = array(
+	array('/images/originals/Essence_of_Wishful_Thinking.gif', 'Stamina Refill (42h)', 'Restaura toda a sua Stamina para 42 horas ao usar.', '3 Tokens'),
+	array('/images/originals/Blood_Herb.gif', '3x Blood Herb', 'Conjunto com 3 Blood Herbs clássicas para decoração ou troca.', '1 Token'),
+	array('/images/originals/Pannier_Backpack.gif', 'Pannier Backpack', 'Backpack exclusiva (Vol: 20, peso 18.00 oz).', '5 Tokens'),
+	array('/images/originals/Green_Light.gif', 'Green Light', 'Item luminoso decorativo raro para houses.', '5 Tokens'),
+	array('/images/originals/Draken_Doll.gif', 'Draken Doll', 'Boneco colecionável raro (15.00 oz).', '5 Tokens'),
+	array('/images/originals/Bear_Doll.gif', 'Bear Doll', 'Boneco colecionável clássico (5.90 oz).', '5 Tokens'),
+	array('/images/originals/Zaoan_Chess_Box.gif', 'Zaoan Chess Box', 'Caixa especial de colecionador feita de jade e obsidiana (Vol: 32).', '8 Tokens')
+);
+
+$main_content .= '
+<center><h2><b><font color="red">EVENT SHOP</font></b></h2></center>
+
+<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<tr bgcolor="' . $vdark . '">
+		<td class="white"><b>Como conseguir Golden Raid Tokens?</b></td>
+	</tr>
+	<tr bgcolor="' . $dark . '">
+		<td>
+			Você ganha <b>Golden Raid Tokens</b> (item ID 21399) vencendo os eventos automáticos do servidor:<br><br>
+			&bull; <a href="?subtopic=battlefield"><b>BattleField Event</b></a> (Sex, Sáb e Dom às 20:00)<br>
+			&bull; <a href="?subtopic=capturetheflag"><b>Capture The Flag</b></a> (Qua às 20:00 | Sáb e Dom às 16:00)<br>
+			&bull; <a href="?subtopic=zombie"><b>Zombie Event</b></a> (Todos os dias às 17:00)<br>
+			&bull; <a href="?subtopic=laststandindevent"><b>Last Man Standing</b></a> (Sáb e Dom às 18:00)
+		</td>
+	</tr>
 </table>
+<br>
+
+<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<tr bgcolor="' . $vdark . '">
+		<td class="white"><b>Como trocar seus Tokens dentro do jogo</b></td>
+	</tr>
+	<tr bgcolor="' . $light . '">
+		<td>
+			Não é necessário procurar NPC! Basta clicar com <b>Use</b> em um <b>Golden Raid Token</b> na sua backpack ou digitar o comando <b>!eventshop</b> em qualquer lugar para abrir a loja de eventos e escolher sua recompensa.
+		</td>
+	</tr>
+</table>
+<br>
+
+<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<tr bgcolor="' . $vdark . '">
+		<td class="white" width="14%" align="center"><b>Imagem</b></td>
+		<td class="white"><b>Item &amp; Descrição</b></td>
+		<td class="white" width="20%" align="center"><b>Custo</b></td>
+	</tr>';
+
+foreach($shopItems as $idx => $item)
+{
+	$bg = ($idx % 2 === 0) ? $light : $dark;
+	$main_content .= '
+	<tr bgcolor="' . $bg . '">
+		<td align="center"><img src="' . htmlspecialchars($item[0]) . '" alt="' . htmlspecialchars($item[1]) . '"></td>
+		<td><b>' . htmlspecialchars($item[1]) . '</b><br>' . htmlspecialchars($item[2]) . '</td>
+		<td align="center"><b>' . htmlspecialchars($item[3]) . '</b></td>
+	</tr>';
+}
+
+$main_content .= '</table>';
+?>
