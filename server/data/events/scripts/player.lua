@@ -140,6 +140,10 @@ function Player:onTurn(direction)
 end
 
 function Player:onTradeRequest(target, item)
+	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
+		self:sendCancelMessage("Este item é pessoal e não pode ser trocado.")
+		return false
+	end
 	if isInArray({1738, 1740, 1747, 1748, 1749, 8766}, item.itemid) and item.actionid > 0 or item.actionid == 5640 then
 		self:sendCancelMessage('Sorry, not possible.')
 		return false
@@ -309,6 +313,23 @@ end
 
 local exhaust = { } -- SSA exhaust
 function Player:onMoveItem(item, count, fromPosition, toPosition)
+	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
+		local allowed = false
+		if toPosition.x == CONTAINER_POSITION then
+			if bit.band(toPosition.y, 0x40) == 0 then
+				allowed = true
+			else
+				local destContainer = self:getContainerById(toPosition.y - 64)
+				if destContainer and destContainer:getTopParent() == self then
+					allowed = true
+				end
+			end
+		end
+		if not allowed then
+			self:sendCancelMessage("Este item é pessoal e não pode ser jogado no chão ou transferido.")
+			return false
+		end
+	end
 
 	-- Enfeites dos Eventos Sazonais nao podem ser movidos/pegos
 	if SeasonalEvents and item:getActionId() == SeasonalEvents.DECOR_ACTION_ID then

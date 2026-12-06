@@ -274,4 +274,8 @@ function RookgaardTutorial.onPlayerLogin(player)
 				"Voce ja esta no Nivel 8+! Va ate o ultimo andar da Academia de Rookgaard e fale com a The Oracle para escolher sua classe e sua cidade. Digite !tutorial para ver o passo a passo.")
 		end
 	end
+
+	if level >= RookgaardTutorial.config.minOracleLevel and RookgaardLegacy and RookgaardLegacy.grantOracleScroll then
+		RookgaardLegacy.grantOracleScroll(player)
+	end
 end

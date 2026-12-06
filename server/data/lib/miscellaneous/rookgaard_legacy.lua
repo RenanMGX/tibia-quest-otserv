@@ -47,6 +47,24 @@ RookgaardLegacy = {
 		[7] = {female = 137, male = 129}, -- Royal Paladin -> Hunter
 		[8] = {female = 139, male = 131}, -- Elite Knight -> Knight
 	},
+
+	oracleScroll = {
+		itemId = 6119,
+		actionId = 50725,
+		storage = Storage.RookgaardOracleScroll or 50725,
+		oracleFootPos = Position(32104, 32191, 6),
+		name = "Pergaminho do Or�culo",
+		description = "Uso �nico. Teleporta voc� diretamente para o p� da est�tua da The Oracle em Rookgaard, sem restri��es. Pessoal e intransfer�vel.",
+	},
+
+	oracleScroll = {
+		itemId = 6119,
+		actionId = 50725,
+		storage = Storage.RookgaardOracleScroll or 50725,
+		oracleFootPos = Position(32104, 32191, 6),
+		name = "Pergaminho do Oráculo",
+		description = "Uso único. Teleporta você diretamente para o pé da estátua da The Oracle em Rookgaard, sem restrições. Pessoal e intransferível.",
+	},
 }
 
 function RookgaardLegacy.grantVocationOutfit(player, addons)
@@ -102,11 +120,180 @@ function RookgaardLegacy.hasMemory(player)
 		and player:getLevel() < RookgaardLegacy.bonusMaxLevel
 end
 
+local function containerHasActionId(container, actionId)
+	local items = container:getItems(true)
+	if not items then
+		return false
+	end
+	for _, subItem in ipairs(items) do
+		if subItem:getActionId() == actionId then
+			return true
+		end
+	end
+	return false
+end
+
+function RookgaardLegacy.isOracleScroll(item)
+	if not item then
+		return false
+	end
+	local actionId = RookgaardLegacy.oracleScroll.actionId
+	if item:getActionId() == actionId then
+		return true
+	end
+	if item:isContainer() then
+		return containerHasActionId(item, actionId)
+	end
+	return false
+end
+
+function RookgaardLegacy.grantOracleScroll(player)
+	if not player or player:getVocation():getId() ~= 0 or player:getLevel() < 8 then
+		return false
+	end
+	local cfg = RookgaardLegacy.oracleScroll
+	if player:getStorageValue(cfg.storage) == 1 then
+		return false
+	end
+
+	local scroll = player:addItem(cfg.itemId, 1, false)
+	if not scroll then
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
+			"[The Oracle] Seu invent�rio est� cheio! Libere 1 espa�o na mochila e relogue para receber o Pergaminho do Or�culo.")
+		return false
+	end
+
+	scroll:setActionId(cfg.actionId)
+	scroll:setAttribute(ITEM_ATTRIBUTE_NAME, cfg.name)
+	scroll:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, cfg.description)
+	player:setStorageValue(cfg.storage, 1)
+
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+		"Voc� recebeu o [Pergaminho do Or�culo] no seu invent�rio! Use-o a qualquer momento para ser teleportado diretamente para o p� da est�tua da The Oracle, sem restri��es.")
+	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
+		"[Pergaminho do Or�culo] Este item � de uso �nico (some ao usar), n�o pode ser jogado no ch�o nem repassado a outro jogador, e ser� apagado se voc� for para Main sem us�-lo.")
+	return true
+end
+
+function RookgaardLegacy.removeOracleScroll(player)
+	if not player then
+		return false
+	end
+	local actionId = RookgaardLegacy.oracleScroll.actionId
+	local removed = false
+	local maxSlot = CONST_SLOT_STORE_INBOX or CONST_SLOT_AMMO
+	for slot = CONST_SLOT_HEAD, maxSlot do
+		local item = player:getSlotItem(slot)
+		if item then
+			if item:getActionId() == actionId then
+				item:remove()
+				removed = true
+			elseif item:isContainer() then
+				local subItems = item:getItems(true)
+				if subItems then
+					for _, subItem in ipairs(subItems) do
+						if subItem:getActionId() == actionId then
+							subItem:remove()
+							removed = true
+						end
+					end
+				end
+			end
+		end
+	end
+	return removed
+end
+
+local function containerHasActionId(container, actionId)
+	local items = container:getItems(true)
+	if not items then
+		return false
+	end
+	for _, subItem in ipairs(items) do
+		if subItem:getActionId() == actionId then
+			return true
+		end
+	end
+	return false
+end
+
+function RookgaardLegacy.isOracleScroll(item)
+	if not item then
+		return false
+	end
+	local actionId = RookgaardLegacy.oracleScroll.actionId
+	if item:getActionId() == actionId then
+		return true
+	end
+	if item:isContainer() then
+		return containerHasActionId(item, actionId)
+	end
+	return false
+end
+
+function RookgaardLegacy.grantOracleScroll(player)
+	if not player or player:getVocation():getId() ~= 0 or player:getLevel() < 8 then
+		return false
+	end
+	local cfg = RookgaardLegacy.oracleScroll
+	if player:getStorageValue(cfg.storage) == 1 then
+		return false
+	end
+
+	local scroll = player:addItem(cfg.itemId, 1, false)
+	if not scroll then
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
+			"[The Oracle] Seu inventário está cheio! Libere 1 espaço na mochila e relogue para receber o Pergaminho do Oráculo.")
+		return false
+	end
+
+	scroll:setActionId(cfg.actionId)
+	scroll:setAttribute(ITEM_ATTRIBUTE_NAME, cfg.name)
+	scroll:setAttribute(ITEM_ATTRIBUTE_DESCRIPTION, cfg.description)
+	player:setStorageValue(cfg.storage, 1)
+
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+		"Você recebeu o [Pergaminho do Oráculo] no seu inventário! Use-o a qualquer momento para ser teleportado diretamente para o pé da estátua da The Oracle, sem restrições.")
+	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
+		"[Pergaminho do Oráculo] Este item é de uso único (some ao usar), não pode ser jogado no chão nem repassado a outro jogador, e será apagado se você for para Main sem usá-lo.")
+	return true
+end
+
+function RookgaardLegacy.removeOracleScroll(player)
+	if not player then
+		return false
+	end
+	local actionId = RookgaardLegacy.oracleScroll.actionId
+	local removed = false
+	local maxSlot = CONST_SLOT_STORE_INBOX or CONST_SLOT_AMMO
+	for slot = CONST_SLOT_HEAD, maxSlot do
+		local item = player:getSlotItem(slot)
+		if item then
+			if item:getActionId() == actionId then
+				item:remove()
+				removed = true
+			elseif item:isContainer() then
+				local subItems = item:getItems(true)
+				if subItems then
+					for _, subItem in ipairs(subItems) do
+						if subItem:getActionId() == actionId then
+							subItem:remove()
+							removed = true
+						end
+					end
+				end
+			end
+		end
+	end
+	return removed
+end
+
 -- Remove todos os itens equipados e mochilas de Rookgaard antes de entregar os itens de main.
 function RookgaardLegacy.clearInventory(player)
 	if not player then
 		return false
 	end
+	RookgaardLegacy.removeOracleScroll(player)
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
 		if item then
