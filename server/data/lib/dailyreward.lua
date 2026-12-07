@@ -23,37 +23,37 @@ DailyReward.config = {
 		},
 		[2] = {
 			title = "Dia 2 - Recarga de Stamina",
-			shortDesc = "+1h Stamina e 15x Brown Mushroom",
-			staminaMinutes = 60,
-			items = { {2789, 15} }
+			shortDesc = "+30min Stamina e 10x Brown Mushroom",
+			staminaMinutes = 30,
+			items = { {2789, 10} }
 		},
 		[3] = {
 			title = "Dia 3 - Bônus de Treino",
-			shortDesc = "+25% Skill/ML por 1h",
-			skillBoost = { percent = 25, minutes = 60 }
+			shortDesc = "+15% Skill/ML por 45min",
+			skillBoost = { percent = 15, minutes = 45 }
 		},
 		[4] = {
 			title = "Dia 4 - XP Boost Temporário",
-			shortDesc = "+20% XP por 1h",
-			xpBoost = { percent = 20, minutes = 60 }
+			shortDesc = "+15% XP por 45min",
+			xpBoost = { percent = 15, minutes = 45 }
 		},
 		[5] = {
 			title = "Dia 5 - Stamina + Suprimentos",
-			shortDesc = "+2h Stamina e poções da vocação",
-			staminaMinutes = 120,
+			shortDesc = "+1h Stamina e poções da vocação",
+			staminaMinutes = 60,
 			supplies = true
 		},
 		[6] = {
 			title = "Dia 6 - Treino Avançado",
-			shortDesc = "+35% Skill/ML por 2h",
-			skillBoost = { percent = 35, minutes = 120 }
+			shortDesc = "+20% Skill/ML por 1h",
+			skillBoost = { percent = 20, minutes = 60 }
 		},
 		[7] = {
 			title = "Dia 7 - Grande Prêmio Semanal",
-			shortDesc = "+30% XP por 2h, +2h Stamina e 50x Brown Mushroom",
-			xpBoost = { percent = 30, minutes = 120 },
-			staminaMinutes = 120,
-			items = { {2789, 50} }
+			shortDesc = "+20% XP por 1h30, +1h Stamina e 25x Brown Mushroom",
+			xpBoost = { percent = 20, minutes = 90 },
+			staminaMinutes = 60,
+			items = { {2789, 25} }
 		}
 	}
 }
@@ -100,9 +100,9 @@ end
 
 function DailyReward.getExtraBoostMinutes(streak)
 	if streak >= 30 then
-		return 30
+		return 20
 	elseif streak >= 14 then
-		return 15
+		return 10
 	end
 	return 0
 end

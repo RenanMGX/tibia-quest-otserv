@@ -196,6 +196,8 @@ function onLogin(player)
 		stats.playerId = player:getId()
 	end
  
+	player:registerEvent("RewardConfirmModal")
+
 	if DailyReward and (not SystemToggles or SystemToggles.isEnabled("daily_reward")) then
 		local dailyStatus = DailyReward.getStatus(player)
 		if dailyStatus.canClaim then

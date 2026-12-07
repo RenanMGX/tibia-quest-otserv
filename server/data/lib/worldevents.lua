@@ -2,7 +2,7 @@ WorldEvents = WorldEvents or {
 	happyHourUntil = 0,
 	happyHourBonusPercent = 30,
 	happyHourDurationSeconds = 60 * 60, -- 1 hora
-	lotteryMinLevel = 20,
+	lotteryMinLevel = 50,
 	mysteryBoxId = 9074,
 	tokenId = 21399
 }
@@ -60,16 +60,24 @@ function WorldEvents.runLottery()
 	end
 
 	local winner = candidates[math.random(1, #candidates)]
-	winner:addItem(WorldEvents.tokenId, 1)
-	winner:addItem(WorldEvents.mysteryBoxId, 1)
-	winner:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
+	local prizeId = (math.random(1, 2) == 1) and WorldEvents.mysteryBoxId or WorldEvents.tokenId
+	local prizeName = (prizeId == WorldEvents.mysteryBoxId) and "1x Mystery Box" or "1x Golden Raid Token"
 
-	winner:sendTextMessage(
-		MESSAGE_EVENT_ADVANCE,
-		"[LOTERIA] Parabéns! Você foi sorteado na Loteria Online e ganhou 1x Golden Raid Token + 1x Mystery Box!"
-	)
+	if RewardConfirm then
+		RewardConfirm.enqueue(winner, {
+			uniqueKey = "lottery_" .. os.time(),
+			source = "lottery",
+			title = "Loteria Online",
+			desc = "Premio: " .. prizeName,
+			ttlSeconds = 180,
+			items = { { prizeId, 1 } }
+		})
+	else
+		winner:addItem(prizeId, 1)
+	end
+
 	Game.broadcastMessage(
-		string.format("[LOTERIA ONLINE] %s foi o grande sorteado(a) entre %d jogadores e ganhou 1x Golden Raid Token + 1x Mystery Box!", winner:getName(), #candidates),
+		string.format("[LOTERIA ONLINE] %s foi sorteado(a) entre %d jogadores (%s) e tem 3 minutos para confirmar com !confirmar!", winner:getName(), #candidates, prizeName),
 		MESSAGE_STATUS_WARNING
 	)
 	return true
