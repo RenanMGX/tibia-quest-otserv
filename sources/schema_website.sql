@@ -98,6 +98,9 @@ ALTER TABLE `accounts`
   MODIFY COLUMN `gender` varchar(20) NOT NULL DEFAULT '',
   MODIFY COLUMN `authToken` varchar(100) NOT NULL DEFAULT '';
 
+ALTER TABLE `players`
+  MODIFY COLUMN `signature` varchar(255) NOT NULL DEFAULT '';
+
 CREATE TABLE IF NOT EXISTS `z_staff_web_visibility` (
   `account_id` int(11) NOT NULL,
   `hidden` tinyint(1) NOT NULL DEFAULT 0,

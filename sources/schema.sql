@@ -137,7 +137,7 @@ CREATE TABLE IF NOT EXISTS `players` (
   `hide_skills` int(11) DEFAULT NULL,
   `hide_set` int(11) DEFAULT NULL,
   `former` varchar(255) NOT NULL DEFAULT '-',
-  `signature` varchar(255) NOT NULL,
+  `signature` varchar(255) NOT NULL DEFAULT '',
   `loyalty_ranking` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`),
