@@ -13,7 +13,7 @@ $canEditChar = $admin_panel->hasPermission('edit_character');
 $canDeleteChar = $admin_panel->hasPermission('delete_character');
 
 $csrfToken = AdminPanel::getCSRFToken();
-$notice = '';
+$notice = AdminPanel::consumeFlash();
 
 function adminEnsureControlPayloadColumn($SQL)
 {
@@ -352,6 +352,13 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			}
 		}
 	}
+
+	$redirectUrl = '?subtopic=adminpanel&admin_module=character_management';
+	if($manageCharId > 0)
+		$redirectUrl .= '&manage_char=' . (int)$manageCharId;
+	elseif(isset($_GET['search']) && trim((string)$_GET['search']) !== '')
+		$redirectUrl .= '&search=' . urlencode(trim((string)$_GET['search']));
+	AdminPanel::redirectWithFlash($redirectUrl, $notice);
 }
 
 $main_content .= '<div class="admin-container">

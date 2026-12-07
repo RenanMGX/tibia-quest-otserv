@@ -2,7 +2,7 @@
 if(!defined('INITIALIZED'))
 	exit;
 
-$notice = '';
+$notice = AdminPanel::consumeFlash();
 $csrf_token = AdminPanel::getCSRFToken();
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
@@ -51,6 +51,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			}
 		}
 	}
+	AdminPanel::redirectWithFlash('?subtopic=adminpanel&admin_module=permissions', $notice);
 }
 
 $main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Permissões</h1><p class="subtitle">Definir níveis administrativos das contas</p></div><div class="admin-content">' . $notice;

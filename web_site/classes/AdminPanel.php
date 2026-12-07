@@ -280,10 +280,41 @@ class AdminPanel
 		if($token === null)
 			$token = isset($_POST['_csrf_token']) ? $_POST['_csrf_token'] : null;
 
-		if(!isset($_SESSION['csrf_token']))
+		if(!isset($_SESSION['csrf_token']) || !is_string($token))
 			return false;
 
 		return hash_equals($_SESSION['csrf_token'], $token);
+	}
+
+	/**
+	 * Redirect with a one-time flash HTML notice (Post/Redirect/Get pattern)
+	 */
+	public static function redirectWithFlash($url, $noticeHtml)
+	{
+		if($noticeHtml !== '')
+			$_SESSION['admin_panel_flash'] = (string)$noticeHtml;
+
+		if(!headers_sent())
+		{
+			header('Location: ' . $url);
+			exit;
+		}
+		echo '<script>window.location.replace(' . json_encode($url) . ');</script>';
+		exit;
+	}
+
+	/**
+	 * Consume one-time flash HTML notice if present
+	 */
+	public static function consumeFlash()
+	{
+		if(isset($_SESSION['admin_panel_flash']))
+		{
+			$msg = (string)$_SESSION['admin_panel_flash'];
+			unset($_SESSION['admin_panel_flash']);
+			return $msg;
+		}
+		return '';
 	}
 
 	/**
@@ -312,6 +343,7 @@ class AdminPanel
 			'staff_management' => array('name' => 'Administradores do Jogo', 'icon' => 'shield', 'access' => self::PERM_ADMIN),
 			'tutors' => array('name' => 'Tutores', 'icon' => 'book', 'access' => self::PERM_ADMIN),
 			'server_systems' => array('name' => 'Sistemas & Servidor', 'icon' => 'sliders', 'access' => self::PERM_ADMIN),
+			'server_commands' => array('name' => 'Comandos do Servidor', 'icon' => 'terminal', 'access' => self::PERM_ADMIN),
 			'seasonal_events' => array('name' => 'Eventos Sazonais', 'icon' => 'calendar', 'access' => self::PERM_ADMIN),
 			'audit_logs' => array('name' => 'Logs de Auditoria', 'icon' => 'history', 'access' => self::PERM_ADMIN),
 			'permissions' => array('name' => 'Permissões', 'icon' => 'lock', 'access' => self::PERM_SUPER_ADMIN),

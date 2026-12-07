@@ -3,7 +3,7 @@ if(!defined('INITIALIZED'))
 	exit;
 
 $csrf_token = AdminPanel::getCSRFToken();
-$notice = '';
+$notice = AdminPanel::consumeFlash();
 $actor_account_id = (int)$account_logged->getId();
 $actor_level = $admin_panel->getPermissionLevel();
 $actor_owner = AdminPanel::isOwnerAccount($actor_account_id, $account_logged->getName());
@@ -120,6 +120,11 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			$notice = '<div class="alert alert-error">Nao foi possivel alterar o cargo.</div>';
 		}
 	}
+
+	$redirectUrl = '?subtopic=adminpanel&admin_module=staff_management';
+	if(isset($_GET['search']) && trim((string)$_GET['search']) !== '')
+		$redirectUrl .= '&search=' . urlencode(trim((string)$_GET['search']));
+	AdminPanel::redirectWithFlash($redirectUrl, $notice);
 }
 
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';

@@ -49,6 +49,7 @@ if(file_exists($module_path))
 		'item_search' => array('group' => 'Conteúdo', 'icon' => 'images/menu/icon-shops.gif', 'desc' => 'Catálogo de itens'),
 		'seasonal_events' => array('group' => 'Servidor', 'icon' => 'images/menu/bicon-events.gif', 'desc' => 'Natal, Ano Novo e temas'),
 		'server_systems' => array('group' => 'Servidor', 'icon' => 'images/menu/quests.png', 'desc' => 'Sistemas e reinício'),
+		'server_commands' => array('group' => 'Servidor', 'icon' => 'images/content/info.gif', 'desc' => 'Salvar, limpar mapa, reload e comandos'),
 		'audit_logs' => array('group' => 'Segurança', 'icon' => 'images/content/scroll.gif', 'desc' => 'Logs de auditoria'),
 		'permissions' => array('group' => 'Segurança', 'icon' => 'images/content/attentionsign.gif', 'desc' => 'Níveis de acesso')
 	);

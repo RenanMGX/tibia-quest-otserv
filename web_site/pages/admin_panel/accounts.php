@@ -6,7 +6,7 @@ $account_action = isset($_REQUEST['account_action']) ? (string)$_REQUEST['accoun
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
 $csrf_token = AdminPanel::getCSRFToken();
 $canDeleteAccount = $admin_panel->hasPermission('delete_account');
-$notice = '';
+$notice = AdminPanel::consumeFlash();
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
@@ -170,6 +170,10 @@ if(($account_action === 'ban' || $account_action === 'unban') && $_SERVER['REQUE
 		}
 	}
 	$account_action = '';
+	$redirectUrl = '?subtopic=adminpanel&admin_module=accounts';
+	if(isset($_GET['search']) && trim((string)$_GET['search']) !== '')
+		$redirectUrl .= '&search=' . urlencode(trim((string)$_GET['search']));
+	AdminPanel::redirectWithFlash($redirectUrl, $notice);
 }
 
 if($account_action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST')
@@ -253,6 +257,10 @@ if($account_action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 	}
 	$account_action = '';
+	$redirectUrl = '?subtopic=adminpanel&admin_module=accounts';
+	if(isset($_GET['search']) && trim((string)$_GET['search']) !== '')
+		$redirectUrl .= '&search=' . urlencode(trim((string)$_GET['search']));
+	AdminPanel::redirectWithFlash($redirectUrl, $notice);
 }
 
 $main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Contas</h1><p class="subtitle">Criar, pesquisar, editar, banir, desbanir e apagar contas</p></div><div class="admin-content">' . $notice;

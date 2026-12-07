@@ -118,5 +118,39 @@ function SystemToggles.pollControl()
 		end
 	elseif action == "broadcast" and payload ~= "" then
 		Game.broadcastMessage(payload, MESSAGE_STATUS_WARNING)
+	elseif action == "save" then
+		saveServer()
+	elseif action == "clean" then
+		cleanMap()
+	elseif action == "reload_all" then
+		Game.reload(RELOAD_TYPE_ALL)
+	elseif action == "reload_type" and payload ~= "" then
+		local reloadMap = {
+			all = RELOAD_TYPE_ALL,
+			actions = RELOAD_TYPE_ACTIONS,
+			chat = RELOAD_TYPE_CHAT,
+			config = RELOAD_TYPE_CONFIG,
+			creaturescripts = RELOAD_TYPE_CREATURESCRIPTS,
+			events = RELOAD_TYPE_EVENTS,
+			global = RELOAD_TYPE_GLOBAL,
+			globalevents = RELOAD_TYPE_GLOBALEVENTS,
+			items = RELOAD_TYPE_ITEMS,
+			monsters = RELOAD_TYPE_MONSTERS,
+			modules = RELOAD_TYPE_MODULES,
+			mounts = RELOAD_TYPE_MOUNTS,
+			movements = RELOAD_TYPE_MOVEMENTS,
+			npcs = RELOAD_TYPE_NPCS,
+			quests = RELOAD_TYPE_QUESTS,
+			raids = RELOAD_TYPE_RAIDS,
+			spells = RELOAD_TYPE_SPELLS,
+			talkactions = RELOAD_TYPE_TALKACTIONS,
+			weapons = RELOAD_TYPE_WEAPONS
+		}
+		local targetType = reloadMap[payload:lower()]
+		if targetType then
+			Game.reload(targetType)
+		end
+	elseif action == "raid" and payload ~= "" then
+		Game.startRaid(payload)
 	end
 end

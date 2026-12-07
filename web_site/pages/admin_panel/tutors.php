@@ -26,7 +26,7 @@ $SQL->query("CREATE TABLE IF NOT EXISTS z_tutor_salary_history (
 ) ENGINE=InnoDB");
 
 $csrf_token = AdminPanel::getCSRFToken();
-$notice = '';
+$notice = AdminPanel::consumeFlash();
 $actor_account_id = (int)$account_logged->getId();
 $actor_level = $admin_panel->getPermissionLevel();
 $actor_owner = AdminPanel::isOwnerAccount($actor_account_id, $account_logged->getName());
@@ -133,6 +133,13 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			}
 		}
 	}
+
+	$redirectUrl = '?subtopic=adminpanel&admin_module=tutors';
+	if(isset($_GET['search']) && trim((string)$_GET['search']) !== '')
+		$redirectUrl .= '&search=' . urlencode(trim((string)$_GET['search']));
+	if(isset($_GET['status_filter']) && (string)$_GET['status_filter'] !== '')
+		$redirectUrl .= '&status_filter=' . urlencode((string)$_GET['status_filter']);
+	AdminPanel::redirectWithFlash($redirectUrl, $notice);
 }
 
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
