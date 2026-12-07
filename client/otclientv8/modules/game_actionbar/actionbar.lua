@@ -121,7 +121,7 @@ end
 local function hasConfiguredBottomActionBar()
   for slot = 1, 12 do
     local entry = settings["1." .. slot]
-    if entry and ((entry.type and entry.type > TYPE.BLANK) or (entry.hotkey and entry.hotkey:len() > 0)) then
+    if entry and entry.type and entry.type > TYPE.BLANK then
       return true
     end
   end
