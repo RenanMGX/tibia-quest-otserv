@@ -295,6 +295,65 @@ local MINIMAP_DIRS = {
   { dx = -1, dy = -1, dir = NorthWest, cost = 25 }
 }
 
+local function heapPush(heap, node)
+  local i = #heap + 1
+  heap[i] = node
+  while i > 1 do
+    local p = math.floor(i / 2)
+    if heap[p].f <= heap[i].f then
+      break
+    end
+    heap[p], heap[i] = heap[i], heap[p]
+    i = p
+  end
+end
+
+local function heapPop(heap)
+  local n = #heap
+  if n == 0 then return nil end
+  local top = heap[1]
+  heap[1] = heap[n]
+  heap[n] = nil
+  n = n - 1
+  local i = 1
+  while true do
+    local l = i * 2
+    local r = l + 1
+    local smallest = i
+    if l <= n and heap[l].f < heap[smallest].f then
+      smallest = l
+    end
+    if r <= n and heap[r].f < heap[smallest].f then
+      smallest = r
+    end
+    if smallest == i then
+      break
+    end
+    heap[i], heap[smallest] = heap[smallest], heap[i]
+    i = smallest
+  end
+  return top
+end
+
+local function reconstructPath(cameFrom, cameDir, startKey, endKey, maxSteps)
+  local rev = {}
+  local k = endKey
+  while k and k ~= startKey do
+    local dir = cameDir[k]
+    if dir == nil then break end
+    table.insert(rev, dir)
+    k = cameFrom[k]
+  end
+  if #rev == 0 then return nil end
+
+  local dirs = {}
+  local limit = math.min(#rev, maxSteps or 100)
+  for i = #rev, #rev - limit + 1, -1 do
+    table.insert(dirs, rev[i])
+  end
+  return dirs
+end
+
 local function findMinimapWalkablePath(startPos, destPos, maxSteps)
   if not startPos or not destPos or startPos.z ~= destPos.z then
     return nil
@@ -307,7 +366,7 @@ local function findMinimapWalkablePath(startPos, destPos, maxSteps)
   local targetX, targetY = destPos.x, destPos.y
   if not g_minimap.isWalkable({ x = targetX, y = targetY, z = z }) then
     local found = false
-    for radius = 1, 2 do
+    for radius = 1, 3 do
       for dx = -radius, radius do
         for dy = -radius, radius do
           if g_minimap.isWalkable({ x = destPos.x + dx, y = destPos.y + dy, z = z }) then
@@ -336,44 +395,33 @@ local function findMinimapWalkablePath(startPos, destPos, maxSteps)
     return nil
   end
 
-  local open = { { x = startPos.x, y = startPos.y, k = startKey, g = 0, f = 0 } }
+  local open = {}
+  heapPush(open, { x = startPos.x, y = startPos.y, k = startKey, g = 0, f = 0 })
   local gScore = { [startKey] = 0 }
   local cameFrom = {}
   local cameDir = {}
   local closed = {}
   local visited = 0
-  local maxVisited = 4000
+  local maxVisited = 60000
+
+  local bestClosestKey = nil
+  local bestClosestH = math.abs(targetX - startPos.x) + math.abs(targetY - startPos.y)
 
   while #open > 0 and visited < maxVisited do
-    local bestIdx = 1
-    local bestF = open[1].f
-    for i = 2, #open do
-      if open[i].f < bestF then
-        bestF = open[i].f
-        bestIdx = i
-      end
-    end
-
-    local cur = table.remove(open, bestIdx)
+    local cur = heapPop(open)
     if cur.k == targetKey then
-      local rev = {}
-      local k = cur.k
-      while k ~= startKey do
-        table.insert(rev, cameDir[k])
-        k = cameFrom[k]
-        if not k then break end
-      end
-      local dirs = {}
-      local limit = math.min(#rev, maxSteps or 120)
-      for i = #rev, #rev - limit + 1, -1 do
-        table.insert(dirs, rev[i])
-      end
-      return dirs
+      return reconstructPath(cameFrom, cameDir, startKey, cur.k, maxSteps)
     end
 
     if not closed[cur.k] then
       closed[cur.k] = true
       visited = visited + 1
+
+      local curH = math.abs(targetX - cur.x) + math.abs(targetY - cur.y)
+      if curH < bestClosestH then
+        bestClosestH = curH
+        bestClosestKey = cur.k
+      end
 
       for _, d in ipairs(MINIMAP_DIRS) do
         local nx = cur.x + d.dx
@@ -385,15 +433,71 @@ local function findMinimapWalkablePath(startPos, destPos, maxSteps)
             gScore[nk] = ng
             cameFrom[nk] = cur.k
             cameDir[nk] = d.dir
-            local h = (math.abs(targetX - nx) + math.abs(targetY - ny)) * 10
-            table.insert(open, { x = nx, y = ny, k = nk, g = ng, f = ng + h })
+            local h = (math.abs(targetX - nx) + math.abs(targetY - ny)) * 12
+            heapPush(open, { x = nx, y = ny, k = nk, g = ng, f = ng + h })
           end
         end
       end
     end
   end
 
+  if bestClosestKey then
+    return reconstructPath(cameFrom, cameDir, startKey, bestClosestKey, maxSteps)
+  end
   return nil
+end
+
+local activeMinimapWalk = nil
+local minimapWalkHooked = false
+
+local function clearMinimapWalk()
+  activeMinimapWalk = nil
+end
+
+local function computeMinimapSegment(playerPos, destPos)
+  local dirs = findMinimapWalkablePath(playerPos, destPos, 80)
+  if not dirs or #dirs == 0 then
+    dirs = findMinimapPath(playerPos, destPos, 150)
+  end
+  return dirs
+end
+
+local function onMinimapWalkPositionChange(player, newPos, oldPos)
+  if not activeMinimapWalk or not newPos then
+    return
+  end
+  local dest = activeMinimapWalk.dest
+  if newPos.z ~= dest.z or (math.abs(newPos.x - dest.x) <= 1 and math.abs(newPos.y - dest.y) <= 1) then
+    activeMinimapWalk = nil
+    return
+  end
+
+  activeMinimapWalk.stepsLeft = activeMinimapWalk.stepsLeft - 1
+  if not player:isAutoWalking() and activeMinimapWalk.stepsLeft > 15 then
+    activeMinimapWalk = nil
+    return
+  end
+
+  if activeMinimapWalk.stepsLeft <= 15 then
+    local dirs = computeMinimapSegment(newPos, dest)
+    if dirs and #dirs > 0 then
+      activeMinimapWalk.stepsLeft = #dirs
+      g_game.autoWalk(dirs, newPos)
+    else
+      activeMinimapWalk = nil
+    end
+  end
+end
+
+local function ensureMinimapWalkHooks()
+  if minimapWalkHooked then return end
+  minimapWalkHooked = true
+  connect(LocalPlayer, {
+    onPositionChange = onMinimapWalkPositionChange
+  })
+  connect(g_game, {
+    onGameEnd = clearMinimapWalk
+  })
 end
 
 function UIMinimap:onMouseRelease(pos, button)
@@ -406,17 +510,20 @@ function UIMinimap:onMouseRelease(pos, button)
   if button == MouseLeftButton then
     local player = g_game.getLocalPlayer()
     if player and self.autowalk then
+      ensureMinimapWalkHooks()
+      clearMinimapWalk()
       player:stopAutoWalk()
-      local started = player:autoWalk(mapPos)
-      if not started then
-        local playerPos = player:getPosition()
-        local dirs = findMinimapPath(playerPos, mapPos, 150)
-        if not dirs or #dirs == 0 then
-          dirs = findMinimapWalkablePath(playerPos, mapPos, 120)
-        end
-        if dirs and #dirs > 0 then
-          g_game.autoWalk(dirs, playerPos)
-        end
+
+      local playerPos = player:getPosition()
+      local dirs = computeMinimapSegment(playerPos, mapPos)
+      if dirs and #dirs > 0 then
+        activeMinimapWalk = {
+          dest = { x = mapPos.x, y = mapPos.y, z = mapPos.z },
+          stepsLeft = #dirs
+        }
+        g_game.autoWalk(dirs, playerPos)
+      else
+        player:autoWalk(mapPos)
       end
     end
     return true
