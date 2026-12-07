@@ -34,6 +34,140 @@ local function translateVocation(id)
   end
 end
 
+local HEALTH_POTION_CLIENT_ID = 266
+local MANA_POTION_CLIENT_ID = 268
+
+local DEFAULT_VOCATION_SPELLS = {
+  [8] = { -- Knight / Elite Knight
+    'Wound Cleansing',
+    'Intense Wound Cleansing',
+    'Recovery',
+    'Haste',
+    'Brutal Strike',
+    'Whirlwind Throw',
+    'Berserk',
+    'Front Sweep',
+    'Fierce Berserk',
+    'Annihilation'
+  },
+  [7] = { -- Paladin / Royal Paladin
+    'Light Healing',
+    'Divine Healing',
+    'Salvation',
+    'Recovery',
+    'Haste',
+    'Ethereal Spear',
+    'Strong Ethereal Spear',
+    'Divine Missile',
+    'Divine Caldera',
+    'Sharpshooter'
+  },
+  [5] = { -- Sorcerer / Master Sorcerer
+    'Light Healing',
+    'Intense Healing',
+    'Ultimate Healing',
+    'Magic Shield',
+    'Strong Haste',
+    'Flame Strike',
+    'Energy Strike',
+    'Death Strike',
+    'Energy Wave',
+    'Rage of the Skies'
+  },
+  [6] = { -- Druid / Elder Druid
+    'Light Healing',
+    'Intense Healing',
+    'Ultimate Healing',
+    'Magic Shield',
+    'Strong Haste',
+    'Ice Strike',
+    'Terra Strike',
+    'Ice Wave',
+    'Strong Ice Wave',
+    'Eternal Winter'
+  }
+}
+
+local function buildDefaultSpellData(spellName)
+  local info = SpellInfo['Default'] and SpellInfo['Default'][spellName]
+  if not info then
+    return nil
+  end
+
+  local groupList = {}
+  if info.group then
+    for groupId, _ in pairs(info.group) do
+      table.insert(groupList, groupId)
+    end
+  end
+
+  local iconEntry = SpellIcons and SpellIcons[info.icon]
+  local iconId = iconEntry and iconEntry[1] or 1
+  local source = SpelllistSettings['Default'] and SpelllistSettings['Default'].iconFile or ''
+
+  return {
+    words = info.words,
+    cd = (info.exhaustion or 0) / 1000,
+    mana = info.mana,
+    source = source,
+    clip = Spells.getImageClip(iconId, 'Default'),
+    name = spellName,
+    param = "",
+    group = groupList,
+    id = info.id
+  }
+end
+
+local function hasConfiguredBottomActionBar()
+  for slot = 1, 12 do
+    local entry = settings["1." .. slot]
+    if entry and ((entry.type and entry.type > TYPE.BLANK) or (entry.hotkey and entry.hotkey:len() > 0)) then
+      return true
+    end
+  end
+  return false
+end
+
+local function applyDefaultActionBar()
+  if hasConfiguredBottomActionBar() then
+    return
+  end
+
+  settings["1.1"] = {
+    hotkey = "F1",
+    type = TYPE.ITEM,
+    itemId = HEALTH_POTION_CLIENT_ID,
+    action = ACTION.USE_SELF
+  }
+  settings["1.2"] = {
+    hotkey = "F2",
+    type = TYPE.ITEM,
+    itemId = MANA_POTION_CLIENT_ID,
+    action = ACTION.USE_SELF
+  }
+
+  local player = g_game.getLocalPlayer()
+  local vocId = player and translateVocation(player:getVocation()) or nil
+  local spells = vocId and DEFAULT_VOCATION_SPELLS[vocId] or {}
+
+  for slot = 3, 12 do
+    local hotkey = "F" .. slot
+    local spellName = spells[slot - 2]
+    local spellData = spellName and buildDefaultSpellData(spellName) or nil
+    if spellData then
+      settings["1." .. slot] = {
+        hotkey = hotkey,
+        type = TYPE.SPELL,
+        spellData = spellData
+      }
+    else
+      settings["1." .. slot] = {
+        hotkey = hotkey
+      }
+    end
+  end
+end
+
 local function isSpell(text) -- returns bool or table (spelldata, param text)
   text = text:lower():trim()
 
@@ -155,6 +289,7 @@ function online()
   settingsFile = modules.client_profiles.getSettingsFilePath("actionbar_v2.json")
   -- load settings
   load()
+  applyDefaultActionBar()
 
   -- create actionbars
   createActionBars()
@@ -184,6 +319,7 @@ function refresh()
 
   -- load settings
   load()
+  applyDefaultActionBar()
 
   -- setup actionbars
   show()
