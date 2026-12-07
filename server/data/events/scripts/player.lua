@@ -205,8 +205,13 @@ function Player:onGainExperience(source, exp, rawExp)
 		self:addCondition(soulCondition)
 	end
 
- 	-- Rookgaard uses a separate, moderate introductory multiplier until level 8.
-	if self:getLevel() <= 8 and self:getVocation():getId() == VOCATION_NONE then
+ 	-- Rookgaard: ate nivel 7 usa RATE_ROOK_EXPERIENCE; nivel 8 sem vocacao fica em 1x oficial.
+	-- A partir do nivel 9 (Rook Recruiter 10 / Rook Guard 9), a taxa de XP volta ao normal do servidor.
+	local vocId = self:getVocation():getId()
+	if vocId == VOCATION_NONE then
+		if self:getLevel() >= 8 then
+			return exp
+		end
 		exp = exp * configManager.getNumber(configKeys.RATE_ROOK_EXPERIENCE)
 	else
  		local level = self:getLevel()
@@ -287,6 +292,12 @@ function Player:onLoseExperience(exp)
 end
 
 function Player:onGainSkillTries(skill, tries)
+	-- Em Rookgaard nivel 8 sem vocacao, skill rate fica travado em 1x oficial.
+	local vocId = self:getVocation():getId()
+	if vocId == VOCATION_NONE and self:getLevel() >= 8 then
+		return math.floor(tries)
+	end
+
 	-- Legado de Rookgaard: Memoria de Rookgaard (bonus de treino)
 	local legacyMultiplier = 1
 	if RookgaardLegacy and RookgaardLegacy.hasMemory(self) then

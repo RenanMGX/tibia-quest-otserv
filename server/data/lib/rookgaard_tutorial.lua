@@ -11,7 +11,7 @@ RookgaardTutorial.config = {
 	buttonBack = 2,
 	buttonClose = 3,
 	minOracleLevel = 8,
-	maxOracleLevel = 31,
+	maxOracleLevel = 8,
 	storageShown = Storage.RookgaardTutorialShown or 50724
 }
 
@@ -249,7 +249,57 @@ local function openTutorialDelayed(playerId)
 end
 
 function RookgaardTutorial.onPlayerLogin(player)
-	if not player or player:getVocation():getId() ~= 0 then
+	if not player then
+		return
+	end
+	local vocId = player:getVocation():getId()
+	local curLevel = player:getLevel()
+	if vocId == 9 then
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE,
+			"[Rook Guard] Você é um Rook Guard permanente em Rookgaard.")
+		return
+	end
+	if vocId == 10 then
+		if curLevel >= 32 then
+			player:setVocation(Vocation(9))
+			player:addOutfit(131)
+			player:addOutfit(139)
+			player:addOutfitAddon(131, 3)
+			player:addOutfitAddon(139, 3)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+				"Você atingiu o Nível 32 em Rookgaard e foi promovido para Rook Guard! Você recebeu o outfit de Guarda (Knight) com todos os addons!")
+		else
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE,
+				"[Rook Recruiter] Você é um Rook Recruiter em Rookgaard (próxima promoção: Rook Guard no Nível 32).")
+		end
+		return
+	end
+	if vocId ~= 0 then
+		return
+	end
+	if curLevel >= 32 then
+		player:setVocation(Vocation(9))
+		if RookgaardLegacy and RookgaardLegacy.removeOracleScroll then
+			RookgaardLegacy.removeOracleScroll(player)
+		end
+		player:addOutfitAddon(128, 3)
+		player:addOutfitAddon(136, 3)
+		player:addOutfit(131)
+		player:addOutfit(139)
+		player:addOutfitAddon(131, 3)
+		player:addOutfitAddon(139, 3)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+			"Você atingiu o Nível 32 em Rookgaard e foi promovido para Rook Guard! Você recebeu o outfit de Guarda (Knight) com todos os addons!")
+		return
+	elseif curLevel >= 9 then
+		player:setVocation(Vocation(10))
+		if RookgaardLegacy and RookgaardLegacy.removeOracleScroll then
+			RookgaardLegacy.removeOracleScroll(player)
+		end
+		player:addOutfitAddon(128, 3)
+		player:addOutfitAddon(136, 3)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+			"Você atingiu o Nível 9 em Rookgaard e foi promovido para Rook Recruiter! Todos os addons do outfit Citizen foram liberados.")
 		return
 	end
 

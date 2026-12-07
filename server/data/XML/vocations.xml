@@ -90,4 +90,24 @@
 		<skill id="5" multiplier="1.1" />
 		<skill id="6" multiplier="1.1" /> 
 	</vocation>
+	<vocation id="9" clientid="0" name="Rook Guard" description="a rook guard" gaincap="10" gainhp="5" gainmana="5" gainhpticks="2" gainhpamount="5" gainmanaticks="2" gainmanaamount="5" manamultiplier="4.0" attackspeed="2000" basespeed="220" soulmax="100" gainsoulticks="120" fromvoc="9">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.0" armor="1.0" />
+		<skill id="0" multiplier="1.6" />
+		<skill id="1" multiplier="1.6" />
+		<skill id="2" multiplier="1.6" />
+		<skill id="3" multiplier="1.6" />
+		<skill id="4" multiplier="1.6" />
+		<skill id="5" multiplier="1.6" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="10" clientid="0" name="Rook Recruiter" description="a rook recruiter" gaincap="10" gainhp="5" gainmana="5" gainhpticks="2" gainhpamount="5" gainmanaticks="2" gainmanaamount="5" manamultiplier="4.0" attackspeed="2000" basespeed="220" soulmax="100" gainsoulticks="120" fromvoc="10">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.0" armor="1.0" />
+		<skill id="0" multiplier="1.6" />
+		<skill id="1" multiplier="1.6" />
+		<skill id="2" multiplier="1.6" />
+		<skill id="3" multiplier="1.6" />
+		<skill id="4" multiplier="1.6" />
+		<skill id="5" multiplier="1.6" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
 </vocations>

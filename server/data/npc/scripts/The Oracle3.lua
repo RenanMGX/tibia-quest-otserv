@@ -79,8 +79,16 @@ local function greetCallback(cid)
 		npcHandler:say("CRIANÇA! VOLTE QUANDO TIVER CRESCIDO! (Alcance o nível 8 primeiro.)", cid)
 		npcHandler:resetNpc(cid)
 		return false
-	elseif level > 31 then
-		npcHandler:say(player:getName() .. ", NÃO POSSO DEIXAR VOCÊ SAIR - VOCÊ JÁ ESTÁ FORTE DEMAIS! SÓ É PERMITIDO SAIR ATÉ O NÍVEL 31.", cid)
+	elseif player:getVocation():getId() == 10 then
+		npcHandler:say("VOCÊ É UM ROOK RECRUITER! Não é possível mais sair de Rookgaard.", cid)
+		npcHandler:resetNpc(cid)
+		return false
+	elseif level > 8 then
+		npcHandler:say(player:getName() .. ", VOCÊ JÁ PASSOU DO NÍVEL 8 E NÃO PODE MAIS SAIR DE ROOKGAARD!", cid)
+		npcHandler:resetNpc(cid)
+		return false
+	elseif player:getVocation():getId() == 9 then
+		npcHandler:say("VOCÊ JÁ É UM ROOK GUARD! Não é possível mais sair de Rookgaard.", cid)
 		npcHandler:resetNpc(cid)
 		return false
 	elseif player:getVocation():getId() > 0 then
