@@ -1,46 +1,31 @@
-function onAdvance(cid, skill, oldlevel, newlevel)
+local milestones = {
+	{ level = 8,   storage = 99963, money = 2000,  msg = "Você recebeu 2.000 gold no banco por alcançar o nível 8!" },
+	{ level = 40,  storage = 99964, money = 10000, msg = "Você recebeu 10.000 gold no banco por alcançar o nível 40!" },
+	{ level = 50,  storage = 99965, money = 10000, msg = "Você recebeu 10.000 gold no banco por alcançar o nível 50!" },
+	{ level = 75,  storage = 99966, money = 10000, msg = "Você recebeu 10.000 gold no banco por alcançar o nível 75!" },
+	{ level = 100, storage = 99969, money = 40000, msg = "Você recebeu 40.000 gold no banco por alcançar o nível 100!" },
+	{ level = 150, storage = 99970, itemId = 5942, msg = "Você recebeu 1 Blessed Wooden Stake por alcançar o nível 150!" },
+	{ level = 200, storage = 99971, itemId = 2195, msg = "Você recebeu 1 Boots of Haste por alcançar o nível 200!" }
+}
 
-	       	if getPlayerLevel(cid) >= 8 and getPlayerStorageValue(cid, 99963) ~= 1 then
-						    doPlayerSetBalance(cid, getPlayerBalance(cid) + 2000)
-						    setPlayerStorageValue(cid, 99963, 1)
-						    doPlayerSendTextMessage(cid, 19, "You have received 2000 gold in your bank for advancing to Level 8.")
+function onAdvance(player, skill, oldLevel, newLevel)
+	if skill ~= SKILL_LEVEL then
+		return true
+	end
 
-		    elseif getPlayerLevel(cid) >= 40 and getPlayerStorageValue(cid, 99964) ~= 1 then
-						    doPlayerSetBalance(cid, getPlayerBalance(cid) + 10000)
-						    setPlayerStorageValue(cid, 99964, 1)
-						    doPlayerSendTextMessage(cid, 19, "You have received 10000 gold in your bank for advancing to Level 40.")
+	local currentLevel = player:getLevel()
+	for i = 1, #milestones do
+		local m = milestones[i]
+		if currentLevel >= m.level and player:getStorageValue(m.storage) ~= 1 then
+			if m.money then
+				player:setBankBalance(player:getBankBalance() + m.money)
+			elseif m.itemId then
+				player:addItem(m.itemId, 1)
+			end
+			player:setStorageValue(m.storage, 1)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Recompensa de Nível] " .. m.msg)
+		end
+	end
 
-		   elseif getPlayerLevel(cid) >= 50 and getPlayerStorageValue(cid, 99965) ~= 1 then
-						    doPlayerSetBalance(cid, getPlayerBalance(cid) + 30000)
-						    setPlayerStorageValue(cid, 99965, 1)
-						    doPlayerSendTextMessage(cid, 19, "You have received 30000 gold in your bank for advancing to Level 50.")
-
-		     elseif getPlayerLevel(cid) >= 75 and getPlayerStorageValue(cid, 99966) ~= 1 then
-						    doPlayerSetBalance(cid, getPlayerBalance(cid) + 60000)
-						    setPlayerStorageValue(cid, 99966, 1)
-						    doPlayerSendTextMessage(cid, 19, "You have received 60000 gold in your bank for advancing to Level 75.")
-				
-							
-			elseif getPlayerLevel(cid) >= 100 and getPlayerStorageValue(cid, 99969) ~= 1 then
-						    doPlayerSetBalance(cid, getPlayerBalance(cid) + 100000)
-						    setPlayerStorageValue(cid, 99969, 1)
-						   doPlayerSendTextMessage(cid, 19, "You have received 10000 gold in your bank for advancing to Level 100.")
-							
-							
-			
-            elseif getPlayerLevel(cid) >= 150 and getPlayerStorageValue(cid, 99970) ~= 1 then
-						    doPlayerAddItem(cid, 5942)
-						    setPlayerStorageValue(cid, 99970, 1)
-						    doPlayerSendTextMessage(cid, 19, "You have received one blessed wooden stake because you reached level 150.")
-
-					
-
- elseif getPlayerLevel(cid) >= 200 and getPlayerStorageValue(cid, 99971) ~= 1 then
-						    doPlayerAddItem(cid, 2195)
-						    setPlayerStorageValue(cid, 99971, 1)
-						    doPlayerSendTextMessage(cid, 19, "You have been awarded with 1 boots of haste for reaching level 200.")
-
-												
-						    end
-		    return TRUE
+	return true
 end

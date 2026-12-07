@@ -1074,6 +1074,10 @@ Storage = {
 
 	RookgaardHints = 50700,
 	RookgaardDestiny = 50701,
+	RookgaardApprenticeReward = 50723,
+	RookgaardTutorialShown = 50724,
+	RookgaardOracleScroll = 50725,
+	RookgaardSewerTorchChest = 50726,
 
 	AdventurersGuild = {
 		Stone = 50702,

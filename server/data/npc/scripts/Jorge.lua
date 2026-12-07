@@ -9,7 +9,7 @@ function onCreatureSay(cid, type, msg)   npcHandler:onCreatureSay(cid, type, msg
 function onThink()     npcHandler:onThink()     end
  
 local items = {
-          item2 = {21400, 21466}, -- item1 item que ser√° pedido e que ser√° dado na primeira troca norseman doll
+          item2 = {21400, 21466}, -- item1 item que ser· pedido e que ser· dado na primeira troca norseman doll
           item3 = {21400, 21467}, -- Abacus
 		  item4 = {21400,  21468}, -- Key of Numerous Locks
 		  item5 = {21400, 10719}, -- Friendship Amulet		  
@@ -22,16 +22,16 @@ local items = {
 		 
 }
 local counts = {
-          count2 = {20, 1}, -- count1 quantidade que ser√° pedido e que ser√° dado na primeira troca
-          count3 = {20, 1}, -- count2 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count4 = {20, 1}, -- count3 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count5 = {20, 1}, -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca		  
-		  count6 = {20, 1}, -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count7 = {20, 1}, -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count8 = {20, 1}, -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count9 = {20, 1}, -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca
-		  count10 = {20, 1}, -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca		  
-		  count11 = {20, 1} -- count4 quantidade que ser√° pedido e que ser√° dado na segunda troca
+          count2 = {20, 1}, -- count1 quantidade que ser· pedido e que ser· dado na primeira troca
+          count3 = {20, 1}, -- count2 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count4 = {20, 1}, -- count3 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count5 = {20, 1}, -- count4 quantidade que ser· pedido e que ser· dado na segunda troca		  
+		  count6 = {20, 1}, -- count4 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count7 = {20, 1}, -- count4 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count8 = {20, 1}, -- count4 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count9 = {20, 1}, -- count4 quantidade que ser· pedido e que ser· dado na segunda troca
+		  count10 = {20, 1}, -- count4 quantidade que ser· pedido e que ser· dado na segunda troca		  
+		  count11 = {20, 1} -- count4 quantidade que ser· pedido e que ser· dado na segunda troca
 		 
 }
  

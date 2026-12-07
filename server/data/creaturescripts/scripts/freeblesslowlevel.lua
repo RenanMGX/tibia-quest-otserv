@@ -1,16 +1,30 @@
-local freeBlessMaxLevel = 80
+local freeBlessMaxLevel = tonumber(os.getenv("GAME_FREE_BLESS_LEVEL")) or 120
 
 function onLogin(cid)
     local player = Player(cid)
     if player:getLevel() <= freeBlessMaxLevel then
-    	for i = 1, 8 do
-    		if not player:hasBlessing(i) then
-    			player:addBlessing(i, 1)
-    		end
-    	end
-
-    	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,'You received all blessing for you to be level less than ' .. freeBlessMaxLevel .. '!')
+        for i = 1, 6 do
+            player:addBlessing(i)
+        end
+        player:say('FREE BLESS LVL ' .. freeBlessMaxLevel .. '.', TALKTYPE_ORANGE_1)
         player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
     end
     return true
 end
+
+
+-- CASO O SERVER ESTIVER CAINDO 
+
+--local freeBlessMaxLevel = 430
+
+--function onLogin(cid)
+  --  local player = Player(cid)
+  --  if player:getLevel() <= freeBlessMaxLevel then
+    --    for i = 1, 6 do
+    --        player:addBlessing(i)
+     --   end
+      --  player:say('FREE BLESS LVL 430', TALKTYPE_ORANGE_1)
+    --    player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+    --end
+  --  return true
+--end

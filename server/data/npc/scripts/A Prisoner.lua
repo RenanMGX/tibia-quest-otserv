@@ -14,12 +14,12 @@ local function creatureSayCallback(cid, type, msg)
 	local player = Player(cid)
 	if msgcontains(msg, "riddle") then
 		if player:getStorageValue(Storage.madMageQuest) ~= 1 then
-			npcHandler:say("Great riddle, isnÂ´t it? If you can tell me the correct answer, I will give you something. Hehehe!", cid)
+			npcHandler:say("Great riddle, isn´t it? If you can tell me the correct answer, I will give you something. Hehehe!", cid)
 			npcHandler.topic[cid] = 1
 		end
 	elseif msgcontains(msg, "PD-D-KS-P-PD") then
 		if npcHandler.topic[cid] == 1 then
-			npcHandler:say("Hurray! For that I will give you my key for - hmm - letÂ´s say ... some apples. Interested?", cid)
+			npcHandler:say("Hurray! For that I will give you my key for - hmm - let´s say ... some apples. Interested?", cid)
 			npcHandler.topic[cid] = 2
 		end
 	elseif msgcontains(msg, "yes") then

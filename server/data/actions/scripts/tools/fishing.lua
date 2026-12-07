@@ -39,7 +39,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	end
 	
 	
-	-- COMEÃ‡O
+	-- COMEÇO
 	if targetId == 13549 then
 		--local owner = target:getAttribute(ITEM_ATTRIBUTE_CORPSEOWNER)
 		--if owner ~= 0 and owner ~= player.uid then
@@ -103,7 +103,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 				return true
 			end
 		end
-		player:addItem(2667, 1)
+		player:addItem("fish", 1)
 	end
 	return true
 end

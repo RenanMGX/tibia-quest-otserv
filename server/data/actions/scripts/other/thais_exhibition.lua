@@ -255,7 +255,7 @@ local exhibits = {
 	},
 	[50055] = {
 		sounds = {
-			{text = 'According to tibia-wiki.net, JalapeÃ±o Peppers are as hot and famous as the place they come from - Ankrahmun.'},
+			{text = 'According to tibia-wiki.net, Jalapeño Peppers are as hot and famous as the place they come from - Ankrahmun.'},
 			{text = 'According to tibia-wiki.net, a Bulb of Garlic is a great spice AND protection against vampires.'},
 			{text = 'According to tibia-wiki.net, star and sling herbs taste like cinnamon and vanilla.'}
 		},
