@@ -19,11 +19,16 @@ MAX_WS_FRAME_BYTES = 262144  # 256 KB max per frame to isolate one client from b
 WRITE_TIMEOUT_SECONDS = 10.0
 PING_INTERVAL_SECONDS = 20.0
 READ_TIMEOUT_SECONDS = 45.0
+MAX_TOTAL_CONNECTIONS = int(os.environ.get("WS_MAX_TOTAL_CONNECTIONS", "500"))
+MAX_CONNECTIONS_PER_IP = int(os.environ.get("WS_MAX_CONNECTIONS_PER_IP", "12"))
 PORT_MAP = {
     LOGIN_PORT: LOGIN_PORT,
     WORLD_PORT: WORLD_PORT,
     443: WORLD_PORT,
 }
+
+_active_total = 0
+_active_per_ip: dict[str, int] = {}
 
 
 def encode_ws_frame(opcode: int, payload: bytes) -> bytes:
@@ -71,7 +76,10 @@ async def read_ws_frame(reader: asyncio.StreamReader) -> tuple[bool, int, bytes]
 
 
 async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.StreamWriter) -> None:
+    global _active_total
     tcp_writer: asyncio.StreamWriter | None = None
+    client_ip = ""
+    counted = False
     try:
         raw_req = await asyncio.wait_for(ws_reader.readuntil(b"\r\n\r\n"), timeout=10.0)
         lines = raw_req.decode("latin1").split("\r\n")
@@ -94,6 +102,26 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
             if ":" in line:
                 k, v = line.split(":", 1)
                 headers[k.strip().lower()] = v.strip()
+
+        fwd = headers.get("x-forwarded-for", "")
+        client_ip = (
+            fwd.split(",")[0].strip()
+            if fwd
+            else headers.get("x-real-ip", "").strip()
+        )
+        if not client_ip:
+            peer = ws_writer.get_extra_info("peername")
+            client_ip = peer[0] if peer else "unknown"
+
+        if _active_total >= MAX_TOTAL_CONNECTIONS or _active_per_ip.get(client_ip, 0) >= MAX_CONNECTIONS_PER_IP:
+            ws_writer.write(b"HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n")
+            await ws_writer.drain()
+            ws_writer.close()
+            return
+
+        _active_total += 1
+        _active_per_ip[client_ip] = _active_per_ip.get(client_ip, 0) + 1
+        counted = True
 
         ws_key = headers.get("sec-websocket-key")
         if not ws_key:
@@ -130,7 +158,14 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
                     pass
 
         ws_writer.write("\r\n".join(resp).encode("ascii"))
-        await ws_writer.drain()
+        await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
+
+        ws_write_lock = asyncio.Lock()
+
+        async def send_ws_frame(opcode: int, payload: bytes) -> None:
+            async with ws_write_lock:
+                ws_writer.write(encode_ws_frame(opcode, payload))
+                await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
 
         async def ws_to_tcp() -> None:
             frag_buf = bytearray()
@@ -142,8 +177,7 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
                 if opcode == 0x8:  # Close
                     break
                 if opcode == 0x9:  # Ping
-                    ws_writer.write(encode_ws_frame(0xA, payload))
-                    await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
+                    await send_ws_frame(0xA, payload)
                     continue
                 if opcode == 0xA:  # Pong
                     continue
@@ -169,14 +203,12 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
                 chunk = await tcp_reader.read(65536)
                 if not chunk:
                     break
-                ws_writer.write(encode_ws_frame(0x2, chunk))
-                await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
+                await send_ws_frame(0x2, chunk)
 
         async def ws_heartbeat() -> None:
             while True:
                 await asyncio.sleep(PING_INTERVAL_SECONDS)
-                ws_writer.write(encode_ws_frame(0x9, b"hb"))
-                await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
+                await send_ws_frame(0x9, b"hb")
 
         tasks = [
             asyncio.create_task(ws_to_tcp()),
@@ -186,9 +218,17 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
         _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in pending:
             task.cancel()
+        await asyncio.gather(*pending, return_exceptions=True)
     except Exception:
         pass
     finally:
+        if counted:
+            _active_total = max(0, _active_total - 1)
+            rem = _active_per_ip.get(client_ip, 1) - 1
+            if rem <= 0:
+                _active_per_ip.pop(client_ip, None)
+            else:
+                _active_per_ip[client_ip] = rem
         if tcp_writer is not None:
             tcp_writer.close()
         ws_writer.close()

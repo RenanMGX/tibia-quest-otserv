@@ -1,5 +1,5 @@
 .PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
-	stop-game start-game restart-game build-game build-client build-web build-security build-db build-web-fast build-web-fast-nocache \
+	stop-game start-game restart-game build-game build-client reload-webclient build-web build-security build-db build-web-fast build-web-fast-nocache \
 	logs logs-game logs-web logs-db logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
@@ -25,7 +25,8 @@ help: ## Show this help message
 	@echo "$(YELLOW)Usage Examples:$(RESET)"
 	@echo "  make build        - Build all docker images"
 	@echo "  make build-up     - Build and start all services"
-	@echo "  make build-client - Build/restart only the client download image"
+	@echo "  make build-client     - Build/restart only the client download image"
+	@echo "  make reload-webclient - Fast rebuild/reload only the browser client (otserver-client)"
 	@echo "  make up           - Start all services"
 	@echo "  make run          - Start all services (live web updates)"
 	@echo "  make down         - Stop all services"
@@ -168,6 +169,11 @@ build-client: ## Build only client download image
 	@echo "$(GREEN)Restarting client service...$(RESET)"
 	$(COMPOSE) up -d otserver-client
 	@echo "$(GREEN)✓ Client download service rebuilt and restarted$(RESET)"
+
+reload-webclient: ## Fast rebuild and reload only the browser client (otserver-client)
+	@echo "$(GREEN)Rebuilding and reloading browser client (otserver-client)...$(RESET)"
+	$(COMPOSE) up -d --build --no-deps otserver-client
+	@echo "$(GREEN)✓ Browser client updated and reloaded$(RESET)"
 
 build-web: ## Build only website image
 	@echo "$(GREEN)Building website image...$(RESET)"
