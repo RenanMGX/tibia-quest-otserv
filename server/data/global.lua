@@ -1,4 +1,6 @@
 dofile('data/lib/libs.lua')
+dofile('data/lib/crafting.lua')
+dofile('data/lib/sp.lua')
 
 NOT_MOVEABLE_ACTION = 8000
 PARTY_PROTECTION = 1 -- Set to 0 to disable.
