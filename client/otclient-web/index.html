@@ -78,6 +78,7 @@
 
     var canvas = document.getElementById("canvas");
     var customBgBytes = null;
+    var customFontBytes = null;
     var gameStarted = false;
 
     function patchVirtualFiles() {
@@ -85,6 +86,10 @@
         if (customBgBytes) {
           FS.mkdirTree("/data/images");
           FS.writeFile("/data/images/background.png", customBgBytes);
+        }
+        if (customFontBytes) {
+          FS.mkdirTree("/data/fonts");
+          FS.writeFile("/data/fonts/verdana-11px-rounded_cp1252.png", customFontBytes);
         }
       } catch (err) {
         console.warn("Failed to replace /data/images/background.png:", err);
@@ -164,10 +169,215 @@
             "setupActionBar()\n        loadActionBar()",
             "setupActionBar()\n        loadActionBar()\n        setActionBarVisible(true)"
           );
+          var defaultActionBarPatch = [
+            "local function _otTranslateVocation(id)",
+            "    if id == 1 or id == 11 or id == 8 then return 8",
+            "    elseif id == 2 or id == 12 or id == 7 then return 7",
+            "    elseif id == 3 or id == 13 or id == 5 then return 5",
+            "    elseif id == 4 or id == 14 or id == 6 then return 6",
+            "    end",
+            "    return nil",
+            "end",
+            "local function _otBuildSpellHotkeys()",
+            "    local list = {}",
+            "    for i = 3, 12 do table.insert(list, 'F' .. i) end",
+            "    local prefixes = { 'Shift+F', 'Ctrl+F', 'Alt+F', 'Ctrl+Shift+F', 'Alt+Shift+F' }",
+            "    for _, p in ipairs(prefixes) do",
+            "        for i = 1, 12 do table.insert(list, p .. i) end",
+            "    end",
+            "    return list",
+            "end",
+            "local function _otFormatHotkeyLabel(hk)",
+            "    if type(hk) ~= 'string' then return '' end",
+            "    return hk:gsub('Shift', 'S'):gsub('Alt', 'A'):gsub('Ctrl', 'C'):gsub('+', '')",
+            "end",
+            "local function _otClearAllActionSlots()",
+            "    for idx = 1, maxSlots do",
+            "        local slotId = 'slot' .. idx",
+            "        clearSlotById(slotId)",
+            "        local sl = actionBarPanel:getChildById(slotId)",
+            "        if sl then",
+            "            sl.parameter = nil",
+            "            sl.hotkey = nil",
+            "            sl:getChildById('key'):setText('')",
+            "        end",
+            "    end",
+            "end",
+            "local function _otHasVoc(vocs, id)",
+            "    if type(vocs) ~= 'table' then return false end",
+            "    for _, v in pairs(vocs) do",
+            "        if v == id then return true end",
+            "    end",
+            "    return false",
+            "end",
+            "function _otApplyDefaultActionBar(force)",
+            "    if not actionBarPanel then return false end",
+            "    local changed = false",
+            "    if force then",
+            "        unbindHotkeys()",
+            "        _otClearAllActionSlots()",
+            "    end",
+            "    local s1 = actionBarPanel:getChildById('slot1')",
+            "    if s1 and (force or (not s1.itemId and not s1.words and not s1.text)) then",
+            "        s1.itemId = 266",
+            "        s1.useType = HOTKEY_USEONSELF",
+            "        s1.hotkey = (not force and s1.hotkey) or 'F1'",
+            "        s1:getChildById('key'):setText(_otFormatHotkeyLabel(s1.hotkey))",
+            "        loadObject(s1)",
+            "        changed = true",
+            "    end",
+            "    local s2 = actionBarPanel:getChildById('slot2')",
+            "    if s2 and (force or (not s2.itemId and not s2.words and not s2.text)) then",
+            "        s2.itemId = 268",
+            "        s2.useType = HOTKEY_USEONSELF",
+            "        s2.hotkey = (not force and s2.hotkey) or 'F2'",
+            "        s2:getChildById('key'):setText(_otFormatHotkeyLabel(s2.hotkey))",
+            "        loadObject(s2)",
+            "        changed = true",
+            "    end",
+            "    local hasCustom = false",
+            "    if not force then",
+            "        for idx = 3, maxSlots do",
+            "            local sl = actionBarPanel:getChildById('slot' .. idx)",
+            "            if sl and (sl.itemId or sl.words or sl.text) then",
+            "                hasCustom = true",
+            "                break",
+            "            end",
+            "        end",
+            "    end",
+            "    local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)",
+            "    local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)",
+            "    local player = g_game.getLocalPlayer()",
+            "    local rawVoc = player and player:getVocation() or 0",
+            "    local vocId = _otTranslateVocation(rawVoc)",
+            "    local spellsCount = 0",
+            "    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId then",
+            "        local spells = {}",
+            "        for spellName, info in pairs(spellInfoRoot['Default']) do",
+            "            if _otHasVoc(info.vocations, vocId) and info.words then",
+            "                table.insert(spells, { name = spellName, level = tonumber(info.level) or 0, words = info.words })",
+            "            end",
+            "        end",
+            "        table.sort(spells, function(a, b)",
+            "            if a.level ~= b.level then return a.level < b.level end",
+            "            return a.name < b.name",
+            "        end)",
+            "        spellsCount = #spells",
+            "        local hkList = _otBuildSpellHotkeys()",
+            "        local slotIdx = 3",
+            "        for _, sp in ipairs(spells) do",
+            "            if slotIdx > maxSlots then break end",
+            "            local sl = actionBarPanel:getChildById('slot' .. slotIdx)",
+            "            if sl and sp.words then",
+            "                sl.words = sp.words",
+            "                sl.itemId = 469",
+            "                sl:setItemId(469)",
+            "                sl.parameter = nil",
+            "                sl.hotkey = hkList[slotIdx - 2] or ''",
+            "                sl:getChildById('key'):setText(_otFormatHotkeyLabel(sl.hotkey))",
+            "                if spellsLib then",
+            "                    local ok = pcall(function()",
+            "                        local _, profile, sName = spellsLib.getSpellByWords(sp.words)",
+            "                        local iconId = tonumber(spellsLib.getClientId(sName or sp.name))",
+            "                        sl:setImageSource(spellsLib.getIconFileByProfile(profile or 'Default'))",
+            "                        sl:setImageClip(spellsLib.getImageClip(iconId or 1, profile or 'Default'))",
+            "                        sl:getChildById('text'):setText('')",
+            "                        sl:setBorderWidth(0)",
+            "                    end)",
+            "                    if not ok then",
+            "                        sl:getChildById('text'):setText(sp.words)",
+            "                    end",
+            "                end",
+            "                slotIdx = slotIdx + 1",
+            "                changed = true",
+            "            end",
+            "        end",
+            "    end",
+            "    if changed then",
+            "        saveActionBar()",
+            "    end",
+            "    return true, rawVoc, spellsCount",
+            "end",
+            "local _otConsoleFilterRegistered = false",
+            "function _otResetToClassDefault()",
+            "    if not g_game.isOnline() or not actionBarPanel then return false end",
+            "    local _, rawVoc, spellsCount = _otApplyDefaultActionBar(true)",
+            "    setupHotkeys()",
+            "    if modules.game_textmessage then",
+            "        if spellsCount > 0 then",
+            "            modules.game_textmessage.displayStatusMessage('Hotbar atualizada para o padrao da sua classe.')",
+            "        else",
+            "            modules.game_textmessage.displayStatusMessage('Hotbar: vocacao=' .. tostring(rawVoc) .. ', magias=' .. tostring(spellsCount))",
+            "        end",
+            "    end",
+            "    return true",
+            "end",
+            "local function _otOnConsoleMessageFilter(message)",
+            "    local cmd = type(message) == 'string' and message:lower():match('^%s*(.-)%s*$') or ''",
+            "    if cmd == '!hotbar' or cmd == '!resethotbar' then",
+            "        _otResetToClassDefault()",
+            "        return true",
+            "    end",
+            "    return false",
+            "end",
+            "function _otRegisterConsoleFilter()",
+            "    if _otConsoleFilterRegistered then return end",
+            "    if modules.game_console and modules.game_console.addFilter then",
+            "        modules.game_console.addFilter(_otOnConsoleMessageFilter)",
+            "        _otConsoleFilterRegistered = true",
+            "    end",
+            "end",
+            "local function _otOnVocationChange()",
+            "    if actionBarPanel then",
+            "        _otApplyDefaultActionBar(false)",
+            "        setupHotkeys()",
+            "    end",
+            "end",
+            "function _otUnregisterConsoleFilter()",
+            "    if not _otConsoleFilterRegistered then return end",
+            "    if modules.game_console and modules.game_console.removeFilter then",
+            "        modules.game_console.removeFilter(_otOnConsoleMessageFilter)",
+            "    end",
+            "    _otConsoleFilterRegistered = false",
+            "end"
+          ].join("\n");
+          ab = ab.replace(
+            "function loadActionBar()",
+            function() { return defaultActionBarPatch + "\n\nfunction loadActionBar()"; }
+          );
+          ab = ab.replace(
+            "    setupHotkeys()\nend\n\nfunction setActionBarVisible",
+            "    _otApplyDefaultActionBar(false)\n    setupHotkeys()\nend\n\nfunction setActionBarVisible"
+          );
+          ab = ab.replace(
+            "function online()",
+            "function online()\n    _otRegisterConsoleFilter()\n    scheduleEvent(function() if g_game.isOnline() and actionBarPanel then _otApplyDefaultActionBar(false); setupHotkeys() end end, 1000)"
+          );
+          ab = ab.replace(
+            "function offline()",
+            "function offline()\n    _otUnregisterConsoleFilter()"
+          );
+          ab = ab.replace(
+            "function terminate()\n    actionBar:destroy()",
+            "function terminate()\n    _otUnregisterConsoleFilter()\n    actionBar:destroy()"
+          );
           FS.writeFile("/modules/game_actionbar/game_actionbar.lua", ab);
         }
       } catch (err) {
         console.warn("Failed to patch game_actionbar.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_console/console.lua").exists) {
+          var con = FS.readFile("/modules/game_console/console.lua", { encoding: "utf8" });
+          con = con.replace(
+            "defaultTab = addTab(tr('Local Chat'), true)",
+            "defaultTab = addTab(tr('Local Chat'), true)\n    if consoleTabBar and defaultTab then consoleTabBar:selectTab(defaultTab) end\n    scheduleEvent(function() if consoleTabBar and defaultTab then consoleTabBar:selectTab(defaultTab) end end, 500)"
+          );
+          FS.writeFile("/modules/game_console/console.lua", con);
+        }
+      } catch (err) {
+        console.warn("Failed to patch console.lua:", err);
       }
 
       try {
@@ -178,6 +388,333 @@
         }
       } catch (err) {
         console.warn("Failed to patch bottommenu.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_textmessage/textmessage.otui").exists) {
+          var tm = [
+            "TextMessageLabel < UILabel",
+            "  font: verdana-11px-rounded",
+            "  text-align: center",
+            "  text-wrap: true",
+            "  text-auto-resize: false",
+            "  width: 420",
+            "  height: 20",
+            "  margin-bottom: 2",
+            "  visible: false",
+            "",
+            "Panel",
+            "  anchors.fill: gameMapPanel",
+            "  focusable: false",
+            "",
+            "  Panel",
+            "    id: centerTextMessagePanel",
+            "    layout:",
+            "      type: verticalBox",
+            "      fit-children: true",
+            "    width: 420",
+            "    anchors.centerIn: parent",
+            "",
+            "    TextMessageLabel",
+            "      id: highCenterLabel",
+            "    TextMessageLabel",
+            "      id: middleCenterLabel",
+            "    TextMessageLabel",
+            "      id: lowCenterLabel",
+            "",
+            "  TextMessageLabel",
+            "    id: privateLabel",
+            "    anchors.top: parent.top",
+            "    anchors.bottom: centerTextMessagePanel.top",
+            "    anchors.horizontalCenter: parent.horizontalCenter",
+            "    margin-top: 8",
+            "    width: 420",
+            "",
+            "  TextMessageLabel",
+            "    id: statusLabel",
+            "    anchors.bottom: parent.bottom",
+            "    anchors.horizontalCenter: parent.horizontalCenter",
+            "    width: 420",
+            "    margin-bottom: 6",
+            ""
+          ].join("\n");
+          FS.writeFile("/modules/game_textmessage/textmessage.otui", tm);
+        }
+      } catch (err) {
+        console.warn("Failed to patch textmessage.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_textmessage/textmessage.lua").exists) {
+          var tml = FS.readFile("/modules/game_textmessage/textmessage.lua", { encoding: "utf8" });
+          tml = tml.replace(
+            "        label:setVisible(true)",
+            "        label:setHeight(math.max(18, label:getTextSize().height + 4))\n        label:setVisible(true)"
+          );
+          FS.writeFile("/modules/game_textmessage/textmessage.lua", tml);
+        }
+      } catch (err) {
+        console.warn("Failed to patch textmessage.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_options/options.lua").exists) {
+          var opt = FS.readFile("/modules/client_options/options.lua", { encoding: "utf8" });
+          opt = opt.replace(
+            "    configureCharacterCategories()\n    addEvent(setup)",
+            "    g_settings.set('enableAudio', false)\n    g_settings.set('enableMusicSound', false)\n    configureCharacterCategories()\n    addEvent(setup)"
+          );
+          FS.writeFile("/modules/client_options/options.lua", opt);
+        }
+      } catch (err) {
+        console.warn("Failed to patch options.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_modaldialog/modaldialog.lua").exists) {
+          var md = FS.readFile("/modules/game_modaldialog/modaldialog.lua", { encoding: "utf8" });
+          md = md.replace(
+            "    local horizontalPadding = modalDialog:getPaddingLeft() + modalDialog:getPaddingRight()\n" +
+            "    buttonsWidth = buttonsWidth + horizontalPadding\n\n" +
+            "    modalDialog:setWidth(math.min(modalDialog.maximumWidth,\n" +
+            "                                  math.max(buttonsWidth, messageLabel:getWidth(), modalDialog.minimumWidth)))\n" +
+            "    messageLabel:setWidth(math.min(modalDialog.maximumWidth,\n" +
+            "                                   math.max(buttonsWidth, messageLabel:getWidth(), modalDialog.minimumWidth)) -\n" +
+            "                              horizontalPadding)\n" +
+            "    modalDialog:setHeight(modalDialog:getHeight() + additionalHeight + messageLabel:getHeight() - 8)",
+            "    local horizontalPadding = modalDialog:getPaddingLeft() + modalDialog:getPaddingRight()\n" +
+            "    buttonsWidth = buttonsWidth + horizontalPadding\n" +
+            "    local maxChoiceWidth = 0\n" +
+            "    for _, child in ipairs(choiceList:getChildren()) do\n" +
+            "        local cw = child:getTextSize().width + horizontalPadding + 28\n" +
+            "        if cw > maxChoiceWidth then maxChoiceWidth = cw end\n" +
+            "    end\n" +
+            "    local targetWidth = math.min(modalDialog.maximumWidth, math.max(buttonsWidth, messageLabel:getWidth() + horizontalPadding, maxChoiceWidth, modalDialog.minimumWidth))\n" +
+            "    modalDialog:setWidth(targetWidth)\n" +
+            "    messageLabel:setWidth(targetWidth - horizontalPadding)\n" +
+            "    messageLabel:setText(message)\n" +
+            "    local wrappedHeight = math.max(messageLabel:getHeight(), messageLabel:getTextSize().height)\n" +
+            "    modalDialog:setHeight(modalDialog:getHeight() + additionalHeight + wrappedHeight + 6)"
+          );
+          FS.writeFile("/modules/game_modaldialog/modaldialog.lua", md);
+        }
+      } catch (err) {
+        console.warn("Failed to patch modaldialog.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_console/console.otui").exists) {
+          var cot = FS.readFile("/modules/game_console/console.otui", { encoding: "utf8" });
+          cot = cot.replace(
+            "ConsoleTabBarButton < UIButton\n" +
+            "  size: 96 18\n" +
+            "  image-source: /images/ui/console_button\n" +
+            "  image-clip: 0 18 96 18\n" +
+            "  color: #7f7f7fff\n" +
+            "  font: verdana-11px-rounded\n" +
+            "  &ignoreTextResize: true\n" +
+            "  anchors.top: parent.top\n" +
+            "  anchors.left: parent.left\n" +
+            "  padding: 5",
+            "ConsoleTabBarButton < UIButton\n" +
+            "  height: 18\n" +
+            "  width: 96\n" +
+            "  image-source: /images/ui/console_button\n" +
+            "  image-clip: 0 18 96 18\n" +
+            "  image-border: 6\n" +
+            "  color: #7f7f7fff\n" +
+            "  font: verdana-11px-rounded\n" +
+            "  text-horizontal-auto-resize: true\n" +
+            "  anchors.top: parent.top\n" +
+            "  anchors.left: parent.left\n" +
+            "  padding-left: 10\n" +
+            "  padding-right: 10"
+          );
+          FS.writeFile("/modules/game_console/console.otui", cot);
+        }
+      } catch (err) {
+        console.warn("Failed to patch console.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/ui/uiminimap.lua").exists) {
+          var mm = FS.readFile("/modules/gamelib/ui/uiminimap.lua", { encoding: "utf8" });
+          var minimapWalkPatch = [
+            "local _mmDirs = {",
+            "    { dx = 0, dy = -1, dir = North, cost = 10 },",
+            "    { dx = 1, dy = 0, dir = East, cost = 10 },",
+            "    { dx = 0, dy = 1, dir = South, cost = 10 },",
+            "    { dx = -1, dy = 0, dir = West, cost = 10 },",
+            "    { dx = 1, dy = -1, dir = NorthEast, cost = 25 },",
+            "    { dx = 1, dy = 1, dir = SouthEast, cost = 25 },",
+            "    { dx = -1, dy = 1, dir = SouthWest, cost = 25 },",
+            "    { dx = -1, dy = -1, dir = NorthWest, cost = 25 }",
+            "}",
+            "local function _mmHeapPush(heap, node)",
+            "    local i = #heap + 1",
+            "    heap[i] = node",
+            "    while i > 1 do",
+            "        local p = math.floor(i / 2)",
+            "        if heap[p].f <= heap[i].f then break end",
+            "        heap[p], heap[i] = heap[i], heap[p]",
+            "        i = p",
+            "    end",
+            "end",
+            "local function _mmHeapPop(heap)",
+            "    local n = #heap",
+            "    if n == 0 then return nil end",
+            "    local top = heap[1]",
+            "    heap[1] = heap[n]",
+            "    heap[n] = nil",
+            "    n = n - 1",
+            "    local i = 1",
+            "    while true do",
+            "        local l = i * 2",
+            "        local r = l + 1",
+            "        local s = i",
+            "        if l <= n and heap[l].f < heap[s].f then s = l end",
+            "        if r <= n and heap[r].f < heap[s].f then s = r end",
+            "        if s == i then break end",
+            "        heap[i], heap[s] = heap[s], heap[i]",
+            "        i = s",
+            "    end",
+            "    return top",
+            "end",
+            "local function _mmReconstruct(cameFrom, cameDir, startKey, endKey, maxSteps)",
+            "    local rev = {}",
+            "    local k = endKey",
+            "    while k and k ~= startKey do",
+            "        local dir = cameDir[k]",
+            "        if dir == nil then break end",
+            "        table.insert(rev, dir)",
+            "        k = cameFrom[k]",
+            "    end",
+            "    if #rev == 0 then return nil end",
+            "    local dirs = {}",
+            "    local limit = math.min(#rev, maxSteps or 80)",
+            "    for i = #rev, #rev - limit + 1, -1 do",
+            "        table.insert(dirs, rev[i])",
+            "    end",
+            "    return dirs",
+            "end",
+            "local function _mmFindWalkablePath(startPos, destPos, maxSteps)",
+            "    if not startPos or not destPos or startPos.z ~= destPos.z then return nil end",
+            "    if not g_minimap or not g_minimap.isWalkable then return nil end",
+            "    local z = startPos.z",
+            "    local tx, ty = destPos.x, destPos.y",
+            "    if not g_minimap.isWalkable({ x = tx, y = ty, z = z }) then",
+            "        local found = false",
+            "        for radius = 1, 3 do",
+            "            for dx = -radius, radius do",
+            "                for dy = -radius, radius do",
+            "                    if g_minimap.isWalkable({ x = destPos.x + dx, y = destPos.y + dy, z = z }) then",
+            "                        tx = destPos.x + dx",
+            "                        ty = destPos.y + dy",
+            "                        found = true",
+            "                        break",
+            "                    end",
+            "                end",
+            "                if found then break end",
+            "            end",
+            "            if found then break end",
+            "        end",
+            "        if not found then return nil end",
+            "    end",
+            "    local function key(x, y) return x * 65536 + y end",
+            "    local startKey = key(startPos.x, startPos.y)",
+            "    local targetKey = key(tx, ty)",
+            "    if startKey == targetKey then return nil end",
+            "    local open = {}",
+            "    _mmHeapPush(open, { x = startPos.x, y = startPos.y, k = startKey, g = 0, f = 0 })",
+            "    local gScore = { [startKey] = 0 }",
+            "    local cameFrom, cameDir, closed = {}, {}, {}",
+            "    local visited, maxVisited = 0, 80000",
+            "    local bestKey, bestH = nil, math.abs(tx - startPos.x) + math.abs(ty - startPos.y)",
+            "    while #open > 0 and visited < maxVisited do",
+            "        local cur = _mmHeapPop(open)",
+            "        if cur.k == targetKey then return _mmReconstruct(cameFrom, cameDir, startKey, cur.k, maxSteps) end",
+            "        if not closed[cur.k] then",
+            "            closed[cur.k] = true",
+            "            visited = visited + 1",
+            "            local curH = math.abs(tx - cur.x) + math.abs(ty - cur.y)",
+            "            if curH < bestH then bestH = curH; bestKey = cur.k end",
+            "            for _, d in ipairs(_mmDirs) do",
+            "                local nx, ny = cur.x + d.dx, cur.y + d.dy",
+            "                local nk = key(nx, ny)",
+            "                if not closed[nk] and g_minimap.isWalkable({ x = nx, y = ny, z = z }) then",
+            "                    local ng = cur.g + d.cost",
+            "                    if not gScore[nk] or ng < gScore[nk] then",
+            "                        gScore[nk] = ng",
+            "                        cameFrom[nk] = cur.k",
+            "                        cameDir[nk] = d.dir",
+            "                        local h = (math.abs(tx - nx) + math.abs(ty - ny)) * 12",
+            "                        _mmHeapPush(open, { x = nx, y = ny, k = nk, g = ng, f = ng + h })",
+            "                    end",
+            "                end",
+            "            end",
+            "        end",
+            "    end",
+            "    if bestKey then return _mmReconstruct(cameFrom, cameDir, startKey, bestKey, maxSteps) end",
+            "    return nil",
+            "end",
+            "local _mmActiveWalk = nil",
+            "local _mmWalkHooked = false",
+            "local function _mmClearWalk() _mmActiveWalk = nil end",
+            "local function _mmOnPosChange(player, newPos)",
+            "    if not _mmActiveWalk or not newPos then return end",
+            "    local dest = _mmActiveWalk.dest",
+            "    if newPos.z ~= dest.z or (math.abs(newPos.x - dest.x) <= 1 and math.abs(newPos.y - dest.y) <= 1) then",
+            "        _mmActiveWalk = nil",
+            "        return",
+            "    end",
+            "    _mmActiveWalk.stepsLeft = _mmActiveWalk.stepsLeft - 1",
+            "    if not player:isAutoWalking() and _mmActiveWalk.stepsLeft > 15 then",
+            "        _mmActiveWalk = nil",
+            "        return",
+            "    end",
+            "    if _mmActiveWalk.stepsLeft <= 15 then",
+            "        local dirs = _mmFindWalkablePath(newPos, dest, 80)",
+            "        if dirs and #dirs > 0 then",
+            "            _mmActiveWalk.stepsLeft = #dirs",
+            "            g_game.autoWalk(dirs, newPos)",
+            "        else",
+            "            _mmActiveWalk = nil",
+            "        end",
+            "    end",
+            "end",
+            "local function _mmEnsureHooks()",
+            "    if _mmWalkHooked then return end",
+            "    _mmWalkHooked = true",
+            "    connect(LocalPlayer, { onPositionChange = _mmOnPosChange })",
+            "    connect(g_game, { onGameEnd = _mmClearWalk })",
+            "end"
+          ].join("\n");
+          mm = minimapWalkPatch + "\n" + mm.replace(
+            "        if Position.distance(player:getPosition(), mapPos) > 250 then\n" +
+            "            modules.game_textmessage.displayStatusMessage(tr('Destination is out of range.'))\n" +
+            "            return false\n" +
+            "        end\n\n" +
+            "        if self.autowalk then\n" +
+            "            player:autoWalk(mapPos)\n" +
+            "        end",
+            "        if self.autowalk then\n" +
+            "            _mmEnsureHooks()\n" +
+            "            _mmClearWalk()\n" +
+            "            player:stopAutoWalk()\n" +
+            "            local playerPos = player:getPosition()\n" +
+            "            local dirs = _mmFindWalkablePath(playerPos, mapPos, 80)\n" +
+            "            if dirs and #dirs > 0 then\n" +
+            "                _mmActiveWalk = { dest = { x = mapPos.x, y = mapPos.y, z = mapPos.z }, stepsLeft = #dirs }\n" +
+            "                g_game.autoWalk(dirs, playerPos)\n" +
+            "            else\n" +
+            "                player:autoWalk(mapPos)\n" +
+            "            end\n" +
+            "        end"
+          );
+          FS.writeFile("/modules/gamelib/ui/uiminimap.lua", mm);
+        }
+      } catch (err) {
+        console.warn("Failed to patch uiminimap.lua:", err);
       }
     }
 
@@ -259,10 +796,21 @@
             .catch(function() { removeRunDependency("custom_bg"); });
         },
         function() {
+          addRunDependency("custom_font");
+          fetch("verdana-11px-rounded_cp1252.png")
+            .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+            .then(function(buf) {
+              if (buf) customFontBytes = new Uint8Array(buf);
+              removeRunDependency("custom_font");
+            })
+            .catch(function() { removeRunDependency("custom_font"); });
+        },
+        function() {
           FS.mkdirTree("/data/things/" + (cfg.clientVersion || 1100));
           var ver = cfg.clientVersion || 1100;
           FS.createPreloadedFile("/data/things/" + ver, "Tibia.dat", "things/" + ver + "/Tibia.dat", true, false);
           FS.createPreloadedFile("/data/things/" + ver, "Tibia.spr", "things/" + ver + "/Tibia.spr", true, false);
+          FS.createPreloadedFile("/", "minimap.otmm", "minimap.otmm", true, false);
         }
       ],
       postRun: [

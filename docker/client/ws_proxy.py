@@ -15,6 +15,10 @@ LISTEN_PORT = int(os.environ.get("WS_PROXY_PORT", "8080"))
 TARGET_HOST = os.environ.get("GAME_TCP_HOST", "otserver-game")
 LOGIN_PORT = int(os.environ.get("GAME_LOGIN_PORT", "7171"))
 WORLD_PORT = int(os.environ.get("GAME_WORLD_PORT", "7172"))
+MAX_WS_FRAME_BYTES = 262144  # 256 KB max per frame to isolate one client from blocking others
+WRITE_TIMEOUT_SECONDS = 10.0
+PING_INTERVAL_SECONDS = 20.0
+READ_TIMEOUT_SECONDS = 45.0
 PORT_MAP = {
     LOGIN_PORT: LOGIN_PORT,
     WORLD_PORT: WORLD_PORT,
@@ -52,6 +56,9 @@ async def read_ws_frame(reader: asyncio.StreamReader) -> tuple[bool, int, bytes]
         length = struct.unpack("!H", await reader.readexactly(2))[0]
     elif length == 127:
         length = struct.unpack("!Q", await reader.readexactly(8))[0]
+
+    if length > MAX_WS_FRAME_BYTES:
+        raise ValueError("WebSocket frame exceeds max allowed size")
 
     mask_key = await reader.readexactly(4) if masked else b""
     payload = bytearray(await reader.readexactly(length)) if length > 0 else bytearray()
@@ -128,7 +135,7 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
         async def ws_to_tcp() -> None:
             frag_buf = bytearray()
             while True:
-                frame = await read_ws_frame(ws_reader)
+                frame = await asyncio.wait_for(read_ws_frame(ws_reader), timeout=READ_TIMEOUT_SECONDS)
                 if frame is None:
                     break
                 fin, opcode, payload = frame
@@ -136,21 +143,25 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
                     break
                 if opcode == 0x9:  # Ping
                     ws_writer.write(encode_ws_frame(0xA, payload))
-                    await ws_writer.drain()
+                    await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
                     continue
                 if opcode == 0xA:  # Pong
                     continue
                 if opcode in (0x1, 0x2):
                     if fin:
                         tcp_writer.write(payload)
-                        await tcp_writer.drain()
+                        await asyncio.wait_for(tcp_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
                     else:
+                        if len(payload) > MAX_WS_FRAME_BYTES:
+                            break
                         frag_buf = bytearray(payload)
                 elif opcode == 0x0:
+                    if len(frag_buf) + len(payload) > MAX_WS_FRAME_BYTES:
+                        break
                     frag_buf.extend(payload)
                     if fin:
                         tcp_writer.write(bytes(frag_buf))
-                        await tcp_writer.drain()
+                        await asyncio.wait_for(tcp_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
                         frag_buf.clear()
 
         async def tcp_to_ws() -> None:
@@ -159,11 +170,18 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
                 if not chunk:
                     break
                 ws_writer.write(encode_ws_frame(0x2, chunk))
-                await ws_writer.drain()
+                await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
+
+        async def ws_heartbeat() -> None:
+            while True:
+                await asyncio.sleep(PING_INTERVAL_SECONDS)
+                ws_writer.write(encode_ws_frame(0x9, b"hb"))
+                await asyncio.wait_for(ws_writer.drain(), timeout=WRITE_TIMEOUT_SECONDS)
 
         tasks = [
             asyncio.create_task(ws_to_tcp()),
             asyncio.create_task(tcp_to_ws()),
+            asyncio.create_task(ws_heartbeat()),
         ]
         _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in pending:

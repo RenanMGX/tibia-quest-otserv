@@ -36,13 +36,15 @@ COPY client/otclient-web /usr/share/nginx/html/play
 COPY client/otclientv8/data/images/background.png /usr/share/nginx/html/play/background.png
 COPY client/otclientv8/data/things/1100/Tibia.dat /usr/share/nginx/html/play/things/1100/Tibia.dat
 COPY client/source/Tibia.spr /usr/share/nginx/html/play/things/1100/Tibia.spr
+COPY client/otclientv8/data/minimap.otmm /usr/share/nginx/html/play/minimap.otmm
+COPY client/otclientv8/data/fonts/verdana-11px-rounded_cp1252.png /usr/share/nginx/html/play/verdana-11px-rounded_cp1252.png
 
 RUN printf 'window.OTSERVER_WEB_CONFIG = {\n  serverName: "%s",\n  host: "%s",\n  loginPort: %s,\n  clientVersion: 1100\n};\n' \
     "${GAME_SERVER_NAME}" "${GAME_PUBLIC_HOST}" "${GAME_LOGIN_PORT}" \
     > /usr/share/nginx/html/play/config.js
 
 # Pre-compress heavy Web Client assets at build time so Nginx serves .gz with zero runtime CPU
-RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" \) ! -name "config.js" -exec gzip -k -9 {} +
+RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" -o -name "*.otmm" \) ! -name "config.js" -exec gzip -k -9 {} +
 
 COPY docker/client/ws_proxy.py /usr/local/bin/ws_proxy.py
 COPY docker/client/entrypoint.sh /entrypoint.sh
