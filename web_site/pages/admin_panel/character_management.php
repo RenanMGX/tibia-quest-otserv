@@ -209,7 +209,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 					$label = $customName !== '' ? $customName : ('Item #' . $itemId . ' (x' . $qty . ')');
 
 					$sqlCom = $SQL->prepare('INSERT INTO z_ots_comunication (name, type, action, param1, param2, param3, param4, param5, param6, param7, delete_it) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)');
-					$sqlCom->execute(array($targetChar['name'], 'login', 'give_item', $itemId, $qty, '', '', 'item', $label, ''));
+					$sqlCom->execute(array($targetChar['name'], 'login', 'give_item', $itemId, $qty, 0, 0, 'item', $label, ''));
 					$comId = (int)$SQL->lastInsertId();
 
 					try

@@ -181,13 +181,22 @@ function onThink(interval)
 
 -- DELIVER YOUR CUSTOM THINGS
                 elseif shopOfferType == 'mount' then -- addon, mount etc.
+                    if not MountsShop[itemId] then
+                        print('[ERRO] Shop Donate - Mount ID invalido em z_ots_comunication: ' .. tostring(itemId))
+                        db.asyncQuery('DELETE FROM z_ots_comunication WHERE id = ' .. transactionId)
+                    else
                     player:addMount(MountsShop[itemId])
 					player:setStorageValue(itemId, 1)
                     player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
                     player:sendTextMessage(SHOP_MSG_TYPE, 'Você recebeu ' .. shopOfferName .. ' do Shop Donate!')
                     db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
                     db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)    
+                    end
                 elseif shopOfferType == 'addon' then
+                    if not AddonsShop[itemId] then
+                        print('[ERRO] Shop Donate - Addon ID invalido em z_ots_comunication: ' .. tostring(itemId))
+                        db.asyncQuery('DELETE FROM z_ots_comunication WHERE id = ' .. transactionId)
+                    else
                     player:addOutfit(AddonsShop[itemId].m)
                     player:addOutfitAddon(AddonsShop[itemId].m, 3)
                     if (AddonsShop[itemId].f ~= 141) then
@@ -199,6 +208,7 @@ function onThink(interval)
                     player:sendTextMessage(SHOP_MSG_TYPE, 'Você recebeu ' .. shopOfferName .. ' do Shop Donate!')
                     db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
                     db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)
+                    end
                 end
             end
         until not result.next(resultId)
