@@ -81,6 +81,7 @@
 	<talkaction words="!kills" script="kills.lua" />
 	<talkaction words="!online" script="online.lua" />
 	<talkaction words="!guildpoints" separator=" " script="guildpoints.lua" />
+	<talkaction words="!serverinfor" script="serverinfo.lua" />
 	<talkaction words="!serverinfo" script="serverinfo.lua" />
 	<talkaction words="!temple" script="temple.lua" level="player" />
 

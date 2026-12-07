@@ -108,6 +108,8 @@ bool Events::load()
 				info.playerOnLoseExperience = event;
 			} else if (methodName == "onGainSkillTries") {
 				info.playerOnGainSkillTries = event;
+			} else if (methodName == "onGetExpStats") {
+				info.playerOnGetExpStats = event;
 			} else {
 				std::cout << "[Warning - Events::load] Unknown player method: " << methodName << std::endl;
 			}
@@ -658,6 +660,40 @@ void Events::eventPlayerOnGainExperience(Player* player, Creature* source, uint6
 	} else {
 		exp = LuaScriptInterface::getNumber<uint64_t>(L, -1);
 		lua_pop(L, 1);
+	}
+
+	scriptInterface.resetScriptEnv();
+}
+
+void Events::eventPlayerOnGetExpStats(Player* player, uint16_t& baseXpGain, uint16_t& xpBoost, uint16_t& staminaMultiplier, uint16_t& xpBoostTime)
+{
+	// Player:onGetExpStats()
+	if (info.playerOnGetExpStats == -1) {
+		return;
+	}
+
+	if (!scriptInterface.reserveScriptEnv()) {
+		std::cout << "[Error - Events::eventPlayerOnGetExpStats] Call stack overflow" << std::endl;
+		return;
+	}
+
+	ScriptEnvironment* env = scriptInterface.getScriptEnv();
+	env->setScriptId(info.playerOnGetExpStats, &scriptInterface);
+
+	lua_State* L = scriptInterface.getLuaState();
+	scriptInterface.pushFunction(info.playerOnGetExpStats);
+
+	LuaScriptInterface::pushUserdata<Player>(L, player);
+	LuaScriptInterface::setMetatable(L, -1, "Player");
+
+	if (scriptInterface.protectedCall(L, 1, 4) != 0) {
+		LuaScriptInterface::reportError(nullptr, LuaScriptInterface::popString(L));
+	} else {
+		baseXpGain = LuaScriptInterface::getNumber<uint16_t>(L, -4);
+		xpBoost = LuaScriptInterface::getNumber<uint16_t>(L, -3);
+		staminaMultiplier = LuaScriptInterface::getNumber<uint16_t>(L, -2);
+		xpBoostTime = LuaScriptInterface::getNumber<uint16_t>(L, -1);
+		lua_pop(L, 4);
 	}
 
 	scriptInterface.resetScriptEnv();

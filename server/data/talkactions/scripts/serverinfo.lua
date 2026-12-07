@@ -28,13 +28,49 @@ function onSay(player, words, param)
 	local uptimeHours = math.floor(uptime / 3600)
 	local uptimeMinutes = math.floor((uptime - uptimeHours * 3600) / 60)
 
+	local expDetails = ExpRate and ExpRate.getDetails(player) or nil
+	local expBaseText = configManager.getNumber(configKeys.RATE_EXPERIENCE) .. "x"
+	local expAtualText = Game.getExperienceStage(player:getLevel()) .. "x"
+	local bonusParts = {}
+
+	if expDetails then
+		expBaseText = ExpRate.formatMultiplier(expDetails.stageMultiplier)
+		expAtualText = ExpRate.formatMultiplier(expDetails.totalMultiplier)
+
+		if expDetails.staminaMultiplier ~= 1 then
+			table.insert(bonusParts, "Stamina " .. ExpRate.formatMultiplier(expDetails.staminaMultiplier))
+		end
+		if expDetails.bonusCardMultiplier > 1 then
+			table.insert(bonusParts, "Exp Card " .. ExpRate.formatMultiplier(expDetails.bonusCardMultiplier))
+		end
+		if expDetails.rookLegacyMultiplier > 1 then
+			table.insert(bonusParts, "Legado Rook " .. ExpRate.formatMultiplier(expDetails.rookLegacyMultiplier))
+		end
+		if expDetails.dailyExpMultiplier > 1 then
+			table.insert(bonusParts, "Daily Reward " .. ExpRate.formatMultiplier(expDetails.dailyExpMultiplier))
+		end
+		if expDetails.happyHourMultiplier > 1 then
+			table.insert(bonusParts, "Happy Hour " .. ExpRate.formatMultiplier(expDetails.happyHourMultiplier))
+		end
+		if expDetails.seasonalMultiplier > 1 then
+			table.insert(bonusParts, "Evento Sazonal " .. ExpRate.formatMultiplier(expDetails.seasonalMultiplier))
+		end
+	end
+
+	local expAtualLine = "\nExp atual: " .. expAtualText
+	if #bonusParts > 0 then
+		expAtualLine = expAtualLine .. " (" .. table.concat(bonusParts, ", ") .. ")"
+	elseif expDetails and expDetails.isLockedRook8 then
+		expAtualLine = expAtualLine .. " (Rookgaard Nv 8+ sem vocacao)"
+	end
+
 	local message = "Server Info:"
 		.. "\nServer: " .. configManager.getString(configKeys.SERVER_NAME)
 		.. "\nMundo: " .. configManager.getString(configKeys.WORLD_TYPE)
 		.. "\nJogadores: " .. Game.getPlayerCount() .. "/" .. configManager.getNumber(configKeys.MAX_PLAYERS)
 		.. "\nUptime: " .. uptimeHours .. "h " .. uptimeMinutes .. "m"
-		.. "\nExp: " .. configManager.getNumber(configKeys.RATE_EXPERIENCE) .. "x"
-		.. "\nExp atual: " .. Game.getExperienceStage(player:getLevel()) .. "x"
+		.. "\nExp (stage): " .. expBaseText
+		.. expAtualLine
 		.. "\nSkill: " .. configManager.getNumber(configKeys.RATE_SKILL) .. "x"
 		.. "\nMagic: " .. configManager.getNumber(configKeys.RATE_MAGIC) .. "x"
 		.. "\nLoot: " .. configManager.getNumber(configKeys.RATE_LOOT) .. "x"

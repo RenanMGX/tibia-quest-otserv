@@ -53,6 +53,7 @@ class Events
 		int32_t playerOnGainExperience = -1;
 		int32_t playerOnLoseExperience = -1;
 		int32_t playerOnGainSkillTries = -1;
+		int32_t playerOnGetExpStats = -1;
 
 		// Custom
 		int32_t monsterOnSpawn = -1;
@@ -87,6 +88,7 @@ class Events
 		void eventPlayerOnGainExperience(Player* player, Creature* source, uint64_t& exp, uint64_t rawExp);
 		void eventPlayerOnLoseExperience(Player* player, uint64_t& exp);
 		void eventPlayerOnGainSkillTries(Player* player, skills_t skill, uint64_t& tries);
+		void eventPlayerOnGetExpStats(Player* player, uint16_t& baseXpGain, uint16_t& xpBoost, uint16_t& staminaMultiplier, uint16_t& xpBoostTime);
 
 		// Custom
 		bool eventMonsterOnSpawn(Monster* monster, const Position& position, bool isStartup);

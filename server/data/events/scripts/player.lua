@@ -187,17 +187,16 @@ local function useStamina(player)
 end
 
   
-  -- exp card
-	local BONUS_EXP_STORAGE = 61398
-	local BONUS_EXP_MULT = 1.3
-	-- exp card
-	
-	
+function Player:onGetExpStats()
+	local details = ExpRate.getDetails(self)
+	return details.baseXpGainPct, details.xpBoostPct, details.staminaPct, details.xpBoostTime
+end
+
 function Player:onGainExperience(source, exp, rawExp)
- 	if not source or source:isPlayer() then
- 		return exp
- 	end
-	
+	if not source or source:isPlayer() then
+		return exp
+	end
+
 	-- Soul regeneration
 	local vocation = self:getVocation()
 	if self:getSoul() < vocation:getMaxSoul() and exp >= self:getLevel() then
@@ -205,86 +204,18 @@ function Player:onGainExperience(source, exp, rawExp)
 		self:addCondition(soulCondition)
 	end
 
- 	-- Rookgaard: ate nivel 7 usa RATE_ROOK_EXPERIENCE; nivel 8 sem vocacao fica em 1x oficial.
-	-- A partir do nivel 9 (Rook Recruiter 10 / Rook Guard 9), a taxa de XP volta ao normal do servidor.
-	local vocId = self:getVocation():getId()
-	if vocId == VOCATION_NONE then
-		if self:getLevel() >= 8 then
-			return exp
-		end
-		exp = exp * configManager.getNumber(configKeys.RATE_ROOK_EXPERIENCE)
-	else
- 		local level = self:getLevel()
- 		local stageMultiplier
-
- 		if level <= 20 then
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_9_20")) or 100
- 		elseif level <= 50 then
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_21_50")) or 80
- 		elseif level <= 100 then
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_51_100")) or 60
- 		elseif level <= 180 then
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_101_180")) or 40
- 		elseif level <= 250 then
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_181_250")) or 20
- 		elseif level <= 350 then
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_251_350")) or 10
- 		else
- 			stageMultiplier = tonumber(os.getenv("GAME_EXP_STAGE_351_PLUS")) or 5
- 		end
-
- 		exp = exp * stageMultiplier
+	local details = ExpRate.getDetails(self)
+	if details.isLockedRook8 then
+		return exp
 	end
 
 	-- Stamina modifier
 	if configManager.getBoolean(configKeys.STAMINA_SYSTEM) then
 		useStamina(self)
-
-		local staminaMinutes = self:getStamina()
-		if staminaMinutes > 2400 and self:isPremium() then
-			exp = exp * 1.5
-		elseif staminaMinutes <= 840 then
-			exp = exp * 0.5
-		end
+		details = ExpRate.getDetails(self)
 	end
 
-	
-   -- exp card
- if self:getStorageValue(BONUS_EXP_STORAGE) - os.time() > 0 then
-  exp = exp * BONUS_EXP_MULT
- end
-	-- exp card
-	
-	-- Legado de Rookgaard: Memoria de Rookgaard (bonus de experiencia)
-	if RookgaardLegacy and RookgaardLegacy.hasMemory(self) then
-		exp = exp * RookgaardLegacy.expMultiplier
-	end
-
-	-- Daily Reward: XP Boost temporario
-	if DailyReward then
-		local dailyExpMult = DailyReward.getExpMultiplier(self)
-		if dailyExpMult > 1 then
-			exp = exp * dailyExpMult
-		end
-	end
-
-	-- Happy Hour: +30% XP Global
-	if WorldEvents then
-		local happyMult = WorldEvents.getHappyHourMultiplier()
-		if happyMult > 1 then
-			exp = exp * happyMult
-		end
-	end
-
-	-- Eventos Sazonais (Natal / Ano Novo)
-	if SeasonalEvents then
-		local seasonalMult = SeasonalEvents.getExpMultiplier()
-		if seasonalMult > 1 then
-			exp = exp * seasonalMult
-		end
-	end
-
-	return exp
+	return exp * details.totalMultiplier
 end
 
 function Player:onLoseExperience(exp)

@@ -25,9 +25,11 @@
 #include "iologindata.h"
 #include "tile.h"
 #include "outputmessage.h"
+#include "events.h"
 
 extern ConfigManager g_config;
 extern Game g_game;
+extern Events* g_events;
 
 void ProtocolGameBase::onConnect()
 {
@@ -196,11 +198,19 @@ void ProtocolGameBase::AddPlayerStats(NetworkMessage& msg)
 	msg.add<uint16_t>(player->getLevel());
 	msg.addByte(player->getPlayerInfo(PLAYERINFO_LEVELPERCENT));
 
-	msg.add<uint16_t>(100); // base xp gain rate
+	uint16_t baseXpGain = 100;
+	uint16_t xpBoost = 0;
+	uint16_t staminaMultiplier = 100;
+	uint16_t xpBoostTime = 0;
+	if (g_events) {
+		g_events->eventPlayerOnGetExpStats(player, baseXpGain, xpBoost, staminaMultiplier, xpBoostTime);
+	}
+
+	msg.add<uint16_t>(baseXpGain); // base xp gain rate
 	msg.add<uint16_t>(0); // xp voucher
 	msg.add<uint16_t>(0); // low level bonus
-	msg.add<uint16_t>(0); // xp boost
-	msg.add<uint16_t>(100); // stamina multiplier (100 = x1.0)
+	msg.add<uint16_t>(xpBoost); // xp boost
+	msg.add<uint16_t>(staminaMultiplier); // stamina multiplier (100 = x1.0)
 
 	msg.add<uint16_t>(std::min<int32_t>(player->getMana(), std::numeric_limits<uint16_t>::max()));
 	msg.add<uint16_t>(std::min<int32_t>(player->getPlayerInfo(PLAYERINFO_MAXMANA), std::numeric_limits<uint16_t>::max()));
@@ -220,7 +230,7 @@ void ProtocolGameBase::AddPlayerStats(NetworkMessage& msg)
 
 	msg.add<uint16_t>(player->getOfflineTrainingTime() / 60 / 1000);
 
-	msg.add<uint16_t>(0); // xp boost time (seconds)
+	msg.add<uint16_t>(xpBoostTime); // xp boost time (seconds)
 	msg.addByte(0); // enables exp boost in the store
 }
 
