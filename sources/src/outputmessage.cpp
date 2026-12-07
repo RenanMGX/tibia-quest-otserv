@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,20 +22,25 @@
 #include "outputmessage.h"
 #include "protocol.h"
 #include "lockfree.h"
+#include "scheduler.h"
+
+extern Scheduler g_scheduler;
 
 const uint16_t OUTPUTMESSAGE_FREE_LIST_CAPACITY = 2048;
+const std::chrono::milliseconds OUTPUTMESSAGE_AUTOSEND_DELAY {10};
 
 class OutputMessageAllocator
 {
 	public:
-		typedef OutputMessage value_type;
+		using value_type = OutputMessage;
 		template<typename U>
-		struct rebind {typedef LockfreePoolingAllocator<U, OUTPUTMESSAGE_FREE_LIST_CAPACITY> other;};
+		struct rebind {using other = LockfreePoolingAllocator<U, OUTPUTMESSAGE_FREE_LIST_CAPACITY>;};
 };
 
 void OutputMessagePool::scheduleSendAll()
 {
-	// Flushed immediately at the end of each Dispatcher batch for zero input lag
+	auto functor = std::bind(&OutputMessagePool::sendAll, this);
+	g_scheduler.addEvent(createSchedulerTask(OUTPUTMESSAGE_AUTOSEND_DELAY.count(), functor));
 }
 
 void OutputMessagePool::sendAll()
@@ -47,11 +52,18 @@ void OutputMessagePool::sendAll()
 			protocol->send(std::move(msg));
 		}
 	}
+
+	if (!bufferedProtocols.empty()) {
+		scheduleSendAll();
+	}
 }
 
 void OutputMessagePool::addProtocolToAutosend(Protocol_ptr protocol)
 {
 	//dispatcher thread
+	if (bufferedProtocols.empty()) {
+		scheduleSendAll();
+	}
 	bufferedProtocols.emplace_back(protocol);
 }
 

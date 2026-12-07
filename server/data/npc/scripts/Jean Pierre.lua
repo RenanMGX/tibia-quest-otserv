@@ -89,7 +89,7 @@ local function creatureSayCallback(cid, type, msg)
 				npcHandler:say({
 					"The next dish we are going to prepare together is called {Roasted Dragon Wings}. Oh, don't give me that look! Of course you don't have to bring a whole dragon up here. ...",
 					"The 'dragon' part derives from the fiery afterburn of this meal, but the wings we use are much smaller, though similar in shape. Bring me the following ingredients and I'll show you how it's done. ...",
-					"One fresh dead bat, three jalapeÒo peppers, five brown breads, two eggs, one powder herb and five red mushrooms."
+					"One fresh dead bat, three jalape√±o peppers, five brown breads, two eggs, one powder herb and five red mushrooms."
 				}, cid)
 				npcHandler.topic[cid] = 8
 			elseif player:getStorageValue(Storage.HotCuisineQuest.CurrentDish) == 4 then
@@ -113,14 +113,14 @@ local function creatureSayCallback(cid, type, msg)
 				npcHandler.topic[cid] = 14
 			elseif player:getStorageValue(Storage.HotCuisineQuest.CurrentDish) == 7 then
 				npcHandler:say({
-					"The next dish we are going to prepare together is called {Filled JalapeÒo Peppers}. It's a great snack and quite spicy, for those who like it hot. ...",
-					"Bring me the following ingredients and I'll show you how it's done: Ten jalapeÒo peppers, two pieces of cheese, one troll green, one shadow herb, one vial of mead and two eggs."
+					"The next dish we are going to prepare together is called {Filled Jalape√±o Peppers}. It's a great snack and quite spicy, for those who like it hot. ...",
+					"Bring me the following ingredients and I'll show you how it's done: Ten jalape√±o peppers, two pieces of cheese, one troll green, one shadow herb, one vial of mead and two eggs."
 				}, cid)
 				npcHandler.topic[cid] = 16
 			elseif player:getStorageValue(Storage.HotCuisineQuest.CurrentDish) == 8 then
 				npcHandler:say({
 					"The next dish we are going to prepare together is called {Blessed Steak}. <giggles> I'm sorry, I couldn't resist the pun with this one. ...",
-					"Don't worry, there's no temple trip awaiting you. Just bring me the following: one piece of ham, five plums, one onion, two beetroots, one pumpkin and two jalapeÒo peppers."
+					"Don't worry, there's no temple trip awaiting you. Just bring me the following: one piece of ham, five plums, one onion, two beetroots, one pumpkin and two jalape√±o peppers."
 				}, cid)
 				npcHandler.topic[cid] = 18
 			elseif player:getStorageValue(Storage.HotCuisineQuest.CurrentDish) == 9 then
@@ -149,7 +149,7 @@ local function creatureSayCallback(cid, type, msg)
 					"Luckily, he was saved by nomads - can you imagine? - and they fed him a special local dish that's very cheap and easy to prepare, yet rich in vitamins and spending energy for hours. ...",
 					"Now don't be shocked, but - they do put sandcrawlers in there. When I tried to prepare that dish at first, I was repelled by its awful appearance, but since it smelled so good I did take a sip and was pleasantly surprised of the great taste. ...",
 					"According to the adventurer, this meal works well with any kind of vegetables or any kind of edible creepy-crawlers, depending on what the nomads get their hands on, but we'll stick to the original for now! ...",
-					"Bring me the following ingredients - if you dare - and I'll show you the secret of {Blackjack}: Five sandcrawler shells, two vials of water, twenty carrots, ten potatoes and three jalapeÒo peppers."
+					"Bring me the following ingredients - if you dare - and I'll show you the secret of {Blackjack}: Five sandcrawler shells, two vials of water, twenty carrots, ten potatoes and three jalape√±o peppers."
 				}, cid)
 				npcHandler.topic[cid] = 26
 			elseif player:getStorageValue(Storage.HotCuisineQuest.CurrentDish) == 13 then
@@ -189,7 +189,7 @@ local function creatureSayCallback(cid, type, msg)
 				npcHandler:say({
 					"Aah, so let's see! <prepares the food quickly while he explains it to you> We cook the meat in a large pot together with the chopped onion until it's separated from the bones. Now we also have a fine meat broth! ...",
 					"Cut the potatoes into small pieces and add them to the pot. Add some flour to thicken the stew. Finally, spice it up with some garlic and add beer for the typical dwarvish taste! ...",
-					"And voil‡, we're done. I developed this recipe while talking to Maryza in the Jolly Axeman. She said to eat it when one's health is low. Enjoy!"
+					"And voil√†, we're done. I developed this recipe while talking to Maryza in the Jolly Axeman. She said to eat it when one's health is low. Enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 2)
 				player:setStorageValue(Storage.HotCuisineQuest.QuestLog, 2)
@@ -204,7 +204,7 @@ local function creatureSayCallback(cid, type, msg)
 				npcHandler:say({
 					"Okay, here we go! <cuts the ingredients so fast that his hands seem almost blurry> This one is easy, just chop the hydra tongues, tomatoes and cucumber into tiny pieces. ...",
 					"Now for the sauce - our base is wine, in which we mix the raw eggs until it got a nice smooth consistency. Add grinded troll green, whose flavour is quite similar to basil and shake the sauce in a mug. ...",
-					"Pour it over the salad, and voil‡, we're done! This is a Venorean recipe and very tasty. I recommend eating it when you're suffering from some kind of dangerous condition. Enjoy!"
+					"Pour it over the salad, and voil√†, we're done! This is a Venorean recipe and very tasty. I recommend eating it when you're suffering from some kind of dangerous condition. Enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 3)
 				player:setStorageValue(Storage.HotCuisineQuest.QuestLog, 3)
@@ -220,7 +220,7 @@ local function creatureSayCallback(cid, type, msg)
 					"Let's get started! <starts grinding and chopping at amazing speed> The trick with this one is the crunchy crust around the wings. ...",
 					"First, we grate the dry brown bread into very small crumbs and mix that with the two eggs. Add grinded peppers for the spicy taste and the powder herb for a hint of curry flavour. ...",
 					"Carefully separate the bat wings, clean them of any possible hairs and coat them in our mixture. Roast them in a pan together with sliced mushrooms and serve. ...",
-					"Voil‡, we're done! This recipe is from the area around Thais and should help you protect yourself in your battles. Enjoy!"
+					"Voil√†, we're done! This recipe is from the area around Thais and should help you protect yourself in your battles. Enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 4)
 				player:setStorageValue(Storage.HotCuisineQuest.QuestLog, 4)
@@ -236,7 +236,7 @@ local function creatureSayCallback(cid, type, msg)
 					"This is a recipe right from the jungles of Tiquanda! <grinds and chops during his talk> Grind the stone herb and mix it with the coconut milk, then bathe the chicken in it for a while. ...",
 					"In the meantime, peel the oranges and mangos, chop them into pieces and add them to the mix. Take the chicken out of its bath and fry it, preferably over open fire. ...",
 					"Take the fruits out of the spicy coconut milk and heat them on an oven. Once the chicken is fried, add the fruits and spray some squeezed lemon over it. ...",
-					"Voil‡, we're done! They say that this dish has magical abilities and can awaken secret powers in you during your battles. Enjoy!"
+					"Voil√†, we're done! They say that this dish has magical abilities and can awaken secret powers in you during your battles. Enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 5)
 				player:setStorageValue(Storage.HotCuisineQuest.QuestLog, 5)
@@ -252,7 +252,7 @@ local function creatureSayCallback(cid, type, msg)
 					"Great! Let's get it done! <mixes and shakes faster than any human could> An easy one again, but you'll get right into holiday mood, like the Meriana beach dwellers I got that recipe from. ...",
 					"Melt the chocolate in a hot-water bath and add the grinded herbs - did you know, those herbs have a flavour like cinnamon and vanilla, yummy! Keep at gentle heat and add the milk. ...",
 					"Mash the banana and stir it really well into the chocolate-milk mixture. Gosh, do you smell that? Pure goodness! Now finally, we take just a bit of the creamcake and fold it in. ...",
-					"Voil‡, we're done! To be honest, I don't know what this drink does, but at least it makes me really happy. Drink together with a loved one and enjoy!"
+					"Voil√†, we're done! To be honest, I don't know what this drink does, but at least it makes me really happy. Drink together with a loved one and enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 6)
 				player:setStorageValue(Storage.HotCuisineQuest.QuestLog, 6)
@@ -268,7 +268,7 @@ local function creatureSayCallback(cid, type, msg)
 					"So let's start! <rubs hands together and chops the vegetables> This is a dish especially famous in the area around Ab'Dendriel! Chop the onions into little cubes and sweat them in a pan until they are glassy. ...",
 					"Add garlic and mushrooms and fry gently until the mushrooms have shrunk up. Now, we add the peeled tomatoes and corn and have it all nicely cook together. ...",
 					"Put in carrot pieces and cucumber at the very end, so they will stay crisp! Finally put the cheese over it like a little blanket have it melt on the oven until it's slightly brownish. ...",
-					"And voil‡, we're done! This dish will help you in your battles and supply you with enough power to hit really hard! Enjoy!"
+					"And voil√†, we're done! This dish will help you in your battles and supply you with enough power to hit really hard! Enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 7)
 				player:setStorageValue(Storage.HotCuisineQuest.QuestLog, 7)
@@ -282,9 +282,9 @@ local function creatureSayCallback(cid, type, msg)
 			if playerHasIngredients(cid) then
 				npcHandler:say({
 					"Okay! So after all of these heavy dishes, we're going to create a fast little snack. <starts preparing the peppers as he speaks> ...",
-					"First of all, remove the top of the jalapeÒo peppers and clean their inside, so that you have space for the filling. Now for the filling, we grate the cheese and mix it with the mead and the eggs, until it has a nice consistency. ...",
-					"We add the grinded herbs and blend it well. Push a spoonful in each jalapeÒo pepper until they are nicely stuffed. Now, we shortly fry the jalapeÒo peppers in a pan to heat them up. ...",
-					"The filling will melt nicely, just be careful that it doesn't drip out! And voil‡, we're done! ...",
+					"First of all, remove the top of the jalape√±o peppers and clean their inside, so that you have space for the filling. Now for the filling, we grate the cheese and mix it with the mead and the eggs, until it has a nice consistency. ...",
+					"We add the grinded herbs and blend it well. Push a spoonful in each jalape√±o pepper until they are nicely stuffed. Now, we shortly fry the jalape√±o peppers in a pan to heat them up. ...",
+					"The filling will melt nicely, just be careful that it doesn't drip out! And voil√†, we're done! ...",
 					"This famous dish from Ankrahmun is quite hot and spicy, so only eat one at a time. It's also possible that you get the urge to run really fast afterwards. Enjoy!"
 				}, cid)
 				player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 8)
@@ -333,7 +333,7 @@ local function creatureSayCallback(cid, type, msg)
 					"So, now for our final dish - a grand dessert from the amazon girls at Carlin! <grates carrots during his explanations> ...",
 					"It's easy as it can be - mix a normal cake dough with milk, flour and eggs, then add some cookie crumbs for the crunchy effect later on. ...",
 					"Stir in the grated carrots and tiny peanut pieces and bake it for about thirty minutes! Now we'll make a great topping with sugar and lemon juice, pour it over the cake and decorate it. ...",
-					"And voil‡, we're done! The girls of Carlin swear that it sharpens their eyesight, at least for a while. I'm sure it will somehow aid you in your battles. Enjoy! ...",
+					"And voil√†, we're done! The girls of Carlin swear that it sharpens their eyesight, at least for a while. I'm sure it will somehow aid you in your battles. Enjoy! ...",
 					"Oh, which reminds me - my little apprentice, we are finished with our cooking course. I think you did great and if it was my decision, you could open your own tavern. ...",
 					"But anyway, it's up to you what you make of your newly discovered skills! In case you forget my recipes, please feel free to take a copy of the cookbook upstairs. ...",
 					"You can drop by and practice cooking those dishes, at least during the time that I'm at home. I promise that I will cook each dish once with you, but then I have to take care of my other apprentices. Cheers to you!"
@@ -457,9 +457,9 @@ local function creatureSayCallback(cid, type, msg)
 			player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 6)
 			npcHandler.topic[cid] = 15
 		end
-	elseif msgcontains(msg, "filled jalapeÒo peppers") then
+	elseif msgcontains(msg, "filled jalape√±o peppers") then
 		if npcHandler.topic[cid] == 16 or player:getStorageValue(Storage.HotCuisineQuest.QuestStart) == 2 then
-			npcHandler:say("Did you gather all necessary ingredients to prepare Filled JalapeÒo Peppers with me?", cid)
+			npcHandler:say("Did you gather all necessary ingredients to prepare Filled Jalape√±o Peppers with me?", cid)
 			player:setStorageValue(Storage.HotCuisineQuest.CurrentDish, 7)
 			npcHandler.topic[cid] = 17
 		end

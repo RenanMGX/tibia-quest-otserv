@@ -5,9 +5,9 @@ combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_FIRE)
 
 local condition = Condition(CONDITION_FIRE)
 condition:setParameter(CONDITION_PARAM_DELAYED, true)
-condition:addDamage(13, 10000, -10)
+condition:addDamage(10, 2000, -10)
 combat:setCondition(condition)
 
-function onCastSpell(creature, variant, isHotkey)
-	return combat:execute(creature, variant)
+function onCastSpell(creature, var, isHotkey)
+  return combat:execute(creature, var)
 end

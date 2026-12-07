@@ -19,7 +19,6 @@ function onThink(interval, lastExecution)
                 local container_count = tonumber(result.getDataInt(result_plr, "param4"))
                 local add_item_type = tostring(result.getDataString(result_plr, "param5"))
                 local add_item_name = tostring(result.getDataString(result_plr, "param6"))
-                local storage = tostring(result.getDataString(result_plr, "param7"))
                 local received_item = 0
                 local full_weight = 0
                 if(add_item_type == 'container') then
@@ -53,15 +52,14 @@ function onThink(interval, lastExecution)
                         received_item = doPlayerAddItemEx(cid, new_item)
                     end
                     if(type(received_item) == "number" and received_item == RETURNVALUE_NOERROR) then
-                        doPlayerSendTextMessage(cid, SHOP_MSG_TYPE, 'You received '.. add_item_name ..' from Viking Shop.')
-						setPlayerStorageValue(cid,storage+555884621212,1)
+                        doPlayerSendTextMessage(cid, SHOP_MSG_TYPE, 'You received >> '.. add_item_name ..' << from Eldera GuildShop.')
                         db.query("DELETE FROM `z_ots_guildcomunication` WHERE `id` = " .. id .. ";")
-                        db.query("UPDATE `z_shop_history_item` SET `trans_state`='realized', `trans_real`=" .. os.time() .. " WHERE id = " .. id .. ";")
+                        db.query("UPDATE `z_shopguild_history_item` SET `trans_state`='realized', `trans_real`=" .. os.time() .. " WHERE id = " .. id .. ";")
                     else
-                        doPlayerSendTextMessage(cid, SHOP_MSG_TYPE, ' '.. add_item_name ..' from Elera Shop is waiting for you. Please make place for this item in your backpack/hands and wait about '.. SQL_interval ..' seconds to get it.')
+                        doPlayerSendTextMessage(cid, SHOP_MSG_TYPE, '>> '.. add_item_name ..' << from OTS shop is waiting for you. Please make place for this item in your backpack/hands and wait about '.. SQL_interval ..' seconds to get it.')
                     end
                 else
-                    doPlayerSendTextMessage(cid, SHOP_MSG_TYPE, ' '.. add_item_name ..' Elera Shop is waiting for you. It weight is '.. full_weight ..' oz., you have only '.. free_cap ..' oz. free capacity. Put some items in depot and wait about '.. SQL_interval ..' seconds to get it.')
+                    doPlayerSendTextMessage(cid, SHOP_MSG_TYPE, '>> '.. add_item_name ..' << from OTS shop is waiting for you. It weight is '.. full_weight ..' oz., you have only '.. free_cap ..' oz. free capacity. Put some items in depot and wait about '..SQL_interval ..' seconds to get it.')
                 end
             end
         until not result.next(result_plr)

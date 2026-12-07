@@ -7,7 +7,7 @@
   <areaspawn delay="65000" fromx="31979" fromy="32202" fromz="7" tox="32026" toy="32238" toz="7">
     <monster name="Ancient Scarab" amount="15" />
     <monster name="Terramite" amount="8" />
-	<monster name="Ladybug" amount="18" />
+	<monster name="Lady Bug" amount="18" />
 	<monster name="Fleshcrawler" amount="1" />
   </areaspawn>
 

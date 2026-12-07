@@ -5,10 +5,6 @@ local config = {
 }
 
 function onUse(player, item, fromPosition, itemEx, toPosition, isHotkey)
-	if SystemToggles and not SystemToggles.isEnabled("coin_converter") then
-		return false
-	end
-
 	local coin = config[item.itemid]
 	if not coin then
 		return false
@@ -16,14 +12,10 @@ function onUse(player, item, fromPosition, itemEx, toPosition, isHotkey)
 
 	if coin.changeTo and item.type == 100 then
 		item:remove()
-		player:addItem(coin.changeTo, 1)
-	elseif coin.changeBack and item.type < 100 then
-		if item.type > 1 then
-			item:transform(item.itemid, item.type - 1)
-		else
-			item:remove()
-		end
-		player:addItem(coin.changeBack, 100)
+		player:addItem(coin.changeTo, 1, true)
+	elseif coin.changeBack then
+		item:transform(item.itemid, item.type - 1)
+		player:addItem(coin.changeBack, 100, true)
 	else
 		return false
 	end

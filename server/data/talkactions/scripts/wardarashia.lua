@@ -11,7 +11,9 @@ function onSay(cid, words, param)
 		osminstorage = 95585,
 		hplayerstorage = 85599,
 		acc1storage = 95586,
-		acc2storage = 95587
+		acc2storage = 95587,
+		nouestorage = 95588,
+		onlysdstorage = 95589
 	}
 	local status = {
 		MESSAGE_STATUS_CONSOLE_BLUE,
@@ -36,6 +38,8 @@ function onSay(cid, words, param)
 		setGlobalStorageValue(config.hplayerstorage, -1)
 		setGlobalStorageValue(config.acc1storage, -1)
 		setGlobalStorageValue(config.acc2storage, -1)
+		setGlobalStorageValue(config.onlysdstorage, -1)
+		setGlobalStorageValue(config.nouestorage, -1)
 	end
 	function titleCase( first, rest )
 	   return first:upper()..rest:lower()
@@ -47,12 +51,14 @@ function onSay(cid, words, param)
 	end
 	
 	if param:find('invite') == 1 and 3 then
-		local _,_,player,minutos = param:find('invite (.+) (.+)')
+		local _,_,player,minutos, onlysd, noue = param:find('invite (.+) (.+) (.+) (.+)')
 		player = player or ""
 		minutos = minutos or 0
-		if player == nil or tonumber(minutos) == nil or player == '' or tonumber(minutos) == 0 then
+		onlysd, noue = onlysd or false, noue or false
+		if player == nil or tonumber(minutos) == nil or player == '' or tonumber(minutos) == 0 or
+		   onlysd == nil or noue == nil then
 			for i = 1, #status do
-				doPlayerSendTextMessage(cid,status[i],"[WAR AREA] Use: !wardara \"invite NOME_DE_UM_MEMBRO_INIMIGO MINUTOS_DE_WAR (EX: !wardara \"invite String 40 - invitar para uma war de 40 minutos)") 
+				doPlayerSendTextMessage(cid,status[i],"[WAR AREA] Use: !wardara \"invite NOME_DE_UM_MEMBRO_INIMIGO MINUTOS_DE_WAR SEMSD SEMUE (EX: !wardara \"invite Charles 40 - invitar para uma war de 40 minutos)") 
 			end
 			return false
 		end
@@ -72,6 +78,9 @@ function onSay(cid, words, param)
 			return false
 		elseif tonumber(minutos) < 40 or tonumber(minutos) > 120 then
 			doPlayerSendTextMessage(cid,MESSAGE_INFO_DESCR,"[WAR AREA] Voce deve escolher entre 40 a 120 minutos!") 
+			return false
+		elseif onlysd ~= 0 and onlysd ~= 1 or noue ~= 0 and noue ~= 1 then
+			doPlayerSendTextMessage(cid,MESSAGE_INFO_DESCR,"[WAR AREA] Os parametros SEMSD e SEMUE so podem ter valor 0 e 1!") 
 			return false
 		elseif getGlobalStorageValue(config.usando) == 1 then
 			if gid == guildone then 
@@ -106,6 +115,8 @@ function onSay(cid, words, param)
 			end
 		end
 		setGlobalStorageValue(config.tempo, minutos)
+		setGlobalStorageValue(config.noue, noue)
+		setGlobalStorageValue(config.onlysd, onlysd)
 		setGlobalStorageValue(config.gistorage, getPlayerGuildId(tid))
 		setGlobalStorageValue(config.gstorage, getPlayerGuildId(cid))
 		setGlobalStorageValue(config.usando, 1)

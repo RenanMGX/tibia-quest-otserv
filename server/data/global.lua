@@ -1,7 +1,13 @@
 dofile('data/lib/libs.lua')
-dofile('data/lib/crafting.lua')
-dofile('data/lib/sp.lua')
-ropeSpots = {384, 418, 8278, 8592, 13189, 14435, 14436, 15635, 19518, 26019}
+
+NOT_MOVEABLE_ACTION = 8000
+PARTY_PROTECTION = 1 -- Set to 0 to disable.
+ADVANCED_SECURE_MODE = 1 -- Set to 0 to disable.
+
+STORAGEVALUE_PROMOTION = 30018
+
+
+ropeSpots = {384, 418, 8278, 8592, 13189, 14435, 14436, 15635, 19518, 26019, 24621, 24622, 24623, 24624}
 
 doors = {
 	[1209] = 1211, [1210] = 1211, [1212] = 1214, [1213] = 1214, [1219] = 1220, [1221] = 1222, [1231] = 1233, [1232] = 1233, [1234] = 1236,
@@ -63,6 +69,13 @@ levelDoors = {
 
 keys = {2086, 2087, 2088, 2089, 2090, 2091, 2092, 10032}
 
+--[ Impact Analyser ]--
+updateInterval = 2 --every 2 seconds
+-- Healing
+healingImpact = {} -- global table to insert data
+-- Damage
+damageImpact = {} -- global table to insert data
+ 
 function doCreatureSayWithRadius(cid, text, type, radiusx, radiusy, position)
 	if not position then
 		position = Creature(cid):getPosition()
@@ -74,6 +87,7 @@ function doCreatureSayWithRadius(cid, text, type, radiusx, radiusy, position)
 		spectator:say(text, type, false, spectator, position)
 	end
 end
+
 
 function getBlessingsCost(level)
 	if level <= 30 then
@@ -103,6 +117,10 @@ function isNumber(str)
 	return tonumber(str) ~= nil
 end
 
+function Creature.getMonster(self)
+return self:isMonster() and self or nil
+end
+
 function getTibianTime()
 	local worldTime = getWorldTime()
 	local hours = math.floor(worldTime / 60)
@@ -114,11 +132,79 @@ function getTibianTime()
 	return hours .. ':' .. minutes
 end
 
--- Stamina
-if nextUseStaminaTime == nil then
-	nextUseStaminaTime = {}
+function getDistanceBetween(firstPosition, secondPosition)
+	local xDif = math.abs(firstPosition.x - secondPosition.x)
+	local yDif = math.abs(firstPosition.y - secondPosition.y)
+	local posDif = math.max(xDif, yDif)
+	if firstPosition.z ~= secondPosition.z then
+		posDif = posDif + 15
+	end
+	return posDif
 end
 
+table.contains = function(array, value)
+	for _, targetColumn in pairs(array) do
+		if targetColumn == value then
+			return true
+		end
+	end
+	return false
+end
+
+string.split = function(str, sep)
+	local res = {}
+	for v in str:gmatch("([^" .. sep .. "]+)") do
+		res[#res + 1] = v
+	end
+	return res
+end
+
+string.trim = function(str)
+	return str:match'^()%s*$' and '' or str:match'^%s*(.*%S)'
+end
+
+-- Stamina
+if nextUseStaminaTime == nil then
+    nextUseStaminaTime = {}
+end
+
+if nextUseStaminaPrey == nil then
+    nextUseStaminaPrey = {}
+end
+
+if nextUseXpStamina == nil then
+    nextUseXpStamina = {}
+end
+
+if lastItemImbuing == nil then
+    lastItemImbuing = {}
+end
+
+--Boss entry
+if not bosssPlayers then
+	bosssPlayers = {
+		addPlayers = function (self, cid)
+			local player = Player(cid)
+			if not player then return false end
+			if not self.players then
+				self.players = {}
+			end
+			self.players[player:getId()] = 1
+		end,
+		removePlayer = function (self, cid)
+			local player = Player(cid)
+			if not player then  return false end
+			if not self.players then return false end
+			self.players[player:getId()] = nil
+		end,
+		getPlayersCount = function (self)
+			if not self.players then return 0 end
+			local c = 0
+			for _ in pairs(self.players) do  c = c + 1 end
+			return c
+		end
+	}
+end
 
 -- CASAMENTO MARRY 
 
@@ -184,17 +270,4 @@ function delayedSay(text, delay)
 local delay = delay or 0
 local cid = getNpcCid()
 addEvent(say, delay, {cid = cid, text = text})
-end
-
-function capAll(str)
-    local newStr = ""; wordSeparate = string.gmatch(str, "([^%s]+)")
-    for v in wordSeparate do
-        v = v:gsub("^%l", string.upper)
-        if newStr ~= "" then
-            newStr = newStr.." "..v
-        else
-            newStr = v
-        end
-    end
-    return newStr
 end

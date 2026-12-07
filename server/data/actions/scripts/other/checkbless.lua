@@ -1,19 +1,26 @@
 local blessings = {
-	{id = 5, name = 'Wisdom of Solitude'},
-	{id = 4, name = 'Spark of the Phoenix'},
-	{id = 3, name = 'Fire of the Suns'},
-	{id = 1, name = 'Spiritual Shielding'},
-	{id = 2, name = 'Embrace of Tibia'},
-	{id = 6, name = 'Twist of Fate'}
+	{id = 1, name = 'Twist of Fate'},
+	{id = 5, name = 'The Spiritual Shielding'},
+	{id = 6, name = 'The Embrace of Tibia'},
+	{id = 4, name = 'The Fire of the Suns'},
+	{id = 3, name = 'The Spark of the Phoenix'},
+	{id = 2, name = 'The Wisdom of Solitude'},
+	{id = 7, name = 'Blood of the Mountain'},
+	{id = 8, name = 'Heart of the Mountain'}
 }
-
+local freeBlessMaxLevel = 100
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local result, bless = 'Received blessings:'
 	for i = 1, #blessings do
 		bless = blessings[i]
 		result = player:hasBlessing(bless.id) and result .. '\n' .. bless.name or result
 	end
-
+    
+	if player:getLevel() <= freeBlessMaxLevel then
+    player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'Received blessings:\n Adventurer\'s blessings.')
+	elseif player:getLevel() >= freeBlessMaxLevel then
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 20 > result:len() and 'No blessings received.' or result)
+	return true
+	end
 	return true
 end

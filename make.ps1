@@ -489,10 +489,10 @@ function Execute-CleanVolumes {
     $response = Read-Host "Are you sure? [y/N]"
     if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
         Invoke-Compose down -v --remove-orphans
-        if (Test-Path ".\data\mysql") {
-            Remove-Item ".\data\mysql" -Recurse -Force
+        if (Test-Path ".\data\mysql_1190") {
+            Remove-Item ".\data\mysql_1190" -Recurse -Force
         }
-        New-Item -ItemType Directory -Force ".\data\mysql" | Out-Null
+        New-Item -ItemType Directory -Force ".\data\mysql_1190" | Out-Null
         Write-Host "[OK] Volumes and bind-mounted MySQL data removed" -ForegroundColor Green
     } else {
         Write-Host "Cancelled" -ForegroundColor Yellow
@@ -500,14 +500,14 @@ function Execute-CleanVolumes {
 }
 
 function Execute-DbReset {
-    Write-Host "WARNING: This permanently deletes .\data\mysql and every database record!" -ForegroundColor Red
+    Write-Host "WARNING: This permanently deletes .\data\mysql_1190 and every database record!" -ForegroundColor Red
     $response = Read-Host "Are you sure? [y/N]"
     if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
         Invoke-Compose down --remove-orphans
-        if (Test-Path ".\data\mysql") {
-            Remove-Item ".\data\mysql" -Recurse -Force
+        if (Test-Path ".\data\mysql_1190") {
+            Remove-Item ".\data\mysql_1190" -Recurse -Force
         }
-        New-Item -ItemType Directory -Force ".\data\mysql" | Out-Null
+        New-Item -ItemType Directory -Force ".\data\mysql_1190" | Out-Null
         Write-Host "[OK] All MySQL data was deleted" -ForegroundColor Green
         Write-Host "Run 'make.ps1 up' to start OTServer with a fresh database" -ForegroundColor Blue
     } else {

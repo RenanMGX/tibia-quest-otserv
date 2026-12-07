@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<raid>
-	<announce delay="1000" type="event" message="Strange movement in the deep waters of Calassa! Manta Rays have been spotted." />
-	<announce delay="60000" type="event" message="Manta Rays are swimming through Calassa! Grab your Foxtail and tame one!" />
-	<areaspawn delay="60000" fromx="32108" fromy="32735" fromz="12" tox="32116" toy="32807" toz="12">
-		<monster name="Manta Ray" amount="4" />
-		<monster name="Quara Mantassin" amount="10" />
-	</areaspawn>
-</raid>

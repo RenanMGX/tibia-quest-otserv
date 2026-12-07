@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -66,8 +66,23 @@ void MonsterType::createLoot(Container* corpse)
 
 	Player* owner = g_game.getPlayerByID(corpse->getCorpseOwner());
 	if (!owner || owner->getStaminaMinutes() > 840) {
+		bool canRerollLoot = false;
+
+		if (owner) {
+			for (int i = 0; i < 3; i++) {
+				if (owner->getPreyType(i) == 3 && name == owner->getPreyName(i)) {
+					uint32_t rand = uniform_random(0, 100);
+					if (rand <= owner->getPreyValue(i)) {
+						canRerollLoot = true;
+					}
+
+					break;
+				}
+			}
+		}
+
 		for (auto it = info.lootItems.rbegin(), end = info.lootItems.rend(); it != end; ++it) {
-			auto itemList = createLootItem(*it);
+			auto itemList = createLootItem(*it, canRerollLoot);
 			if (itemList.empty()) {
 				continue;
 			}
@@ -89,7 +104,11 @@ void MonsterType::createLoot(Container* corpse)
 
 		if (owner) {
 			std::ostringstream ss;
-			ss << "Loot of " << nameDescription << ": " << corpse->getContentDescription();
+			if (canRerollLoot) {
+				ss << "Loot of " << nameDescription << " [PREY]: " << corpse->getContentDescription();
+			} else {
+				ss << "Loot of " << nameDescription << ": " << corpse->getContentDescription();
+			}
 
 			if (owner->getParty()) {
 				owner->getParty()->broadcastPartyLoot(ss.str());
@@ -111,16 +130,24 @@ void MonsterType::createLoot(Container* corpse)
 	corpse->startDecaying();
 }
 
-std::vector<Item*> MonsterType::createLootItem(const LootBlock& lootBlock)
+std::vector<Item*> MonsterType::createLootItem(const LootBlock& lootBlock, bool canRerollLoot)
 {
 	int32_t itemCount = 0;
+	uint8_t tryTimes = 1;
 
-	uint32_t randvalue = Monsters::getLootRandom();
-	if (randvalue < lootBlock.chance) {
-		if (Item::items[lootBlock.id].stackable) {
-			itemCount = randvalue % lootBlock.countmax + 1;
-		} else {
-			itemCount = 1;
+	if (canRerollLoot)
+		tryTimes = 2;
+
+	for (int i = 0; i < tryTimes; i++) {
+		uint32_t randvalue = Monsters::getLootRandom();
+		if (randvalue < lootBlock.chance) {
+			if (Item::items[lootBlock.id].stackable) {
+				itemCount = randvalue % lootBlock.countmax + 1;
+			} else {
+				itemCount = 1;
+			}
+
+			break;
 		}
 	}
 
@@ -209,6 +236,7 @@ bool MonsterType::createLootContainer(Container* parent, const LootBlock& lootbl
 
 bool Monsters::loadFromXml(bool reloading /*= false*/)
 {
+	unloadedMonsters = {};
 	pugi::xml_document doc;
 	pugi::xml_parse_result result = doc.load_file("data/monster/monsters.xml");
 	if (!result) {
@@ -218,30 +246,13 @@ bool Monsters::loadFromXml(bool reloading /*= false*/)
 
 	loaded = true;
 
-	std::list<std::pair<MonsterType*, std::string>> monsterScriptList;
 	for (auto monsterNode : doc.child("monsters").children()) {
-		loadMonster("data/monster/" + std::string(monsterNode.attribute("file").as_string()), monsterNode.attribute("name").as_string(), monsterScriptList, reloading);
-	}
-
-	if (!monsterScriptList.empty()) {
-		if (!scriptInterface) {
-			scriptInterface.reset(new LuaScriptInterface("Monster Interface"));
-			scriptInterface->initState();
-		}
-
-		for (const auto& scriptEntry : monsterScriptList) {
-			MonsterType* mType = scriptEntry.first;
-			if (scriptInterface->loadFile("data/monster/scripts/" + scriptEntry.second) == 0) {
-				mType->info.scriptInterface = scriptInterface.get();
-				mType->info.creatureAppearEvent = scriptInterface->getEvent("onCreatureAppear");
-				mType->info.creatureDisappearEvent = scriptInterface->getEvent("onCreatureDisappear");
-				mType->info.creatureMoveEvent = scriptInterface->getEvent("onCreatureMove");
-				mType->info.creatureSayEvent = scriptInterface->getEvent("onCreatureSay");
-				mType->info.thinkEvent = scriptInterface->getEvent("onThink");
-			} else {
-				std::cout << "[Warning - Monsters::loadMonster] Can not load script: " << scriptEntry.second << std::endl;
-				std::cout << scriptInterface->getLastLuaError() << std::endl;
-			}
+		std::string name = asLowerCaseString(monsterNode.attribute("name").as_string());
+		std::string file = "data/monster/" + std::string(monsterNode.attribute("file").as_string());
+		if (reloading && monsters.find(name) != monsters.end()) {
+			loadMonster(file, name, true);
+		} else {
+			unloadedMonsters.emplace(name, file);
 		}
 	}
 	return true;
@@ -257,7 +268,7 @@ bool Monsters::reload()
 }
 
 ConditionDamage* Monsters::getDamageCondition(ConditionType_t conditionType,
-        int32_t maxDamage, int32_t minDamage, int32_t startDamage, uint32_t tickInterval)
+		int32_t maxDamage, int32_t minDamage, int32_t startDamage, uint32_t tickInterval)
 {
 	ConditionDamage* condition = static_cast<ConditionDamage*>(Condition::createCondition(CONDITIONID_COMBAT, conditionType, 0, 0));
 	condition->setParam(CONDITION_PARAM_TICKINTERVAL, tickInterval);
@@ -566,12 +577,12 @@ bool Monsters::deserializeSpell(const pugi::xml_node& node, spellBlock_t& sb, co
 		} else if (tmpName == "energyfield") {
 			combat->setParam(COMBAT_PARAM_CREATEITEM, ITEM_ENERGYFIELD_PVP);
 		} else if (tmpName == "firecondition" || tmpName == "energycondition" ||
-		           tmpName == "earthcondition" || tmpName == "poisoncondition" ||
-		           tmpName == "icecondition" || tmpName == "freezecondition" ||
-		           tmpName == "deathcondition" || tmpName == "cursecondition" ||
-		           tmpName == "holycondition" || tmpName == "dazzlecondition" ||
-		           tmpName == "drowncondition" || tmpName == "bleedcondition" ||
-		           tmpName == "physicalcondition") {
+				   tmpName == "earthcondition" || tmpName == "poisoncondition" ||
+				   tmpName == "icecondition" || tmpName == "freezecondition" ||
+				   tmpName == "deathcondition" || tmpName == "cursecondition" ||
+				   tmpName == "holycondition" || tmpName == "dazzlecondition" ||
+				   tmpName == "drowncondition" || tmpName == "bleedcondition" ||
+				   tmpName == "physicalcondition") {
 			ConditionType_t conditionType = CONDITION_NONE;
 			uint32_t tickInterval = 2000;
 
@@ -669,39 +680,38 @@ bool Monsters::deserializeSpell(const pugi::xml_node& node, spellBlock_t& sb, co
 	return true;
 }
 
-bool Monsters::loadMonster(const std::string& file, const std::string& monsterName, std::list<std::pair<MonsterType*, std::string>>& monsterScriptList, bool reloading /*= false*/)
+MonsterType* Monsters::loadMonster(const std::string& file, const std::string& monsterName, bool reloading /*= false*/)
 {
 	MonsterType* mType = nullptr;
-	bool new_mType = true;
 
 	pugi::xml_document doc;
 	pugi::xml_parse_result result = doc.load_file(file.c_str());
 	if (!result) {
 		printXMLError("Error - Monsters::loadMonster", file, result);
-		return false;
+		return nullptr;
 	}
 
 	pugi::xml_node monsterNode = doc.child("monster");
 	if (!monsterNode) {
 		std::cout << "[Error - Monsters::loadMonster] Missing monster node in: " << file << std::endl;
-		return false;
+		return nullptr;
 	}
 
 	pugi::xml_attribute attr;
 	if (!(attr = monsterNode.attribute("name"))) {
 		std::cout << "[Error - Monsters::loadMonster] Missing name in: " << file << std::endl;
-		return false;
+		return nullptr;
 	}
 
 	if (reloading) {
-		mType = getMonsterType(monsterName);
-		if (mType != nullptr) {
-			new_mType = false;
+		auto it = monsters.find(asLowerCaseString(monsterName));
+		if (it != monsters.end()) {
+			mType = &it->second;
 			mType->info = {};
 		}
 	}
 
-	if (new_mType) {
+	if (!mType) {
 		mType = &monsters[asLowerCaseString(monsterName)];
 	}
 
@@ -748,7 +758,23 @@ bool Monsters::loadMonster(const std::string& file, const std::string& monsterNa
 	}
 
 	if ((attr = monsterNode.attribute("script"))) {
-		monsterScriptList.emplace_back(mType, attr.as_string());
+		if (!scriptInterface) {
+			scriptInterface.reset(new LuaScriptInterface("Monster Interface"));
+			scriptInterface->initState();
+		}
+
+		std::string script = attr.as_string();
+		if (scriptInterface->loadFile("data/monster/scripts/" + script) == 0) {
+			mType->info.scriptInterface = scriptInterface.get();
+			mType->info.creatureAppearEvent = scriptInterface->getEvent("onCreatureAppear");
+			mType->info.creatureDisappearEvent = scriptInterface->getEvent("onCreatureDisappear");
+			mType->info.creatureMoveEvent = scriptInterface->getEvent("onCreatureMove");
+			mType->info.creatureSayEvent = scriptInterface->getEvent("onCreatureSay");
+			mType->info.thinkEvent = scriptInterface->getEvent("onThink");
+		} else {
+			std::cout << "[Warning - Monsters::loadMonster] Can not load script: " << script << std::endl;
+			std::cout << scriptInterface->getLastLuaError() << std::endl;
+		}
 	}
 
 	pugi::xml_node node;
@@ -774,10 +800,14 @@ bool Monsters::loadMonster(const std::string& file, const std::string& monsterNa
 				mType->info.isSummonable = attr.as_bool();
 			} else if (strcasecmp(attrName, "rewardboss") == 0) {
 				mType->info.isRewardBoss = attr.as_bool();
+			} else if (strcasecmp(attrName, "boss") == 0) {
+				mType->info.isBoss = attr.as_bool();
 			} else if (strcasecmp(attrName, "attackable") == 0) {
 				mType->info.isAttackable = attr.as_bool();
 			} else if (strcasecmp(attrName, "hostile") == 0) {
 				mType->info.isHostile = attr.as_bool();
+			} else if (strcasecmp(attrName, "pet") == 0) {
+				mType->info.isPet = attr.as_bool();
 			} else if (strcasecmp(attrName, "passive") == 0) {
 				mType->info.isPassive = attr.as_bool();
 			} else if (strcasecmp(attrName, "illusionable") == 0) {
@@ -810,6 +840,12 @@ bool Monsters::loadMonster(const std::string& file, const std::string& monsterNa
 				mType->info.hiddenHealth = attr.as_bool();
 			} else if (strcasecmp(attrName, "isblockable") == 0) {
 				mType->info.isBlockable = attr.as_bool();
+			} else if (strcasecmp(attrName, "canwalkonenergy") == 0) {
+				mType->info.canWalkOnEnergy = attr.as_bool();
+			} else if (strcasecmp(attrName, "canwalkonfire") == 0) {
+				mType->info.canWalkOnFire = attr.as_bool();
+			} else if (strcasecmp(attrName, "canwalkonpoison") == 0) {
+				mType->info.canWalkOnPoison = attr.as_bool();
 			} else {
 				std::cout << "[Warning - Monsters::loadMonster] Unknown flag attribute: " << attrName << ". " << file << std::endl;
 			}
@@ -1152,7 +1188,7 @@ bool Monsters::loadMonster(const std::string& file, const std::string& monsterNa
 	mType->info.defenseSpells.shrink_to_fit();
 	mType->info.voiceVector.shrink_to_fit();
 	mType->info.scripts.shrink_to_fit();
-	return true;
+	return mType;
 }
 
 bool Monsters::loadLootItem(const pugi::xml_node& node, LootBlock& lootBlock)
@@ -1265,12 +1301,31 @@ void Monsters::loadLootContainer(const pugi::xml_node& node, LootBlock& lBlock)
 	}
 }
 
+// Prey Monsters
+std::vector<std::string> Monsters::getPreyMonsters()
+{
+	std::vector<std::string> monsterList;
+	for (const auto& m : monsters) {
+		if (m.second.info.experience > 0 && !m.second.info.isRewardBoss && m.second.info.staticAttackChance > 0 && !m.second.info.isBoss) {
+			monsterList.push_back(m.first);
+		}
+	}
+
+	return monsterList;
+}
+
 MonsterType* Monsters::getMonsterType(const std::string& name)
 {
-	auto it = monsters.find(asLowerCaseString(name));
+	std::string lowerCaseName = asLowerCaseString(name);
 
+	auto it = monsters.find(lowerCaseName);
 	if (it == monsters.end()) {
-		return nullptr;
+		auto it2 = unloadedMonsters.find(lowerCaseName);
+		if (it2 == unloadedMonsters.end()) {
+			return nullptr;
+		}
+
+		return loadMonster(it2->second, name);
 	}
 	return &it->second;
 }

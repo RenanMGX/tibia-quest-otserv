@@ -11,24 +11,21 @@ end
 
 local function insertItems(buffer, info, parent, items)
 	local start = info.running
-	for index, item in ipairs(items) do
-		if index ~= 1 or parent > 100 then
+	for _, item in ipairs(items) do
+		if _ ~= 1 or parent > 100 then
 			table.insert(buffer, ",")
 		end
 		info.running = info.running + 1
-		table.insert(buffer, "(")
+		table.insert(buffer, "(")        
 		pushSeparated(buffer, ",", info.playerGuid, parent, info.running, item:getId(), item:getSubType(), db.escapeBlob(item:serializeAttributes()))
 		table.insert(buffer, ")")
 
 		if item:isContainer() then
 			local size = item:getSize()
-			if size > 0 then
+			if size > 0 then              
 				local subItems = {}
 				for i = 1, size do
-					local subItem = item:getItem(i - 1)
-					if subItem then
-						table.insert(subItems, subItem)
-					end
+					table.insert(subItems, item:getItem(i - 1))
 				end
 
 				insertItems(buffer, info, info.running, subItems)
@@ -39,11 +36,11 @@ local function insertItems(buffer, info, parent, items)
 end
 
 local function insertRewardItems(playerGuid, timestamp, itemList)
-	db.asyncStoreQuery('SELECT `pid`, `sid` FROM `player_rewards` WHERE player_id = ' .. playerGuid .. ' ORDER BY `sid` ASC;',
+	db.asyncStoreQuery('SELECT `pid`, `sid` FROM `player_rewards` WHERE player_id = ' .. playerGuid .. ' ORDER BY `sid` ASC;', 
 		function(query)
 			local lastReward = 0
-			local lastStoreId
-			if query then
+			local lastStoreId   
+			if(query) then             
 				repeat
 					local sid = result.getDataInt(query, 'sid')
 					local pid = result.getDataInt(query, 'pid')
@@ -53,21 +50,17 @@ local function insertRewardItems(playerGuid, timestamp, itemList)
 					end
 					lastStoreId = sid
 				until not result.next(query)
-				result.free(query)
 			end
 
 			local buffer = {'INSERT INTO `player_rewards` (`player_id`, `pid`, `sid`, `itemtype`, `count`, `attributes`) VALUES'}
 
+			--reward bag
 			local info = {
 				playerGuid = playerGuid,
 				running = lastStoreId or 100
 			}
 
 			local bag = Game.createItem(ITEM_REWARD_CONTAINER)
-			if not bag then
-				return
-			end
-
 			bag:setAttribute(ITEM_ATTRIBUTE_DATE, timestamp)
 			if itemList then
 				for _, p in ipairs(itemList) do
@@ -86,19 +79,12 @@ local function insertRewardItems(playerGuid, timestamp, itemList)
 end
 
 local function getPlayerStats(bossId, playerGuid, autocreate)
-	if not globalBosses[bossId] then
-		if not autocreate then
-			return nil
-		end
-		globalBosses[bossId] = {}
-	end
-
 	local ret = globalBosses[bossId][playerGuid]
 	if not ret and autocreate then
 		ret = {
-			bossId = bossId,
-			damageIn = 0, -- dano recebido do boss (tank)
-			healing = 0,  -- cura realizada em aliados na luta
+			bossId = bossId, 
+			damageIn = 0, -- damage taken from the boss
+			healing = 0, -- healing (other players) done
 		}
 		globalBosses[bossId][playerGuid] = ret
 		return ret
@@ -106,136 +92,138 @@ local function getPlayerStats(bossId, playerGuid, autocreate)
 	return ret
 end
 
+local function tableContains(table, value)
+	for i = 1, #table do
+		if (table[i] == value) then
+			return true
+		end
+	end
+
+	return nil
+end
+
+local uniqueDrops = {
+	[5903] = 1,
+	[2522] = 1,
+	[15434] = 1,
+	[15436] = 1,
+	[15435] = 1
+}
+
 function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified, mostDamageUnjustified)
 	local monsterType = creature:getType()
-	if not monsterType or not monsterType:isRewardBoss() then
-		return true
-	end
+	if monsterType:isRewardBoss() then -- Make sure it is a boss
+		local bossId = creature:getId()
+		local timestamp = os.time()
 
-	local bossId = creature:getId()
-	local timestamp = corpse and corpse:getAttribute(ITEM_ATTRIBUTE_DATE) or 0
-	if not timestamp or timestamp <= 0 then
-		timestamp = os.time()
-	end
+		local totalDamageOut, totalDamageIn, totalHealing = 0.1, 0.1, 0.1 -- avoid dividing by zero
 
-	local info = globalBosses[bossId] or {}
-	local damageMap = creature:getDamageMap()
+		local scores = {}
+		local info = globalBosses[bossId]
+		local damageMap = creature:getDamageMap()
 
-	-- Garante que todos os jogadores que causaram dano entrem na contagem mesmo antes do onThink
-	for attackerId, part in pairs(damageMap) do
-		local attacker = Player(attackerId)
-		if attacker then
-			local guid = attacker:getGuid()
-			local stats = info[guid]
-			if not stats then
-				stats = {
-					bossId = bossId,
-					playerId = attackerId,
-					damageIn = 0,
-					healing = 0
-				}
-				info[guid] = stats
-			else
-				stats.playerId = attackerId
+		for guid, stats in pairs(info) do
+			local player = Player(stats.playerId)
+			local part = damageMap[stats.playerId]
+			local damageOut, damageIn, healing = (stats.damageOut or 0) + (part and part.total or 0), stats.damageIn or 0, stats.healing or 0
+
+			totalDamageOut = totalDamageOut + damageOut
+			totalDamageIn = totalDamageIn + damageIn
+			totalHealing = totalHealing + healing
+
+			table.insert(scores, {
+				player = player, 
+				guid = guid,
+				damageOut = damageOut, 
+				damageIn = damageIn,
+				healing = healing,
+			})            
+		end
+
+		local participants = 0
+		for _, con in ipairs(scores) do
+			local score = (con.damageOut / totalDamageOut) + (con.damageIn / totalDamageIn) + (con.healing / totalHealing)
+			con.score = score / 3 -- normalize to 0-1
+			if score ~= 0 then
+				participants = participants + 1
 			end
 		end
-	end
+		table.sort(scores, function(a, b) return a.score > b.score end)
 
-	local totalDamageOut, totalDamageIn, totalHealing = 0.1, 0.1, 0.1
-	local scores = {}
+		local expectedScore = 1 / participants
+		local removeReward = {}
+		local playerLoot = nil
+		for _, con in ipairs(scores) do
+			local reward, stamina -- ignoring stamina for now because I heard you receive rewards even when it's depleted   
+			if con.player then   
+				reward = con.player:getReward(timestamp, true)
+				stamina = con.player:getStamina()
+			else
+				stamina = con.stamina or 0
+			end
 
-	for guid, stats in pairs(info) do
-		local player = stats.playerId and Player(stats.playerId) or nil
-		local part = stats.playerId and damageMap[stats.playerId] or nil
-		local damageOut = math.max(0, (stats.damageOut or 0) + (part and part.total or 0))
-		local damageIn = math.max(0, stats.damageIn or 0)
-		local healing = math.max(0, stats.healing or 0)
+			if --[[stamina > 840 and]] con.score ~= 0 then
+				local lootFactor = 1
+				lootFactor = lootFactor / participants ^ (1 / 3) -- tone down the loot a notch if there are many participants
+				lootFactor = lootFactor * (1 + lootFactor) ^ (con.score / expectedScore) -- increase the loot multiplicatively by how many times the player surpassed the expected score
+				playerLoot = monsterType:getBossReward(lootFactor, true)
 
-		totalDamageOut = totalDamageOut + damageOut
-		totalDamageIn = totalDamageIn + damageIn
-		totalHealing = totalHealing + healing
-
-		table.insert(scores, {
-			player = player,
-			guid = guid,
-			damageOut = damageOut,
-			damageIn = damageIn,
-			healing = healing,
-		})
-	end
-
-	local participants = 0
-	for _, con in ipairs(scores) do
-		local score = (con.damageOut / totalDamageOut) + (con.damageIn / totalDamageIn) + (con.healing / totalHealing)
-		con.score = score / 3
-		if con.score > 0 then
-			participants = participants + 1
-		end
-	end
-
-	if participants == 0 then
-		globalBosses[bossId] = nil
-		return true
-	end
-
-	table.sort(scores, function(a, b) return a.score > b.score end)
-
-	local expectedScore = 1 / participants
-	local bossName = creature:getName()
-
-	for rank, con in ipairs(scores) do
-		local reward
-		if con.player then
-			reward = con.player:getReward(timestamp, true)
-		end
-
-		local playerLoot
-		if con.score > 0 then
-			local lootFactor = 1 / (participants ^ (1 / 3))
-			lootFactor = lootFactor * ((1 + lootFactor) ^ (con.score / expectedScore))
-			playerLoot = monsterType:getBossReward(lootFactor, rank == 1)
-
-			if con.player and reward then
-				for _, p in ipairs(playerLoot) do
-					reward:addItem(p[1], p[2])
+				if con.player then
+					for _, p in ipairs(playerLoot) do
+						if (uniqueDrops[p[1]]) then
+							if (not tableContains(removeReward, p[1])) then
+								reward:addItem(p[1], uniqueDrops[p[1]])
+								removeReward[#removeReward+1] = p[1]
+							end
+						else
+							reward:addItem(p[1], p[2])
+						end
+					end
+				else
+					for _, p in ipairs(playerLoot) do
+						if (tableContains(removeReward, p[1])) then
+							playerLoot[_] = nil
+						end
+					end
 				end
 			end
+
+			if con.player then
+				local lootMessage = {"The following items are available in your reward chest: "}
+
+				if --[[stamina > 840]]true then
+					reward:getContentDescription(lootMessage)
+				else
+					table.insert(lootMessage, 'nothing (due to low stamina)')
+				end
+				table.insert(lootMessage, ".")
+				con.player:sendTextMessage(MESSAGE_EVENT_ADVANCE, table.concat(lootMessage))
+			else
+				insertRewardItems(con.guid, timestamp, playerLoot)
+			end
 		end
 
-		if con.player and reward then
-			local lootMessage = {"[Reward Chest] Sua recompensa de " .. bossName .. " está disponível no corpo ou no Baú de Recompensas (Depot): "}
-			reward:getContentDescription(lootMessage)
-			table.insert(lootMessage, ".")
-			con.player:sendTextMessage(MESSAGE_EVENT_ADVANCE, table.concat(lootMessage))
-		elseif playerLoot and #playerLoot > 0 then
-			insertRewardItems(con.guid, timestamp, playerLoot)
-		end
+		globalBosses[bossId] = nil
 	end
-
-	globalBosses[bossId] = nil
 	return true
 end
 
 function onThink(creature, interval)
 	local bossId = creature:getId()
 	local info = globalBosses[bossId]
-	if not info then
-		return true
+	-- Reset all players' status
+	for _, player in pairs(info) do
+		player.active = false
 	end
-
-	for _, playerStats in pairs(info) do
-		playerStats.active = false
-	end
-
+	-- Set all players in boss' target list as active in the fight
 	local targets = creature:getTargetList()
 	for _, target in ipairs(targets) do
 		if target:isPlayer() then
 			local stats = getPlayerStats(bossId, target:getGuid(), true)
-			stats.playerId = target:getId()
-			stats.active = true
+			stats.playerId = target:getId() -- Update player id
+			stats.active = true            
 		end
 	end
-	return true
 end
 
 function onHealthChange(creature, attacker, primaryDamage, primaryType, secondaryDamage, secondaryType, origin)
@@ -253,17 +241,17 @@ function onHealthChange(creature, attacker, primaryDamage, primaryType, secondar
 	end
 
 	local creatureId, attackerId = creature:getId(), attacker:getId()
-	stats.playerId = creatureId
+	stats.playerId = creatureId -- Update player id
 
-	-- Conta cura realizada em aliados que estão lutando contra o boss
+	-- Account for healing of others active in the boss fight
 	if primaryType == COMBAT_HEALING and attacker:isPlayer() and attackerId ~= creatureId then
 		local healerStats = getPlayerStats(stats.bossId, attacker:getGuid(), true)
 		healerStats.active = true
-		healerStats.playerId = attackerId
-		healerStats.healing = healerStats.healing + math.abs(primaryDamage)
+		healerStats.playerId = attackerId -- Update player id
+		healerStats.healing = healerStats.healing + primaryDamage
 	elseif stats.bossId == attackerId then
-		-- Conta dano recebido do boss (tank) sempre como valor positivo
-		stats.damageIn = stats.damageIn + math.abs(primaryDamage) + math.abs(secondaryDamage)
+		-- Account for damage taken from the boss
+		stats.damageIn = stats.damageIn + primaryDamage
 	end
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
 end

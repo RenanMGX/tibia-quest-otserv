@@ -1,76 +1,36 @@
---function onSay(player, words, param)
-	--if not player:getGroup():getAccess() then
-	--	return true
-	--end
-
-	--local lookType = tonumber(param)
-	--if lookType >= 0 and lookType ~= 1 and lookType ~= 135 and lookType ~= 411 and lookType ~= 415 and lookType ~= 424 and (lookType <= 160 or lookType >= 192) and lookType ~= 439 and lookType ~= 440 and lookType ~= 468 and lookType ~= 469 and (lookType < 474 or lookType > 485) and lookType ~= 501 and lookType ~= 518 and lookType ~= 519 and lookType ~= 520 and lookType ~= 524 and lookType ~= 525 and lookType ~= 536 and lookType ~= 543 and lookType ~= 549 and lookType ~= 576 and lookType ~= 581 and lookType ~= 582 and lookType <= 1500 then
-	--	local playerOutfit = player:getOutfit()
-	----	playerOutfit.lookType = lookType
-	----	player:setOutfit(playerOutfit)
-	--else
-	--	player:sendCancelMessage("A look type with that id does not exist.")
-	--end
---	return false
---end
- 
- 
- function doInterval(startNum, endNum, differ) --Makes Math Interval
-	local result = {}
-	local p, c = 1, endNum-startNum
-	result[1] = startNum
-	for i = 2, c do
-		result[i] = startNum+(i-1)
-	end
-	if not isInArray(result, endNum) then
-		result[#result+1] = endNum
-	end
-	if differ then
-		for i = 1, #result do
-			if result[i] == differ then
-				table.remove(result, i)
-				return result
-			end
-		end
-	end
-	return result
-end
-
--- This is what to edit :D
--- It's up to 10.9
-local lookTypes = {
-	doInterval(2, 160, 135), doInterval(192, 414, 411), doInterval(416, 438, 424),
-	doInterval(441, 467), doInterval(470, 473), doInterval(486, 517, 501),
-	doInterval(521, 523), doInterval(526, 542, 536), doInterval(544, 580, 549),
-	doInterval(583, 615, 597), doInterval(617, 624, 623), doInterval(626, 637),
-	644, doInterval(647, 651), doInterval(664, 699, 678), 712, 714,
-	doInterval(716, 717), doInterval(720, 721), doInterval(724, 740, 737),
-	doInterval(745, 750, 748), doInterval(759, 763), doInterval(842, 863, 861)
+-- keep it ordered
+local invalidTypes = {
+	1, 135, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173,
+	174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188,
+	189, 190, 191, 411, 415, 424, 439, 440, 468, 469, 474, 475, 476, 477, 478,
+	479, 480, 481, 482, 483, 484, 485, 501, 518, 519, 520, 524, 525, 536, 543,
+	549, 576, 581, 582, 597, 616, 623, 625, 638, 639, 640, 641, 642, 643, 645,
+	646, 652, 653, 654, 655, 656, 657, 658, 659, 660, 661, 662, 663, 700, 701,
+	702, 703, 704, 705, 706, 707, 708, 709, 710, 711, 713, 715, 718, 719, 722,
+	723, 737, 741, 742, 743, 744, 748, 751, 752, 753, 754, 755, 756, 757, 758,
+	764, 765, 766, 767, 768, 769, 770, 771, 772, 773, 774, 775, 776, 777, 778,
+	779, 780, 781, 782, 783, 784, 785, 786, 787, 788, 789, 790, 791, 792, 793,
+	794, 795, 796, 797, 798, 798, 800, 801, 802, 803, 804, 805, 806, 807, 808,
+	809, 810, 811, 812, 813, 814, 815, 816, 817, 818, 819, 820, 821, 822, 823, 
+	824, 825, 826, 827, 828, 829, 830, 831, 832, 833, 834, 835, 836, 837, 838,
+	839, 840, 841, 861, 844, 845, 846, 847, 871, 872, 880, 891, 892, 893, 894,
+	895, 896, 897, 898, 917, 930, 941, 942, 946, 953, 954, 995, 996, 997, 998,
+	999, 1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1012,
+	1014, 1015
 }
-function onSay(cid, words, param)
-	local player = Player(cid)
-	
-	
-	for i = 1, #lookTypes do
-		if type(lookTypes[i]) == 'table' then
-			for m = 1, #lookTypes[i] do
-				if param-lookTypes[i][m] == 0 then
-					local playerOutfit = player:getOutfit()
-					playerOutfit.lookType = param
-					player:setOutfit(playerOutfit)
-					return true
-				end
-			end
-		else
-			if param == lookTypes[i] then
-				local playerOutfit = player:getOutfit()
-				playerOutfit.lookType = param
-				player:setOutfit(playerOutfit)
-				return true
-			end
-		end
+
+function onSay(player, words, param)
+	if not player:getGroup():getAccess() then
+		return true
 	end
-	
-	player:sendCancelMessage("A look type with that id does not exist.")
+
+	local lookType = tonumber(param)
+	if lookType >= 0 and lookType < 1021 and not table.contains(invalidTypes, lookType) then
+		local playerOutfit = player:getOutfit()
+		playerOutfit.lookType = lookType
+		player:setOutfit(playerOutfit)
+	else
+		player:sendCancelMessage("A look type with that id does not exist.")
+	end
 	return false
 end

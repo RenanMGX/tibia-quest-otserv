@@ -76,10 +76,10 @@ function onThink()
 	local creature = Tile(32518, 32465, 7):getTopCreature() 
 	if creature and creature:isPlayer() then
 	selfTurn(EAST)
-	--doCreatureSay(npc, "Hello |PLAYERNAME|, Do your bets.", TALKTYPE_SAY, false, 0)
+	doCreatureSay(npc, "Hello |PLAYERNAME|, Do your bets.", TALKTYPE_SAY, false, 0)
     else
     selfTurn(SOUTH)
-	--doCreatureSay(npc, "Goodbye |PLAYERNAME|!.", TALKTYPE_SAY, false, 0)
+	doCreatureSay(npc, "Goodbye |PLAYERNAME|!.", TALKTYPE_SAY, false, 0)
 	end
 	
     if npc then
@@ -96,10 +96,6 @@ end
  
 function creatureSayCallback(cid, type, msg)
 
-      --  if  isInArray({"Roll", "Up"}, msg) then
-              --  local l = 1
-              --  while l > 0 do l = l + 1 end
-      --  end
         -- NPC userdata instance
         local npc = getNpcCid()
  

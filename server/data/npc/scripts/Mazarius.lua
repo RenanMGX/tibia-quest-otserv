@@ -9,7 +9,7 @@ function onCreatureSay(cid, type, msg)   npcHandler:onCreatureSay(cid, type, msg
 function onThink()     npcHandler:onThink()     end
  
 local items = {
-          item1 = {6500, 24838} -- item1 item que ser· pedido e que ser· dado na primeira troca
+          item1 = {6500, 24838} -- item1 item que ser√° pedido e que ser√° dado na primeira troca
 		 
 }
 local counts = {

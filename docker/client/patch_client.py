@@ -28,9 +28,9 @@ LOGIN_HOSTS = (
     b"tibia03.cipsoft.com",
     b"tibia04.cipsoft.com",
 )
-LOGIN_RECORDS_OFFSET = 0x469940
+LOGIN_RECORDS_OFFSET = 0x48BD60
 LOGIN_RECORD_SIZE = 8
-UPDATE_WARNING_CALL_OFFSET = 0x9FF55
+UPDATE_WARNING_CALL_OFFSET = None
 UPDATE_WARNING_CALL = bytes.fromhex("E8D6A20300")
 UPDATE_WARNING_DISABLED = bytes.fromhex("B800000000")
 SOURCE_FILES = ("Tibia.exe", "Tibia.dat", "Tibia.spr", "Tibia.pic")
@@ -103,18 +103,19 @@ def patch_executable(executable: bytes, host: str, port: int) -> bytes:
 
     replace_once(data, OFFICIAL_RSA, OTSERVER_RSA)
 
-    warning_call = data[
-        UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET + len(UPDATE_WARNING_CALL)
-    ]
-    if warning_call != UPDATE_WARNING_CALL:
-        raise RuntimeError(
-            f"unexpected update warning signature: {warning_call.hex()}, "
-            f"expected {UPDATE_WARNING_CALL.hex()}"
-        )
-    data[
-        UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET
-        + len(UPDATE_WARNING_DISABLED)
-    ] = UPDATE_WARNING_DISABLED
+    if UPDATE_WARNING_CALL_OFFSET is not None:
+        warning_call = data[
+            UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET + len(UPDATE_WARNING_CALL)
+        ]
+        if warning_call != UPDATE_WARNING_CALL:
+            raise RuntimeError(
+                f"unexpected update warning signature: {warning_call.hex()}, "
+                f"expected {UPDATE_WARNING_CALL.hex()}"
+            )
+        data[
+            UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET
+            + len(UPDATE_WARNING_DISABLED)
+        ] = UPDATE_WARNING_DISABLED
 
     return bytes(data)
 

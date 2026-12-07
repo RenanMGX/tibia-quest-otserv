@@ -74,7 +74,7 @@ fi
 echo "config.lua generated successfully"
 
 # Verify the configured map is present
-MAP_FILE="${OTSERVER_PATH}/data/world/${GAME_MAP_NAME}.otbm"
+MAP_FILE="${OTSERVER_PATH}/data/world/realmap.otbm"
 if [ ! -f "${MAP_FILE}" ]; then
     echo "ERROR: Map file not found: ${MAP_FILE}"
     echo "Ensure the map is available in server/data/world and Git LFS objects were pulled."

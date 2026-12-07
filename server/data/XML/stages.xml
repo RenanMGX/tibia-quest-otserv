@@ -1,13 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <stages>
-	<!-- Lua in player.lua owns experience stages and reads GAME_EXP_STAGE_* values. -->
-	<config enabled="0" />
-	<stage minlevel="1" maxlevel="8" multiplier="1" />
-	<stage minlevel="9" maxlevel="20" multiplier="100" />
-	<stage minlevel="21" maxlevel="50" multiplier="80" />
-	<stage minlevel="51" maxlevel="100" multiplier="60" />
-	<stage minlevel="101" maxlevel="180" multiplier="40" />
-	<stage minlevel="181" maxlevel="250" multiplier="20" />
-	<stage minlevel="251" maxlevel="350" multiplier="10" />
-	<stage minlevel="351" multiplier="5" />
+	<config enabled="1" />
+	<stage minlevel="1" maxlevel="8" multiplier="50" />
+	<stage minlevel="9" maxlevel="100" multiplier="3000" />
+	<stage minlevel="101" maxlevel="200" multiplier="2500" />
+	<stage minlevel="201" maxlevel="250" multiplier="1000" />
+	<stage minlevel="251" maxlevel="300" multiplier="500" />
+	<stage minlevel="301" maxlevel="350" multiplier="200" />
+	<stage minlevel="351" maxlevel="400" multiplier="150" />
+	<stage minlevel="401" maxlevel="450" multiplier="100" />
+	<stage minlevel="451" maxlevel="500" multiplier="90" />
+	<stage minlevel="501" maxlevel="550" multiplier="80" />
+	<stage minlevel="551" maxlevel="600" multiplier="70" />
+	<stage minlevel="601" maxlevel="650" multiplier="60" />
+	<stage minlevel="651" maxlevel="700" multiplier="50" />
+	<stage minlevel="701" maxlevel="750" multiplier="40" />
+	<stage minlevel="751" maxlevel="800" multiplier="30" />
+	<stage minlevel="801" maxlevel="850" multiplier="20" />
+	<stage minlevel="851" maxlevel="900" multiplier="10" />
+	<stage minlevel="901" maxlevel="950" multiplier="5" />
+	<stage minlevel="951" maxlevel="999" multiplier="1" />
+	<stage minlevel="1000" multiplier="1" />
 </stages>

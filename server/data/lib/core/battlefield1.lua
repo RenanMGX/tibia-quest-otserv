@@ -1,36 +1,26 @@
 	_Lib_Battle_Info1 = {
 	Reward1 = {
-		exp1 = {true, 100000}, items1 = {true, 2160, 20}, premium_days1 = {false, 1}
+		exp1 = {true, 100000}, items1 = {true, 27872, 2}, premium_days1 = {false, 1}
 	},
-	TeamOne1 = {name1 = "Black Vikings", storage1 = 150120, pos1 = {x = 31394, y = 32645, z = 7}}, 
-	TeamTwo1 = {name1 = "Red Vikings", storage1 = 150121, pos1 = {x = 31456, y = 32683, z = 7}},
+	TeamOne1 = {name1 = "Black Warrios", storage1 = 150120, pos1 = {x = 32335, y = 31505, z = 7}}, 
+	TeamTwo1 = {name1 = "Red Warrios", storage1 = 150121, pos1 = {x = 32370, y = 31505, z = 7}},
 	storage_count1 = 191400,
-	tpPos1 = {x = 32470, y = 32471, z = 6},
+	tpPos1 = {x = 32310, y = 31858, z = 6},
 	limit_Time1 = 10 -- em minutos  
 }
 
 _Lib_Battle_Days1 = {
     ["Monday"] = {   -- segunda 
-		["16:00"] = {players1 = 30}
-	},	
-	["Tuesday"] = { -- terça
-		["16:00"] = {players1 = 30}
+		["22:28"] = {players1 = 30}
 	},
 	["Wednesday"] = { -- quarta 
-		["16:00"] = {players1 = 30}
-	},
-	["Thursday"] = { -- quinta
-		["16:00"] = {players1 = 30}
+		["22:28"] = {players1 = 30}
 	},
 	["Friday"] = { --sexta
-		["16:00"] = {players1 = 30}
-	},
-	["Saturday"] = { -- sabado
-		["16:00"] = {players1 = 30}
-	},
-		
+		["22:28"] = {players1 = 30}
+	},	
 	["Sunday"] = { -- domingo
-		["16:00"] = {players1 = 30}
+		["22:28"] = {players1 = 30}
 	}
 }
 
@@ -69,16 +59,13 @@ end
 
 function OpenWallBattle1()
 	local B1 = {
-		{3519, {x = 31409, y = 32656, z = 7, stackpos = 1}}, -- {x = 31424, y = 32550, z = 6}
-		{3519, {x = 31409, y = 32657, z = 7, stackpos = 1}}, -- {x = 31424, y = 32551, z = 6}
-		{3519, {x = 31409, y = 32658, z = 7, stackpos = 1}},
-		{3519, {x = 31411, y = 32667, z = 7, stackpos = 1}},
-		{3519, {x = 31411, y = 32668, z = 7, stackpos = 1}},
-		{3519, {x = 31411, y = 32669, z = 7, stackpos = 1}},
-		{3519, {x = 31438, y = 32670, z = 7, stackpos = 1}},
-		{3519, {x = 31438, y = 32671, z = 7, stackpos = 1}},
-		{3519, {x = 31438, y = 32672, z = 7, stackpos = 1}},
-		{3519, {x = 31438, y = 32673, z = 7, stackpos = 1}}	
+		{1498, {x = 32353, y = 31504, z = 7, stackpos = 6}}, -- {x = 31424, y = 32550, z = 6}
+		{1498, {x = 32353, y = 31505, z = 7, stackpos = 6}}, -- {x = 31424, y = 32551, z = 6}
+		{1498, {x = 32353, y = 31506, z = 7, stackpos = 6}},
+		{1498, {x = 32353, y = 31507, z = 7, stackpos = 6}},
+		{1498, {x = 32352, y = 31506, z = 7, stackpos = 8}},
+		{1498, {x = 32353, y = 31506, z = 7, stackpos = 8}},
+		{1498, {x = 32354, y = 31506, z = 7, stackpos = 8}}	
 	}
 
 	for i1 = 1, #B1 do

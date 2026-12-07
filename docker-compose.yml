@@ -1,10 +1,12 @@
+name: otserver-1190
+
 services:
   # MySQL Database Service
   otserver-db:
     env_file:
       - .env
     image: mysql:8.0
-    container_name: otserver-db
+    container_name: otserver-1190-db
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_USER: ${MYSQL_USER}
@@ -16,9 +18,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      # ⚠️ BIND MOUNT: Dados salvos em pasta do HOST (C:\OTServer\OtServer\data\mysql)
-      # Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
-      - ./data/mysql:/var/lib/mysql
+      # ⚠️ BIND MOUNT: Dados salvos em pasta do HOST (C:\OTServer\OtServer\data\mysql_1190)
+      # Isolado da branch 10.98! Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
+      - ./data/mysql_1190:/var/lib/mysql
       - ./sources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sources/schema_website.sql:/docker-entrypoint-initdb.d/02-schema-website.sql:ro
       - ./sources/sample_characters.sql:/docker-entrypoint-initdb.d/03-sample-characters.sql:ro
@@ -44,7 +46,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.game
-    container_name: otserver-game
+    container_name: otserver-1190-game
     depends_on:
       otserver-db:
         condition: service_healthy
@@ -167,7 +169,7 @@ services:
         GAME_PUBLIC_HOST: ${GAME_PUBLIC_HOST:-127.0.0.1}
         GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
-    container_name: otserver-client
+    container_name: otserver-1190-client
     cpu_shares: 256
     networks:
       - otserver-net
@@ -180,7 +182,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.web
-    container_name: otserver-web
+    container_name: otserver-1190-web
     cpu_shares: 512
     depends_on:
       otserver-db:
@@ -279,7 +281,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.payment-worker
-    container_name: otserver-payment-worker
+    container_name: otserver-1190-payment-worker
     cpu_shares: 256
     env_file:
       - .env

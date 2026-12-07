@@ -13,7 +13,7 @@ function onStepIn(creature, item, position, fromPosition)
 	
 	
 	if player:getLevel() < 100 then
-	local vaza2 = {x = 32470, y = 32474, z = 6} 
+	local vaza2 = {x = 32310, y = 31859, z = 6}  
 	player:teleportTo(vaza2)
     player:sendTextMessage(MESSAGE_INFO_DESCR, "YOU NEED LEVEL 100+ TO ENTER.")
 	return false

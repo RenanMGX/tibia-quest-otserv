@@ -70,6 +70,8 @@ secrets/
 # Data folder (apenas ignore os dados do MySQL, não a pasta em si)
 data/mysql/**
 !data/mysql/.gitkeep
+data/mysql_1190/**
+!data/mysql_1190/.gitkeep
 
 
 scripts/seasonal/*.pkl

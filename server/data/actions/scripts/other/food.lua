@@ -77,7 +77,7 @@ local foods = {
 	[8841] = {1, 'Urgh.'}, -- lemon
 	[8842] = {7, 'Munch.'}, -- cucumber
 	[8843] = {5, 'Crunch.'}, -- onion
-	[8844] = {1, 'Gulp.'}, -- jalapeño pepper
+	[8844] = {1, 'Gulp.'}, -- jalapeÃ±o pepper
 	[8845] = {5, 'Munch.'}, -- beetroot
 	[8847] = {11, 'Yum.'}, -- chocolate cake
 	[9005] = {7, 'Slurp.'}, -- yummy gummy worm
@@ -116,8 +116,10 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return false
 	end
 
+	--player:removeCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT)
+
 	local condition = player:getCondition(CONDITION_REGENERATION, CONDITIONID_DEFAULT)
-	if condition and math.floor(condition:getTicks() / 1000 + food[1]) >= 1200 then
+	if condition and math.floor(condition:getTicks() / 1000 + (food[1] * 12)) >= 1200 then
 		player:sendTextMessage(MESSAGE_STATUS_SMALL, 'You are full.')
 		return true
 	end

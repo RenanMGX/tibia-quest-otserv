@@ -18,12 +18,7 @@ function onStartup()
 	local dia = config.dias[os.date("%A")]
 
 	if dia then
-		local item = Game.createItem(config.teleportId, 1, dia[1])
-		--if not item:isTeleport() then
-			--item:remove()
-			--return false
-	--	end
-		--item:setDestination(dia[2])
+		Game.createItem(config.teleportId, 1, dia[1])
 	end
 
 	return true

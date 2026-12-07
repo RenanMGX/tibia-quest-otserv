@@ -8,20 +8,15 @@ dofile('data/lib/core/core.lua')
 dofile('data/lib/compat/compat.lua')
 
 dofile('data/lib/rewardboss.lua')
--- ZUMBI
-dofile('data/lib/ZE_config.lua')
-
 
 dofile('data/lib/modalwindow.lua')
 
 dofile('data/lib/citywars.lua')
 
-dofile('data/lib/ctf.lua')
-
-dofile('data/lib/battlefield.lua')
-
-
 dofile('data/lib/lionrock.lua')
+dofile('data/lib/ZE_config.lua')
+dofile('data/lib/ctf.lua')
+dofile('data/lib/battlefield.lua')
 dofile('data/lib/system_toggles.lua')
 dofile('data/lib/autoloot.lua')
 dofile('data/lib/dailyreward.lua')
@@ -35,3 +30,4 @@ dofile('data/lib/seasonal_layouts.lua')
 dofile('data/lib/seasonal_events.lua')
 dofile('data/lib/rookgaard_tutorial.lua')
 dofile('data/lib/exp_rate.lua')
+

@@ -1,36 +1,38 @@
 ---- string of mending id "22542"-----
-local ITEMS = {
-    [24716] = { -----Broken Ring Id "13877" Ring of ending "22516"
-        {"enchanted werewolf amulet", 99.99} ----- 1.97 es la probabilidad de crear el item
-	},
-	[24718] = { -----Broken Ring Id "13877" Ring of ending "22516"
-        {"enchanted werewolf helmet", 99.99}
-		
-    }
+local Items = {
+    [24718] = {
+        ["sorcerer"] = 24783, ["master sorcerer"] = 24783,
+        ["druid"] = 24784, ["elder druid"] = 24784,
+        ["knight"] = 24785, ["elite knight"] = 24785,
+        ["paladin"] = 24786, ["royal paladin"] = 24786
+    },
+    [24716] = 24790
 }
  
 function onUse(cid, item, fromPosition, itemEx, toPosition)
-    local cadena = ITEMS[itemEx.itemid]
-    if cadena == nil then
+    local player = Player(cid)
+
+    if (not player) then
         return false
     end
- 
-    local iEx = Item(itemEx.uid)
-    local random, chance = math.random() * 100, 0
- 
-    for i = 1, #cadena do
-        chance = chance + cadena[i][2]
-        if random <= chance then
-            iEx:transform(cadena[i][1])
-            iEx:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
-            Item(item.uid):remove(1)
-            return true
-        end
+
+    local transformItem = Items[itemEx:getId()]
+    if (not transformItem) then
+        return false
     end
- 
-    iEx:getPosition():sendMagicEffect(CONST_ME_BLOCKHIT)
-    Item(item.uid):remove(1)
-	iEx:remove()
-	doCreatureSay(cid, "90% chance, the item was broken.", TALKTYPE_ORANGE_1)
+
+    if (type(transformItem) == 'table') then
+        if (player:getVocation()) then
+            local myItem = transformItem[player:getVocation():getName():lower()]
+            if (myItem) then
+                itemEx:transform(myItem, 1)
+            end
+        end
+    else
+        itemEx:transform(transformItem, 1)
+    end
+
+    itemEx:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+    item:remove(1)
     return true
 end

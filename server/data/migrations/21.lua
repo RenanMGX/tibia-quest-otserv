@@ -1,5 +1,6 @@
 function onUpdateDatabase()
-	print("> Updating database to version 22 (adding special skill columns)")
-	db.query("ALTER TABLE `players` ADD COLUMN `skill_critical_hit_chance` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_critical_hit_chance_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_critical_hit_damage` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_critical_hit_damage_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_chance` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_chance_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_amount` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_life_leech_amount_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_chance` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_chance_tries` bigint(20) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_amount` int(10) unsigned NOT NULL DEFAULT 0, ADD COLUMN `skill_mana_leech_amount_tries` bigint(20) unsigned NOT NULL DEFAULT 0")
+	print("> Updating database to version 21 (Store System)")
+	db.query("ALTER TABLE `accounts` ADD COLUMN `coins` INT(12) NOT NULL DEFAULT '0' AFTER `premdays`")
+	db.query([[CREATE TABLE IF NOT EXISTS `store_history` ( `account_id` int(11) NOT NULL, `mode` smallint(2) NOT NULL DEFAULT '0', `description` VARCHAR(3500) NOT NULL, `coin_amount` int(12) NOT NULL, `time` bigint(20) unsigned NOT NULL, KEY `account_id` (`account_id`), FOREIGN KEY (`account_id`) REFERENCES `accounts`(`id`) ON DELETE CASCADE ) ENGINE=InnoDB;]])
 	return true
 end

@@ -9,7 +9,7 @@ local action_id = {
 	[13515] = {x = 32114, y = 31327, z = 12}, -- no respawn
 	[13516] = {x = 32111, y = 31372, z = 14}, -- pra recompensa
 	[13517] = {x = 32102, y = 31400, z = 13}, -- fora da recompensa
-	[13518] = {x = 32114, y = 31353, z = 13},  -- pro comeÁo
+	[13518] = {x = 32114, y = 31353, z = 13},  -- pro come√ßo
 	[13519] = {x = 32090, y = 31320, z = 13}, -- do msg pra recompensa 	
 	[13520] = {x = 32272, y = 31382, z = 14}, -- primeiro boss pra segunda alavanca
 	[13521] = {x = 32113, y = 31353, z = 13}, -- saindo dos bosses
@@ -21,8 +21,9 @@ local action_id = {
 	[13526] = {x = 32162, y = 31295, z = 7}, -- svarground saida  
 	[13527] = {x = 32112, y = 31390, z = 11}, -- svarground entrada 
 	
-	[13528] = {x = 33185, y = 31643, z = 8}, -- l· dentro da quest e vai pra edron
-	[13529] = {x = 32113, y = 31358, z = 13}, -- de edron l· pra dentro COORDENADA CERTA
+	[13528] = {x = 33185, y = 31643, z = 8}, -- l√° dentro da quest e vai pra edron
+	[13529] = {x = 32113, y = 31358, z = 13}, -- de edron l√° pra dentro COORDENADA CERTA
+	[13531] = {x = 32113, y = 31358, z = 13}, -- de farmine l√° pra dentro COORDENADA CERTA
 }
 
 function onStepIn(creature, item, position, fromPosition)
