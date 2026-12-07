@@ -21,6 +21,8 @@ $main_content .= '
 				<tr>
 					<td style="text-align:center;">
 						<a href="/download/client.zip">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
+						&nbsp;|&nbsp;
+						<a href="/play/" target="_blank"><b>Jogar no Navegador (Sem Download)</b></a>
 					</td>
 				</tr>
 				<tr>

@@ -325,6 +325,37 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             add_header Cache-Control "public, max-age=86400" always;
         }
 
+        location = /play {
+            return 301 /play/;
+        }
+
+        location ^~ /play/ {
+            set \$client_upstream http://otserver-client:80;
+            proxy_pass \$client_upstream;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$http_host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_hide_header Server;
+            proxy_connect_timeout 10s;
+            proxy_read_timeout 600s;
+        }
+
+        location ^~ /ws/ {
+            set \$client_upstream http://otserver-client:80;
+            proxy_pass \$client_upstream;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade \$http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_set_header Host \$http_host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+        }
+
         # Paginas PHP dinamicas (limite adaptativo: folgado no normal, rigido sob ataque)
         location ~ \.php\$ {
             include /etc/nginx/conf.d/mode-php.conf;
@@ -419,6 +450,37 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header X-Forwarded-Proto https;
             proxy_hide_header Server;
             add_header Cache-Control "public, max-age=86400" always;
+        }
+
+        location = /play {
+            return 301 /play/;
+        }
+
+        location ^~ /play/ {
+            set \$client_upstream http://otserver-client:80;
+            proxy_pass \$client_upstream;
+            proxy_http_version 1.1;
+            proxy_set_header Host \$http_host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_hide_header Server;
+            proxy_connect_timeout 10s;
+            proxy_read_timeout 600s;
+        }
+
+        location ^~ /ws/ {
+            set \$client_upstream http://otserver-client:80;
+            proxy_pass \$client_upstream;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade \$http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_set_header Host \$http_host;
+            proxy_set_header X-Real-IP \$remote_addr;
+            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
         }
 
         location ~ \.php\$ {

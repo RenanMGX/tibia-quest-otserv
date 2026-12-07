@@ -171,6 +171,10 @@ services:
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
         GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
     container_name: otserver-1171-client
+    environment:
+      GAME_TCP_HOST: otserver-game
+      GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
+      GAME_WORLD_PORT: ${GAME_WORLD_PORT:-7172}
     cpu_shares: 256
     networks:
       - otserver-net

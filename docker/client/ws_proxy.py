@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Lightweight RFC 6455 WebSocket-to-TCP proxy for OTClient Web."""
+
+import asyncio
+import base64
+import hashlib
+import os
+import struct
+
+WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
+
+LISTEN_HOST = os.environ.get("WS_PROXY_HOST", "127.0.0.1")
+LISTEN_PORT = int(os.environ.get("WS_PROXY_PORT", "8080"))
+TARGET_HOST = os.environ.get("GAME_TCP_HOST", "otserver-game")
+LOGIN_PORT = int(os.environ.get("GAME_LOGIN_PORT", "7171"))
+WORLD_PORT = int(os.environ.get("GAME_WORLD_PORT", "7172"))
+PORT_MAP = {
+    LOGIN_PORT: LOGIN_PORT,
+    WORLD_PORT: WORLD_PORT,
+    443: WORLD_PORT,
+}
+
+
+def encode_ws_frame(opcode: int, payload: bytes) -> bytes:
+    header = bytearray([0x80 | (opcode & 0x0F)])
+    length = len(payload)
+    if length < 126:
+        header.append(length)
+    elif length < 65536:
+        header.append(126)
+        header.extend(struct.pack("!H", length))
+    else:
+        header.append(127)
+        header.extend(struct.pack("!Q", length))
+    return bytes(header) + payload
+
+
+async def read_ws_frame(reader: asyncio.StreamReader) -> tuple[bool, int, bytes] | None:
+    try:
+        hdr = await reader.readexactly(2)
+    except (asyncio.IncompleteReadError, ConnectionError):
+        return None
+
+    b1, b2 = hdr[0], hdr[1]
+    fin = bool(b1 & 0x80)
+    opcode = b1 & 0x0F
+    masked = bool(b2 & 0x80)
+    length = b2 & 0x7F
+
+    if length == 126:
+        length = struct.unpack("!H", await reader.readexactly(2))[0]
+    elif length == 127:
+        length = struct.unpack("!Q", await reader.readexactly(8))[0]
+
+    mask_key = await reader.readexactly(4) if masked else b""
+    payload = bytearray(await reader.readexactly(length)) if length > 0 else bytearray()
+
+    if masked and length > 0:
+        for i in range(length):
+            payload[i] ^= mask_key[i & 3]
+
+    return fin, opcode, bytes(payload)
+
+
+async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.StreamWriter) -> None:
+    tcp_writer: asyncio.StreamWriter | None = None
+    try:
+        raw_req = await asyncio.wait_for(ws_reader.readuntil(b"\r\n\r\n"), timeout=10.0)
+        lines = raw_req.decode("latin1").split("\r\n")
+        request_line = lines[0].split()
+        if len(request_line) < 2:
+            ws_writer.close()
+            return
+
+        path = request_line[1].split("?", 1)[0].rstrip("/")
+        port_str = path.rsplit("/", 1)[-1]
+        if not port_str.isdigit() or int(port_str) not in PORT_MAP:
+            ws_writer.write(b"HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n")
+            await ws_writer.drain()
+            ws_writer.close()
+            return
+
+        target_port = PORT_MAP[int(port_str)]
+        headers = {}
+        for line in lines[1:]:
+            if ":" in line:
+                k, v = line.split(":", 1)
+                headers[k.strip().lower()] = v.strip()
+
+        ws_key = headers.get("sec-websocket-key")
+        if not ws_key:
+            ws_writer.write(b"HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n")
+            await ws_writer.drain()
+            ws_writer.close()
+            return
+
+        accept_val = base64.b64encode(
+            hashlib.sha1((ws_key + WS_GUID).encode("ascii")).digest()
+        ).decode("ascii")
+
+        resp = [
+            "HTTP/1.1 101 Switching Protocols",
+            "Upgrade: websocket",
+            "Connection: Upgrade",
+            f"Sec-WebSocket-Accept: {accept_val}",
+        ]
+        protocols = headers.get("sec-websocket-protocol", "")
+        if "binary" in [p.strip().lower() for p in protocols.split(",")]:
+            resp.append("Sec-WebSocket-Protocol: binary")
+        resp.append("\r\n")
+
+        tcp_reader, tcp_writer = await asyncio.wait_for(
+            asyncio.open_connection(TARGET_HOST, target_port), timeout=10.0
+        )
+
+        ws_writer.write("\r\n".join(resp).encode("ascii"))
+        await ws_writer.drain()
+
+        async def ws_to_tcp() -> None:
+            frag_buf = bytearray()
+            while True:
+                frame = await read_ws_frame(ws_reader)
+                if frame is None:
+                    break
+                fin, opcode, payload = frame
+                if opcode == 0x8:  # Close
+                    break
+                if opcode == 0x9:  # Ping
+                    ws_writer.write(encode_ws_frame(0xA, payload))
+                    await ws_writer.drain()
+                    continue
+                if opcode == 0xA:  # Pong
+                    continue
+                if opcode in (0x1, 0x2):
+                    if fin:
+                        tcp_writer.write(payload)
+                        await tcp_writer.drain()
+                    else:
+                        frag_buf = bytearray(payload)
+                elif opcode == 0x0:
+                    frag_buf.extend(payload)
+                    if fin:
+                        tcp_writer.write(bytes(frag_buf))
+                        await tcp_writer.drain()
+                        frag_buf.clear()
+
+        async def tcp_to_ws() -> None:
+            while True:
+                chunk = await tcp_reader.read(65536)
+                if not chunk:
+                    break
+                ws_writer.write(encode_ws_frame(0x2, chunk))
+                await ws_writer.drain()
+
+        tasks = [
+            asyncio.create_task(ws_to_tcp()),
+            asyncio.create_task(tcp_to_ws()),
+        ]
+        _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+        for task in pending:
+            task.cancel()
+    except Exception:
+        pass
+    finally:
+        if tcp_writer is not None:
+            tcp_writer.close()
+        ws_writer.close()
+
+
+async def main() -> None:
+    server = await asyncio.start_server(handle_client, LISTEN_HOST, LISTEN_PORT)
+    print(f"WebSocket proxy listening on {LISTEN_HOST}:{LISTEN_PORT} -> {TARGET_HOST}:{PORT_MAP}")
+    async with server:
+        await server.serve_forever()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

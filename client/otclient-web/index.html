@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no" />
+  <link rel="icon" href="favicon.ico" />
+  <title>OTClient Web</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d0d12 url("background.png") center center / cover no-repeat;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior: contain;
+    }
+    .backbuffer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .hud-status {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 2;
+      color: #f0e6d2;
+      font-size: 16px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      pointer-events: none;
+      user-select: none;
+    }
+    #start {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      display: none;
+      padding: 14px 32px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(180deg, #b8862d, #7a5414);
+      border: 2px solid #e6c278;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.65);
+    }
+    #start:hover {
+      filter: brightness(1.1);
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="hud-status" id="title-text">Carregando...</div>
+  <button id="start" onclick="startGame()">Entrar no Jogo</button>
+  <canvas class="backbuffer" id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+
+  <script>
+    (function() {
+      var NativeWebSocket = window.WebSocket;
+      window.WebSocket = function(url, protocols) {
+        var rewritten = String(url || "");
+        var m = rewritten.match(/^wss?:\/\/[^\/]+:(\d+)/i);
+        if (m) {
+          var wsProto = window.location.protocol === "https:" ? "wss://" : "ws://";
+          rewritten = wsProto + window.location.host + "/ws/" + m[1];
+          console.log("[WebClient] Routing WebSocket:", url, "->", rewritten);
+        }
+        return protocols !== undefined
+          ? new NativeWebSocket(rewritten, protocols)
+          : new NativeWebSocket(rewritten);
+      };
+      window.WebSocket.prototype = NativeWebSocket.prototype;
+      window.WebSocket.CONNECTING = NativeWebSocket.CONNECTING;
+      window.WebSocket.OPEN = NativeWebSocket.OPEN;
+      window.WebSocket.CLOSING = NativeWebSocket.CLOSING;
+      window.WebSocket.CLOSED = NativeWebSocket.CLOSED;
+    })();
+
+    var cfg = window.OTSERVER_WEB_CONFIG || {
+      serverName: "OTServer",
+      host: window.location.hostname || "127.0.0.1",
+      loginPort: 7171,
+      clientVersion: 1100
+    };
+    document.title = cfg.serverName + " - Web Client";
+
+    var canvas = document.getElementById("canvas");
+    var customBgBytes = null;
+
+    function patchVirtualFiles() {
+      try {
+        if (customBgBytes) {
+          FS.mkdirTree("/data/images");
+          FS.writeFile("/data/images/background.png", customBgBytes);
+        }
+      } catch (err) {
+        console.warn("Failed to replace /data/images/background.png:", err);
+      }
+      try {
+        if (!FS.analyzePath("/init.lua").exists) return;
+        var content = FS.readFile("/init.lua", { encoding: "utf8" });
+        var safeHost = String(cfg.host || "127.0.0.1").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        var safeName = String(cfg.serverName || "OTServer").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        var port = Number(cfg.loginPort) || 7171;
+        var version = Number(cfg.clientVersion) || 1100;
+
+        var serversBlock =
+          "Servers_init = {\n" +
+          '    ["' + safeHost + '"] = {\n' +
+          '        ["port"] = ' + port + ',\n' +
+          '        ["protocol"] = ' + version + ',\n' +
+          '        ["httpLogin"] = false\n' +
+          '    }\n' +
+          "}";
+
+        content = content.replace(/--\[\[\s*Servers_init\s*=[\s\S]*?\]\]/, serversBlock);
+        content = content.replace(/g_app\.setName\("[^"]*"\);?/, 'g_app.setName("' + safeName + '");');
+        FS.writeFile("/init.lua", content);
+      } catch (err) {
+        console.warn("Failed to patch /init.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_locales/locales.lua").exists) {
+          var loc = FS.readFile("/modules/client_locales/locales.lua", { encoding: "utf8" });
+          loc = loc.replace("local defaultLocaleName = 'en'", "local defaultLocaleName = 'pt'");
+          loc = loc.replace(
+            /if g_app\.hasUpdater\(\) then[\s\S]*?connect\(g_app,\s*\{\s*onRun\s*=\s*createWindow,?\s*\}\)\s*end/,
+            "g_settings.set('locale', defaultLocaleName)"
+          );
+          FS.writeFile("/modules/client_locales/locales.lua", loc);
+        }
+      } catch (err) {
+        console.warn("Failed to patch locales.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_entergame/entergame.lua").exists) {
+          var eg = FS.readFile("/modules/client_entergame/entergame.lua", { encoding: "utf8" });
+          eg = eg.replace(
+            /local function updateLabelText\(\)[\s\S]*?\nend/,
+            'local function updateLabelText()\n    enterGame:setText(tr("Enter Game"))\n    enterGame:getChildById(\'emailLabel\'):setText("Login:")\n    enterGame:getChildById(\'rememberEmailBox\'):setText(tr("Remember password"))\nend'
+          );
+          eg = eg.replace(
+            "enterGame = g_ui.displayUI('entergame')",
+            "enterGame = g_ui.displayUI('entergame')\n    enterGame.onEnter = function() end\n    local _accEd = enterGame:getChildById('accountNameTextEdit')\n    local _pwdEd = enterGame:getChildById('accountPasswordTextEdit')\n    local function _onLoginKeyUp(widget, keyCode, keyboardModifiers)\n        if keyCode == KeyEnter and enterGame and enterGame:isVisible() then\n            EnterGame.doLogin()\n            return true\n        end\n        return false\n    end\n    if _accEd then _accEd.onKeyUp = _onLoginKeyUp end\n    if _pwdEd then _pwdEd.onKeyUp = _onLoginKeyUp end\n    local _origDoLogin = EnterGame.doLogin\n    EnterGame.doLogin = function(...)\n        local now = g_clock.millis()\n        if EnterGame._lastLoginAt and (now - EnterGame._lastLoginAt) < 1000 then return end\n        EnterGame._lastLoginAt = now\n        return _origDoLogin(...)\n    end"
+          );
+          FS.writeFile("/modules/client_entergame/entergame.lua", eg);
+        }
+      } catch (err) {
+        console.warn("Failed to patch entergame.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_actionbar/game_actionbar.lua").exists) {
+          var ab = FS.readFile("/modules/game_actionbar/game_actionbar.lua", { encoding: "utf8" });
+          ab = ab.replace(
+            "setupActionBar()\n        loadActionBar()",
+            "setupActionBar()\n        loadActionBar()\n        setActionBarVisible(true)"
+          );
+          FS.writeFile("/modules/game_actionbar/game_actionbar.lua", ab);
+        }
+      } catch (err) {
+        console.warn("Failed to patch game_actionbar.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_bottommenu/bottommenu.otui").exists) {
+          var bm = FS.readFile("/modules/client_bottommenu/bottommenu.otui", { encoding: "utf8" });
+          bm = bm.replace("text: OTClient Redemption", "text: " + String(cfg.serverName || "OTServer"));
+          FS.writeFile("/modules/client_bottommenu/bottommenu.otui", bm);
+        }
+      } catch (err) {
+        console.warn("Failed to patch bottommenu.otui:", err);
+      }
+    }
+
+    function startGame() {
+      document.getElementById("start").style.display = "none";
+      document.getElementById("title-text").textContent = "";
+      patchVirtualFiles();
+      callMain();
+      canvas.focus();
+
+      document.addEventListener("touchstart", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchmove", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchend", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("keydown", function(e) {
+        if (e.code === "NumpadEnter") {
+          e.preventDefault();
+          if (e.repeat) return;
+          var downEv = new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true });
+          window.dispatchEvent(downEv);
+          return;
+        }
+        if (e.key === "Enter" && e.repeat) {
+          e.preventDefault();
+          return;
+        }
+        if (/^F([1-9]|1[0-2])$/.test(e.key) || e.key === "Alt" || e.key === "Tab" || e.key === "Backspace" ||
+            e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+        }
+        if (e.ctrlKey && !e.altKey && !e.metaKey) {
+          var k = e.key.toLowerCase();
+          if ("kglhpsfmbodiuq".indexOf(k) !== -1) {
+            e.preventDefault();
+          }
+        }
+      });
+      document.addEventListener("keyup", function(e) {
+        if (e.code === "NumpadEnter") {
+          e.preventDefault();
+          var upEv = new KeyboardEvent("keyup", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true });
+          window.dispatchEvent(upEv);
+        }
+      });
+    }
+
+    var Module = {
+      locateFile: function(path) {
+        var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
+        return window.location.origin + base + "/" + path;
+      },
+      websocket: {
+        url: function(addr, port) {
+          var wsProto = window.location.protocol === "https:" ? "wss://" : "ws://";
+          return wsProto + window.location.host + "/ws/" + port;
+        },
+        subprotocol: "binary"
+      },
+      preRun: [
+        function() {
+          addRunDependency("syncfs");
+          if (!FS.analyzePath("/user").exists) {
+            FS.mkdir("/user");
+          }
+          FS.mount(IDBFS, { autoPersist: true }, "/user");
+          FS.syncfs(true, function(err) {
+            if (err) Module.printErr(err);
+            removeRunDependency("syncfs");
+          });
+        },
+        function() {
+          addRunDependency("custom_bg");
+          fetch("background.png")
+            .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+            .then(function(buf) {
+              if (buf) customBgBytes = new Uint8Array(buf);
+              removeRunDependency("custom_bg");
+            })
+            .catch(function() { removeRunDependency("custom_bg"); });
+        },
+        function() {
+          FS.mkdirTree("/data/things/" + (cfg.clientVersion || 1100));
+          var ver = cfg.clientVersion || 1100;
+          FS.createPreloadedFile("/data/things/" + ver, "Tibia.dat", "things/" + ver + "/Tibia.dat", true, false);
+          FS.createPreloadedFile("/data/things/" + ver, "Tibia.spr", "things/" + ver + "/Tibia.spr", true, false);
+        }
+      ],
+      postRun: [],
+      print: function() {
+        console.log(Array.prototype.slice.call(arguments).join(" "));
+      },
+      printErr: function() {
+        console.error(Array.prototype.slice.call(arguments).join(" "));
+      },
+      canvas: canvas,
+      setStatus: function(text) {
+        var statusEl = document.getElementById("title-text");
+        if (text.includes("Running...")) {
+          statusEl.textContent = "Pronto! Clique para iniciar.";
+          document.getElementById("start").style.display = "block";
+        } else if (text.includes("Downloading data...")) {
+          var m = text.match(/\((.*?)\)/);
+          if (m) {
+            var parts = m[1].split("/");
+            var pct = Math.floor((Number(parts[0]) / Number(parts[1])) * 100);
+            statusEl.textContent = "Baixando arquivos do cliente: " + pct + "%";
+          } else {
+            statusEl.textContent = "Baixando arquivos do cliente...";
+          }
+        } else if (text) {
+          statusEl.textContent = text;
+        }
+      },
+      monitorRunDependencies: function(left) {
+        var statusEl = document.getElementById("title-text");
+        if (left > 0) {
+          statusEl.textContent = "Inicializando recursos (" + left + ")...";
+        }
+      }
+    };
+
+    window.onerror = function(msg, url, line, col, err) {
+      console.error("WebClient error:", msg, err && err.stack ? err.stack : "");
+    };
+    window.addEventListener("unhandledrejection", function(ev) {
+      console.error("WebClient rejection:", ev.reason);
+    });
+    if (!window.crossOriginIsolated) {
+      document.getElementById("title-text").textContent =
+        "Aviso: navegador sem SharedArrayBuffer (use HTTPS ou localhost/127.0.0.1).";
+    }
+  </script>
+  <script async src="otclient.js?v=2"></script>
+</body>
+</html>
