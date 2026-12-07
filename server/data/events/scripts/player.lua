@@ -279,7 +279,7 @@ end
 
 function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, toCylinder)
 	if item:getActionId() == 50726 then
-		self:sendCancelMessage("Este ba˙ n„o pode ser movido.")
+		self:sendCancelMessage("Este ba√∫ n√£o pode ser movido.")
 		return false
 	end
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
@@ -295,7 +295,7 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 			end
 		end
 		if not allowed then
-			self:sendCancelMessage("Este item È pessoal e n„o pode ser jogado fora.")
+			self:sendCancelMessage("Este item √© pessoal e n√£o pode ser jogado fora.")
 			return false
 		end
 	end
@@ -610,7 +610,7 @@ end
 
 function Player:onTradeRequest(target, item)
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
-		self:sendCancelMessage("Este item È pessoal e n„o pode ser trocado.")
+		self:sendCancelMessage("Este item √© pessoal e n√£o pode ser trocado.")
 		return false
 	end
 	return true
@@ -975,7 +975,7 @@ function Player:onGainExperience(source, exp, rawExp)
 		if details.isLockedRook8 then
 			return exp
 		end
-		exp = exp * details.stageRate
+		exp = exp * details.stageMultiplier * details.nonStaminaBonusMultiplier
 	else
 		exp = exp * Game.getExperienceStage(self:getLevel())
 	end

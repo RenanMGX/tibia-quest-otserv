@@ -1,9 +1,9 @@
 local config = {
 	[0] = {
-		--club, coat
-		items = {{2382, 1}, {2650, 1}},
-		--container rope, shovel, red apple
-		container = {{2120, 1}, {2554, 1}, {2674, 2}}
+		-- mace, coat, leather boots, copper shield
+		items = {{2398, 1}, {2651, 1}, {2643, 1}, {2530, 1}},
+		-- rope
+		container = {{2120, 1}}
 	},	
 	[1] = {
 		--equipment spellbook, wand of vortex, magician's robe, mage hat, studded legs, leather boots, scarf
