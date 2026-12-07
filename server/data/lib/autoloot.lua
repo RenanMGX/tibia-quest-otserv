@@ -778,6 +778,25 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 	return true
 end
 
+local COIN_UPGRADES = {
+	{ fromId = 2148, toId = 2152, rate = 100 }, -- 100 gold -> 1 platinum
+	{ fromId = 2152, toId = 2160, rate = 100 }, -- 100 platinum -> 1 crystal
+}
+
+local function convertPlayerCoins(player)
+	for i = 1, #COIN_UPGRADES do
+		local rule = COIN_UPGRADES[i]
+		local count = player:getItemCount(rule.fromId)
+		local upgraded = math.floor(count / rule.rate)
+		if upgraded > 0 then
+			local toRemove = upgraded * rule.rate
+			if player:removeItem(rule.fromId, toRemove) then
+				player:addItem(rule.toId, upgraded)
+			end
+		end
+	end
+end
+
 local function lootContainerRecursive(player, container, listSet, goldEnabled, summary)
 	for i = container:getSize() - 1, 0, -1 do
 		local item = container:getItem(i)
@@ -804,6 +823,9 @@ local function lootContainerRecursive(player, container, listSet, goldEnabled, s
 						summary.order[#summary.order + 1] = itemId
 					end
 					summary.entries[itemId].count = summary.entries[itemId].count + count
+					if coinValue then
+						summary.lootedCoins = true
+					end
 				else
 					summary.failedCount = summary.failedCount + 1
 				end
@@ -856,10 +878,15 @@ function AutoLoot.scanCorpse(playerId, pos, expectedCorpseId, monsterName)
 	local summary = {
 		entries = {},
 		order = {},
-		failedCount = 0
+		failedCount = 0,
+		lootedCoins = false
 	}
 
 	lootContainerRecursive(player, corpse, listSet, goldEnabled, summary)
+
+	if goldEnabled and summary.lootedCoins then
+		convertPlayerCoins(player)
+	end
 
 	if #summary.order > 0 and AutoLoot.isEffectEnabled(player) then
 		pos:sendMagicEffect(CONST_ME_MAGIC_GREEN)
