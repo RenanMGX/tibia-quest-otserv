@@ -60,6 +60,14 @@ function onStartup()
 		math.randomseed(os.time())
 		if math.random(100) <= yasirChance then
 			local randTown = config[math.random(#config)]
+			local mapPath = 'data/world/yasir/' .. randTown.mapName .. '.otbm'
+			local mapFile = io.open(mapPath, 'r')
+			if not mapFile then
+				print('>> Yasir: map file not found (' .. mapPath .. '), skipping.')
+				return true
+			end
+			mapFile:close()
+
 			print('>> Yasir: '.. randTown.mapName ..'. ')
 			iterateArea(
 				function(position)

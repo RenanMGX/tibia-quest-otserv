@@ -1138,24 +1138,14 @@
 	<!-- Custom / Ported Systems -->
 	<action fromaid="15150" toaid="15151" script="ctf.lua" />
 	<action itemid="2555" script="crafting.lua"/>
-	<action itemid="22846" script="other/oramond_tp.lua"/>
-	<action itemid="23669" script="other/oramond_bueros.lua"/>
-	<action itemid="23668" script="other/oramond_escadas.lua"/>
 	<action itemid="19192" script="skeleton.lua"/>
 	<action itemid="8981" script="exp.lua"/>
 	<action itemid="16101" script="other/premiumscroll.lua" />
 	<action itemid="13030" script="other/change_sex.lua"/>
 	<action itemid="12544" script="other/stamina_refuel.lua"/>
 	<action itemid="11144" script="other/frag_remover.lua"/>
-	<action itemid="24763" script="addons/modalMD1.lua"/>
-	<action itemid="26194" script="addons/VibrantEgg.lua"/>
-	<action uniqueid="9511" script="quests/oramond/darkTrail.lua"/>
-	<action itemid="22604" script="prison/silver.lua"/>
-	<action itemid="22605" script="prison/copper.lua"/>
-	<action itemid="22606" script="prison/bronze.lua"/>
 	<action actionid="50725" script="rookgaard/oracle_scroll.lua" />
 	<action actionid="50726" script="rookgaard/sewer_torch_chest.lua" />
-	<action fromid="23475" toid="23478" script="oramond/totakeroots.lua" />
 	<action uniqueid="3152" script="flor.lua" />
 	<action itemid="24683" script="vipbless.lua"/>
 	<action itemid="21399" script="other/eventshop.lua" />

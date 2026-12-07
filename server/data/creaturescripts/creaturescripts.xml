@@ -186,10 +186,12 @@
 	<event type="modalwindow" name="modalMD1" script="custom/modalMD1.lua"/>
 	<event type="modalwindow" name="VibrantEgg" script="custom/VibrantEgg.lua"/>
 	<event type="login" name="bless1" script="freeblesslowlevel.lua"/>
+	<!-- Legacy BattleField (substituido por BFPrepareDeath/BFHealthChange/BFManaChange/BFLogout)
 	<event type="login" name="battleflogin" script="others/battlefield.lua"/>
 	<event type="preparedeath" name="battledeath" script="others/battlefield.lua"/>
 	<event type="login" name="battleflogin1" script="others/battlefield1.lua"/>
 	<event type="preparedeath" name="battledeath1" script="others/battlefield1.lua"/>
+	-->
 	<event type="login" name="AddonsMounts" script="others/addons-montarias.lua"/>
 	<event type="kill" name="AutoLoot" script="others/autoloot.lua" />
 	<event type="modalwindow" name="AutoLootModal" script="others/autoloot.lua" />

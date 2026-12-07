@@ -52,7 +52,7 @@
 	<globalevent name="autoBroadcast" interval="900000" script="autobroadcast.lua"/>
 
 	<!-- Custom / Ported Systems -->
-	<globalevent name="text" interval="4550" script="text.lua"/>
+	<globalevent name="text_custom" interval="4550" script="text.lua"/>
 	<globalevent name="TutorSalary" interval="60000" script="tutor_salary.lua"/>
 	<globalevent name="shopguild" interval="30000" script="others/shopguild.lua"/>
 	<globalevent name="oramondTPS" type="startup" script="Novos/oramondTPS.lua"/>
@@ -76,10 +76,12 @@
 	<globalevent name="Capture The Flag1" time="16:00:00" script="capture.lua" />
 	<globalevent name="BF_01" time="20:00:00" script="bf_start.lua" />
 	<globalevent name="Last Man Standing" time="18:00:00" script="lms.lua"/>
+	<!-- Legacy BattleField (substituido por BF_01 / data/lib/battlefield.lua)
 	<globalevent type="startup" name="NoBugBattle" script="battlefield/battlefieldstart.lua"/>
-	<globalevent type="startup" name="NoBugBattle1" script="battlefield/battlefieldstart1.lua"/> <!-- 16:00 -->
+	<globalevent type="startup" name="NoBugBattle1" script="battlefield/battlefieldstart1.lua"/>
 	<globalevent interval="55000" name="BattleField" script="battlefield/battlefieldthink.lua"/>
 	<globalevent interval="56000" name="BattleField1" script="battlefield/battlefieldthink1.lua"/>
+	-->
 	<globalevent type="startup" name="SystemControlStartup" script="others/system_control.lua" />
 	<globalevent name="SystemControlPoll" interval="10000" script="others/system_control.lua" />
 	<globalevent name="SeasonalAtmosphere" interval="2000" script="others/seasonal_atmosphere.lua" />
