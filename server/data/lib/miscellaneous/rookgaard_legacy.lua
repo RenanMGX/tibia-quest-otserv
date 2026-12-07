@@ -288,11 +288,57 @@ function RookgaardLegacy.removeOracleScroll(player)
 	return removed
 end
 
--- Remove todos os itens equipados e mochilas de Rookgaard antes de entregar os itens de main.
+local COIN_VALUES = {
+	[2148] = 1,     -- Gold Coin
+	[2152] = 100,   -- Platinum Coin
+	[2160] = 10000, -- Crystal Coin
+}
+
+local function sumCoinsInItem(item)
+	if not item then
+		return 0
+	end
+	local total = 0
+	local value = COIN_VALUES[item:getId()]
+	if value then
+		total = total + (value * item:getCount())
+	end
+	if item:isContainer() then
+		local subItems = item:getItems(true)
+		if subItems then
+			for _, subItem in ipairs(subItems) do
+				local subValue = COIN_VALUES[subItem:getId()]
+				if subValue then
+					total = total + (subValue * subItem:getCount())
+				end
+			end
+		end
+	end
+	return total
+end
+
+function RookgaardLegacy.depositAllCoins(player)
+	if not player then
+		return 0
+	end
+	local totalGold = 0
+	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
+		totalGold = totalGold + sumCoinsInItem(player:getSlotItem(slot))
+	end
+	if totalGold > 0 then
+		player:setBankBalance(player:getBankBalance() + totalGold)
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE,
+			string.format("[Banco] Suas moedas de Rookgaard (%d gold coins) foram depositadas automaticamente na sua conta bancária antes da viagem.", totalGold))
+	end
+	return totalGold
+end
+
+-- Deposita todas as moedas no banco e depois remove os itens de Rookgaard antes de entregar os de main.
 function RookgaardLegacy.clearInventory(player)
 	if not player then
 		return false
 	end
+	RookgaardLegacy.depositAllCoins(player)
 	RookgaardLegacy.removeOracleScroll(player)
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
