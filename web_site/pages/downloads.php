@@ -3,6 +3,11 @@
 $clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '11.71');
 $serverName = htmlspecialchars($config['server']['serverName'] ?? 'OTServer');
 $exeName = $serverName . '-' . $clientVersion . '.exe';
+$isWebClientOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1;
+$webClientBtnAttrs = $isWebClientOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"';
+$webClientBtnClass = $isWebClientOnline ? '' : ' is-disabled';
+$webClientBtnLabel = $isWebClientOnline ? 'Jogar no Navegador' : 'Servidor Offline';
+$webClientBtnTitle = $isWebClientOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento';
 $main_content .= '
 <div class="TableContainer">
 	<div class="Table1">
@@ -20,9 +25,9 @@ $main_content .= '
 				</tr>
 				<tr>
 					<td style="text-align:center;padding:8px 0 12px 0;">
-						<a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--hero">
+						<a ' . $webClientBtnAttrs . ' class="tibia-play-btn tibia-play-btn--hero' . $webClientBtnClass . '" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar no Navegador" data-offline-label="Servidor Offline" title="' . $webClientBtnTitle . '">
 							<span class="tibia-play-btn-icon">&#9654;</span>
-							<span>Jogar no Navegador</span>
+							<span class="tibia-play-btn-label">' . $webClientBtnLabel . '</span>
 						</a>
 						<div style="margin-top:8px;">
 							<a href="/download/client.zip">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>

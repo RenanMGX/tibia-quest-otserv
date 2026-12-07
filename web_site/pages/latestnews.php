@@ -1,5 +1,13 @@
 <?php
 // News page & admin posting handlers
+$isWebClientOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1;
+$webClientHeroAttrs = $isWebClientOnline
+	? 'href="/play/" target="_blank" rel="noopener"'
+	: 'aria-disabled="true"';
+$webClientHeroClass = $isWebClientOnline ? '' : ' is-disabled';
+$webClientHeroLabel = $isWebClientOnline ? 'Jogar no Navegador' : 'Servidor Offline';
+$webClientHeroNote = $isWebClientOnline ? '100% Online &bull; Sem Download' : 'Servidor Offline';
+$webClientHeroTitle = $isWebClientOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento';
 $main_content .= '
 <div class="TableContainer" style="margin-bottom: 14px;">
 	<div class="Table1">
@@ -26,11 +34,11 @@ $main_content .= '
 					</div>
 				</div>
 				<div class="webclient-hero-cta">
-					<a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--hero">
+					<a ' . $webClientHeroAttrs . ' class="tibia-play-btn tibia-play-btn--hero' . $webClientHeroClass . '" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar no Navegador" data-offline-label="Servidor Offline" title="' . $webClientHeroTitle . '">
 						<span class="tibia-play-btn-icon">&#9654;</span>
-						<span>Jogar no Navegador</span>
+						<span class="tibia-play-btn-label">' . $webClientHeroLabel . '</span>
 					</a>
-					<div class="webclient-hero-note">100% Online &bull; Sem Download</div>
+					<div class="webclient-hero-note" data-webclient-note="1" data-online-text="100% Online • Sem Download" data-offline-text="Servidor Offline">' . $webClientHeroNote . '</div>
 				</div>
 			</div>
 		</div>

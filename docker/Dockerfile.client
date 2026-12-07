@@ -41,6 +41,9 @@ RUN printf 'window.OTSERVER_WEB_CONFIG = {\n  serverName: "%s",\n  host: "%s",\n
     "${GAME_SERVER_NAME}" "${GAME_PUBLIC_HOST}" "${GAME_LOGIN_PORT}" \
     > /usr/share/nginx/html/play/config.js
 
+# Pre-compress heavy Web Client assets at build time so Nginx serves .gz with zero runtime CPU
+RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" \) ! -name "config.js" -exec gzip -k -9 {} +
+
 COPY docker/client/ws_proxy.py /usr/local/bin/ws_proxy.py
 COPY docker/client/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh /usr/local/bin/ws_proxy.py && chmod +x /entrypoint.sh

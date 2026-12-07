@@ -2475,6 +2475,30 @@ border-color: #C6D880;
   transition-duration: 0.06s;
 }
 
+.tibia-play-btn.is-disabled,
+.tibia-play-btn.is-disabled:hover,
+.tibia-play-btn.is-disabled:focus-visible,
+.tibia-play-btn.is-disabled:active {
+  background-image: url(images/buttons/sbutton_green.gif);
+  filter: grayscale(88%) brightness(0.62);
+  color: #b8aea0 !important;
+  border-color: #4f463d;
+  cursor: not-allowed;
+  transform: none;
+  animation: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tibia-play-btn.is-disabled::before {
+  display: none;
+}
+
+.tibia-play-btn.is-disabled .tibia-play-btn-icon,
+.tibia-play-btn.is-disabled:hover .tibia-play-btn-icon {
+  color: #9e9487;
+  transform: none;
+}
+
 .tibia-play-btn-icon {
   display: inline-block;
   font-size: 1.05em;

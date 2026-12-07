@@ -80,10 +80,15 @@ void ProtocolLogin::addWorldInfo(OutputMessage_ptr& output, const std::string& a
 void ProtocolLogin::getCastingStreamsList(const std::string& password, uint16_t version)
 {
 	//dispatcher thread
+	const auto& casts = ProtocolGame::getLiveCasts();
+	if (casts.empty()) {
+		disconnectClient("Account name and password are required.", version);
+		return;
+	}
+
 	auto output = OutputMessagePool::getOutputMessage();
 	addWorldInfo(output, "", password, version, true);
 
-	const auto& casts = ProtocolGame::getLiveCasts();
 	output->addByte(casts.size());
 	std::ostringstream entry;
 	for (const auto& cast : casts) {

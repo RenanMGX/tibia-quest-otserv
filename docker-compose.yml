@@ -175,7 +175,7 @@ services:
       GAME_TCP_HOST: otserver-game
       GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
       GAME_WORLD_PORT: ${GAME_WORLD_PORT:-7172}
-    cpu_shares: 256
+    cpu_shares: 1024
     networks:
       - otserver-net
     restart: unless-stopped

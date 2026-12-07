@@ -134,9 +134,10 @@ function showSpoiler(obj)
 <div id="HeaderArtworkDiv" style="background-image:url(<?PHP echo $layout_name; ?>/images/header/background-artwork.jpg);"></div>
 <div id="Bodycontainer">
 <div id="MobileHeader">
+  <?PHP $isWebClientServerOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1; ?>
   <button type="button" id="MobileMenuToggle" aria-expanded="false" aria-controls="MenuColumn" onclick="toggleMobileMenu()">&#9776; Menu</button>
   <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo htmlspecialchars($config['site']['serverName'], ENT_QUOTES, 'UTF-8'); ?></a>
-  <a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--mobile"><span class="tibia-play-btn-icon">&#9654;</span><span>Jogar</span></a>
+  <a <?PHP echo $isWebClientServerOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--mobile<?PHP echo $isWebClientServerOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar" data-offline-label="Offline" title="<?PHP echo $isWebClientServerOnline ? 'Jogar direto pelo navegador' : 'Servidor offline no momento'; ?>"><span class="tibia-play-btn-icon">&#9654;</span><span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar' : 'Offline'; ?></span></a>
   <?PHP
     $mobileOnlineHref = (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
   ?>
@@ -170,11 +171,11 @@ function showSpoiler(obj)
   <div id="WebClientTop" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-top.gif);"></div>
   <div id="WebClientBorderLeft" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
   <div id="WebClientInner" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/loginbox/loginbox-textfield-background.gif);">
-    <a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--sidebar" title="Jogar direto pelo navegador sem download">
+    <a <?PHP echo $isWebClientServerOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--sidebar<?PHP echo $isWebClientServerOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar Web" data-offline-label="Offline" title="<?PHP echo $isWebClientServerOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento'; ?>">
       <span class="tibia-play-btn-icon">&#9654;</span>
-      <span>Jogar Web</span>
+      <span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar Web' : 'Offline'; ?></span>
     </a>
-    <div class="WebClientSubtext">Sem Download (Browser)</div>
+    <div class="WebClientSubtext" data-webclient-note="1" data-online-text="Sem Download (Browser)" data-offline-text="Servidor Offline"><?PHP echo $isWebClientServerOnline ? 'Sem Download (Browser)' : 'Servidor Offline'; ?></div>
   </div>
   <div id="WebClientBorderRight" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
   <div id="WebClientBottom" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif);"></div>
@@ -876,6 +877,67 @@ function toggleMobileMenu() {
     toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 }
+
+(function() {
+  function applyWebClientStatus(isOnline) {
+    var btns = document.querySelectorAll('.tibia-play-btn[data-webclient-btn="1"]');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var labelEl = btn.querySelector('.tibia-play-btn-label');
+      var onlineLabel = btn.getAttribute('data-online-label') || 'Jogar no Navegador';
+      var offlineLabel = btn.getAttribute('data-offline-label') || 'Servidor Offline';
+      var playHref = btn.getAttribute('data-play-href') || '/play/';
+
+      if (isOnline) {
+        btn.classList.remove('is-disabled');
+        btn.setAttribute('aria-disabled', 'false');
+        btn.setAttribute('href', playHref);
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener');
+        btn.setAttribute('title', 'Jogar direto pelo navegador sem download');
+        if (labelEl) labelEl.textContent = onlineLabel;
+      } else {
+        btn.classList.add('is-disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.removeAttribute('href');
+        btn.removeAttribute('target');
+        btn.setAttribute('title', 'Servidor offline no momento');
+        if (labelEl) labelEl.textContent = offlineLabel;
+      }
+    }
+
+    var notes = document.querySelectorAll('[data-webclient-note="1"]');
+    for (var j = 0; j < notes.length; j++) {
+      var note = notes[j];
+      var text = isOnline ? note.getAttribute('data-online-text') : note.getAttribute('data-offline-text');
+      if (text !== null) note.textContent = text;
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.tibia-play-btn[data-webclient-btn="1"]') : null;
+    if (btn && btn.classList.contains('is-disabled')) {
+      e.preventDefault();
+    }
+  });
+
+  function pollServerStatus() {
+    if (typeof fetch !== 'function') return;
+    fetch('server_status.php?_=' + Date.now(), { cache: 'no-store' })
+      .then(function(res) { return res.ok ? res.json() : null; })
+      .then(function(data) {
+        if (data && typeof data.online === 'boolean') {
+          applyWebClientStatus(data.online);
+        }
+      })
+      .catch(function() {});
+  }
+
+  setInterval(pollServerStatus, 15000);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) pollServerStatus();
+  });
+})();
 </script>
 <script type="text/javascript" src="<?PHP echo $layout_name; ?>/seasonal.js?v=20261206"></script>
 </body>

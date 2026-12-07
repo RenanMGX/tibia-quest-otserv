@@ -57,17 +57,22 @@ function sendError($msg){
 	$result = json_decode($request, true);
 
 # account infos
-	$accountName = $result["accountname"];
-	$password = $result["password"];
+	$accountName = isset($result["accountname"]) ? trim((string) $result["accountname"]) : '';
+	$password = isset($result["password"]) ? (string) $result["password"] : '';
 # game port
 	$port = 7172;
+
+if ($accountName === '')
+	sendError("Account name and password are required.");
 
 # check if player wanna see cast list
 if (strtolower($accountName) == "cast")
 	$isCasting = true;
+if (!$isCasting && $password === '')
+	sendError("Account name and password are required.");
 if ($isCasting) {
 	$casts = $SQL->query("SELECT `player_id` FROM `live_casts`")->fetchAll();
-	if (count($casts[0]) == 0)
+	if (count($casts) == 0)
 		sendError("There is no live casts right now!");
 	foreach($casts as $cast) {
 		$character = new Player();

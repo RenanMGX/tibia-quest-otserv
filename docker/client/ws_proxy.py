@@ -5,6 +5,7 @@ import asyncio
 import base64
 import hashlib
 import os
+import socket
 import struct
 
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
@@ -112,6 +113,14 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
         tcp_reader, tcp_writer = await asyncio.wait_for(
             asyncio.open_connection(TARGET_HOST, target_port), timeout=10.0
         )
+
+        for writer in (ws_writer, tcp_writer):
+            sock = writer.get_extra_info("socket")
+            if sock is not None:
+                try:
+                    sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+                except OSError:
+                    pass
 
         ws_writer.write("\r\n".join(resp).encode("ascii"))
         await ws_writer.drain()

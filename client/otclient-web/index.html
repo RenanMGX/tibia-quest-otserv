@@ -39,32 +39,11 @@
       pointer-events: none;
       user-select: none;
     }
-    #start {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 3;
-      display: none;
-      padding: 14px 32px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(180deg, #b8862d, #7a5414);
-      border: 2px solid #e6c278;
-      border-radius: 6px;
-      cursor: pointer;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.65);
-    }
-    #start:hover {
-      filter: brightness(1.1);
-    }
   </style>
   <script src="config.js"></script>
 </head>
 <body>
   <div class="hud-status" id="title-text">Carregando...</div>
-  <button id="start" onclick="startGame()">Entrar no Jogo</button>
   <canvas class="backbuffer" id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
 
   <script>
@@ -99,6 +78,7 @@
 
     var canvas = document.getElementById("canvas");
     var customBgBytes = null;
+    var gameStarted = false;
 
     function patchVirtualFiles() {
       try {
@@ -202,7 +182,8 @@
     }
 
     function startGame() {
-      document.getElementById("start").style.display = "none";
+      if (gameStarted) return;
+      gameStarted = true;
       document.getElementById("title-text").textContent = "";
       patchVirtualFiles();
       callMain();
@@ -284,7 +265,11 @@
           FS.createPreloadedFile("/data/things/" + ver, "Tibia.spr", "things/" + ver + "/Tibia.spr", true, false);
         }
       ],
-      postRun: [],
+      postRun: [
+        function() {
+          startGame();
+        }
+      ],
       print: function() {
         console.log(Array.prototype.slice.call(arguments).join(" "));
       },
@@ -295,8 +280,7 @@
       setStatus: function(text) {
         var statusEl = document.getElementById("title-text");
         if (text.includes("Running...")) {
-          statusEl.textContent = "Pronto! Clique para iniciar.";
-          document.getElementById("start").style.display = "block";
+          statusEl.textContent = "Iniciando cliente...";
         } else if (text.includes("Downloading data...")) {
           var m = text.match(/\((.*?)\)/);
           if (m) {
