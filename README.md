@@ -23,7 +23,84 @@ Servidor Open Tibia completo com servidor de jogo, website em PHP e banco MySQL,
 - Git
 - PowerShell no Windows, para inicializar o `.env` com o script do projeto
 
-## Inicio rapido
+## Deploy em VPS (Primeira Vez - Ordem dos Comandos do Makefile)
+
+Siga esta ordem exata ao subir o servidor em uma VPS Linux (Ubuntu/Debian) pela primeira vez usando o `Makefile`:
+
+1. **Instalar Git, Make e Docker (se a VPS estiver limpa):**
+
+```bash
+sudo apt-get update && sudo apt-get install -y git make curl
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+2. **Clonar o repositório na branch `otserv-11.90`:**
+
+```bash
+git clone -b otserv-11.90 https://github.com/RenanMGX/otserv_project.git
+cd otserv_project
+```
+
+3. **Gerar o `.env` e configurar domínio/IP público e credenciais:**
+
+```bash
+make env-init
+nano .env
+```
+
+Ajuste no `.env` pelo menos:
+- `GAME_PUBLIC_HOST`: IP público ou domínio da VPS (usado também para gerar o cliente);
+- `GAME_URL`: URL completa do site (ex: `https://seudominio.com`);
+- `ADMIN_OWNER_ACCOUNT_NAME`, `ADMIN_TYPE`: credenciais do administrador;
+- `COMPOSE_PROJECT_NAME=otserver-1190`.
+
+4. **(Opcional) Detectar Traefik externo na VPS, se houver:**
+
+```bash
+make traefik-detect
+```
+
+5. **Garantir a pasta isolada do banco desta branch e validar o Compose:**
+
+```bash
+mkdir -p data/mysql_1190
+make validate
+```
+
+6. **Abrir apenas as portas necessárias no firewall (nunca exponha `3306`):**
+
+```bash
+sudo ufw allow 22,80,443,7171,7172,7173/tcp
+sudo ufw enable
+```
+
+7. **Compilar e subir os containers na ordem do Makefile:**
+
+```bash
+make deploy-vps
+```
+
+*(Ou use `make build-up` para compilar e subir todos os serviços diretamente, ou `make quickstart`.)*
+
+8. **Verificar status, saúde e logs do servidor:**
+
+```bash
+make status
+make test
+make logs-game
+```
+
+9. **Criar a conta administrativa (GOD):**
+
+```bash
+docker compose exec otserver-game admin create godadmin "SenhaForteAqui" admin@seudominio.com
+```
+
+> **Alternando entre branches (`otserv-10.98` e `otserv-11.90`):** esta branch usa o projeto `otserver-1190` e salva o banco em `data/mysql_1190/` (não versionado no Git), sem conflitar com `data/mysql/` da branch `10.98`. Antes de trocar de branch com `git checkout`, execute `make down`.
+
+## Inicio rapido (Local)
 
 Windows:
 
@@ -131,7 +208,7 @@ O grupo de super administrador usa `ADMIN_TYPE=9999`. Altere a senha imediatamen
 
 ## Backup e restauracao
 
-O banco MySQL usa uma pasta bind-mounted em `data/mysql`. Scripts de backup para Windows e Linux/macOS tambem estao incluidos:
+O banco MySQL desta branch (`otserv-11.90`) usa uma pasta bind-mounted isolada em `data/mysql_1190`. Scripts de backup para Windows e Linux/macOS tambem estao incluidos:
 
 ```bash
 # Linux/macOS
@@ -177,7 +254,7 @@ docker compose restart otserver-db
 docker compose ps
 ```
 
-Nao use `docker compose down -v` ou remova `data/mysql` sem confirmar um backup. Esses comandos podem apagar dados persistentes.
+Nao use `docker compose down -v` ou remova `data/mysql_1190` sem confirmar um backup. Esses comandos podem apagar dados persistentes.
 
 ### Game server nao responde
 
