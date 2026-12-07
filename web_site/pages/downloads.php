@@ -19,10 +19,14 @@ $main_content .= '
 					</td>
 				</tr>
 				<tr>
-					<td style="text-align:center;">
-						<a href="/download/client.zip">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
-						&nbsp;|&nbsp;
-						<a href="/play/" target="_blank"><b>Jogar no Navegador (Sem Download)</b></a>
+					<td style="text-align:center;padding:8px 0 12px 0;">
+						<a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--hero">
+							<span class="tibia-play-btn-icon">&#9654;</span>
+							<span>Jogar no Navegador</span>
+						</a>
+						<div style="margin-top:8px;">
+							<a href="/download/client.zip">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
+						</div>
 					</td>
 				</tr>
 				<tr>

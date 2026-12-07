@@ -2400,3 +2400,238 @@ border-color: #C6D880;
 #MobileHeader {
   display: none;
 }
+
+/* =========================================================
+ * WEB CLIENT PLAY BUTTON & SIDEBAR / HERO BOX (TIBIA STYLE)
+ * ========================================================= */
+@keyframes tibiaPlayGlow {
+  0%, 100% {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 8px rgba(255, 204, 77, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+  50% {
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 215, 95, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+}
+
+.tibia-play-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-sizing: border-box;
+  background-image: url(images/buttons/sbutton_green.gif);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  border: 1px solid #8a6d3b;
+  border-radius: 3px;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-weight: bold;
+  color: #ffe8a3 !important;
+  text-decoration: none !important;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 0 6px rgba(0, 0, 0, 0.9);
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.18s ease, color 0.16s ease;
+}
+
+.tibia-play-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -130%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent 0%, rgba(255, 244, 196, 0.42) 50%, transparent 100%);
+  transform: skewX(-20deg);
+  transition: left 0.52s ease;
+  pointer-events: none;
+}
+
+.tibia-play-btn:hover,
+.tibia-play-btn:focus-visible {
+  background-image: url(images/buttons/sbutton_green_over.gif);
+  color: #ffffff !important;
+  border-color: #ffd56b;
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.08);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.7), 0 0 14px rgba(255, 210, 80, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  outline: none;
+}
+
+.tibia-play-btn:hover::before,
+.tibia-play-btn:focus-visible::before {
+  left: 140%;
+}
+
+.tibia-play-btn:active {
+  transform: translateY(2px) scale(0.96);
+  filter: brightness(0.88);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), inset 0 2px 6px rgba(0, 0, 0, 0.65);
+  transition-duration: 0.06s;
+}
+
+.tibia-play-btn-icon {
+  display: inline-block;
+  font-size: 1.05em;
+  line-height: 1;
+  color: #ffd56b;
+  transition: transform 0.18s ease;
+}
+
+.tibia-play-btn:hover .tibia-play-btn-icon {
+  transform: translateX(2px) scale(1.12);
+}
+
+.tibia-play-btn--sidebar {
+  width: 148px;
+  height: 32px;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  padding: 0 6px;
+}
+
+.tibia-play-btn--hero {
+  min-width: 225px;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  animation: tibiaPlayGlow 2.8s ease-in-out infinite;
+}
+
+.tibia-play-btn--hero:hover {
+  animation: none;
+}
+
+.tibia-play-btn--mobile {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+/* Sidebar Box (matches #Loginbox Tibia frame) */
+#WebClientBox {
+  position: relative;
+  left: 5px;
+  width: 170px;
+  margin-top: 0px;
+  margin-bottom: 36px;
+}
+
+#WebClientBox #WebClientTop {
+  position: absolute;
+  left: -5px;
+  top: -12px;
+  height: 12px;
+  width: 180px;
+  background-repeat: no-repeat;
+}
+
+#WebClientBox .WebClientBorder {
+  position: absolute;
+  top: 0px;
+  height: 100%;
+  width: 8px;
+  background-repeat: repeat-y;
+  z-index: 10;
+}
+
+#WebClientBox #WebClientBorderLeft {
+  left: 0px;
+}
+
+#WebClientBox #WebClientBorderRight {
+  right: 0px;
+}
+
+#WebClientBox #WebClientInner {
+  position: relative;
+  margin: 0 5px;
+  padding: 6px 4px 7px 4px;
+  text-align: center;
+  background-repeat: repeat-y;
+  background-size: 100% auto;
+}
+
+#WebClientBox .WebClientSubtext {
+  margin-top: 4px;
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 9px;
+  font-weight: bold;
+  color: #f3d082;
+  text-shadow: 1px 1px 0 #000;
+  letter-spacing: 0.2px;
+}
+
+#WebClientBox #WebClientBottom {
+  position: absolute;
+  bottom: -12px;
+  left: -5px;
+  height: 12px;
+  width: 180px;
+  background-repeat: no-repeat;
+}
+
+/* Home Page Hero Card inside Tibia Table1 */
+.webclient-hero-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 14px;
+  background: linear-gradient(to bottom, #f5e6cf, #dfc8a6);
+  border: 1px solid #faf0d7;
+}
+
+.webclient-hero-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.webclient-hero-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border: 2px solid #5a2800;
+  border-radius: 4px;
+  background-color: #1c130c;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.webclient-hero-title {
+  margin: 0 0 4px 0;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: bold;
+  color: #5a2800;
+}
+
+.webclient-hero-desc {
+  margin: 0;
+  font-family: Verdana, Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #4a2408;
+}
+
+.webclient-hero-cta {
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.webclient-hero-note {
+  margin-top: 4px;
+  font-family: Verdana, Arial, sans-serif;
+  font-size: 10px;
+  font-weight: bold;
+  color: #5a2800;
+}

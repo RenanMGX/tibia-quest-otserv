@@ -46,8 +46,8 @@ if(!defined('INITIALIZED'))
   <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/server.ico" type="image/x-icon">
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <?PHP echo $layout_header; ?>
-  <link href="<?PHP echo $layout_name; ?>/basic.css" rel="stylesheet" type="text/css">
-  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261206" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
+  <link href="<?PHP echo $layout_name; ?>/basic.css?v=20261207" rel="stylesheet" type="text/css">
+  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261207" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
   <link href="<?PHP echo $layout_name; ?>/seasonal.css?v=20261206-2" rel="stylesheet" type="text/css">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
   <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261203"></script>
@@ -136,6 +136,7 @@ function showSpoiler(obj)
 <div id="MobileHeader">
   <button type="button" id="MobileMenuToggle" aria-expanded="false" aria-controls="MenuColumn" onclick="toggleMobileMenu()">&#9776; Menu</button>
   <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo htmlspecialchars($config['site']['serverName'], ENT_QUOTES, 'UTF-8'); ?></a>
+  <a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--mobile"><span class="tibia-play-btn-icon">&#9654;</span><span>Jogar</span></a>
   <?PHP
     $mobileOnlineHref = (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
   ?>
@@ -164,6 +165,19 @@ function showSpoiler(obj)
 </div>
 <div id="BorderRight" class="LoginBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif)" ></div>
 <div id="LoginBottom" class="Loginstatus" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif)" ></div>
+</div>
+<div id="WebClientBox">
+  <div id="WebClientTop" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-top.gif);"></div>
+  <div id="WebClientBorderLeft" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
+  <div id="WebClientInner" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/loginbox/loginbox-textfield-background.gif);">
+    <a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--sidebar" title="Jogar direto pelo navegador sem download">
+      <span class="tibia-play-btn-icon">&#9654;</span>
+      <span>Jogar Web</span>
+    </a>
+    <div class="WebClientSubtext">Sem Download (Browser)</div>
+  </div>
+  <div id="WebClientBorderRight" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
+  <div id="WebClientBottom" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif);"></div>
 </div>
 <div id="SocialLinkup" class="Submenu">
   <a href="https://tibiawiki.com.br/" target="_blank" rel="noopener">

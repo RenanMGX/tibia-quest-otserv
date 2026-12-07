@@ -1,6 +1,41 @@
 <?php
 // News page & admin posting handlers
 $main_content .= '
+<div class="TableContainer" style="margin-bottom: 14px;">
+	<div class="Table1">
+		<div class="CaptionContainer">
+			<div class="CaptionInnerContainer">
+				<div class="CaptionEdgeLeftTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="Text">Jogar Direto pelo Navegador (Web Client)</div>
+				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+			</div>
+		</div>
+		<div class="InnerTableContainer">
+			<div class="webclient-hero-row">
+				<div class="webclient-hero-info">
+					<img class="webclient-hero-icon" src="' . $layout_name . '/images/content/play.png" alt="Jogar no Navegador" />
+					<div>
+						<div class="webclient-hero-title">Entre no mundo agora mesmo sem baixar nada!</div>
+						<p class="webclient-hero-desc">Jogue diretamente do seu navegador com o nosso Web Client integrado. Clique no bot&atilde;o ao lado para abrir o jogo instantaneamente.</p>
+					</div>
+				</div>
+				<div class="webclient-hero-cta">
+					<a href="/play/" target="_blank" rel="noopener" class="tibia-play-btn tibia-play-btn--hero">
+						<span class="tibia-play-btn-icon">&#9654;</span>
+						<span>Jogar no Navegador</span>
+					</a>
+					<div class="webclient-hero-note">100% Online &bull; Sem Download</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
 <div class="InnerTableContainer">
 	<table>
 		<tbody>
