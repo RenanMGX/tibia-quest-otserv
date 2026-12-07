@@ -54,4 +54,14 @@ function onStartup()
 		until not result.next(resultId)
 		result.free(resultId)
 	end
+
+	-- Bau de tochas no primeiro bueiro de Rookgaard (canto sudoeste, sem bloquear passagem)
+	local sewerChestPos = Position(32096, 32206, 8)
+	local sewerTile = Tile(sewerChestPos)
+	if sewerTile and not sewerTile:getItemById(1740) then
+		local chest = Game.createItem(1740, 1, sewerChestPos)
+		if chest then
+			chest:setActionId(50726)
+		end
+	end
 end
