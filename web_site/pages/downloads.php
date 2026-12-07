@@ -28,6 +28,13 @@ $main_content .= '
 						O client (OTClientV8) ja vem configurado automaticamente para este servidor. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.
 					</td>
 				</tr>
+				<tr>
+					<td style="padding:0 15px 15px 15px;text-align:center;font-size:12px;">
+						<b>Aviso do Windows (SmartScreen / Smart App Control):</b> Como este client open-source nao possui certificado comercial pago:<br/>
+						&bull; Se aparecer <i>&quot;O Windows protegeu o computador&quot;</i>, clique em <b>Mais informacoes</b> &rarr; <b>Executar assim mesmo</b>.<br/>
+						&bull; No Windows 11, se o <b>Controle Inteligente de Aplicativo (Smart App Control)</b> bloquear sem opcao de executar, e necessario desativa-lo em <i>Seguranca do Windows &rarr; Controle de aplicativos e do navegador</i> (ou rodar no Windows Sandbox).
+					</td>
+				</tr>
 			</table>
 		</div>
 	</div>
