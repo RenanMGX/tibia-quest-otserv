@@ -165,6 +165,19 @@
       }
 
       try {
+        if (FS.analyzePath("/modules/client_entergame/characterlist.lua").exists) {
+          var cl = FS.readFile("/modules/client_entergame/characterlist.lua", { encoding: "utf8" });
+          cl = cl.replace(
+            "function CharacterList.init()",
+            "function CharacterList.init()\n    g_settings.set('autoReconnect', true)"
+          );
+          FS.writeFile("/modules/client_entergame/characterlist.lua", cl);
+        }
+      } catch (err) {
+        console.warn("Failed to patch characterlist.lua:", err);
+      }
+
+      try {
         if (FS.analyzePath("/modules/game_actionbar/game_actionbar.lua").exists) {
           var ab = FS.readFile("/modules/game_actionbar/game_actionbar.lua", { encoding: "utf8" });
           ab = ab.replace(
