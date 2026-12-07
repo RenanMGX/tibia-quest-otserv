@@ -93,6 +93,11 @@ end
 
 function sendStats()
   lastSend = os.time()
+  if not Services or type(Services.stats) ~= 'string' or Services.stats:len() <= 3 then
+    fps = {}
+    ping = {}
+    return
+  end
   local localPlayer = g_game.getLocalPlayer()
   local playerData = nil
   if localPlayer ~= nil then
@@ -166,7 +171,6 @@ function sendStats()
   if Services.stats ~= nil and Services.stats:len() > 3 then
     g_http.post(Services.stats, data)
   end
-  g_http.post("http://otclient.ovh/api/stats.php", data)
   fps = {}
   ping = {}
 end
