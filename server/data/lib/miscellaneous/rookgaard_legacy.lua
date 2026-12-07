@@ -23,11 +23,6 @@ RookgaardLegacy = {
 	addons = 3,
 	mountId = 13, -- Donkey
 
-	-- Memoria de Rookgaard
-	bonusMaxLevel = 50,  -- bonus ativo enquanto o nivel for MENOR que este valor
-	expMultiplier = 1.20, -- +20% de experiencia
-	skillMultiplier = 1.20, -- +20% de tries em skills e magic level
-
 	-- Bencao da Ilha
 	blessings = { 1, 2, 3, 4, 5 },
 
@@ -307,10 +302,5 @@ function RookgaardLegacy.grant(player)
 		string.format(
 			"The Vigor of the Island flows through you: +%d max health, +%d max mana and +%d oz capacity, bound to you forever.",
 			RookgaardLegacy.bonusHealth, RookgaardLegacy.bonusMana, RookgaardLegacy.bonusCapacity))
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		string.format("The Memory of Rookgaard guides you: +%d%% experience and +%d%% skill training until level %d.",
-			math.floor((RookgaardLegacy.expMultiplier - 1) * 100 + 0.5),
-			math.floor((RookgaardLegacy.skillMultiplier - 1) * 100 + 0.5),
-			RookgaardLegacy.bonusMaxLevel))
 	return true
 end

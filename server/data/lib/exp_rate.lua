@@ -73,9 +73,6 @@ function ExpRate.getDetails(player)
 	local bonusCardMultiplier = bonusCardRemaining > 0 and ExpRate.BONUS_EXP_MULT or 1
 
 	local rookLegacyMultiplier = 1
-	if RookgaardLegacy and RookgaardLegacy.hasMemory(player) then
-		rookLegacyMultiplier = RookgaardLegacy.expMultiplier
-	end
 
 	local dailyExpMultiplier = 1
 	local dailyExpRemaining = 0

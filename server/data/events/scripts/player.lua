@@ -229,11 +229,7 @@ function Player:onGainSkillTries(skill, tries)
 		return math.floor(tries)
 	end
 
-	-- Legado de Rookgaard: Memoria de Rookgaard (bonus de treino)
 	local legacyMultiplier = 1
-	if RookgaardLegacy and RookgaardLegacy.hasMemory(self) then
-		legacyMultiplier = RookgaardLegacy.skillMultiplier
-	end
 
 	-- Daily Reward: Bonus de treino temporario
 	if DailyReward then
