@@ -36,10 +36,10 @@ sudo usermod -aG docker $USER
 newgrp docker
 ```
 
-2. **Clonar o repositório na branch `otserv-11.90`:**
+2. **Clonar o repositório na branch `otserv-11.71`:**
 
 ```bash
-git clone -b otserv-11.90 https://github.com/RenanMGX/otserv_project.git
+git clone -b otserv-11.71 https://github.com/RenanMGX/otserv_project.git
 cd otserv_project
 ```
 
@@ -54,7 +54,7 @@ Ajuste no `.env` pelo menos:
 - `GAME_PUBLIC_HOST`: IP público ou domínio da VPS (usado também para gerar o cliente);
 - `GAME_URL`: URL completa do site (ex: `https://seudominio.com`);
 - `ADMIN_OWNER_ACCOUNT_NAME`, `ADMIN_TYPE`: credenciais do administrador;
-- `COMPOSE_PROJECT_NAME=otserver-1190`.
+- `COMPOSE_PROJECT_NAME=otserver-1171`.
 
 4. **(Opcional) Detectar Traefik externo na VPS, se houver:**
 
@@ -65,7 +65,7 @@ make traefik-detect
 5. **Garantir a pasta isolada do banco desta branch e validar o Compose:**
 
 ```bash
-mkdir -p data/mysql_1190
+mkdir -p data/mysql_1171
 make validate
 ```
 
@@ -98,7 +98,7 @@ make logs-game
 docker compose exec otserver-game admin create godadmin "SenhaForteAqui" admin@seudominio.com
 ```
 
-> **Alternando entre branches (`otserv-10.98` e `otserv-11.90`):** esta branch usa o projeto `otserver-1190` e salva o banco em `data/mysql_1190/` (não versionado no Git), sem conflitar com `data/mysql/` da branch `10.98`. Antes de trocar de branch com `git checkout`, execute `make down`.
+> **Alternando entre branches (`otserv-10.98` e `otserv-11.71`):** esta branch usa o projeto `otserver-1171` e salva o banco em `data/mysql_1171/` (não versionado no Git), sem conflitar com `data/mysql/` da branch `10.98`. Antes de trocar de branch com `git checkout`, execute `make down`.
 
 ## Inicio rapido (Local)
 
@@ -208,7 +208,7 @@ O grupo de super administrador usa `ADMIN_TYPE=9999`. Altere a senha imediatamen
 
 ## Backup e restauracao
 
-O banco MySQL desta branch (`otserv-11.90`) usa uma pasta bind-mounted isolada em `data/mysql_1190`. Scripts de backup para Windows e Linux/macOS tambem estao incluidos:
+O banco MySQL desta branch (`otserv-11.71`) usa uma pasta bind-mounted isolada em `data/mysql_1171`. Scripts de backup para Windows e Linux/macOS tambem estao incluidos:
 
 ```bash
 # Linux/macOS
@@ -254,7 +254,7 @@ docker compose restart otserver-db
 docker compose ps
 ```
 
-Nao use `docker compose down -v` ou remova `data/mysql_1190` sem confirmar um backup. Esses comandos podem apagar dados persistentes.
+Nao use `docker compose down -v` ou remova `data/mysql_1171` sem confirmar um backup. Esses comandos podem apagar dados persistentes.
 
 ### Game server nao responde
 

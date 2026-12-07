@@ -288,7 +288,7 @@ db-restore: ## Restore database from backup (use: make db-restore BACKUP=filenam
 	@echo "$(GREEN)✓ Restore completed$(RESET)"
 
 db-reset: ## Force delete all MySQL data (asks for confirmation)
-	@echo "$(RED)WARNING: This permanently deletes ./data/mysql_1190 and every database record!$(RESET)"
+	@echo "$(RED)WARNING: This permanently deletes ./data/mysql_1171 and every database record!$(RESET)"
 	@printf "Are you sure? [y/N] "; \
 	read -r REPLY; \
 	case "$$REPLY" in \
@@ -297,8 +297,8 @@ db-reset: ## Force delete all MySQL data (asks for confirmation)
 	esac
 	@echo "$(YELLOW)Stopping OTServer and deleting MySQL data...$(RESET)"
 	$(COMPOSE) down
-	@rm -rf ./data/mysql_1190
-	@mkdir -p ./data/mysql_1190
+	@rm -rf ./data/mysql_1171
+	@mkdir -p ./data/mysql_1171
 	@echo "$(GREEN)✓ All MySQL data was deleted$(RESET)"
 	@echo "$(BLUE)Run 'make up' to start OTServer with a fresh database$(RESET)"
 
@@ -318,8 +318,8 @@ clean-volumes: ## Remove all volumes (WARNING: deletes data!)
 		*) echo "$(YELLOW)Cancelled$(RESET)"; exit 0 ;; \
 	esac
 	@$(COMPOSE) down -v
-	@rm -rf ./data/mysql_1190
-	@mkdir -p ./data/mysql_1190
+	@rm -rf ./data/mysql_1171
+	@mkdir -p ./data/mysql_1171
 	@echo "$(GREEN)✓ Volumes and bind-mounted MySQL data removed$(RESET)"
 
 destroy: clean-volumes ## Completely remove all containers, networks, and volumes
