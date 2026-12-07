@@ -11,6 +11,7 @@ class ConfigLUA extends Errors // NOT SAFE CLASS, LUA CONFIG CAN BE EXECUTED AS 
 		'publicHost' => 'GAME_PUBLIC_HOST',
 		'clientVersionMin' => 'GAME_CLIENT_VERSION_MIN',
 		'clientVersionMax' => 'GAME_CLIENT_VERSION_MAX',
+		'clientVersionStr' => 'GAME_CLIENT_VERSION_STR',
 		'hotkeyAimbotEnabled' => 'GAME_HOTKEY_AIMBOT_ENABLED',
 		'protectionLevel' => 'GAME_PROTECTION_LEVEL',
 		'killsToRedSkull' => 'GAME_KILLS_TO_RED_SKULL',

@@ -1,5 +1,6 @@
 <img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-downloadclient.gif" alt="Contentbox headline">
 <?php
+$clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '11.71');
 $main_content .= '
 <div class="TableContainer">
 	<div class="Table1">
@@ -12,12 +13,12 @@ $main_content .= '
 			<table width="100%">
 				<tr>
 					<td style="text-align:center;">
-						<img style="width:180px;height:180px;border:0;" src="layouts/tibiacom/images/content/download_windows.gif" alt="Tibia 10.98 client" />
+						<img style="width:180px;height:180px;border:0;" src="layouts/tibiacom/images/content/download_windows.gif" alt="Tibia ' . $clientVersion . ' client" />
 					</td>
 				</tr>
 				<tr>
 					<td style="text-align:center;">
-						<a href="/download/client.zip">Baixar Tibia Client 10.98 (configurado)</a>
+						<a href="/download/client.zip">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
 					</td>
 				</tr>
 				<tr>

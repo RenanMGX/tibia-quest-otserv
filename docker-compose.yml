@@ -169,6 +169,7 @@ services:
         GAME_PUBLIC_HOST: ${GAME_PUBLIC_HOST:-127.0.0.1}
         GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
+        GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
     container_name: otserver-1171-client
     cpu_shares: 256
     networks:
