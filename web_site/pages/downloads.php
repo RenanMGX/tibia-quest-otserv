@@ -1,6 +1,8 @@
 <img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-downloadclient.gif" alt="Contentbox headline">
 <?php
 $clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '11.71');
+$serverName = htmlspecialchars($config['server']['serverName'] ?? 'OTServer');
+$exeName = $serverName . '-' . $clientVersion . '.exe';
 $main_content .= '
 <div class="TableContainer">
 	<div class="Table1">
@@ -23,7 +25,7 @@ $main_content .= '
 				</tr>
 				<tr>
 					<td style="padding:15px;text-align:center;">
-						O client ja vem configurado automaticamente para este servidor. Baixe o arquivo, extraia e execute o Tibia.exe.
+						O client (OTClientV8) ja vem configurado automaticamente para este servidor. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.
 					</td>
 				</tr>
 			</table>

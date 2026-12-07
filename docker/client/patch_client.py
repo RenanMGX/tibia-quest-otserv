@@ -1,39 +1,16 @@
 import argparse
+import re
 import shutil
 import zipfile
-import re
 from pathlib import Path
 
-
-OFFICIAL_RSA = (
-    b"132127743205872284062295099082293384952776326496165507967876361843343953435544"
-    b"496682053323833394351797728954155097012103928360786959821132214473291575712138"
-    b"800495033169914814069637740318278150290733684032524174782740134357629699062987"
-    b"023311132821016569775488792221429527047321331896351555606801473202394175817"
+REQUIRED_FILES = (
+    "init.lua",
+    "otclient_dx.exe",
+    "otclient_gl.exe",
+    "data/things/1100/Tibia.dat",
+    "data/things/1100/Tibia.spr",
 )
-OTSERVER_RSA = (
-    b"109120132967399429278860960508995541528237502902798129123468757937266291492576"
-    b"446330739696001110603907230888610072655818825358503429057592827629436413108566"
-    b"029093628212635953836686562675849720620786279431090218017681061521755056710823"
-    b"876476444260558147179707119674283982419152118103759076030616683978566631413"
-)
-
-LOGIN_HOSTS = (
-    b"login01.tibia.com",
-    b"login02.tibia.com",
-    b"login03.tibia.com",
-    b"login04.tibia.com",
-    b"tibia01.cipsoft.com",
-    b"tibia02.cipsoft.com",
-    b"tibia03.cipsoft.com",
-    b"tibia04.cipsoft.com",
-)
-LOGIN_RECORDS_OFFSET = 0x48BD60
-LOGIN_RECORD_SIZE = 8
-UPDATE_WARNING_CALL_OFFSET = 0xA9683
-UPDATE_WARNING_CALL = bytes.fromhex("E878B00300")
-UPDATE_WARNING_DISABLED = bytes.fromhex("B800000000")
-SOURCE_FILES = ("Tibia.exe", "Tibia.dat", "Tibia.spr", "Tibia.pic")
 WINDOWS_RESERVED_NAMES = {
     "CON", "PRN", "AUX", "NUL",
     *(f"COM{i}" for i in range(1, 10)),
@@ -41,30 +18,17 @@ WINDOWS_RESERVED_NAMES = {
 }
 
 
-def replace_once(data: bytearray, original: bytes, replacement: bytes) -> None:
-    if data.count(original) != 1:
-        raise RuntimeError(
-            f"expected exactly one occurrence of {original[:24]!r}, found {data.count(original)}"
-        )
-    offset = data.find(original)
-    data[offset : offset + len(original)] = replacement
-
-
-def validate_host(host: str) -> bytes:
+def validate_host(host: str) -> str:
+    host = host.strip()
     if not host:
         raise RuntimeError("GAME_PUBLIC_HOST cannot be empty")
     try:
-        encoded = host.encode("ascii")
+        host.encode("ascii")
     except UnicodeEncodeError as exc:
         raise RuntimeError("GAME_PUBLIC_HOST must contain ASCII characters only") from exc
-    if len(encoded) > min(map(len, LOGIN_HOSTS)):
-        raise RuntimeError(
-            f"GAME_PUBLIC_HOST is {len(encoded)} characters; the client supports at most "
-            f"{min(map(len, LOGIN_HOSTS))}"
-        )
-    if any(char.isspace() for char in host) or "\0" in host:
-        raise RuntimeError("GAME_PUBLIC_HOST cannot contain whitespace or NUL")
-    return encoded
+    if any(char.isspace() for char in host) or any(ch in host for ch in ('"', "'", "\\", "\0")):
+        raise RuntimeError("GAME_PUBLIC_HOST contains invalid characters")
+    return host
 
 
 def validate_server_name(name: str) -> str:
@@ -83,53 +47,82 @@ def validate_server_name(name: str) -> str:
     return name
 
 
-def patch_executable(executable: bytes, host: str, port: int) -> bytes:
-    encoded_host = validate_host(host)
+def validate_client_version(version: str) -> str:
+    version = version.strip()
+    if not version:
+        raise RuntimeError("GAME_CLIENT_VERSION_STR cannot be empty")
+    if len(version) > 32:
+        raise RuntimeError("GAME_CLIENT_VERSION_STR is too long")
+    if re.search(r'[<>:"/\\|?*\x00-\x1f]', version):
+        raise RuntimeError("GAME_CLIENT_VERSION_STR contains invalid Windows filename characters")
+    if version.endswith("."):
+        raise RuntimeError("GAME_CLIENT_VERSION_STR cannot end with a dot")
+    return version
+
+
+def lua_escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def patch_init_lua(content: str, host: str, port: int, server_name: str) -> str:
     if not 1 <= port <= 65535:
         raise RuntimeError("GAME_LOGIN_PORT must be between 1 and 65535")
 
-    data = bytearray(executable)
-    for original in LOGIN_HOSTS:
-        replace_once(data, original, encoded_host.ljust(len(original), b"\0"))
+    app_id = re.sub(r"[^A-Za-z0-9_-]", "", server_name).lower() or "otclientv8"
+    escaped_name = lua_escape(server_name)
+    escaped_host = lua_escape(host)
 
-    for index in range(len(LOGIN_HOSTS)):
-        port_offset = LOGIN_RECORDS_OFFSET + index * LOGIN_RECORD_SIZE + 4
-        current_port = int.from_bytes(data[port_offset : port_offset + 2], "little")
-        if current_port != 7171:
-            raise RuntimeError(
-                f"unexpected login port at record {index}: {current_port}, expected 7171"
-            )
-        data[port_offset : port_offset + 2] = port.to_bytes(2, "little")
+    content = re.sub(
+        r'^APP_NAME\s*=\s*"[^"]*"',
+        f'APP_NAME = "{app_id}"',
+        content,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    content = re.sub(
+        r"^Services\s*=\s*\{.*?\n\}",
+        (
+            "Services = {\n"
+            '  website = "",\n'
+            '  updater = "",\n'
+            '  stats = "",\n'
+            '  crash = "",\n'
+            '  feedback = "",\n'
+            '  status = ""\n'
+            "}"
+        ),
+        content,
+        count=1,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    content = re.sub(
+        r"^Servers\s*=\s*\{.*?\n\}",
+        (
+            "Servers = {\n"
+            f'  ["{escaped_name}"] = "{escaped_host}:{port}:1100"\n'
+            "}"
+        ),
+        content,
+        count=1,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    content = re.sub(
+        r'^g_app\.setName\("[^"]*"\)',
+        f'g_app.setName("{escaped_name}")',
+        content,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    return content
 
-    replace_once(data, OFFICIAL_RSA, OTSERVER_RSA)
 
-    if UPDATE_WARNING_CALL_OFFSET is not None:
-        warning_call = data[
-            UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET + len(UPDATE_WARNING_CALL)
-        ]
-        if warning_call != UPDATE_WARNING_CALL:
-            raise RuntimeError(
-                f"unexpected update warning signature: {warning_call.hex()}, "
-                f"expected {UPDATE_WARNING_CALL.hex()}"
-            )
-        data[
-            UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET
-            + len(UPDATE_WARNING_DISABLED)
-        ] = UPDATE_WARNING_DISABLED
-
-    return bytes(data)
-
-
-def create_zip(source_dir: Path, executable_name: str, output_file: Path) -> None:
+def create_zip(source_dir: Path, output_file: Path) -> None:
     output_file.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_file, "w", compression=zipfile.ZIP_STORED) as archive:
-        for name in SOURCE_FILES:
-            path = source_dir / name
-            archive_name = f"{executable_name}.exe" if name == "Tibia.exe" else name
-            info = zipfile.ZipInfo(archive_name, date_time=(1980, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_STORED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, path.read_bytes())
+    with zipfile.ZipFile(output_file, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+        for path in sorted(source_dir.rglob("*")):
+            if path.is_file():
+                rel_path = path.relative_to(source_dir).as_posix()
+                archive.write(path, arcname=rel_path)
 
 
 def main() -> None:
@@ -139,25 +132,34 @@ def main() -> None:
     parser.add_argument("--host", required=True)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--server-name", required=True)
+    parser.add_argument("--client-version", default="11.71")
     args = parser.parse_args()
+
+    host = validate_host(args.host)
     server_name = validate_server_name(args.server_name)
+    client_version = validate_client_version(args.client_version)
 
-    for name in SOURCE_FILES:
-        if not (args.source / name).is_file():
-            raise RuntimeError(f"missing source client file: {name}")
+    for rel in REQUIRED_FILES:
+        if not (args.source / rel).is_file():
+            raise RuntimeError(f"missing source client file: {rel}")
 
-    args.output.mkdir(parents=True, exist_ok=True)
-    for name in SOURCE_FILES:
-        shutil.copy2(args.source / name, args.output / name)
+    if args.output.exists():
+        shutil.rmtree(args.output)
+    shutil.copytree(args.source, args.output)
 
-    executable_path = args.output / "Tibia.exe"
-    executable_path.write_bytes(patch_executable(executable_path.read_bytes(), args.host, args.port))
-    create_zip(args.output, server_name, args.output.parent / "client.zip")
+    init_path = args.output / "init.lua"
+    patched_init = patch_init_lua(init_path.read_text(encoding="utf-8"), host, args.port, server_name)
+    init_path.write_text(patched_init, encoding="utf-8")
+
+    exe_base = f"{server_name}-{client_version}"
+    (args.output / "otclient_dx.exe").rename(args.output / f"{exe_base}.exe")
+    (args.output / "otclient_gl.exe").rename(args.output / f"{exe_base}-opengl.exe")
+
+    client_zip = args.output.parent / "client.zip"
+    create_zip(args.output, client_zip)
     named_zip = args.output.parent / f"{server_name}.zip"
-    named_zip.write_bytes((args.output.parent / "client.zip").read_bytes())
-    named_executable = args.output / f"{server_name}.exe"
-    executable_path.rename(named_executable)
-    print(f"Client created as {server_name}.exe for {args.host}:{args.port}")
+    shutil.copy2(client_zip, named_zip)
+    print(f"OTClientV8 package created for {exe_base}.exe ({host}:{args.port}, protocol 1100)")
 
 
 if __name__ == "__main__":

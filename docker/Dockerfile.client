@@ -5,9 +5,10 @@ FROM python:3.12-alpine AS builder
 ARG GAME_PUBLIC_HOST
 ARG GAME_LOGIN_PORT=7171
 ARG GAME_SERVER_NAME
+ARG GAME_CLIENT_VERSION_STR=11.71
 
 WORKDIR /build
-COPY client/source ./source
+COPY client/otclientv8 ./source
 COPY docker/client/patch_client.py ./patch_client.py
 
 RUN python ./patch_client.py \
@@ -15,7 +16,8 @@ RUN python ./patch_client.py \
     --output ./dist \
     --host "${GAME_PUBLIC_HOST}" \
     --port "${GAME_LOGIN_PORT}" \
-    --server-name "${GAME_SERVER_NAME}"
+    --server-name "${GAME_SERVER_NAME}" \
+    --client-version "${GAME_CLIENT_VERSION_STR}"
 
 FROM nginx:1.27-alpine
 
