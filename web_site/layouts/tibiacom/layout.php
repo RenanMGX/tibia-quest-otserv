@@ -129,7 +129,7 @@ function showSpoiler(obj)
   }(document));
 </script>
 <script src="https://code.jquery.com/jquery-2.2.3.min.js" integrity="sha256-a23g1Nt4dtEYOj7bR+vTu7+T8VP13humZFBJNIYoEJo=" crossorigin="anonymous"></script>
-<script type="text/javascript" src="<?PHP echo $layout_name; ?>/shop.js"></script>
+<script type="text/javascript" src="<?PHP echo $layout_name; ?>/shop.js?v=20261207"></script>
 <a name="top"></a>
 <div id="HeaderArtworkDiv" style="background-image:url(<?PHP echo $layout_name; ?>/images/header/background-artwork.jpg);"></div>
 <div id="Bodycontainer">
