@@ -37,56 +37,48 @@ end
 local HEALTH_POTION_CLIENT_ID = 266
 local MANA_POTION_CLIENT_ID = 268
 
-local DEFAULT_VOCATION_SPELLS = {
-  [8] = { -- Knight / Elite Knight
-    'Wound Cleansing',
-    'Intense Wound Cleansing',
-    'Recovery',
-    'Haste',
-    'Brutal Strike',
-    'Whirlwind Throw',
-    'Berserk',
-    'Front Sweep',
-    'Fierce Berserk',
-    'Annihilation'
-  },
-  [7] = { -- Paladin / Royal Paladin
-    'Light Healing',
-    'Divine Healing',
-    'Salvation',
-    'Recovery',
-    'Haste',
-    'Ethereal Spear',
-    'Strong Ethereal Spear',
-    'Divine Missile',
-    'Divine Caldera',
-    'Sharpshooter'
-  },
-  [5] = { -- Sorcerer / Master Sorcerer
-    'Light Healing',
-    'Intense Healing',
-    'Ultimate Healing',
-    'Magic Shield',
-    'Strong Haste',
-    'Flame Strike',
-    'Energy Strike',
-    'Death Strike',
-    'Energy Wave',
-    'Rage of the Skies'
-  },
-  [6] = { -- Druid / Elder Druid
-    'Light Healing',
-    'Intense Healing',
-    'Ultimate Healing',
-    'Magic Shield',
-    'Strong Haste',
-    'Ice Strike',
-    'Terra Strike',
-    'Ice Wave',
-    'Strong Ice Wave',
-    'Eternal Winter'
-  }
-}
+local function buildSpellHotkeyList()
+  local list = {}
+  for i = 3, 12 do
+    table.insert(list, "F" .. i)
+  end
+  local prefixes = { "Shift+F", "Ctrl+F", "Alt+F", "Ctrl+Shift+F", "Alt+Shift+F" }
+  for _, prefix in ipairs(prefixes) do
+    for i = 1, 12 do
+      table.insert(list, prefix .. i)
+    end
+  end
+  return list
+end
+
+local DEFAULT_SPELL_HOTKEYS = buildSpellHotkeyList()
+
+local function getVocationSpellsSortedByLevel(vocId)
+  local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
+  local defaultSpells = spellInfoRoot and spellInfoRoot['Default']
+  if not defaultSpells or not vocId then
+    return {}
+  end
+
+  local list = {}
+  for spellName, info in pairs(defaultSpells) do
+    if info.vocations and table.find(info.vocations, vocId) then
+      table.insert(list, {
+        name = spellName,
+        level = tonumber(info.level) or 0
+      })
+    end
+  end
+
+  table.sort(list, function(a, b)
+    if a.level ~= b.level then
+      return a.level < b.level
+    end
+    return a.name < b.name
+  end)
+
+  return list
+end
 
 local function buildDefaultSpellData(spellName)
   local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
@@ -123,8 +115,25 @@ local function buildDefaultSpellData(spellName)
   }
 end
 
+local function getBottomBarMaxSlots()
+  local maxSlots = 50
+  for key, _ in pairs(settings) do
+    if type(key) == "string" then
+      local idx = key:match("^1%.(%d+)$")
+      if idx then
+        local num = tonumber(idx)
+        if num and num > maxSlots then
+          maxSlots = num
+        end
+      end
+    end
+  end
+  return maxSlots
+end
+
 local function hasConfiguredSpellsInBottomBar()
-  for slot = 3, 12 do
+  local maxSlots = getBottomBarMaxSlots()
+  for slot = 3, maxSlots do
     local entry = settings["1." .. slot]
     if entry and entry.type and entry.type > TYPE.BLANK then
       return true
@@ -161,32 +170,42 @@ local function applyDefaultActionBar(force)
   local player = g_game.getLocalPlayer()
   local rawVoc = player and player:getVocation() or 0
   local vocId = translateVocation(rawVoc)
-  local spells = vocId and DEFAULT_VOCATION_SPELLS[vocId] or nil
+  local spells = vocId and getVocationSpellsSortedByLevel(vocId) or {}
 
   local shouldFillSpells = force
     or (not hasConfiguredSpellsInBottomBar())
     or (vocId and settings._defaultSpellsVocation and settings._defaultSpellsVocation ~= vocId)
 
   if shouldFillSpells then
-    for slot = 3, 12 do
-      local hotkey = "F" .. slot
-      local spellName = spells and spells[slot - 2] or nil
-      local spellData = spellName and buildDefaultSpellData(spellName) or nil
+    local totalNeeded = math.max(12, 2 + #spells)
+    local previousMax = getBottomBarMaxSlots()
+    local clearUpTo = math.max(totalNeeded, previousMax)
+
+    for slot = 3, clearUpTo do
+      local spellIndex = slot - 2
+      local spellEntry = spells[spellIndex]
+      local hotkey = DEFAULT_SPELL_HOTKEYS[spellIndex]
+      local spellData = spellEntry and buildDefaultSpellData(spellEntry.name) or nil
+
       if spellData then
         settings["1." .. slot] = {
-          hotkey = hotkey,
+          hotkey = hotkey or "",
           type = TYPE.SPELL,
           spellData = spellData
         }
         changed = true
-      elseif force or not settings["1." .. slot] or not settings["1." .. slot].hotkey or settings["1." .. slot].hotkey == "" then
+      elseif slot <= 12 then
         settings["1." .. slot] = {
-          hotkey = hotkey
+          hotkey = hotkey or ""
         }
+        changed = true
+      elseif settings["1." .. slot] ~= nil then
+        settings["1." .. slot] = nil
         changed = true
       end
     end
-    if vocId and spells then
+
+    if vocId and #spells > 0 then
       settings._defaultSpellsVocation = vocId
     end
   end
@@ -217,7 +236,7 @@ function resetToClassDefault()
   setupActionBar(1)
   save()
   if modules.game_textmessage then
-    modules.game_textmessage.displayStatusMessage("Hotbar atualizada para o padrao da sua classe (F1-F12).")
+    modules.game_textmessage.displayStatusMessage("Hotbar atualizada para o padrao da sua classe.")
   end
   return true
 end
@@ -586,7 +605,8 @@ function setupActionBar(n)
     return actionbar.tabBar:destroyChildren() -- will hopefully lower stress
   else
     actionbar.tabBar:destroyChildren()
-    for i=1,50 do
+    local maxSlots = (n == 1) and getBottomBarMaxSlots() or 50
+    for i=1,maxSlots do
       local layout = n < 4 and 'ActionButton' or 'SideActionButton'
       local widget = g_ui.createWidget(layout, actionbar.tabBar)
       widget:setId(actionbar.n.."."..i)

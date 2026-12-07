@@ -284,6 +284,118 @@ local function findMinimapPath(startPos, destPos, maxDist)
   return directions
 end
 
+local MINIMAP_DIRS = {
+  { dx = 0,  dy = -1, dir = North,     cost = 10 },
+  { dx = 1,  dy = 0,  dir = East,      cost = 10 },
+  { dx = 0,  dy = 1,  dir = South,     cost = 10 },
+  { dx = -1, dy = 0,  dir = West,      cost = 10 },
+  { dx = 1,  dy = -1, dir = NorthEast, cost = 25 },
+  { dx = 1,  dy = 1,  dir = SouthEast, cost = 25 },
+  { dx = -1, dy = 1,  dir = SouthWest, cost = 25 },
+  { dx = -1, dy = -1, dir = NorthWest, cost = 25 }
+}
+
+local function findMinimapWalkablePath(startPos, destPos, maxSteps)
+  if not startPos or not destPos or startPos.z ~= destPos.z then
+    return nil
+  end
+  if not g_minimap or not g_minimap.isWalkable then
+    return nil
+  end
+
+  local z = startPos.z
+  local targetX, targetY = destPos.x, destPos.y
+  if not g_minimap.isWalkable({ x = targetX, y = targetY, z = z }) then
+    local found = false
+    for radius = 1, 2 do
+      for dx = -radius, radius do
+        for dy = -radius, radius do
+          if g_minimap.isWalkable({ x = destPos.x + dx, y = destPos.y + dy, z = z }) then
+            targetX = destPos.x + dx
+            targetY = destPos.y + dy
+            found = true
+            break
+          end
+        end
+        if found then break end
+      end
+      if found then break end
+    end
+    if not found then
+      return nil
+    end
+  end
+
+  local function key(x, y)
+    return x * 65536 + y
+  end
+
+  local startKey = key(startPos.x, startPos.y)
+  local targetKey = key(targetX, targetY)
+  if startKey == targetKey then
+    return nil
+  end
+
+  local open = { { x = startPos.x, y = startPos.y, k = startKey, g = 0, f = 0 } }
+  local gScore = { [startKey] = 0 }
+  local cameFrom = {}
+  local cameDir = {}
+  local closed = {}
+  local visited = 0
+  local maxVisited = 4000
+
+  while #open > 0 and visited < maxVisited do
+    local bestIdx = 1
+    local bestF = open[1].f
+    for i = 2, #open do
+      if open[i].f < bestF then
+        bestF = open[i].f
+        bestIdx = i
+      end
+    end
+
+    local cur = table.remove(open, bestIdx)
+    if cur.k == targetKey then
+      local rev = {}
+      local k = cur.k
+      while k ~= startKey do
+        table.insert(rev, cameDir[k])
+        k = cameFrom[k]
+        if not k then break end
+      end
+      local dirs = {}
+      local limit = math.min(#rev, maxSteps or 120)
+      for i = #rev, #rev - limit + 1, -1 do
+        table.insert(dirs, rev[i])
+      end
+      return dirs
+    end
+
+    if not closed[cur.k] then
+      closed[cur.k] = true
+      visited = visited + 1
+
+      for _, d in ipairs(MINIMAP_DIRS) do
+        local nx = cur.x + d.dx
+        local ny = cur.y + d.dy
+        local nk = key(nx, ny)
+        if not closed[nk] and g_minimap.isWalkable({ x = nx, y = ny, z = z }) then
+          local ng = cur.g + d.cost
+          if not gScore[nk] or ng < gScore[nk] then
+            gScore[nk] = ng
+            cameFrom[nk] = cur.k
+            cameDir[nk] = d.dir
+            local h = (math.abs(targetX - nx) + math.abs(targetY - ny)) * 10
+            table.insert(open, { x = nx, y = ny, k = nk, g = ng, f = ng + h })
+          end
+        end
+      end
+    end
+  end
+
+  return nil
+end
+
 function UIMinimap:onMouseRelease(pos, button)
   if not self.allowNextRelease then return true end
   self.allowNextRelease = false
@@ -299,6 +411,9 @@ function UIMinimap:onMouseRelease(pos, button)
       if not started then
         local playerPos = player:getPosition()
         local dirs = findMinimapPath(playerPos, mapPos, 150)
+        if not dirs or #dirs == 0 then
+          dirs = findMinimapWalkablePath(playerPos, mapPos, 120)
+        end
         if dirs and #dirs > 0 then
           g_game.autoWalk(dirs, playerPos)
         end
