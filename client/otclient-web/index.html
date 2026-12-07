@@ -628,9 +628,12 @@
             "    _mmHeapPush(open, { x = startPos.x, y = startPos.y, k = startKey, g = 0, f = 0 })",
             "    local gScore = { [startKey] = 0 }",
             "    local cameFrom, cameDir, closed = {}, {}, {}",
-            "    local visited, maxVisited = 0, 80000",
+            "    local visited, maxVisited = 0, 12000",
+            "    local startMs = g_clock and g_clock.millis and g_clock.millis() or 0",
+            "    local probe = { x = 0, y = 0, z = z }",
             "    local bestKey, bestH = nil, math.abs(tx - startPos.x) + math.abs(ty - startPos.y)",
             "    while #open > 0 and visited < maxVisited do",
+            "        if startMs > 0 and (visited % 256 == 0) and (g_clock.millis() - startMs) >= 25 then break end",
             "        local cur = _mmHeapPop(open)",
             "        if cur.k == targetKey then return _mmReconstruct(cameFrom, cameDir, startKey, cur.k, maxSteps) end",
             "        if not closed[cur.k] then",
@@ -641,14 +644,17 @@
             "            for _, d in ipairs(_mmDirs) do",
             "                local nx, ny = cur.x + d.dx, cur.y + d.dy",
             "                local nk = key(nx, ny)",
-            "                if not closed[nk] and g_minimap.isWalkable({ x = nx, y = ny, z = z }) then",
-            "                    local ng = cur.g + d.cost",
-            "                    if not gScore[nk] or ng < gScore[nk] then",
-            "                        gScore[nk] = ng",
-            "                        cameFrom[nk] = cur.k",
-            "                        cameDir[nk] = d.dir",
-            "                        local h = (math.abs(tx - nx) + math.abs(ty - ny)) * 12",
-            "                        _mmHeapPush(open, { x = nx, y = ny, k = nk, g = ng, f = ng + h })",
+            "                if not closed[nk] then",
+            "                    probe.x = nx; probe.y = ny",
+            "                    if g_minimap.isWalkable(probe) then",
+            "                        local ng = cur.g + d.cost",
+            "                        if not gScore[nk] or ng < gScore[nk] then",
+            "                            gScore[nk] = ng",
+            "                            cameFrom[nk] = cur.k",
+            "                            cameDir[nk] = d.dir",
+            "                            local h = (math.abs(tx - nx) + math.abs(ty - ny)) * 12",
+            "                            _mmHeapPush(open, { x = nx, y = ny, k = nk, g = ng, f = ng + h })",
+            "                        end",
             "                    end",
             "                end",
             "            end",
@@ -847,8 +853,32 @@
         if (left > 0) {
           statusEl.textContent = "Inicializando recursos (" + left + ")...";
         }
+      },
+      onAbort: function(what) {
+        console.error("WebClient abort:", what);
+        var statusEl = document.getElementById("title-text");
+        if (statusEl) {
+          statusEl.textContent = "O cliente travou inesperadamente. Recarregue a página (F5).";
+        }
       }
     };
+
+    canvas.addEventListener("mousedown", function() {
+      canvas.focus();
+    });
+    canvas.addEventListener("webglcontextlost", function(ev) {
+      ev.preventDefault();
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "Contexto gráfico perdido. Restaurando...";
+      }
+    });
+    canvas.addEventListener("webglcontextrestored", function() {
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "";
+      }
+    });
 
     window.onerror = function(msg, url, line, col, err) {
       console.error("WebClient error:", msg, err && err.stack ? err.stack : "");
