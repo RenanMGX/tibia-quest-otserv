@@ -126,7 +126,7 @@ cmd_create() {
     local ts=$(date +%s)
     local safe_email="${email//\'/\\\'}"
     
-    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access) VALUES ('$name', '$hash', $ADMIN_TYPE, '$safe_email', $ts, $ADMIN_TYPE);"; then
+    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access, vote, vip_time, birth_date, gender, authToken) VALUES ('$name', '$hash', $ADMIN_TYPE, '$safe_email', $ts, $ADMIN_TYPE, 0, 0, '', '', '');"; then
         log_success "Admin '$name' created"
         [ -n "$email" ] && log_info "Email: $email"
         log_warning "Guard password in a safe place!"

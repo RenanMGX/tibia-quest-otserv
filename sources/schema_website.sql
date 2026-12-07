@@ -91,7 +91,12 @@ CREATE TABLE IF NOT EXISTS `mercadopago_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 ALTER TABLE `accounts`
-  MODIFY COLUMN `flag` varchar(32) NOT NULL DEFAULT '';
+  MODIFY COLUMN `flag` varchar(32) NOT NULL DEFAULT '',
+  MODIFY COLUMN `vote` int(11) NOT NULL DEFAULT '0',
+  MODIFY COLUMN `vip_time` int(11) NOT NULL DEFAULT '0',
+  MODIFY COLUMN `birth_date` varchar(50) NOT NULL DEFAULT '',
+  MODIFY COLUMN `gender` varchar(20) NOT NULL DEFAULT '',
+  MODIFY COLUMN `authToken` varchar(100) NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS `z_staff_web_visibility` (
   `account_id` int(11) NOT NULL,
