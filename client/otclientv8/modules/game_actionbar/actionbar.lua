@@ -89,8 +89,13 @@ local DEFAULT_VOCATION_SPELLS = {
 }
 
 local function buildDefaultSpellData(spellName)
-  local info = SpellInfo['Default'] and SpellInfo['Default'][spellName]
-  if not info then
+  local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
+  local spellIconsRoot = SpellIcons or (modules.gamelib and modules.gamelib.SpellIcons)
+  local spellSettingsRoot = SpelllistSettings or (modules.gamelib and modules.gamelib.SpelllistSettings)
+  local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
+
+  local info = spellInfoRoot and spellInfoRoot['Default'] and spellInfoRoot['Default'][spellName]
+  if not info or not spellsLib then
     return nil
   end
 
@@ -101,16 +106,16 @@ local function buildDefaultSpellData(spellName)
     end
   end
 
-  local iconEntry = SpellIcons and SpellIcons[info.icon]
+  local iconEntry = spellIconsRoot and spellIconsRoot[info.icon]
   local iconId = iconEntry and iconEntry[1] or 1
-  local source = SpelllistSettings['Default'] and SpelllistSettings['Default'].iconFile or ''
+  local source = spellSettingsRoot and spellSettingsRoot['Default'] and spellSettingsRoot['Default'].iconFile or ''
 
   return {
     words = info.words,
     cd = (info.exhaustion or 0) / 1000,
     mana = info.mana,
     source = source,
-    clip = Spells.getImageClip(iconId, 'Default'),
+    clip = spellsLib.getImageClip(iconId, 'Default'),
     name = spellName,
     param = "",
     group = groupList,
@@ -118,8 +123,8 @@ local function buildDefaultSpellData(spellName)
   }
 end
 
-local function hasConfiguredBottomActionBar()
-  for slot = 1, 12 do
+local function hasConfiguredSpellsInBottomBar()
+  for slot = 3, 12 do
     local entry = settings["1." .. slot]
     if entry and entry.type and entry.type > TYPE.BLANK then
       return true
@@ -128,44 +133,138 @@ local function hasConfiguredBottomActionBar()
   return false
 end
 
-local function applyDefaultActionBar()
-  if hasConfiguredBottomActionBar() then
-    return
+local function applyDefaultActionBar(force)
+  local changed = false
+
+  local slot1 = settings["1.1"]
+  if force or not slot1 or not slot1.type or slot1.type == TYPE.BLANK then
+    settings["1.1"] = {
+      hotkey = "F1",
+      type = TYPE.ITEM,
+      itemId = HEALTH_POTION_CLIENT_ID,
+      action = ACTION.USE_SELF
+    }
+    changed = true
   end
 
-  settings["1.1"] = {
-    hotkey = "F1",
-    type = TYPE.ITEM,
-    itemId = HEALTH_POTION_CLIENT_ID,
-    action = ACTION.USE_SELF
-  }
-  settings["1.2"] = {
-    hotkey = "F2",
-    type = TYPE.ITEM,
-    itemId = MANA_POTION_CLIENT_ID,
-    action = ACTION.USE_SELF
-  }
+  local slot2 = settings["1.2"]
+  if force or not slot2 or not slot2.type or slot2.type == TYPE.BLANK then
+    settings["1.2"] = {
+      hotkey = "F2",
+      type = TYPE.ITEM,
+      itemId = MANA_POTION_CLIENT_ID,
+      action = ACTION.USE_SELF
+    }
+    changed = true
+  end
 
   local player = g_game.getLocalPlayer()
-  local vocId = player and translateVocation(player:getVocation()) or nil
-  local spells = vocId and DEFAULT_VOCATION_SPELLS[vocId] or {}
+  local rawVoc = player and player:getVocation() or 0
+  local vocId = translateVocation(rawVoc)
+  local spells = vocId and DEFAULT_VOCATION_SPELLS[vocId] or nil
 
-  for slot = 3, 12 do
-    local hotkey = "F" .. slot
-    local spellName = spells[slot - 2]
-    local spellData = spellName and buildDefaultSpellData(spellName) or nil
-    if spellData then
-      settings["1." .. slot] = {
-        hotkey = hotkey,
-        type = TYPE.SPELL,
-        spellData = spellData
-      }
-    else
-      settings["1." .. slot] = {
-        hotkey = hotkey
-      }
+  local shouldFillSpells = force
+    or (not hasConfiguredSpellsInBottomBar())
+    or (vocId and settings._defaultSpellsVocation and settings._defaultSpellsVocation ~= vocId)
+
+  if shouldFillSpells then
+    for slot = 3, 12 do
+      local hotkey = "F" .. slot
+      local spellName = spells and spells[slot - 2] or nil
+      local spellData = spellName and buildDefaultSpellData(spellName) or nil
+      if spellData then
+        settings["1." .. slot] = {
+          hotkey = hotkey,
+          type = TYPE.SPELL,
+          spellData = spellData
+        }
+        changed = true
+      elseif force or not settings["1." .. slot] or not settings["1." .. slot].hotkey or settings["1." .. slot].hotkey == "" then
+        settings["1." .. slot] = {
+          hotkey = hotkey
+        }
+        changed = true
+      end
+    end
+    if vocId and spells then
+      settings._defaultSpellsVocation = vocId
     end
   end
+
+  return changed
+end
+
+local function unbindActionBar(actionbar)
+  if not actionbar or not actionbar.tabBar then
+    return
+  end
+  local gameRootPanel = modules.game_interface.getRootPanel()
+  for _, actionButton in ipairs(actionbar.tabBar:getChildren()) do
+    local callback = actionButton.callback
+    local hotkey = actionButton.hotkey and actionButton.hotkey:len() > 0 and actionButton.hotkey or false
+    if callback and hotkey then
+      g_keyboard.unbindKeyPress(hotkey, callback, gameRootPanel)
+    end
+  end
+end
+
+function resetToClassDefault()
+  if not g_game.isOnline() or not actionBars[1] then
+    return false
+  end
+  unbindActionBar(actionBars[1])
+  applyDefaultActionBar(true)
+  setupActionBar(1)
+  save()
+  if modules.game_textmessage then
+    modules.game_textmessage.displayStatusMessage("Hotbar atualizada para o padrao da sua classe (F1-F12).")
+  end
+  return true
+end
+
+local consoleFilterRegistered = false
+local function onConsoleMessageFilter(message)
+  local cmd = message and message:lower():trim() or ""
+  if cmd == "!hotbar" or cmd == "!resethotbar" then
+    resetToClassDefault()
+    return true
+  end
+  return false
+end
+
+local function registerConsoleFilter()
+  if consoleFilterRegistered then
+    return
+  end
+  if modules.game_console and modules.game_console.addFilter then
+    modules.game_console.addFilter(onConsoleMessageFilter)
+    consoleFilterRegistered = true
+  end
+end
+
+local function unregisterConsoleFilter()
+  if not consoleFilterRegistered then
+    return
+  end
+  if modules.game_console and modules.game_console.removeFilter then
+    modules.game_console.removeFilter(onConsoleMessageFilter)
+  end
+  consoleFilterRegistered = false
+end
+
+local function refreshDefaultActionBarIfNeeded()
+  if not g_game.isOnline() or not actionBars[1] then
+    return
+  end
+  if applyDefaultActionBar() then
+    unbindActionBar(actionBars[1])
+    setupActionBar(1)
+    save()
+  end
+end
+
+local function onVocationChange(player, vocation, oldVocation)
+  refreshDefaultActionBarIfNeeded()
 end
 
 local function isSpell(text) -- returns bool or table (spelldata, param text)
@@ -202,6 +301,12 @@ function init()
     onSpellCooldown = onSpellCooldown
   })
 
+  connect(LocalPlayer, {
+    onVocationChange = onVocationChange
+  })
+
+  registerConsoleFilter()
+
   if g_game.isOnline() then
     online()
   end
@@ -214,11 +319,17 @@ function init()
 end
 
 function terminate()
+  unregisterConsoleFilter()
+
   disconnect(g_game, {
     onGameStart = online,
     onGameEnd = offline,
     onSpellGroupCooldown = onSpellGroupCooldown,
     onSpellCooldown = onSpellCooldown
+  })
+
+  disconnect(LocalPlayer, {
+    onVocationChange = onVocationChange
   })
 end
 
@@ -286,6 +397,7 @@ function offline()
 end
 
 function online()
+  registerConsoleFilter()
   settingsFile = modules.client_profiles.getSettingsFilePath("actionbar_v2.json")
   -- load settings
   load()
@@ -298,6 +410,7 @@ function online()
   show()
 
   destroyAssignWindows()
+  scheduleEvent(refreshDefaultActionBarIfNeeded, 300)
 end
 
 function show()
@@ -325,6 +438,7 @@ function refresh()
   show()
 
   destroyAssignWindows()
+  scheduleEvent(refreshDefaultActionBarIfNeeded, 300)
 end
 
 function translateHotkeyDesc(text)

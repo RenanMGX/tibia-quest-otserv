@@ -218,6 +218,72 @@ function UIMinimap:onMousePress(pos, button)
   end
 end
 
+local function findMinimapPath(startPos, destPos, maxDist)
+  if not startPos or not destPos or startPos.z ~= destPos.z then
+    return nil
+  end
+  if not g_map or not g_map.findEveryPath then
+    return nil
+  end
+
+  local destKey = destPos.x .. "," .. destPos.y .. "," .. destPos.z
+  local paths = g_map.findEveryPath(startPos, maxDist or 150, {
+    destination = destKey,
+    ignoreCreatures = 1,
+    ignoreNonPathable = 1,
+    allowUnseen = 1
+  })
+  if not paths then
+    return nil
+  end
+
+  local targetKey = destKey
+  if not paths[targetKey] then
+    local bestNode = nil
+    local bestKey = nil
+    for radius = 1, 2 do
+      for dx = -radius, radius do
+        for dy = -radius, radius do
+          local key = (destPos.x + dx) .. "," .. (destPos.y + dy) .. "," .. destPos.z
+          local node = paths[key]
+          if node and (not bestNode or bestNode[1] > node[1]) then
+            bestNode = node
+            bestKey = key
+          end
+        end
+      end
+      if bestKey then
+        targetKey = bestKey
+        break
+      end
+    end
+    if not bestKey then
+      return nil
+    end
+  end
+
+  local predirections = {}
+  local curKey = targetKey
+  while curKey and curKey:len() > 0 do
+    local node = paths[curKey]
+    if not node or node[3] < 0 then
+      break
+    end
+    table.insert(predirections, node[3])
+    curKey = node[4]
+  end
+
+  if #predirections == 0 then
+    return nil
+  end
+
+  local directions = {}
+  for i = #predirections, 1, -1 do
+    table.insert(directions, predirections[i])
+  end
+  return directions
+end
+
 function UIMinimap:onMouseRelease(pos, button)
   if not self.allowNextRelease then return true end
   self.allowNextRelease = false
@@ -227,8 +293,16 @@ function UIMinimap:onMouseRelease(pos, button)
 
   if button == MouseLeftButton then
     local player = g_game.getLocalPlayer()
-    if self.autowalk then
-      player:autoWalk(mapPos)
+    if player and self.autowalk then
+      player:stopAutoWalk()
+      local started = player:autoWalk(mapPos)
+      if not started then
+        local playerPos = player:getPosition()
+        local dirs = findMinimapPath(playerPos, mapPos, 150)
+        if dirs and #dirs > 0 then
+          g_game.autoWalk(dirs, playerPos)
+        end
+      end
     end
     return true
   elseif button == MouseRightButton then
