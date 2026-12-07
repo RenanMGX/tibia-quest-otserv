@@ -47,8 +47,8 @@ build-up: ## Build docker images using cache and start services
 	echo "$(GREEN)Building and starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE, SECURITY_ENABLED=$$SECURITY_ENABLED)...$(RESET)"; \
 	echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"; \
 	echo "$(GREEN)Starting OTServer services...$(RESET)"; \
-	$(COMPOSE) up -d otserver-db otserver-client; \
-	SERVICES="otserver-game otserver-payment-worker otserver-web"; \
+	$(COMPOSE) up -d otserver-db; \
+	SERVICES="otserver-client otserver-game otserver-payment-worker otserver-web"; \
 	if [ "$$SECURITY_ENABLED" = "true" ]; then \
 		SERVICES="$$SERVICES otserver-security"; \
 	fi; \

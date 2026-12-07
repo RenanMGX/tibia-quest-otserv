@@ -102,4 +102,6 @@
 	<talkaction words="!tutorial" script="rookgaard_tutorial.lua" level="player" />
 	<talkaction words="!guia" script="rookgaard_tutorial.lua" level="player" />
 	<talkaction words="!rook" script="rookgaard_tutorial.lua" level="player" />
+	<talkaction words="!gold" script="gold.lua" level="player" />
+	<talkaction words="!ouro" script="gold.lua" level="player" />
 </talkactions>

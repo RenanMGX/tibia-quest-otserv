@@ -264,9 +264,9 @@ function Execute-BuildUp {
     $traefikMode = Get-TraefikMode
     $securityEnabled = Get-SecurityEnabled
     Write-Host "Building and starting OTServer services (TRAEFIK_MODE=$traefikMode, SECURITY_ENABLED=$securityEnabled)..." -ForegroundColor Green
-    Invoke-Compose up -d otserver-db otserver-client
+    Invoke-Compose up -d otserver-db
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $services = @("otserver-game", "otserver-payment-worker", "otserver-web")
+    $services = @("otserver-client", "otserver-game", "otserver-payment-worker", "otserver-web")
     if ($securityEnabled) {
         $services += "otserver-security"
     }
