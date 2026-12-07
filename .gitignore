@@ -27,6 +27,8 @@ Makefile
 *.exe
 *.out
 !client/source/Tibia.exe
+!client/otclientv8/otclient_dx.exe
+!client/otclientv8/otclient_gl.exe
 
 # Database and backups
 backups/
