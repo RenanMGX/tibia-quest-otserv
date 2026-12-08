@@ -9,6 +9,7 @@ ARG GAME_CLIENT_VERSION_STR=11.71
 
 WORKDIR /build
 COPY client/otclientv8 ./source
+COPY client/source/Tibia.spr ./source/data/things/1100/Tibia.spr
 COPY docker/client/patch_client.py ./patch_client.py
 
 RUN python ./patch_client.py \

@@ -41,6 +41,7 @@ Module
     - game_imbuing
     - game_stats
     - game_shaders
+    - game_autoloot
     - game_bot
   @onLoad: init()
   @onUnload: terminate()

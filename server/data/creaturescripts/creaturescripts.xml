@@ -195,6 +195,7 @@
 	<event type="login" name="AddonsMounts" script="others/addons-montarias.lua"/>
 	<event type="kill" name="AutoLoot" script="others/autoloot.lua" />
 	<event type="modalwindow" name="AutoLootModal" script="others/autoloot.lua" />
+	<event type="extendedopcode" name="AutoLootOpcode" script="others/autoloot_opcode.lua" />
 	<event type="modalwindow" name="DailyRewardModal" script="others/dailyreward.lua" />
 	<event type="modalwindow" name="RewardConfirmModal" script="others/reward_confirm.lua" />
 	<event type="kill" name="TaskSystemKill" script="others/tasksystem.lua" />
@@ -208,4 +209,5 @@
 	<event type="logout" name="LMSLogout" script="others/lms.lua" />
 	<event type="modalwindow" name="EventShopModal" script="others/eventshop.lua" />
 	<event type="modalwindow" name="RookgaardTutorialModal" script="others/rookgaard_tutorial.lua" />
+	<event type="modalwindow" name="HelpCommandsModal" script="others/help_commands.lua" />
 </creaturescripts>

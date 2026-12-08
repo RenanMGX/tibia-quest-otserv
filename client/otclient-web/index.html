@@ -168,9 +168,24 @@
       try {
         if (FS.analyzePath("/modules/client_entergame/characterlist.lua").exists) {
           var cl = FS.readFile("/modules/client_entergame/characterlist.lua", { encoding: "utf8" });
-          cl = cl.replace(
-            "function CharacterList.init()",
-            "function CharacterList.init()\n    g_settings.set('autoReconnect', true)"
+          var offlineTrainHook = [
+            "local _offlineTrainUseAt = 0",
+            "if g_game and g_game.use and not g_game._origUseOfflineTrainHook then",
+            "    g_game._origUseOfflineTrainHook = g_game.use",
+            "    g_game.use = function(thing)",
+            "        if thing and thing.getId then",
+            "            local id = thing:getId()",
+            "            if id and id >= 18488 and id <= 18492 then",
+            "                _offlineTrainUseAt = g_clock.millis()",
+            "            end",
+            "        end",
+            "        return g_game._origUseOfflineTrainHook(thing)",
+            "    end",
+            "end"
+          ].join("\n");
+          cl = offlineTrainHook + "\n" + cl.replace(
+            "function scheduleAutoReconnect()\n    if not g_settings.getBoolean('autoReconnect')",
+            "function scheduleAutoReconnect()\n    if _offlineTrainUseAt > 0 and (g_clock.millis() - _offlineTrainUseAt) <= 5000 then\n        _offlineTrainUseAt = 0\n        lastLogout = g_clock.millis()\n        removeAutoReconnectEvent()\n        return\n    end\n    if not g_settings.getBoolean('autoReconnect')"
           );
           FS.writeFile("/modules/client_entergame/characterlist.lua", cl);
         }
@@ -485,6 +500,22 @@
             /(showPing\s*=\s*\{\s*value\s*=\s*)false/,
             "$1true"
           );
+          dop = dop.replace(
+            /(backgroundFrameRate\s*=\s*\{\s*value\s*=\s*)201/,
+            "$160"
+          );
+          dop = dop.replace(
+            /(antialiasingMode\s*=\s*\{\s*value\s*=\s*)1/,
+            "$10"
+          );
+          dop = dop.replace(
+            /(floorFading\s*=\s*\{\s*value\s*=\s*)500/,
+            "$10"
+          );
+          dop = dop.replace(
+            /(preciseControl\s*=\s*\{\s*value\s*=\s*)false/,
+            "$1true"
+          );
           FS.writeFile("/modules/client_options/data_options.lua", dop);
         }
       } catch (err) {
@@ -496,7 +527,7 @@
           var opt = FS.readFile("/modules/client_options/options.lua", { encoding: "utf8" });
           opt = opt.replace(
             "    configureCharacterCategories()\n    addEvent(setup)",
-            "    g_settings.set('enableAudio', false)\n    g_settings.set('enableMusicSound', false)\n    if not g_settings.getBoolean('classicControlMigrated', false) then\n        g_settings.set('classicControl', true)\n        g_settings.set('classicControlMigrated', true)\n    end\n    configureCharacterCategories()\n    addEvent(setup)"
+            "    g_settings.set('enableAudio', false)\n    g_settings.set('enableMusicSound', false)\n    if not g_settings.getBoolean('classicControlMigrated', false) then\n        g_settings.set('classicControl', true)\n        g_settings.set('classicControlMigrated', true)\n    end\n    if not g_settings.getBoolean('webPerfMigratedV1', false) then\n        g_settings.set('backgroundFrameRate', 60)\n        g_settings.set('antialiasingMode', 0)\n        g_settings.set('floorFading', 0)\n        g_settings.set('preciseControl', true)\n        g_settings.set('optimizeFps', true)\n        g_settings.set('forceEffectOptimization', true)\n        g_settings.set('webPerfMigratedV1', true)\n    end\n    configureCharacterCategories()\n    addEvent(setup)"
           );
           FS.writeFile("/modules/client_options/options.lua", opt);
         }
@@ -647,6 +678,7 @@
             "    [NorthWest] = { -1, -1 }",
             "}",
             "local function _mmClearWalk() _mmActiveWalk = nil end",
+            "_G._otClearMinimapWalk = _mmClearWalk",
             "local function _mmNow()",
             "    return (g_clock and g_clock.millis) and g_clock.millis() or 0",
             "end",
@@ -803,6 +835,98 @@
       } catch (err) {
         console.warn("Failed to patch uiminimap.lua:", err);
       }
+
+      try {
+        if (FS.analyzePath("/modules/game_interface/gameinterface.lua").exists) {
+          var gi = FS.readFile("/modules/game_interface/gameinterface.lua", { encoding: "utf8" });
+          var giWalkPatch = [
+            "local _giLastAutoWalkAt = 0",
+            "local function _giDirFromDelta(dx, dy)",
+            "    if dx == 0 and dy == -1 then return North",
+            "    elseif dx == 1 and dy == 0 then return East",
+            "    elseif dx == 0 and dy == 1 then return South",
+            "    elseif dx == -1 and dy == 0 then return West",
+            "    elseif dx == 1 and dy == -1 then return NorthEast",
+            "    elseif dx == 1 and dy == 1 then return SouthEast",
+            "    elseif dx == -1 and dy == 1 then return SouthWest",
+            "    elseif dx == -1 and dy == -1 then return NorthWest",
+            "    end",
+            "    return nil",
+            "end",
+            "local function _giStartAutoWalk(player, destPos)",
+            "    if _G._otClearMinimapWalk then _G._otClearMinimapWalk() end",
+            "    if not player or not destPos then return false end",
+            "    local playerPos = player:getPosition()",
+            "    if not playerPos or playerPos.z ~= destPos.z then return false end",
+            "    local dx = destPos.x - playerPos.x",
+            "    local dy = destPos.y - playerPos.y",
+            "    if dx == 0 and dy == 0 then return true end",
+            "    local stepDir = _giDirFromDelta(dx, dy)",
+            "    if stepDir ~= nil then",
+            "        g_game.walk(stepDir, true)",
+            "        return true",
+            "    end",
+            "    local now = (g_clock and g_clock.millis) and g_clock.millis() or 0",
+            "    if now > 0 and (now - _giLastAutoWalkAt) < 120 then return true end",
+            "    _giLastAutoWalkAt = now",
+            "    if not g_map or not g_map.findPath then return false end",
+            "    local flags = PathFindFlags and (PathFindFlags.AllowNullTiles or 1) or 1",
+            "    local okCode = PathFindResults and PathFindResults.Ok or 0",
+            "    local impCode = PathFindResults and PathFindResults.Impossible or 2",
+            "    local dirs, result = g_map.findPath(playerPos, destPos, 2500, flags)",
+            "    if result == okCode and dirs and #dirs > 0 then",
+            "        g_game.autoWalk(dirs, playerPos)",
+            "        return true",
+            "    end",
+            "    if result == impCode then",
+            "        local adj = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }",
+            "        for _, off in ipairs(adj) do",
+            "            local alt = { x = destPos.x + off[1], y = destPos.y + off[2], z = destPos.z }",
+            "            if alt.x == playerPos.x and alt.y == playerPos.y then return true end",
+            "            local aDirs, aRes = g_map.findPath(playerPos, alt, 1200, flags)",
+            "            if aRes == okCode and aDirs and #aDirs > 0 then",
+            "                g_game.autoWalk(aDirs, playerPos)",
+            "                return true",
+            "            end",
+            "        end",
+            "    end",
+            "    if modules.game_textmessage then",
+            "        modules.game_textmessage.displayFailureMessage(tr('There is no way.'))",
+            "    end",
+            "    return false",
+            "end"
+          ].join("\n");
+          gi = giWalkPatch + "\n" + gi.replace(
+            "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        player:autoWalk(autoWalkPos)",
+            "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        _giStartAutoWalk(player, autoWalkPos)"
+          );
+          FS.writeFile("/modules/game_interface/gameinterface.lua", gi);
+        }
+      } catch (err) {
+        console.warn("Failed to patch gameinterface.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_battle/battle.lua").exists) {
+          var bat = FS.readFile("/modules/game_battle/battle.lua", { encoding: "utf8" });
+          bat = "local _otBattleRebuildEvent = nil\nlocal function _otScheduleBattleRebuild()\n    if _otBattleRebuildEvent then return end\n    _otBattleRebuildEvent = scheduleEvent(function()\n        _otBattleRebuildEvent = nil\n        if g_game.isOnline() and checkCreatures then checkCreatures() end\n    end, 250)\nend\n" + bat;
+          bat = bat.replace(
+            "                    local mob = battleButton.creature or g_map.getCreatureById(v.id)\n                    local newDistance = getDistanceBetween(newPos, mob:getPosition())\n                    if oldDistance ~= newDistance then\n                        v.distance = newDistance\n                        battleButton.data.distance = newDistance\n                    end",
+            "                    local mob = battleButton and (battleButton.creature or g_map.getCreatureById(v.id))\n                    local mobPos = mob and mob:getPosition()\n                    if mobPos then\n                        local newDistance = getDistanceBetween(newPos, mobPos)\n                        if oldDistance ~= newDistance then\n                            v.distance = newDistance\n                            battleButton.data.distance = newDistance\n                        end\n                    end"
+          );
+          bat = bat.replace(
+            "                        else\n                            assert(index ~= nil,\n                                'Not able to update Position Change. Creature: ' .. creature:getName() .. ' id ' ..\n                                    creatureId .. ' not found in binary search using ' .. sortType .. ' to find value ' ..\n                                    oldDistance .. '.\\n')\n                        end",
+            "                        else\n                            _otScheduleBattleRebuild()\n                        end"
+          );
+          bat = bat.replace(
+            "            else\n                assert(index ~= nil,\n                    'Not able to update HealthPercent Change. Creature: id ' .. creatureId ..\n                        ' not found in binary search using ' .. sortType .. ' to find value ' .. oldHealthPercent .. '.')\n            end",
+            "            else\n                _otScheduleBattleRebuild()\n            end"
+          );
+          FS.writeFile("/modules/game_battle/battle.lua", bat);
+        }
+      } catch (err) {
+        console.warn("Failed to patch battle.lua:", err);
+      }
     }
 
     function startGame() {
@@ -853,6 +977,46 @@
       });
     }
 
+    var _idbfsSyncing = false;
+    function syncUserFsSafe() {
+      if (_idbfsSyncing || typeof FS === "undefined" || !FS.syncfs) return;
+      _idbfsSyncing = true;
+      try {
+        FS.syncfs(false, function(err) {
+          _idbfsSyncing = false;
+          if (err) console.warn("[WebClient] IDBFS sync error:", err);
+        });
+      } catch (e) {
+        _idbfsSyncing = false;
+      }
+    }
+
+    var _desyncHits = 0;
+    var _desyncLastAt = 0;
+    var _desyncHideTimer = null;
+    function checkProtocolDesyncMessage(text) {
+      if (!text) return;
+      if (text.indexOf("parseCreatureMove: no creature found") !== -1 ||
+          text.indexOf("invalid checksum") !== -1) {
+        var now = Date.now();
+        if (now - _desyncLastAt > 8000) _desyncHits = 0;
+        _desyncLastAt = now;
+        _desyncHits++;
+        if (_desyncHits >= 2) {
+          var statusEl = document.getElementById("title-text");
+          if (statusEl) {
+            statusEl.textContent = "Dessincronização detectada. Use Ctrl+L para relogar rapidamente se a câmera travar.";
+            if (_desyncHideTimer) clearTimeout(_desyncHideTimer);
+            _desyncHideTimer = setTimeout(function() {
+              if (statusEl.textContent.indexOf("Dessincronização") === 0) {
+                statusEl.textContent = "";
+              }
+            }, 8000);
+          }
+        }
+      }
+    }
+
     var Module = {
       locateFile: function(path) {
         var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
@@ -871,11 +1035,16 @@
           if (!FS.analyzePath("/user").exists) {
             FS.mkdir("/user");
           }
-          FS.mount(IDBFS, { autoPersist: true }, "/user");
+          FS.mount(IDBFS, {}, "/user");
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
             removeRunDependency("syncfs");
           });
+          setInterval(syncUserFsSafe, 30000);
+          document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "hidden") syncUserFsSafe();
+          });
+          window.addEventListener("pagehide", syncUserFsSafe);
         },
         function() {
           addRunDependency("custom_bg");
@@ -927,7 +1096,9 @@
         console.log(Array.prototype.slice.call(arguments).join(" "));
       },
       printErr: function() {
-        console.error(Array.prototype.slice.call(arguments).join(" "));
+        var msg = Array.prototype.slice.call(arguments).join(" ");
+        console.error(msg);
+        checkProtocolDesyncMessage(msg);
       },
       canvas: canvas,
       setStatus: function(text) {

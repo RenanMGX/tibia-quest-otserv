@@ -12,6 +12,20 @@ local resendWaitEvent
 local loginEvent
 local autoReconnectEvent
 local lastLogout = 0
+local offlineTrainUseAt = 0
+
+if g_game and g_game.use and not g_game._origUseOfflineTrainHook then
+  g_game._origUseOfflineTrainHook = g_game.use
+  g_game.use = function(thing)
+    if thing and thing.getId then
+      local id = thing:getId()
+      if id and id >= 18488 and id <= 18492 then
+        offlineTrainUseAt = g_clock.millis()
+      end
+    end
+    return g_game._origUseOfflineTrainHook(thing)
+  end
+end
 
 -- private functions
 local function tryLogin(charInfo, tries)
@@ -155,6 +169,15 @@ function onLogout()
 end
 
 function scheduleAutoReconnect()
+  if offlineTrainUseAt > 0 and (g_clock.millis() - offlineTrainUseAt) <= 5000 then
+    offlineTrainUseAt = 0
+    lastLogout = g_clock.millis()
+    if autoReconnectEvent then
+      removeEvent(autoReconnectEvent)
+      autoReconnectEvent = nil
+    end
+    return
+  end
   if lastLogout + 2000 > g_clock.millis() then
     return
   end

@@ -30,7 +30,7 @@ $main_content .= '
 							<span class="tibia-play-btn-label">' . $webClientBtnLabel . '</span>
 						</a>
 						<div style="margin-top:8px;">
-							<a href="/download/client.zip">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
+							<a href="/download/client.zip?v=' . time() . '">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
 						</div>
 					</td>
 				</tr>

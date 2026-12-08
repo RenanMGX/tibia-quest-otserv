@@ -16,9 +16,10 @@ TARGET_HOST = os.environ.get("GAME_TCP_HOST", "otserver-game")
 LOGIN_PORT = int(os.environ.get("GAME_LOGIN_PORT", "7171"))
 WORLD_PORT = int(os.environ.get("GAME_WORLD_PORT", "7172"))
 MAX_WS_FRAME_BYTES = 262144  # 256 KB max per frame to isolate one client from blocking others
-WRITE_TIMEOUT_SECONDS = 10.0
+STREAM_BUFFER_LIMIT = 262144
+WRITE_TIMEOUT_SECONDS = 30.0
 PING_INTERVAL_SECONDS = 20.0
-READ_TIMEOUT_SECONDS = 45.0
+READ_TIMEOUT_SECONDS = 120.0
 MAX_TOTAL_CONNECTIONS = int(os.environ.get("WS_MAX_TOTAL_CONNECTIONS", "500"))
 MAX_CONNECTIONS_PER_IP = int(os.environ.get("WS_MAX_CONNECTIONS_PER_IP", "12"))
 PORT_MAP = {
@@ -66,13 +67,17 @@ async def read_ws_frame(reader: asyncio.StreamReader) -> tuple[bool, int, bytes]
         raise ValueError("WebSocket frame exceeds max allowed size")
 
     mask_key = await reader.readexactly(4) if masked else b""
-    payload = bytearray(await reader.readexactly(length)) if length > 0 else bytearray()
+    raw_payload = await reader.readexactly(length) if length > 0 else b""
 
     if masked and length > 0:
-        for i in range(length):
-            payload[i] ^= mask_key[i & 3]
+        repeated_mask = (mask_key * ((length + 3) // 4))[:length]
+        payload_bytes = (
+            int.from_bytes(raw_payload, "big") ^ int.from_bytes(repeated_mask, "big")
+        ).to_bytes(length, "big")
+    else:
+        payload_bytes = raw_payload
 
-    return fin, opcode, bytes(payload)
+    return fin, opcode, payload_bytes
 
 
 async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.StreamWriter) -> None:
@@ -146,7 +151,8 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
         resp.append("\r\n")
 
         tcp_reader, tcp_writer = await asyncio.wait_for(
-            asyncio.open_connection(TARGET_HOST, target_port), timeout=10.0
+            asyncio.open_connection(TARGET_HOST, target_port, limit=STREAM_BUFFER_LIMIT),
+            timeout=10.0,
         )
 
         for writer in (ws_writer, tcp_writer):
@@ -200,10 +206,18 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
 
         async def tcp_to_ws() -> None:
             while True:
-                chunk = await tcp_reader.read(65536)
-                if not chunk:
+                try:
+                    header = await tcp_reader.readexactly(2)
+                except (asyncio.IncompleteReadError, ConnectionError):
                     break
-                await send_ws_frame(0x2, chunk)
+                pkt_len = struct.unpack("<H", header)[0]
+                if pkt_len == 0:
+                    continue
+                try:
+                    body = await tcp_reader.readexactly(pkt_len)
+                except (asyncio.IncompleteReadError, ConnectionError):
+                    break
+                await send_ws_frame(0x2, header + body)
 
         async def ws_heartbeat() -> None:
             while True:
@@ -235,7 +249,9 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
 
 
 async def main() -> None:
-    server = await asyncio.start_server(handle_client, LISTEN_HOST, LISTEN_PORT)
+    server = await asyncio.start_server(
+        handle_client, LISTEN_HOST, LISTEN_PORT, limit=STREAM_BUFFER_LIMIT
+    )
     print(f"WebSocket proxy listening on {LISTEN_HOST}:{LISTEN_PORT} -> {TARGET_HOST}:{PORT_MAP}")
     async with server:
         await server.serve_forever()
