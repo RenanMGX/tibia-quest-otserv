@@ -178,27 +178,44 @@ function onUseRope(player, item, fromPosition, target, toPosition, isHotkey)
 		return false
 	end
 
-	local targetId = target.itemid
-
 	local tile = Tile(toPosition)
+	if not tile then
+		return false
+	end
+
 	local ground = tile:getGround()
-	if ground and isInArray(ropeSpots, ground.itemid) or tile:getItemById(14435) then
-		player:teleportTo(toPosition:moveUpstairs())
-		if targetId == 8592 then
+	local isRopeSpot = ground and isInArray(ropeSpots, ground:getId())
+	if not isRopeSpot then
+		for i = 1, #ropeSpots do
+			if tile:getItemById(ropeSpots[i]) then
+				isRopeSpot = true
+				break
+			end
+		end
+	end
+
+	if isRopeSpot then
+		player:teleportTo(Position(toPosition):moveUpstairs())
+		if ground and ground:getId() == 8592 then
 			if player:getStorageValue(Storage.RookgaardTutorialIsland.tutorialHintsStorage) < 22 then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'You have successfully used your rope to climb out of the hole. Congratulations! Now continue to the east.')
 			end
 		end
 		return true
-	elseif isInArray(holeId, targetId) then
+	end
+
+	local targetId = target and target:isItem() and target:getId() or 0
+	if isInArray(holeId, targetId) then
 		toPosition.z = toPosition.z + 1
 		tile = Tile(toPosition)
 		if tile then
 			local thing = tile:getTopVisibleThing()
-			if thing:isItem() and thing:getType():isMovable() then
-				return thing:moveTo(toPosition:moveUpstairs())
-			elseif thing:isCreature() and thing:isPlayer() then
-				return thing:teleportTo(toPosition:moveUpstairs())
+			if thing then
+				if thing:isItem() and thing:getType():isMovable() then
+					return thing:moveTo(Position(toPosition):moveUpstairs())
+				elseif thing:isCreature() and thing:isPlayer() then
+					return thing:teleportTo(Position(toPosition):moveUpstairs())
+				end
 			end
 		end
 
@@ -210,10 +227,23 @@ function onUseRope(player, item, fromPosition, target, toPosition, isHotkey)
 end
 
 function onUseShovel(player, item, fromPosition, target, toPosition, isHotkey)
-	local targetId, targetActionId = target.itemid, target.actionid
+	if toPosition.x == CONTAINER_POSITION then
+		return false
+	end
+
+	local tile = Tile(toPosition)
+	local ground = tile and tile:getGround()
+	local targetId = target and target:isItem() and target:getId() or 0
+	local targetActionId = target and target:isItem() and target:getActionId() or 0
+
 	if isInArray(holes, targetId) then
 		target:transform(targetId + 1)
 		target:decay()
+		toPosition:sendMagicEffect(CONST_ME_POFF)
+	elseif ground and isInArray(holes, ground:getId()) then
+		ground:transform(ground:getId() + 1)
+		ground:decay()
+		toPosition:sendMagicEffect(CONST_ME_POFF)
 
 	elseif isInArray({231, 9059}, targetId) then
 		local rand = math.random(100)

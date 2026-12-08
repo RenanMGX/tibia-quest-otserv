@@ -17,7 +17,7 @@ local function formatRemainingTime(seconds)
 end
 
 function onSay(player, words, param)
-	if player:isPzLocked() then
+	if player:isPzLocked() or player:getCondition(CONDITION_INFIGHT) then
 		player:sendCancelMessage("Você não pode usar !temple enquanto estiver em combate.")
 		return false
 	end

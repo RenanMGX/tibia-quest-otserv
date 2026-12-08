@@ -157,7 +157,7 @@
 	<action itemid="25524" script="rookslayer.lua"/>
 	<action itemid="11101" script="other/donate.lua"/>
 
-	<!-- Reward Chest System 
+	<!-- Reward Chest System -->
 	<action itemid="21584"  script="rewardchest.lua"/>
 	
 	<action actionid="61221" script="dwarven.lua"/>
@@ -167,10 +167,10 @@
 	<action actionid="37412" script="rew.lua"/>
 	<action itemid="22542" script="string of mending.lua"/>
 	<action itemid="24739" script="wolfamulet.lua"/>
-	<!--<action itemid="7418" script="lions.lua"/>
+	<action itemid="7418" script="lions.lua"/>
 	<action itemid="7428" script="nailcase.lua"/>
 	<action itemid="7449" script="golem.lua"/>
-	<!--<action itemid="11305" script="boar.lua"/>
+	<action itemid="11305" script="boar.lua"/>
 	<action actionid="19075" script="pared.lua"/>
 	
 	<action itemid="25395" script="ovo.lua"/>
@@ -210,7 +210,7 @@
 	<action actionid="14247" script="rahemos.lua" />
 	
 	<action actionid="22829" script="portaY.lua" />
-	<!--<action actionid="12356" script="portaX.lua" /> 
+	<action actionid="12356" script="portaX.lua" /> 
 	<action actionid="12359" script="portaY.lua" />
 	
 	<action actionid="19021" script="ora.lua"/>
@@ -221,7 +221,7 @@
 	<action actionid="19023" script="skeleton1.lua"/>
 
 	<!-- Beggar Outfits Quest by Viking Tibia -->
-	<!--<action actionid="19900" script="quests/beggar outfit quest/StaffDoor.lua"/>
+	<action actionid="19900" script="quests/beggar outfit quest/StaffDoor.lua"/>
 
 	<!-- Chayenne Realm Quest -->
 	<action actionid="55021" script="quests/chayenne realm quest/lever.lua" /> 
@@ -252,18 +252,18 @@
 	<action uniqueid="9526" script="Novos/alavanca6.lua"/> <!-- Tarbaz -->
 	<action uniqueid="9527" script="Novos/alavanca7.lua"/> <!-- Shulgrax -->
 	<action uniqueid="9528" script="Novos/alavanca8.lua"/> <!-- 	The Shatterer -->
-	<!--<action itemid="23468" script="quests/oramond/juiceroots.lua"/>
+	<action itemid="23468" script="quests/oramond/juiceroots.lua"/>
 	<action itemid="23469" script="quests/oramond/juiceroots.lua"/>
 	<action itemid="23470" script="quests/oramond/juiceroots.lua"/>
 	<action itemid="23471" script="quests/oramond/juiceroots.lua"/>
 
-	<action itemid="23400" script="quests/oramond/gerador.lua"/>
-	<action itemid="23401" script="quests/oramond/gerador.lua"/>
-	<action itemid="23402" script="quests/oramond/gerador.lua"/>
-	<action itemid="23403" script="quests/oramond/gerador.lua"/>
+	<!-- <action itemid="23400" script="quests/oramond/gerador.lua"/> -->
+	<!-- <action itemid="23401" script="quests/oramond/gerador.lua"/> -->
+	<!-- <action itemid="23402" script="quests/oramond/gerador.lua"/> -->
+	<!-- <action itemid="23403" script="quests/oramond/gerador.lua"/> -->
 
 
-	<!-- Gray Island 
+	<!-- Gray Island -->
 	<action uniqueid="25610" script="gray island/jaul.lua" />
 	<action uniqueid="25611" script="gray island/tanjis.lua" />
 	<action uniqueid="25612" script="gray island/obujos.lua" />
@@ -501,7 +501,7 @@
 	<action itemid="21248" script="quests/gravedigger/monks.lua" />
 	<action itemid="21417" script="quests/gravedigger/blood.lua" />
 	<action itemid="21449" script="quests/gravedigger/pyramids.lua" />
-	<!--<action fromaid="4663" toaid="4667" script="quests/gravedigger/pyramids2.lua" />
+	<action fromaid="4663" toaid="4667" script="quests/gravedigger/pyramids2.lua" />
 	
 	<action itemid="21249" script="quests/gravedigger/pyramids2.lua" />
 	
@@ -557,7 +557,7 @@
 	<action uniqueid="3143" script="gnomebase/crystalWarzone1.lua"/>
 	
 	<action fromuid="3124" touid="3127" script="quests/bigfoot burden/music.lua" />
-	<!-- <action uniqueid="3143" script="quests/bigfoot burden/warzones.lua" />
+	<!-- <action uniqueid="3143" script="quests/bigfoot burden/warzones.lua" /> -->
 	<action fromuid="3147" touid="3150" script="quests/bigfoot burden/rewards.lua" />
 	<action itemid="18213" script="quests/bigfoot burden/extractor.lua" />
 	<action itemid="18219" script="quests/bigfoot burden/crystal.lua" />
@@ -582,7 +582,7 @@
 	<action uniqueid="3046" script="quests/dreamer challenge/documentsLever4.lua" /> <!-- done -->
 	<action uniqueid="3047" script="quests/dreamer challenge/documentsLever5.lua" /> <!-- done -->
 	
-	<!--<action fromuid="3045" touid="3047" script="quests/dreamer challenge/documentsLever.lua" />
+	<!-- <action fromuid="3045" touid="3047" script="quests/dreamer challenge/documentsLever.lua" /> -->
 	<action fromid="7844" toid="7846" script="quests/dreamer challenge/documents.lua" />
 	<action uniqueid="2004" script="quests/dreamer challenge/stoneTeleport.lua" />
 	<action uniqueid="2272" script="quests/dreamer challenge/ticTac.lua" />
@@ -667,7 +667,7 @@
 	<action uniqueid="3118" script="quests/postman/corpo.lua" />
 
 	<!-- The Hidden City of Beregar -->
-	<!--<action actionid="12606" script="quests/the hidden city of beregar/bargateLever.lua" />
+	<action actionid="12606" script="quests/the hidden city of beregar/bargateLever.lua" />
 	<action actionid="50128" script="quests/the hidden city of beregar/deeperMineWagon.lua" />
 	<action fromaid="50098" toaid="50108" script="quests/the hidden city of beregar/oreWagon.lua" />
 	<action actionid="50112" script="quests/the hidden city of beregar/gapWagon.lua" />
@@ -709,7 +709,7 @@
 	<action itemid="13601" script="quests/theirmaster/slimeGobbler.lua" />
 
 	<!-- Rottin Wood and the Married Men Quest -->
-	<!--<action itemid="13176" script="quests/rottin wood and the married men/capturedMerchant.lua" />
+	<!-- <action itemid="13176" script="quests/rottin wood and the married men/capturedMerchant.lua" /> -->
 	<action itemid="13176" script="rottin wood quest/corpse.lua"/>
 	
 	<action actionid="42501" script="rottin wood quest/broken wall.lua" />
@@ -748,7 +748,7 @@
 
 	<!-- Tools -->
 	<action itemid="13158" script="tools/present.lua" />
-	<!--<action itemid="2557" script="rottin wood quest/broken wall.lua"/>
+	<!-- <action itemid="2557" script="rottin wood quest/broken wall.lua"/> -->
 	<action itemid="13173" script="rottin wood quest/trap.lua"/>
 	
 	
@@ -953,7 +953,7 @@
 	<action fromid="5086" toid="5088" script="other/constructionkits.lua" />
 	<action itemid="6114" script="other/constructionkits.lua" />
 	<action itemid="6115" script="other/constructionkits.lua" />
-	<!--<action itemid="6372" script="other/constructionkits.lua" />
+	<action itemid="6372" script="other/constructionkits.lua" />
 	<action itemid="6373" script="other/constructionkits.lua" />
 	<action itemid="8692" script="other/constructionkits.lua" />
 	<action itemid="9974" script="other/constructionkits.lua" />
@@ -1124,8 +1124,8 @@
 	<action itemid="6566" script="other/dolls.lua" />
 	<action itemid="8974" script="other/dolls.lua" />
 	<action itemid="8977" script="other/dolls.lua" />
-	<!--<action itemid="8981" script="other/dolls.lua" />
-	<!--<action itemid="8982" script="other/dolls.lua" />
+	<!-- <action itemid="8981" script="other/dolls.lua" /> -->
+	<action itemid="8982" script="other/dolls.lua" />
 
 	<!-- Valuables -->
 	<action itemid="13670" script="valuables/randomitems.lua" />
