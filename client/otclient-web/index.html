@@ -79,6 +79,16 @@
     var canvas = document.getElementById("canvas");
     var customBgBytes = null;
     var customFontBytes = null;
+    var retroUiAssets = {};
+    var retroUiFiles = [
+      "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
+      "scrollbar.png", "arrow_horizontal.png", "arrow_vertical.png",
+      "combobox_rounded.png", "combobox_square.png", "textedit.png",
+      "spinbox.png", "spinbox_up.png", "spinbox_down.png",
+      "separator_vertical.png", "separator_horizontal.png", "colorbox.png",
+      "panel_side.png", "panel_bottom.png", "panel_map.png", "panel_flat.png",
+      "panel_top.png", "menubox.png", "item.png"
+    ];
     var gameStarted = false;
 
     function patchVirtualFiles() {
@@ -91,6 +101,12 @@
           FS.mkdirTree("/data/fonts");
           FS.writeFile("/data/fonts/verdana-11px-rounded_cp1252.png", customFontBytes);
         }
+        FS.mkdirTree("/data/images/ui");
+        Object.keys(retroUiAssets).forEach(function(name) {
+          if (retroUiAssets[name]) {
+            FS.writeFile("/data/images/ui/" + name, retroUiAssets[name]);
+          }
+        });
       } catch (err) {
         console.warn("Failed to replace /data/images/background.png:", err);
       }
@@ -458,16 +474,89 @@
       }
 
       try {
+        if (FS.analyzePath("/modules/client_options/data_options.lua").exists) {
+          var dop = FS.readFile("/modules/client_options/data_options.lua", { encoding: "utf8" });
+          dop = dop.replace(/classicControl\s*=\s*false/, "classicControl                    = true");
+          dop = dop.replace(
+            /(showFps\s*=\s*\{\s*value\s*=\s*)false/,
+            "$1true"
+          );
+          dop = dop.replace(
+            /(showPing\s*=\s*\{\s*value\s*=\s*)false/,
+            "$1true"
+          );
+          FS.writeFile("/modules/client_options/data_options.lua", dop);
+        }
+      } catch (err) {
+        console.warn("Failed to patch data_options.lua:", err);
+      }
+
+      try {
         if (FS.analyzePath("/modules/client_options/options.lua").exists) {
           var opt = FS.readFile("/modules/client_options/options.lua", { encoding: "utf8" });
           opt = opt.replace(
             "    configureCharacterCategories()\n    addEvent(setup)",
-            "    g_settings.set('enableAudio', false)\n    g_settings.set('enableMusicSound', false)\n    configureCharacterCategories()\n    addEvent(setup)"
+            "    g_settings.set('enableAudio', false)\n    g_settings.set('enableMusicSound', false)\n    if not g_settings.getBoolean('classicControlMigrated', false) then\n        g_settings.set('classicControl', true)\n        g_settings.set('classicControlMigrated', true)\n    end\n    configureCharacterCategories()\n    addEvent(setup)"
           );
           FS.writeFile("/modules/client_options/options.lua", opt);
         }
       } catch (err) {
         console.warn("Failed to patch options.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/data/styles/10-windows.otui").exists) {
+          var winOtui = FS.readFile("/data/styles/10-windows.otui", { encoding: "utf8" });
+          winOtui = winOtui
+            .replace("size: 200 200", "size: 236 207")
+            .replace("color: #dfdfdf", "color: #AFAFAF")
+            .replace("text-offset: 0 6", "text-offset: 0 2")
+            .replace("image-border: 6", "image-border: 4")
+            .replace("image-border-top: 27", "image-border-top: 17")
+            .replace("padding-top: 36", "padding-top: 25");
+          FS.writeFile("/data/styles/10-windows.otui", winOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch 10-windows.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/data/styles/30-miniwindow.otui").exists) {
+          var mwOtui = FS.readFile("/data/styles/30-miniwindow.otui", { encoding: "utf8" });
+          mwOtui = mwOtui
+            .replace("text-offset: 24 5", "text-offset: 24 2")
+            .replace("image-border-top: 23", "image-border-top: 20")
+            .replace("&minimizedHeight: 24", "&minimizedHeight: 20")
+            .replace("color: #909090", "color: #9F9F9F")
+            .replace("margin-top: 5\n    margin-right: 5", "margin-top: 2\n    margin-right: 4")
+            .replace("step: 14\n    margin-top: 22", "step: 14\n    margin-top: 19")
+            .replace("margin-bottom: 3\n  margin-top: 22", "margin-bottom: 3\n  margin-top: 19");
+          FS.writeFile("/data/styles/30-miniwindow.otui", mwOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch 30-miniwindow.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/data/styles/20-popupmenus.otui").exists) {
+          var pmOtui = FS.readFile("/data/styles/20-popupmenus.otui", { encoding: "utf8" });
+          pmOtui = pmOtui.replace(/image-source: \/images\/ui\/3pixel_frame_borderimage/g, "image-source: /images/ui/menubox");
+          FS.writeFile("/data/styles/20-popupmenus.otui", pmOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch 20-popupmenus.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_interface/gameinterface.otui").exists) {
+          var giOtui = FS.readFile("/modules/game_interface/gameinterface.otui", { encoding: "utf8" });
+          giOtui = giOtui
+            .replace("GameSidePanel < UIMiniWindowContainer\n  image-source: /images/ui/2pixel_up_frame_borderimage", "GameSidePanel < UIMiniWindowContainer\n  image-source: /images/ui/panel_side")
+            .replace("GameBottomPanel < Panel\n  image-source: /images/ui/background_dark\n  image-repeated: true", "GameBottomPanel < Panel\n  image-source: /images/ui/panel_bottom\n  image-border: 7");
+          FS.writeFile("/modules/game_interface/gameinterface.otui", giOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch gameinterface.otui:", err);
       }
 
       try {
@@ -753,11 +842,16 @@
         }
         if (e.ctrlKey && !e.altKey && !e.metaKey) {
           var k = e.key.toLowerCase();
-          if ("kglhpsfmbodiuq".indexOf(k) !== -1) {
+          if ("kglhpsfmbodiuqe".indexOf(k) !== -1) {
             e.preventDefault();
           }
         }
       });
+      canvas.addEventListener("wheel", function(e) {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
       document.addEventListener("keyup", function(e) {
         if (e.code === "NumpadEnter") {
           e.preventDefault();
@@ -810,6 +904,19 @@
               removeRunDependency("custom_font");
             })
             .catch(function() { removeRunDependency("custom_font"); });
+        },
+        function() {
+          addRunDependency("retro_ui");
+          Promise.all(retroUiFiles.map(function(name) {
+            return fetch("retro/images/ui/" + name)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) retroUiAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("retro_ui");
+          });
         },
         function() {
           FS.mkdirTree("/data/things/" + (cfg.clientVersion || 1100));
