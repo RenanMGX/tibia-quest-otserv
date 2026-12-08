@@ -80,6 +80,8 @@
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
+    var autoLootAssets = {};
+    var autoLootFiles = ["autoloot.otmod", "autoloot.otui", "autoloot.lua"];
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
       "scrollbar.png", "arrow_horizontal.png", "arrow_vertical.png",
@@ -927,6 +929,33 @@
       } catch (err) {
         console.warn("Failed to patch battle.lua:", err);
       }
+      try {
+        if (autoLootAssets["autoloot.otmod"] && autoLootAssets["autoloot.otui"] && autoLootAssets["autoloot.lua"]) {
+          FS.mkdirTree("/modules/game_autoloot");
+          autoLootFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_autoloot/" + name, autoLootAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_features/features.lua").exists) {
+            var feat = FS.readFile("/modules/game_features/features.lua", { encoding: "utf8" });
+            if (feat.indexOf("g_game.enableFeature(GameExtendedOpcode)") === -1 || feat.indexOf("--g_game.enableFeature(GameExtendedOpcode)") !== -1 || feat.indexOf("-- g_game.enableFeature(GameExtendedOpcode)") !== -1) {
+              feat = feat.replace(/--\s*g_game\.enableFeature\(GameExtendedOpcode\)/g, "g_game.enableFeature(GameExtendedOpcode)");
+              if (feat.indexOf("g_game.enableFeature(GameExtendedOpcode)") === -1) {
+                feat = feat.replace("g_game.resetFeatures()", "g_game.resetFeatures()\n    g_game.enableFeature(GameExtendedOpcode)");
+              }
+              FS.writeFile("/modules/game_features/features.lua", feat);
+            }
+          }
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod.indexOf("game_autoloot") === -1) {
+              imod = imod.replace("- game_imbuing", "- game_imbuing\n    - game_autoloot");
+              FS.writeFile("/modules/game_interface/interface.otmod", imod);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_autoloot module:", err);
+      }
     }
 
     function startGame() {
@@ -1077,6 +1106,19 @@
               .catch(function() {});
           })).then(function() {
             removeRunDependency("retro_ui");
+          });
+        },
+        function() {
+          addRunDependency("autoloot_mod");
+          Promise.all(autoLootFiles.map(function(name) {
+            return fetch("modules/game_autoloot/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) autoLootAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("autoloot_mod");
           });
         },
         function() {

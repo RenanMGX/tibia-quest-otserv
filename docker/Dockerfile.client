@@ -34,6 +34,7 @@ RUN sed -i "s|OTServer-Client.zip|${GAME_SERVER_NAME}-Client-${GAME_CLIENT_VERSI
 COPY --from=builder /build/*.zip /usr/share/nginx/html/
 
 COPY client/otclient-web /usr/share/nginx/html/play
+COPY client/otclientv8/modules/game_autoloot /usr/share/nginx/html/play/modules/game_autoloot
 COPY client/otclientv8/data/images/background.png /usr/share/nginx/html/play/background.png
 COPY client/otclientv8/data/things/1100/Tibia.dat /usr/share/nginx/html/play/things/1100/Tibia.dat
 COPY client/source/Tibia.spr /usr/share/nginx/html/play/things/1100/Tibia.spr

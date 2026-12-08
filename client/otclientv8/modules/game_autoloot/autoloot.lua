@@ -267,9 +267,12 @@ function init()
   limitWindow = g_ui.createWidget('AutoLootLimitWindow', modules.game_interface.getRootPanel())
   limitWindow:hide()
 
-  topMenuButton = modules.client_topmenu.addRightGameToggleButton('autoLootButton', tr('AutoLoot'), '/images/topbuttons/inventory', toggle)
-  if topMenuButton then
-    topMenuButton:setOn(false)
+  if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
+    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'autoLootButton', tr('AutoLoot'), '/images/topbuttons/inventory', toggle)
+    if ok and btn then
+      topMenuButton = btn
+      topMenuButton:setOn(false)
+    end
   end
 
   if g_game.isOnline() then
