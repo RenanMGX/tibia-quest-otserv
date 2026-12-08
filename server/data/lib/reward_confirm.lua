@@ -3,7 +3,7 @@
 -- antes de ser entregue ao personagem.
 
 RewardConfirm = RewardConfirm or {
-	modalId = 7870,
+	modalId = 7890,
 	buttonConfirm = 1,
 	buttonClose = 2,
 	nextId = 1,

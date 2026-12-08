@@ -74,8 +74,8 @@ function onThink(interval)
             if player then
                 local itemId = result.getDataInt(resultId, "param1")
                 local itemCount = result.getDataInt(resultId, "param2")
-                local containerId = result.getDataInt(resultId, "param3")
-                local containerItemsInsideCount = result.getDataInt(resultId, "param4")
+                local containerId = tonumber(result.getDataString(resultId, "param3")) or 0
+                local containerItemsInsideCount = tonumber(result.getDataString(resultId, "param4")) or 0
                 local shopOfferType = result.getDataString(resultId, "param5")
                 local shopOfferName = result.getDataString(resultId, "param6")
 
