@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 320" width="860" height="320">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b1815"/>
+      <stop offset="100%" stop-color="#100e0c"/>
+    </linearGradient>
+    <linearGradient id="winTitle2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a332a"/>
+      <stop offset="100%" stop-color="#24201b"/>
+    </linearGradient>
+    <linearGradient id="btnGrad2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c424c"/>
+      <stop offset="100%" stop-color="#262a31"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="860" height="320" rx="12" fill="url(#bg2)"/>
+
+  <!-- Left Window: Aba Configuracoes -->
+  <g>
+    <rect x="20" y="20" width="465" height="280" rx="6" fill="#23262b" stroke="#5b5244" stroke-width="2"/>
+    <rect x="21" y="21" width="463" height="28" rx="5" fill="url(#winTitle2)"/>
+    <text x="252" y="40" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#f3e7c9">Aba Configuracoes (1 Clique)</text>
+
+    <!-- Row 1 -->
+    <rect x="34" y="60" width="437" height="48" rx="4" fill="#1c1e22" stroke="#2d3138"/>
+    <text x="46" y="88" font-family="Verdana, Arial, sans-serif" font-size="11.5" fill="#e6e8eb">Sistema AutoLoot (Ligar / Desligar)</text>
+    <rect x="352" y="72" width="106" height="24" rx="3" fill="#143528" stroke="#10b981"/>
+    <text x="405" y="88" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7">ATIVADO</text>
+
+    <!-- Row 2 -->
+    <rect x="34" y="116" width="437" height="56" rx="4" fill="#1c1e22" stroke="#2d3138"/>
+    <image href="data:image/gif;base64,R0lGODlhIAAgANMAAMwzAP+ZAP//M///zMxmAP/MAAAAAP//////Zv//mQAAAAAAAAAAAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh/sJodHRwOi8vd3d3LnJ0bHNvZnQuY29tL2FuaW1hZ2ljLwoKQ3JlYXRlZCB3aXRoIEFuaW1hZ2ljIEdJRiBWIDEuMjJhCmJ5IFJpZ2h0IHRvIExlZnQgU29mdHdhcmUgSW5jLgoKVG8gc3VwcHJlc3MgdGhpcyBtZXNzYWdlIGluIHRoZSByZWdpc3RlcmVkIHZlcnNpb24KdW5jaGVjayAiT3B0aW9ucyB8IEFuaW1hZ2ljIGNvbW1lbnQgZnJhbWUiCgAh+QQJMgAHACwAAAAAIAAgAAAESPDISau9OOvNu/9gKI5kaZ5oqn5G26oGEMyDgcZBoQv1GesEXc/0KwB2NuKxECwIkiWczvm8yWYFqM+lXXm/4LB4TC6bz+hJBAAh+QQJMgAHACwAAAAAIAAgAAAEYPDISau9OOvNu/9gKI5kmRkoalIGELyDsR5tUNxCvLY3cesmXgGAkwWJw+LOdSsIBMZPSkVzvQpRTw1mnGY7tWbuKxL6CsCSEAld9pRHG669fNnIJO9sz+/7/4CBgoMmEQAh+QQJMgAHACwAAAAAIAAgAAAEefDISau9OOvNu/9gKI5kuRkoalIGELyDsR5tUNxC7KXq1N6Em45Tg8kkvwIAd9TUboXcMRmMNjNU4dQFFQiumOTS6nO9CuDwePxl8XZcXHtVtE3fIt72FRianjh+JGJadGNVcyWEZH9xUYmKZnYzSHiUl5iZmpucFhEAIfkECTIABwAsAAAAACAAIAAABIrwyEmrvTjrzbv/YCiOmmGapGUAQTsY6bQGRS288gl7a03UuMPMteP0Cr+CADarKYObI8DGnBas0BLLKVgKrUlvZ0jbSakfXbFpE8fIheJYV1GDyFkS+7mm86xYZixEfzVWXns3chlHYVWGQIsYiYhgaGODZRKNl3MnMlttkiJwoyN2Mamqq6ytKREAIfkECTIABwAsAAAAACAAIAAABIDwyEmrvTjrzbv/YCiOZGmeaKquLGm8cGwaBBEEhYAchvvWtxwi0RvRbDgd8UWJFTPHoBI2MQBugcHzAgMmd0UrrpDTNmU8r5AosZIBZHP7ejM7nXMygSwIX8llWxhuBXA5fm98glx/fH1zYzmPHGJBW5U4i1BoZ1Qtn6ChoqMqEQAh+QQJMgAHACwAAAAAIAAgAAAEV/DISau9OOvNu/9gKI5kaZ5oqq6sabxw7BJEEBQCkhgkTNs4HW9k+N1yuxcoVqwdhbJOE4g0BnfS6TNhRTKHFi2uqyNjL2KB2QyufN9wWGtOr9vv+Dw9AgAh+QQJMgAHACwAAAAAIAAgAAAEePDISau9OOvNu/9gKI5kaZ5oShls65oGQQRBISCHAcu0jQwtUotXu+WELKIvEQzFZgGlUfcZQqU4VxPz7N0SXgS4mK1ou+TxMpxjTdAFbEKaUH+pOSVRbquHmW9ae1BLfUxnXIN/S3gbgoR3L05nWyqWl5iZmpuYEQAh+QQJMgAHACwAAAAAIAAgAAAEjPDISau9OOvNu/9gKI5kaXZGqq6mQRBBUAjIYbRvPCODSqo5GS1xGwFhQgTxF9wRU6FVc7hibVxIJ21aK2KOuuE2S+tpsGFlkvv02qRk9e7FdqMDU3bdh+bqYVw2Njl+cQmEcWZwMX9hCQlpSxN3jUKPkXaLeIYzj1VQF5ScVB5Vez5Rn6gnrK2urxsRADs=" x="44" y="130" width="24" height="24" style="image-rendering:pixelated"/>
+    <text x="74" y="138" font-family="Verdana, Arial, sans-serif" font-size="11.5" fill="#e6e8eb">Coletar Moedas Automaticamente</text>
+    <text x="74" y="156" font-family="Verdana, Arial, sans-serif" font-size="10" fill="#9aa4b2">Gold / Platinum / Crystal (nao gasta slots!)</text>
+    <rect x="352" y="132" width="106" height="24" rx="3" fill="#143528" stroke="#10b981"/>
+    <text x="405" y="148" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7">ATIVADO</text>
+
+    <!-- Row 3 -->
+    <rect x="34" y="180" width="437" height="48" rx="4" fill="#1c1e22" stroke="#2d3138"/>
+    <text x="46" y="208" font-family="Verdana, Arial, sans-serif" font-size="11.5" fill="#e6e8eb">Exibir avisos de coleta no Chat</text>
+    <rect x="352" y="192" width="106" height="24" rx="3" fill="#3a1d21" stroke="#ef4444"/>
+    <text x="405" y="208" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold" fill="#fca5a5">DESATIVADO</text>
+
+    <!-- Row 4 -->
+    <rect x="34" y="236" width="437" height="48" rx="4" fill="#1c1e22" stroke="#2d3138"/>
+    <text x="46" y="264" font-family="Verdana, Arial, sans-serif" font-size="11.5" fill="#e6e8eb">Efeito visual verde no corpo ao coletar</text>
+    <rect x="352" y="248" width="106" height="24" rx="3" fill="#143528" stroke="#10b981"/>
+    <text x="405" y="264" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7">ATIVADO</text>
+  </g>
+
+  <!-- Right Window: Definir Limite no Inventario -->
+  <g>
+    <rect x="505" y="45" width="335" height="190" rx="6" fill="#23262b" stroke="#fbbf24" stroke-width="2"/>
+    <rect x="506" y="46" width="333" height="28" rx="5" fill="url(#winTitle2)"/>
+    <text x="672" y="65" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="12.5" font-weight="bold" fill="#fde68a">Definir Limite no Inventario</text>
+
+    <image href="data:image/gif;base64,R0lGODlhIAAgAPf/ABUBAGwGAJ0GAIkHAIEJAFoGAHMIAHcGAAkJCWcHAGoFAC8CAGUFAB0CAE0FACQCADUDAEYFAEQFADIDADYEADQEADIEABoBACECAJo0AJ86AK4GAPORAHMGAEtLS44HAAkBANBKCLBMAJAHANh1AJ8IAKZBAK4EAM4EAFcEAJUOACMCAKcFAJMEAJIKALoEAJYxAO43QvKLLSkDAFAGAIUFAHEIAJYIAJoFADgEAMVhAFoWAA8PD4sHAFMGAKQEAD8gILEGAIIHAEMFANVxAJ0IAKAGAIcKAIMHAIAHAHUEAI8+Ct4CAPchJ5oBADgFAaAFALcFACcDAFdEO6MIAAYAAJIHADIoJZcGAN03Qq0GAOs3Quc3QvICAKoBACgfHYiBfDc4No8EALIFAIUJAJ8EABkZGZ0oDD8oKGoHALYgJzhDRNdSYmEHALEDALhTAIYFABwcHKkCAG8GANMCAJQBAJQDALQEAJIEAH4GAJMIAPCTNaQFAK4CAEAFAKYFAN0CALcCAKIIAN9jE1tMR78GAF5eXgAACkkFAPBGVRwMDGwIAOuIAJkIAPNdAKwFAAAAGJElJ/efFm0DAMoFAM8CAL9bAHUDAF4HABYWFvNpgb8BANp2AMcGAEdDQY0EAP++SY0HACAgIIEEAK+Mh5wEAMtIVclJEZ8GANs6QksoH68EADkwMaMmJ89HIkgCAKBPPjkDAKFbLjwDAD4EAMZRF2QHAGYEAA4NJwoNDf2pP4oFAPQhJ6oEAB0ZFXwJAC4GAVEEAPunQWgHAKEBAOgCAOsCAOwBAIcHAKAIAKkJAKgBAMc2QqoCAHcIANACAIQDAHYEAK86QoBycJYDAKcDAPy0OJkEAMwlJ5IFADQ0NJMFAKoGANQCADw8PNYDAKUFAOxWacUCAMcCAHwEAN0hJ80EAJYEAK0CAPJhd64BADoEAFcGALUCABsbG319eXoJAKQBAI0BAI8BAE8EAKsFAJwIAKVOLqEGAJsFAN4DANZTEdwCAOQCAAAAAP///yH5BAEAAP8ALAAAAAAgACAAAAj/AP8JHEiwoMGDCBMqXMiwocOHECM+9EdRokJ/IULs8FeQoseGHv3JAKWr1sZ/kA75U8FBkjVGHC9y0KFCpLA9p+75wuXBg78MMDRkEMEp5kF/JGAMxThonwpSazwJvJLBqAkiRjuSyCCQoqszsMCoYkVRGxGfHk1k7fhmoL9pU94ReuLtQbAkDx5QwNCmgqyKR7d2DZNLEbACNpKU2HDixIsCaSzQEAHY4E+uHD0YmmCgxIcRf8qcYFGAAA0KGsxcWOv2pz8P//y5KMECB6Vvdn6sYiBkQA4NCCa9Yt0ajb8ZRT714bJFTp0X0D7k6bAigyUAEBYQ7wrEnx9BPwJV/2onT80dckI+1OjwU4ej1dv9dV8XBEWgeMyy8Ju3wcCYa9FUkEkGGSzBwXax+TOBAPrEkEgMzxCzzAZkCNAMOvkEAEADX2hwIEL+aLDCLWJ4oc4mTnRDxwZH3IBCNaWAc0AHEYQYHwdx9PCCOIAck045G2zQyAj29NLCKDdQx4NaIHKAQA/cjNNPE5qEU0QU9YxghR7U4HGJEg3wgKCNEwRgDhNd8JJKK1B0YsQvA3zQggK3AIBgVxQ1EIobKBhTDDZB8IGKETYckEIAsdADgkOiDIPFLvgUoowLzuBwjhYdKDCEFBIs6pA78MCRzSNUJEMAMjVss4gDEfhw50FVDDgRARJIzJFCCpiwk8MMrlrkjy20LDALBA7kgAEAiLyakD8gRGIKG9IkkMARFCh7UUghWaTttgsFBAA7" x="522" y="84" width="32" height="32" style="image-rendering:pixelated"/>
+    <text x="562" y="100" font-family="Verdana, Arial, sans-serif" font-size="12" font-weight="bold" fill="#e6e8eb">Item: great health potion</text>
+    <text x="562" y="116" font-family="Verdana, Arial, sans-serif" font-size="10" fill="#9aa4b2">Quantidade maxima na bag (0 = sem limite):</text>
+
+    <rect x="522" y="132" width="301" height="28" rx="3" fill="#111317" stroke="#60a5fa" stroke-width="1.5"/>
+    <text x="534" y="151" font-family="Consolas, monospace" font-size="14" font-weight="bold" fill="#ffffff">100</text>
+    <line x1="564" y1="138" x2="564" y2="154" stroke="#60a5fa" stroke-width="1.5"/>
+
+    <rect x="522" y="196" width="90" height="24" rx="3" fill="#143528" stroke="#10b981"/>
+    <text x="567" y="212" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7">Salvar</text>
+
+    <rect x="624" y="196" width="100" height="24" rx="3" fill="url(#btnGrad2)" stroke="#4b5563"/>
+    <text x="674" y="212" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#e5e7eb">Sem Limite</text>
+
+    <rect x="736" y="196" width="87" height="24" rx="3" fill="url(#btnGrad2)" stroke="#4b5563"/>
+    <text x="779" y="212" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#e5e7eb">Cancelar</text>
+
+    <!-- Bottom Caption -->
+    <rect x="505" y="246" width="335" height="54" rx="6" fill="#262017" stroke="#85602c"/>
+    <text x="518" y="266" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#fde68a" font-weight="bold">Tambem funciona por comando:</text>
+    <text x="518" y="285" font-family="Consolas, monospace" font-size="11.5" fill="#6ee7b7">!autoloot limit great health potion, 100</text>
+  </g>
+</svg>

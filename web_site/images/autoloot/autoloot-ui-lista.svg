@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 470" width="860" height="470">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b1815"/>
+      <stop offset="100%" stop-color="#100e0c"/>
+    </linearGradient>
+    <linearGradient id="winTitle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a332a"/>
+      <stop offset="100%" stop-color="#24201b"/>
+    </linearGradient>
+    <linearGradient id="btnGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3c424c"/>
+      <stop offset="100%" stop-color="#262a31"/>
+    </linearGradient>
+    <linearGradient id="tabActive" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4d4128"/>
+      <stop offset="100%" stop-color="#2d2618"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="860" height="470" rx="12" fill="url(#bg)"/>
+
+  <!-- OTClient Window Frame -->
+  <g filter="url(#shadow)">
+    <rect x="20" y="20" width="560" height="430" rx="6" fill="#23262b" stroke="#5b5244" stroke-width="2"/>
+    <rect x="21" y="21" width="558" height="28" rx="5" fill="url(#winTitle)"/>
+    <text x="300" y="40" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="13" font-weight="bold" fill="#f3e7c9">Sistema de AutoLoot</text>
+  </g>
+
+  <!-- Top Info Bar -->
+  <rect x="34" y="58" width="532" height="28" rx="3" fill="#16181c" stroke="#2d3138"/>
+  <text x="44" y="76" font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold" fill="#6ee7b7">AutoLoot: ATIVADO | Moedas: ON</text>
+  <text x="556" y="76" text-anchor="end" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#cbd5e1">Slots: 4/30 (Free)</text>
+
+  <!-- Feedback -->
+  <text x="300" y="102" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#93c5fd">Arraste itens ou use as abas abaixo para configurar o AutoLoot.</text>
+
+  <!-- Tabs -->
+  <g font-family="Verdana, Arial, sans-serif" font-size="11" font-weight="bold">
+    <rect x="34" y="112" width="128" height="26" rx="3" fill="url(#tabActive)" stroke="#fbbf24"/>
+    <text x="98" y="129" text-anchor="middle" fill="#fbbf24">Minha Lista</text>
+
+    <rect x="168" y="112" width="128" height="26" rx="3" fill="url(#btnGrad)" stroke="#444a54"/>
+    <text x="232" y="129" text-anchor="middle" fill="#d1d5db">Backpack</text>
+
+    <rect x="302" y="112" width="128" height="26" rx="3" fill="url(#btnGrad)" stroke="#444a54"/>
+    <text x="366" y="129" text-anchor="middle" fill="#d1d5db">Categorias</text>
+
+    <rect x="436" y="112" width="130" height="26" rx="3" fill="url(#btnGrad)" stroke="#444a54"/>
+    <text x="501" y="129" text-anchor="middle" fill="#d1d5db">Configuracoes</text>
+  </g>
+
+  <line x1="34" y1="145" x2="566" y2="145" stroke="#3c424c"/>
+
+  <!-- Blue Drop Zone -->
+  <rect x="34" y="153" width="532" height="44" rx="4" fill="#142230" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <image href="data:image/gif;base64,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" x="52" y="161" width="28" height="28" style="image-rendering:pixelated"/>
+  <text x="310" y="179" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11.5" fill="#bfdbfe">Arraste um item da sua Backpack aqui para registrar no AutoLoot</text>
+
+  <!-- Item Row 1: Dragon Shield -->
+  <g transform="translate(34, 205)">
+    <rect width="520" height="42" rx="3" fill="#1c1e22" stroke="#2d3138"/>
+    <image href="data:image/gif;base64,R0lGODlhIAAgAKUgAAYFACQICC8HCUAEDCUSDx4YDzciHXMJDjEoHDYsClkYGKwMEJAfGGgxKFJDEb8NDFFAL58lDNAUEok+EPELD3VgSsw+GrxRFO46FudNEclxKuVpIPVzDeWYC/fJMfzBe////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////yH+C015VGliaWEuY29tACH5BAE6ACAALAEAAAAfACAAAAb+QJBwSAQBjkhAcckkAgody8ISuXSOzaww4dkcCYYwJNJQapdQCwIAgSAghEJhMimci4ANAVBxIwoKFgUOEWZ3RhsHbH0IBAsRDgkFB4qHRg8GEH0QBVORTw0MhmcAEmJyChgPnQyFoocAHQ0GCAYDFBgZEgsLDAEADVd3AAuZBAoUExwUEg8LewUEhcMPawwYEx7Mu72tAK+kDAUZuRTbCwcPDIrfo0yxAgUbGxjcCwEPD+wACsJZeQHGSRBAMABBCs7YKdBg51+HOgoEPJFTQAAvdEcaXHCHRxbFAm8gHBHwQAIDBgk0ciQChRNITYwqllwwgd+0fxsUvHlTocKxGgEDSl5Q1OBmEwAWFLxs8wdoMymKKK0cEksnLTcAgOK6oC+qv38RCCBYU3HAPAvq2DEQMOyegYpANWzI4AwjgAdTnTzLOsAKvWZ2S+Wl2kHpAA0fOGRgtmDAkUxftRD79iHDBmb6kBSwMFgvAQkdONTLXACJhM5UL3z+q27iEwYLUFMtZiEDL3al88imOuEAAypQkWjQsJtwlVYRMEbo0NAS1SMaLsgdjsX5kiRIDgUBADs=" x="8" y="5" width="32" height="32" style="image-rendering:pixelated"/>
+    <text x="48" y="18" font-family="Verdana, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#e6e8eb">dragon shield</text>
+    <text x="48" y="34" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#9aa4b2">Na bag: 2 | Sem limite</text>
+    <rect x="362" y="9" width="68" height="24" rx="3" fill="url(#btnGrad)" stroke="#4b5563"/>
+    <text x="396" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#e5e7eb">Limite</text>
+    <rect x="436" y="9" width="76" height="24" rx="3" fill="#452025" stroke="#991b1b"/>
+    <text x="474" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#fecaca">Remover</text>
+  </g>
+
+  <!-- Item Row 2: Great Health Potion (with limit) -->
+  <g transform="translate(34, 252)">
+    <rect width="520" height="42" rx="3" fill="#1c1e22" stroke="#2d3138"/>
+    <image href="data:image/gif;base64,R0lGODlhIAAgAPf/ABUBAGwGAJ0GAIkHAIEJAFoGAHMIAHcGAAkJCWcHAGoFAC8CAGUFAB0CAE0FACQCADUDAEYFAEQFADIDADYEADQEADIEABoBACECAJo0AJ86AK4GAPORAHMGAEtLS44HAAkBANBKCLBMAJAHANh1AJ8IAKZBAK4EAM4EAFcEAJUOACMCAKcFAJMEAJIKALoEAJYxAO43QvKLLSkDAFAGAIUFAHEIAJYIAJoFADgEAMVhAFoWAA8PD4sHAFMGAKQEAD8gILEGAIIHAEMFANVxAJ0IAKAGAIcKAIMHAIAHAHUEAI8+Ct4CAPchJ5oBADgFAaAFALcFACcDAFdEO6MIAAYAAJIHADIoJZcGAN03Qq0GAOs3Quc3QvICAKoBACgfHYiBfDc4No8EALIFAIUJAJ8EABkZGZ0oDD8oKGoHALYgJzhDRNdSYmEHALEDALhTAIYFABwcHKkCAG8GANMCAJQBAJQDALQEAJIEAH4GAJMIAPCTNaQFAK4CAEAFAKYFAN0CALcCAKIIAN9jE1tMR78GAF5eXgAACkkFAPBGVRwMDGwIAOuIAJkIAPNdAKwFAAAAGJElJ/efFm0DAMoFAM8CAL9bAHUDAF4HABYWFvNpgb8BANp2AMcGAEdDQY0EAP++SY0HACAgIIEEAK+Mh5wEAMtIVclJEZ8GANs6QksoH68EADkwMaMmJ89HIkgCAKBPPjkDAKFbLjwDAD4EAMZRF2QHAGYEAA4NJwoNDf2pP4oFAPQhJ6oEAB0ZFXwJAC4GAVEEAPunQWgHAKEBAOgCAOsCAOwBAIcHAKAIAKkJAKgBAMc2QqoCAHcIANACAIQDAHYEAK86QoBycJYDAKcDAPy0OJkEAMwlJ5IFADQ0NJMFAKoGANQCADw8PNYDAKUFAOxWacUCAMcCAHwEAN0hJ80EAJYEAK0CAPJhd64BADoEAFcGALUCABsbG319eXoJAKQBAI0BAI8BAE8EAKsFAJwIAKVOLqEGAJsFAN4DANZTEdwCAOQCAAAAAP///yH5BAEAAP8ALAAAAAAgACAAAAj/AP8JHEiwoMGDCBMqXMiwocOHECM+9EdRokJ/IULs8FeQoseGHv3JAKWr1sZ/kA75U8FBkjVGHC9y0KFCpLA9p+75wuXBg78MMDRkEMEp5kF/JGAMxThonwpSazwJvJLBqAkiRjuSyCCQoqszsMCoYkVRGxGfHk1k7fhmoL9pU94ReuLtQbAkDx5QwNCmgqyKR7d2DZNLEbACNpKU2HDixIsCaSzQEAHY4E+uHD0YmmCgxIcRf8qcYFGAAA0KGsxcWOv2pz8P//y5KMECB6Vvdn6sYiBkQA4NCCa9Yt0ajb8ZRT714bJFTp0X0D7k6bAigyUAEBYQ7wrEnx9BPwJV/2onT80dckI+1OjwU4ej1dv9dV8XBEWgeMyy8Ju3wcCYa9FUkEkGGSzBwXax+TOBAPrEkEgMzxCzzAZkCNAMOvkEAEADX2hwIEL+aLDCLWJ4oc4mTnRDxwZH3IBCNaWAc0AHEYQYHwdx9PCCOIAck045G2zQyAj29NLCKDdQx4NaIHKAQA/cjNNPE5qEU0QU9YxghR7U4HGJEg3wgKCNEwRgDhNd8JJKK1B0YsQvA3zQggK3AIBgVxQ1EIobKBhTDDZB8IGKETYckEIAsdADgkOiDIPFLvgUoowLzuBwjhYdKDCEFBIs6pA78MCRzSNUJEMAMjVss4gDEfhw50FVDDgRARJIzJFCCpiwk8MMrlrkjy20LDALBA7kgAEAiLyakD8gRGIKG9IkkMARFCh7UUghWaTttgsFBAA7" x="8" y="5" width="32" height="32" style="image-rendering:pixelated"/>
+    <text x="48" y="18" font-family="Verdana, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#e6e8eb">great health potion</text>
+    <text x="48" y="34" font-family="Verdana, Arial, sans-serif" font-size="10.5" font-weight="bold" fill="#fbbf24">Na bag: 48 | Max: 100</text>
+    <rect x="362" y="9" width="68" height="24" rx="3" fill="#4d4128" stroke="#fbbf24"/>
+    <text x="396" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#fde68a">Limite</text>
+    <rect x="436" y="9" width="76" height="24" rx="3" fill="#452025" stroke="#991b1b"/>
+    <text x="474" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#fecaca">Remover</text>
+  </g>
+
+  <!-- Item Row 3: Dragon Scale Mail -->
+  <g transform="translate(34, 299)">
+    <rect width="520" height="42" rx="3" fill="#1c1e22" stroke="#2d3138"/>
+    <image href="data:image/gif;base64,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" x="8" y="5" width="32" height="32" style="image-rendering:pixelated"/>
+    <text x="48" y="18" font-family="Verdana, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#e6e8eb">dragon scale mail</text>
+    <text x="48" y="34" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#9aa4b2">Na bag: 0 | Sem limite</text>
+    <rect x="362" y="9" width="68" height="24" rx="3" fill="url(#btnGrad)" stroke="#4b5563"/>
+    <text x="396" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#e5e7eb">Limite</text>
+    <rect x="436" y="9" width="76" height="24" rx="3" fill="#452025" stroke="#991b1b"/>
+    <text x="474" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#fecaca">Remover</text>
+  </g>
+
+  <!-- Item Row 4: Boots of Haste -->
+  <g transform="translate(34, 346)">
+    <rect width="520" height="42" rx="3" fill="#1c1e22" stroke="#2d3138"/>
+    <image href="data:image/gif;base64,R0lGODlhIAAgAPeoACELAKZfSYNMJ14tDAICAiYmJhEREWhoaJSUlMfHx3lDH7FwRePj46RoQFEiA4VNJ9uQeVYmBmQyEJBWMNh/ZK5uRAsLCwgICKenpxEGAE8gAZlfOFQkBJOTk0weAC8JAIQ0HLt1R86LXopSLIODg4tTLW86F5leN3E8GWIwDqZqQmMxDwwMDIdPKXtFIcmGWemnhsFuRSsHALFxR8V9VVlZWWYuCG5ubphdNsB8Tmg8HmEvDUsUBVhYWNra2nd3d2YyEHQ/HP+7lqhnRHpEIKVdR5VZO5JYMsluVdSRZHxDJIlRK5lZOrlzRYJNKl8bCcFzTbKyss+MX6xkQMHBwaFlPVUYB+Odb2o2FHp6eoZOKN2bb8DAwIFKJX9II31HI39/f7t3SWgsDZtgOf+2kmEjElcnB8WBU5JXMFwrCqmpqZZcNodFJcrKyqNnPxEEAO3t7ahiQEMNAJCQkMJ2UNqYbK1oQxwcHDsMAHZAHI5GMIo3HpRaNHA7GCUMAKurq8F9T8t/WYJLJlopCBAQELNxRdCNYE0fAcyJXNjY2KJmPtyZbIJMKJxhOms7G6hsRGg0En5HIrhlTFUlBaptRH1GITUVAPX19ZVbNT8WAK9vRcqHWhcHANvb28mFV3M+G7e3t04VBptSO3I9GiEGALVyRUcQAQAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH5BAEAAKgALAAAAAAgACAAQAj/AFEJHEiwoMGDCAde6EAhQAAmWQqgKlBjg0MINywkPHhKw4IBAACgOIUiZBoVPE5tNHiKzYhKKllOQOMo5kqWHUhoPIXhAIGbLOkEOEV0xSYFpyIh6kP0lBIaNjeeGnJlwQkvoyKoPDVIQYsTDQBNiAq0rNmzaFGxQOAjARwDqAxcSsDA59lTMALskXHKlACkLjRpOPWmTAAIcG+e0oPEjwkARwQMODXgwYQUAD5IckI24SlRZ7ZUWcFhK4cdOJLk4NMZ4akpZFQ86JLC5iksazCJkPKgddrfwIMLd31h4Kmfwtd2igLGAIY/dZGjPYUgUQJQXEgUUEMFAV27ZU/NqMkL4gkIAT8K9NgAyYaYw23uACXUUA5RTmEAv8hElBSjQL4VdAoUFFiSgQOlVCDAKVpU0IADGeBRxAwBCmgFACKcAgRIpwAwgAQAvPBBKBWyREkIJZjhQVMeRCDII26USNApX9jRxAhBSDDJVhFI8IkACzSgg4yonBKHEJ4oUoIJh2zlABFjVFCIIS0QWWQMizSSB1mnLBFCHUZYKVBTnhE13JlopnlQQAA7" x="8" y="5" width="32" height="32" style="image-rendering:pixelated"/>
+    <text x="48" y="18" font-family="Verdana, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#e6e8eb">boots of haste</text>
+    <text x="48" y="34" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#9aa4b2">Na bag: 1 | Sem limite</text>
+    <rect x="362" y="9" width="68" height="24" rx="3" fill="url(#btnGrad)" stroke="#4b5563"/>
+    <text x="396" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#e5e7eb">Limite</text>
+    <rect x="436" y="9" width="76" height="24" rx="3" fill="#452025" stroke="#991b1b"/>
+    <text x="474" y="25" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="10.5" fill="#fecaca">Remover</text>
+  </g>
+
+  <!-- Scrollbar -->
+  <rect x="558" y="205" width="8" height="183" rx="4" fill="#16181c"/>
+  <rect x="559" y="209" width="6" height="65" rx="3" fill="#4b5563"/>
+
+  <!-- Bottom Action Bar -->
+  <rect x="34" y="402" width="110" height="24" rx="3" fill="url(#btnGrad)" stroke="#4b5563"/>
+  <text x="89" y="418" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#e5e7eb">Limpar Lista</text>
+  <rect x="476" y="402" width="90" height="24" rx="3" fill="url(#btnGrad)" stroke="#4b5563"/>
+  <text x="521" y="418" text-anchor="middle" font-family="Verdana, Arial, sans-serif" font-size="11" fill="#e5e7eb">Fechar</text>
+
+  <!-- Right Side Annotated Callouts -->
+  <g font-family="Verdana, Arial, sans-serif">
+    <!-- Callout 1 -->
+    <line x1="566" y1="72" x2="606" y2="72" stroke="#6ee7b7" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="622" cy="72" r="13" fill="#10b981"/>
+    <text x="622" y="77" text-anchor="middle" font-size="12" font-weight="bold" fill="#06281c">1</text>
+    <text x="644" y="68" font-size="12" font-weight="bold" fill="#6ee7b7">Status e Slots</text>
+    <text x="644" y="84" font-size="10.5" fill="#cbd5e1">Veja se esta ativo, moedas</text>
+    <text x="644" y="98" font-size="10.5" fill="#cbd5e1">ON/OFF e limite de slots.</text>
+
+    <!-- Callout 2 -->
+    <line x1="566" y1="125" x2="606" y2="145" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="622" cy="145" r="13" fill="#f59e0b"/>
+    <text x="622" y="150" text-anchor="middle" font-size="12" font-weight="bold" fill="#2b1900">2</text>
+    <text x="644" y="141" font-size="12" font-weight="bold" fill="#fbbf24">4 Abas Rapidas</text>
+    <text x="644" y="157" font-size="10.5" fill="#cbd5e1">Adicione pela Backpack ou</text>
+    <text x="644" y="171" font-size="10.5" fill="#cbd5e1">por Categorias prontas.</text>
+
+    <!-- Callout 3 -->
+    <line x1="566" y1="175" x2="606" y2="225" stroke="#60a5fa" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="622" cy="225" r="13" fill="#3b82f6"/>
+    <text x="622" y="230" text-anchor="middle" font-size="12" font-weight="bold" fill="#ffffff">3</text>
+    <text x="644" y="221" font-size="12" font-weight="bold" fill="#93c5fd">Arraste e Solte</text>
+    <text x="644" y="237" font-size="10.5" fill="#cbd5e1">Arraste qualquer item da</text>
+    <text x="644" y="251" font-size="10.5" fill="#cbd5e1">bag direto na caixa azul.</text>
+
+    <!-- Callout 4 -->
+    <line x1="464" y1="273" x2="606" y2="305" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="622" cy="305" r="13" fill="#eab308"/>
+    <text x="622" y="310" text-anchor="middle" font-size="12" font-weight="bold" fill="#2b1900">4</text>
+    <text x="644" y="301" font-size="12" font-weight="bold" fill="#fde047">Limite por Item</text>
+    <text x="644" y="317" font-size="10.5" fill="#cbd5e1">Defina o maximo na bag</text>
+    <text x="644" y="331" font-size="10.5" fill="#cbd5e1">(ex: parar em 100 potions).</text>
+
+    <!-- Tip box -->
+    <rect x="605" y="362" width="235" height="86" rx="6" fill="#262017" stroke="#85602c"/>
+    <text x="618" y="382" font-size="11.5" font-weight="bold" fill="#fcd34d">Dica: Como abrir?</text>
+    <text x="618" y="400" font-size="10.5" fill="#e5dcc5">Clique no botao AutoLoot no</text>
+    <text x="618" y="416" font-size="10.5" fill="#e5dcc5">topo do cliente ou digite</text>
+    <text x="618" y="433" font-size="11" font-weight="bold" fill="#6ee7b7">!autoloot</text>
+    <text x="684" y="433" font-size="10.5" fill="#e5dcc5">no chat do jogo.</text>
+  </g>
+</svg>
