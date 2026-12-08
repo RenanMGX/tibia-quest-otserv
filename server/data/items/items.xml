@@ -1746,7 +1746,7 @@
 		<attribute key="slotType" value="ammo" />
 		<attribute key="weight" value="500" />
 		<attribute key="decayTo" value="2053" />
-		<attribute key="duration" value="600" />
+		<attribute key="duration" value="1800" />
 	</item>
 	<item id="2052" article="a" name="torch">
 		<attribute key="slotType" value="ammo" />
@@ -1757,7 +1757,7 @@
 		<attribute key="slotType" value="ammo" />
 		<attribute key="weight" value="450" />
 		<attribute key="decayTo" value="2055" />
-		<attribute key="duration" value="300" />
+		<attribute key="duration" value="900" />
 	</item>
 	<item id="2054" article="a" name="torch">
 		<attribute key="slotType" value="ammo" />
@@ -1768,7 +1768,7 @@
 		<attribute key="slotType" value="ammo" />
 		<attribute key="weight" value="400" />
 		<attribute key="decayTo" value="2056" />
-		<attribute key="duration" value="300" />
+		<attribute key="duration" value="900" />
 	</item>
 	<item id="2056" article="a" name="burnt down torch">
 		<attribute key="slotType" value="ammo" />
