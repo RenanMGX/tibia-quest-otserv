@@ -373,6 +373,20 @@ function Execute-LogsWeb {
     Invoke-Compose logs -f otserver-web
 }
 
+function Execute-LogsClient {
+    Invoke-Compose logs -f otserver-client
+}
+
+function Execute-LogsWebClient {
+    $lines = if ($env:LINES) { $env:LINES } else { "200" }
+    Invoke-Compose exec -T otserver-client sh -lc "if [ -s /tmp/webclient-debug.log ]; then tail -n $lines /tmp/webclient-debug.log; else echo 'Nenhum evento em /tmp/webclient-debug.log ainda.'; fi"
+}
+
+function Execute-LogsWebClientFollow {
+    $lines = if ($env:LINES) { $env:LINES } else { "100" }
+    Invoke-Compose exec otserver-client sh -lc "touch /tmp/webclient-debug.log && tail -n $lines -f /tmp/webclient-debug.log"
+}
+
 function Execute-LogsDb {
     Invoke-Compose logs -f otserver-db
 }
@@ -606,6 +620,9 @@ switch -CaseSensitive ($Command.ToLower()) {
     "logs" { Execute-Logs }
     "logs-game" { Execute-LogsGame }
     "logs-web" { Execute-LogsWeb }
+    "logs-client" { Execute-LogsClient }
+    "logs-webclient" { Execute-LogsWebClient }
+    "logs-webclient-follow" { Execute-LogsWebClientFollow }
     "logs-db" { Execute-LogsDb }
     "logs-traefik" { Execute-LogsTraefik }
     "logs-security" { Execute-LogsSecurity }

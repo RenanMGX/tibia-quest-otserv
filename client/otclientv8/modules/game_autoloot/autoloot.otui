@@ -196,9 +196,11 @@ AutoLootWindow < MainWindow
 
       VerticalScrollBar
         id: listScrollBar
-        anchors.top: listScroll.top
-        anchors.bottom: listScroll.bottom
+        anchors.top: dropZone.bottom
+        anchors.bottom: listActions.top
         anchors.right: parent.right
+        margin-top: 6
+        margin-bottom: 6
         step: 24
         pixels-scroll: true
 
@@ -245,9 +247,10 @@ AutoLootWindow < MainWindow
 
       VerticalScrollBar
         id: bpScrollBar
-        anchors.top: bpScroll.top
-        anchors.bottom: bpScroll.bottom
+        anchors.top: parent.top
+        anchors.bottom: bpActions.top
         anchors.right: parent.right
+        margin-bottom: 6
         step: 24
         pixels-scroll: true
 
@@ -302,9 +305,10 @@ AutoLootWindow < MainWindow
 
       VerticalScrollBar
         id: catScrollBar
-        anchors.top: catScroll.top
-        anchors.bottom: catScroll.bottom
+        anchors.top: parent.top
+        anchors.bottom: catActions.top
         anchors.right: parent.right
+        margin-bottom: 6
         step: 24
         pixels-scroll: true
 

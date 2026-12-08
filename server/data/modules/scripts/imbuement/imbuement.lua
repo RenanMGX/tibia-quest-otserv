@@ -435,6 +435,15 @@ local function mergeImbuementList(table1, table2)
 	return newTable
 end
 
+local function hasImbuementBypass(player)
+	local group = player and player:getGroup()
+	if not group then
+		return false
+	end
+	local groupId = group:getId()
+	return group:getAccess() and (groupId == 2 or groupId == 3 or groupId == 5)
+end
+
 function Player.applyImbuement(self, msg)
 	if (not haveImbuingShrine(self)) then
 		sendImbuementError(self, "An error ocurred, please reopen imbuement window.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ERROR)
@@ -480,6 +489,23 @@ function Player.applyImbuement(self, msg)
 		return false
 	end
 
+	slot = slot + 1
+	if (item:isActiveImbuement(slot+3)) then
+		sendImbuementError(self, "An error ocurred, please reopen imbuement window.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ERROR)
+		return false
+	end
+
+	local bypassItems = hasImbuementBypass(self)
+	if not bypassItems then
+		for j = 1, imbuingLevel do
+			local itemID, itemCount = imbuementNow.Items[j][1], imbuementNow.Items[j][2]
+			if (self:getItemCount(itemID) < itemCount) then
+				sendImbuementError(self, "You don't have all necessary items.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
+				return false
+			end
+		end
+	end
+
 	local imbuingPrice = ImbuingInfo[imbuingLevel].Price
 	if (useProtection == 1) then
 		imbuingPrice = imbuingPrice + ImbuingInfo[imbuingLevel].Protection
@@ -490,22 +516,11 @@ function Player.applyImbuement(self, msg)
 		return false
 	end
 
-	slot = slot + 1
-	if self:getAccountType() < 5 then
+	if not bypassItems then
 		for j = 1, imbuingLevel do
 			local itemID, itemCount = imbuementNow.Items[j][1], imbuementNow.Items[j][2]
-			if (self:getItemCount(itemID) < itemCount) then
-				sendImbuementError(self, "You don't have all necessary items.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
-				return false
-			end
-
 			self:removeItem(itemID, itemCount)
 		end
-	end
-
-	if (item:isActiveImbuement(slot+3)) then
-		sendImbuementError(self, "An error ocurred, please reopen imbuement window.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ERROR)
-		return false
 	end
 
 	local applyChance = math.random(100)
@@ -647,14 +662,16 @@ function Player.openImbuementWindow(self, item)
 		end
 	end
 
+	local bypassItems = hasImbuementBypass(self)
 	msg:addU32(#myImbuements*3)
 	for k = 1, #myImbuements do
 		for j = 1, 3 do
-			msg:addItemId(myImbuements[k].Items[j][1])
-			if self:getAccountType() < 5 then
-				msg:addU16(self:getItemCount(myImbuements[k].Items[j][1]))
-			else
+			local reqItemId = myImbuements[k].Items[j][1]
+			msg:addItemId(reqItemId)
+			if bypassItems then
 				msg:addU16(999)
+			else
+				msg:addU16(math.min(65535, self:getItemCount(reqItemId)))
 			end
 		end
 	end

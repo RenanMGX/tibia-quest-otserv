@@ -1,6 +1,6 @@
 .PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
 	stop-game start-game restart-game build-game build-client reload-webclient build-web build-security build-db build-web-fast build-web-fast-nocache \
-	logs logs-game logs-web logs-db logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db \
+	logs logs-game logs-web logs-client logs-webclient logs-webclient-follow logs-db logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
 
@@ -201,6 +201,15 @@ logs-game: ## Show game server logs
 
 logs-web: ## Show website logs
 	$(COMPOSE) logs -f otserver-web
+
+logs-client: ## Show client container logs (Nginx + WebSocket + WebClient)
+	$(COMPOSE) logs -f otserver-client
+
+logs-webclient: ## Show clean WebClient debug/freeze/WebSocket logs (optional: LINES=200)
+	$(COMPOSE) exec -T otserver-client sh -lc 'if [ -s /tmp/webclient-debug.log ]; then tail -n "$${LINES:-200}" /tmp/webclient-debug.log; else echo "Nenhum evento em /tmp/webclient-debug.log ainda."; fi'
+
+logs-webclient-follow: ## Follow clean WebClient debug/freeze/WebSocket logs in real time
+	$(COMPOSE) exec otserver-client sh -lc 'touch /tmp/webclient-debug.log && tail -n "$${LINES:-100}" -f /tmp/webclient-debug.log'
 
 logs-db: ## Show database logs
 	$(COMPOSE) logs -f otserver-db

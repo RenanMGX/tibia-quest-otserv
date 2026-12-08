@@ -47,6 +47,143 @@
   <canvas class="backbuffer" id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
 
   <script>
+    var cfg = window.OTSERVER_WEB_CONFIG || {
+      serverName: "OTServer",
+      host: window.location.hostname || "127.0.0.1",
+      loginPort: 7171,
+      clientVersion: 1100,
+      clientAppVersion: "1.0.0",
+      clientAppVersionCode: 10000
+    };
+    document.title = cfg.serverName + " - Web Client (v" + (cfg.clientAppVersion || "1.0.0") + ")";
+
+    var WebTelemetry = (function() {
+      var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
+      var queue = [];
+      var ring = [];
+      var lastMsgKey = "";
+      var lastMsgAt = 0;
+      var suppressed = 0;
+      var flushTimer = null;
+      var endpoint = (window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/")) || "/play") + "/telemetry";
+
+      function memInfo() {
+        try {
+          if (performance && performance.memory) {
+            return {
+              usedMB: Math.round(performance.memory.usedJSHeapSize / 1048576),
+              totalMB: Math.round(performance.memory.totalJSHeapSize / 1048576),
+              limitMB: Math.round(performance.memory.jsHeapSizeLimit / 1048576)
+            };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function remember(line) {
+        if (!line) return;
+        ring.push(String(line).slice(0, 260));
+        if (ring.length > 20) ring.shift();
+      }
+
+      function flush(useBeacon) {
+        if (flushTimer) {
+          clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+        if (queue.length === 0) return;
+        var batch = queue.splice(0, 25);
+        var body = JSON.stringify({
+          sid: sid,
+          ver: String(cfg.clientAppVersion || "1.0.0"),
+          events: batch
+        });
+        try {
+          if (useBeacon && navigator.sendBeacon) {
+            navigator.sendBeacon(endpoint, new Blob([body], { type: "application/json" }));
+            return;
+          }
+          fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: body,
+            keepalive: true
+          }).catch(function() {});
+        } catch (e) {}
+      }
+
+      function log(level, type, msg, extra, immediate) {
+        var text = String(msg || "").slice(0, 900);
+        var now = Date.now();
+        var key = type + "|" + text.slice(0, 120);
+        if (!immediate && key === lastMsgKey && (now - lastMsgAt) < 3000) {
+          suppressed++;
+          return;
+        }
+        if (suppressed > 0) {
+          queue.push({ level: "INFO", type: "dedup", msg: "Suppressed " + suppressed + " repeated events" });
+          suppressed = 0;
+        }
+        lastMsgKey = key;
+        lastMsgAt = now;
+
+        var ev = { level: level || "INFO", type: type || "log", msg: text };
+        if (extra !== undefined && extra !== null) {
+          ev.extra = extra;
+        }
+        queue.push(ev);
+        if (queue.length > 40) queue.shift();
+
+        if (immediate || queue.length >= 10) {
+          flush(immediate === true);
+        } else if (!flushTimer) {
+          flushTimer = setTimeout(function() { flush(false); }, 4000);
+        }
+      }
+
+      // Main-thread freeze detector (only while tab is visible)
+      var lastTick = Date.now();
+      var hiddenAt = document.visibilityState === "hidden" ? Date.now() : 0;
+      document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "hidden") {
+          hiddenAt = Date.now();
+          flush(true);
+        } else {
+          lastTick = Date.now();
+          hiddenAt = 0;
+        }
+      });
+      setInterval(function() {
+        var now = Date.now();
+        var delta = now - lastTick;
+        lastTick = now;
+        if (document.visibilityState === "visible" && hiddenAt === 0 && delta >= 4000) {
+          log("WARN", "freeze", "Main thread blocked for " + delta + "ms", {
+            mem: memInfo(),
+            recent: ring.slice(-8)
+          }, true);
+        }
+      }, 2000);
+
+      window.addEventListener("pagehide", function() { flush(true); });
+      window.__otReportBug = function(note) {
+        log("WARN", "user_report", note || "Manual bug marker", {
+          mem: memInfo(),
+          recent: ring.slice(-15)
+        }, true);
+      };
+
+      log("INFO", "session_start", "WebClient loaded", {
+        ua: (navigator.userAgent || "").slice(0, 160),
+        coi: !!window.crossOriginIsolated,
+        cores: navigator.hardwareConcurrency || 0,
+        memGB: navigator.deviceMemory || 0,
+        screen: window.innerWidth + "x" + window.innerHeight
+      }, false);
+
+      return { log: log, remember: remember, flush: flush, memInfo: memInfo, recent: function() { return ring.slice(-15); } };
+    })();
+
     (function() {
       var NativeWebSocket = window.WebSocket;
       window.WebSocket = function(url, protocols) {
@@ -57,9 +194,24 @@
           rewritten = wsProto + window.location.host + "/ws/" + m[1];
           console.log("[WebClient] Routing WebSocket:", url, "->", rewritten);
         }
-        return protocols !== undefined
+        var ws = protocols !== undefined
           ? new NativeWebSocket(rewritten, protocols)
           : new NativeWebSocket(rewritten);
+        try {
+          ws.addEventListener("error", function() {
+            WebTelemetry.log("ERROR", "ws_error", "WebSocket error on " + rewritten, { readyState: ws.readyState }, true);
+          });
+          ws.addEventListener("close", function(ev) {
+            if (!ev.wasClean || (ev.code && ev.code !== 1000 && ev.code !== 1005)) {
+              WebTelemetry.log("WARN", "ws_close", "WebSocket closed on " + rewritten, {
+                code: ev.code,
+                reason: ev.reason || "",
+                wasClean: !!ev.wasClean
+              }, true);
+            }
+          });
+        } catch (e) {}
+        return ws;
       };
       window.WebSocket.prototype = NativeWebSocket.prototype;
       window.WebSocket.CONNECTING = NativeWebSocket.CONNECTING;
@@ -67,16 +219,6 @@
       window.WebSocket.CLOSING = NativeWebSocket.CLOSING;
       window.WebSocket.CLOSED = NativeWebSocket.CLOSED;
     })();
-
-    var cfg = window.OTSERVER_WEB_CONFIG || {
-      serverName: "OTServer",
-      host: window.location.hostname || "127.0.0.1",
-      loginPort: 7171,
-      clientVersion: 1100,
-      clientAppVersion: "1.0.0",
-      clientAppVersionCode: 10000
-    };
-    document.title = cfg.serverName + " - Web Client (v" + (cfg.clientAppVersion || "1.0.0") + ")";
 
     var canvas = document.getElementById("canvas");
     var customBgBytes = null;
@@ -1156,11 +1298,18 @@
         }
       ],
       print: function() {
-        console.log(Array.prototype.slice.call(arguments).join(" "));
+        var msg = Array.prototype.slice.call(arguments).join(" ");
+        console.log(msg);
+        WebTelemetry.remember(msg);
+        if (/error|fatal|warning|traceback|exception|assert|abort|failed|invalid checksum|eof reached/i.test(msg)) {
+          WebTelemetry.log("WARN", "wasm_log", msg);
+        }
       },
       printErr: function() {
         var msg = Array.prototype.slice.call(arguments).join(" ");
         console.error(msg);
+        WebTelemetry.remember("ERR: " + msg);
+        WebTelemetry.log("ERROR", "wasm_err", msg);
         checkProtocolDesyncMessage(msg);
       },
       canvas: canvas,
@@ -1189,6 +1338,10 @@
       },
       onAbort: function(what) {
         console.error("WebClient abort:", what);
+        WebTelemetry.log("FATAL", "wasm_abort", String(what || "unknown abort"), {
+          mem: WebTelemetry.memInfo(),
+          recent: WebTelemetry.recent()
+        }, true);
         var statusEl = document.getElementById("title-text");
         if (statusEl) {
           statusEl.textContent = "O cliente travou inesperadamente. Recarregue a página (F5).";
@@ -1201,12 +1354,17 @@
     });
     canvas.addEventListener("webglcontextlost", function(ev) {
       ev.preventDefault();
+      WebTelemetry.log("ERROR", "webgl_lost", "WebGL context lost", {
+        mem: WebTelemetry.memInfo(),
+        recent: WebTelemetry.recent()
+      }, true);
       var statusEl = document.getElementById("title-text");
       if (statusEl) {
         statusEl.textContent = "Contexto gráfico perdido. Restaurando...";
       }
     });
     canvas.addEventListener("webglcontextrestored", function() {
+      WebTelemetry.log("INFO", "webgl_restored", "WebGL context restored");
       var statusEl = document.getElementById("title-text");
       if (statusEl) {
         statusEl.textContent = "";
@@ -1215,9 +1373,20 @@
 
     window.onerror = function(msg, url, line, col, err) {
       console.error("WebClient error:", msg, err && err.stack ? err.stack : "");
+      WebTelemetry.log("ERROR", "js_error", String(msg || "window.onerror"), {
+        url: String(url || ""),
+        line: line || 0,
+        col: col || 0,
+        stack: err && err.stack ? String(err.stack).slice(0, 500) : "",
+        recent: WebTelemetry.recent().slice(-6)
+      }, true);
     };
     window.addEventListener("unhandledrejection", function(ev) {
       console.error("WebClient rejection:", ev.reason);
+      var reason = ev.reason;
+      WebTelemetry.log("ERROR", "promise_rejection", String(reason && reason.message ? reason.message : reason), {
+        stack: reason && reason.stack ? String(reason.stack).slice(0, 500) : ""
+      }, true);
     });
     if (!window.crossOriginIsolated) {
       document.getElementById("title-text").textContent =
