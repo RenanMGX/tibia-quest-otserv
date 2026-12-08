@@ -205,6 +205,12 @@ function Player.sendExtendedOpcode(self, opcode, buffer)
 		return false
 	end
 
+	buffer = tostring(buffer or "")
+	if #buffer > 8192 then
+		print(string.format("[Warning - Player.sendExtendedOpcode] Opcode %d payload too large (%d bytes, max 8192) for player %s.", tonumber(opcode) or -1, #buffer, self:getName()))
+		return false
+	end
+
 	local networkMessage = NetworkMessage()
  	networkMessage:addByte(0x32)
  	networkMessage:addByte(opcode)

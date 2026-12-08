@@ -4,9 +4,14 @@ local autoLootWindow = nil
 local limitWindow = nil
 local topMenuButton = nil
 local currentState = nil
+local cachedBackpack = nil
+local cachedCategories = nil
+local loadingBackpack = false
+local loadingCategories = false
 local currentTab = 'list'
 local currentCategoryIndex = 1
 local editingLimitItemId = nil
+local chunkBuffers = {}
 
 local function sendPayload(tbl)
   if not g_game.isOnline() then
@@ -16,6 +21,18 @@ local function sendPayload(tbl)
   if protocolGame then
     protocolGame:sendExtendedOpcode(OPCODE_AUTOLOOT, json.encode(tbl))
   end
+end
+
+local function getInListSet()
+  local set = {}
+  if currentState and currentState.items then
+    for _, entry in ipairs(currentState.items) do
+      if entry and entry.id then
+        set[entry.id] = true
+      end
+    end
+  end
+  return set
 end
 
 local function handleDrop(self, draggedWidget, mousePos)
@@ -66,10 +83,18 @@ local function updateTabButtons()
 end
 
 local function renderListTab()
-  if not autoLootWindow or not currentState then return end
+  if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelList')
   local scroll = panel:getChildById('listScroll')
   scroll:destroyChildren()
+
+  if not currentState then
+    local loading = g_ui.createWidget('Label', scroll)
+    loading:setText('Carregando sua lista do servidor...')
+    loading:setColor('#93c5fd')
+    loading:setMarginTop(12)
+    return
+  end
 
   local items = currentState.items or {}
   if #items == 0 then
@@ -100,19 +125,36 @@ local function renderListTab()
 
     local removeBtn = actions:getChildById('actionBtn')
     removeBtn:setText('Remover')
+    removeBtn:setEnabled(true)
     removeBtn.onClick = function()
+      removeBtn:setEnabled(false)
       sendPayload({ action = 'remove', itemId = entry.id })
     end
   end
 end
 
 local function renderBackpackTab()
-  if not autoLootWindow or not currentState then return end
+  if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelBackpack')
   local scroll = panel:getChildById('bpScroll')
   scroll:destroyChildren()
 
-  local bp = currentState.backpack or {}
+  if loadingBackpack and not cachedBackpack then
+    local loading = g_ui.createWidget('Label', scroll)
+    loading:setText('Carregando itens da sua backpack...')
+    loading:setColor('#93c5fd')
+    loading:setMarginTop(12)
+    return
+  end
+
+  local inList = getInListSet()
+  local bp = {}
+  for _, entry in ipairs(cachedBackpack or {}) do
+    if entry and entry.id and not inList[entry.id] then
+      bp[#bp + 1] = entry
+    end
+  end
+
   if #bp == 0 then
     local empty = g_ui.createWidget('Label', scroll)
     empty:setText('Nenhum item novo encontrado na sua backpack.')
@@ -131,25 +173,36 @@ local function renderBackpackTab()
     actions:getChildById('limitBtn'):setVisible(false)
     local addBtn = actions:getChildById('actionBtn')
     addBtn:setText('+ Adicionar')
+    addBtn:setEnabled(true)
     addBtn.onClick = function()
+      addBtn:setEnabled(false)
       sendPayload({ action = 'add', itemId = entry.id })
     end
   end
 end
 
 local function renderCategoriesTab()
-  if not autoLootWindow or not currentState then return end
+  if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelCategories')
   local sidebar = panel:getChildById('catSidebar')
   local scroll = panel:getChildById('catScroll')
   sidebar:destroyChildren()
   scroll:destroyChildren()
 
-  local categories = currentState.categories or {}
-  if #categories == 0 then return end
+  local categories = cachedCategories or {}
+  if #categories == 0 then
+    local loading = g_ui.createWidget('Label', scroll)
+    loading:setText(loadingCategories and 'Carregando categorias...' or 'Nenhuma categoria disponivel.')
+    loading:setColor('#93c5fd')
+    loading:setMarginTop(12)
+    return
+  end
+
   if currentCategoryIndex < 1 or currentCategoryIndex > #categories then
     currentCategoryIndex = 1
   end
+
+  local inList = getInListSet()
 
   for idx, cat in ipairs(categories) do
     local btn = g_ui.createWidget('AutoLootCategoryButton', sidebar)
@@ -163,21 +216,23 @@ local function renderCategoriesTab()
 
   local selectedCat = categories[currentCategoryIndex]
   for _, entry in ipairs(selectedCat.items or {}) do
+    local isInList = inList[entry.id] == true
     local row = g_ui.createWidget('AutoLootRow', scroll)
     row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
     row:getChildById('itemName'):setText(entry.name or ('ID ' .. tostring(entry.id)))
-    row:getChildById('itemSub'):setText(entry.inList and 'Ja esta na sua lista' or ('ID: ' .. tostring(entry.id)))
+    row:getChildById('itemSub'):setText(isInList and 'Ja esta na sua lista' or ('ID: ' .. tostring(entry.id)))
 
     local actions = row:getChildById('actionPanel')
     actions:getChildById('limitBtn'):setVisible(false)
     local btn = actions:getChildById('actionBtn')
-    if entry.inList then
+    if isInList then
       btn:setText('Na Lista')
       btn:setEnabled(false)
     else
       btn:setText('+ Adicionar')
       btn:setEnabled(true)
       btn.onClick = function()
+        btn:setEnabled(false)
         sendPayload({ action = 'add', itemId = entry.id })
       end
     end
@@ -199,50 +254,164 @@ local function renderSettingsTab()
   setBtnState(panel:recursiveGetChildById('toggleEffectBtn'), currentState.effect)
 end
 
+local function renderActiveTab()
+  if currentTab == 'list' then
+    renderListTab()
+  elseif currentTab == 'backpack' then
+    renderBackpackTab()
+  elseif currentTab == 'categories' then
+    renderCategoriesTab()
+  elseif currentTab == 'settings' then
+    renderSettingsTab()
+  end
+end
+
 local function renderAll()
-  if not autoLootWindow or not currentState then return end
+  if not autoLootWindow then return end
 
-  local topBar = autoLootWindow:getChildById('topInfoBar')
-  local statusLbl = topBar:getChildById('statusLabel')
-  local slotsLbl = topBar:getChildById('slotsLabel')
+  if currentState then
+    local topBar = autoLootWindow:getChildById('topInfoBar')
+    local statusLbl = topBar:getChildById('statusLabel')
+    local slotsLbl = topBar:getChildById('slotsLabel')
 
-  statusLbl:setText('AutoLoot: ' .. (currentState.enabled and 'ATIVADO' or 'DESATIVADO') .. ' | Moedas: ' .. (currentState.gold and 'ON' or 'OFF'))
-  statusLbl:setColor(currentState.enabled and '#6ee7b7' or '#fca5a5')
-  slotsLbl:setText(string.format('Slots: %d/%d (%s)', tonumber(currentState.slots) or 0, tonumber(currentState.maxSlots) or 30, currentState.isPremium and 'Premium' or 'Free'))
+    statusLbl:setText('AutoLoot: ' .. (currentState.enabled and 'ATIVADO' or 'DESATIVADO') .. ' | Moedas: ' .. (currentState.gold and 'ON' or 'OFF'))
+    statusLbl:setColor(currentState.enabled and '#6ee7b7' or '#fca5a5')
+    slotsLbl:setText(string.format('Slots: %d/%d (%s)', tonumber(currentState.slots) or 0, tonumber(currentState.maxSlots) or 30, currentState.isPremium and 'Premium' or 'Free'))
 
-  local fb = autoLootWindow:getChildById('feedbackLabel')
-  if currentState.feedback and currentState.feedback ~= '' then
-    fb:setText(currentState.feedback)
-    fb:setColor(currentState.ok == false and '#fca5a5' or '#93c5fd')
+    local fb = autoLootWindow:getChildById('feedbackLabel')
+    if currentState.feedback and currentState.feedback ~= '' then
+      fb:setText(currentState.feedback)
+      fb:setColor(currentState.ok == false and '#fca5a5' or '#93c5fd')
+    end
   end
 
   updateTabButtons()
-  renderListTab()
-  renderBackpackTab()
-  renderCategoriesTab()
-  renderSettingsTab()
+  renderActiveTab()
+end
+
+local function requestBackpack()
+  loadingBackpack = true
+  sendPayload({ action = 'getBackpack' })
+end
+
+local function requestCategories()
+  if cachedCategories or loadingCategories then
+    return
+  end
+  loadingCategories = true
+  sendPayload({ action = 'getCategories' })
+end
+
+local function handleDecodedMessage(data)
+  if type(data) ~= 'table' then
+    return
+  end
+
+  if data.action == 'open' then
+    currentState = data.state
+    if data.state and data.state.categories then
+      cachedCategories = data.state.categories
+      loadingCategories = false
+    end
+    if data.state and data.state.backpack then
+      cachedBackpack = data.state.backpack
+      loadingBackpack = false
+    end
+    show(true)
+    renderAll()
+    if currentTab == 'backpack' then
+      requestBackpack()
+    elseif currentTab == 'categories' and not cachedCategories then
+      requestCategories()
+    end
+  elseif data.action == 'state' then
+    currentState = data
+    if data.categories then
+      cachedCategories = data.categories
+      loadingCategories = false
+    end
+    if data.backpack then
+      cachedBackpack = data.backpack
+      loadingBackpack = false
+    end
+    renderAll()
+  elseif data.action == 'backpack' then
+    cachedBackpack = data.backpack or {}
+    loadingBackpack = false
+    if currentTab == 'backpack' then
+      renderBackpackTab()
+    end
+  elseif data.action == 'categories' then
+    cachedCategories = data.categories or {}
+    loadingCategories = false
+    if currentTab == 'categories' then
+      renderCategoriesTab()
+    end
+  end
+end
+
+local function reassembleChunk(buffer)
+  if type(buffer) ~= 'string' or buffer:sub(1, 2) ~= 'C|' then
+    return buffer
+  end
+
+  local seqStr, idxStr, totalStr, part = buffer:match('^C|(%d+)|(%d+)|(%d+)|(.*)$')
+  local seq = tonumber(seqStr)
+  local idx = tonumber(idxStr)
+  local total = tonumber(totalStr)
+  if not seq or not idx or not total or total < 1 or idx < 1 or idx > total then
+    return nil
+  end
+
+  local entry = chunkBuffers[seq]
+  if not entry then
+    local count = 0
+    for _ in pairs(chunkBuffers) do count = count + 1 end
+    if count >= 4 then
+      chunkBuffers = {}
+    end
+    entry = { total = total, received = 0, parts = {} }
+    chunkBuffers[seq] = entry
+  end
+
+  if entry.parts[idx] == nil then
+    entry.parts[idx] = part
+    entry.received = entry.received + 1
+  end
+
+  if entry.received >= entry.total then
+    chunkBuffers[seq] = nil
+    local assembled = table.concat(entry.parts, '')
+    return assembled
+  end
+
+  return nil
 end
 
 local function onExtendedOpcode(protocol, opcode, buffer)
   if opcode ~= OPCODE_AUTOLOOT then
     return
   end
-  local ok, data = pcall(json.decode, buffer)
+
+  local fullBuffer = reassembleChunk(buffer)
+  if not fullBuffer then
+    return
+  end
+
+  local ok, data = pcall(json.decode, fullBuffer)
   if not ok or type(data) ~= 'table' then
     return
   end
 
-  if data.action == 'open' then
-    currentState = data.state
-    show()
-    renderAll()
-  elseif data.action == 'state' then
-    currentState = data
-    renderAll()
-  end
+  handleDecodedMessage(data)
 end
 
 local function onGameStart()
+  chunkBuffers = {}
+  cachedBackpack = nil
+  cachedCategories = nil
+  loadingBackpack = false
+  loadingCategories = false
   sendPayload({ action = 'hello' })
 end
 
@@ -250,6 +419,11 @@ local function onGameEnd()
   hide()
   closeLimitWindow()
   currentState = nil
+  cachedBackpack = nil
+  cachedCategories = nil
+  loadingBackpack = false
+  loadingCategories = false
+  chunkBuffers = {}
 end
 
 function init()
@@ -298,7 +472,7 @@ function terminate()
   end
 end
 
-function show()
+function show(skipRequest)
   if not autoLootWindow then return end
   autoLootWindow:show()
   autoLootWindow:raise()
@@ -306,9 +480,15 @@ function show()
   if topMenuButton then
     topMenuButton:setOn(true)
   end
-  if not currentState then
+  if not skipRequest then
     sendPayload({ action = 'open' })
+    if currentTab == 'backpack' then
+      requestBackpack()
+    elseif currentTab == 'categories' and not cachedCategories then
+      requestCategories()
+    end
   end
+  renderAll()
 end
 
 function hide()
@@ -324,18 +504,33 @@ function toggle()
   if autoLootWindow and autoLootWindow:isVisible() then
     hide()
   else
-    sendPayload({ action = 'open' })
-    show()
+    show(false)
   end
 end
 
 function selectTab(tabName)
   currentTab = tabName or 'list'
   updateTabButtons()
+  if currentTab == 'backpack' then
+    requestBackpack()
+    renderBackpackTab()
+  elseif currentTab == 'categories' then
+    if not cachedCategories then
+      requestCategories()
+    end
+    renderCategoriesTab()
+  else
+    renderActiveTab()
+  end
 end
 
 function refresh()
   sendPayload({ action = 'refresh' })
+  if currentTab == 'backpack' then
+    requestBackpack()
+  elseif currentTab == 'categories' and not cachedCategories then
+    requestCategories()
+  end
 end
 
 function clearAll()

@@ -124,12 +124,14 @@ function onSay(player, words, param)
 	if action == "on" or action == "ativar" or action == "ligar" then
 		AutoLoot.setEnabled(player, true)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sistema ATIVADO.")
+		AutoLoot.syncClientIfActive(player, "AutoLoot ATIVADO.", true)
 		return false
 	end
 
 	if action == "off" or action == "desativar" or action == "desligar" then
 		AutoLoot.setEnabled(player, false)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sistema DESATIVADO.")
+		AutoLoot.syncClientIfActive(player, "AutoLoot DESATIVADO.", true)
 		return false
 	end
 
@@ -144,6 +146,7 @@ function onSay(player, words, param)
 		else
 			player:sendCancelMessage(msg)
 		end
+		AutoLoot.syncClientIfActive(player, msg, ok)
 		return false
 	end
 
@@ -158,6 +161,7 @@ function onSay(player, words, param)
 		else
 			player:sendCancelMessage(msg)
 		end
+		AutoLoot.syncClientIfActive(player, msg, ok)
 		return false
 	end
 
@@ -185,12 +189,15 @@ function onSay(player, words, param)
 		else
 			player:sendCancelMessage(msg)
 		end
+		AutoLoot.syncClientIfActive(player, msg, ok)
 		return false
 	end
 
 	if action == "clear" or action == "limpar" then
 		local removed = AutoLoot.clearList(player)
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, string.format("[AutoLoot] Lista limpa (%d item(ns) removido(s)).", removed))
+		local msg = string.format("Lista limpa (%d item(ns) removido(s)).", removed)
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] " .. msg)
+		AutoLoot.syncClientIfActive(player, msg, true)
 		return false
 	end
 
@@ -202,6 +209,7 @@ function onSay(player, words, param)
 		else
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta automática de moedas DESATIVADA.")
 		end
+		AutoLoot.syncClientIfActive(player, "Coleta de moedas " .. formatStatus(newState) .. ".", true)
 		return false
 	end
 
@@ -209,6 +217,7 @@ function onSay(player, words, param)
 		local newState = not AutoLoot.isMessagesEnabled(player)
 		AutoLoot.setMessagesEnabled(player, newState)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Mensagens de coleta no chat: " .. formatStatus(newState) .. ".")
+		AutoLoot.syncClientIfActive(player, "Avisos no chat " .. formatStatus(newState) .. ".", true)
 		return false
 	end
 
@@ -216,6 +225,7 @@ function onSay(player, words, param)
 		local newState = not AutoLoot.isEffectEnabled(player)
 		AutoLoot.setEffectEnabled(player, newState)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Efeito visual no corpo: " .. formatStatus(newState) .. ".")
+		AutoLoot.syncClientIfActive(player, "Efeito visual " .. formatStatus(newState) .. ".", true)
 		return false
 	end
 
