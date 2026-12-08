@@ -26,6 +26,14 @@ if [ -f "${OTSERVER_PATH}/.env" ]; then
     done < "${OTSERVER_PATH}/.env"
 fi
 
+# Load versioned client app version from repository file (unless explicitly overridden in .env)
+if [ -z "${GAME_CLIENT_APP_VERSION:-}" ] && [ -f "${OTSERVER_PATH}/client_version.txt" ]; then
+    GAME_CLIENT_APP_VERSION="$(tr -d ' \t\r\n' < "${OTSERVER_PATH}/client_version.txt")"
+    export GAME_CLIENT_APP_VERSION
+fi
+export GAME_CLIENT_APP_VERSION="${GAME_CLIENT_APP_VERSION:-1.0.0}"
+export GAME_CLIENT_APP_VERSION_MIN="${GAME_CLIENT_APP_VERSION_MIN:-}"
+
 # Wait for MySQL to accept authenticated queries
 echo "Waiting for MySQL connection..."
 max_attempts=60

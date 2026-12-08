@@ -1,6 +1,24 @@
 local musicFilename = "/sounds/startup"
 local musicChannel = nil
 
+local function formatWindowTitle(playerName)
+  local title = g_app.getName()
+  local appVer = type(APP_VERSION_STR) == 'string' and APP_VERSION_STR:len() > 0 and ("v" .. APP_VERSION_STR) or ""
+  local gameVer = type(GAME_VERSION_STR) == 'string' and GAME_VERSION_STR:len() > 0 and GAME_VERSION_STR or ""
+  if playerName and playerName:len() > 0 then
+    if appVer:len() > 0 then
+      return title .. " " .. appVer .. " - " .. playerName
+    end
+    return title .. " - " .. playerName
+  end
+  if gameVer:len() > 0 and appVer:len() > 0 then
+    return title .. " (Tibia " .. gameVer .. " | Cliente " .. appVer .. ")"
+  elseif appVer:len() > 0 then
+    return title .. " (Cliente " .. appVer .. ")"
+  end
+  return title
+end
+
 function setMusic(filename)
   musicFilename = filename
 
@@ -87,7 +105,7 @@ function init()
     if maximized then g_window.maximize() end
   end
 
-  g_window.setTitle(g_app.getName())
+  g_window.setTitle(formatWindowTitle())
   g_window.setIcon('/images/clienticon')
 
   g_keyboard.bindKeyDown('Ctrl+Shift+R', reloadScripts)
@@ -117,9 +135,9 @@ end
 function onGameStart()
   local player = g_game.getLocalPlayer()
   if not player then return end
-  g_window.setTitle(g_app.getName() .. " - " .. player:getName())  
+  g_window.setTitle(formatWindowTitle(player:getName()))
 end
 
 function onGameEnd()
-  g_window.setTitle(g_app.getName())
+  g_window.setTitle(formatWindowTitle())
 end

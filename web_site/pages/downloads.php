@@ -1,6 +1,16 @@
 <img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-downloadclient.gif" alt="Contentbox headline">
 <?php
 $clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '11.71');
+$clientAppVersion = $config['site']['clientAppVersion'] ?? ($config['server']['clientAppVersion'] ?? '1.0.0');
+$manifestCtx = stream_context_create(['http' => ['timeout' => 1, 'ignore_errors' => true]]);
+$manifestRaw = @file_get_contents('http://otserver-client/updater/manifest.json', false, $manifestCtx);
+if ($manifestRaw !== false && $manifestRaw !== '') {
+	$manifestData = json_decode($manifestRaw, true);
+	if (is_array($manifestData) && !empty($manifestData['appVersion'])) {
+		$clientAppVersion = (string)$manifestData['appVersion'];
+	}
+}
+$clientAppVersionEsc = htmlspecialchars($clientAppVersion);
 $serverName = htmlspecialchars($config['server']['serverName'] ?? 'OTServer');
 $exeName = $serverName . '-' . $clientVersion . '.exe';
 $isWebClientOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1;
@@ -30,13 +40,17 @@ $main_content .= '
 							<span class="tibia-play-btn-label">' . $webClientBtnLabel . '</span>
 						</a>
 						<div style="margin-top:8px;">
-							<a href="/download/client.zip?v=' . time() . '">Baixar Tibia Client ' . $clientVersion . ' (configurado)</a>
+							<a href="/download/client.zip?v=' . rawurlencode($clientAppVersion) . '">Baixar Tibia Client ' . $clientVersion . ' - Cliente v' . $clientAppVersionEsc . ' (auto-atualizavel)</a>
+						</div>
+						<div style="margin-top:4px;font-size:12px;color:#5A2800;">
+							<b>Versao do Jogo:</b> ' . $clientVersion . ' &nbsp;|&nbsp; <b>Versao do Cliente:</b> v' . $clientAppVersionEsc . '
 						</div>
 					</td>
 				</tr>
 				<tr>
 					<td style="padding:15px;text-align:center;">
-						O client (OTClientV8) ja vem configurado automaticamente para este servidor. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.
+						O client (OTClientV8) ja vem configurado automaticamente para este servidor e possui <b>atualizacao automatica</b> ao abrir. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.<br/>
+						<span style="font-size:12px;">Caso esteja usando uma versao antiga ou a atualizacao automatica falhe, baixe esta versao mais recente para conseguir logar.</span>
 					</td>
 				</tr>
 				<tr>

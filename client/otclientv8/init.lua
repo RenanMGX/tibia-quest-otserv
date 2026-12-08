@@ -1,6 +1,8 @@
 -- CONFIG
 APP_NAME = "otclientv8"  -- important, change it, it's name for config dir and files in appdata
-APP_VERSION = 1341       -- client version for updater and login to identify outdated client
+APP_VERSION = 10000      -- numeric client build code for updater and login version gate
+APP_VERSION_STR = "1.0.0" -- client.exe version shown in UI and updater
+GAME_VERSION_STR = "11.71" -- game protocol version shown in UI
 DEFAULT_LAYOUT = "retro" -- on android it's forced to "mobile", check code bellow
 
 -- If you don't use updater or other service, set it to updater = ""

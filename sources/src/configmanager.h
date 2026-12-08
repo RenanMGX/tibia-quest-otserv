@@ -72,6 +72,7 @@ class ConfigManager
 			MAP_AUTHOR,
 			STORE_IMAGES_URL,
 			VERSION_STR,
+			CLIENT_APP_VERSION_STR,
 
 			LAST_STRING_CONFIG /* this must be the last one */
 		};
@@ -111,6 +112,7 @@ class ConfigManager
 			LIVE_CAST_PORT,
 			VERSION_MIN,
 			VERSION_MAX,
+			CLIENT_APP_VERSION_MIN,
 			FREE_DEPOT_LIMIT,
 			PREMIUM_DEPOT_LIMIT,
 			DEPOT_BOXES,

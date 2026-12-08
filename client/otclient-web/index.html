@@ -72,9 +72,11 @@
       serverName: "OTServer",
       host: window.location.hostname || "127.0.0.1",
       loginPort: 7171,
-      clientVersion: 1100
+      clientVersion: 1100,
+      clientAppVersion: "1.0.0",
+      clientAppVersionCode: 10000
     };
-    document.title = cfg.serverName + " - Web Client";
+    document.title = cfg.serverName + " - Web Client (v" + (cfg.clientAppVersion || "1.0.0") + ")";
 
     var canvas = document.getElementById("canvas");
     var customBgBytes = null;
@@ -148,6 +150,25 @@
         }
       } catch (err) {
         console.warn("Failed to patch locales.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/protocollogin.lua").exists) {
+          var pl = FS.readFile("/modules/gamelib/protocollogin.lua", { encoding: "utf8" });
+          var appVerCode = Number(cfg.clientAppVersionCode) || 10000;
+          var verInject =
+            "    msg:addString(self.accountPassword)\n" +
+            '    msg:addString("OTCv8")\n' +
+            "    msg:addU16(0)\n" +
+            '    msg:addString("OTSV")\n' +
+            "    msg:addU32(" + appVerCode + ")";
+          if (pl.indexOf('msg:addString("OTSV")') === -1) {
+            pl = pl.replace("    msg:addString(self.accountPassword)", verInject);
+            FS.writeFile("/modules/gamelib/protocollogin.lua", pl);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to patch protocollogin.lua:", err);
       }
 
       try {

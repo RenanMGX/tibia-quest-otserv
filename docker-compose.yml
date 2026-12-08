@@ -67,6 +67,7 @@ services:
       GAME_CLIENT_VERSION_MIN: ${GAME_CLIENT_VERSION_MIN:-1100}
       GAME_CLIENT_VERSION_MAX: ${GAME_CLIENT_VERSION_MAX:-1171}
       GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
+      GAME_CLIENT_APP_VERSION_MIN: ${GAME_CLIENT_APP_VERSION_MIN:-}
       GAME_BIND_ONLY_GLOBAL_ADDRESS: ${GAME_BIND_ONLY_GLOBAL_ADDRESS:-false}
       GAME_PASSWORD_TYPE: ${GAME_PASSWORD_TYPE:-sha1}
       GAME_MYSQL_SOCKET: ${GAME_MYSQL_SOCKET:-}
@@ -147,6 +148,7 @@ services:
     volumes:
       - ./server/data:/opt/otserver/data
       - ./.env:/opt/otserver/.env:ro
+      - ./client/otclientv8/VERSION:/opt/otserver/client_version.txt:ro
       - otserver-game-logs:/opt/otserver/logs
     networks:
       - otserver-net
@@ -170,6 +172,7 @@ services:
         GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
         GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
+        GAME_URL: ${GAME_URL:-}
     container_name: otserver-1171-client
     environment:
       GAME_TCP_HOST: otserver-game
@@ -272,6 +275,7 @@ services:
       - otserver-web-logs:/var/log/nginx
       - ./server/config.lua:/opt/otserver/config.lua:ro
       - ./server/data:/opt/otserver/data:ro
+      - ./client/otclientv8/VERSION:/opt/otserver/client_version.txt:ro
     networks:
       - otserver-net
     restart: unless-stopped

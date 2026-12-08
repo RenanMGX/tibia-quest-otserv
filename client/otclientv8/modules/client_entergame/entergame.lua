@@ -305,6 +305,13 @@ function EnterGame.init()
   rememberPasswordBox = enterGame:getChildById('rememberPasswordBox')
   serverHostTextEdit = customServerSelectorPanel:getChildById('serverHostTextEdit')
   clientVersionSelector = customServerSelectorPanel:getChildById('clientVersionSelector')
+
+  local versionLabel = enterGame:getChildById('clientAppVersionLabel')
+  if versionLabel then
+    local gameVer = (type(GAME_VERSION_STR) == 'string' and GAME_VERSION_STR:len() > 0) and GAME_VERSION_STR or '11.71'
+    local appVer = (type(APP_VERSION_STR) == 'string' and APP_VERSION_STR:len() > 0) and APP_VERSION_STR or tostring(APP_VERSION or '1.0.0')
+    versionLabel:setText('Jogo ' .. gameVer .. ' | Cliente v' .. appVer)
+  end
   
   if Servers ~= nil then 
     for name,server in pairs(Servers) do
@@ -423,6 +430,28 @@ function EnterGame.onServerChange()
 end
 
 function EnterGame.doLogin(account, password, token, host)
+  if G and G.clientUpdateRequired then
+    local reqVer = G.clientRequiredVersion and ('v' .. tostring(G.clientRequiredVersion)) or 'mais recente'
+    local siteUrl = (G.clientDownloadUrl and G.clientDownloadUrl:len() > 0) and G.clientDownloadUrl or (Services and Services.website or '')
+    local msg = 'Seu cliente esta desatualizado e nao foi possivel concluir a atualizacao automatica.\n\n'
+      .. 'Versao obrigatoria do cliente: ' .. reqVer .. '\n'
+      .. 'Versao atual instalada: v' .. tostring(APP_VERSION_STR or APP_VERSION or 'desconhecida') .. '\n\n'
+      .. 'Por favor, baixe a nova versao no site'
+    if siteUrl and siteUrl:len() > 0 then
+      msg = msg .. ':\n' .. siteUrl
+    else
+      msg = msg .. '.'
+    end
+    local errorBox = displayErrorBox('Atualizacao Obrigatoria', msg)
+    connect(errorBox, { onOk = function()
+      if siteUrl and siteUrl:len() > 0 and g_platform and g_platform.openUrl then
+        g_platform.openUrl(siteUrl)
+      end
+      EnterGame.show()
+    end })
+    return
+  end
+
   if g_game.isOnline() then
     local errorBox = displayErrorBox(tr('Login Error'), tr('Cannot login while already in game.'))
     connect(errorBox, { onOk = EnterGame.show })

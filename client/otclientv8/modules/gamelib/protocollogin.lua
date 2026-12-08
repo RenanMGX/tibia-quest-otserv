@@ -94,6 +94,8 @@ function ProtocolLogin:sendLoginPacket()
       version = version .. "0" 
     end
     msg:addU16(tonumber(version))
+    msg:addString("OTSV")
+    msg:addU32(tonumber(APP_VERSION) or 0)
   end
 
   local paddingBytes = g_crypt.rsaGetSize() - (msg:getMessageSize() - offset)

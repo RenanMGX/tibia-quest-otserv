@@ -33,6 +33,52 @@ extern Game g_game;
 
 namespace {
 
+int32_t parseClientAppVersionCode(const std::string& raw)
+{
+	size_t start = 0;
+	while (start < raw.size() && (raw[start] == ' ' || raw[start] == '\t' || raw[start] == 'v' || raw[start] == 'V')) {
+		++start;
+	}
+	size_t end = raw.size();
+	while (end > start && (raw[end - 1] == ' ' || raw[end - 1] == '\t' || raw[end - 1] == '\r' || raw[end - 1] == '\n')) {
+		--end;
+	}
+	if (start >= end) {
+		return 0;
+	}
+
+	std::string s = raw.substr(start, end - start);
+	if (s.find('.') == std::string::npos) {
+		try {
+			int32_t val = static_cast<int32_t>(std::stol(s));
+			return val > 0 ? val : 0;
+		} catch (...) {
+			return 0;
+		}
+	}
+
+	int32_t parts[3] = {0, 0, 0};
+	size_t idx = 0;
+	size_t pos = 0;
+	while (pos < s.size() && idx < 3) {
+		size_t dot = s.find('.', pos);
+		std::string token = (dot == std::string::npos) ? s.substr(pos) : s.substr(pos, dot - pos);
+		try {
+			parts[idx] = static_cast<int32_t>(std::stol(token));
+		} catch (...) {
+			parts[idx] = 0;
+		}
+		++idx;
+		if (dot == std::string::npos) {
+			break;
+		}
+		pos = dot + 1;
+	}
+
+	int32_t code = parts[0] * 10000 + parts[1] * 100 + parts[2];
+	return code > 0 ? code : 0;
+}
+
 std::string getGlobalString(lua_State* L, const char* identifier, const char* defaultValue)
 {
 	lua_getglobal(L, identifier);
@@ -168,6 +214,13 @@ bool ConfigManager::load()
 	string[MOTD] = getGlobalString(L, "motd", "");
 	string[WORLD_TYPE] = getGlobalString(L, "worldType", "pvp");
 	string[STORE_IMAGES_URL] = getGlobalString(L, "coinImagesURL", "");
+	string[CLIENT_APP_VERSION_STR] = getGlobalString(L, "clientAppVersion", "1.0.0");
+
+	std::string clientAppMinRaw = getGlobalString(L, "clientAppVersionMin", "");
+	if (clientAppMinRaw.empty()) {
+		clientAppMinRaw = string[CLIENT_APP_VERSION_STR];
+	}
+	integer[CLIENT_APP_VERSION_MIN] = parseClientAppVersionCode(clientAppMinRaw);
 
 	integer[MAX_PLAYERS] = getGlobalNumber(L, "maxPlayers");
 	integer[PZ_LOCKED] = getGlobalNumber(L, "pzLocked", 60000);

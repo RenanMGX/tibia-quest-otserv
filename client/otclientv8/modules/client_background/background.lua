@@ -8,7 +8,9 @@ function init()
   background:lower()
 
   clientVersionLabel = background:getChildById('clientVersionLabel')
-  clientVersionLabel:setText('OTClientV8 ' .. g_app.getVersion() .. '\nrev ' .. g_app.getBuildRevision() .. '\nMade by:\n' .. g_app.getAuthor() .. "")
+  local gameVer = (type(GAME_VERSION_STR) == 'string' and GAME_VERSION_STR:len() > 0) and GAME_VERSION_STR or '11.71'
+  local appVer = (type(APP_VERSION_STR) == 'string' and APP_VERSION_STR:len() > 0) and APP_VERSION_STR or tostring(APP_VERSION or '1.0.0')
+  clientVersionLabel:setText(g_app.getName() .. '\nJogo: ' .. gameVer .. '\nCliente: v' .. appVer .. '\nOTClientV8 ' .. g_app.getVersion())
   
   if not g_game.isOnline() then
     addEvent(function() g_effects.fadeIn(clientVersionLabel, 1500) end)

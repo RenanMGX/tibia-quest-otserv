@@ -222,6 +222,38 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 
 	std::string accountName = msg.getString();
 	std::string password = msg.getString();
+
+	uint32_t requiredClientBuild = static_cast<uint32_t>(g_config.getNumber(ConfigManager::CLIENT_APP_VERSION_MIN));
+	if (requiredClientBuild > 0) {
+		uint32_t clientBuild = 0;
+		std::string clientTag = msg.getString();
+		if (clientTag == "OTCv8") {
+			msg.skipBytes(2); // OTCv8 engine version
+			std::string magicTag = msg.getString();
+			if (magicTag == "OTSV") {
+				clientBuild = msg.get<uint32_t>();
+			}
+		} else if (clientTag == "OTSV") {
+			clientBuild = msg.get<uint32_t>();
+		}
+
+		if (clientBuild < requiredClientBuild) {
+			std::string downloadUrl = g_config.getString(ConfigManager::URL);
+			if (downloadUrl.empty()) {
+				downloadUrl = "o site oficial";
+			}
+			std::string reqVerStr = g_config.getString(ConfigManager::CLIENT_APP_VERSION_STR);
+			std::ostringstream ss;
+			ss << "Seu cliente esta desatualizado!";
+			if (!reqVerStr.empty()) {
+				ss << "\nVersao obrigatoria do cliente: v" << reqVerStr;
+			}
+			ss << "\n\nPor favor, baixe a nova versao do cliente no site:\n" << downloadUrl;
+			disconnectClient(ss.str(), version);
+			return;
+		}
+	}
+
 	auto thisPtr = std::static_pointer_cast<ProtocolLogin>(shared_from_this());
 	if (accountName.empty()) {
 		if (g_config.getBoolean(ConfigManager::ENABLE_LIVE_CASTING)) {
