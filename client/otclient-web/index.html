@@ -1230,6 +1230,15 @@
           FS.mount(IDBFS, {}, "/user");
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
+            try {
+              var umm = FS.analyzePath("/user/minimap.otmm");
+              if (umm.exists) {
+                var head = FS.readFile("/user/minimap.otmm", { encoding: "binary" });
+                if (!head || head.length < 22 || head[0] !== 79 || head[1] !== 84 || head[2] !== 77 || head[3] !== 77) {
+                  FS.unlink("/user/minimap.otmm");
+                }
+              }
+            } catch (e) {}
             removeRunDependency("syncfs");
           });
           setInterval(syncUserFsSafe, 30000);
@@ -1289,7 +1298,7 @@
           var ver = cfg.clientVersion || 1100;
           FS.createPreloadedFile("/data/things/" + ver, "Tibia.dat", "things/" + ver + "/Tibia.dat", true, false);
           FS.createPreloadedFile("/data/things/" + ver, "Tibia.spr", "things/" + ver + "/Tibia.spr", true, false);
-          FS.createPreloadedFile("/", "minimap.otmm", "minimap.otmm", true, false);
+          FS.createPreloadedFile("/", "minimap.otmm", "minimap.otmm?v=2", true, false);
         }
       ],
       postRun: [
@@ -1393,6 +1402,6 @@
         "Aviso: navegador sem SharedArrayBuffer (use HTTPS ou localhost/127.0.0.1).";
     }
   </script>
-  <script async src="otclient.js?v=2"></script>
+  <script async src="otclient.js?v=3"></script>
 </body>
 </html>

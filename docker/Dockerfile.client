@@ -45,6 +45,7 @@ COPY client/otclientv8/data/images/background.png /usr/share/nginx/html/play/bac
 COPY client/otclientv8/data/things/1100/Tibia.dat /usr/share/nginx/html/play/things/1100/Tibia.dat
 COPY client/source/Tibia.spr /usr/share/nginx/html/play/things/1100/Tibia.spr
 COPY client/otclientv8/data/minimap.otmm /usr/share/nginx/html/play/minimap.otmm
+RUN python3 -c 'p="/usr/share/nginx/html/play/minimap.otmm"; d=open(p,"rb").read(); d.endswith(b"\xff\xff") or open(p,"ab").write(b"\xff\xff\xff\xff\xff")'
 COPY client/otclientv8/data/fonts/verdana-11px-rounded_cp1252.png /usr/share/nginx/html/play/verdana-11px-rounded_cp1252.png
 
 RUN python3 -c 'import json; m = json.load(open("/usr/share/nginx/html/updater/manifest.json")); cfg = {"serverName": m["serverName"], "host": "'"${GAME_PUBLIC_HOST}"'", "loginPort": int("'"${GAME_LOGIN_PORT}"'"), "clientVersion": 1100, "clientAppVersion": m["appVersion"], "clientAppVersionCode": m["appVersionCode"]}; open("/usr/share/nginx/html/play/config.js", "w").write("window.OTSERVER_WEB_CONFIG = " + json.dumps(cfg, indent=2) + ";\n")'
