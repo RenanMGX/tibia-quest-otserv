@@ -11,6 +11,8 @@ $canSendItems = $admin_panel->hasPermission('send_items');
 $canBanIp = $admin_panel->hasPermission('ban_ip');
 $canEditChar = $admin_panel->hasPermission('edit_character');
 $canDeleteChar = $admin_panel->hasPermission('delete_character');
+$canManageEvents = $admin_panel->hasPermission('manage_events');
+$isSuperAdmin = AdminDbEditor::isSuperAdmin($admin_panel);
 
 $csrfToken = AdminPanel::getCSRFToken();
 $notice = AdminPanel::consumeFlash();
@@ -160,6 +162,90 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				$notice = '<div class="alert alert-success">Skull de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> removida com sucesso.</div>';
 			}
 		}
+		elseif($charAction === 'trigger_player_event' && $targetChar)
+		{
+			if(!$canManageEvents)
+			{
+				$notice = '<div class="alert alert-error">Apenas Administradores podem disparar eventos para personagens.</div>';
+			}
+			else
+			{
+				$eventType = isset($_POST['player_event_type']) ? trim((string)$_POST['player_event_type']) : '';
+				$safeCharName = str_replace('|', '', (string)$targetChar['name']);
+				$payload = '';
+				$summaryLabel = '';
+
+				if($eventType === 'lottery')
+				{
+					$prizeMode = isset($_POST['lottery_prize']) ? (string)$_POST['lottery_prize'] : 'random';
+					if(!in_array($prizeMode, array('random', 'mystery_box', 'token'), true))
+						$prizeMode = 'random';
+					$broadcast = (isset($_POST['lottery_broadcast']) && $_POST['lottery_broadcast'] === '1') ? '1' : '0';
+					$payload = 'lottery|' . $safeCharName . '|' . $prizeMode . '|' . $broadcast;
+					$summaryLabel = 'Loteria Online (' . $prizeMode . ($broadcast === '1' ? ', com broadcast' : ', privado') . ')';
+				}
+				elseif($eventType === 'level_milestone')
+				{
+					$lvl = isset($_POST['milestone_level']) ? (int)$_POST['milestone_level'] : 0;
+					$validLevels = array(8, 40, 50, 75, 100, 150, 200);
+					if(!in_array($lvl, $validLevels, true))
+					{
+						$notice = '<div class="alert alert-error">Marco de nível inválido.</div>';
+					}
+					else
+					{
+						$force = (isset($_POST['milestone_force']) && $_POST['milestone_force'] === '1') ? '1' : '0';
+						$payload = 'level_milestone|' . $safeCharName . '|' . $lvl . '|' . $force;
+						$summaryLabel = 'Bônus de Nível ' . $lvl . ($force === '1' ? ' (forçado)' : '');
+					}
+				}
+				elseif($eventType === 'custom_reward_afk')
+				{
+					$gold = max(0, (int)(isset($_POST['custom_gold']) ? $_POST['custom_gold'] : 0));
+					$itemId = max(0, (int)(isset($_POST['custom_item_id']) ? $_POST['custom_item_id'] : 0));
+					$itemCount = max(1, (int)(isset($_POST['custom_item_count']) ? $_POST['custom_item_count'] : 1));
+					$title = trim(str_replace(array('|', "\r", "\n"), ' ', (string)(isset($_POST['custom_title']) ? $_POST['custom_title'] : '')));
+					if($title === '')
+						$title = 'Premio Administrativo';
+					$title = function_exists('mb_substr') ? mb_substr($title, 0, 60, 'UTF-8') : substr($title, 0, 60);
+					if($gold <= 0 && $itemId <= 0)
+					{
+						$notice = '<div class="alert alert-error">Informe um valor de gold ou um ID de item válido para o prêmio personalizado.</div>';
+					}
+					else
+					{
+						$payload = 'custom_reward_afk|' . $safeCharName . '|' . $gold . '|' . $itemId . '|' . $itemCount . '|' . $title;
+						$summaryLabel = 'Prêmio Anti-AFK "' . $title . '" (gold: ' . $gold . ', item: ' . $itemId . ' x' . $itemCount . ')';
+					}
+				}
+				elseif($eventType === 'daily_open')
+				{
+					$resetToday = (isset($_POST['daily_reset']) && $_POST['daily_reset'] === '1') ? '1' : '0';
+					$payload = 'daily_open|' . $safeCharName . '|' . $resetToday;
+					$summaryLabel = $resetToday === '1' ? 'Liberar Daily Reward de hoje e abrir janela' : 'Abrir janela Daily Reward';
+				}
+				elseif($eventType === 'xp_boost' || $eventType === 'skill_boost')
+				{
+					$pct = max(5, min(500, (int)(isset($_POST['boost_percent']) ? $_POST['boost_percent'] : 30)));
+					$mins = max(1, min(1440, (int)(isset($_POST['boost_minutes']) ? $_POST['boost_minutes'] : 60)));
+					$payload = $eventType . '|' . $safeCharName . '|' . $pct . '|' . $mins;
+					$summaryLabel = ($eventType === 'xp_boost' ? 'XP Boost' : 'Skill/ML Boost') . ' (+' . $pct . '% por ' . $mins . ' min)';
+				}
+				else
+				{
+					$notice = '<div class="alert alert-error">Tipo de evento inválido.</div>';
+				}
+
+				if($payload !== '')
+				{
+					adminEnsureControlPayloadColumn($SQL);
+					$stmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES ('trigger_player_event', ?, ?, 'pending')");
+					$stmt->execute(array($payload, $account_logged->getName()));
+					AdminPanel::logAction($account_logged->getId(), 'TRIGGER_PLAYER_EVENT', $summaryLabel . ' -> ' . $targetChar['name'], $targetCharId, true);
+					$notice = '<div class="alert alert-success">Evento <strong>' . htmlspecialchars($summaryLabel) . '</strong> enfileirado para <strong>' . htmlspecialchars($targetChar['name']) . '</strong>! O servidor executará em até 10 segundos (o personagem precisa estar online).</div>';
+				}
+			}
+		}
 		elseif($charAction === 'manage_coins' && $targetChar)
 		{
 			if(!$canManageCoins)
@@ -302,6 +388,46 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				$notice = '<div class="alert alert-success">Dados de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> atualizados!</div>';
 			}
 		}
+		elseif($charAction === 'edit_character_full_db' && $targetChar)
+		{
+			if(!$isSuperAdmin)
+			{
+				$notice = '<div class="alert alert-error">Acesso negado: apenas o perfil Super Admin (9999) pode editar todas as colunas da tabela players.</div>';
+			}
+			else
+			{
+				$rawStmt = $SQL->prepare('SELECT * FROM players WHERE id = ? LIMIT 1');
+				$rawStmt->execute(array($targetCharId));
+				$rawPlayer = $rawStmt->fetch(PDO::FETCH_ASSOC);
+				if(!$rawPlayer)
+				{
+					$notice = '<div class="alert alert-error">Personagem não encontrado.</div>';
+				}
+				else
+				{
+					$res = AdminDbEditor::processUpdate($SQL, 'players', $targetCharId, $rawPlayer, $_POST, array(
+						'logged_account_id' => (int)$account_logged->getId()
+					));
+					if($res['ok'])
+					{
+						if(!empty($res['changed']))
+						{
+							AdminPanel::logAction($account_logged->getId(), 'EDIT_CHARACTER_FULL_DB', 'Char ' . $rawPlayer['name'] . ' (ID ' . $targetCharId . '): ' . $res['log_summary'], $targetCharId, true);
+							$notice = '<div class="alert alert-success">Tabela <code>players</code> atualizada para <strong>' . htmlspecialchars($rawPlayer['name']) . '</strong> (' . count($res['changed']) . ' coluna(s) alterada(s)).<br><small>' . htmlspecialchars($res['log_summary']) . '</small></div>';
+						}
+						else
+						{
+							$notice = '<div class="alert alert-success">Nenhuma coluna foi alterada.</div>';
+						}
+					}
+					else
+					{
+						AdminPanel::logAction($account_logged->getId(), 'EDIT_CHARACTER_FULL_DB', 'Erro ao atualizar char ID ' . $targetCharId . ': ' . implode('; ', $res['errors']), $targetCharId, false);
+						$notice = '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $res['errors'])) . '</li></ul></div>';
+					}
+				}
+			}
+		}
 		elseif($charAction === 'delete_character' && $targetChar)
 		{
 			if(!$canDeleteChar)
@@ -364,7 +490,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 $main_content .= '<div class="admin-container">
 	<div class="admin-header">
 		<h1>Gerenciar Personagens</h1>
-		<p class="subtitle">' . ($canManageCoins ? 'Modo Administrador: Moderação completa, Premium Coins, envio de itens e banimento por IP' : 'Modo Moderador: Consulta, Kick, Banimento de Conta, Templo e Skull') . '</p>
+		<p class="subtitle">' . ($isSuperAdmin ? 'Modo Super Admin (9999): Acesso completo a todas as colunas do banco de dados, moderação, Coins e envio de itens' : ($canManageCoins ? 'Modo Administrador: Moderação completa, Premium Coins, envio de itens e banimento por IP' : 'Modo Moderador: Consulta, Kick, Banimento de Conta, Templo e Skull')) . '</p>
 	</div>
 	<div class="admin-content">' . $notice;
 
@@ -390,29 +516,262 @@ if($manageCharId > 0)
 		}
 		$vocName = isset($vocations[(int)$char['vocation']]) ? $vocations[(int)$char['vocation']] : 'Vocação #' . (int)$char['vocation'];
 
-		$main_content .= '<div style="margin-bottom:12px;">
+		$main_content .= '<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
 			<a href="?subtopic=adminpanel&amp;admin_module=character_management" class="btn btn-secondary">&laquo; Voltar para lista de personagens</a>
+			<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$char['account_id'] . '" class="btn btn-secondary">Abrir Conta: ' . htmlspecialchars($char['account_name']) . '</a>
 		</div>';
 
-		$main_content .= '<div class="table-section">
-			<h2>' . htmlspecialchars($char['name']) . ' <small style="font-weight:normal;color:#6b543b;">(' . htmlspecialchars($vocName) . ' &bull; Level ' . (int)$char['level'] . ')</small></h2>
-			<table class="admin-table">
-				<tbody>
-					<tr>
-						<td><strong>Conta:</strong> ' . htmlspecialchars($char['account_name']) . '</td>
-						<td><strong>Status:</strong> ' . ($char['online_status'] ? '<span class="status-success">Online</span>' : '<span class="status-error">Offline</span>') . '</td>
-						<td><strong>Ban Conta:</strong> ' . ($char['is_banned'] ? '<span class="status-error">Banida</span>' : '<span class="status-success">Limpa</span>') . '</td>
-					</tr>
-					<tr>
-						<td><strong>Premium Coins:</strong> <strong>' . (int)$char['premium_points'] . '</strong></td>
-						<td><strong>Dias VIP (Premdays):</strong> ' . (int)$char['premdays'] . ' dias</td>
-						<td><strong>Último IP:</strong> <code>' . htmlspecialchars($charIpReadable) . '</code> ' . ($ipBanned ? '<span class="status-error">(IP Banido)</span>' : '') . '</td>
-					</tr>
-				</tbody>
-			</table>
+		$main_content .= '<div class="table-section" style="padding:12px;background:#fdf9f1;border:1px solid #d4c0a1;border-radius:6px;">
+			<h2 style="margin:0 0 6px;">' . htmlspecialchars($char['name']) . ' <small style="font-weight:normal;color:#6b543b;">(' . htmlspecialchars($vocName) . ' &bull; Level ' . (int)$char['level'] . ' &bull; ID #' . (int)$char['id'] . ')</small></h2>
+			<div class="admin-summary-grid">
+				<div class="admin-summary-card"><span class="label">Conta</span><span class="value">' . htmlspecialchars($char['account_name']) . '</span></div>
+				<div class="admin-summary-card"><span class="label">Status</span><span class="value">' . ($char['online_status'] ? '<span class="status-success">Online</span>' : '<span class="status-error">Offline</span>') . ($char['is_banned'] ? ' <span class="status-error">(Banida)</span>' : '') . '</span></div>
+				<div class="admin-summary-card"><span class="label">Saldo no Banco</span><span class="value">' . number_format((float)$char['balance'], 0, ',', '.') . ' gp</span></div>
+				<div class="admin-summary-card"><span class="label">Coins &amp; VIP</span><span class="value">' . (int)$char['premium_points'] . ' pts &bull; ' . (int)$char['premdays'] . 'd VIP</span></div>
+				<div class="admin-summary-card"><span class="label">Último IP</span><span class="value"><code>' . htmlspecialchars($charIpReadable) . '</code>' . ($ipBanned ? ' <span class="status-error">(Banido)</span>' : '') . '</span></div>
+			</div>
 		</div>';
 
-		// Ações rápidas de moderação (Moderador e Admin)
+		$defaultTab = $isSuperAdmin ? 'edit' : 'moderation';
+		$activeTab = isset($_GET['tab']) && in_array($_GET['tab'], array('edit', 'rewards', 'moderation'), true) ? $_GET['tab'] : $defaultTab;
+
+		$main_content .= '<div class="admin-subtabs" id="charManageTabs">
+			<button type="button" class="admin-subtab-btn' . ($activeTab === 'edit' ? ' is-active' : '') . '" data-tab="edit">' . ($isSuperAdmin ? 'Editar Personagem (Todas as Colunas)' : 'Editar Personagem') . '</button>';
+		if($canManageCoins || $canManageEvents || $canSendItems)
+			$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'rewards' ? ' is-active' : '') . '" data-tab="rewards">Eventos, Coins &amp; Itens</button>';
+		$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'moderation' ? ' is-active' : '') . '" data-tab="moderation">Moderação &amp; Segurança</button>
+		</div>';
+
+		// ==================== ABA 1: EDITAR PERSONAGEM ====================
+		$main_content .= '<div class="admin-subtab-panel' . ($activeTab === 'edit' ? ' is-active' : '') . '" data-tab-panel="edit">';
+		if($isSuperAdmin)
+		{
+			$rawCharStmt = $SQL->prepare('SELECT * FROM players WHERE id = ? LIMIT 1');
+			$rawCharStmt->execute(array((int)$char['id']));
+			$rawPlayer = $rawCharStmt->fetch(PDO::FETCH_ASSOC);
+			if($rawPlayer)
+			{
+				$playerCols = AdminDbEditor::getTableColumns($SQL, 'players');
+				$onlineWarning = $char['online_status']
+					? '<div class="alert alert-error" style="margin:8px 0;"><strong>Atenção:</strong> Este personagem está <strong>ONLINE</strong> agora. Alterações diretas no banco podem ser sobrescritas quando o servidor salvar/deslogar. Use <strong>Kickar Jogador</strong> na aba Moderação antes de editar atributos críticos.</div>'
+					: '';
+				$main_content .= AdminDbEditor::renderEditorHtml(
+					'players',
+					$rawPlayer,
+					$playerCols,
+					AdminDbEditor::getPlayerGroups(),
+					$csrfToken,
+					array('char_action' => 'edit_character_full_db', 'target_char_id' => (int)$char['id']),
+					array(
+						'title' => 'Editor Completo do Personagem: ' . $char['name'],
+						'subtitle' => 'Todas as colunas da tabela players disponíveis para edição direta.',
+						'warning_html' => $onlineWarning,
+						'select_options' => array(
+							'vocation' => $vocations,
+							'sex' => array(0 => 'Feminino', 1 => 'Masculino'),
+							'group_id' => array(
+								1 => 'Player',
+								2 => 'Tutor',
+								3 => 'Senior Tutor',
+								4 => 'Gamemaster',
+								5 => 'Community Manager',
+								6 => 'God / Admin'
+							)
+						)
+					)
+				);
+			}
+		}
+		elseif($canEditChar)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Editar Personagem &amp; VIP</h3>
+				<form method="post" class="staff-form">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="edit_character">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<label>Level: <input type="number" name="char_level" class="form-control-small" min="1" value="' . (int)$char['level'] . '" style="width:80px;"></label>
+					<label>Vocação: <select name="char_vocation" class="form-control-small">';
+			foreach($vocations as $vId => $vLabel)
+			{
+				$sel = ((int)$char['vocation'] === $vId) ? ' selected' : '';
+				$main_content .= '<option value="' . $vId . '"' . $sel . '>' . htmlspecialchars($vLabel) . '</option>';
+			}
+			$main_content .= '</select></label>
+					<label>Town ID: <input type="number" name="char_town" class="form-control-small" min="1" value="' . (int)$char['town_id'] . '" style="width:70px;"></label>
+					<label>Dias VIP: <input type="number" name="char_premdays" class="form-control-small" min="0" value="' . (int)$char['premdays'] . '" style="width:80px;"></label>
+					<button type="submit" class="btn btn-primary">Salvar Alterações</button>
+				</form>
+			</div>';
+			$main_content .= '<div class="dbe-info-banner"><strong>Nota:</strong> O Editor Completo de todas as colunas do banco de dados é exclusivo para o perfil <strong>Super Admin (9999)</strong>. Seu nível atual de acesso é <strong>' . (int)$admin_panel->getPermissionLevel() . '</strong>.</div>';
+		}
+		else
+		{
+			$main_content .= '<div class="dbe-info-banner">Seu nível de acesso não permite editar atributos deste personagem.</div>';
+		}
+		$main_content .= '</div>';
+
+		// ==================== ABA 2: EVENTOS, COINS & ITENS ====================
+		$main_content .= '<div class="admin-subtab-panel' . ($activeTab === 'rewards' ? ' is-active' : '') . '" data-tab-panel="rewards">';
+		if($canManageCoins)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Premium Coins (Saldo atual: ' . (int)$char['premium_points'] . ')</h3>
+				<form method="post" class="staff-form">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="manage_coins">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<select name="coin_op" class="form-control-small">
+						<option value="add">Adicionar (+)</option>
+						<option value="remove">Remover (-)</option>
+						<option value="set">Definir saldo exato (=)</option>
+					</select>
+					<input type="number" name="coin_amount" class="form-control-small" min="1" value="10" required style="width:110px;">
+					<button type="submit" class="btn btn-primary">Aplicar Coins</button>
+				</form>
+			</div>';
+		}
+
+		if($canManageEvents)
+		{
+			$onlineHint = $char['online_status']
+				? '<span class="status-success">Personagem ONLINE &mdash; o evento será entregue em até 10 segundos.</span>'
+				: '<span class="status-error">Personagem OFFLINE &mdash; eventos em tempo real exigem que o jogador esteja online no momento do processamento (polling de 10s).</span>';
+
+			$main_content .= '<div class="table-section" style="border:1px solid #c9b28d;background:#fdf9f1;padding:12px;border-radius:6px;">
+				<h3 style="margin-top:0;">Disparar Eventos para ' . htmlspecialchars($char['name']) . '</h3>
+				<p style="font-size:11px;margin:0 0 10px;">' . $onlineHint . '</p>
+				<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
+
+					<div style="background:#fff;border:1px solid #e2d3ba;border-radius:4px;padding:10px;">
+						<strong style="display:block;margin-bottom:6px;color:#5a2d0c;">Loteria Online (Anti-AFK)</strong>
+						<form method="post" style="display:flex;flex-direction:column;gap:6px;margin:0;">
+							<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+							<input type="hidden" name="char_action" value="trigger_player_event">
+							<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+							<input type="hidden" name="player_event_type" value="lottery">
+							<select name="lottery_prize" class="form-control-small">
+								<option value="random">Prêmio Aleatório (Mystery Box ou Token)</option>
+								<option value="mystery_box">1x Mystery Box (9074)</option>
+								<option value="token">1x Golden Raid Token (21399)</option>
+							</select>
+							<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="lottery_broadcast" value="1"> Anunciar no broadcast global</label>
+							<button type="submit" class="btn btn-primary" style="align-self:flex-start;">Disparar Loteria</button>
+						</form>
+					</div>
+
+					<div style="background:#fff;border:1px solid #e2d3ba;border-radius:4px;padding:10px;">
+						<strong style="display:block;margin-bottom:6px;color:#5a2d0c;">Bônus de Subir de Nível (Anti-AFK)</strong>
+						<form method="post" style="display:flex;flex-direction:column;gap:6px;margin:0;">
+							<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+							<input type="hidden" name="char_action" value="trigger_player_event">
+							<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+							<input type="hidden" name="player_event_type" value="level_milestone">
+							<select name="milestone_level" class="form-control-small">
+								<option value="8">Nível 8 &mdash; 1.000 gold no banco</option>
+								<option value="40">Nível 40 &mdash; 5.000 gold no banco</option>
+								<option value="50">Nível 50 &mdash; 5.000 gold no banco</option>
+								<option value="75">Nível 75 &mdash; 7.500 gold no banco</option>
+								<option value="100">Nível 100 &mdash; 20.000 gold no banco</option>
+								<option value="150">Nível 150 &mdash; 1x Blessed Wooden Stake</option>
+								<option value="200">Nível 200 &mdash; 1x Boots of Haste</option>
+							</select>
+							<label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" name="milestone_force" value="1" checked> Forçar mesmo se já resgatou antes</label>
+							<button type="submit" class="btn btn-primary" style="align-self:flex-start;">Disparar Bônus de Nível</button>
+						</form>
+					</div>
+
+					<div style="background:#fff;border:1px solid #e2d3ba;border-radius:4px;padding:10px;">
+						<strong style="display:block;margin-bottom:6px;color:#5a2d0c;">Prêmio Personalizado (Anti-AFK)</strong>
+						<form method="post" style="display:flex;flex-direction:column;gap:6px;margin:0;">
+							<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+							<input type="hidden" name="char_action" value="trigger_player_event">
+							<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+							<input type="hidden" name="player_event_type" value="custom_reward_afk">
+							<input type="text" name="custom_title" class="form-control-small" maxlength="60" placeholder="Título (ex: Premio Evento)" value="Premio Especial">
+							<div style="display:flex;gap:6px;flex-wrap:wrap;">
+								<input type="number" name="custom_gold" class="form-control-small" min="0" value="0" placeholder="Gold banco" style="width:100px;" title="Gold no banco">
+								<input type="number" name="custom_item_id" class="form-control-small" min="0" value="0" placeholder="ID Item" style="width:85px;" title="ID do Item (0 = nenhum)">
+								<input type="number" name="custom_item_count" class="form-control-small" min="1" value="1" placeholder="Qtd" style="width:60px;" title="Quantidade">
+							</div>
+							<button type="submit" class="btn btn-success" style="align-self:flex-start;">Enviar Prêmio com Anti-AFK</button>
+						</form>
+					</div>
+
+					<div style="background:#fff;border:1px solid #e2d3ba;border-radius:4px;padding:10px;">
+						<strong style="display:block;margin-bottom:6px;color:#5a2d0c;">Daily Reward</strong>
+						<div style="display:flex;flex-direction:column;gap:6px;">
+							<form method="post" style="margin:0;">
+								<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+								<input type="hidden" name="char_action" value="trigger_player_event">
+								<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+								<input type="hidden" name="player_event_type" value="daily_open">
+								<input type="hidden" name="daily_reset" value="0">
+								<button type="submit" class="btn btn-secondary">Abrir Janela Daily Reward</button>
+							</form>
+							<form method="post" style="margin:0;">
+								<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+								<input type="hidden" name="char_action" value="trigger_player_event">
+								<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+								<input type="hidden" name="player_event_type" value="daily_open">
+								<input type="hidden" name="daily_reset" value="1">
+								<button type="submit" class="btn btn-primary">Liberar Daily de Hoje + Abrir</button>
+							</form>
+						</div>
+					</div>
+
+					<div style="background:#fff;border:1px solid #e2d3ba;border-radius:4px;padding:10px;">
+						<strong style="display:block;margin-bottom:6px;color:#5a2d0c;">Conceder Boost Temporário</strong>
+						<form method="post" style="display:flex;flex-direction:column;gap:6px;margin:0;">
+							<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+							<input type="hidden" name="char_action" value="trigger_player_event">
+							<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+							<select name="player_event_type" class="form-control-small">
+								<option value="xp_boost">XP Boost Temporário</option>
+								<option value="skill_boost">Skill / ML Boost Temporário</option>
+							</select>
+							<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+								<label style="font-size:11px;">+ %: <input type="number" name="boost_percent" class="form-control-small" min="5" max="500" value="30" style="width:65px;"></label>
+								<label style="font-size:11px;">Min: <input type="number" name="boost_minutes" class="form-control-small" min="1" max="1440" value="60" style="width:70px;"></label>
+							</div>
+							<button type="submit" class="btn btn-primary" style="align-self:flex-start;">Aplicar Boost</button>
+						</form>
+					</div>
+
+				</div>
+			</div>';
+		}
+
+		if($canSendItems)
+		{
+			$main_content .= '<div class="table-section">
+				<h3>Enviar Itens para o Inbox / Depot (Igual à Loja)</h3>
+				<p style="font-size:11px;color:#5f4d41;margin-bottom:8px;">Selecione um ou mais itens pelo ID e quantidade. O jogador receberá no Inbox/Depot em até 30 segundos (ou ao logar).</p>
+				<form method="post" id="adminSendItemsForm">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="send_items">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<div id="adminItemRows" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+						<div class="admin-item-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+							<input type="number" name="item_id[]" class="form-control-small" min="100" placeholder="ID do Item (ex: 2160)" required style="width:160px;">
+							<input type="number" name="item_count[]" class="form-control-small" min="1" value="1" placeholder="Qtd" required style="width:90px;">
+							<input type="text" name="item_name[]" class="form-control-small" placeholder="Nome/descrição opcional" style="width:220px;">
+							<button type="button" class="btn btn-danger admin-remove-item-row" style="display:none;">Remover</button>
+						</div>
+					</div>
+					<div style="display:flex;gap:8px;flex-wrap:wrap;">
+						<button type="button" id="adminAddItemRow" class="btn btn-secondary">+ Adicionar outro item</button>
+						<button type="submit" class="btn btn-success">Enviar Item(ns) ao Personagem</button>
+						<a href="?subtopic=adminpanel&amp;admin_module=item_search" target="_blank" class="btn btn-secondary">Consultar IDs de Itens</a>
+					</div>
+				</form>
+			</div>';
+		}
+
+		$main_content .= '</div>';
+
+		// ==================== ABA 3: MODERAÇÃO & SEGURANÇA ====================
+		$main_content .= '<div class="admin-subtab-panel' . ($activeTab === 'moderation' ? ' is-active' : '') . '" data-tab-panel="moderation">';
 		$main_content .= '<div class="table-section">
 			<h3>Ações de Moderação</h3>
 			<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">';
@@ -472,52 +831,6 @@ if($manageCharId > 0)
 		}
 		$main_content .= '</div>';
 
-		// Seção exclusiva de Administrador: Coins, Envio de Itens, IP Ban, Edição
-		if($canManageCoins)
-		{
-			$main_content .= '<div class="table-section">
-				<h3>Premium Coins (Saldo atual: ' . (int)$char['premium_points'] . ')</h3>
-				<form method="post" class="staff-form">
-					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
-					<input type="hidden" name="char_action" value="manage_coins">
-					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
-					<select name="coin_op" class="form-control-small">
-						<option value="add">Adicionar (+)</option>
-						<option value="remove">Remover (-)</option>
-						<option value="set">Definir saldo exato (=)</option>
-					</select>
-					<input type="number" name="coin_amount" class="form-control-small" min="1" value="10" required style="width:110px;">
-					<button type="submit" class="btn btn-primary">Aplicar Coins</button>
-				</form>
-			</div>';
-		}
-
-		if($canSendItems)
-		{
-			$main_content .= '<div class="table-section">
-				<h3>Enviar Itens para o Inbox / Depot (Igual à Loja)</h3>
-				<p style="font-size:11px;color:#5f4d41;margin-bottom:8px;">Selecione um ou mais itens pelo ID e quantidade. O jogador receberá no Inbox/Depot em até 30 segundos (ou ao logar).</p>
-				<form method="post" id="adminSendItemsForm">
-					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
-					<input type="hidden" name="char_action" value="send_items">
-					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
-					<div id="adminItemRows" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
-						<div class="admin-item-row" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-							<input type="number" name="item_id[]" class="form-control-small" min="100" placeholder="ID do Item (ex: 2160)" required style="width:160px;">
-							<input type="number" name="item_count[]" class="form-control-small" min="1" value="1" placeholder="Qtd" required style="width:90px;">
-							<input type="text" name="item_name[]" class="form-control-small" placeholder="Nome/descrição opcional" style="width:220px;">
-							<button type="button" class="btn btn-danger admin-remove-item-row" style="display:none;">Remover</button>
-						</div>
-					</div>
-					<div style="display:flex;gap:8px;flex-wrap:wrap;">
-						<button type="button" id="adminAddItemRow" class="btn btn-secondary">+ Adicionar outro item</button>
-						<button type="submit" class="btn btn-success">Enviar Item(ns) ao Personagem</button>
-						<a href="?subtopic=adminpanel&amp;admin_module=item_search" target="_blank" class="btn btn-secondary">Consultar IDs de Itens</a>
-					</div>
-				</form>
-			</div>';
-		}
-
 		if($canBanIp)
 		{
 			$main_content .= '<div class="table-section">
@@ -545,29 +858,7 @@ if($manageCharId > 0)
 			$main_content .= '</div></div>';
 		}
 
-		if($canEditChar)
-		{
-			$main_content .= '<div class="table-section">
-				<h3>Editar Personagem &amp; VIP</h3>
-				<form method="post" class="staff-form">
-					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
-					<input type="hidden" name="char_action" value="edit_character">
-					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
-					<label>Level: <input type="number" name="char_level" class="form-control-small" min="1" value="' . (int)$char['level'] . '" style="width:80px;"></label>
-					<label>Vocação: <select name="char_vocation" class="form-control-small">';
-			foreach($vocations as $vId => $vLabel)
-			{
-				$sel = ((int)$char['vocation'] === $vId) ? ' selected' : '';
-				$main_content .= '<option value="' . $vId . '"' . $sel . '>' . htmlspecialchars($vLabel) . '</option>';
-			}
-			$main_content .= '</select></label>
-					<label>Town ID: <input type="number" name="char_town" class="form-control-small" min="1" value="' . (int)$char['town_id'] . '" style="width:70px;"></label>
-					<label>Dias VIP: <input type="number" name="char_premdays" class="form-control-small" min="0" value="' . (int)$char['premdays'] . '" style="width:80px;"></label>
-					<button type="submit" class="btn btn-primary">Salvar Alterações</button>
-				</form>
-			</div>';
-		}
-
+		$charProtected = AdminPanel::isOwnerAccount((int)$char['account_id'], (string)$char['account_name']) || ((int)$char['account_access'] >= AdminPanel::PERM_SUPER_ADMIN && !$isSuperAdmin);
 		if($canDeleteChar && !$charProtected)
 		{
 			$main_content .= '<div class="table-section" style="border:1px solid #e57373;background:#fff6f5;padding:12px;border-radius:6px;margin-top:14px;">
@@ -581,6 +872,23 @@ if($manageCharId > 0)
 				</form>
 			</div>';
 		}
+		$main_content .= '</div>';
+
+		$main_content .= '<script>
+		(function(){
+			var bar = document.getElementById("charManageTabs");
+			if(!bar) return;
+			bar.addEventListener("click", function(e){
+				var btn = e.target.closest(".admin-subtab-btn");
+				if(!btn) return;
+				var tab = btn.getAttribute("data-tab");
+				bar.querySelectorAll(".admin-subtab-btn").forEach(function(b){ b.classList.toggle("is-active", b === btn); });
+				document.querySelectorAll(".admin-subtab-panel").forEach(function(p){
+					p.classList.toggle("is-active", p.getAttribute("data-tab-panel") === tab);
+				});
+			});
+		})();
+		</script>';
 	}
 	else
 	{

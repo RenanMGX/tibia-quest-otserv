@@ -3,12 +3,15 @@
 -- antes de ser entregue ao personagem.
 
 RewardConfirm = RewardConfirm or {
-	modalId = 7890,
+	modalId = 7900,
 	buttonConfirm = 1,
 	buttonClose = 2,
 	nextId = 1,
-	pending = {} -- [playerGuid] = { entry, ... }
+	pending = {}, -- [playerGuid] = { entry, ... }
+	activeEntryId = {} -- [playerGuid] = entry.id
 }
+RewardConfirm.modalId = 7900
+RewardConfirm.activeEntryId = RewardConfirm.activeEntryId or {}
 
 local function pruneExpired(guid)
 	local list = RewardConfirm.pending[guid]
@@ -80,6 +83,9 @@ function RewardConfirm.openModal(player, entry)
 	if not player or not entry then
 		return false
 	end
+
+	player:registerEvent("RewardConfirmModal")
+	RewardConfirm.activeEntryId[player:getGuid()] = entry.id
 
 	local expireInfo = ""
 	if entry.expiresAt and entry.expiresAt > 0 then
@@ -225,23 +231,37 @@ function RewardConfirm.handleModal(player, modalWindowId, buttonId, choiceId)
 		return false
 	end
 
+	local guid = player:getGuid()
+	local activeId = RewardConfirm.activeEntryId[guid]
+	RewardConfirm.activeEntryId[guid] = nil
+
 	if buttonId ~= RewardConfirm.buttonConfirm then
 		return true
 	end
 
-	local guid = player:getGuid()
 	local list = pruneExpired(guid)
 	if #list == 0 then
 		player:sendCancelMessage("Esta recompensa expirou ou ja foi resgatada.")
 		return true
 	end
 
+	local targetIndex = 1
+	if activeId then
+		for i = 1, #list do
+			if list[i].id == activeId then
+				targetIndex = i
+				break
+			end
+		end
+	end
+
 	if choiceId ~= 1 then
-		player:sendCancelMessage("Codigo incorreto selecionado! Verifique o codigo exibido na mensagem.")
+		player:sendCancelMessage("Codigo incorreto selecionado! Tente novamente ou use !confirmar " .. list[targetIndex].code .. ".")
+		RewardConfirm.openModal(player, list[targetIndex])
 		return true
 	end
 
-	local entry = table.remove(list, 1)
+	local entry = table.remove(list, targetIndex)
 	if #list == 0 then
 		RewardConfirm.pending[guid] = nil
 	else
@@ -251,6 +271,10 @@ function RewardConfirm.handleModal(player, modalWindowId, buttonId, choiceId)
 	local ok, err = deliverEntry(player, entry)
 	if not ok and err then
 		player:sendCancelMessage(err)
+	end
+
+	if #list > 0 then
+		RewardConfirm.openModal(player, list[1])
 	end
 	return true
 end

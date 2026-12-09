@@ -723,7 +723,8 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 		and modalWindowId ~= modals.categories
 		and modalWindowId ~= modals.categoryItems
 		and modalWindowId ~= modals.confirmClear
-		and modalWindowId ~= modals.help then
+		and modalWindowId ~= modals.help
+		and modalWindowId ~= modals.limitSelect then
 		return false
 	end
 

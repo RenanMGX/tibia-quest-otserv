@@ -6,6 +6,7 @@ $account_action = isset($_REQUEST['account_action']) ? (string)$_REQUEST['accoun
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
 $csrf_token = AdminPanel::getCSRFToken();
 $canDeleteAccount = $admin_panel->hasPermission('delete_account');
+$isSuperAdmin = AdminDbEditor::isSuperAdmin($admin_panel);
 $notice = AdminPanel::consumeFlash();
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
@@ -119,6 +120,49 @@ if($account_action === 'edit' && $_SERVER['REQUEST_METHOD'] === 'POST')
 
 	if(!empty($errors))
 		$notice .= '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $errors)) . '</li></ul></div>';
+}
+
+if($account_action === 'edit_full_db' && $_SERVER['REQUEST_METHOD'] === 'POST')
+{
+	$id = isset($_POST['account_id']) ? (int)$_POST['account_id'] : 0;
+	if(!$isSuperAdmin)
+	{
+		$notice = '<div class="alert alert-error">Acesso negado: apenas o perfil Super Admin (9999) pode editar todas as colunas da tabela accounts.</div>';
+	}
+	else
+	{
+		$stmt = $SQL->prepare('SELECT * FROM accounts WHERE id = ? LIMIT 1');
+		$stmt->execute(array($id));
+		$target_account = $stmt->fetch(PDO::FETCH_ASSOC);
+		if(!$target_account)
+		{
+			$notice = '<div class="alert alert-error">Conta não encontrada.</div>';
+		}
+		else
+		{
+			$res = AdminDbEditor::processUpdate($SQL, 'accounts', $id, $target_account, $_POST, array(
+				'logged_account_id' => (int)$account_logged->getId()
+			));
+			if($res['ok'])
+			{
+				if(!empty($res['changed']))
+				{
+					AdminPanel::logAction($account_logged->getId(), 'EDIT_ACCOUNT_FULL_DB', 'Conta ' . $target_account['name'] . ' (ID ' . $id . '): ' . $res['log_summary'], $id, true);
+					$notice = '<div class="alert alert-success">Tabela <code>accounts</code> atualizada com sucesso (' . count($res['changed']) . ' coluna(s) alterada(s)).<br><small>' . htmlspecialchars($res['log_summary']) . '</small></div>';
+				}
+				else
+				{
+					$notice = '<div class="alert alert-success">Nenhuma coluna foi alterada.</div>';
+				}
+			}
+			else
+			{
+				AdminPanel::logAction($account_logged->getId(), 'EDIT_ACCOUNT_FULL_DB', 'Erro ao atualizar conta ID ' . $id . ': ' . implode('; ', $res['errors']), $id, false);
+				$notice = '<div class="alert alert-error"><ul><li>' . implode('</li><li>', array_map('htmlspecialchars', $res['errors'])) . '</li></ul></div>';
+			}
+		}
+	}
+	AdminPanel::redirectWithFlash('?subtopic=adminpanel&admin_module=accounts&account_action=edit&account_id=' . $id, $notice);
 }
 
 if(($account_action === 'ban' || $account_action === 'unban') && $_SERVER['REQUEST_METHOD'] === 'POST')
@@ -284,28 +328,90 @@ if($account_action === 'create')
 elseif($account_action === 'edit')
 {
 	$id = isset($_GET['account_id']) ? (int)$_GET['account_id'] : 0;
-	$account = $SQL->query('SELECT id, name, email, premdays, page_access FROM accounts WHERE id = ' . $id . ' LIMIT 1')->fetch();
+	$stmt = $SQL->prepare('SELECT * FROM accounts WHERE id = ? LIMIT 1');
+	$stmt->execute(array($id));
+	$account = $stmt->fetch(PDO::FETCH_ASSOC);
 	if($account)
 	{
-		$main_content .= '<div class="form-section"><h2>Editar Conta: ' . htmlspecialchars($account['name']) . '</h2><form method="POST" class="admin-form">
-			<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
-			<input type="hidden" name="account_action" value="edit">
-			<input type="hidden" name="account_id" value="' . (int)$account['id'] . '">
-			<div class="form-group"><label>Email</label><input name="account_email" type="email" value="' . htmlspecialchars($account['email']) . '" class="form-control"></div>
-			<div class="form-group"><label>Dias premium</label><input name="account_premdays" type="number" min="0" value="' . (int)$account['premdays'] . '" class="form-control"></div>
-			<div class="form-group"><label>Nova senha</label><input name="account_password" type="password" minlength="6" class="form-control"><small>Deixe em branco para manter a senha atual.</small></div>';
-		if($admin_panel->getPermissionLevel() >= AdminPanel::PERM_SUPER_ADMIN)
+		$isTargetOwner = AdminPanel::isOwnerAccount((int)$account['id'], (string)$account['name']);
+		$banStmt = $SQL->prepare('SELECT reason, expires_at FROM account_bans WHERE account_id = ? AND (expires_at = 0 OR expires_at > UNIX_TIMESTAMP()) LIMIT 1');
+		$banStmt->execute(array($id));
+		$activeBan = $banStmt->fetch(PDO::FETCH_ASSOC);
+
+		$charsStmt = $SQL->prepare('SELECT id, name, level, vocation FROM players WHERE account_id = ? ORDER BY level DESC, name ASC');
+		$charsStmt->execute(array($id));
+		$accChars = $charsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+		$main_content .= '<div style="margin-bottom:12px;"><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">&laquo; Voltar para lista de contas</a></div>';
+
+		$main_content .= '<div class="table-section" style="padding:12px;background:#fdf9f1;border:1px solid #d4c0a1;border-radius:6px;">
+			<h2 style="margin:0 0 6px;">Conta: ' . htmlspecialchars($account['name']) . ' <small style="font-weight:normal;color:#6b543b;">(ID #' . (int)$account['id'] . ')</small></h2>
+			<div class="admin-summary-grid">
+				<div class="admin-summary-card"><span class="label">Status</span><span class="value">' . ($activeBan ? '<span class="status-error">Banida</span>' : '<span class="status-success">Ativa</span>') . '</span></div>
+				<div class="admin-summary-card"><span class="label">Acesso (page_access)</span><span class="value">' . (int)$account['page_access'] . ($isTargetOwner ? ' &bull; Dono' : '') . '</span></div>
+				<div class="admin-summary-card"><span class="label">Dias Premium</span><span class="value">' . (int)$account['premdays'] . ' dias</span></div>
+				<div class="admin-summary-card"><span class="label">Premium Points / Coins</span><span class="value">' . (int)(isset($account['premium_points']) ? $account['premium_points'] : 0) . ' pts &bull; ' . (int)(isset($account['coins']) ? $account['coins'] : 0) . ' coins</span></div>
+			</div>';
+
+		if(!empty($accChars))
 		{
-			$main_content .= '<div class="form-group"><label>Nível de acesso</label><select name="account_access_level" class="form-control">';
-			foreach(array(0 => 'Usuário', 50 => 'Moderador', 100 => 'Admin do Jogo') as $level => $label)
-				$main_content .= '<option value="' . $level . '"' . ((int)$account['page_access'] === $level ? ' selected' : '') . '>' . $label . '</option>';
-			$main_content .= '</select></div>';
+			$charLinks = array();
+			foreach($accChars as $c)
+			{
+				$charLinks[] = '<a href="?subtopic=adminpanel&amp;admin_module=character_management&amp;manage_char=' . (int)$c['id'] . '" class="btn btn-secondary" style="padding:3px 8px;font-size:11px;text-decoration:none;">' . htmlspecialchars($c['name']) . ' (Lvl ' . (int)$c['level'] . ')</a>';
+			}
+			$main_content .= '<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><strong style="font-size:12px;color:#5a2d0c;">Personagens (' . count($accChars) . '):</strong> ' . implode(' ', $charLinks) . '</div>';
+		}
+		$main_content .= '</div>';
+
+		if($isSuperAdmin)
+		{
+			$accountCols = AdminDbEditor::getTableColumns($SQL, 'accounts');
+			$main_content .= AdminDbEditor::renderEditorHtml(
+				'accounts',
+				$account,
+				$accountCols,
+				AdminDbEditor::getAccountGroups(),
+				$csrf_token,
+				array('account_action' => 'edit_full_db', 'account_id' => (int)$account['id']),
+				array(
+					'title' => 'Editor Completo da Conta: ' . $account['name'],
+					'subtitle' => 'Todas as colunas da tabela accounts disponíveis para edição direta.',
+					'select_options' => array(
+						'type' => array(
+							1 => 'Normal Player',
+							2 => 'Tutor',
+							3 => 'Senior Tutor',
+							4 => 'Gamemaster',
+							5 => 'God'
+						),
+						'page_access' => array(
+							0 => 'Usuário',
+							50 => 'Moderador',
+							100 => 'Admin do Jogo',
+							9999 => 'Super Admin'
+						)
+					)
+				)
+			);
+		}
+		elseif(!$isTargetOwner)
+		{
+			$main_content .= '<div class="form-section" style="margin-top:12px;"><h2>Editar Conta</h2><form method="POST" class="admin-form">
+				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
+				<input type="hidden" name="account_action" value="edit">
+				<input type="hidden" name="account_id" value="' . (int)$account['id'] . '">
+				<input type="hidden" name="account_access_level" value="' . (int)$account['page_access'] . '">
+				<div class="form-group"><label>Email</label><input name="account_email" type="email" value="' . htmlspecialchars($account['email']) . '" class="form-control"></div>
+				<div class="form-group"><label>Dias premium</label><input name="account_premdays" type="number" min="0" value="' . (int)$account['premdays'] . '" class="form-control"></div>
+				<div class="form-group"><label>Nova senha</label><input name="account_password" type="password" minlength="6" class="form-control"><small>Deixe em branco para manter a senha atual.</small></div>
+				<div class="form-actions"><button type="submit" class="btn btn-success">Salvar alterações</button><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">Cancelar</a></div></form></div>';
+			$main_content .= '<div class="dbe-info-banner"><strong>Nota:</strong> O Editor Completo de todas as colunas do banco de dados é exclusivo para o perfil <strong>Super Admin (9999)</strong>. Seu nível atual de acesso é <strong>' . (int)$admin_panel->getPermissionLevel() . '</strong>.</div>';
 		}
 		else
 		{
-			$main_content .= '<input type="hidden" name="account_access_level" value="' . (int)$account['page_access'] . '">';
+			$main_content .= '<div class="alert alert-error" style="margin-top:12px;">A conta do Administrador Dono é protegida e só pode ser alterada pelo Super Admin (9999).</div>';
 		}
-		$main_content .= '<div class="form-actions"><button type="submit" class="btn btn-success">Salvar alterações</button><a href="?subtopic=adminpanel&amp;admin_module=accounts" class="btn btn-secondary">Cancelar</a></div></form></div>';
 	}
 	else
 	{
@@ -353,9 +459,9 @@ else
 				elseif((int)$acc['page_access'] >= 50) $access_text = 'Moderador';
 
 				$status = $acc['banned'] ? '<span class="status-error">Banida</span>' : '<span class="status-success">Ativa</span>';
-				$actions = $is_owner
+				$actions = ($is_owner && !$isSuperAdmin)
 					? '<span class="status-error">Protegida</span>'
-					: '<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$acc['id'] . '" class="action-link">Editar</a>';
+					: '<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$acc['id'] . '" class="action-link">' . ($isSuperAdmin ? 'Editar (DB)' : 'Editar') . '</a>';
 				if((int)$acc['id'] !== (int)$account_logged->getId())
 				{
 					if($acc['banned'])
@@ -371,7 +477,7 @@ else
 						$actions .= ' | <form method="POST" style="display:inline"><input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '"><input type="hidden" name="account_action" value="delete"><input type="hidden" name="account_id" value="' . (int)$acc['id'] . '"><button type="submit" class="action-link action-button" style="color:#c0392b;" onclick="return confirm(\'ATENÇÃO: Isso apagará permanentemente a conta ' . htmlspecialchars(addslashes($acc['name'])) . ' e TODOS os seus personagens. Deseja continuar?\')">Excluir</button></form>';
 					}
 				}
-				$main_content .= '<tr><td>' . (int)$acc['id'] . '</td><td><strong>' . htmlspecialchars($acc['name']) . '</strong></td><td>' . htmlspecialchars($acc['email'] ?: '-') . '</td><td>' . (int)$acc['premdays'] . ' dias</td><td>' . htmlspecialchars($access_text) . '</td><td>' . $status . '</td><td>' . $actions . '</td></tr>';
+				$main_content .= '<tr><td>' . (int)$acc['id'] . '</td><td><strong>' . htmlspecialchars($acc['name']) . '</strong></td><td>' . htmlspecialchars($acc['email'] ?: '-') . '</td><td>' . (int)$acc['premdays'] . ' dias</td><td>' . htmlspecialchars($access_text) . ' <small style="color:#6b543b;">(' . (int)$acc['page_access'] . ')</small></td><td>' . $status . '</td><td>' . $actions . '</td></tr>';
 			}
 		}
 		else

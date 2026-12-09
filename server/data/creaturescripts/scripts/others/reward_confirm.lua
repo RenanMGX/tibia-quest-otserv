@@ -1,6 +1,6 @@
 function onModalWindow(player, modalWindowId, buttonId, choiceId)
-	if RewardConfirm and RewardConfirm.handleModal(player, modalWindowId, buttonId, choiceId) then
-		return true
+	if RewardConfirm then
+		RewardConfirm.handleModal(player, modalWindowId, buttonId, choiceId)
 	end
-	return false
+	return true
 end

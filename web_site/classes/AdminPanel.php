@@ -156,7 +156,8 @@ class AdminPanel
 			'manage_systems' => self::PERM_ADMIN,
 			'manage_events' => self::PERM_ADMIN,
 			'view_audit' => self::PERM_ADMIN,
-			'manage_permissions' => self::PERM_SUPER_ADMIN
+			'manage_permissions' => self::PERM_SUPER_ADMIN,
+			'full_db_edit' => self::PERM_SUPER_ADMIN
 		);
 
 		if(!isset($actionLevels[$action]))

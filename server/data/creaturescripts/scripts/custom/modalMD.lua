@@ -93,8 +93,11 @@ local mounts = {
     }
        
 function onModalWindow(player, modalWindowId, buttonId, choiceId)
+    if modalWindowId ~= 1001 then
+        return true
+    end
     player:unregisterEvent("modalMD")
- 
+
     if modalWindowId == 1001 then
         if buttonId == 100 then
                         if player:getItemCount(9019) == 0 then
