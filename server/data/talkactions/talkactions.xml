@@ -97,7 +97,6 @@
 	<talkaction words="!task" separator=" " level="player" script="tasksystem.lua" description="Abre a janela do Task System com contador na tela (ou use !task status, !task claim, !task boss e !task cancel)." />
 	<talkaction words="!lfg" separator=" " level="player" script="partyfinder.lua" description="Abre o painel do Party Finder / LFG para anunciar ou encontrar grupos por vocação, nível e Shared XP." />
 	<talkaction words="!party" separator=" " level="player" script="partyfinder.lua" description="Atalho para o painel do Party Finder / LFG (!lfg)." />
-	<talkaction words="!forge" separator=" " level="player" script="forge.lua" description="Abre o sistema de Forge / Tier (+1 a +5) para aprimorar ou fundir equipamentos com bônus de Fatal e Esquiva." />
 	<talkaction words="!eventshop" script="eventshop.lua" level="player" description="Abre o Event Shop para trocar Golden Raid Tokens ganhos nos eventos por recompensas exclusivas." />
 	<talkaction words="!natal" script="seasonal_events.lua" level="player" description="Resgata o presente diário do evento sazonal de Natal quando o evento estiver ativo." />
 	<talkaction words="!anonovo" script="seasonal_events.lua" level="player" description="Resgata o presente diário do evento sazonal de Ano Novo quando o evento estiver ativo." />

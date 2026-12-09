@@ -51,8 +51,6 @@ local events = {
 	'TaskSystemModal',
 	'PartyFinderModal',
 	'PartyFinderLogout',
-	'ForgeModal',
-	'ForgePlayerDodge',
 	'EventShopModal',
 	'RookgaardTutorialModal',
 	'HelpCommandsModal',

@@ -202,9 +202,6 @@
 	<event type="modalwindow" name="TaskSystemModal" script="others/tasksystem.lua" />
 	<event type="modalwindow" name="PartyFinderModal" script="others/partyfinder.lua" />
 	<event type="logout" name="PartyFinderLogout" script="others/partyfinder.lua" />
-	<event type="modalwindow" name="ForgeModal" script="others/forge.lua" />
-	<event type="healthchange" name="ForgePlayerDodge" script="others/forge.lua" />
-	<event type="healthchange" name="ForgeMonsterFatal" script="others/forge_monster.lua" />
 	<event type="preparedeath" name="LMSPrepareDeath" script="others/lms.lua" />
 	<event type="logout" name="LMSLogout" script="others/lms.lua" />
 	<event type="modalwindow" name="EventShopModal" script="others/eventshop.lua" />

@@ -538,14 +538,6 @@ echo "<a href='?subtopic=serverinfo'>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
-<a href='?subtopic=forge'>
-  <div id='submenu_forge' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
-    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
-    <div id='ActiveSubmenuItemIcon_forge' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
-    <div class='SubmenuitemLabel'><font color="yellow">Forge System</font></div>
-    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
-  </div>
-</a>
 <a href='?subtopic=mastery'>
   <div id='submenu_mastery' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>

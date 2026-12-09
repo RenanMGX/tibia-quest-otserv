@@ -10,6 +10,9 @@ if(!isset($_REQUEST['subtopic']) || empty($_REQUEST['subtopic']) || is_array($_R
 else
 	$_REQUEST['subtopic'] = (string) $_REQUEST['subtopic'];
 
+if($_REQUEST['subtopic'] === 'forge')
+	$_REQUEST['subtopic'] = 'latestnews';
+
 if(Functions::isValidFolderName($_REQUEST['subtopic']))
 {
 	if(Website::fileExists("pages/" . $_REQUEST['subtopic'] . ".php"))

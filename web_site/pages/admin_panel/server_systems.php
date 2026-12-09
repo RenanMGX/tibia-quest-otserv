@@ -33,11 +33,6 @@ $featureCatalog = array(
 		'cmd' => '!lfg / !party',
 		'desc' => 'Painel in-game para anunciar e procurar grupos por vocação, nível e Shared XP.'
 	),
-	'forge_system' => array(
-		'name' => 'Forge / Item Upgrade & Tier',
-		'cmd' => '!forge',
-		'desc' => 'Aprimoramento (+1 a +5) e fusão de itens iguais com bônus de Fatal e Esquiva.'
-	),
 	'online_lottery' => array(
 		'name' => 'Loteria Online (2h em 2h)',
 		'cmd' => 'Automático',
