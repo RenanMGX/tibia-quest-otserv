@@ -42,6 +42,27 @@ if(!defined('INITIALIZED'))
   <meta http-equiv="content-language" content="en" />
   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow" />
+<?php
+$seoBaseUrl = rtrim((string) ($config['site']['serverUrl'] ?? ''), '/');
+if ($seoBaseUrl !== '') {
+    $seoSubtopic = isset($_REQUEST['subtopic']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $_REQUEST['subtopic']) : '';
+    $seoCanonical = $seoSubtopic !== '' && $seoSubtopic !== 'latestnews'
+        ? $seoBaseUrl . '/?subtopic=' . $seoSubtopic
+        : $seoBaseUrl . '/';
+    echo '  <link rel="canonical" href="' . htmlspecialchars($seoCanonical, ENT_QUOTES, 'UTF-8') . '" />' . "\n";
+}
+$googleVerify = trim((string) ($config['site']['google_site_verification'] ?? ''));
+if ($googleVerify !== '' && substr($googleVerify, -5) !== '.html') {
+    echo '  <meta name="google-site-verification" content="' . htmlspecialchars($googleVerify, ENT_QUOTES, 'UTF-8') . '" />' . "\n";
+}
+$googleAnalyticsId = trim((string) ($config['site']['google_analytics_id'] ?? ''));
+if ($googleAnalyticsId !== '') {
+    $gaIdEscaped = htmlspecialchars($googleAnalyticsId, ENT_QUOTES, 'UTF-8');
+    echo '  <script async src="https://www.googletagmanager.com/gtag/js?id=' . $gaIdEscaped . '"></script>' . "\n";
+    echo '  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag(\'js\', new Date()); gtag(\'config\', \'' . $gaIdEscaped . '\');</script>' . "\n";
+}
+?>
   <meta name="keywords" content="Globalzera, Servidor de otserv,Servidor de tibia, jogo gratis, jogo legal, free online game, free multiplayer game, free online rpg, free mmorpg, mmorpg, mmog, online role playing game, online multiplayer game, internet game, online rpg, rpg,tibia, br, tibiabr, downloads, magias, magic, brasil, tibiabrasil, macetes, tibiarpgbrasil, dicas, tibiagg, mapas, rpg, graphical mud, rpg, game, fantasy, medieval, roleplaying game, mmorpg, massively multiplayer, online game, persistent online game, online world, persistent online world, massively multi-user, massively multi user, multi-user-dungeon, multiuser dungeon, internet game, online spiel, internet spiel, rollenspiel, multiplayer spiel, multiplayer game, free game, kostenloses spiel, free internet game, free online game, Página Inicial" />
   <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/server.ico" type="image/x-icon">
   <link rel="icon" href="favicon.ico" type="image/x-icon" />

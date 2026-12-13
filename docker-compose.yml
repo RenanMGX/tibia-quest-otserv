@@ -142,6 +142,8 @@ services:
       GAME_OWNER_EMAIL: ${GAME_OWNER_EMAIL}
       GAME_URL: ${GAME_URL}
       GAME_LOCATION: ${GAME_LOCATION}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      GOOGLE_ANALYTICS_ID: ${GOOGLE_ANALYTICS_ID:-}
     # Portas do game server sao publicadas automaticamente conforme SECURITY_ENABLED:
     # - false: docker-compose.override.yml / docker/compose/docker-compose.game-ports.yml (direto no otserver-game)
     # - true:  docker/compose/docker-compose.security.yml (protegido pelo shield L4 em otserver-security)
@@ -215,6 +217,8 @@ services:
       GAME_OWNER_EMAIL: ${GAME_OWNER_EMAIL}
       GAME_URL: ${GAME_URL}
       GAME_LOCATION: ${GAME_LOCATION}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      GOOGLE_ANALYTICS_ID: ${GOOGLE_ANALYTICS_ID:-}
       MAIL_ADDRESS: ${MAIL_ADDRESS:-no-reply@example.com}
       SMTP_ENABLED: ${SMTP_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-smtp.example.com}

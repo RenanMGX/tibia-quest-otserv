@@ -5,17 +5,17 @@
 	<parameters>
 		<parameter key="module_shop" value="1" />
 		<parameter key="shop_buyable" value="
-	great spirit potion,8472,190;
-	great mana potion,7590,120;
-	great health potion,7591,190;
-	strong health potion,7588,100;
-	strong mana potion,7589,80;
-	health potion,7618,45;
-	mana potion,7620,50;
-	ultimate health potion,8473,310;
-	ultimate mp,26029,350;
-			Supreme Health Potion,26031,500;
-			ultimate spirit potion,26030,350;
+	great spirit potion,8472,185;
+	great mana potion,7590,115;
+	great health potion,7591,185;
+	strong health potion,7588,95;
+	strong mana potion,7589,75;
+	health potion,7618,40;
+	mana potion,7620,45;
+	ultimate health potion,8473,305;
+	ultimate mp,26029,345;
+			Supreme Health Potion,26031,495;
+			ultimate spirit potion,26030,345;
 	terra rod,2181,10000;
 	snakebite rod,2182,500;
 	necrotic rod,2185,5000;
@@ -33,7 +33,10 @@
 	wand of voodoo,8922,22000;
 	wand of inferno,2187,15000;
 	blank rune,2260,10;
-	spellbook,6120,150" />
+	spellbook,6120,150;
+	empty potion flask,7636,5;
+	empty potion flask,7634,5;
+	empty potion flask,7635,5;" />
 		<parameter key="shop_sellable" value="
 	empty potion flask,7634,5;
 	empty potion flask,7635,5;

@@ -92,19 +92,6 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	doCreatureSayWithRadius(target, 'Aaaah...', TALKTYPE_MONSTER_SAY, 2, 2)
 
 	local usedPotionId = item:getId()
-	local topParent = item:getTopParent()
-	if topParent.isItem and (not topParent:isItem() or topParent.itemid ~= 460) then
-        local parent = item:getParent()
-	    if not parent:isTile() and (parent:addItem(potion.emptyId, 1) or topParent:addItem(potion.emptyId, 1)) then
- 			item:remove(1)
-			if HuntAnalyser then
-				HuntAnalyser.recordSupply(player, usedPotionId, 1)
-			end
-			return true
-		end
-	end
-
-	Game.createItem(potion.emptyId, 1, item:getPosition())
 	item:remove(1)
 	if HuntAnalyser then
 		HuntAnalyser.recordSupply(player, usedPotionId, 1)

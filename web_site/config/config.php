@@ -24,6 +24,8 @@ function envInt($name, $default)
 $config['site']['serverPath'] = envValue('WEB_SERVER_PATH', 'O:/OTServ 8.60/forgottenserver-8.6/');
 $config['site']['serverName'] = envValue('GAME_SERVER_NAME', 'OTServer');
 $config['site']['serverUrl'] = envValue('GAME_URL', 'http://www.example.com');
+$config['site']['google_site_verification'] = envValue('GOOGLE_SITE_VERIFICATION', '');
+$config['site']['google_analytics_id'] = envValue('GOOGLE_ANALYTICS_ID', '');
 $config['site']['serverLocation'] = envValue('GAME_LOCATION', 'Your Location');
 $config['site']['ownerName'] = envValue('GAME_OWNER_NAME', '');
 $config['site']['ownerEmail'] = envValue('GAME_OWNER_EMAIL', '');
