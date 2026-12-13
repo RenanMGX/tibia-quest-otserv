@@ -17,7 +17,7 @@ local config = {
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local mount = config[item.itemid]
-	if not mount then
+	if not mount or not target or not target:isCreature() then
 		return false
 	end
 

@@ -11,7 +11,8 @@ local config = {
 }
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if not target:isCreature()
+	if not target
+			or not target:isCreature()
 			or not target:isMonster()
 			or target:getMaster() then
 		return false

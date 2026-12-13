@@ -30,117 +30,95 @@ local config = {
 	[20138]	=	{NAME = 'Water Buffalo',			ID = 35,	TYPE = TYPE_MONSTER,	CHANCE = 30,	FAIL_MSG = { {1, 'The water buffalo got scared and ran away.'}, {3, 'The water buffalo is trying to nibble.'} }, SUCCESS_MSG = 'You tamed a water buffalo.'},
 	[22608]	=	{NAME = 'Shock Head', 				ID = 42,	TYPE = TYPE_MONSTER,	CHANCE = 30,	FAIL_MSG = { {1, 'The shock head ran away.'}, {3, 'The shock head is growling at you.'} }, SUCCESS_MSG = 'You tamed the shock head.'},
 	[23557]	=	{NAME = 'Walker', 				ID = 43,	TYPE = TYPE_MONSTER,	CHANCE = 30,	FAIL_MSG = { {2, 'This walker is incompatible with your control unit.'}, {4, 'This walker is incompatible with your control unit.'} }, SUCCESS_MSG = 'You tamed the walker.'},
-	[23810]	=	{NAME = 'Noble Lion', 				ID = 40,	TYPE = TYPE_MONSTER,	CHANCE = 30,	FAIL_MSG = { {2, 'The lion got scared and ran away.'}, {4, 'The lion is trying to nibble.'} }, SUCCESS_MSG = 'You tamed the lion.'}
+	[23810]	=	{NAME = 'Noble Lion', 				ID = 40,	TYPE = TYPE_MONSTER,	CHANCE = 30,	FAIL_MSG = { {1, 'The lion got scared and ran away.'}, {3, 'The lion is trying to nibble.'} }, SUCCESS_MSG = 'You tamed the lion.'}
 }
 
-local function doFailAction(cid, mount, pos, item, itemEx)
+local function doFailAction(player, mount, pos, item, target)
+	if #mount.FAIL_MSG == 0 then
+		return
+	end
+
 	local action, effect = mount.FAIL_MSG[math.random(#mount.FAIL_MSG)], CONST_ME_POFF
-	if(action[1] == ACTION_RUN) then
-		Creature(itemEx.uid):remove()
-	elseif(action[1] == ACTION_BREAK) then
+	if action[1] == ACTION_RUN then
+		if target:isCreature() then
+			target:remove()
+		end
+	elseif action[1] == ACTION_BREAK then
 		effect = CONST_ME_BLOCKHIT
-		Item(item.uid):remove(1)
-	elseif(action[1] == ACTION_ALL) then
-		Creature(itemEx.uid):remove()
-		Item(item.uid):remove(1)
+		item:remove(1)
+	elseif action[1] == ACTION_ALL then
+		if target:isCreature() then
+			target:remove()
+		end
+		item:remove(1)
 	end
 
 	pos:sendMagicEffect(effect)
-	Player(cid):say(action[2], TALKTYPE_MONSTER_SAY)
+	player:say(action[2], TALKTYPE_MONSTER_SAY)
 	return action
 end
 
-function onUse(cid, item, fromPosition, itemEx, toPosition)
-	local player = Player(cid)
-	local targetMonster = Monster(itemEx.uid)
-	local targetNpc = Npc(itemEx.uid)
-	local targetItem = Item(itemEx.uid)
-	local mount = config[item.itemid]
-	if mount == nil or player:hasMount(mount.ID) then
+local function tryTame(player, mount, toPosition, item, target, removeTarget)
+	if math.random(100) > mount.CHANCE then
+		doFailAction(player, mount, toPosition, item, target)
+		return true
+	end
+
+	player:addMount(mount.ID)
+	player:say(mount.SUCCESS_MSG, TALKTYPE_MONSTER_SAY)
+	if removeTarget then
+		target:remove()
+	end
+
+	toPosition:sendMagicEffect(CONST_ME_MAGIC_GREEN)
+	item:remove(1)
+	return true
+end
+
+function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	local mount = config[item:getId()]
+	if not mount then
 		return false
 	end
 
-	local rand = math.random(100)
-	--Monster Mount
-	if targetMonster ~= nil and mount.TYPE == TYPE_MONSTER then
-		if Creature(itemEx.uid):getMaster() then
+	if player:hasMount(mount.ID) then
+		player:sendCancelMessage('You already have this mount.')
+		return true
+	end
+
+	if not target then
+		return false
+	end
+
+	-- Monster Mount
+	if mount.TYPE == TYPE_MONSTER and target:isMonster() then
+		if target:getMaster() then
 			player:say('You can\'t tame a summon!', TALKTYPE_MONSTER_SAY)
 			return true
 		end
 
-		if mount.NAME == targetMonster:getName() then
-			if rand > mount.CHANCE then
-				doFailAction(cid, mount, toPosition, item, itemEx)
-				return true
-			end
-
-			player:addMount(mount.ID)
-			player:say(mount.SUCCESS_MSG, TALKTYPE_MONSTER_SAY)
-			targetMonster:remove()
-
-			toPosition:sendMagicEffect(CONST_ME_MAGIC_GREEN)
-			Item(item.uid):remove(1)
-			return true
+		if mount.NAME:lower() == target:getName():lower() then
+			return tryTame(player, mount, toPosition, item, target, true)
 		end
-	--NPC Mount
-	elseif targetNpc ~= nil and mount.TYPE == TYPE_NPC then
-		if mount.NAME == targetNpc:getName() then
-			if rand > mount.CHANCE then
-				doFailAction(cid, mount, toPosition, item, itemEx)
-				return true
-			end
-
-			player:addMount(mount.ID)
-			player:say(mount.SUCCESS_MSG, TALKTYPE_MONSTER_SAY)
-
-			toPosition:sendMagicEffect(CONST_ME_MAGIC_GREEN)
-			Item(item.uid):remove(1)
-			return true
+	-- NPC Mount
+	elseif mount.TYPE == TYPE_NPC and target:isNpc() then
+		if mount.NAME:lower() == target:getName():lower() then
+			return tryTame(player, mount, toPosition, item, target, false)
 		end
-	--Item Mount
-	elseif targetItem ~= nil and mount.TYPE == TYPE_ITEM then
-		if mount.NAME == targetItem:getName() then
-			if rand > mount.CHANCE then
-				doFailAction(cid, mount, toPosition, item, itemEx)
-				return true
-			end
-
-			player:addMount(mount.ID)
-			player:say(mount.SUCCESS_MSG, TALKTYPE_MONSTER_SAY)
-
-			toPosition:sendMagicEffect(CONST_ME_MAGIC_GREEN)
-			Item(item.uid):remove(1)
-			return true
+	-- Item Mount
+	elseif mount.TYPE == TYPE_ITEM and target:isItem() then
+		if mount.NAME:lower() == target:getName():lower() then
+			return tryTame(player, mount, toPosition, item, target, false)
 		end
-	--Action Mount
-	elseif itemEx.actionid > 0 and mount.TYPE == TYPE_ACTION then
-		if(mount.NAME == itemEx.actionid) then
-			if rand > mount.CHANCE then
-				doFailAction(cid, mount, toPosition, item, itemEx)
-				return true
-			end
-
-			player:addMount(mount.ID)
-			player:say(mount.SUCCESS_MSG, TALKTYPE_MONSTER_SAY)
-
-			toPosition:sendMagicEffect(CONST_ME_MAGIC_GREEN)
-			Item(item.uid):remove(1)
-			return true
+	-- Action Mount
+	elseif mount.TYPE == TYPE_ACTION and target:isItem() and target:getActionId() > 0 then
+		if mount.NAME == target:getActionId() then
+			return tryTame(player, mount, toPosition, item, target, false)
 		end
-	--Unique Mount
-	elseif itemEx.uid <= 65535 and mount.TYPE == TYPE_UNIQUE then
-		if mount.NAME == itemEx.uid then
-			if rand > mount.CHANCE then
-				doFailAction(cid, mount, toPosition, item, itemEx)
-				return true
-			end
-
-			player:addMount(mount.ID)
-			player:say(mount.SUCCESS_MSG, TALKTYPE_MONSTER_SAY)
-
-			toPosition:sendMagicEffect(CONST_ME_MAGIC_GREEN)
-			Item(item.uid):remove(1)
-			return true
+	-- Unique Mount
+	elseif mount.TYPE == TYPE_UNIQUE and target:isItem() and target:getUniqueId() > 0 and target:getUniqueId() <= 65535 then
+		if mount.NAME == target:getUniqueId() then
+			return tryTame(player, mount, toPosition, item, target, false)
 		end
 	end
 	return false
