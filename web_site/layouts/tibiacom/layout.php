@@ -677,12 +677,24 @@ echo "<a href='?subtopic=sellchar'>
     <div class='RightChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
   </div>
 </a>";
-if($group_id_of_acc_logged >= (isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100))
+$showShopAdminMenu = false;
+if($logged) {
+  $minShopAdmin = isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100;
+  if($group_id_of_acc_logged >= $minShopAdmin) {
+    $showShopAdminMenu = true;
+  } elseif(isset($account_logged) && isset($SQL)) {
+    $accTypeRow = $SQL->query('SELECT `type` FROM `accounts` WHERE `id` = ' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
+    if($accTypeRow && (int)$accTypeRow['type'] >= 4) {
+      $showShopAdminMenu = true;
+    }
+  }
+}
+if($showShopAdminMenu)
 echo "<a href='?subtopic=shopadmin'>
   <div id='submenu_shopadmin' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
     <div id='ActiveSubmenuItemIcon_shopadmin' class='ActiveSubmenuItemIcon' style='background-image:url(".$layout_name."/images/menu/icon-activesubmenu.gif);'></div>
-    <div class='SubmenuitemLabel'><font color=red>! Edit/Remove/Add !</font></div>
+    <div class='SubmenuitemLabel'><span style='color:#ff6b6b;'>Shop Admin</span></div>
     <div class='RightChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
   </div>
 </a>";

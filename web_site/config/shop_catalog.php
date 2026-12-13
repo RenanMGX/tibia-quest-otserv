@@ -367,11 +367,7 @@ function ensureShopCatalogSeeded($SQL) {
 		$check = $SQL->query('SELECT `version` FROM `z_shop_catalog_version` WHERE `version` = ' . $SQL->quote($version) . ' LIMIT 1');
 		$hasVersion = ($check && $check->fetch());
 
-		$cntRes = $SQL->query('SELECT COUNT(*) AS total FROM `z_shop_offer`');
-		$cntRow = $cntRes ? $cntRes->fetch() : false;
-		$currentCount = $cntRow ? (int) $cntRow['total'] : -1;
-
-		if ($hasVersion && $currentCount === $expectedCount) {
+		if ($hasVersion) {
 			return;
 		}
 
