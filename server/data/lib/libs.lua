@@ -32,4 +32,6 @@ dofile('data/lib/seasonal_events.lua')
 dofile('data/lib/rookgaard_tutorial.lua')
 dofile('data/lib/help_commands.lua')
 dofile('data/lib/exp_rate.lua')
+dofile('data/lib/trainer_portals.lua')
+dofile('data/lib/map_teleport_fixes.lua')
 

@@ -26,6 +26,12 @@ function onStepIn(creature, item, position, fromPosition)
 			return false
 		end
 		
+		local tile = Tile(action)
+		if not tile or not tile:getGround() then
+			player:sendCancelMessage("This teleport destination is currently unavailable.")
+			return true
+		end
+
 		player:teleportTo(action)
 		player:say("Slrrp!", TALKTYPE_MONSTER_SAY)
 	end

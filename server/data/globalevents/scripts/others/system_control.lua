@@ -10,6 +10,12 @@ function onStartup()
 		SeasonalEvents.ensureSchema()
 		SeasonalEvents.poll()
 	end
+	if TrainerPortals then
+		TrainerPortals.setup()
+	end
+	if MapTeleportFixes then
+		MapTeleportFixes.apply()
+	end
 	return true
 end
 

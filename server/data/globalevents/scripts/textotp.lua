@@ -1,7 +1,18 @@
 local effects = {
-    {position = Position(32373, 32239, 7), text = 'TRAINERS', effect = CONST_ME_GROUNDSHAKER},
 	{position = Position(32353, 32223, 7), text = 'ARENA PVP', effect = CONST_ME_GROUNDSHAKER},
 }
+
+if TrainerPortals then
+	for i = 1, #TrainerPortals.CITIES do
+		effects[#effects + 1] = {
+			position = TrainerPortals.CITIES[i].portalPos,
+			text = 'TRAINERS',
+			effect = CONST_ME_GROUNDSHAKER,
+		}
+	end
+else
+	effects[#effects + 1] = {position = Position(32373, 32239, 7), text = 'TRAINERS', effect = CONST_ME_GROUNDSHAKER}
+end
  
 function onThink(interval)
     for i = 1, #effects do
