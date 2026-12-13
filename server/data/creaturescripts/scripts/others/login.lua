@@ -64,6 +64,7 @@ local events = {
 	'DeathCounter',
 	'KillCounter',
 	'bless1',
+	'FreeBlessAdvance',
 	'lowerRoshamuul',
 	'SpikeTaskQuestCrystal',
 	'SpikeTaskQuestDrillworm',

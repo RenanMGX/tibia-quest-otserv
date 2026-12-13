@@ -97,9 +97,12 @@ end
 
 function Player.getBlessings(self)
 	local blessings = 0
-	for i = 1, 5 do
+	for i = 2, 8 do
 		if self:hasBlessing(i) then
 			blessings = blessings + 1
+			if blessings >= 5 then
+				break
+			end
 		end
 	end
 	return blessings

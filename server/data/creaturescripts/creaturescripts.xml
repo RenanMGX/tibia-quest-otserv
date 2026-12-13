@@ -186,6 +186,7 @@
 	<event type="modalwindow" name="modalMD1" script="custom/modalMD1.lua"/>
 	<event type="modalwindow" name="VibrantEgg" script="custom/VibrantEgg.lua"/>
 	<event type="login" name="bless1" script="freeblesslowlevel.lua"/>
+	<event type="advance" name="FreeBlessAdvance" script="freeblesslowlevel.lua"/>
 	<!-- Legacy BattleField (substituido por BFPrepareDeath/BFHealthChange/BFManaChange/BFLogout)
 	<event type="login" name="battleflogin" script="others/battlefield.lua"/>
 	<event type="preparedeath" name="battledeath" script="others/battlefield.lua"/>

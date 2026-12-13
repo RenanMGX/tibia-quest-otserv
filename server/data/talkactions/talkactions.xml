@@ -76,6 +76,7 @@
 	<talkaction words="!report" separator=" " level="player" script="adminreport.lua" description="Envia um report com sua posição atual para a equipe (tempo de espera de 5 minutos entre envios)." />
 	<talkaction words="!bless" level="player" script="bless.lua" description="Compra todas as bênçãos (blessings) normais conforme o seu nível, desde que não esteja em PZ lock." />
 	<talkaction words="!pvpbless" level="player" script="pvpbless.lua" description="Compra a bênção de PvP (Twist of Fate) conforme o seu nível, desde que não esteja em PZ lock." />
+	<talkaction words="!checkbless" level="player" script="checkbless.lua" description="Mostra todas as suas bênçãos (blessings) ativas, proteção contra drop e status da bless gratuita." />
 	<talkaction words="/war" separator=" " level="player" script="warPrivate_talkactions.lua" description="Gerencia guerras privadas (Anti-Entrosa) entre guildas (convidar, aceitar, cancelar ou consultar)." />
 	<talkaction words="!cast" separator=" " level="player" script="start_cast.lua" description="Inicia a transmissão ao vivo (Cast) da sua tela, opcionalmente com senha." />
 	<talkaction words="!stopcast" level="player" script="stop_cast.lua" description="Encerra a transmissão ao vivo (Cast) atual." />

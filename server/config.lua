@@ -86,7 +86,7 @@ kickIdlePlayerAfterMinutes = tonumber(os.getenv("GAME_KICK_IDLE_PLAYER_AFTER_MIN
 maxMessageBuffer = tonumber(os.getenv("GAME_MAX_MESSAGE_BUFFER")) or 4
 emoteSpells = (os.getenv("GAME_EMOTE_SPELLS") or "true") == "true"
 classicEquipmentSlots = (os.getenv("GAME_CLASSIC_EQUIPMENT_SLOTS") or "false") == "true"
-freeBlessMaxLevel = tonumber(os.getenv("GAME_FREE_BLESS_LEVEL")) or 120
+freeBlessMaxLevel = tonumber(os.getenv("GAME_FREE_BLESS_LEVEL")) or 150
 buyHouseLevel = tonumber(os.getenv("GAME_LEVEL_TO_BUY_HOUSE")) or 150
 
 -- Rates

@@ -8,19 +8,24 @@ local blessings = {
 	{id = 7, name = 'Blood of the Mountain'},
 	{id = 8, name = 'Heart of the Mountain'}
 }
-local freeBlessMaxLevel = 100
+local freeBlessMaxLevel = tonumber(os.getenv("GAME_FREE_BLESS_LEVEL")) or 150
+
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local result, bless = 'Received blessings:'
 	for i = 1, #blessings do
 		bless = blessings[i]
 		result = player:hasBlessing(bless.id) and result .. '\n' .. bless.name or result
 	end
-    
+
 	if player:getLevel() <= freeBlessMaxLevel then
-    player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'Received blessings:\n Adventurer\'s blessings.')
-	elseif player:getLevel() >= freeBlessMaxLevel then
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 20 > result:len() and 'No blessings received.' or result)
-	return true
+		if 20 > result:len() then
+			result = string.format('Received blessings:\n Free Bless (até o nível %d).', freeBlessMaxLevel)
+		else
+			result = result .. string.format('\n(Bless gratuita ativa até o nível %d)', freeBlessMaxLevel)
+		end
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, result)
+	else
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 20 > result:len() and 'No blessings received.' or result)
 	end
 	return true
 end
