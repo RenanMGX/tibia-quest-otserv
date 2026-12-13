@@ -8,7 +8,7 @@ combat:setParameter(COMBAT_PARAM_USECHARGES, 1)
 function onGetFormulaValues(player, skill, attack, factor)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 5
-	return -(((skillTotal * 0.02) + 4) + (levelTotal)), -(((skillTotal * 0.04) + 9) + (levelTotal))
+	return -(((skillTotal * 0.04) + 8) + (levelTotal)), -(((skillTotal * 0.06) + 15) + (levelTotal))
 end
 
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")

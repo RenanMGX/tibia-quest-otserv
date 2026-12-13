@@ -4,8 +4,8 @@ combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ENERGYAREA)
 combat:setArea(createCombatArea(AREA_BEAM7, AREADIAGONAL_BEAM7))
 
 function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 3.6) + 22
-	local max = (level / 5) + (maglevel * 6) + 37
+	local min = (level / 5) + (maglevel * 4.0) + 25
+	local max = (level / 5) + (maglevel * 6.8) + 45
 	return -min, -max
 end
 

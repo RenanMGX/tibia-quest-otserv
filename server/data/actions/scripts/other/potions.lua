@@ -2,7 +2,7 @@ local config = {
 	-- strong health potion
 	[7588] = {health = {min = 250, max = 350}, vocations = {3, 4}, text = 'paladins and knights', level = 50, emptyId = 7634},
 	-- strong mana potion
-	[7589] = {mana = {min = 115, max = 185}, vocations = {1, 2, 3}, text = 'sorcerers, druids and paladins', level = 50, emptyId = 7634},
+	[7589] = {mana = {min = 115, max = 185}, vocations = {1, 2, 3, 4}, text = 'sorcerers, druids, paladins and knights', level = 50, emptyId = 7634},
 	-- great mana potion
 	[7590] = {mana = {min = 150, max = 240}, vocations = {1, 2}, text = 'sorcerers and druids', level = 80, emptyId = 7635},
 	-- great health potion
@@ -22,7 +22,7 @@ local config = {
 	[26029] = {mana = {min = 430, max = 550}, vocations = {1, 2}, text = 'sorcerers and druids', level = 130, emptyId = 7635},
 	
 	-- Supreme Health Potion 26031
-	[26031] = {health = {min = 800, max = 950}, vocations = {4}, text = 'knights', level = 200, emptyId = 7635},
+	[26031] = {health = {min = 850, max = 1050}, vocations = {4}, text = 'knights', level = 200, emptyId = 7635},
 	
 	-- Ultimate Spirit Potion 26030
 	[26030] = {health = {min = 400, max = 550}, mana = {min = 140, max = 250}, vocations = {3}, text = 'paladins', level = 130, emptyId = 7635},
