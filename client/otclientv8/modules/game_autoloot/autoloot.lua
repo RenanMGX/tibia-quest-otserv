@@ -6,8 +6,11 @@ local topMenuButton = nil
 local currentState = nil
 local cachedBackpack = nil
 local cachedCategories = nil
+local cachedSearchResults = nil
+local cachedSearchQuery = ''
 local loadingBackpack = false
 local loadingCategories = false
+local loadingSearch = false
 local currentTab = 'list'
 local currentCategoryIndex = 1
 local editingLimitItemId = nil
@@ -64,6 +67,7 @@ local function updateTabButtons()
   local tabBar = autoLootWindow:getChildById('tabBar')
   local map = {
     list = 'tabListBtn',
+    search = 'tabSearchBtn',
     backpack = 'tabBackpackBtn',
     categories = 'tabCategoriesBtn',
     settings = 'tabSettingsBtn'
@@ -77,6 +81,7 @@ local function updateTabButtons()
 
   local content = autoLootWindow:getChildById('tabContent')
   content:getChildById('panelList'):setVisible(currentTab == 'list')
+  content:getChildById('panelSearch'):setVisible(currentTab == 'search')
   content:getChildById('panelBackpack'):setVisible(currentTab == 'backpack')
   content:getChildById('panelCategories'):setVisible(currentTab == 'categories')
   content:getChildById('panelSettings'):setVisible(currentTab == 'settings')
@@ -129,6 +134,61 @@ local function renderListTab()
     removeBtn.onClick = function()
       removeBtn:setEnabled(false)
       sendPayload({ action = 'remove', itemId = entry.id })
+    end
+  end
+end
+
+local function renderSearchTab()
+  if not autoLootWindow then return end
+  local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch')
+  local scroll = panel:getChildById('searchScroll')
+  scroll:destroyChildren()
+
+  if loadingSearch then
+    local loading = g_ui.createWidget('Label', scroll)
+    loading:setText('Pesquisando itens no servidor...')
+    loading:setColor('#93c5fd')
+    loading:setMarginTop(12)
+    return
+  end
+
+  if cachedSearchResults == nil then
+    local hint = g_ui.createWidget('Label', scroll)
+    hint:setText('Digite o nome (ex: magic plate armor) ou ID (ex: 2472) acima e pesquise.')
+    hint:setColor('#9aa4b2')
+    hint:setMarginTop(12)
+    return
+  end
+
+  if #cachedSearchResults == 0 then
+    local empty = g_ui.createWidget('Label', scroll)
+    empty:setText('Nenhum item encontrado para "' .. tostring(cachedSearchQuery) .. '".')
+    empty:setColor('#fca5a5')
+    empty:setMarginTop(12)
+    return
+  end
+
+  local inList = getInListSet()
+  for _, entry in ipairs(cachedSearchResults) do
+    local isInList = inList[entry.id] == true
+    local row = g_ui.createWidget('AutoLootRow', scroll)
+    row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
+    row:getChildById('itemName'):setText(entry.name or ('ID ' .. tostring(entry.id)))
+    row:getChildById('itemSub'):setText(isInList and ('ID: ' .. tostring(entry.id) .. ' | Ja esta na lista') or ('ID: ' .. tostring(entry.id)))
+
+    local actions = row:getChildById('actionPanel')
+    actions:getChildById('limitBtn'):setVisible(false)
+    local btn = actions:getChildById('actionBtn')
+    if isInList then
+      btn:setText('Na Lista')
+      btn:setEnabled(false)
+    else
+      btn:setText('+ Adicionar')
+      btn:setEnabled(true)
+      btn.onClick = function()
+        btn:setEnabled(false)
+        sendPayload({ action = 'add', itemId = entry.id })
+      end
     end
   end
 end
@@ -257,6 +317,8 @@ end
 local function renderActiveTab()
   if currentTab == 'list' then
     renderListTab()
+  elseif currentTab == 'search' then
+    renderSearchTab()
   elseif currentTab == 'backpack' then
     renderBackpackTab()
   elseif currentTab == 'categories' then
@@ -347,6 +409,13 @@ local function handleDecodedMessage(data)
     if currentTab == 'categories' then
       renderCategoriesTab()
     end
+  elseif data.action == 'search' then
+    cachedSearchQuery = tostring(data.query or '')
+    cachedSearchResults = data.results or {}
+    loadingSearch = false
+    if currentTab == 'search' then
+      renderSearchTab()
+    end
   end
 end
 
@@ -410,8 +479,11 @@ local function onGameStart()
   chunkBuffers = {}
   cachedBackpack = nil
   cachedCategories = nil
+  cachedSearchResults = nil
+  cachedSearchQuery = ''
   loadingBackpack = false
   loadingCategories = false
+  loadingSearch = false
   sendPayload({ action = 'hello' })
 end
 
@@ -421,8 +493,11 @@ local function onGameEnd()
   currentState = nil
   cachedBackpack = nil
   cachedCategories = nil
+  cachedSearchResults = nil
+  cachedSearchQuery = ''
   loadingBackpack = false
   loadingCategories = false
+  loadingSearch = false
   chunkBuffers = {}
 end
 
@@ -437,6 +512,17 @@ function init()
   local dropZone = autoLootWindow:getChildById('tabContent'):getChildById('panelList'):getChildById('dropZone')
   dropZone.onDrop = handleDrop
   autoLootWindow.onDrop = handleDrop
+
+  local searchInput = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+  if searchInput then
+    searchInput.onKeyPress = function(self, keyCode, keyboardModifiers)
+      if keyCode == KeyReturn or keyCode == KeyEnter then
+        modules.game_autoloot.performSearch()
+        return true
+      end
+      return false
+    end
+  end
 
   limitWindow = g_ui.createWidget('AutoLootLimitWindow', modules.game_interface.getRootPanel())
   limitWindow:hide()
@@ -511,7 +597,13 @@ end
 function selectTab(tabName)
   currentTab = tabName or 'list'
   updateTabButtons()
-  if currentTab == 'backpack' then
+  if currentTab == 'search' then
+    renderSearchTab()
+    local searchInput = autoLootWindow and autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+    if searchInput then
+      searchInput:focus()
+    end
+  elseif currentTab == 'backpack' then
     requestBackpack()
     renderBackpackTab()
   elseif currentTab == 'categories' then
@@ -522,6 +614,33 @@ function selectTab(tabName)
   else
     renderActiveTab()
   end
+end
+
+function performSearch()
+  if not autoLootWindow then return end
+  local searchInput = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+  local query = searchInput and searchInput:getText():trim() or ''
+  if query == '' then
+    cachedSearchResults = nil
+    cachedSearchQuery = ''
+    loadingSearch = false
+    renderSearchTab()
+    return
+  end
+  loadingSearch = true
+  cachedSearchQuery = query
+  renderSearchTab()
+  sendPayload({ action = 'search', query = query })
+end
+
+function addBySearchInput()
+  if not autoLootWindow then return end
+  local searchInput = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+  local query = searchInput and searchInput:getText():trim() or ''
+  if query == '' then
+    return
+  end
+  sendPayload({ action = 'add', query = query })
 end
 
 function refresh()

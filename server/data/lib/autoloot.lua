@@ -1330,6 +1330,99 @@ function AutoLoot.sendBackpackState(player)
 	return sendChunkedOpcode(player, payload)
 end
 
+function AutoLoot.getSearchCatalog()
+	if AutoLoot.searchCatalog then
+		return AutoLoot.searchCatalog
+	end
+	local catalog = {}
+	for id = 100, 35000 do
+		local it = ItemType(id)
+		if it and it:getId() > 0 and AutoLoot.isLootableItemType(it) then
+			local name = it:getName()
+			if name and name ~= "" then
+				catalog[#catalog + 1] = {
+					id = id,
+					clientId = getClientIdSafe(id),
+					name = name,
+					lowerName = name:lower()
+				}
+			end
+		end
+	end
+	AutoLoot.searchCatalog = catalog
+	return catalog
+end
+
+function AutoLoot.searchItems(query, maxResults)
+	local cleaned = string.trim(tostring(query or ""))
+	if cleaned == "" then
+		return {}
+	end
+	local limit = maxResults or 40
+	local results = {}
+	local seen = {}
+
+	local numericId = tonumber(cleaned)
+	if numericId then
+		local it = ItemType(math.floor(numericId))
+		if it and it:getId() > 0 and AutoLoot.isLootableItemType(it) then
+			local name = it:getName()
+			if name and name ~= "" then
+				results[#results + 1] = {
+					id = it:getId(),
+					clientId = getClientIdSafe(it:getId()),
+					name = name
+				}
+			end
+		end
+		return results
+	end
+
+	local qLower = cleaned:lower()
+	local exact = ItemType(cleaned)
+	if exact and exact:getId() > 0 and AutoLoot.isLootableItemType(exact) then
+		local exactName = exact:getName()
+		if exactName and exactName ~= "" then
+			local eid = exact:getId()
+			seen[eid] = true
+			results[#results + 1] = {
+				id = eid,
+				clientId = getClientIdSafe(eid),
+				name = exactName
+			}
+		end
+	end
+
+	local catalog = AutoLoot.getSearchCatalog()
+	for i = 1, #catalog do
+		local entry = catalog[i]
+		if not seen[entry.id] and entry.lowerName:find(qLower, 1, true) then
+			seen[entry.id] = true
+			results[#results + 1] = {
+				id = entry.id,
+				clientId = entry.clientId,
+				name = entry.name
+			}
+			if #results >= limit then
+				break
+			end
+		end
+	end
+	return results
+end
+
+function AutoLoot.sendSearchState(player, query)
+	if not player or not player.sendExtendedOpcode then
+		return false
+	end
+	local payload = jsonEncodeValue({
+		action = "search",
+		query = tostring(query or ""),
+		results = AutoLoot.searchItems(query, 40)
+	})
+	return sendChunkedOpcode(player, payload)
+end
+
 function AutoLoot.sendCategoriesState(player)
 	if not player or not player.sendExtendedOpcode then
 		return false
@@ -1388,6 +1481,11 @@ function AutoLoot.handleExtendedOpcode(player, opcode, buffer)
 
 	if action == "getCategories" then
 		AutoLoot.sendCategoriesState(player)
+		return true
+	end
+
+	if action == "search" then
+		AutoLoot.sendSearchState(player, req.query)
 		return true
 	end
 

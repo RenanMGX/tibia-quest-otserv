@@ -64,16 +64,16 @@ AutoLootCategoryButton < Button
     color: #fbbf24
 
 AutoLootTabButton < Button
-  width: 122
+  width: 106
   height: 24
-  margin-right: 6
+  margin-right: 5
   $on:
     color: #fbbf24
 
 AutoLootWindow < MainWindow
   id: autoLootWindow
   !text: tr('Sistema de AutoLoot')
-  size: 560 470
+  size: 590 470
   @onEscape: modules.game_autoloot.hide()
 
   Panel
@@ -130,6 +130,11 @@ AutoLootWindow < MainWindow
       id: tabListBtn
       !text: tr('Minha Lista')
       @onClick: modules.game_autoloot.selectTab('list')
+
+    AutoLootTabButton
+      id: tabSearchBtn
+      !text: tr('Buscar')
+      @onClick: modules.game_autoloot.selectTab('search')
 
     AutoLootTabButton
       id: tabBackpackBtn
@@ -228,6 +233,77 @@ AutoLootWindow < MainWindow
           width: 90
           height: 22
           @onClick: modules.game_autoloot.refresh()
+
+    Panel
+      id: panelSearch
+      anchors.fill: parent
+      visible: false
+
+      Panel
+        id: searchBar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 26
+
+        TextEdit
+          id: searchInput
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: searchBtn.left
+          anchors.bottom: parent.bottom
+          margin-right: 6
+
+        Button
+          id: searchBtn
+          !text: tr('Pesquisar')
+          anchors.right: quickAddBtn.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-right: 6
+          width: 86
+          height: 24
+          @onClick: modules.game_autoloot.performSearch()
+
+        Button
+          id: quickAddBtn
+          !text: tr('+ Adicionar')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 96
+          height: 24
+          @onClick: modules.game_autoloot.addBySearchInput()
+
+      ScrollablePanel
+        id: searchScroll
+        anchors.top: searchBar.bottom
+        anchors.left: parent.left
+        anchors.right: searchScrollBar.left
+        anchors.bottom: searchHintLabel.top
+        margin-top: 6
+        margin-bottom: 6
+        vertical-scrollbar: searchScrollBar
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: searchScrollBar
+        anchors.top: searchBar.bottom
+        anchors.bottom: searchHintLabel.top
+        anchors.right: parent.right
+        margin-top: 6
+        margin-bottom: 6
+        step: 24
+        pixels-scroll: true
+
+      Label
+        id: searchHintLabel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 18
+        text: Digite o nome ou ID do item e clique em Pesquisar (ou + Adicionar direto).
+        color: #9aa4b2
+        font: verdana-11px-rounded
 
     Panel
       id: panelBackpack
