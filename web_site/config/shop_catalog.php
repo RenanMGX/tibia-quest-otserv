@@ -3,118 +3,346 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v3_mounts_outfits_rework';
+	return 'v8_quest_and_utilities_rework';
 }
 
 function getDefaultShopCatalogOffers() {
 	return array(
-		// === CATEGORIA 1: ITEMS VIPS (Armas Umbral Master, Reliquias Lendarias e Exclusivos) ===
-		array(4500, 22400, 1, 'item', 'Espada de uma mao lendaria. O apice de ataque e poder para Knights de elite.', 'Umbral Masterblade', 1, 1),
-		array(5000, 22403, 1, 'item', 'Espada de duas maos devastadora para hunts de altissimo nivel e PvP.', 'Umbral Master Slayer', 1, 1),
-		array(4500, 22406, 1, 'item', 'Machado de uma mao lendario com dano brutal para guerreiros implacaveis.', 'Umbral Master Axe', 1, 1),
-		array(5000, 22409, 1, 'item', 'Machado de duas maos lendario feito para destruir qualquer alvo.', 'Umbral Master Chopper', 1, 1),
-		array(4500, 22412, 1, 'item', 'Clava de uma mao lendaria com ataque extremo para mestres de Club.', 'Umbral Master Mace', 1, 1),
-		array(5000, 22415, 1, 'item', 'Martelo de duas maos lendario de impacto esmagador.', 'Umbral Master Hammer', 1, 1),
-		array(5000, 22418, 1, 'item', 'Arco lendario com precisao absoluta e dano inigualavel para Paladins.', 'Umbral Master Bow', 1, 1),
-		array(5000, 22421, 1, 'item', 'Besta lendaria de impacto massivo para Paladins dominarem bosses e guerras.', 'Umbral Master Crossbow', 1, 1),
-		array(4500, 22424, 1, 'item', 'Livro arcano lendario com +4 Magic Level e protecoes elementais para Mages.', 'Umbral Master Spellbook', 1, 1),
+		// === CATEGORIA 1: ITEMS VIPS (Balanceado para Knight, Paladin, Sorcerer e Druid) ===
+		array(4500, 22400, 1, 'item', 'Espada de uma mao lendaria (+2 Sword, +1 Shielding). O apice para Knights.', 'Umbral Masterblade', 1, 1),
+		array(5000, 22403, 1, 'item', 'Espada de duas maos devastadora (+3 Sword) para hunts de altissimo nivel e PvP.', 'Umbral Master Slayer', 1, 1),
+		array(4500, 22406, 1, 'item', 'Machado de uma mao lendario (+2 Axe, +1 Shielding) com dano brutal.', 'Umbral Master Axe', 1, 1),
+		array(5000, 22409, 1, 'item', 'Machado de duas maos lendario (+3 Axe) feito para destruir qualquer alvo.', 'Umbral Master Chopper', 1, 1),
+		array(4500, 22412, 1, 'item', 'Clava de uma mao lendaria (+2 Club, +1 Shielding) para mestres de Club.', 'Umbral Master Mace', 1, 1),
+		array(5000, 22415, 1, 'item', 'Martelo de duas maos lendario (+3 Club) de impacto esmagador.', 'Umbral Master Hammer', 1, 1),
+		array(3800, 25174, 1, 'item', 'Armadura de elite para Knights (Arm 18, +4 Sword/Axe/Club e protecao Fire).', 'Fireheart Cuirass', 1, 1),
+		array(3800, 25177, 1, 'item', 'Armadura de elite para Knights (Arm 18, +4 Sword/Axe/Club e protecao Earth).', 'Earthheart Cuirass', 1, 1),
+		array(3800, 25180, 1, 'item', 'Armadura de elite para Knights (Arm 18, +4 Sword/Axe/Club e protecao Energy).', 'Thunderheart Cuirass', 1, 1),
+		array(3800, 25183, 1, 'item', 'Armadura de elite para Knights (Arm 18, +4 Sword/Axe/Club e protecao Ice).', 'Frostheart Cuirass', 1, 1),
 		array(6000, 2390, 1, 'item', 'A mitica Cyclopmania Sword. Reliquia lendaria de ataque colossal e prestigio supremo.', 'Magic Longsword', 1, 1),
-		array(5500, 5903, 1, 'item', 'O chapeu mais cobicado do Tibia! Desbloqueia o lendario Mage Addon completo.', 'Ferumbras Hat', 1, 1),
 		array(3500, 8925, 1, 'item', 'Machado raro de uma mao com ataque altissimo e prestigio lendario.', 'Solar Axe', 1, 0),
 		array(3800, 8926, 1, 'item', 'Machado demoniaco de duas maos com poder ofensivo brutal.', 'Demonwing Axe', 1, 0),
 		array(3500, 8927, 1, 'item', 'Clava rarissima de uma mao forjada para guerreiros de elite.', 'Dark Trinity Mace', 1, 0),
-		array(3500, 2646, 1, 'item', 'Botas douradas rarissimas, simbolo maximo de poder, defesa e ostentacao.', 'Golden Boots', 1, 1),
-		array(2000, 6132, 1, 'item', 'Regeneracao acelerada de vida e mana. Indispensavel para lucrar em qualquer hunt.', 'Pair of Soft Boots', 1, 1),
-		array(1800, 9932, 1, 'item', 'Protecao contra fogo e visual marcante para hunts perigosas.', 'Firewalker Boots', 1, 0),
+		array(2800, 12644, 1, 'item', 'Escudo lendario para Knights com +3 Sword Fighting e defesa de elite.', 'Shield of Corruption', 1, 0),
 		array(3000, 8905, 1, 'item', 'Escudo rarissimo encantavel que se adapta a qualquer situacao de combate.', 'Rainbow Shield', 1, 0),
-		array(2800, 12644, 1, 'item', 'Escudo lendario com +3 Sword Fighting e defesa de elite.', 'Shield of Corruption', 1, 0),
+		array(5000, 22418, 1, 'item', 'Arco lendario (+3 Distance, +5% Hit, Alcance 7) com precisao absoluta para Paladins.', 'Umbral Master Bow', 1, 1),
+		array(5000, 22421, 1, 'item', 'Besta lendaria (+3 Distance, +9 Atk) de impacto massivo para Paladins.', 'Umbral Master Crossbow', 1, 1),
+		array(3800, 25186, 1, 'item', 'Tabardo de elite para Paladins (Arm 18, +4 Distance Fighting e protecao Fire).', 'Firesoul Tabard', 1, 1),
+		array(3800, 25187, 1, 'item', 'Tabardo de elite para Paladins (Arm 18, +4 Distance Fighting e protecao Earth).', 'Earthsoul Tabard', 1, 1),
+		array(3800, 25188, 1, 'item', 'Tabardo de elite para Paladins (Arm 18, +4 Distance Fighting e protecao Energy).', 'Thundersoul Tabard', 1, 1),
+		array(3800, 25189, 1, 'item', 'Tabardo de elite para Paladins (Arm 18, +4 Distance Fighting e protecao Ice).', 'Frostsoul Tabard', 1, 1),
+		array(3200, 8854, 1, 'item', 'Arco lendario de longo alcance (+5% Hit, +3 Atk, Alcance 7) para Paladins.', 'Warsinger Bow', 1, 0),
+		array(3000, 16111, 1, 'item', 'Besta brutal (+9 Atk) de dano massivo para Paladins explodirem bosses.', 'Thorn Spitter', 1, 1),
+		array(4500, 22424, 1, 'item', 'Livro arcano lendario (+4 Magic Level e protecoes elementais) para Sorcerers e Druids.', 'Umbral Master Spellbook', 1, 1),
+		array(4500, 25422, 1, 'item', 'Cajado lendario do Ferumbras (+1 Magic Level, Alcance 4) para Mages de elite.', 'Ferumbras Staff', 1, 1),
+		array(3800, 25190, 1, 'item', 'Manto arcano de elite para Mages (Arm 15, +4 Magic Level e protecao Fire).', 'Firemind Raiment', 1, 1),
+		array(3800, 25191, 1, 'item', 'Manto arcano de elite para Mages (Arm 15, +4 Magic Level e protecao Earth).', 'Earthmind Raiment', 1, 1),
+		array(3800, 25192, 1, 'item', 'Manto arcano de elite para Mages (Arm 15, +4 Magic Level e protecao Energy).', 'Thundermind Raiment', 1, 1),
+		array(3800, 25193, 1, 'item', 'Manto arcano de elite para Mages (Arm 15, +4 Magic Level e protecao Ice).', 'Frostmind Raiment', 1, 1),
 		array(2800, 16112, 1, 'item', 'Spellbook de elite com +4 Magic Level para explosoes de dano magico.', 'Spellbook of Ancient Arcana', 1, 0),
+		array(2600, 12647, 1, 'item', 'Spellbook raro com +3 Magic Level e defesa solida para Sorcerers e Druids.', 'Snake Gods Wristguard', 1, 0),
+		array(5500, 5903, 1, 'item', 'O chapeu mais cobicado do Tibia! Desbloqueia o lendario Mage Addon completo.', 'Ferumbras Hat', 1, 1),
+		array(3500, 2646, 1, 'item', 'Botas douradas rarissimas, simbolo maximo de poder, defesa e ostentacao.', 'Golden Boots', 1, 1),
+		array(2000, 6132, 1, 'item', 'Regeneracao acelerada de vida e mana. Indispensavel para todas as vocacoes.', 'Pair of Soft Boots', 1, 1),
+		array(1800, 9932, 1, 'item', 'Protecao contra fogo e visual marcante para hunts perigosas.', 'Firewalker Boots', 1, 0),
 
-		// === CATEGORIA 2: ITENS (Sets Endgame e Armas Top-Tier) ===
+		// === CATEGORIA 2: ITENS (Sets Endgame e Armas Top-Tier para todas as 4 vocacoes) ===
 		array(2200, 15406, 1, 'item', 'Armadura top-tier para Knights com protecao fisica superior.', 'Ornate Chestplate', 2, 1),
 		array(1600, 15412, 1, 'item', 'Calca de elite para Knights com excelente reducao de dano fisico.', 'Ornate Legs', 2, 0),
 		array(1500, 15413, 1, 'item', 'Escudo pesado de elite com protecao fisica para tanques de linha de frente.', 'Ornate Shield', 2, 0),
 		array(1400, 15410, 1, 'item', 'Botas pesadas de elite com protecao fisica para Knights.', 'Depth Calcei', 2, 0),
-		array(2000, 15407, 1, 'item', 'Armadura top-tier para Paladins com bonus de Distance e protecao Death.', 'Depth Lorica', 2, 1),
-		array(1500, 18404, 1, 'item', 'Armadura prismatica agil com velocidade e protecao fisica.', 'Prismatic Armor', 2, 0),
-		array(1400, 18405, 1, 'item', 'Calca prismatica de alto nivel com Distance Fighting e protecao fisica.', 'Prismatic Legs', 2, 0),
-		array(1300, 18403, 1, 'item', 'Elmo prismatico com protecao fisica para hunts intensas.', 'Prismatic Helmet', 2, 0),
-		array(1200, 18406, 1, 'item', 'Botas velozes com protecao fisica para sobreviver a qualquer lure.', 'Prismatic Boots', 2, 0),
-		array(1400, 18410, 1, 'item', 'Escudo prismatico com bonus de Shielding e reducao de dano fisico.', 'Prismatic Shield', 2, 0),
-		array(1300, 18398, 1, 'item', 'Elmo de elite para Mages com bonus de Magic Level e protecao Earth.', 'Gill Gugel', 2, 0),
-		array(1600, 18399, 1, 'item', 'Manto arcano de elite com Magic Level para maximizar seu dano magico.', 'Gill Coat', 2, 1),
-		array(1400, 18400, 1, 'item', 'Calca arcana de elite com bonus de Magic Level para Mages.', 'Gill Legs', 2, 0),
-		array(1800, 12643, 1, 'item', 'Manto lendario para Mages com Magic Level e protecao contra Fire.', 'Royal Scale Robe', 2, 0),
 		array(1800, 12642, 1, 'item', 'Armadura pesada com bonus de Shielding e forte protecao fisica.', 'Royal Draken Mail', 2, 0),
-		array(1100, 9778, 1, 'item', 'Mascara classica de Mages com +2 Magic Level.', 'Yalahari Mask', 2, 0),
-		array(1100, 9777, 1, 'item', 'Calca de Paladins com Distance Fighting e protecao contra Death.', 'Yalahari Leg Piece', 2, 0),
-		array(2000, 18465, 1, 'item', 'Espada de uma mao top-tier com bonus de Sword Fighting e brilho proprio.', 'Shiny Blade', 2, 1),
+		array(2000, 18465, 1, 'item', 'Espada de uma mao top-tier com bonus de Sword Fighting.', 'Shiny Blade', 2, 1),
 		array(2000, 18451, 1, 'item', 'Machado cristalino de altissimo ataque e bonus de Axe Fighting.', 'Crystalline Axe', 2, 1),
 		array(2000, 18452, 1, 'item', 'Clava poderosa de uma mao com bonus de Club Fighting.', 'Mycological Mace', 2, 1),
-		array(1900, 18454, 1, 'item', 'Arco preciso de alto nivel com excelente bonus de ataque para Paladins.', 'Mycological Bow', 2, 0),
-		array(2100, 16111, 1, 'item', 'Besta brutal de dano massivo para Paladins explodirem bosses.', 'Thorn Spitter', 2, 1),
-		array(1200, 18390, 1, 'item', 'Varinha de energia de alto nivel com bonus de Magic Level para Sorcerers.', 'Wand of Defiance', 2, 0),
-		array(1200, 18409, 1, 'item', 'Varinha de fogo de alto nivel com bonus de Magic Level para Sorcerers.', 'Wand of Everblazing', 2, 0),
-		array(1200, 18412, 1, 'item', 'Cajado de gelo de alto nivel com bonus de Magic Level para Druids.', 'Glacial Rod', 2, 0),
-		array(1200, 18411, 1, 'item', 'Cajado de terra de alto nivel com bonus de Magic Level para Druids.', 'Muck Rod', 2, 0),
+		array(1600, 15414, 1, 'item', 'Clava de elite de uma mao para Knights especialistas em Club.', 'Ornate Mace', 2, 0),
 		array(1500, 2503, 1, 'item', 'Armadura rara e leve com excelente protecao fisica.', 'Dwarven Armor', 2, 0),
 		array(1000, 2504, 1, 'item', 'Calca classica com reducao de dano fisico para qualquer vocacao.', 'Dwarven Legs', 2, 0),
+		array(2000, 15407, 1, 'item', 'Armadura top-tier para Paladins com bonus de Distance e protecao Death.', 'Depth Lorica', 2, 1),
+		array(1800, 8888, 1, 'item', 'Armadura classica de elite para Paladins com +3 Distance Fighting.', 'Master Archers Armor', 2, 1),
+		array(1600, 12607, 1, 'item', 'Armadura leve e resistente para Paladins de alto nivel.', 'Elite Draken Mail', 2, 0),
+		array(1400, 12645, 1, 'item', 'Elmo de elite para Paladins com bonus de Distance Fighting.', 'Elite Draken Helmet', 2, 1),
+		array(1300, 18403, 1, 'item', 'Elmo prismatico com protecao fisica para hunts intensas.', 'Prismatic Helmet', 2, 0),
+		array(1500, 18404, 1, 'item', 'Armadura prismatica agil com velocidade e protecao fisica.', 'Prismatic Armor', 2, 0),
+		array(1400, 18405, 1, 'item', 'Calca prismatica de alto nivel com Distance Fighting e protecao fisica.', 'Prismatic Legs', 2, 0),
+		array(1200, 18406, 1, 'item', 'Botas velozes com protecao fisica para sobreviver a qualquer lure.', 'Prismatic Boots', 2, 0),
+		array(1400, 18410, 1, 'item', 'Escudo prismatico com bonus de Shielding e reducao de dano fisico.', 'Prismatic Shield', 2, 0),
+		array(1100, 9777, 1, 'item', 'Calca de Paladins com Distance Fighting e protecao contra Death.', 'Yalahari Leg Piece', 2, 0),
+		array(1300, 12646, 1, 'item', 'Botas ageis com +15 de velocidade para Paladins e Knights.', 'Draken Boots', 2, 0),
+		array(1900, 18454, 1, 'item', 'Arco preciso de alto nivel com excelente bonus de ataque para Paladins.', 'Mycological Bow', 2, 1),
+		array(1900, 18453, 1, 'item', 'Besta cristalina de alto nivel (+4 Atk, +3% Hit) para Paladins.', 'Crystal Crossbow', 2, 1),
+		array(1500, 15643, 1, 'item', 'Arco veloz e preciso ideal para hunts em grupo e solo.', 'Hive Bow', 2, 0),
+		array(1500, 15644, 1, 'item', 'Besta ornamentada de alto alcance para Paladins.', 'Ornate Crossbow', 2, 0),
+		array(1400, 18398, 1, 'item', 'Elmo de elite para Sorcerers e Druids com +2 Magic Level e protecao Earth.', 'Gill Gugel', 2, 1),
+		array(1700, 18399, 1, 'item', 'Manto arcano de elite com Magic Level para maximizar seu dano magico.', 'Gill Coat', 2, 1),
+		array(1500, 18400, 1, 'item', 'Calca arcana de elite com bonus de Magic Level para Mages.', 'Gill Legs', 2, 1),
+		array(1200, 9778, 1, 'item', 'Mascara classica de Mages com +2 Magic Level.', 'Yalahari Mask', 2, 0),
+		array(1800, 12643, 1, 'item', 'Manto lendario para Mages com +2 Magic Level e protecao contra Fire.', 'Royal Scale Robe', 2, 1),
+		array(1700, 21725, 1, 'item', 'Manto flamejante de elite (+2 Magic Level e protecao Fire) para Mages.', 'Furious Frock', 2, 1),
+		array(1400, 21700, 1, 'item', 'Calca arcana gelida com protecao elemental para Sorcerers e Druids.', 'Icy Culottes', 2, 0),
+		array(1300, 15409, 1, 'item', 'Calca resistente com protecao contra Energy para Mages.', 'Depth Ocrea', 2, 0),
+		array(1300, 15411, 1, 'item', 'Escudo magico leve com protecao elemental para Mages.', 'Depth Scutum', 2, 0),
+		array(1600, 8918, 1, 'item', 'Spellbook classico de alto nivel com +3 Magic Level.', 'Spellbook of Dark Mysteries', 2, 0),
+		array(1200, 8903, 1, 'item', 'Spellbook equilibrado com +2 Magic Level para hunts diarias.', 'Spellbook of Lost Souls', 2, 0),
+		array(1400, 18390, 1, 'item', 'Varinha de energia de alto nivel com +1 Magic Level para Sorcerers.', 'Wand of Defiance', 2, 1),
+		array(1400, 18409, 1, 'item', 'Varinha de fogo de alto nivel com +1 Magic Level para Sorcerers.', 'Wand of Everblazing', 2, 1),
+		array(1400, 18412, 1, 'item', 'Cajado de gelo de alto nivel com +1 Magic Level para Druids.', 'Glacial Rod', 2, 1),
+		array(1400, 18411, 1, 'item', 'Cajado de terra de alto nivel com +1 Magic Level para Druids.', 'Muck Rod', 2, 1),
+		array(1000, 8922, 1, 'item', 'Varinha classica de Death para Sorcerers.', 'Wand of Voodoo', 2, 0),
+		array(1000, 8920, 1, 'item', 'Varinha classica de Energy para Sorcerers.', 'Wand of Starstorm', 2, 0),
+		array(1000, 8912, 1, 'item', 'Cajado classico de Earth para Druids.', 'Springsprout Rod', 2, 0),
+		array(1000, 8910, 1, 'item', 'Cajado classico de Death para Druids.', 'Underworld Rod', 2, 0),
 
-		// === CATEGORIA 3: UTILITARIOS (Boosts, Conforto VIP, PvP e Kits de Guerra) ===
+		// === CATEGORIA 3: UTILITARIOS (Boosts, Conforto, Rings, Runas, Municoes e Kits) ===
 		array(500, 8981, 1, 'item', 'Ativa +30% de Experiencia por 12 horas! Acumula com stamina verde e outros cards.', 'Experience Card (+30% XP / 12h)', 3, 1),
 		array(600, 12544, 1, 'item', 'Restaura sua Stamina instantaneamente para 42 horas completas! Volte a upar com bonus agora.', 'Stamina Refiller (42h Full)', 3, 1),
 		array(1200, 11144, 1, 'item', 'Remove Red Skull ou Black Skull imediatamente e limpa seus frags injustificados!', 'Frag & Skull Remover', 3, 1),
-		array(350, 2173, 1, 'bless', 'Ativa todas as 5 Blessings instantaneamente no seu personagem sem precisar viajar pelo mapa!', 'Pacote Full Blessings (5/5)', 3, 1),
-		array(1000, 16101, 30, 'pacc', 'Adiciona 30 dias de Premium Account imediatamente na sua conta!', '30 Dias de Premium Account', 3, 1),
+		array(350, 2173, 1, 'bless', 'Ativa todas as Blessings instantaneamente no seu personagem sem precisar viajar pelo mapa!', 'Pacote Full Blessings', 3, 1),
+		array(250, 2173, 1, 'item', 'Amuleto fisico que protege sua backpack e equipamentos em caso de morte.', 'Amulet of Loss', 3, 0),
 		array(900, 2365, 1, 'item', 'Mochila rarissima de 24 espacos e peso leve. Carregue muito mais loot e suprimentos!', 'Backpack of Holding', 3, 1),
+		array(550, 15645, 1, 'item', 'Mochila rara de 22 espacos com visual Deepling exclusivo.', 'Deepling Backpack', 3, 1),
 		array(450, 5801, 1, 'item', 'Mochila rara de 22 espacos para organizacao e hunts longas.', 'Jewelled Backpack', 3, 0),
+		array(450, 18394, 1, 'item', 'Mochila cristalina de 20 espacos de Gnomebase.', 'Crystal Backpack', 3, 0),
+		array(450, 16007, 1, 'item', 'Mochila comemorativa rara de 20 espacos.', 'Anniversary Backpack', 3, 0),
 		array(400, 10518, 1, 'item', 'Mochila estilosa de 20 espacos para aventureiros de elite.', 'Demon Backpack', 3, 0),
 		array(450, 18408, 1, 'item', 'Anel prismatico com protecao fisica e energia para sobreviver a combos pesados.', 'Prismatic Ring', 3, 0),
 		array(400, 18407, 1, 'item', 'Colar prismatico com protecao fisica e energia para bosses e guerras.', 'Prismatic Necklace', 3, 0),
 		array(350, 2197, 5, 'item', 'Kit com 5 Stone Skin Amulets completos (80% de protecao fisica e death) para PvP e bosses.', 'Kit 5x Stone Skin Amulet', 3, 0),
 		array(300, 2164, 5, 'item', 'Kit com 5 Might Rings completos (20% de protecao contra todos os danos).', 'Kit 5x Might Ring', 3, 0),
-		array(250, 2268, 200, 'item', 'Pacote de guerra com 200 Sudden Death Runes entregue direto no seu depot.', 'Pacote 200x Sudden Death', 3, 0),
+		array(250, 2169, 5, 'item', 'Kit com 5 Time Rings (+30 de velocidade) para fugas, quests e hunts rapidas.', 'Kit 5x Time Ring', 3, 1),
+		array(250, 2167, 5, 'item', 'Kit com 5 Energy Rings (Mana Shield instantaneo) para Mages e Paladins em bosses.', 'Kit 5x Energy Ring', 3, 1),
+		array(250, 2214, 5, 'item', 'Kit com 5 Rings of Healing para regeneracao acelerada de vida e mana.', 'Kit 5x Ring of Healing', 3, 0),
+		array(200, 2213, 1, 'item', 'Anel essencial para evitar embriaguez em hunts e bosses.', 'Dwarven Ring', 3, 0),
+		array(250, 2268, 200, 'item', 'Pacote de guerra com 200 Sudden Death Runes entregue no seu Depot.', 'Pacote 200x Sudden Death', 3, 0),
 		array(250, 2293, 200, 'item', 'Pacote de PvP com 200 Magic Wall Runes para controlar qualquer batalha.', 'Pacote 200x Magic Wall', 3, 0),
-		array(250, 8473, 200, 'item', 'Pacote de sobrevivencia com 200 Ultimate Health Potions.', 'Pacote 200x Ultimate Health Potion', 3, 0),
+		array(250, 2269, 200, 'item', 'Pacote tatico com 200 Wild Growth Runes para Druids em hunts e guerras.', 'Pacote 200x Wild Growth', 3, 1),
+		array(300, 2278, 100, 'item', 'Pacote de PvP com 100 Paralyze Runes para Druids.', 'Pacote 100x Paralyze Rune', 3, 1),
+		array(220, 2274, 200, 'item', 'Pacote de hunt em area com 200 Avalanche Runes (Ice) para Mages.', 'Pacote 200x Avalanche Rune', 3, 1),
+		array(220, 2304, 200, 'item', 'Pacote de hunt em area com 200 Great Fireball Runes (Fire) para Mages.', 'Pacote 200x Great Fireball', 3, 1),
+		array(220, 2315, 200, 'item', 'Pacote de hunt em area com 200 Thunderstorm Runes (Energy) para Mages.', 'Pacote 200x Thunderstorm Rune', 3, 0),
+		array(250, 8473, 200, 'item', 'Pacote de sobrevivencia com 200 Ultimate Health Potions para Knights.', 'Pacote 200x Ultimate Health Potion', 3, 0),
 		array(250, 7590, 200, 'item', 'Pacote de hunt com 200 Great Mana Potions para Mages.', 'Pacote 200x Great Mana Potion', 3, 0),
 		array(250, 8472, 200, 'item', 'Pacote de hunt com 200 Great Spirit Potions para Paladins.', 'Pacote 200x Great Spirit Potion', 3, 0),
+		array(250, 18304, 500, 'item', 'Pacote com 500 Crystalline Arrows de alto dano para Paladins.', 'Pacote 500x Crystalline Arrow', 3, 1),
+		array(250, 18435, 500, 'item', 'Pacote com 500 Prismatic Bolts de alto dano para Paladins.', 'Pacote 500x Prismatic Bolt', 3, 1),
+		array(300, 6529, 200, 'item', 'Pacote com 200 Infernal Bolts de dano massivo para Paladins.', 'Pacote 200x Infernal Bolt', 3, 1),
+		array(300, 7368, 100, 'item', 'Pacote com 100 Assassin Stars para Paladins usarem com shield.', 'Pacote 100x Assassin Star', 3, 0),
+		array(300, 7440, 20, 'item', 'Kit com 20 Mastermind Potions (+3 Magic Level temporario) para Sorcerers e Druids.', 'Kit 20x Mastermind Potion', 3, 1),
+		array(300, 7439, 20, 'item', 'Kit com 20 Berserk Potions (+5 Melee Skill temporario) para Knights.', 'Kit 20x Berserk Potion', 3, 1),
 
-		// === CATEGORIA 4: MONTARIAS (Raras e Exclusivas, +20 Velocidade Permanente) ===
-		array(2500, 87, 1, 'mount', 'Montaria mitica da fenda dimensional (+20 velocidade). O topo absoluto da ostentacao.', 'Rift Runner', 4, 1),
-		array(2300, 53, 1, 'mount', 'Fera colossal anunciadora da ruina (+20 velocidade). Presenca intimidadora garantida.', 'Doombringer', 4, 1),
-		array(2200, 24, 1, 'mount', 'Draptor das sombras exclusivo de loja (+20 velocidade). Destaque em qualquer cidade.', 'Shadow Draptor', 4, 1),
-		array(2200, 47, 1, 'mount', 'Corcel de chamas infernais (+20 velocidade). Visual lendario que chama atencao de longe.', 'Flamesteed', 4, 1),
-		array(2200, 50, 1, 'mount', 'Corcel espectral das trevas (+20 velocidade). Elegancia sombria de alto prestigio.', 'Nethersteed', 4, 1),
-		array(2000, 5, 1, 'mount', 'Uma das montarias mais raras e cobicadas do Tibia (+20 velocidade).', 'Midnight Panther', 4, 1),
-		array(2000, 52, 1, 'mount', 'Montaria real gelida de rara beleza (+20 velocidade).', 'Winter King', 4, 0),
-		array(2000, 66, 1, 'mount', 'Tapete magico voador classico e exclusivo (+20 velocidade).', 'Magic Carpet', 4, 1),
-		array(1800, 6, 1, 'mount', 'Dragao veloz de invasoes raras (+20 velocidade). Imponencia garantida.', 'Draptor', 4, 0),
-		array(1800, 12, 1, 'mount', 'Urso sombrio lendario (+20 velocidade). Perfeito para guerreiros destemidos.', 'Undead Cavebear', 4, 0),
-		array(1800, 31, 1, 'mount', 'Dragao flamejante raro (+20 velocidade) com visual marcante.', 'Dragonling', 4, 0),
-		array(1700, 33, 1, 'mount', 'Arraia carmesim exclusiva (+20 velocidade) com estilo diferenciado.', 'Crimson Ray', 4, 0),
-		array(1600, 23, 1, 'mount', 'Cavalo de guerra blindado (+20 velocidade) digno de um comandante.', 'Armoured War Horse', 4, 0),
-		array(1600, 34, 1, 'mount', 'Passaro blindado raro (+20 velocidade) para viajar com imponencia.', 'Steelbeak', 4, 0),
+		// === CATEGORIA 4: MONTARIAS (99 montarias com sprite verificado no cliente, +20 Velocidade) ===
+		array(1600, 1, 1, 'mount', 'Montaria exclusiva Widow Queen (+20 velocidade permanente).', 'Widow Queen', 4, 0),
+		array(1600, 2, 1, 'mount', 'Montaria exclusiva Racing Bird (+20 velocidade permanente).', 'Racing Bird', 4, 0),
+		array(1600, 3, 1, 'mount', 'Montaria exclusiva War Bear (+20 velocidade permanente).', 'War Bear', 4, 0),
+		array(1600, 4, 1, 'mount', 'Montaria exclusiva Black Sheep (+20 velocidade permanente).', 'Black Sheep', 4, 0),
+		array(1600, 5, 1, 'mount', 'Montaria exclusiva Midnight Panther (+20 velocidade permanente).', 'Midnight Panther', 4, 0),
+		array(1600, 6, 1, 'mount', 'Montaria exclusiva Draptor (+20 velocidade permanente).', 'Draptor', 4, 0),
+		array(1600, 7, 1, 'mount', 'Montaria exclusiva Titanica (+20 velocidade permanente).', 'Titanica', 4, 0),
+		array(1600, 8, 1, 'mount', 'Montaria exclusiva Tin Lizzard (+20 velocidade permanente).', 'Tin Lizzard', 4, 0),
+		array(1600, 9, 1, 'mount', 'Montaria exclusiva Blazebringer (+20 velocidade permanente).', 'Blazebringer', 4, 0),
+		array(1600, 10, 1, 'mount', 'Montaria exclusiva Rapid Boar (+20 velocidade permanente).', 'Rapid Boar', 4, 0),
+		array(1600, 11, 1, 'mount', 'Montaria exclusiva Stampor (+20 velocidade permanente).', 'Stampor', 4, 0),
+		array(1600, 12, 1, 'mount', 'Montaria exclusiva Undead Cavebear (+20 velocidade permanente).', 'Undead Cavebear', 4, 0),
+		array(1600, 13, 1, 'mount', 'Montaria exclusiva Donkey (+20 velocidade permanente).', 'Donkey', 4, 0),
+		array(1600, 14, 1, 'mount', 'Montaria exclusiva Tiger Slug (+20 velocidade permanente).', 'Tiger Slug', 4, 0),
+		array(1600, 15, 1, 'mount', 'Montaria exclusiva Uniwheel (+20 velocidade permanente).', 'Uniwheel', 4, 0),
+		array(1600, 16, 1, 'mount', 'Montaria exclusiva Crystal Wolf (+20 velocidade permanente).', 'Crystal Wolf', 4, 0),
+		array(1600, 17, 1, 'mount', 'Montaria exclusiva War Horse (+20 velocidade permanente).', 'War Horse', 4, 0),
+		array(1600, 18, 1, 'mount', 'Montaria exclusiva Kingly Deer (+20 velocidade permanente).', 'Kingly Deer', 4, 0),
+		array(1600, 19, 1, 'mount', 'Montaria exclusiva Tamed Panda (+20 velocidade permanente).', 'Tamed Panda', 4, 0),
+		array(1600, 20, 1, 'mount', 'Montaria exclusiva Dromedary (+20 velocidade permanente).', 'Dromedary', 4, 0),
+		array(1600, 21, 1, 'mount', 'Montaria exclusiva Scorpion King (+20 velocidade permanente).', 'Scorpion King', 4, 0),
+		array(1600, 23, 1, 'mount', 'Montaria exclusiva Armoured War Horse (+20 velocidade permanente).', 'Armoured War Horse', 4, 0),
+		array(1600, 24, 1, 'mount', 'Montaria exclusiva Shadow Draptor (+20 velocidade permanente).', 'Shadow Draptor', 4, 0),
+		array(1600, 26, 1, 'mount', 'Montaria exclusiva Rented Horse (+20 velocidade permanente).', 'Rented Horse', 4, 0),
+		array(1600, 27, 1, 'mount', 'Montaria exclusiva Lady Bug (+20 velocidade permanente).', 'Lady Bug', 4, 0),
+		array(1600, 28, 1, 'mount', 'Montaria exclusiva Manta Ray (+20 velocidade permanente).', 'Manta Ray', 4, 0),
+		array(1600, 29, 1, 'mount', 'Montaria exclusiva Ironblight (+20 velocidade permanente).', 'Ironblight', 4, 0),
+		array(1600, 30, 1, 'mount', 'Montaria exclusiva Magma Crawler (+20 velocidade permanente).', 'Magma Crawler', 4, 0),
+		array(1600, 31, 1, 'mount', 'Montaria exclusiva Dragonling (+20 velocidade permanente).', 'Dragonling', 4, 0),
+		array(1600, 35, 1, 'mount', 'Montaria exclusiva Water Buffalo (+20 velocidade permanente).', 'Water Buffalo', 4, 0),
+		array(1600, 37, 1, 'mount', 'Montaria exclusiva Platesaurian (+20 velocidade permanente).', 'Platesaurian', 4, 0),
+		array(1600, 38, 1, 'mount', 'Montaria exclusiva Ursagrodon (+20 velocidade permanente).', 'Ursagrodon', 4, 0),
+		array(1600, 39, 1, 'mount', 'Montaria exclusiva The Hellgrip (+20 velocidade permanente).', 'The Hellgrip', 4, 0),
+		array(1600, 40, 1, 'mount', 'Montaria exclusiva Noble Lion (+20 velocidade permanente).', 'Noble Lion', 4, 0),
+		array(1600, 41, 1, 'mount', 'Montaria exclusiva Desert King (+20 velocidade permanente).', 'Desert King', 4, 0),
+		array(1600, 42, 1, 'mount', 'Montaria exclusiva Shock Head (+20 velocidade permanente).', 'Shock Head', 4, 0),
+		array(1600, 43, 1, 'mount', 'Montaria exclusiva Walker (+20 velocidade permanente).', 'Walker', 4, 0),
+		array(1600, 44, 1, 'mount', 'Montaria exclusiva Azudocus (+20 velocidade permanente).', 'Azudocus', 4, 0),
+		array(1600, 46, 1, 'mount', 'Montaria exclusiva Death Crawler (+20 velocidade permanente).', 'Death Crawler', 4, 0),
+		array(1600, 47, 1, 'mount', 'Montaria exclusiva Flamesteed (+20 velocidade permanente).', 'Flamesteed', 4, 0),
+		array(1600, 48, 1, 'mount', 'Montaria exclusiva Jade Lion (+20 velocidade permanente).', 'Jade Lion', 4, 0),
+		array(1600, 49, 1, 'mount', 'Montaria exclusiva Jade Pincer (+20 velocidade permanente).', 'Jade Pincer', 4, 0),
+		array(2000, 50, 1, 'mount', 'Montaria exclusiva Nethersteed (+20 velocidade permanente).', 'Nethersteed', 4, 0),
+		array(2000, 51, 1, 'mount', 'Montaria exclusiva Tempest (+20 velocidade permanente).', 'Tempest', 4, 0),
+		array(2000, 52, 1, 'mount', 'Montaria exclusiva Winter King (+20 velocidade permanente).', 'Winter King', 4, 0),
+		array(2000, 53, 1, 'mount', 'Montaria exclusiva Doombringer (+20 velocidade permanente).', 'Doombringer', 4, 0),
+		array(2000, 54, 1, 'mount', 'Montaria exclusiva Woodland Prince (+20 velocidade permanente).', 'Woodland Prince', 4, 0),
+		array(2000, 55, 1, 'mount', 'Montaria exclusiva Hailtorm Fury (+20 velocidade permanente).', 'Hailtorm Fury', 4, 0),
+		array(2000, 59, 1, 'mount', 'Montaria exclusiva Golden Dragonfly (+20 velocidade permanente).', 'Golden Dragonfly', 4, 0),
+		array(2000, 60, 1, 'mount', 'Montaria exclusiva Steel Bee (+20 velocidade permanente).', 'Steel Bee', 4, 0),
+		array(2000, 61, 1, 'mount', 'Montaria exclusiva Copper Fly (+20 velocidade permanente).', 'Copper Fly', 4, 0),
+		array(2000, 62, 1, 'mount', 'Montaria exclusiva Tundra Rambler (+20 velocidade permanente).', 'Tundra Rambler', 4, 0),
+		array(2000, 63, 1, 'mount', 'Montaria exclusiva Highland Yak (+20 velocidade permanente).', 'Highland Yak', 4, 0),
+		array(2000, 64, 1, 'mount', 'Montaria exclusiva Glacier Vagabond (+20 velocidade permanente).', 'Glacier Vagabond', 4, 0),
+		array(2000, 65, 1, 'mount', 'Montaria exclusiva Flying Divan (+20 velocidade permanente).', 'Flying Divan', 4, 0),
+		array(2000, 66, 1, 'mount', 'Montaria exclusiva Magic Carpet (+20 velocidade permanente).', 'Magic Carpet', 4, 0),
+		array(2000, 67, 1, 'mount', 'Montaria exclusiva Floating Kashmir (+20 velocidade permanente).', 'Floating Kashmir', 4, 0),
+		array(2000, 68, 1, 'mount', 'Montaria exclusiva Ringtail Waccoon (+20 velocidade permanente).', 'Ringtail Waccoon', 4, 0),
+		array(2000, 69, 1, 'mount', 'Montaria exclusiva Night Waccoon (+20 velocidade permanente).', 'Night Waccoon', 4, 0),
+		array(2000, 70, 1, 'mount', 'Montaria exclusiva Emerald Waccoon (+20 velocidade permanente).', 'Emerald Waccoon', 4, 0),
+		array(2000, 71, 1, 'mount', 'Montaria exclusiva Glooth Glider (+20 velocidade permanente).', 'Glooth Glider', 4, 0),
+		array(2000, 72, 1, 'mount', 'Montaria exclusiva Shadow Hart (+20 velocidade permanente).', 'Shadow Hart', 4, 0),
+		array(2000, 73, 1, 'mount', 'Montaria exclusiva Black Stag (+20 velocidade permanente).', 'Black Stag', 4, 0),
+		array(2000, 74, 1, 'mount', 'Montaria exclusiva Emperor Deer (+20 velocidade permanente).', 'Emperor Deer', 4, 0),
+		array(2000, 75, 1, 'mount', 'Montaria exclusiva Flitterkatzen (+20 velocidade permanente).', 'Flitterkatzen', 4, 0),
+		array(2000, 76, 1, 'mount', 'Montaria exclusiva Venompaw (+20 velocidade permanente).', 'Venompaw', 4, 0),
+		array(2000, 77, 1, 'mount', 'Montaria exclusiva Batcat (+20 velocidade permanente).', 'Batcat', 4, 0),
+		array(2000, 79, 1, 'mount', 'Montaria exclusiva Coralripper (+20 velocidade permanente).', 'Coralripper', 4, 0),
+		array(2000, 80, 1, 'mount', 'Montaria exclusiva Plumfish (+20 velocidade permanente).', 'Plumfish', 4, 0),
+		array(2200, 87, 1, 'mount', 'Montaria exclusiva Rift Runner (+20 velocidade permanente).', 'Rift Runner', 4, 1),
+		array(2200, 88, 1, 'mount', 'Montaria exclusiva Nightdweller (+20 velocidade permanente).', 'Nightdweller', 4, 1),
+		array(2200, 89, 1, 'mount', 'Montaria exclusiva Frostflare (+20 velocidade permanente).', 'Frostflare', 4, 1),
+		array(2200, 90, 1, 'mount', 'Montaria exclusiva Cinderhoof (+20 velocidade permanente).', 'Cinderhoof', 4, 1),
+		array(2200, 93, 1, 'mount', 'Montaria exclusiva Leafscuttler (+20 velocidade permanente).', 'Leafscuttler', 4, 1),
+		array(2200, 94, 1, 'mount', 'Montaria exclusiva Sparkion (+20 velocidade permanente).', 'Sparkion', 4, 1),
+		array(2200, 95, 1, 'mount', 'Montaria exclusiva Swamp Snapper (+20 velocidade permanente).', 'Swamp Snapper', 4, 1),
+		array(2200, 96, 1, 'mount', 'Montaria exclusiva Mould Shell (+20 velocidade permanente).', 'Mould Shell', 4, 1),
+		array(2200, 100, 1, 'mount', 'Montaria exclusiva Ivory Fang (+20 velocidade permanente).', 'Ivory Fang', 4, 1),
+		array(2200, 101, 1, 'mount', 'Montaria exclusiva Shadow Claw (+20 velocidade permanente).', 'Shadow Claw', 4, 1),
+		array(2200, 102, 1, 'mount', 'Montaria exclusiva Snow Pelt (+20 velocidade permanente).', 'Snow Pelt', 4, 1),
+		array(2200, 103, 1, 'mount', 'Montaria exclusiva Jackalope (+20 velocidade permanente).', 'Jackalope', 4, 1),
+		array(2200, 104, 1, 'mount', 'Montaria exclusiva Dreadhare (+20 velocidade permanente).', 'Dreadhare', 4, 1),
+		array(2200, 105, 1, 'mount', 'Montaria exclusiva Wolpertinger (+20 velocidade permanente).', 'Wolpertinger', 4, 1),
+		array(2200, 106, 1, 'mount', 'Montaria exclusiva Stone Rhino (+20 velocidade permanente).', 'Stone Rhino', 4, 1),
+		array(2200, 109, 1, 'mount', 'Montaria exclusiva Shadow Sphinx (+20 velocidade permanente).', 'Shadow Sphinx', 4, 1),
+		array(2500, 110, 1, 'mount', 'Montaria exclusiva Jungle Saurian (+20 velocidade permanente).', 'Jungle Saurian', 4, 1),
+		array(2500, 111, 1, 'mount', 'Montaria exclusiva Ember Saurian (+20 velocidade permanente).', 'Ember Saurian', 4, 1),
+		array(2500, 112, 1, 'mount', 'Montaria exclusiva Lagoon Saurian (+20 velocidade permanente).', 'Lagoon Saurian', 4, 1),
+		array(2500, 113, 1, 'mount', 'Montaria exclusiva Blazing Unicorn (+20 velocidade permanente).', 'Blazing Unicorn', 4, 1),
+		array(2500, 114, 1, 'mount', 'Montaria exclusiva Artic Unicorn (+20 velocidade permanente).', 'Artic Unicorn', 4, 1),
+		array(2500, 117, 1, 'mount', 'Montaria exclusiva Cave Spider (+20 velocidade permanente).', 'Cave Spider', 4, 1),
+		array(2500, 118, 1, 'mount', 'Montaria exclusiva Gloom Widow (+20 velocidade permanente).', 'Gloom Widow', 4, 1),
+		array(2500, 119, 1, 'mount', 'Montaria exclusiva Mole (+20 velocidade permanente).', 'Mole', 4, 1),
+		array(2500, 120, 1, 'mount', 'Montaria exclusiva Marsh Toad (+20 velocidade permanente).', 'Marsh Toad', 4, 1),
+		array(2500, 121, 1, 'mount', 'Montaria exclusiva Sanguine Frog (+20 velocidade permanente).', 'Sanguine Frog', 4, 1),
+		array(2500, 122, 1, 'mount', 'Montaria exclusiva Toxic Toad (+20 velocidade permanente).', 'Toxic Toad', 4, 1),
+		array(2500, 123, 1, 'mount', 'Montaria exclusiva Ebony Tiger (+20 velocidade permanente).', 'Ebony Tiger', 4, 1),
+		array(2500, 124, 1, 'mount', 'Montaria exclusiva Feral Tiger (+20 velocidade permanente).', 'Feral Tiger', 4, 1),
+		array(2500, 126, 1, 'mount', 'Montaria exclusiva Flying Book (+20 velocidade permanente).', 'Flying Book', 4, 1),
 
-		// === CATEGORIA 5: OUTFITS (Full Addons 1 e 2 - Masculino e Feminino desbloqueados) ===
+		// === CATEGORIA 5: OUTFITS (60 outfits com sprite verificado no cliente - Full Addons 1 e 2) ===
 		// itemid1 = lookType Masculino, count1 = lookType Feminino
-		array(2500, 130, 138, 'addon', 'Outfit Mage completo (Full Addons 1 e 2, incluindo o lendario chapeu). Simbolo maximo de prestigio!', 'Mage Full', 5, 1),
-		array(2500, 846, 845, 'addon', 'Outfit Rift Warrior completo (Full Addons 1 e 2). Guerreiro da fenda dimensional!', 'Rift Warrior Full', 5, 1),
-		array(2400, 541, 542, 'addon', 'Outfit Demon completo (Full Addons 1 e 2). Armadura demoniaca de respeito absoluto!', 'Demon Full', 5, 1),
-		array(2300, 667, 666, 'addon', 'Outfit Death Herald completo (Full Addons 1 e 2). Arauto da Morte exclusivo de loja!', 'Death Herald Full', 5, 1),
-		array(2300, 853, 852, 'addon', 'Outfit Winter Warden completo (Full Addons 1 e 2). Guardiao gelido exclusivo!', 'Winter Warden Full', 5, 1),
-		array(2200, 432, 433, 'addon', 'Outfit Elementalist completo (Full Addons 1 e 2). Um dos visuais mais raros e cobicados!', 'Elementalist Full', 5, 1),
-		array(2200, 633, 632, 'addon', 'Outfit Champion completo (Full Addons 1 e 2). Armadura dourada exclusiva de loja!', 'Champion Full', 5, 1),
-		array(2200, 637, 636, 'addon', 'Outfit Beastmaster completo (Full Addons 1 e 2). Domador de feras exclusivo de loja!', 'Beastmaster Full', 5, 1),
-		array(2100, 760, 759, 'addon', 'Outfit Royal Pumpkin completo (Full Addons 1 e 2). Visual raro e chamativo!', 'Royal Pumpkin Full', 5, 0),
-		array(2000, 152, 156, 'addon', 'Outfit Assassin completo (Full Addons 1 e 2). O classico favorito de PvP e guerras!', 'Assassin Full', 5, 1),
-		array(2000, 133, 141, 'addon', 'Outfit Summoner completo (Full Addons 1 e 2). Capa mistica e cinto de fluidos!', 'Summoner Full', 5, 0),
-		array(2000, 512, 513, 'addon', 'Outfit Crystal Warlord completo (Full Addons 1 e 2). Armadura de cristal brilhante!', 'Crystal Warlord Full', 5, 0),
-		array(1900, 268, 269, 'addon', 'Outfit Nightmare completo (Full Addons 1 e 2). Cavaleiro do Pesadelo com escudo e lanca!', 'Nightmare Full', 5, 0),
-		array(1900, 278, 279, 'addon', 'Outfit Brotherhood completo (Full Addons 1 e 2). Manto sombrio da Irmandade dos Ossos!', 'Brotherhood Full', 5, 0),
-		array(1800, 143, 147, 'addon', 'Outfit Barbarian completo (Full Addons 1 e 2). Classico guerreiro nordico com machado!', 'Barbarian Full', 5, 0),
-		array(1800, 134, 142, 'addon', 'Outfit Warrior completo (Full Addons 1 e 2). Espada nas costas e ombreiras de aco!', 'Warrior Full', 5, 0),
-		array(1800, 289, 288, 'addon', 'Outfit Demonhunter completo (Full Addons 1 e 2). Vestes completas da Inquisicao!', 'Demonhunter Full', 5, 0),
-		array(1700, 325, 324, 'addon', 'Outfit Yalaharian completo (Full Addons 1 e 2). Traje nobre de Yalahar!', 'Yalaharian Full', 5, 0),
+		array(1800, 128, 136, 'addon', 'Outfit Citizen completo (Full Addons 1 e 2, Masculino e Feminino).', 'Citizen Full', 5, 0),
+		array(1800, 129, 137, 'addon', 'Outfit Hunter completo (Full Addons 1 e 2, Masculino e Feminino).', 'Hunter Full', 5, 0),
+		array(1800, 130, 138, 'addon', 'Outfit Mage completo (Full Addons 1 e 2, Masculino e Feminino).', 'Mage Full', 5, 0),
+		array(1800, 131, 139, 'addon', 'Outfit Knight completo (Full Addons 1 e 2, Masculino e Feminino).', 'Knight Full', 5, 0),
+		array(1800, 133, 141, 'addon', 'Outfit Summoner completo (Full Addons 1 e 2, Masculino e Feminino).', 'Summoner Full', 5, 0),
+		array(1800, 134, 142, 'addon', 'Outfit Warrior completo (Full Addons 1 e 2, Masculino e Feminino).', 'Warrior Full', 5, 0),
+		array(1800, 143, 147, 'addon', 'Outfit Barbarian completo (Full Addons 1 e 2, Masculino e Feminino).', 'Barbarian Full', 5, 0),
+		array(1800, 144, 148, 'addon', 'Outfit Druid completo (Full Addons 1 e 2, Masculino e Feminino).', 'Druid Full', 5, 0),
+		array(1800, 145, 149, 'addon', 'Outfit Wizard completo (Full Addons 1 e 2, Masculino e Feminino).', 'Wizard Full', 5, 0),
+		array(1800, 146, 150, 'addon', 'Outfit Oriental completo (Full Addons 1 e 2, Masculino e Feminino).', 'Oriental Full', 5, 0),
+		array(1800, 151, 155, 'addon', 'Outfit Pirate completo (Full Addons 1 e 2, Masculino e Feminino).', 'Pirate Full', 5, 0),
+		array(1800, 152, 156, 'addon', 'Outfit Assassin completo (Full Addons 1 e 2, Masculino e Feminino).', 'Assassin Full', 5, 0),
+		array(1800, 153, 157, 'addon', 'Outfit Beggar completo (Full Addons 1 e 2, Masculino e Feminino).', 'Beggar Full', 5, 0),
+		array(1800, 251, 252, 'addon', 'Outfit Norseman completo (Full Addons 1 e 2, Masculino e Feminino).', 'Norseman Full', 5, 0),
+		array(1800, 268, 269, 'addon', 'Outfit Nightmare completo (Full Addons 1 e 2, Masculino e Feminino).', 'Nightmare Full', 5, 0),
+		array(1800, 273, 270, 'addon', 'Outfit Jester completo (Full Addons 1 e 2, Masculino e Feminino).', 'Jester Full', 5, 0),
+		array(1800, 278, 279, 'addon', 'Outfit Brotherhood completo (Full Addons 1 e 2, Masculino e Feminino).', 'Brotherhood Full', 5, 0),
+		array(1800, 325, 324, 'addon', 'Outfit Yalaharian completo (Full Addons 1 e 2, Masculino e Feminino).', 'Yalaharian Full', 5, 0),
+		array(1800, 328, 329, 'addon', 'Outfit Newly Wed completo (Full Addons 1 e 2, Masculino e Feminino).', 'Newly Wed Full', 5, 0),
+		array(1800, 335, 336, 'addon', 'Outfit Warmaster completo (Full Addons 1 e 2, Masculino e Feminino).', 'Warmaster Full', 5, 0),
+		array(1800, 367, 366, 'addon', 'Outfit Wayfarer completo (Full Addons 1 e 2, Masculino e Feminino).', 'Wayfarer Full', 5, 0),
+		array(1800, 430, 431, 'addon', 'Outfit Afflicted completo (Full Addons 1 e 2, Masculino e Feminino).', 'Afflicted Full', 5, 0),
+		array(1800, 432, 433, 'addon', 'Outfit Elementalist completo (Full Addons 1 e 2, Masculino e Feminino).', 'Elementalist Full', 5, 0),
+		array(1800, 463, 464, 'addon', 'Outfit Deepling completo (Full Addons 1 e 2, Masculino e Feminino).', 'Deepling Full', 5, 0),
+		array(1800, 512, 513, 'addon', 'Outfit Crystal Warlord completo (Full Addons 1 e 2, Masculino e Feminino).', 'Crystal Warlord Full', 5, 0),
+		array(1800, 541, 542, 'addon', 'Outfit Demon Outfit completo (Full Addons 1 e 2, Masculino e Feminino).', 'Demon Outfit', 5, 0),
+		array(1800, 574, 575, 'addon', 'Outfit Cave Explorer completo (Full Addons 1 e 2, Masculino e Feminino).', 'Cave Explorer Full', 5, 0),
+		array(1800, 610, 618, 'addon', 'Outfit Glooth Engineer completo (Full Addons 1 e 2, Masculino e Feminino).', 'Glooth Engineer Full', 5, 0),
+		array(2200, 633, 632, 'addon', 'Outfit Champion completo (Full Addons 1 e 2, Masculino e Feminino).', 'Champion Full', 5, 0),
+		array(2200, 667, 666, 'addon', 'Outfit Death Herald completo (Full Addons 1 e 2, Masculino e Feminino).', 'Death Herald Full', 5, 0),
+		array(2200, 684, 683, 'addon', 'Outfit Ranger completo (Full Addons 1 e 2, Masculino e Feminino).', 'Ranger Full', 5, 0),
+		array(2200, 695, 694, 'addon', 'Outfit Ceremonial Garb completo (Full Addons 1 e 2, Masculino e Feminino).', 'Ceremonial Garb Full', 5, 0),
+		array(2200, 725, 724, 'addon', 'Outfit Evoker completo (Full Addons 1 e 2, Masculino e Feminino).', 'Evoker Full', 5, 0),
+		array(2200, 733, 732, 'addon', 'Outfit Seaweaver completo (Full Addons 1 e 2, Masculino e Feminino).', 'Seaweaver Full', 5, 0),
+		array(2200, 760, 759, 'addon', 'Outfit Royal Pumpkin completo (Full Addons 1 e 2, Masculino e Feminino).', 'Royal Pumpkin Full', 5, 0),
+		array(2200, 846, 845, 'addon', 'Outfit Rift Warrior completo (Full Addons 1 e 2, Masculino e Feminino).', 'Rift Warrior Full', 5, 1),
+		array(2200, 853, 852, 'addon', 'Outfit Winter Warden completo (Full Addons 1 e 2, Masculino e Feminino).', 'Winter Warden Full', 5, 1),
+		array(2200, 873, 874, 'addon', 'Outfit Rookgaard Apprentice completo (Full Addons 1 e 2, Masculino e Feminino).', 'Rookgaard Apprentice Full', 5, 1),
+		array(2200, 884, 885, 'addon', 'Outfit Arena Champion completo (Full Addons 1 e 2, Masculino e Feminino).', 'Arena Champion Full', 5, 1),
+		array(2200, 899, 900, 'addon', 'Outfit Lupine Warden completo (Full Addons 1 e 2, Masculino e Feminino).', 'Lupine Warden Full', 5, 1),
+		array(2200, 908, 909, 'addon', 'Outfit Grove Keeper completo (Full Addons 1 e 2, Masculino e Feminino).', 'Grove Keeper Full', 5, 1),
+		array(2200, 931, 929, 'addon', 'Outfit Festive Outfit completo (Full Addons 1 e 2, Masculino e Feminino).', 'Festive Outfit', 5, 1),
+		array(2500, 955, 956, 'addon', 'Outfit Pharaoh completo (Full Addons 1 e 2, Masculino e Feminino).', 'Pharaoh Full', 5, 1),
+		array(2500, 957, 958, 'addon', 'Outfit Trophy Hunter completo (Full Addons 1 e 2, Masculino e Feminino).', 'Trophy Hunter Full', 5, 1),
+		array(2500, 962, 963, 'addon', 'Outfit Retro Warrior completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Warrior Full', 5, 1),
+		array(2500, 964, 965, 'addon', 'Outfit Retro Summoner completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Summoner Full', 5, 1),
+		array(2500, 966, 967, 'addon', 'Outfit Retro Nobleman completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Nobleman Full', 5, 1),
+		array(2500, 968, 969, 'addon', 'Outfit Retro Wizard completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Wizard Full', 5, 1),
+		array(2500, 970, 971, 'addon', 'Outfit Retro Knight completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Knight Full', 5, 1),
+		array(2500, 972, 973, 'addon', 'Outfit Retro Hunter completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Hunter Full', 5, 1),
+		array(2500, 974, 975, 'addon', 'Outfit Retro Citizen completo (Full Addons 1 e 2, Masculino e Feminino).', 'Retro Citizen Full', 5, 1),
+		array(2500, 1021, 1020, 'addon', 'Outfit Herbalist completo (Full Addons 1 e 2, Masculino e Feminino).', 'Herbalist Full', 5, 1),
+		array(2500, 1023, 1024, 'addon', 'Outfit Sun Priest completo (Full Addons 1 e 2, Masculino e Feminino).', 'Sun Priest Full', 5, 1),
+		array(2500, 1042, 1043, 'addon', 'Outfit Makeshift Warrior completo (Full Addons 1 e 2, Masculino e Feminino).', 'Makeshift Warrior Full', 5, 1),
+		array(2500, 1051, 1050, 'addon', 'Outfit Siege Master completo (Full Addons 1 e 2, Masculino e Feminino).', 'Siege Master Full', 5, 1),
+		array(2500, 1069, 1070, 'addon', 'Outfit Battle Mage completo (Full Addons 1 e 2, Masculino e Feminino).', 'Battle Mage Full', 5, 1),
+		array(2500, 1102, 1103, 'addon', 'Outfit Sinister Archer completo (Full Addons 1 e 2, Masculino e Feminino).', 'Sinister Archer Full', 5, 1),
+
+		// === CATEGORIA 6: ITENS DE QUEST (Chaves, acessos e requisitos de quests) ===
+		array(2500, 10305, 1, 'item', 'Recompensa rara da task de 6666 Demons. Necessario para iniciar e entrar na Demon Oak Quest.', 'Holy Icon', 6, 1),
+		array(1200, 2361, 1, 'item', 'Recompensa da Pits of Inferno. Necessario para invocar a boss Yakchal na Ice Islands Quest.', 'Frozen Starlight', 6, 1),
+		array(900, 5461, 1, 'item', 'Elmo indispensavel para acessar Calassa, Seacrest Grounds e a Sunken Quarter (Yalahar Quest).', 'Helmet of the Deep', 6, 1),
+		array(700, 4847, 1, 'item', 'Item chave obtido em quest e exigido para avancar na Explorer Society Quest.', 'Spectral Dress', 6, 1),
+		array(600, 4845, 1, 'item', 'Broche necessario para iniciar o acesso a Isle of the Kings e quests ligadas a Banshee.', 'Family Brooch', 6, 0),
+		array(600, 4874, 1, 'item', 'Picareta especial exigida para completar missoes da Explorer Society Quest.', 'Dwarven Pickaxe', 6, 0),
+		array(700, 2321, 1, 'item', 'Recompensa da Behemoth Quest usada como item chave em entregas e acessos.', 'Giant Smithhammer', 6, 0),
+		array(650, 7731, 1, 'item', 'Corda rara de recompensa de quest, utilizada em acessos e travessias especiais.', 'Elvenhair Rope', 6, 0),
+		array(400, 2798, 1, 'item', 'Erva rara exigida em quests de troca e rituais (Dreamers Challenge / Witches Cap).', 'Blood Herb', 6, 0),
+		array(350, 2159, 5, 'item', 'Kit com 5 Scarab Coins necessarias para entrar nas Tumbas de Ankrahmun e na HOTA Quest.', 'Kit 5x Scarab Coin', 6, 0),
+		array(450, 2194, 1, 'item', 'Amuleto raro usado em acessos de quests antigas e trocas de itens.', 'Mysterious Fetish', 6, 0),
+		array(800, 5942, 1, 'item', 'Estaca abencoada obtida por quest, necessaria para coletar Vampire/Demon Dust em Addon Quests.', 'Blessed Wooden Stake', 6, 1),
+		array(800, 5908, 1, 'item', 'Faca especial obtida por quest, necessaria para coletar couros e itens de Addon Quests.', 'Obsidian Knife', 6, 1),
+		array(1200, 5804, 1, 'item', 'Trofeu raro do The Horned Fox, exigido para iniciar/completar o Assassin Addon.', 'Nose Ring', 6, 1),
+		array(1300, 5809, 1, 'item', 'Pedra rara do Necropharus, exigida para completar o Mage / Summoner Addon.', 'Soul Stone', 6, 1),
+		array(1200, 5015, 1, 'item', 'Raiz rara da Tiquandas Revenge, exigida para completar o Shaman Addon.', 'Mandrake', 6, 1),
+		array(1500, 5919, 1, 'item', 'Garra rara do Demodras, exigida para completar o Warrior Addon.', 'Dragon Claw', 6, 1),
+		array(800, 5884, 1, 'item', 'Recipiente especial obtido por troca para forjar itens de Addon Quests.', 'Spirit Container', 6, 0),
+		array(800, 5885, 1, 'item', 'Pocao especial do Djinn/Cyclops exigida em Addon Quests de alto nivel.', 'Flask of Warriors Sweat', 6, 0),
+		array(800, 5887, 1, 'item', 'Aco real forjado pelo Sweaty Cyclops para completar Addon Quests.', 'Piece of Royal Steel', 6, 0),
+		array(800, 5888, 1, 'item', 'Aco infernal forjado pelo Sweaty Cyclops para completar Addon Quests.', 'Piece of Hell Steel', 6, 0),
+		array(800, 5889, 1, 'item', 'Aco draconiano forjado pelo Sweaty Cyclops para completar Addon Quests.', 'Piece of Draconian Steel', 6, 0),
+		array(700, 5891, 1, 'item', 'Item magico obtido por troca com Djinn para completar Addon Quests.', 'Enchanted Chicken Wing', 6, 0),
+		array(1100, 10512, 1, 'item', 'Multiferramenta final da Secret Service Quest (substitui rope, shovel, pick, machete e scythe).', 'Sneaky Stabber of Eliteness', 6, 1),
+		array(1100, 10513, 1, 'item', 'Multiferramenta final da Secret Service Quest (substitui rope, shovel, pick, machete e scythe).', 'Squeezing Gear of Girlpower', 6, 1),
+		array(1100, 10516, 1, 'item', 'Multiferramenta final da Secret Service Quest (substitui rope, shovel, pick, machete e scythe).', 'Whacking Driller of Fate', 6, 1),
+		array(750, 18422, 10, 'item', 'Pacote com 10 Minor Crystalline Tokens das Warzones para trocar por itens e acessos.', 'Kit 10x Minor Crystalline Token', 6, 0),
+		array(1200, 18423, 5, 'item', 'Pacote com 5 Major Crystalline Tokens das Warzones para liberar itens e acessos Gnomicos.', 'Kit 5x Major Crystalline Token', 6, 1),
+		array(1100, 8266, 1, 'item', 'Amuleto raro da Koshei the Deathless Quest, necessario para concluir a missao da Blue Legs.', 'Kosheis Ancient Amulet', 6, 1),
+		array(900, 2354, 1, 'item', 'Ankh ornamentado raro obtido em quests antigas e exigido em rituais e acessos.', 'Ornamented Ankh', 6, 0),
+		array(700, 2346, 1, 'item', 'Reliquia da Helmet of the Ancients Quest usada nas etapas finais do farao.', 'Tear of Daraman', 6, 0),
+		array(600, 2139, 1, 'item', 'Tiara antiga exigida em entregas e acessos da Helmet of the Ancients Quest.', 'Ancient Tiara', 6, 0),
+		array(600, 2140, 1, 'item', 'Escaravelho sagrado da Helmet of the Ancients Quest.', 'Holy Scarab', 6, 0),
+		array(600, 2141, 1, 'item', 'Falcao sagrado da Helmet of the Ancients Quest.', 'Holy Falcon', 6, 0),
+		array(650, 2351, 1, 'item', 'Adaga rara dos faraos usada como item chave na Helmet of the Ancients Quest.', 'Cobrafang Dagger', 6, 0),
+		array(750, 2353, 1, 'item', 'Coracao em chamas obtido nos faraos para forjar o Helmet of the Ancients.', 'Burning Heart', 6, 0),
+		array(1200, 6099, 1, 'item', 'Trofeu do boss Brutus Bloodbeard, necessario para completar o Pirate Addon Full.', 'Brutus Bloodbeards Hat', 6, 1),
+		array(1200, 6100, 1, 'item', 'Trofeu da boss Lethal Lissy, necessario para completar o Pirate Addon Full.', 'The Lethal Lissys Shirt', 6, 1),
+		array(1200, 6101, 1, 'item', 'Trofeu do boss Ron the Ripper, necessario para completar o Pirate Addon Full.', 'Ron the Rippers Sabre', 6, 1),
+		array(1200, 6102, 1, 'item', 'Trofeu do boss Deadeye Devious, necessario para completar o Pirate Addon Full.', 'Deadeye Devious Eye Patch', 6, 1),
+		array(550, 4856, 1, 'item', 'Picareta de gelo exigida em missoes da Explorer Society / Ice Islands Quest.', 'Ice Pick', 6, 0),
+		array(600, 4851, 1, 'item', 'Pedra espectral obtida em quest e usada para avancar na Explorer Society.', 'Spectral Stone', 6, 0),
+		array(550, 4850, 1, 'item', 'Ovo raro de Hydra exigido em missoes e entregas de quests.', 'Hydra Egg', 6, 0),
+		array(800, 5875, 1, 'item', 'Luvas raras obtidas por quest/boss, necessarias para o Hunter Addon.', 'Sniper Gloves', 6, 0),
+		array(750, 5938, 1, 'item', 'Cantil especial de Ceiron necessario para completar o Druid Addon.', 'Ceirons Waterskin', 6, 0),
+		array(700, 5892, 1, 'item', 'Bloco bruto de ferro forjado usado pelo Sweaty Cyclops em Addon Quests.', 'Huge Chunk of Crude Iron', 6, 0),
+		array(700, 5904, 1, 'item', 'Enxofre magico forjado pelo Sweaty Cyclops para Addon Quests.', 'Magic Sulphur', 6, 0),
+		array(600, 5905, 10, 'item', 'Kit com 10 Vampire Dusts necessarios para diversas Addon Quests.', 'Kit 10x Vampire Dust', 6, 0),
+		array(750, 5906, 10, 'item', 'Kit com 10 Demon Dusts necessarios para Addon Quests de alto nivel.', 'Kit 10x Demon Dust', 6, 0),
+		array(900, 6500, 20, 'item', 'Kit com 20 Demonic Essences exigidas para Nightmare/Brotherhood e quests demoniacas.', 'Kit 20x Demonic Essence', 6, 1),
+		array(650, 5944, 10, 'item', 'Kit com 10 Soul Orbs usados para forjar Infernal Bolts e entregas.', 'Kit 10x Soul Orb', 6, 0),
 	);
 }
 
@@ -124,6 +352,9 @@ function ensureShopCatalogSeeded($SQL) {
 	}
 
 	$version = getDefaultShopCatalogVersion();
+	$offers = getDefaultShopCatalogOffers();
+	$expectedCount = count($offers);
+
 	try {
 		$SQL->query(
 			'CREATE TABLE IF NOT EXISTS `z_shop_catalog_version` (
@@ -134,33 +365,49 @@ function ensureShopCatalogSeeded($SQL) {
 		);
 
 		$check = $SQL->query('SELECT `version` FROM `z_shop_catalog_version` WHERE `version` = ' . $SQL->quote($version) . ' LIMIT 1');
-		if ($check && $check->fetch()) {
+		$hasVersion = ($check && $check->fetch());
+
+		$cntRes = $SQL->query('SELECT COUNT(*) AS total FROM `z_shop_offer`');
+		$cntRow = $cntRes ? $cntRes->fetch() : false;
+		$currentCount = $cntRow ? (int) $cntRow['total'] : -1;
+
+		if ($hasVersion && $currentCount === $expectedCount) {
 			return;
 		}
 
 		$SQL->query('DELETE FROM `z_shop_offer`');
 		$SQL->query('ALTER TABLE `z_shop_offer` AUTO_INCREMENT = 1');
 
-		$stmt = $SQL->prepare(
-			'INSERT INTO `z_shop_offer`
-			 (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`)
-			 VALUES (?, ?, ?, 0, 0, ?, ?, ?, ?, ?, 0)'
-		);
-		foreach (getDefaultShopCatalogOffers() as $offer) {
-			$stmt->execute(array(
-				(int) $offer[0],
-				(int) $offer[1],
-				(int) $offer[2],
-				(string) $offer[3],
-				(string) $offer[4],
-				(string) $offer[5],
-				(int) $offer[6],
-				isset($offer[7]) ? (int) $offer[7] : 0
-			));
+		$values = array();
+		foreach ($offers as $offer) {
+			$values[] = '('
+				. (int) $offer[0] . ', '
+				. (int) $offer[1] . ', '
+				. (int) $offer[2] . ', '
+				. '0, 0, '
+				. $SQL->quote($offer[3]) . ', '
+				. $SQL->quote($offer[4]) . ', '
+				. $SQL->quote($offer[5]) . ', '
+				. (int) $offer[6] . ', '
+				. (int) $offer[7] . ', 0)';
 		}
 
-		$SQL->query('INSERT IGNORE INTO `z_shop_catalog_version` (`version`) VALUES (' . $SQL->quote($version) . ')');
+		$insertedOk = true;
+		foreach (array_chunk($values, 50) as $chunk) {
+			$res = $SQL->query(
+				'INSERT INTO `z_shop_offer` (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`) VALUES '
+				. implode(', ', $chunk)
+			);
+			if ($res === false) {
+				$insertedOk = false;
+				break;
+			}
+		}
+
+		if ($insertedOk) {
+			$SQL->query('INSERT IGNORE INTO `z_shop_catalog_version` (`version`) VALUES (' . $SQL->quote($version) . ')');
+		}
 	} catch (Exception $e) {
-		// Fail silently so shop page still renders if DB permissions restrict DDL
+		// Nao interrompe a pagina caso haja problema pontual de permissao no banco
 	}
 }

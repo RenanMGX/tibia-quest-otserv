@@ -185,6 +185,8 @@ $config['site']['shop_categories'] = array(
 	"Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
 	#Outfits
 	"Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
+	#Itens de Quest
+	"Itens de Quest" => array("id" => 6, "description" => "Itens chave de quests (como Holy Icon, Frozen Starlight e outros) necessarios para iniciar ou liberar novas quests e acessos.", "new" => 1, "enabled" => true),
 );
 
 # Admin Panel Config

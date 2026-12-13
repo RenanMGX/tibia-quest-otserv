@@ -5,9 +5,9 @@ SHOP_MSG_TYPE = MESSAGE_EVENT_ADVANCE
 MESSAGE_ERROR_CONTACT = "[ERRO] Shop Donate. Contate o Administrador! Erro disponível no Console."
 
 local MountsShop = {
-    -- VIP Mounts
+    -- VIP Mounts (legado)
     [80099] = 104,
-    -- Normal Mounts
+    -- Normal Mounts (legado)
     [80032] = 33,
     [80040] = 41,
     [80022] = 23,
@@ -51,6 +51,7 @@ local MountsShop = {
 }
 
 local AddonsShop = {
+    -- Legado
     [28452] = {f = 632, m = 633},
     [28453] = {f = 635, m = 634},
     [28454] = {f = 636, m = 637},
@@ -64,6 +65,74 @@ local AddonsShop = {
     [28465] = {f = 759, m = 760}
 }
 
+local function markTransactionRealized(transactionId)
+    db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
+    db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)
+end
+
+local function deliverItemToInbox(player, itemId, itemCount)
+    local itemType = ItemType(itemId)
+    if not itemType or itemType:getId() == 0 then
+        return false, "Item ID invalido: " .. tostring(itemId)
+    end
+
+    local targetInbox = player:getInbox()
+    if not targetInbox then
+        return false, "Depot Inbox nao encontrado"
+    end
+
+    local count = math.max(1, itemCount or 1)
+    if itemType:isStackable() then
+        local remaining = count
+        while remaining > 0 do
+            local stack = math.min(remaining, 100)
+            local added = targetInbox:addItem(itemId, stack, INDEX_WHEREEVER, FLAG_NOLIMIT)
+            if not added then
+                return false, "Falha ao adicionar item empilhavel no Inbox"
+            end
+            remaining = remaining - stack
+        end
+        return true
+    end
+
+    if count == 1 then
+        local added = targetInbox:addItem(itemId, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+        if not added then
+            return false, "Falha ao adicionar item no Inbox"
+        end
+        return true
+    end
+
+    local container = targetInbox:addItem(11119, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+    if not container then
+        return false, "Falha ao criar container no Inbox"
+    end
+
+    local shopContainer = Container(container:getUniqueId())
+    if not shopContainer then
+        return false, "Container criado nao e valido"
+    end
+
+    for i = 1, count do
+        local added = shopContainer:addItem(itemId, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+        if not added then
+            return false, "Falha ao adicionar item no container do Inbox"
+        end
+        if i % 19 == 0 and i < count then
+            local nextContainer = shopContainer:addItem(11119, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+            if not nextContainer then
+                return false, "Falha ao criar subcontainer no Inbox"
+            end
+            shopContainer = Container(nextContainer:getUniqueId())
+            if not shopContainer then
+                return false, "Subcontainer criado nao e valido"
+            end
+        end
+    end
+
+    return true
+end
+
 function onThink(interval)
     local resultId = db.storeQuery("SELECT * FROM z_ots_comunication")
     if resultId ~= false then
@@ -71,7 +140,7 @@ function onThink(interval)
             local transactionId = tonumber(result.getDataInt(resultId, "id"))
             local player = Player(result.getDataString(resultId, "name"))
 
-            if player then
+            if player and transactionId then
                 local itemId = result.getDataInt(resultId, "param1")
                 local itemCount = result.getDataInt(resultId, "param2")
                 local containerId = tonumber(result.getDataString(resultId, "param3")) or 0
@@ -79,135 +148,126 @@ function onThink(interval)
                 local shopOfferType = result.getDataString(resultId, "param5")
                 local shopOfferName = result.getDataString(resultId, "param6")
 
--- DELIVER ITEM
-                if shopOfferType == 'item' or
-                   shopOfferType == 'itemvip' then
-                       -- get player store inbox as container, so we can add item to it
-                    local playerStoreInbox = player:getSlotItem(CONST_SLOT_STORE_INBOX)
-                    -- cannot open Store Inbox, report problem
-                    if not playerStoreInbox then
+                if shopOfferType == "item" or shopOfferType == "itemvip" then
+                    local ok, err = deliverItemToInbox(player, itemId, itemCount)
+                    if ok then
+                        player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                        player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " do Store. O item foi enviado para o seu Depot (Your Inbox).")
+                        markTransactionRealized(transactionId)
+                    else
                         player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                        print('[ERRO] Shop Donate (' .. player:getName() .. ') - não foi encontrado seu "Store Inbox".')
-                        return true
-                    end
-                    -- add container with items to Store Inbox
-                    local container = playerStoreInbox:addItem(11119, 1)
-                    if (container) then
-                        local shopContainer = Container(container:getUniqueId())
-                        if (shopContainer) then
-                            for i = 1, itemCount do
-                                shopContainer:addItem(itemId, 1)
-                                if (i % 19 == 0) then
-                                    shopContainer = shopContainer:addItem(11119, 1)
-                                end
-                            end
-                            receivedItemStatus = RETURNVALUE_NOERROR
-                        end
+                        print("[ERRO] Shop Donate (" .. player:getName() .. ") - " .. tostring(err) .. " - ITEM ID: " .. tostring(itemId) .. ", ITEM COUNT: " .. tostring(itemCount))
                     end
 
-                    if type(receivedItemStatus) == "number" and receivedItemStatus == RETURNVALUE_NOERROR then
-                        player:sendTextMessage(SHOP_MSG_TYPE, 'Você recebeu ' .. shopOfferName .. ' do Store. Você pode encontrar esse item no seu Store Inbox.')
-                        db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
-                        db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)
-                    else
-                        player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                        print('[ERRO] Shop Donate (' .. player:getName() .. ') - não pode adicionar item no Store Inbox - razão desconhecida, provavel inbox cheio? - ITEM ID: ' .. itemId .. ', ITEM COUNT: ' .. itemCount)
+                elseif shopOfferType == "vipdays" then
+                    local now = os.time()
+                    local currentVip = player:getStorageValue(51049)
+                    local newVip = (currentVip < now and now or currentVip) + (itemCount * 86400)
+                    player:setStorageValue(51049, newVip)
+                    local vipDays = math.ceil((newVip - now) / 86400)
+                    player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                    player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " do Store. Agora você tem " .. vipDays .. " dias!")
+                    markTransactionRealized(transactionId)
+
+                elseif shopOfferType == "pacc" then
+                    local days = math.max(1, itemCount or 1)
+                    player:addPremiumDays(days)
+                    player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                    player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " (" .. days .. " dias de Premium Account) do Store!")
+                    markTransactionRealized(transactionId)
+
+                elseif shopOfferType == "bless" then
+                    for b = 1, 8 do
+                        if not player:hasBlessing(b) then
+                            player:addBlessing(b, 1)
+                        end
                     end
-                elseif shopOfferType == 'vipdays' then
-                    local vipDays = player:getStorageValue(51049)
-                    if (vipDays == -1) then
-                        player:setStorageValue(51049, os.time()+(itemCount*86400))
-                    else
-                        player:setStorageValue(51049, vipDays+(itemCount*86400))
-                    end
-                    vipDays = math.ceil((vipDays - os.time())/86400)
-                    player:sendTextMessage(SHOP_MSG_TYPE, 'Você recebeu ' .. shopOfferName .. ' do Store. Agora você tem ' ..vipDays.. " de dias!")
-                    db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
-                    db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)
-                elseif shopOfferType == 'container' then
-                    -- create empty container
+                    player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                    player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " do Store!")
+                    markTransactionRealized(transactionId)
+
+                elseif shopOfferType == "container" then
                     local newContainerUID = doCreateItemEx(containerId, 1)
-                    -- container item does not exist OR item is not Container
-                    if not newContainerUID or not Container(newContainerUID) then
+                    local newContainer = newContainerUID and Container(newContainerUID) or nil
+                    if not newContainer then
                         player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                        print('[ERRO] Shop Donate (' .. player:getName() .. ') - não pode criar Container - ID inválido - CONTAINER ID:' .. containerId)
-                        return true
-                    end
-                    -- change container UniqueID to object of class Container
-                    local newContainer = Container(newContainerUID)
-
-                    -- add items to container
-                    for i = 1, containerItemsInsideCount do
-                        -- create new item
-                        local newItemUID = doCreateItemEx(itemId, itemCount)
-                        --  item does not exist, wrong id OR count
-                        if not newItemUID then
-                            player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                            print('[ERRO] Shop Donate (' .. player:getName() .. ') - não pode criar Item - ID inválido ou Count - ITEM ID: ' .. itemId .. ', ITEM COUNT: ' .. itemCount)
-                            return true
+                        print("[ERRO] Shop Donate (" .. player:getName() .. ") - não pode criar Container - ID inválido - CONTAINER ID:" .. tostring(containerId))
+                    else
+                        local buildOk = true
+                        for i = 1, containerItemsInsideCount do
+                            local newItemUID = doCreateItemEx(itemId, itemCount)
+                            local newItem = newItemUID and Item(newItemUID) or nil
+                            if not newItem then
+                                buildOk = false
+                                print("[ERRO] Shop Donate (" .. player:getName() .. ") - não pode criar Item - ITEM ID: " .. tostring(itemId) .. ", ITEM COUNT: " .. tostring(itemCount))
+                                break
+                            end
+                            local addRes = newContainer:addItemEx(newItem)
+                            if type(addRes) ~= "number" or addRes ~= RETURNVALUE_NOERROR then
+                                buildOk = false
+                                print("[ERRO] Shop Donate (" .. player:getName() .. ") - não pode adicionar item no Container - ITEM ID: " .. tostring(itemId))
+                                break
+                            end
                         end
-                        -- change item UniqueID to object of class Item
-                        local newItem = Item(newItemUID)
 
-                        -- add item to container
-                        local addItemToContainerResult = newContainer:addItemEx(newItem)
-                        -- report error if it's not possible to add item to container
-                        if type(addItemToContainerResult) ~= "number" or addItemToContainerResult ~= RETURNVALUE_NOERROR then
+                        local targetInbox = player:getInbox()
+                        if buildOk and targetInbox then
+                            local receivedItemStatus = targetInbox:addItemEx(newContainer, INDEX_WHEREEVER, FLAG_NOLIMIT)
+                            if type(receivedItemStatus) == "number" and receivedItemStatus == RETURNVALUE_NOERROR then
+                                player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                                player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " do Store. O item foi enviado para o seu Depot (Your Inbox).")
+                                markTransactionRealized(transactionId)
+                            else
+                                player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
+                                print("[ERRO] Shop Donate (" .. player:getName() .. ") - não pode adicionar Container no Depot Inbox - CONTAINER ID:" .. tostring(containerId))
+                            end
+                        else
                             player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                            print('[ERRO] Shop Donate (' .. player:getName() .. ') - não pode adicionar item no Container - item não é pegável OU variável "RETURNVALUE_NOERROR" não existe em LUA - ITEM ID: ' .. itemId .. ', ITEM COUNT: ' .. itemCount)
-                            return true
                         end
                     end
 
-                    -- get player store inbox as container, so we can add item to it
-                    local playerStoreInbox = player:getSlotItem(CONST_SLOT_STORE_INBOX)
-                    -- cannot open Store Inbox, report problem
-                    if not playerStoreInbox then
-                        player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                        print('[ERRO] Shop Donate (' .. player:getName() .. ') - não pode abrir Store Inbox - it is not supported in your server OR variable "CONST_SLOT_STORE_INBOX" is not definied in LUA')
-                        return true
-                    end
-                    -- add container with items to Store Inbox
-                    receivedItemStatus = playerStoreInbox:addItemEx(newContainer)
-
-                    if type(receivedItemStatus) == "number" and receivedItemStatus == RETURNVALUE_NOERROR then
-                        player:sendTextMessage(SHOP_MSG_TYPE, 'You received ' .. shopOfferName .. ' from Website Shop. You can find your item in STORE INBOX (under EQ).')
+                elseif shopOfferType == "mount" then
+                    local mountId = MountsShop[itemId] or itemId
+                    if mountId and mountId > 0 and player:addMount(mountId) then
+                        if MountsShop[itemId] then
+                            player:setStorageValue(itemId, 1)
+                        end
+                        player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                        player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " do Shop Donate!")
+                        markTransactionRealized(transactionId)
+                    else
+                        print("[ERRO] Shop Donate - Mount ID invalido em z_ots_comunication: " .. tostring(itemId))
                         db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
-                        db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)
-                    else
-                        player:sendTextMessage(SHOP_MSG_TYPE, MESSAGE_ERROR_CONTACT)
-                        print('[ERRO] Shop Donate (' .. player:getName() .. ') - não pode adicionar Container com itens no Store Inbox - unknown reason, is it\'s size limited and it is full? - ITEM ID: ' .. itemId .. ', ITEM COUNT: ' .. itemCount .. ', CONTAINER ID:' .. containerId .. ', ITEMS IN CONTAINER COUNT:' .. containerItemsInsideCount)
                     end
 
--- DELIVER YOUR CUSTOM THINGS
-                elseif shopOfferType == 'mount' then -- addon, mount etc.
-                    if not MountsShop[itemId] then
-                        print('[ERRO] Shop Donate - Mount ID invalido em z_ots_comunication: ' .. tostring(itemId))
-                        db.asyncQuery('DELETE FROM z_ots_comunication WHERE id = ' .. transactionId)
+                elseif shopOfferType == "addon" then
+                    local maleLook, femaleLook
+                    if AddonsShop[itemId] then
+                        maleLook = AddonsShop[itemId].m
+                        femaleLook = AddonsShop[itemId].f
                     else
-                    player:addMount(MountsShop[itemId])
-					player:setStorageValue(itemId, 1)
-                    player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
-                    player:sendTextMessage(SHOP_MSG_TYPE, 'Você recebeu ' .. shopOfferName .. ' do Shop Donate!')
-                    db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
-                    db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)    
+                        maleLook = itemId
+                        femaleLook = itemCount
                     end
-                elseif shopOfferType == 'addon' then
-                    if not AddonsShop[itemId] then
-                        print('[ERRO] Shop Donate - Addon ID invalido em z_ots_comunication: ' .. tostring(itemId))
-                        db.asyncQuery('DELETE FROM z_ots_comunication WHERE id = ' .. transactionId)
+
+                    if (maleLook and maleLook > 0) or (femaleLook and femaleLook > 0) then
+                        if maleLook and maleLook > 0 then
+                            player:addOutfit(maleLook)
+                            player:addOutfitAddon(maleLook, 3)
+                        end
+                        if femaleLook and femaleLook > 0 then
+                            player:addOutfit(femaleLook)
+                            player:addOutfitAddon(femaleLook, 3)
+                        end
+                        if AddonsShop[itemId] then
+                            player:setStorageValue(itemId, 1)
+                        end
+                        player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+                        player:sendTextMessage(SHOP_MSG_TYPE, "Você recebeu " .. shopOfferName .. " do Shop Donate!")
+                        markTransactionRealized(transactionId)
                     else
-                    player:addOutfit(AddonsShop[itemId].m)
-                    player:addOutfitAddon(AddonsShop[itemId].m, 3)
-                    if (AddonsShop[itemId].f ~= 141) then
-                        player:addOutfit(AddonsShop[itemId].f)
-                        player:addOutfitAddon(AddonsShop[itemId].f, 3)
-                    end
-					player:setStorageValue(itemId,1)
-                    player:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
-                    player:sendTextMessage(SHOP_MSG_TYPE, 'Você recebeu ' .. shopOfferName .. ' do Shop Donate!')
-                    db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
-                    db.asyncQuery("UPDATE `z_shop_history_item` SET `trans_state`= 'realized', `trans_real`=" .. os.time() .. " WHERE `id` = " .. transactionId)
+                        print("[ERRO] Shop Donate - Addon ID invalido em z_ots_comunication: " .. tostring(itemId))
+                        db.asyncQuery("DELETE FROM `z_ots_comunication` WHERE `id` = " .. transactionId)
                     end
                 end
             end
