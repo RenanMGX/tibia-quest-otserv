@@ -208,4 +208,7 @@
 	<event type="modalwindow" name="EventShopModal" script="others/eventshop.lua" />
 	<event type="modalwindow" name="RookgaardTutorialModal" script="others/rookgaard_tutorial.lua" />
 	<event type="modalwindow" name="HelpCommandsModal" script="others/help_commands.lua" />
+	<event type="kill" name="HuntAnalyserKill" script="others/hunt_analyser.lua" />
+	<event type="extendedopcode" name="HuntAnalyserOpcode" script="others/hunt_analyser.lua" />
+	<event type="logout" name="HuntAnalyserLogout" script="others/hunt_analyser.lua" />
 </creaturescripts>

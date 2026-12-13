@@ -1058,6 +1058,10 @@ function Player:onGainExperience(source, exp, rawExp)
 		end
 	end
 
+	if HuntAnalyser then
+		HuntAnalyser.recordExp(self, exp)
+	end
+
 	return exp
 end
 

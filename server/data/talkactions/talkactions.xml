@@ -93,6 +93,8 @@
 	<talkaction words="!aol" level="player" script="aol.lua" description="Compra um Amulet of Loss por 10.000 gold coins." />
 	<talkaction words="!exp" level="player" script="exp.lua" description="Mostra o tempo restante de Experience Card e de XP Boost do Daily Reward ativos." />
 	<talkaction words="!autoloot" separator=" " level="player" script="autoloot.lua" description="Configura o sistema de AutoLoot (on/off, add, remove, list, clear, gold e msg). Veja o guia completo na página AutoLoot." />
+	<talkaction words="!huntanalyser" separator=" " level="player" script="hunt_analyser.lua" description="Controla o HuntAnalyser (start, pause, reset, status)." />
+	<talkaction words="!hunt" separator=" " level="player" script="hunt_analyser.lua" description="Atalho para o HuntAnalyser (!hunt start, pause, reset, status)." />
 	<talkaction words="!daily" separator=" " level="player" script="dailyreward.lua" description="Abre a janela de Recompensa Diária / Streak (ou use !daily claim, !daily status e !daily list)." />
 	<talkaction words="!confirmar" separator=" " level="player" script="reward_confirm.lua" description="Confirma e resgata uma recompensa pendente usando o código informado (!confirmar código)." />
 	<talkaction words="!resgatar" separator=" " level="player" script="reward_confirm.lua" description="Confirma e resgata uma recompensa pendente usando o código informado (!resgatar código)." />

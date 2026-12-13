@@ -42,6 +42,7 @@ Module
     - game_stats
     - game_shaders
     - game_autoloot
+    - game_huntanalyser
     - game_bot
   @onLoad: init()
   @onUnload: terminate()

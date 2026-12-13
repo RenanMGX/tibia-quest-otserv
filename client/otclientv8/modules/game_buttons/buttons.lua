@@ -43,7 +43,9 @@ function updateOrder()
       visibleCount = visibleCount + 1
     end
    end
-   if visibleCount > 6 and buttonsWindow:getHeight() < 30 then
-    buttonsWindow:setHeight(buttonsWindow:getHeight() + 22)
+   local rows = math.max(1, math.ceil(visibleCount / 6))
+   local desiredHeight = 4 + (rows * 22)
+   if buttonsWindow:getHeight() < desiredHeight then
+    buttonsWindow:setHeight(desiredHeight)
    end
 end

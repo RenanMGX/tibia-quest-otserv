@@ -1,0 +1,366 @@
+HuntTabButton < Button
+  height: 20
+  font: verdana-11px-rounded
+  color: #9aa4b2
+  $on:
+    color: #fbbf24
+
+HuntStatRow < Panel
+  height: 16
+  margin-top: 2
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-rounded
+    color: #9aa4b2
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-rounded
+    color: #e6e8eb
+    text-align: right
+
+HuntItemRow < Panel
+  height: 30
+  background-color: #1a1c20
+  border: 1 #2a2e35
+  margin-bottom: 2
+  padding: 2
+
+  UIItem
+    id: itemIcon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 24 24
+    virtual: true
+
+  Label
+    id: itemName
+    anchors.left: itemIcon.right
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-left: 5
+    font: verdana-11px-rounded
+    color: #e6e8eb
+
+  Label
+    id: itemSub
+    anchors.left: itemIcon.right
+    anchors.top: itemName.bottom
+    anchors.right: parent.right
+    margin-left: 5
+    font: verdana-11px-rounded
+    color: #9aa4b2
+
+HuntMonsterRow < Panel
+  height: 18
+  background-color: #1a1c20
+  border: 1 #2a2e35
+  margin-bottom: 2
+  padding-left: 4
+  padding-right: 4
+
+  Label
+    id: mobName
+    anchors.left: parent.left
+    anchors.right: mobCount.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    font: verdana-11px-rounded
+    color: #e6e8eb
+
+  Label
+    id: mobCount
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    font: verdana-11px-rounded
+    color: #fbbf24
+    text-align: right
+
+MiniWindow
+  id: huntAnalyserWindow
+  !text: tr('Hunt Analyser')
+  height: 320
+  min-height: 220
+  icon: /images/topbuttons/analyzers
+  @onClose: modules.game_huntanalyser.onMiniWindowClose()
+  &save: true
+  &autoOpen: false
+
+  MiniWindowContents
+    padding: 4
+
+    Panel
+      id: statusBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 18
+      background-color: #16181c
+      border: 1 #2d3138
+      padding-left: 4
+      padding-right: 4
+
+      Label
+        id: statusLabel
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        !text: tr('Pausado')
+        font: verdana-11px-rounded
+        color: #fbbf24
+
+      Label
+        id: timerLabel
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text: 00:00:00
+        font: verdana-11px-rounded
+        color: #e6e8eb
+
+    Panel
+      id: controlsBar
+      anchors.top: statusBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 22
+      margin-top: 4
+
+      Button
+        id: startBtn
+        !text: tr('Iniciar')
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: 44
+        height: 20
+        font: verdana-11px-rounded
+        @onClick: modules.game_huntanalyser.startSession()
+
+      Button
+        id: pauseBtn
+        !text: tr('Pausar')
+        anchors.left: startBtn.right
+        anchors.top: parent.top
+        margin-left: 2
+        width: 44
+        height: 20
+        font: verdana-11px-rounded
+        @onClick: modules.game_huntanalyser.pauseSession()
+
+      Button
+        id: resetBtn
+        !text: tr('Reset')
+        anchors.left: pauseBtn.right
+        anchors.top: parent.top
+        margin-left: 2
+        width: 38
+        height: 20
+        font: verdana-11px-rounded
+        @onClick: modules.game_huntanalyser.resetSession()
+
+      Button
+        id: copyBtn
+        !text: tr('Copy')
+        !tooltip: tr('Copiar resumo para a area de transferencia')
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: 32
+        height: 20
+        font: verdana-11px-rounded
+        @onClick: modules.game_huntanalyser.copyReport()
+
+    Panel
+      id: tabBar
+      anchors.top: controlsBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 22
+      margin-top: 4
+
+      HuntTabButton
+        id: tabSummaryBtn
+        !text: tr('Resumo')
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: 44
+        @onClick: modules.game_huntanalyser.selectTab('summary')
+
+      HuntTabButton
+        id: tabDropsBtn
+        !text: tr('Drops')
+        anchors.left: tabSummaryBtn.right
+        anchors.top: parent.top
+        margin-left: 2
+        width: 40
+        @onClick: modules.game_huntanalyser.selectTab('drops')
+
+      HuntTabButton
+        id: tabMobsBtn
+        !text: tr('Mobs')
+        anchors.left: tabDropsBtn.right
+        anchors.top: parent.top
+        margin-left: 2
+        width: 38
+        @onClick: modules.game_huntanalyser.selectTab('mobs')
+
+      HuntTabButton
+        id: tabSuppliesBtn
+        !text: tr('Gastos')
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: 40
+        @onClick: modules.game_huntanalyser.selectTab('supplies')
+
+    Panel
+      id: tabContent
+      anchors.top: tabBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 4
+
+      Panel
+        id: panelSummary
+        anchors.fill: parent
+
+        HuntStatRow
+          id: rowXp
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowXpHour
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowNextLvl
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HorizontalSeparator
+          id: sep1
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 4
+          margin-bottom: 4
+
+        HuntStatRow
+          id: rowKills
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowKillsHour
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HorizontalSeparator
+          id: sep2
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-top: 4
+          margin-bottom: 4
+
+        HuntStatRow
+          id: rowLoot
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowLootHour
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowSupplies
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowProfit
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+        HuntStatRow
+          id: rowProfitHour
+          anchors.top: prev.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+
+      Panel
+        id: panelDrops
+        anchors.fill: parent
+        visible: false
+
+        ScrollablePanel
+          id: dropsScroll
+          anchors.fill: parent
+          anchors.right: dropsScrollBar.left
+          vertical-scrollbar: dropsScrollBar
+          layout:
+            type: verticalBox
+
+        VerticalScrollBar
+          id: dropsScrollBar
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          step: 24
+          pixels-scroll: true
+
+      Panel
+        id: panelMobs
+        anchors.fill: parent
+        visible: false
+
+        ScrollablePanel
+          id: mobsScroll
+          anchors.fill: parent
+          anchors.right: mobsScrollBar.left
+          vertical-scrollbar: mobsScrollBar
+          layout:
+            type: verticalBox
+
+        VerticalScrollBar
+          id: mobsScrollBar
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          step: 20
+          pixels-scroll: true
+
+      Panel
+        id: panelSupplies
+        anchors.fill: parent
+        visible: false
+
+        ScrollablePanel
+          id: suppliesScroll
+          anchors.fill: parent
+          anchors.right: suppliesScrollBar.left
+          vertical-scrollbar: suppliesScrollBar
+          layout:
+            type: verticalBox
+
+        VerticalScrollBar
+          id: suppliesScrollBar
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          step: 24
+          pixels-scroll: true

@@ -226,6 +226,9 @@
     var retroUiAssets = {};
     var autoLootAssets = {};
     var autoLootFiles = ["autoloot.otmod", "autoloot.otui", "autoloot.lua"];
+    var huntAnalyserAssets = {};
+    var huntAnalyserFiles = ["huntanalyser.otmod", "huntanalyser.otui", "huntanalyser.lua"];
+    var huntAnalyserIconBytes = null;
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
       "scrollbar.png", "arrow_horizontal.png", "arrow_vertical.png",
@@ -1119,6 +1122,41 @@
       } catch (err) {
         console.warn("Failed to inject game_autoloot module:", err);
       }
+
+      try {
+        if (FS.analyzePath("/modules/game_buttons/buttons.lua").exists) {
+          var bl = FS.readFile("/modules/game_buttons/buttons.lua", { encoding: "utf8" });
+          bl = bl.replace(
+            "if visibleCount > 6 and buttonsWindow:getHeight() < 30 then\n    buttonsWindow:setHeight(buttonsWindow:getHeight() + 22)\n   end",
+            "local rows = math.max(1, math.ceil(visibleCount / 6))\n   local desiredHeight = 4 + (rows * 22)\n   if buttonsWindow:getHeight() < desiredHeight then\n    buttonsWindow:setHeight(desiredHeight)\n   end"
+          );
+          FS.writeFile("/modules/game_buttons/buttons.lua", bl);
+        }
+      } catch (err) {
+        console.warn("Failed to patch game_buttons/buttons.lua:", err);
+      }
+
+      try {
+        if (huntAnalyserIconBytes) {
+          FS.mkdirTree("/data/images/topbuttons");
+          FS.writeFile("/data/images/topbuttons/analyzers.png", huntAnalyserIconBytes);
+        }
+        if (huntAnalyserAssets["huntanalyser.otmod"] && huntAnalyserAssets["huntanalyser.otui"] && huntAnalyserAssets["huntanalyser.lua"]) {
+          FS.mkdirTree("/modules/game_huntanalyser");
+          huntAnalyserFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_huntanalyser/" + name, huntAnalyserAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod2 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod2.indexOf("game_huntanalyser") === -1) {
+              imod2 = imod2.replace("- game_autoloot", "- game_autoloot\n    - game_huntanalyser");
+              FS.writeFile("/modules/game_interface/interface.otmod", imod2);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_huntanalyser module:", err);
+      }
     }
 
     function startGame() {
@@ -1291,6 +1329,26 @@
               .catch(function() {});
           })).then(function() {
             removeRunDependency("autoloot_mod");
+          });
+        },
+        function() {
+          addRunDependency("huntanalyser_mod");
+          Promise.all(huntAnalyserFiles.map(function(name) {
+            return fetch("modules/game_huntanalyser/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) huntAnalyserAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }).concat([
+            fetch("analyzers.png?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) huntAnalyserIconBytes = new Uint8Array(buf);
+              })
+              .catch(function() {})
+          ])).then(function() {
+            removeRunDependency("huntanalyser_mod");
           });
         },
         function() {
