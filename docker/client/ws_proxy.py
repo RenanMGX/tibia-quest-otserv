@@ -423,6 +423,13 @@ async def handle_client(ws_reader: asyncio.StreamReader, ws_writer: asyncio.Stre
         for task in pending:
             task.cancel()
         await asyncio.gather(*pending, return_exceptions=True)
+        # Graceful WS close (1000) so the browser does not report code 1006 (abnormal closure)
+        if "tcp_eof" in close_reason or "tcp_to_ws" in close_reason:
+            try:
+                ws_writer.write(encode_ws_frame(0x8, struct.pack("!H", 1000)))
+                await asyncio.wait_for(ws_writer.drain(), timeout=2.0)
+            except Exception:
+                pass
     except Exception as exc:
         close_reason = f"exception:{type(exc).__name__}:{exc}"
     finally:

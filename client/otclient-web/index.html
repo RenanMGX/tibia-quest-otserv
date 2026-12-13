@@ -1247,6 +1247,19 @@
       }
     }
 
+    var _crashShown = false;
+    function handleWasmCrash(text) {
+      if (_crashShown || !text) return;
+      if (!/memory access out of bounds|unreachable|pthread exception|worker sent an error/i.test(text)) return;
+      _crashShown = true;
+      try { syncUserFsSafe(); } catch (e) {}
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "O cliente travou inesperadamente. Recarregando em 5s...";
+      }
+      setTimeout(function() { window.location.reload(); }, 5000);
+    }
+
     var Module = {
       locateFile: function(path) {
         var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
@@ -1378,6 +1391,7 @@
         WebTelemetry.remember("ERR: " + msg);
         WebTelemetry.log("ERROR", "wasm_err", msg);
         checkProtocolDesyncMessage(msg);
+        handleWasmCrash(msg);
       },
       canvas: canvas,
       setStatus: function(text) {
@@ -1439,6 +1453,7 @@
     });
 
     window.onerror = function(msg, url, line, col, err) {
+      handleWasmCrash(String(msg || ""));
       console.error("WebClient error:", msg, err && err.stack ? err.stack : "");
       WebTelemetry.log("ERROR", "js_error", String(msg || "window.onerror"), {
         url: String(url || ""),
@@ -1460,6 +1475,6 @@
         "Aviso: navegador sem SharedArrayBuffer (use HTTPS ou localhost/127.0.0.1).";
     }
   </script>
-  <script async src="otclient.js?v=3"></script>
+  <script async src="otclient.js?v=4"></script>
 </body>
 </html>
