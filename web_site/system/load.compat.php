@@ -37,6 +37,9 @@ $group_id_of_acc_logged = 0;
 // with ONLY_PAGE option we want disable useless SQL queries
 if(!ONLY_PAGE)
 {
+	if(class_exists('AdminPanel'))
+		AdminPanel::ensureRoleAlignment();
+
 	// logged boolean value: true/false
 	$logged = Visitor::isLogged();
 	// Account object with account of logged player or empty Account

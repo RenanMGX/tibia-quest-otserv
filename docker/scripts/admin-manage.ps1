@@ -162,7 +162,7 @@ function CreateAdmin {
     
     $settings = Get-MySQLSettings
     
-    $query = "INSERT INTO accounts (name, password, type, email, creation, create_date) VALUES ('$name', '$passwordHash', $($settings.AdminType), '$email', $timestamp, $timestamp);"
+    $query = "INSERT INTO accounts (name, password, type, email, creation, create_date, page_access) VALUES ('$name', '$passwordHash', 5, '$email', $timestamp, $timestamp, 9999);"
     
     if (Invoke-MySQLQuery $query) {
         Write-SuccessMsg "Admin '$name' created successfully!"

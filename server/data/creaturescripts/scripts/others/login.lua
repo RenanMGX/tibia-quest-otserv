@@ -154,24 +154,18 @@ function onLogin(player)
 		end
 	end
 
-	if (player:getAccountType() == ACCOUNT_TYPE_TUTOR) then
-		local msg = [[:: Regras Tutor ::
-			1*>3 Advertências você perde o cargo.
-			2*>Sem conversas paralelas com jogadores no Help, se o player começar a ofender, você simplesmente o mute.
-			3*>Seja educado com os player no Help e principalmente no Privado, tenta ajudar o máximo possível.
-			4*>Sempre logue no seu horário, caso não tiver uma justificativa você será removido da staff.
-			5*>Help é somente permitido realizar dúvidas relacionadas ao tibia.
-			6*>Não é Permitido divulgar time pra upar ou para ajudar em quest.
-			7*>Não é permitido venda de itens no Help.
-			8*>Caso o player encontre um bug, peça para ir ao site mandar um ticket e explicar em detalhes.
-			9*>Mantenha sempre o Chat dos Tutores aberto. (obrigatório).
-			10*>Você terminou de cumprir seu horário, viu que não tem nenhum tutor Online, você comunica com algum CM in-game ou ts e fica no help até alguém logar, se der.
-			11*>Mantenha sempre um ótimo português no Help, queremos tutores que dêem suporte, não que fiquem falando um ritual satânico.
-			12*>Se ver um tutor fazendo algo que infrinja as regras, tire uma print e envie aos superiores."
-			-- Comandos --
-			Mutar Player: /mute nick,90. (90 segundos)
-			Desmutar Player: /unmute nick.
-			-- Comandos --]]
+	local roleId = StaffRoles and StaffRoles.getRole(player) or player:getGroup():getId()
+	if roleId == 2 or roleId == 3 then
+		local msg = [[:: Regras da Equipe de Tutores ::
+			1) Com 3 advert�ncias voc� perde o cargo.
+			2) Sem conversas paralelas no Help; se houver ofensa ou spam, aplique mute.
+			3) Seja educado no Help e no privado, orientando os jogadores com clareza.
+			4) Mantenha sempre os canais Help e Tutor abertos enquanto estiver online.
+			5) O canal Help � exclusivo para d�vidas sobre o jogo e o servidor.
+			6) N�o � permitido divulgar com�rcio ou grupos de hunt no canal Help.
+			7) Caso o jogador relate um bug, oriente-o a usar !report ou abrir ticket no site.
+			8) Mantenha boa escrita e postura exemplar como representante da equipe.
+			- Comandos dispon�veis: consulte !comandos.]]
 		player:popupFYI(msg)
 	end
    

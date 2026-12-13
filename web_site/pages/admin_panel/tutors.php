@@ -2,6 +2,12 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('tutors'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado ao módulo de Tutores.</div>';
+	return;
+}
+
 AdminPanel::ensureTutorHistoryTable();
 $SQL->query("CREATE TABLE IF NOT EXISTS z_tutor_weekly_salary (
 	account_id INT NOT NULL,
@@ -28,100 +34,100 @@ $SQL->query("CREATE TABLE IF NOT EXISTS z_tutor_salary_history (
 $csrf_token = AdminPanel::getCSRFToken();
 $notice = AdminPanel::consumeFlash();
 $actor_account_id = (int)$account_logged->getId();
-$actor_level = $admin_panel->getPermissionLevel();
-$actor_owner = AdminPanel::isOwnerAccount($actor_account_id, $account_logged->getName());
-
-function syncTutorAccountRole($account_id)
-{
-	global $SQL;
-
-	$account_id = (int)$account_id;
-	$account = $SQL->query('SELECT id, name, type, page_access FROM accounts WHERE id = ' . $account_id . ' LIMIT 1')->fetch();
-	if(!$account || AdminPanel::isOwnerAccount($account_id, (string)$account['name']))
-		return;
-
-	if((int)$account['type'] >= 3 || (int)$account['page_access'] >= AdminPanel::PERM_ADMIN)
-		return;
-
-	$tutors = $SQL->query('SELECT COUNT(*) AS total FROM players WHERE account_id = ' . $account_id . ' AND group_id = 4')->fetch();
-	if($tutors && (int)$tutors['total'] > 0)
-		$SQL->query('UPDATE accounts SET type = 2, page_access = 0 WHERE id = ' . $account_id);
-	else
-		$SQL->query('UPDATE accounts SET type = 1, page_access = 0 WHERE id = ' . $account_id);
-}
+$actor_level = (int)$admin_panel->getPermissionLevel();
+$actor_owner = $admin_panel->isOwner();
+$canManageSenior = $admin_panel->hasPermission('manage_senior_tutors'); // Administrador (100) e Owner (9999)
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
 	if(!AdminPanel::validateCSRFToken())
 	{
-		$notice = '<div class="alert alert-error">Token CSRF invalido.</div>';
+		$notice = '<div class="alert alert-error">Token CSRF inválido.</div>';
 	}
-	elseif($actor_level < AdminPanel::PERM_ADMIN)
+	elseif(!$admin_panel->hasPermission('manage_tutors'))
 	{
-		$notice = '<div class="alert alert-error">Apenas GM, Administrador ou Administrador Dono podem gerenciar Tutores.</div>';
+		$notice = '<div class="alert alert-error">Você não possui permissão para gerenciar Tutores.</div>';
 	}
 	else
 	{
-		$character_id = (int)$_POST['character_id'];
-		$tutor_action = isset($_POST['tutor_action']) ? (string)$_POST['tutor_action'] : '';
-		$reason = trim((string)$_POST['reason']);
+		$character_id = isset($_POST['character_id']) ? (int)$_POST['character_id'] : 0;
+		$target_role = isset($_POST['tutor_role']) ? (string)$_POST['tutor_role'] : '';
+		$reason = isset($_POST['reason']) ? trim((string)$_POST['reason']) : '';
 
 		if($reason === '')
 		{
-			$notice = '<div class="alert alert-error">Informe o motivo da alteracao.</div>';
+			$notice = '<div class="alert alert-error">Informe o motivo da alteração.</div>';
 		}
-		elseif(!in_array($tutor_action, array('promote', 'demote'), true))
+		elseif(!in_array($target_role, array('player', 'tutor', 'seniortutor'), true))
 		{
-			$notice = '<div class="alert alert-error">Acao invalida.</div>';
+			$notice = '<div class="alert alert-error">Ação inválida.</div>';
+		}
+		elseif($target_role === 'seniortutor' && !$canManageSenior)
+		{
+			$notice = '<div class="alert alert-error">Apenas Administradores (100) e Owner (9999) podem promover a Senior Tutor.</div>';
 		}
 		else
 		{
 			try
 			{
-				$target = $SQL->query('SELECT p.id, p.name, p.account_id, p.group_id,
+				$stmt = $SQL->prepare('SELECT p.id, p.name, p.account_id, p.group_id,
 					a.name AS account_name, a.type AS account_type, a.page_access
 					FROM players p JOIN accounts a ON a.id = p.account_id
-					WHERE p.id = ' . $character_id . ' LIMIT 1')->fetch();
+					WHERE p.id = ? LIMIT 1');
+				$stmt->execute(array($character_id));
+				$target = $stmt->fetch(PDO::FETCH_ASSOC);
 
 				if(!$target)
 				{
-					$notice = '<div class="alert alert-error">Personagem nao encontrado.</div>';
-				}
-				elseif(AdminPanel::isOwnerAccount((int)$target['account_id'], (string)$target['account_name']) && !$actor_owner)
-				{
-					$notice = '<div class="alert alert-error">Somente o Administrador Dono pode alterar personagens da conta Dono.</div>';
-				}
-				elseif((int)$target['group_id'] === 2 || (int)$target['group_id'] === 3 || (int)$target['account_type'] >= 3)
-				{
-					$notice = '<div class="alert alert-error">Personagens Staff nao podem ser convertidos em Tutor.</div>';
+					$notice = '<div class="alert alert-error">Personagem não encontrado.</div>';
 				}
 				else
 				{
-					if($tutor_action === 'promote')
+					$cur_group = (int)$target['group_id'];
+					$target_owner = AdminPanel::isOwnerAccount((int)$target['account_id'], (string)$target['account_name']) || (int)$target['page_access'] >= AdminPanel::PERM_OWNER;
+
+					if($target_owner && !$actor_owner)
 					{
-						$SQL->query('UPDATE players SET group_id = 4 WHERE id = ' . $character_id);
-						syncTutorAccountRole((int)$target['account_id']);
-						$SQL->query("INSERT INTO z_admin_tutor_history (account_id, account_name, action, reason, staff_account_id, staff_name) VALUES (" .
-							(int)$target['account_id'] . ", " . $SQL->quote((string)$target['account_name']) . ", 'promote', " . $SQL->quote($reason) . ", " .
-							$actor_account_id . ", " . $SQL->quote($account_logged->getName()) . ");");
-						AdminPanel::logAction($actor_account_id, 'PROMOTE_TUTOR', 'Tutor promovido: ' . $target['name'] . '. Motivo: ' . $reason, $character_id, true);
-						$notice = '<div class="alert alert-success">' . htmlspecialchars($target['name']) . ' foi promovido a Tutor.</div>';
+						$notice = '<div class="alert alert-error">Somente o Owner pode alterar personagens da conta Owner.</div>';
+					}
+					elseif($cur_group >= AdminPanel::GROUP_GAMEMASTER)
+					{
+						$notice = '<div class="alert alert-error">Personagens da Staff (Game Master, Community Manager, GOD ou GOD Owner) não podem ser alterados pelo módulo de Tutores.</div>';
+					}
+					elseif(!$canManageSenior && ($cur_group === AdminPanel::GROUP_SENIOR_TUTOR || (int)$target['page_access'] >= AdminPanel::PERM_MODERATOR))
+					{
+						$notice = '<div class="alert alert-error">Moderadores só podem gerenciar o cargo Tutor (2) em contas de Player Normal (0).</div>';
 					}
 					else
 					{
-						if((int)$target['group_id'] !== 4)
+						$new_group = $target_role === 'seniortutor'
+							? AdminPanel::GROUP_SENIOR_TUTOR
+							: ($target_role === 'tutor' ? AdminPanel::GROUP_TUTOR : AdminPanel::GROUP_PLAYER);
+
+						if($new_group === $cur_group)
 						{
-							$notice = '<div class="alert alert-error">Somente Tutor ativo pode ser rebaixado.</div>';
+							$notice = '<div class="alert alert-info">O personagem já está com o cargo selecionado.</div>';
 						}
 						else
 						{
-							$SQL->query('UPDATE players SET group_id = 1 WHERE id = ' . $character_id);
-							syncTutorAccountRole((int)$target['account_id']);
-							$SQL->query("INSERT INTO z_admin_tutor_history (account_id, account_name, action, reason, staff_account_id, staff_name) VALUES (" .
-								(int)$target['account_id'] . ", " . $SQL->quote((string)$target['account_name']) . ", 'demote', " . $SQL->quote($reason) . ", " .
-								$actor_account_id . ", " . $SQL->quote($account_logged->getName()) . ");");
-							AdminPanel::logAction($actor_account_id, 'DEMOTE_TUTOR', 'Tutor removido: ' . $target['name'] . '. Motivo: ' . $reason, $character_id, true);
-							$notice = '<div class="alert alert-success">' . htmlspecialchars($target['name']) . ' deixou de ser Tutor.</div>';
+							$SQL->prepare('UPDATE players SET group_id = ? WHERE id = ?')->execute(array($new_group, $character_id));
+							AdminPanel::syncAccountRole((int)$target['account_id'], false);
+							AdminPanel::enqueueOnlineRoleSync($target['name'], $new_group, $account_logged->getName());
+
+							$histAction = $new_group === AdminPanel::GROUP_PLAYER ? 'demote' : ('promote_' . $target_role);
+							$histStmt = $SQL->prepare('INSERT INTO z_admin_tutor_history (account_id, account_name, action, reason, staff_account_id, staff_name) VALUES (?, ?, ?, ?, ?, ?)');
+							$histStmt->execute(array(
+								(int)$target['account_id'],
+								(string)$target['account_name'],
+								$histAction,
+								$reason,
+								$actor_account_id,
+								$account_logged->getName()
+							));
+
+							$newRoleLabel = AdminPanel::getCharacterGroupName($new_group);
+							AdminPanel::logAction($actor_account_id, 'TUTOR_ROLE_CHANGE', 'Personagem ' . $target['name'] . ' definido como ' . $newRoleLabel . '. Motivo: ' . $reason, $character_id, true);
+							$notice = '<div class="alert alert-success"><strong>' . htmlspecialchars($target['name']) . '</strong> agora está como <strong>' . htmlspecialchars($newRoleLabel) . '</strong>.</div>';
 						}
 					}
 				}
@@ -129,7 +135,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			catch(PDOException $e)
 			{
 				AdminPanel::logAction($actor_account_id, 'TUTOR_CHANGE_ERROR', 'Erro ao alterar personagem Tutor: ' . $character_id, $character_id, false);
-				$notice = '<div class="alert alert-error">Nao foi possivel alterar o cargo Tutor.</div>';
+				$notice = '<div class="alert alert-error">Não foi possível alterar o cargo de Tutor.</div>';
 			}
 		}
 	}
@@ -145,54 +151,79 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
 $status_filter = isset($_GET['status_filter']) ? (string)$_GET['status_filter'] : 'all';
 
-$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Tutores</h1><p class="subtitle">Promover ou remover o cargo Tutor por personagem</p></div><div class="admin-content">' . $notice;
-$main_content .= '<div class="alert alert-info">O cargo Tutor pertence ao personagem selecionado e nao invade automaticamente os outros personagens da mesma conta.</div>';
-$main_content .= '<form method="GET" class="search-box" style="margin-bottom:20px"><input type="hidden" name="subtopic" value="adminpanel"><input type="hidden" name="admin_module" value="tutors"><input name="search" value="' . htmlspecialchars($search) . '" placeholder="Buscar personagem ou conta..." class="form-control"><select name="status_filter" class="form-control-small"><option value="all"' . ($status_filter === 'all' ? ' selected' : '') . '>Todos</option><option value="active"' . ($status_filter === 'active' ? ' selected' : '') . '>Tutores</option></select><button class="btn btn-secondary">Filtrar</button></form>';
-$main_content .= '<div class="table-section"><table class="admin-table"><thead><tr><th>Personagem</th><th>Conta</th><th>Cargo atual</th><th>Acao</th></tr></thead><tbody>';
+$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Tutores &amp; Senior Tutors</h1><p class="subtitle">' . ($canManageSenior ? 'Modo Administrador/Owner: Promover ou remover Tutor (2) e Senior Tutor (3)' : 'Modo Moderador: Promover ou remover o cargo Tutor (2) em jogadores normais') . '</p></div><div class="admin-content">' . $notice;
+$main_content .= '<div class="alert alert-info">Os cargos <strong>Tutor (group_id 2)</strong> e <strong>Senior Tutor (group_id 3)</strong> pertencem individualmente ao personagem selecionado e sincronizam automaticamente o tipo da conta no jogo.</div>';
+$main_content .= '<form method="GET" class="search-box" style="margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;">
+	<input type="hidden" name="subtopic" value="adminpanel">
+	<input type="hidden" name="admin_module" value="tutors">
+	<input name="search" value="' . htmlspecialchars($search) . '" placeholder="Buscar personagem ou conta..." class="form-control" style="max-width:280px;">
+	<select name="status_filter" class="form-control-small">
+		<option value="all"' . ($status_filter === 'all' ? ' selected' : '') . '>Todos</option>
+		<option value="active"' . ($status_filter === 'active' ? ' selected' : '') . '>Tutores &amp; Senior Tutors</option>
+		<option value="tutor"' . ($status_filter === 'tutor' ? ' selected' : '') . '>Somente Tutor (2)</option>
+		<option value="seniortutor"' . ($status_filter === 'seniortutor' ? ' selected' : '') . '>Somente Senior Tutor (3)</option>
+	</select>
+	<button class="btn btn-primary">Filtrar</button>
+</form>';
+$main_content .= '<div class="table-section"><table class="admin-table"><thead><tr><th>Personagem</th><th>Conta</th><th>Cargo atual</th><th>Ação</th></tr></thead><tbody>';
 
 try
 {
-	$where = '';
+	$conds = array("p.name NOT LIKE '%Sample%'", 'p.deletion = 0');
 	if($search !== '')
 	{
 		$s = $SQL->quote('%' . $search . '%');
-		$where = ' WHERE p.name LIKE ' . $s . ' OR a.name LIKE ' . $s;
+		$conds[] = '(p.name LIKE ' . $s . ' OR a.name LIKE ' . $s . ')';
 	}
 	if($status_filter === 'active')
-		$where .= ($where === '' ? ' WHERE ' : ' AND ') . 'p.group_id = 4';
+		$conds[] = 'p.group_id IN (2, 3)';
+	elseif($status_filter === 'tutor')
+		$conds[] = 'p.group_id = 2';
+	elseif($status_filter === 'seniortutor')
+		$conds[] = 'p.group_id = 3';
+
+	$where = ' WHERE ' . implode(' AND ', $conds);
 
 	$characters = $SQL->query(
 		'SELECT p.id, p.name, p.group_id, p.account_id, a.name AS account_name, a.type AS account_type, a.page_access
 		 FROM players p JOIN accounts a ON a.id = p.account_id' . $where . '
-		 ORDER BY CASE p.group_id WHEN 1 THEN 1 WHEN 4 THEN 2 WHEN 2 THEN 3 WHEN 3 THEN 4 WHEN 5 THEN 5 ELSE 6 END, p.name ASC LIMIT 300'
+		 ORDER BY CASE p.group_id WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 1 THEN 3 ELSE 4 END, p.name ASC LIMIT 300'
 	)->fetchAll();
 
 	if(!empty($characters))
 	{
 		foreach($characters as $character)
 		{
-			$is_owner = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']);
-			$is_tutor = (int)$character['group_id'] === 4;
-			$is_staff = !$is_owner && ((int)$character['group_id'] === 2 || (int)$character['group_id'] === 3 || (int)$character['account_type'] >= 3);
-			$role = (int)$character['group_id'] === 5 ? 'GOD Owner' : ($is_tutor ? 'Tutor' : (((int)$character['group_id'] === 3) ? 'GOD' : (((int)$character['group_id'] === 2) ? 'Gamemaster' : 'Player')));
+			$gid = (int)$character['group_id'];
+			$is_owner = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']) || (int)$character['page_access'] >= AdminPanel::PERM_OWNER;
+			$is_staff = $gid >= AdminPanel::GROUP_GAMEMASTER;
+			$role = AdminPanel::getCharacterGroupName($gid);
+
+			$canEditRow = (!$is_owner || $actor_owner)
+				&& !$is_staff
+				&& ($canManageSenior || ($gid <= AdminPanel::GROUP_TUTOR && (int)$character['page_access'] < AdminPanel::PERM_MODERATOR));
 
 			$control = '<span class="status-error">Protegido</span>';
-			if((!$is_owner || $actor_owner) && !$is_staff)
+			if($canEditRow)
 			{
-				$action = $is_tutor ? 'demote' : 'promote';
-				$button = $is_tutor ? 'Remover Tutor' : 'Promover a Tutor';
 				$control = '<form method="POST" class="staff-form">
 					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
 					<input type="hidden" name="character_id" value="' . (int)$character['id'] . '">
-					<input type="hidden" name="tutor_action" value="' . $action . '">
-					<input name="reason" type="text" maxlength="255" placeholder="Motivo obrigatorio" class="form-control-small" required>
-					<button type="submit" class="btn btn-secondary" onclick="return confirm(\'Confirmar alteracao do cargo Tutor?\')">' . $button . '</button>
+					<select name="tutor_role" class="form-control-small" required>
+						<option value="player"' . ($gid === AdminPanel::GROUP_PLAYER ? ' selected' : '') . '>1 - Player</option>
+						<option value="tutor"' . ($gid === AdminPanel::GROUP_TUTOR ? ' selected' : '') . '>2 - Tutor</option>';
+				if($canManageSenior)
+					$control .= '<option value="seniortutor"' . ($gid === AdminPanel::GROUP_SENIOR_TUTOR ? ' selected' : '') . '>3 - Senior Tutor</option>';
+				$control .= '</select>
+					<input name="reason" type="text" maxlength="255" placeholder="Motivo obrigatório" class="form-control-small" required>
+					<button type="submit" class="btn btn-secondary" onclick="return confirm(\'Confirmar alteração do cargo Tutor?\')">Aplicar</button>
 				</form>';
 			}
 
 			$main_content .= '<tr><td><strong>' . htmlspecialchars($character['name']) . '</strong></td>
 				<td>' . htmlspecialchars($character['account_name']) . '</td>
-				<td>' . htmlspecialchars($role) . '</td><td>' . $control . '</td></tr>';
+				<td><strong>' . htmlspecialchars($role) . '</strong> <small style="color:#6b543b;">(#' . $gid . ')</small></td>
+				<td>' . $control . '</td></tr>';
 		}
 	}
 	else

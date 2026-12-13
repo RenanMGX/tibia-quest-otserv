@@ -2,6 +2,13 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('character_management'))
+{
+	$main_content .= '<div class="alert alert-error">Você não tem permissão para acessar o módulo de personagens.</div>';
+	return;
+}
+
+$actorPermLevel = (int)$admin_panel->getPermissionLevel();
 $canKick = $admin_panel->hasPermission('kick');
 $canBanAccount = $admin_panel->hasPermission('ban_account');
 $canTeleport = $admin_panel->hasPermission('teleport_temple');
@@ -73,16 +80,24 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			$targetChar = $stmt->fetch();
 		}
 
-		$isProtectedTarget = $targetChar && (
+		$isTargetOwner = $targetChar && (
 			AdminPanel::isOwnerAccount((int)$targetChar['account_id'], (string)$targetChar['account_name']) ||
-			((int)$targetChar['account_access'] >= AdminPanel::PERM_SUPER_ADMIN && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN)
+			(int)$targetChar['account_access'] >= AdminPanel::PERM_OWNER ||
+			(int)$targetChar['group_id'] === AdminPanel::GROUP_GOD_OWNER
 		);
+		$isSameAccount = $targetChar && ((int)$targetChar['account_id'] === (int)$account_logged->getId());
+		$isHigherOrEqualStaff = $targetChar && !$isSuperAdmin && !$isSameAccount && (
+			(int)$targetChar['account_access'] >= $actorPermLevel ||
+			($actorPermLevel < AdminPanel::PERM_ADMIN && (int)$targetChar['group_id'] >= AdminPanel::GROUP_GAMEMASTER) ||
+			((int)$targetChar['group_id'] >= AdminPanel::GROUP_GOD)
+		);
+		$isProtectedTarget = $isTargetOwner || $isHigherOrEqualStaff;
 
 		if($charAction === 'kick_player' && $targetChar)
 		{
-			if(!$canKick)
+			if(!$canKick || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Você não tem permissão para kickar jogadores.</div>';
+				$notice = '<div class="alert alert-error">Você não tem permissão para kickar este personagem (cargo ou conta protegida).</div>';
 			}
 			else
 			{
@@ -136,9 +151,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'teleport_temple' && $targetChar)
 		{
-			if(!$canTeleport)
+			if(!$canTeleport || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Sem permissão para teleportar personagem.</div>';
+				$notice = '<div class="alert alert-error">Sem permissão para teleportar este personagem.</div>';
 			}
 			else
 			{
@@ -150,9 +165,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'clear_skull' && $targetChar)
 		{
-			if(!$canClearSkull)
+			if(!$canClearSkull || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Sem permissão para limpar skull.</div>';
+				$notice = '<div class="alert alert-error">Sem permissão para limpar skull deste personagem.</div>';
 			}
 			else
 			{
@@ -164,9 +179,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'trigger_player_event' && $targetChar)
 		{
-			if(!$canManageEvents)
+			if(!$canManageEvents || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Apenas Administradores podem disparar eventos para personagens.</div>';
+				$notice = '<div class="alert alert-error">Você não possui permissão para disparar eventos para este personagem.</div>';
 			}
 			else
 			{
@@ -248,9 +263,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'manage_coins' && $targetChar)
 		{
-			if(!$canManageCoins)
+			if(!$canManageCoins || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Apenas Administradores podem alterar Premium Coins.</div>';
+				$notice = '<div class="alert alert-error">Você não possui permissão para alterar Premium Coins desta conta.</div>';
 			}
 			else
 			{
@@ -273,9 +288,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'send_items' && $targetChar)
 		{
-			if(!$canSendItems)
+			if(!$canSendItems || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Apenas Administradores podem enviar itens para jogadores.</div>';
+				$notice = '<div class="alert alert-error">Você não possui permissão para enviar itens para este personagem.</div>';
 			}
 			else
 			{
@@ -368,9 +383,9 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'edit_character' && $targetChar)
 		{
-			if(!$canEditChar)
+			if(!$canEditChar || ($isProtectedTarget && !$isSuperAdmin))
 			{
-				$notice = '<div class="alert alert-error">Apenas Administradores podem editar atributos do personagem.</div>';
+				$notice = '<div class="alert alert-error">Você não possui permissão para editar atributos deste personagem.</div>';
 			}
 			else
 			{
@@ -412,6 +427,17 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 					{
 						if(!empty($res['changed']))
 						{
+							$updatedStmt = $SQL->prepare('SELECT id, name, account_id, group_id FROM players WHERE id = ? LIMIT 1');
+							$updatedStmt->execute(array($targetCharId));
+							$updatedPlayer = $updatedStmt->fetch(PDO::FETCH_ASSOC);
+							if($updatedPlayer)
+							{
+								AdminPanel::syncAccountRole((int)$updatedPlayer['account_id'], false);
+								if((int)$updatedPlayer['account_id'] !== (int)$rawPlayer['account_id'])
+									AdminPanel::syncAccountRole((int)$rawPlayer['account_id'], false);
+								if((int)$updatedPlayer['group_id'] !== (int)$rawPlayer['group_id'])
+									AdminPanel::enqueueOnlineRoleSync($updatedPlayer['name'], (int)$updatedPlayer['group_id'], $account_logged->getName());
+							}
 							AdminPanel::logAction($account_logged->getId(), 'EDIT_CHARACTER_FULL_DB', 'Char ' . $rawPlayer['name'] . ' (ID ' . $targetCharId . '): ' . $res['log_summary'], $targetCharId, true);
 							$notice = '<div class="alert alert-success">Tabela <code>players</code> atualizada para <strong>' . htmlspecialchars($rawPlayer['name']) . '</strong> (' . count($res['changed']) . ' coluna(s) alterada(s)).<br><small>' . htmlspecialchars($res['log_summary']) . '</small></div>';
 						}
@@ -490,7 +516,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 $main_content .= '<div class="admin-container">
 	<div class="admin-header">
 		<h1>Gerenciar Personagens</h1>
-		<p class="subtitle">' . ($isSuperAdmin ? 'Modo Super Admin (9999): Acesso completo a todas as colunas do banco de dados, moderação, Coins e envio de itens' : ($canManageCoins ? 'Modo Administrador: Moderação completa, Premium Coins, envio de itens e banimento por IP' : 'Modo Moderador: Consulta, Kick, Banimento de Conta, Templo e Skull')) . '</p>
+		<p class="subtitle">' . ($isSuperAdmin ? 'Modo Owner (9999): Acesso completo a todas as colunas do banco de dados, cargos (1..7), moderação, Coins e envio de itens' : ($canManageCoins ? 'Modo Administrador (100): Moderação completa, edição de atributos/VIP, Premium Coins, envio de itens e banimento por IP' : 'Modo Moderador (50): Consulta, Kick, Banimento de Conta, Templo e Remover Skull em jogadores normais')) . '</p>
 	</div>
 	<div class="admin-content">' . $notice;
 
@@ -521,10 +547,11 @@ if($manageCharId > 0)
 			<a href="?subtopic=adminpanel&amp;admin_module=accounts&amp;account_action=edit&amp;account_id=' . (int)$char['account_id'] . '" class="btn btn-secondary">Abrir Conta: ' . htmlspecialchars($char['account_name']) . '</a>
 		</div>';
 
+		$charRoleLabel = AdminPanel::getCharacterGroupName((int)$char['group_id']);
 		$main_content .= '<div class="table-section" style="padding:12px;background:#fdf9f1;border:1px solid #d4c0a1;border-radius:6px;">
-			<h2 style="margin:0 0 6px;">' . htmlspecialchars($char['name']) . ' <small style="font-weight:normal;color:#6b543b;">(' . htmlspecialchars($vocName) . ' &bull; Level ' . (int)$char['level'] . ' &bull; ID #' . (int)$char['id'] . ')</small></h2>
+			<h2 style="margin:0 0 6px;">' . htmlspecialchars($char['name']) . ' <small style="font-weight:normal;color:#6b543b;">(' . htmlspecialchars($charRoleLabel) . ' &bull; ' . htmlspecialchars($vocName) . ' &bull; Level ' . (int)$char['level'] . ' &bull; ID #' . (int)$char['id'] . ')</small></h2>
 			<div class="admin-summary-grid">
-				<div class="admin-summary-card"><span class="label">Conta</span><span class="value">' . htmlspecialchars($char['account_name']) . '</span></div>
+				<div class="admin-summary-card"><span class="label">Conta &amp; Cargo</span><span class="value">' . htmlspecialchars($char['account_name']) . ' &bull; ' . htmlspecialchars($charRoleLabel) . ' (#' . (int)$char['group_id'] . ')</span></div>
 				<div class="admin-summary-card"><span class="label">Status</span><span class="value">' . ($char['online_status'] ? '<span class="status-success">Online</span>' : '<span class="status-error">Offline</span>') . ($char['is_banned'] ? ' <span class="status-error">(Banida)</span>' : '') . '</span></div>
 				<div class="admin-summary-card"><span class="label">Saldo no Banco</span><span class="value">' . number_format((float)$char['balance'], 0, ',', '.') . ' gp</span></div>
 				<div class="admin-summary-card"><span class="label">Coins &amp; VIP</span><span class="value">' . (int)$char['premium_points'] . ' pts &bull; ' . (int)$char['premdays'] . 'd VIP</span></div>
@@ -532,11 +559,25 @@ if($manageCharId > 0)
 			</div>
 		</div>';
 
-		$defaultTab = $isSuperAdmin ? 'edit' : 'moderation';
-		$activeTab = isset($_GET['tab']) && in_array($_GET['tab'], array('edit', 'rewards', 'moderation'), true) ? $_GET['tab'] : $defaultTab;
+		$charIsOwner = AdminPanel::isOwnerAccount((int)$char['account_id'], (string)$char['account_name']) || (int)$char['account_access'] >= AdminPanel::PERM_OWNER || (int)$char['group_id'] === AdminPanel::GROUP_GOD_OWNER;
+		$charSameAcc = ((int)$char['account_id'] === (int)$account_logged->getId());
+		$charProtected = !$isSuperAdmin && (
+			$charIsOwner ||
+			(!$charSameAcc && (int)$char['account_access'] >= $actorPermLevel) ||
+			($actorPermLevel < AdminPanel::PERM_ADMIN && (int)$char['group_id'] >= AdminPanel::GROUP_GAMEMASTER) ||
+			(!$charSameAcc && (int)$char['group_id'] >= AdminPanel::GROUP_GOD)
+		);
 
-		$main_content .= '<div class="admin-subtabs" id="charManageTabs">
-			<button type="button" class="admin-subtab-btn' . ($activeTab === 'edit' ? ' is-active' : '') . '" data-tab="edit">' . ($isSuperAdmin ? 'Editar Personagem (Todas as Colunas)' : 'Editar Personagem') . '</button>';
+		$canShowEditTab = ($isSuperAdmin || ($canEditChar && !$charProtected));
+		$defaultTab = $canShowEditTab ? 'edit' : 'moderation';
+		$allowedTabs = array('moderation');
+		if($canShowEditTab) $allowedTabs[] = 'edit';
+		if($canManageCoins || $canManageEvents || $canSendItems) $allowedTabs[] = 'rewards';
+		$activeTab = (isset($_GET['tab']) && in_array($_GET['tab'], $allowedTabs, true)) ? $_GET['tab'] : $defaultTab;
+
+		$main_content .= '<div class="admin-subtabs" id="charManageTabs">';
+		if($canShowEditTab)
+			$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'edit' ? ' is-active' : '') . '" data-tab="edit">' . ($isSuperAdmin ? 'Editar Personagem (Todas as Colunas)' : 'Editar Personagem') . '</button>';
 		if($canManageCoins || $canManageEvents || $canSendItems)
 			$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'rewards' ? ' is-active' : '') . '" data-tab="rewards">Eventos, Coins &amp; Itens</button>';
 		$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'moderation' ? ' is-active' : '') . '" data-tab="moderation">Moderação &amp; Segurança</button>
@@ -569,14 +610,7 @@ if($manageCharId > 0)
 						'select_options' => array(
 							'vocation' => $vocations,
 							'sex' => array(0 => 'Feminino', 1 => 'Masculino'),
-							'group_id' => array(
-								1 => 'Player',
-								2 => 'Tutor',
-								3 => 'Senior Tutor',
-								4 => 'Gamemaster',
-								5 => 'Community Manager',
-								6 => 'God / Admin'
-							)
+							'group_id' => AdminPanel::getCharacterGroups()
 						)
 					)
 				);
@@ -603,7 +637,7 @@ if($manageCharId > 0)
 					<button type="submit" class="btn btn-primary">Salvar Alterações</button>
 				</form>
 			</div>';
-			$main_content .= '<div class="dbe-info-banner"><strong>Nota:</strong> O Editor Completo de todas as colunas do banco de dados é exclusivo para o perfil <strong>Super Admin (9999)</strong>. Seu nível atual de acesso é <strong>' . (int)$admin_panel->getPermissionLevel() . '</strong>.</div>';
+			$main_content .= '<div class="dbe-info-banner"><strong>Nota:</strong> O Editor Completo de todas as colunas do banco de dados é exclusivo para o perfil <strong>Owner (9999)</strong>. Seu nível atual de acesso é <strong>' . (int)$admin_panel->getPermissionLevel() . '</strong>.</div>';
 		}
 		else
 		{
@@ -772,11 +806,15 @@ if($manageCharId > 0)
 
 		// ==================== ABA 3: MODERAÇÃO & SEGURANÇA ====================
 		$main_content .= '<div class="admin-subtab-panel' . ($activeTab === 'moderation' ? ' is-active' : '') . '" data-tab-panel="moderation">';
+		if($charProtected)
+		{
+			$main_content .= '<div class="alert alert-info">Este personagem pertence a uma conta/cargo de nível igual ou superior ao seu e está protegido contra ações de moderação.</div>';
+		}
 		$main_content .= '<div class="table-section">
 			<h3>Ações de Moderação</h3>
 			<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">';
 
-		if($canKick)
+		if($canKick && !$charProtected)
 		{
 			$main_content .= '<form method="post" style="margin:0;">
 				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
@@ -785,7 +823,7 @@ if($manageCharId > 0)
 				<button type="submit" class="btn btn-danger">Kickar Jogador (Online)</button>
 			</form>';
 		}
-		if($canTeleport)
+		if($canTeleport && !$charProtected)
 		{
 			$main_content .= '<form method="post" style="margin:0;">
 				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
@@ -794,7 +832,7 @@ if($manageCharId > 0)
 				<button type="submit" class="btn btn-secondary">Teleportar ao Templo</button>
 			</form>';
 		}
-		if($canClearSkull)
+		if($canClearSkull && !$charProtected)
 		{
 			$main_content .= '<form method="post" style="margin:0;">
 				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
@@ -805,7 +843,7 @@ if($manageCharId > 0)
 		}
 		$main_content .= '</div>';
 
-		if($canBanAccount)
+		if($canBanAccount && !$charProtected && !$charSameAcc && !$charIsOwner)
 		{
 			if($char['is_banned'])
 			{
@@ -831,7 +869,7 @@ if($manageCharId > 0)
 		}
 		$main_content .= '</div>';
 
-		if($canBanIp)
+		if($canBanIp && !$charProtected && !$charIsOwner)
 		{
 			$main_content .= '<div class="table-section">
 				<h3>Banimento por IP (Último IP: ' . htmlspecialchars($charIpReadable) . ')</h3>
@@ -858,8 +896,7 @@ if($manageCharId > 0)
 			$main_content .= '</div></div>';
 		}
 
-		$charProtected = AdminPanel::isOwnerAccount((int)$char['account_id'], (string)$char['account_name']) || ((int)$char['account_access'] >= AdminPanel::PERM_SUPER_ADMIN && !$isSuperAdmin);
-		if($canDeleteChar && !$charProtected)
+		if($canDeleteChar && !$charProtected && !$charIsOwner)
 		{
 			$main_content .= '<div class="table-section" style="border:1px solid #e57373;background:#fff6f5;padding:12px;border-radius:6px;margin-top:14px;">
 				<h3 style="color:#c0392b;margin-top:0;">Zona de Perigo &mdash; Apagar Personagem</h3>
@@ -919,7 +956,7 @@ else
 		$total_pages = max(1, (int)ceil($total / $per_page));
 
 		$characters = $SQL->query(
-			'SELECT p.id, p.name, p.level, p.vocation, p.town_id, p.lastlogin, p.lastip, p.account_id, a.name AS account_name, a.type AS account_type, a.page_access AS account_access, a.premium_points,
+			'SELECT p.id, p.name, p.group_id, p.level, p.vocation, p.town_id, p.lastlogin, p.lastip, p.account_id, a.name AS account_name, a.type AS account_type, a.page_access AS account_access, a.premium_points,
 			 EXISTS(SELECT 1 FROM players_online po WHERE po.player_id = p.id) AS online_status,
 			 EXISTS(SELECT 1 FROM account_bans b WHERE b.account_id = a.id AND (b.expires_at = 0 OR b.expires_at > UNIX_TIMESTAMP())) AS is_banned
 			 FROM players p
@@ -969,8 +1006,10 @@ else
 			$vocation = isset($vocations[(int)$character['vocation']]) ? $vocations[(int)$character['vocation']] : (string)$character['vocation'];
 			$ipStr = ((int)$character['lastip'] !== 0) ? long2ip((int)$character['lastip']) : '-';
 
+			$charGroup = (int)$character['group_id'];
+			$charGroupBadge = $charGroup > 1 ? (' <span class="status-success" style="font-size:11px;">[' . htmlspecialchars(AdminPanel::getCharacterGroupName($charGroup)) . ']</span>') : '';
 			$main_content .= '<tr>
-				<td><strong>' . ($character['account_type'] == 2 ? '[Tutor] ' : '') . htmlspecialchars($character['name']) . '</strong></td>
+				<td><strong>' . htmlspecialchars($character['name']) . '</strong>' . $charGroupBadge . '</td>
 				<td>' . htmlspecialchars($character['account_name']) . '<br><small>Coins: <strong>' . (int)$character['premium_points'] . '</strong></small></td>
 				<td>Lvl ' . (int)$character['level'] . '<br><small>' . htmlspecialchars($vocation) . '</small></td>
 				<td><code>' . htmlspecialchars($ipStr) . '</code></td>
@@ -978,7 +1017,16 @@ else
 				<td style="white-space:nowrap;">
 					<a class="btn btn-primary" style="padding:4px 9px;font-size:11px;text-decoration:none;" href="?subtopic=adminpanel&amp;admin_module=character_management&amp;manage_char=' . (int)$character['id'] . '">Gerenciar</a>';
 
-			if($character['online_status'] && $canKick)
+			$rowIsOwner = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']) || (int)$character['account_access'] >= AdminPanel::PERM_OWNER || $charGroup === AdminPanel::GROUP_GOD_OWNER;
+			$rowSameAcc = ((int)$character['account_id'] === (int)$account_logged->getId());
+			$rowProtected = !$isSuperAdmin && (
+				$rowIsOwner ||
+				(!$rowSameAcc && (int)$character['account_access'] >= $actorPermLevel) ||
+				($actorPermLevel < AdminPanel::PERM_ADMIN && $charGroup >= AdminPanel::GROUP_GAMEMASTER) ||
+				(!$rowSameAcc && $charGroup >= AdminPanel::GROUP_GOD)
+			);
+
+			if($character['online_status'] && $canKick && !$rowProtected)
 			{
 				$main_content .= ' <form method="post" style="display:inline;margin:0;">
 					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
@@ -987,8 +1035,7 @@ else
 					<button type="submit" class="btn btn-danger" style="padding:4px 8px;font-size:11px;">Kick</button>
 				</form>';
 			}
-			$rowProtected = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']) || ((int)$character['account_access'] >= AdminPanel::PERM_SUPER_ADMIN && $admin_panel->getPermissionLevel() < AdminPanel::PERM_SUPER_ADMIN);
-			if($canDeleteChar && !$rowProtected)
+			if($canDeleteChar && !$rowProtected && !$rowIsOwner)
 			{
 				$main_content .= ' <form method="post" style="display:inline;margin:0;">
 					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">

@@ -1,10 +1,12 @@
 <?php
-function envValue($name, $default = '') {
+function envValue($name, $default = '')
+{
 	$value = getenv($name);
 	return $value !== false && $value !== '' ? $value : $default;
 }
 
-function envBool($name, $default = false) {
+function envBool($name, $default = false)
+{
 	$value = getenv($name);
 	if ($value === false) {
 		return $default;
@@ -12,7 +14,8 @@ function envBool($name, $default = false) {
 	return filter_var($value, FILTER_VALIDATE_BOOLEAN);
 }
 
-function envInt($name, $default) {
+function envInt($name, $default)
+{
 	$value = getenv($name);
 	return ($value !== false && $value !== '' && is_numeric($value)) ? (int) $value : $default;
 }
@@ -97,7 +100,8 @@ $config['site']['guild_description_lines_limit'] = 6;
 $config['site']['guild_motd_chars_limit'] = 250;
 
 # PAGE: adminpanel.php
-$config['site']['access_admin_panel'] = envInt('ADMIN_TYPE', 100);
+$config['site']['access_admin_panel'] = 50;
+$config['site']['access_shop_admin'] = 100;
 
 # PAGE: latestnews.php
 $config['site']['news_limit'] = 6;
@@ -106,10 +110,10 @@ $config['site']['news_limit'] = 6;
 $config['site']['last_deaths_limit'] = 40;
 
 # PAGE: team.php
-$config['site']['groups_support'] = array(2, 3, 4, 5, 6);
+$config['site']['groups_support'] = array(2, 3, 4, 5, 6, 7);
 
 # PAGE: highscores.php
-$config['site']['groups_hidden'] = array(2, 3, 4, 5, 6);
+$config['site']['groups_hidden'] = array(2, 3, 4, 5, 6, 7);
 $config['site']['accounts_hidden'] = array(1);
 
 # PAGE: shopsystem.php
@@ -167,7 +171,7 @@ $config['mercadopago']['environment'] = envValue('MERCADOPAGO_ENVIRONMENT', 'tes
 #! Informa��es do pagamento com caixa economica federal !#
 $config['site']['CaixaCont'] = "
 MEIO DE PAGAMENTO DESATIVADO
-"; 
+";
 
 # Se��es Shop Gesior Premium
 $config['site']['shop_categories'] = array(
@@ -175,12 +179,12 @@ $config['site']['shop_categories'] = array(
 	"Items Vips" => array("id" => 1, "description" => "Armas Umbral Master, reliquias lendarias e equipamentos exclusivos de alto prestigio.", "new" => 1, "enabled" => true),
 	#ITEMS NORMAIS
 	"Itens" => array("id" => 2, "description" => "Sets Endgame e armas top-tier para dominar qualquer hunt.", "new" => 0, "enabled" => true),
-    #UTILITARIOS
-    "Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
+	#UTILITARIOS
+	"Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
 	#Montarias
-    "Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
+	"Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
 	#Outfits
-    "Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
+	"Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
 );
 
 # Admin Panel Config

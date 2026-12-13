@@ -4,6 +4,9 @@ if(!defined('INITIALIZED'))
 
 require_once __DIR__ . '/../system/outfit_helper.php';
 
+if(class_exists('AdminPanel'))
+	AdminPanel::ensureRoleAlignment();
+
 try
 {
 	$SQL->query("CREATE TABLE IF NOT EXISTS z_staff_web_visibility (
@@ -26,20 +29,26 @@ $main_content .= '
 .staff-role-heading { display:flex; align-items:center; gap:9px; margin:0 0 10px; min-height:28px; padding:9px 12px; color:#fff; border:1px solid rgba(50,35,20,.55); border-radius:5px; box-shadow:inset 0 1px rgba(255,255,255,.18),0 2px 4px rgba(70,50,30,.12); text-shadow:0 1px 1px rgba(0,0,0,.45); }
 .staff-role-heading small { opacity:.92; font-weight:normal; text-shadow:0 1px 1px rgba(0,0,0,.4); }
 .staff-role-tutor .staff-role-heading { background:linear-gradient(180deg,#6f8d69,#4f694b); }
+.staff-role-seniortutor .staff-role-heading { background:linear-gradient(180deg,#5b8272,#3e5d50); }
 .staff-role-gm .staff-role-heading { background:linear-gradient(180deg,#71858d,#4d626a); }
-.staff-role-admin .staff-role-heading { background:linear-gradient(180deg,#9a6655,#75503f); }
+.staff-role-cm .staff-role-heading { background:linear-gradient(180deg,#7a688c,#564766); }
+.staff-role-god .staff-role-heading { background:linear-gradient(180deg,#9a6655,#75503f); }
 .staff-role-owner .staff-role-heading { background:linear-gradient(180deg,#a99055,#786239); }
 .staff-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; }
 .staff-card { position:relative; min-width:0; display:flex; align-items:center; gap:12px; min-height:128px; padding:12px; background:linear-gradient(135deg,#f7edcf 0%,#ead1a5 100%); border:2px solid #806d58; border-radius:7px; box-shadow:0 3px 7px rgba(75,57,39,.16),inset 0 0 0 2px rgba(255,248,220,.82); box-sizing:border-box; overflow:hidden; }
 .staff-card-tutor { border-color:#71836a; }
+.staff-card-seniortutor { border-color:#5b7d6e; }
 .staff-card-gm { border-color:#667982; }
-.staff-card-admin { border-color:#80604f; }
+.staff-card-cm { border-color:#726082; }
+.staff-card-god { border-color:#80604f; }
 .staff-card-owner { border-color:#98824f; box-shadow:0 4px 9px rgba(75,57,39,.22),inset 0 0 0 2px #fff0b8; }
 .staff-outfit { position:relative; width:86px; height:96px; flex:0 0 86px; display:block; overflow:hidden; border:2px solid #8a7458; border-radius:8px 8px 5px 5px; background:radial-gradient(circle at 50% 74%,#fffbea 0,#ead3a5 58%,#c7a66d 100%); box-shadow:inset 0 0 0 3px #f8ecc9,0 2px 5px rgba(72,51,31,.22); }
 .staff-outfit:before { content:""; position:absolute; left:11px; right:11px; bottom:-7px; height:18px; border:1px solid rgba(91,69,45,.25); border-radius:50%; background:rgba(103,79,48,.14); }
 .staff-card-tutor .staff-outfit { border-color:#65795f; }
+.staff-card-seniortutor .staff-outfit { border-color:#527364; }
 .staff-card-gm .staff-outfit { border-color:#647985; }
-.staff-card-admin .staff-outfit { border-color:#7b5a4c; }
+.staff-card-cm .staff-outfit { border-color:#6a587a; }
+.staff-card-god .staff-outfit { border-color:#7b5a4c; }
 .staff-card-owner .staff-outfit { border:3px double #a88943; background:radial-gradient(circle at 50% 74%,#fffbe8 0,#efdba7 58%,#c3a45d 100%); box-shadow:inset 0 0 0 3px #fff3c5,0 3px 7px rgba(91,68,34,.28); }
 .staff-outfit img { position:absolute; z-index:1; left:50%; bottom:10px; width:76px; height:76px; max-width:none; max-height:none; image-rendering:auto; transform:translateX(-72%); filter:drop-shadow(0 2px 3px rgba(60,40,20,.28)); pointer-events:none; }
 .staff-card-body { min-width:0; flex:1; }
@@ -61,8 +70,8 @@ $main_content .= '
 }
 </style>
 <div class="staff-page-intro">
-	<h2>Equipe oficial do servidor</h2>
-	<p>Conheca os responsáveis pelos canais oficiais, pela moderação e pelo suporte. Use o perfil do personagem ou o canal de ajuda do servidor para entrar em contato.</p>
+	<h2>Equipe Oficial do Servidor</h2>
+	<p>Conheça os responsáveis pelos canais oficiais, pela moderação, pela comunidade e pela administração do servidor. Use o perfil do personagem ou o canal Help dentro do jogo para entrar em contato.</p>
 </div>';
 
 try
@@ -75,57 +84,59 @@ try
 		JOIN accounts a ON a.id=p.account_id
 		WHERE p.name NOT LIKE '%Sample%'
 			AND p.deletion=0
-			AND (
-				p.group_id=5 OR p.group_id=3 OR p.group_id=2 OR p.group_id=4
-			)
+			AND p.group_id IN (2, 3, 4, 5, 6, 7)
 			AND NOT EXISTS(SELECT 1 FROM z_staff_web_visibility v WHERE v.account_id=a.id AND v.hidden=1)
-		ORDER BY CASE
-			WHEN p.group_id=5 THEN 1
-			WHEN p.group_id=3 THEN 2
-			WHEN p.group_id=2 THEN 3
-			WHEN p.group_id=4 THEN 4
-			ELSE 5
-		END, p.name ASC
+		ORDER BY p.group_id DESC, p.name ASC
 	");
 	if(!$query)
 		throw new RuntimeException('Could not load staff members');
 	$members = $query->fetchAll();
 
+	$groupToRole = array(
+		7 => 'GOD Owner',
+		6 => 'GOD',
+		5 => 'Community Manager',
+		4 => 'Game Master',
+		3 => 'Senior Tutor',
+		2 => 'Tutor'
+	);
+
 	$roles = array();
 	foreach($members as $member)
 	{
-		if((int)$member['group_id'] === 5)
-			$role = 'Administrador Dono';
-		elseif((int)$member['group_id'] === 3)
-			$role = 'Administrador';
-		elseif((int)$member['group_id'] === 2)
-			$role = 'Game Master';
-		elseif((int)$member['group_id'] === 4)
-			$role = 'Tutores';
-		$roles[$role][] = $member;
+		$gid = (int)$member['group_id'];
+		if(isset($groupToRole[$gid]))
+			$roles[$groupToRole[$gid]][] = $member;
 	}
 
 	$roleDescriptions = array(
-		'Tutores' => 'Recebem e orientam novos jogadores, explicam mecânicas básicas, ajudam a compreender o funcionamento do servidor e encaminham dúvidas mais complexas para a equipe adequada.',
-		'Game Master' => 'Monitoram o comportamento dos jogadores, moderam a comunidade, organizam e acompanham eventos, investigam ocorrências e aplicam as regras do jogo de forma justa e imparcial.',
-		'Administrador' => 'Coordenam o suporte avançado, auxiliam a equipe operacional, analisam problemas técnicos e administrativos e tomam medidas necessárias para manter o servidor seguro e organizado.',
-		'Administrador Dono' => 'Direciona a administração geral do servidor, define políticas, aprova mudanças estratégicas, supervisiona a equipe e é responsável pelas decisões e configurações finais.'
+		'Tutor' => 'Recebem e orientam jogadores no canal Help, explicam mecânicas básicas do servidor e encaminham dúvidas avançadas para a equipe.',
+		'Senior Tutor' => 'Supervisionam o canal Help e canais públicos, auxiliam e orientam novos Tutores e apoiam a triagem de dúvidas e relatos da comunidade.',
+		'Game Master' => 'Monitoram o cumprimento das regras dentro do jogo, moderam condutas inadequadas, investigam ocorrências e conduzem raids.',
+		'Community Manager' => 'Coordenam a equipe de Tutores, acompanham reports de suporte, organizam eventos e fazem a ponte entre comunidade e administração.',
+		'GOD' => 'Responsáveis pela administração técnica e operacional dentro do jogo, manutenção da estabilidade, eventos especiais e suporte avançado.',
+		'GOD Owner' => 'Dono do servidor. Direciona a administração geral, define políticas e configurações finais e supervisiona toda a equipe.'
 	);
 
 	$roleClasses = array(
-		'Tutores' => 'tutor',
+		'Tutor' => 'tutor',
+		'Senior Tutor' => 'seniortutor',
 		'Game Master' => 'gm',
-		'Administrador' => 'admin',
-		'Administrador Dono' => 'owner'
-	);
-	$roleAreas = array(
-		'Tutores' => 'Boas-vindas, orientação e suporte inicial',
-		'Game Master' => 'Moderação, eventos e aplicação das regras',
-		'Administrador' => 'Suporte avançado, operações e gestão',
-		'Administrador Dono' => 'Direção geral e configurações finais'
+		'Community Manager' => 'cm',
+		'GOD' => 'god',
+		'GOD Owner' => 'owner'
 	);
 
-	foreach(array('Administrador Dono', 'Administrador', 'Game Master', 'Tutores') as $role)
+	$roleAreas = array(
+		'Tutor' => 'Orientação inicial e canal Help',
+		'Senior Tutor' => 'Supervisão do Help e apoio aos Tutores',
+		'Game Master' => 'Moderação in-game e aplicação das regras',
+		'Community Manager' => 'Gestão da comunidade, reports e eventos',
+		'GOD' => 'Administração técnica e operacional in-game',
+		'GOD Owner' => 'Direção geral e propriedade do servidor'
+	);
+
+	foreach(array('GOD Owner', 'GOD', 'Community Manager', 'Game Master', 'Senior Tutor', 'Tutor') as $role)
 	{
 		if(empty($roles[$role]))
 			continue;
@@ -136,7 +147,7 @@ try
 			' <small>' . htmlspecialchars($roleDescriptions[$role]) . '</small></h3>
 			<div class="staff-grid">';
 
-		foreach($roles[$role] as $index => $member)
+		foreach($roles[$role] as $member)
 		{
 			$status = $member['is_online']
 				? '<span class="staff-status online">Online</span>'
@@ -154,7 +165,7 @@ try
 				true
 			);
 			$outfit = '<img src="' . htmlspecialchars($outfitImgUrl) . '" alt="Outfit de ' . htmlspecialchars($display_name) . '">';
-			$availability = $member['is_online'] ? 'Disponivel agora' : 'Atendimento offline';
+			$availability = $member['is_online'] ? 'Disponível agora' : 'Atendimento offline';
 
 			$main_content .= '<article class="staff-card staff-card-' . $roleClass . '">
 				<div class="staff-outfit">' . $outfit . '</div>
@@ -163,7 +174,7 @@ try
 					' . $status . '
 					<div class="staff-card-details">
 						<div class="staff-detail">
-							<span class="staff-detail-label">Area de atuacao</span>
+							<span class="staff-detail-label">Área de atuação</span>
 							<span class="staff-detail-value">' . htmlspecialchars($roleAreas[$role]) . '</span>
 						</div>
 						<div class="staff-detail">

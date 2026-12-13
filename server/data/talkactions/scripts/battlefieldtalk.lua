@@ -2,7 +2,7 @@ function onSay(player, words, param, channel)
 	if not player:getGroup():getAccess() then
 		return true
 	end
-	if player:getAccountType() < ACCOUNT_TYPE_GOD then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return false
 	end
 	if(param == '')then

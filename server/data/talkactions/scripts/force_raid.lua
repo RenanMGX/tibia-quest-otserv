@@ -1,10 +1,6 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
 		return true
-	end
-
-	if player:getAccountType() < ACCOUNT_TYPE_GAMEMASTER then
-		return false
 	end
 
 	logCommand(player, words, param)

@@ -19,7 +19,7 @@ function onStepIn(creature, item, position, fromPosition)
 	return false
     end	
 	
-	if player:getGroup():getId() >= 3 then
+	if player:getGroup():getAccess() then
 		return player:teleportTo(_Lib_Battle_Info2.TeamOne2.pos2)
 	end
 

@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="iso-8859-1"?>
 <talkactions>
-	<!-- Gods -->
+	<!-- GOD Owner (Exclusivo do Dono do Servidor) -->
+	<talkaction words="/lua" separator=" " level="owner" script="lua.lua" description="Executa um trecho de código Lua diretamente no servidor (exclusivo GOD Owner)." />
+	<talkaction words="/emptyhouses" level="owner" script="emptyhouses.lua" description="Remove todos os donos e listas de acesso de todas as houses do servidor (exclusivo GOD Owner)." />
+	<talkaction words="/addgm" separator=" " level="owner" script="add_gm.lua" description="Promove um Senior Tutor online ao cargo de Game Master (exclusivo GOD Owner)." />
+
+	<!-- GOD -->
 	<talkaction words="/addskill" separator=" " level="god" script="add_skill.lua" description="Adiciona níveis de skill (club, sword, axe, dist, shield, fish, magic ou level) a um jogador online." />
 	<talkaction words="/r" separator=" " level="god" script="removething.lua" description="Remove o item ou criatura no tile à sua frente (pode informar quantidade)." />
 	<talkaction words="/chameleon" separator=" " level="god" script="chameleon.lua" description="Altera sua aparência temporariamente para a de um item pelo ID ou nome." />
-	<talkaction words="/clean" level="god" script="clean.lua" description="Limpa itens soltos no chão de todo o mapa e informa a quantidade removida." />
-	<talkaction words="/closeserver" separator=" " level="god" script="closeserver.lua" description="Fecha o servidor para novas conexões (use 'shutdown' como parâmetro para desligar o servidor)." />
-	<talkaction words="/save" level="god" script="save.lua" description="Salva o estado atual do servidor imediatamente (ou agenda salvamentos periódicos em minutos)." />
-	<talkaction words="/i" separator=" " level="god" script="create_item.lua" description="Cria um item pelo ID ou nome no seu inventário (pode informar quantidade)." />
-	<talkaction words="/ghost" level="god" script="ghost.lua" description="Ativa ou desativa o modo invisível (ghost) dentro do jogo." />
-	<talkaction words="/hide" level="god" script="hide.lua" description="Oculta ou exibe sua barra de vida/nome para outros jogadores." />
-	<talkaction words="/mccheck" level="god" script="mccheck.lua" description="Lista jogadores conectados que estão compartilhando o mesmo endereço IP (Multi-Client)." />
+	<talkaction words="/closeserver" separator=" " level="god" script="closeserver.lua" description="Fecha o servidor para novas conexões (o parâmetro 'shutdown' é exclusivo de GOD Owner)." />
 	<talkaction words="/openserver" level="god" script="openserver.lua" description="Reabre o servidor para novas conexões de jogadores." />
+	<talkaction words="/i" separator=" " level="god" script="create_item.lua" description="Cria um item pelo ID ou nome no seu inventário (pode informar quantidade)." />
 	<talkaction words="/reload" separator=" " level="god" script="reload.lua" description="Recarrega scripts e configurações do servidor em tempo real (ex: actions, talkactions, monsters, all)." />
-	<talkaction words="/raid" separator=" " level="gm" script="force_raid.lua" description="Inicia manualmente uma raid configurada pelo nome." />
 	<talkaction words="/owner" separator=" " level="god" script="owner.lua" description="Define ou remove o dono da house em que você está pisando." />
 	<talkaction words="/m" separator=" " level="god" script="place_monster.lua" description="Invoca um monstro pelo nome na posição à sua frente." />
 	<talkaction words="/s" separator=" " level="god" script="place_npc.lua" description="Invoca um NPC pelo nome na posição à sua frente." />
@@ -22,15 +21,21 @@
 	<talkaction words="/removeach" separator=" " level="god" script="achievements.lua" description="Remove um achievement (conquista) de um jogador online." />
 	<talkaction words="/set" separator=" " level="god" script="setstorage.lua" description="Define o valor de uma storage key em um jogador online (/set jogador, key, valor)." />
 	<talkaction words="/get" separator=" " level="god" script="getstorage.lua" description="Consulta o valor de uma storage key de um jogador online (/get jogador, key)." />
-	<talkaction words="/reportadm" separator=" " level="god" script="reportadm.lua" description="Gerencia reports de suporte no banco de dados (fechar ou recompensar reports)." />
-	<talkaction words="/addgm" separator=" " level="god" script="add_gm.lua" description="Promove um Senior Tutor online ao cargo de Gamemaster." />
 	<talkaction words="/attr" separator=" " level="god" script="attributes.lua" description="Edita atributos do item ou criatura à sua frente (aid, desc, name, attack, defense, armor, etc.)." />
-	<talkaction words="/emptyhouses" level="god" script="emptyhouses.lua" description="Remove todos os donos e listas de acesso de todas as houses do servidor." />
 	<talkaction words="/rmc" separator=" " level="god" script="remove_creature_by_id.lua" description="Remove uma criatura próxima pelo seu ID numérico." />
 	<talkaction words="/rmcn" separator=" " level="god" script="remove_creature_by_name.lua" description="Remove uma criatura próxima pelo nome exato." />
 
-	<!-- Gamemasters -->
-	<talkaction words="/ban" separator=" " level="gm" script="ban.lua" description="Bane a conta de um jogador por um período e motivo informados." />
+	<!-- Community Manager -->
+	<talkaction words="/clean" level="cm" script="clean.lua" description="Limpa itens soltos no chão de todo o mapa e informa a quantidade removida." />
+	<talkaction words="/save" level="cm" script="save.lua" description="Salva o estado atual do servidor imediatamente (ou agenda salvamentos periódicos em minutos)." />
+	<talkaction words="/mccheck" level="cm" script="mccheck.lua" description="Lista jogadores conectados que estão compartilhando o mesmo endereço IP (Multi-Client)." />
+	<talkaction words="/reportadm" separator=" " level="cm" script="reportadm.lua" description="Gerencia reports de suporte no banco de dados (fechar ou recompensar reports)." />
+	<talkaction words="/hide" level="cm" script="hide.lua" description="Oculta ou exibe sua barra de vida/nome para outros jogadores." />
+	<talkaction words="/addsenior" separator=" " level="cm" script="add_senior.lua" description="Promove um Tutor online ao cargo de Senior Tutor." />
+	<talkaction words="/removesenior" separator=" " level="cm" script="remove_senior.lua" description="Rebaixa um Senior Tutor para Player." />
+
+	<!-- Game Master -->
+	<talkaction words="/ban" separator=" " level="gm" script="ban.lua" description="Bane a conta de um jogador por motivo informado." />
 	<talkaction words="/ipban" separator=" " level="gm" script="ipban.lua" description="Aplica banimento por endereço IP a um jogador." />
 	<talkaction words="/unban" separator=" " level="gm" script="unban.lua" description="Remove o banimento da conta ou IP de um jogador." />
 	<talkaction words="/up" level="gm" script="up.lua" description="Teleporta você um andar acima." />
@@ -42,20 +47,26 @@
 	<talkaction words="/town" separator=" " level="gm" script="teleport_to_town.lua" description="Teleporta você para o templo de uma cidade informada pelo nome ou ID." />
 	<talkaction words="/a" separator=" " level="gm" script="teleport_ntiles.lua" description="Teleporta você uma quantidade N de tiles na direção em que está olhando." />
 	<talkaction words="/pos" separator=" " level="gm" script="position.lua" description="Exibe suas coordenadas atuais (X, Y, Z) ou teleporta para a posição informada." />
-	<talkaction words="/info" separator=" " level="gm" script="info.lua" description="Mostra informações administrativas de um jogador online (IP, conta, nível, posição, etc.)." />
+	<talkaction words="/info" separator=" " level="gm" script="info.lua" description="Mostra informações administrativas de um jogador online (IP, cargo, nível, posição, etc.)." />
 	<talkaction words="/kick" separator=" " level="gm" script="kick.lua" description="Desconecta (expulsa) imediatamente um jogador online." />
 	<talkaction words="/B" separator=" " level="gm" script="broadcast.lua" description="Envia uma mensagem global (broadcast) visível para todos os jogadores online." />
 	<talkaction words="/looktype" separator=" " level="gm" script="looktype.lua" description="Altera temporariamente o seu looktype (outfit) para o ID informado." />
-	<talkaction words="/mute" level="gm" script="mute.lua" description="Silencia um jogador no canal Help por tempo determinado (/mute jogador, minutos)." />
+	<talkaction words="/ghost" level="gm" script="ghost.lua" description="Ativa ou desativa o modo invisível (ghost) dentro do jogo." />
+	<talkaction words="/ghost1" level="gm" script="ghost1.lua" description="Ativa ou desativa o modo invisível (ghost) com aviso na tela." />
+	<talkaction words="/raid" separator=" " level="gm" script="force_raid.lua" description="Inicia manualmente uma raid configurada pelo nome." />
+	<talkaction words="/hidewebsite" level="gm" script="hidewebsite.lua" description="Oculta ou exibe sua conta na página pública da equipe no site (não afeta o jogo)." />
 
-	<!-- Senior Tutors -->
-	<talkaction words="/addtutor" separator=" " level="gm" script="add_tutor.lua" description="Promove um jogador normal online ao cargo de Tutor." />
-	<talkaction words="/removetutor" separator=" " level="gm" script="remove_tutor.lua" description="Remove o cargo de Tutor de uma conta." />
+	<!-- Senior Tutor -->
+	<talkaction words="/addtutor" separator=" " level="seniortutor" script="add_tutor.lua" description="Promove um jogador normal online ao cargo de Tutor." />
+	<talkaction words="/removetutor" separator=" " level="seniortutor" script="remove_tutor.lua" description="Remove o cargo de Tutor de um personagem." />
 
-	<!--Tutors -->
+	<!-- Tutor -->
 	<talkaction words="/mute" separator=" " level="tutor" script="mute.lua" description="Silencia um jogador no canal Help por tempo determinado (/mute jogador, minutos)." />
+	<talkaction words="/unmute" separator=" " level="tutor" script="mute.lua" description="Remove o silenciamento de um jogador no canal Help (/unmute jogador)." />
+	<talkaction words="/mute2" separator=" " level="tutor" script="mute2.lua" description="Silencia um jogador no chat geral por tempo determinado (/mute2 jogador, minutos)." />
+	<talkaction words="/unmute2" separator=" " level="tutor" script="mute2.lua" description="Remove o silenciamento geral de um jogador (/unmute2 jogador)." />
 
-	<!-- player talkactions -->
+	<!-- Player -->
 	<talkaction words="!buyhouse" level="player" script="buyhouse.lua" description="Compra a house disponível à sua frente usando gold do banco/inventário." />
 	<talkaction words="!leavehouse" level="player" script="leavehouse.lua" description="Abandona a house atual em que você está pisando." />
 	<talkaction words="!sellhouse" separator=" " level="player" script="sellhouse.lua" description="Inicia a negociação de venda da house onde você está para outro jogador (!sellhouse nome)." />
@@ -65,19 +76,11 @@
 	<talkaction words="!report" separator=" " level="player" script="adminreport.lua" description="Envia um report com sua posição atual para a equipe (tempo de espera de 5 minutos entre envios)." />
 	<talkaction words="!bless" level="player" script="bless.lua" description="Compra todas as bênçãos (blessings) normais conforme o seu nível, desde que não esteja em PZ lock." />
 	<talkaction words="!pvpbless" level="player" script="pvpbless.lua" description="Compra a bênção de PvP (Twist of Fate) conforme o seu nível, desde que não esteja em PZ lock." />
-
-	<!-- Anti-Entrosa -->
 	<talkaction words="/war" separator=" " level="player" script="warPrivate_talkactions.lua" description="Gerencia guerras privadas (Anti-Entrosa) entre guildas (convidar, aceitar, cancelar ou consultar)." />
-
-	<!-- Cast System -->
 	<talkaction words="!cast" separator=" " level="player" script="start_cast.lua" description="Inicia a transmissão ao vivo (Cast) da sua tela, opcionalmente com senha." />
 	<talkaction words="!stopcast" level="player" script="stop_cast.lua" description="Encerra a transmissão ao vivo (Cast) atual." />
 	<talkaction words="!spectators" level="player" script="spectators.lua" description="Lista os espectadores conectados à sua transmissão (Cast)." />
-
-	<!-- Custom / Ported Systems -->
 	<talkaction words="!points" level="player" script="sp.lua" description="Abre o painel Character Mastery para distribuir pontos de maestria ganhos ao subir de nível (Vida, Mana, Cap, ML e Skills)." />
-	<talkaction words="/ghost1" level="god" script="ghost1.lua" description="Ativa ou desativa o modo invisível (ghost) com aviso na tela." />
-	<talkaction words="/hidewebsite" level="gm" script="hidewebsite.lua" description="Oculta ou exibe sua conta na página pública da equipe no site (não afeta o jogo)." />
 	<talkaction words="/citywar" level="player" script="wardarashia.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
 	<talkaction words="/citywar" level="player" script="waredron.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
 	<talkaction words="/citywar" level="player" script="warlb.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
@@ -86,8 +89,6 @@
 	<talkaction words="!kills" level="player" script="kills.lua" description="Mostra suas mortes injustificadas (frags) e o tempo restante para expirarem." />
 	<talkaction words="!guildpoints" separator=" " level="player" script="guildpoints.lua" description="Permite ao líder da guilda resgatar Guild Points caso atenda aos requisitos de membros e IPs." />
 	<talkaction words="!temple" script="temple.lua" level="player" description="Teleporta o personagem ao templo da sua cidade a cada {temple_cooldown} minuto(s). Não pode ser usado em combate ou com caveira vermelha/preta." />
-	<talkaction words="/mute2" separator=" " level="tutor" script="mute2.lua" description="Silencia um jogador no chat por tempo determinado usando o sistema alternativo (/mute2 jogador, minutos)." />
-	<talkaction words="/unmute2" separator=" " level="tutor" script="mute2.lua" description="Remove o silenciamento de um jogador no sistema alternativo (/unmute2 jogador)." />
 	<talkaction words="!aol" level="player" script="aol.lua" description="Compra um Amulet of Loss por 10.000 gold coins." />
 	<talkaction words="!exp" level="player" script="exp.lua" description="Mostra o tempo restante de Experience Card e de XP Boost do Daily Reward ativos." />
 	<talkaction words="!autoloot" separator=" " level="player" script="autoloot.lua" description="Configura o sistema de AutoLoot (on/off, add, remove, list, clear, gold e msg). Veja o guia completo na página AutoLoot." />
@@ -103,8 +104,8 @@
 	<talkaction words="!tutorial" script="rookgaard_tutorial.lua" level="player" description="Abre o menu interativo de guia e tutorial de Rookgaard." />
 	<talkaction words="!guia" script="rookgaard_tutorial.lua" level="player" description="Abre o menu interativo de guia e tutorial de Rookgaard." />
 	<talkaction words="!rook" script="rookgaard_tutorial.lua" level="player" description="Abre o menu interativo de guia e tutorial de Rookgaard." />
-	<talkaction words="!gold" script="gold.lua" level="player" description="Mostra a quantidade total de gold (gp) que o personagem está carregando." />
-	<talkaction words="!ouro" script="gold.lua" level="player" description="Mostra a quantidade total de gold (gp) que o personagem está carregando." />
+	<talkaction words="!gold" script="gold.lua" description="Mostra a quantidade total de gold (gp) que o personagem está carregando." level="player" />
+	<talkaction words="!ouro" script="gold.lua" description="Mostra a quantidade total de gold (gp) que o personagem está carregando." level="player" />
 	<talkaction words="!comandos" script="help_commands.lua" level="player" description="Abre uma janela dentro do jogo com os comandos disponíveis para o seu cargo e o que cada um faz." />
 	<talkaction words="!commands" script="help_commands.lua" level="player" description="Atalho para abrir a janela de comandos disponíveis (!comandos)." />
 	<talkaction words="!help" script="help_commands.lua" level="player" description="Atalho para abrir a janela de comandos disponíveis (!comandos)." />

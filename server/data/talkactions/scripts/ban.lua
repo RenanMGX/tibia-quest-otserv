@@ -1,33 +1,49 @@
-local banDays = 9999
+local banDays = 7
 
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
 		return true
 	end
 
 	local name = param
-	local reason = ''
+	local reason = ""
 
-	local separatorPos = param:find(',')
+	local separatorPos = param:find(",")
 	if separatorPos ~= nil then
-		name = param:sub(0, separatorPos - 1)
+		name = string.trim(param:sub(1, separatorPos - 1))
 		reason = string.trim(param:sub(separatorPos + 1))
+	else
+		name = string.trim(param)
 	end
 
-	local accountId = getAccountNumberByPlayerName(name)
+	local res = db.storeQuery("SELECT `account_id`, `group_id` FROM `players` WHERE `name` = " .. db.escapeString(name) .. " LIMIT 1;")
+	if res == false then
+		player:sendCancelMessage("Player not found.")
+		return false
+	end
+	local accountId = result.getDataInt(res, "account_id")
+	local targetGroupId = result.getDataInt(res, "group_id")
+	result.free(res)
+
 	if accountId == 0 then
+		return false
+	end
+
+	if StaffRoles.isOwnerAccount(accountId) or targetGroupId >= StaffRoles.getRole(player) then
+		player:sendCancelMessage("You cannot ban this account.")
 		return false
 	end
 
 	local resultId = db.storeQuery("SELECT 1 FROM `account_bans` WHERE `account_id` = " .. accountId)
 	if resultId ~= false then
 		result.free(resultId)
+		player:sendCancelMessage("This account is already banned.")
 		return false
 	end
 
-	local timeNow = os.date("%Y-%m-%d %H:%M:%S")
+	local now = os.time()
 	db.query("INSERT INTO `account_bans` (`account_id`, `reason`, `banned_at`, `expires_at`, `banned_by`) VALUES (" ..
-			accountId .. ", " .. db.escapeString(reason) .. ", '" .. timeNow .. "', DATE_ADD('" .. timeNow .."',INTERVAL ".. banDays .. " DAY), " .. player:getGuid() .. ")")
+		accountId .. ", " .. db.escapeString(reason) .. ", " .. now .. ", " .. (now + (banDays * 86400)) .. ", " .. player:getGuid() .. ")")
 
 	local target = Player(name)
 	if target ~= nil then
@@ -36,4 +52,5 @@ function onSay(player, words, param)
 	else
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, name .. " has been banned.")
 	end
+	return false
 end

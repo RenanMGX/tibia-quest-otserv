@@ -1,7 +1,3 @@
--- Lista interativa de comandos disponiveis dentro do jogo
--- Le automaticamente data/talkactions/talkactions.xml e exibe apenas
--- os comandos que o cargo do jogador tem acesso.
-
 HelpCommands = HelpCommands or {}
 
 HelpCommands.config = {
@@ -16,31 +12,35 @@ HelpCommands.config = {
 HelpCommands.playerLists = HelpCommands.playerLists or {}
 
 local ROLE_LABELS = {
-	[1] = "Jogador",
+	[1] = "Player",
 	[2] = "Tutor",
-	[4] = "Gamemaster",
-	[5] = "Administrador"
+	[3] = "Senior Tutor",
+	[4] = "Game Master",
+	[5] = "Community Manager",
+	[6] = "GOD",
+	[7] = "GOD Owner"
 }
 
 local LEVEL_MAP = {
 	player = 1,
 	tutor = 2,
+	seniortutor = 3,
+	senior_tutor = 3,
 	gm = 4,
-	god = 5
+	gamemaster = 4,
+	cm = 5,
+	community_manager = 5,
+	god = 6,
+	owner = 7,
+	god_owner = 7
 }
 
 local function getPlayerRoleLevel(player)
-	local accType = player:getAccountType()
-	if accType >= ACCOUNT_TYPE_GOD then
-		return 5
+	if StaffRoles and StaffRoles.getRole then
+		return StaffRoles.getRole(player)
 	end
-	if accType >= ACCOUNT_TYPE_GAMEMASTER or player:getGroup():getAccess() then
-		return 4
-	end
-	if accType >= ACCOUNT_TYPE_TUTOR then
-		return 2
-	end
-	return 1
+	local grp = player:getGroup()
+	return grp and grp:getId() or 1
 end
 
 local function parseAttribute(tag, attrName)
@@ -105,6 +105,9 @@ function HelpCommands.loadCommandsForRole(roleLevel)
 	end
 
 	table.sort(list, function(a, b)
+		if a.required ~= b.required then
+			return a.required < b.required
+		end
 		return a.word:lower() < b.word:lower()
 	end)
 
@@ -117,7 +120,7 @@ function HelpCommands.openMenu(player)
 	end
 
 	local roleLevel = getPlayerRoleLevel(player)
-	local roleLabel = ROLE_LABELS[roleLevel] or "Jogador"
+	local roleLabel = ROLE_LABELS[roleLevel] or "Player"
 	local commands = HelpCommands.loadCommandsForRole(roleLevel)
 	if #commands == 0 then
 		player:sendCancelMessage("Nenhum comando disponível foi encontrado.")
@@ -139,7 +142,7 @@ function HelpCommands.openMenu(player)
 	)
 
 	for i, cmd in ipairs(commands) do
-		local label = string.format("%s - %s", cmd.word, truncateText(cmd.description, 44))
+		local label = string.format("[%s] %s - %s", ROLE_LABELS[cmd.required] or "Player", cmd.word, truncateText(cmd.description, 38))
 		window:addChoice(i, label)
 	end
 
@@ -162,7 +165,7 @@ function HelpCommands.openDetail(player, choiceId)
 		return HelpCommands.openMenu(player)
 	end
 
-	local roleLabel = ROLE_LABELS[cmd.required] or "Jogador"
+	local roleLabel = ROLE_LABELS[cmd.required] or "Player"
 	local body = string.format(
 		"Comando: %s\nCargo mínimo: %s\n\nO que faz:\n%s",
 		cmd.word,

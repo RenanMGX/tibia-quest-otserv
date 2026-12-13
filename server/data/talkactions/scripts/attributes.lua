@@ -30,13 +30,13 @@ local playerFunctions = {
 	["fyi"] = { isActive = true, targetFunction = function (player, target) return player:popupFYI(target) end },
 	["tutorial"] = { isActive = true, targetFunction = function (player, target) return player:sendTutorial(target) end },
 	["guildnick"] = { isActive = true, targetFunction = function (player, target) return player:setGuildNick(target) end },
-	["group"] = { isActive = true, targetFunction = function (player, target) return player:setGroup(Group(target)) end },
+	["group"] = { isActive = false, targetFunction = function (player, target) return false end },
 	["vocation"] = { isActive = true, targetFunction = function (player, target) return player:setVocation(Vocation(target)) end },
 	["stamina"] = { isActive = true, targetFunction = function (player, target) return player:setStamina(target) end },
 	["town"] = { isActive = true, targetFunction = function (player, target) return player:setTown(Town(target)) end },
 	["balance"] = { isActive = true, targetFunction = function (player, target) return player:setBankBalance(target + player:getBankBalance()) end },
 	["save"] = { isActive = true, targetFunction = function (player, target) return target:save() end },
-	["type"] = { isActive = true, targetFunction = function (player, target) return player:setAccountType(target) end },
+	["type"] = { isActive = false, targetFunction = function (player, target) return false end },
 	["skullTime"] = { isActive = true, targetFunction = function (player, target) return player:setSkullTime(target) end },
 	["maxMana"] = { isActive = true, targetFunction = function (player, target) return player:setMaxMana(target) end },
 	["addItem"] = { isActive = true, targetFunction = function (player, target) return player:addItem(target, 1) end },
@@ -45,7 +45,7 @@ local playerFunctions = {
 }
 
 function onSay(player, words, param)
-	if(not player:getGroup():getAccess()) or player:getAccountType() < ACCOUNT_TYPE_GOD then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return true
 	end
 

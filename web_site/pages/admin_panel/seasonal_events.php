@@ -2,6 +2,12 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('seasonal_events') || !$admin_panel->hasPermission('manage_events'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem gerenciar eventos sazonais.</div>';
+	return;
+}
+
 SeasonalEvents::ensureSchema($SQL);
 
 $feedback = '';

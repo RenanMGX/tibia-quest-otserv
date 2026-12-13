@@ -2,7 +2,7 @@ function onSay(player, words, param, channel)
 	if not player:getGroup():getAccess() then
 		return true
 	end
-	if player:getAccountType() < ACCOUNT_TYPE_GOD then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return false
 	end
 	if(param == '')then
@@ -11,18 +11,17 @@ function onSay(player, words, param, channel)
 	end
 	if(param == "on")then
 		if(Game.getStorageValue(configExf.stats) >=1)then
-			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_RED, "Enchanted Forest j√° esta aberto. n√£o √© possivel abrir ao mesmo tempo")
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_RED, "Enchanted Forest j· esta aberto. n„o È possivel abrir ao mesmo tempo")
 			return false
 		end
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "Enchanted Forest iniciado com sucesso!!")
 		doStartExf()
-	end
 	elseif param == "off" then
 	if(Game.getStorageValue(configExf.stats) >=1)then
 		doCloseExf()
 		doBroadcastMessage("The Exchanted Forest event is now closed.")
 	else
-		doPlayerSendCancel(cid, "O evento n√£o est√° ocorrendo.")
+		doPlayerSendCancel(cid, "O evento n„o est· ocorrendo.")
 	end
 end
 	return false

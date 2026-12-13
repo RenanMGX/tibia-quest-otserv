@@ -102,8 +102,9 @@ $config['site']['guild_description_chars_limit'] = 2000;
 $config['site']['guild_description_lines_limit'] = 6;
 $config['site']['guild_motd_chars_limit'] = 250;
 
-# PAGE: adminpanel.php
-$config['site']['access_admin_panel'] = envInt('ADMIN_TYPE', 9999);
+# PAGE: adminpanel.php (Moderador = 50, Administrador = 100, Owner = 9999)
+$config['site']['access_admin_panel'] = 50;
+$config['site']['access_shop_admin'] = 100;
 
 # PAGE: latestnews.php
 $config['site']['news_limit'] = 6;
@@ -112,10 +113,10 @@ $config['site']['news_limit'] = 6;
 $config['site']['last_deaths_limit'] = 40;
 
 # PAGE: team.php
-$config['site']['groups_support'] = array(2, 3, 4, 5, 6);
+$config['site']['groups_support'] = array(2, 3, 4, 5, 6, 7);
 
 # PAGE: highscores.php
-$config['site']['groups_hidden'] = array(2, 3, 4, 5, 6);
+$config['site']['groups_hidden'] = array(2, 3, 4, 5, 6, 7);
 $config['site']['accounts_hidden'] = array(1);
 
 # PAGE: shopsystem.php
@@ -169,4 +170,7 @@ $config['database']['user'] = $db_user;
 $config['database']['password'] = $db_pass;
 $config['database']['name'] = $db_name;
 $config['database']['port'] = $db_port;
+
+# Admin Panel Config
+include 'config/admin_panel_config.php';
 ?>

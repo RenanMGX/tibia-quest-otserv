@@ -1,14 +1,18 @@
 local savingEvent = 0
 
 function onSay(player, words, param)
-	if player:getGroup():getAccess() then
-		if isNumber(param) then
-			stopEvent(savingEvent)
-			save(tonumber(param) * 60 * 1000)
-		else
-			saveServer()
-		end
+	if not StaffRoles.hasRole(player, StaffRoles.COMMUNITY_MANAGER) then
+		return true
 	end
+
+	if isNumber(param) then
+		stopEvent(savingEvent)
+		save(tonumber(param) * 60 * 1000)
+	else
+		saveServer()
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Server saved.")
+	end
+	return false
 end
 
 function save(delay)

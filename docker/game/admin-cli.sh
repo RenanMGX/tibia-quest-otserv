@@ -26,7 +26,8 @@ MYSQL_PORT="${MYSQL_PORT:-3306}"
 MYSQL_USER="${MYSQL_USER:-otserver}"
 MYSQL_PASSWORD="${MYSQL_PASSWORD:-}"
 MYSQL_DATABASE="${MYSQL_DATABASE:-otserv}"
-ADMIN_TYPE="${ADMIN_TYPE:-9999}"
+ACCOUNT_ENGINE_GOD=5
+OWNER_PAGE_ACCESS=9999
 MIN_PASSWORD_LENGTH="${MIN_PASSWORD_LENGTH:-10}"
 
 log_info() {
@@ -127,8 +128,8 @@ cmd_create() {
     local ts=$(date +%s)
     local safe_email="${email//\'/\\\'}"
     
-    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access, vote, vip_time, birth_date, gender, authToken) VALUES ('$name', '$hash', $ADMIN_TYPE, '$safe_email', $ts, $ADMIN_TYPE, 0, 0, '', '', '');"; then
-        log_success "Admin '$name' created"
+    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access, vote, vip_time, birth_date, gender, authToken) VALUES ('$name', '$hash', $ACCOUNT_ENGINE_GOD, '$safe_email', $ts, $OWNER_PAGE_ACCESS, 0, 0, '', '', '');"; then
+        log_success "Owner account '$name' created (type=$ACCOUNT_ENGINE_GOD, page_access=$OWNER_PAGE_ACCESS)"
         [ -n "$email" ] && log_info "Email: $email"
         log_warning "Guard password in a safe place!"
         return 0
@@ -166,8 +167,8 @@ cmd_promote() {
         return 0
     fi
 
-    if execute_query "UPDATE accounts SET page_access=9999 WHERE id=$id;"; then
-        log_success "Account '$name' (ID $id) promoted to Super Admin (page_access: $current_access -> 9999)"
+    if execute_query "UPDATE accounts SET type=$ACCOUNT_ENGINE_GOD, page_access=$OWNER_PAGE_ACCESS WHERE id=$id;"; then
+        log_success "Account '$name' (ID $id) promoted to Owner (type=$ACCOUNT_ENGINE_GOD, page_access: $current_access -> $OWNER_PAGE_ACCESS)"
         return 0
     else
         log_error "Failed to promote account '$name'"
@@ -182,7 +183,7 @@ cmd_delete() {
     [ -z "$name" ] && { log_error "Usage: admin delete <name>"; return 1; }
     check_db || return 1
     
-    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
+    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND page_access >= 50;" | tail -1)
     if [ -z "$id" ] || [ "$id" = "id" ]; then
         log_error "Admin '$name' not found"
         return 1
@@ -196,7 +197,7 @@ cmd_delete() {
         return 0
     fi
     
-    if execute_query "DELETE FROM accounts WHERE id=$id AND type=$ADMIN_TYPE;"; then
+    if execute_query "DELETE FROM accounts WHERE id=$id;"; then
         log_success "Admin '$name' deleted"
         return 0
     else
@@ -215,14 +216,14 @@ cmd_change_password() {
     validate_password "$newpass" "$name" || return 1
     check_db || return 1
     
-    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
+    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND page_access >= 50;" | tail -1)
     if [ -z "$id" ] || [ "$id" = "id" ]; then
         log_error "Admin '$name' not found"
         return 1
     fi
     
     local hash=$(sha1_hash "$newpass")
-    execute_query "UPDATE accounts SET password='$hash' WHERE id=$id AND type=$ADMIN_TYPE;" > /dev/null || { log_error "Failed to change password"; return 1; }
+    execute_query "UPDATE accounts SET password='$hash' WHERE id=$id;" > /dev/null || { log_error "Failed to change password"; return 1; }
     
     log_success "Password for '$name' changed"
     log_warning "Guard new password in a safe place!"
@@ -235,7 +236,7 @@ cmd_list() {
     
     log_info "Admin accounts:"
     echo ""
-    execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE page_access >= 9999 OR type=$ADMIN_TYPE ORDER BY id;" || return 1
+    execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE page_access >= 50 OR type >= 4 ORDER BY page_access DESC, id ASC;" || return 1
     echo ""
 }
 
@@ -246,7 +247,7 @@ cmd_info() {
     [ -z "$name" ] && { log_error "Usage: admin info <name>"; return 1; }
     check_db || return 1
     
-    local result=$(execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE name='$name' AND (page_access >= 9999 OR type=$ADMIN_TYPE);" | tail -1)
+    local result=$(execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE name='$name' AND (page_access >= 50 OR type >= 4);" | tail -1)
     
     if [ -z "$result" ]; then
         log_error "Admin '$name' not found"

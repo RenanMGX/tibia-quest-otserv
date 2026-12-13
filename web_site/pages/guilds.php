@@ -60,7 +60,7 @@ if($action == '')
 			$searchAttr = htmlspecialchars(strtolower($guild->getName() . ' ' . strip_tags($description)));
 			$main_content .= '<TR BGCOLOR="'.$bgcolor.'" class="guild-list-row" data-search="'.$searchAttr.'"><TD><IMG SRC="'. $guild->getGuildLogoLink() .'" WIDTH=64 HEIGHT=64></TD>
 			<TD valign="top"><B><a href="?subtopic=guilds&action=show&guild='.$guild->getId().'">'.htmlspecialchars($guild->getName()).'</a></B><BR/>'.$description.'';
-			if($group_id_of_acc_logged >= $config['site']['access_admin_panel'])
+			if($group_id_of_acc_logged >= (isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100))
 				$main_content .= '<br /><a href="?subtopic=guilds&action=deletebyadmin&guild='.$guild->getId().'">Delete this guild (for ADMIN only!)</a>';
 			$main_content .= '</TD><TD><TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION="?subtopic=guilds&action=show&guild='.$guild->getId().'" METHOD=post><TR><TD>
 			<INPUT TYPE=image NAME="View" ALT="View" SRC="'.$layout_name.'/images/buttons/sbutton_view.gif" BORDER=0 WIDTH=120 HEIGHT=18>
@@ -1817,7 +1817,7 @@ if($action == 'deletebyadmin')
 	{
 		if($logged)
 		{
-			if($group_id_of_acc_logged >= $config['site']['access_admin_panel'])
+			if($group_id_of_acc_logged >= (isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100))
 			{
 				if($_POST['todo'] == 'save')
 				{
@@ -1987,7 +1987,7 @@ if($action == 'cleanup_players')
 {
 	if($logged)
 	{
-		if($group_id_of_acc_logged >= $config['site']['access_admin_panel'])
+		if($group_id_of_acc_logged >= (isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100))
 		{
 			$players_list = new DatabaseList('Player');
 		}

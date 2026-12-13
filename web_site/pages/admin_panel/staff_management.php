@@ -2,195 +2,231 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('staff_management'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem gerenciar cargos da equipe.</div>';
+	return;
+}
+
 $csrf_token = AdminPanel::getCSRFToken();
 $notice = AdminPanel::consumeFlash();
 $actor_account_id = (int)$account_logged->getId();
-$actor_level = $admin_panel->getPermissionLevel();
-$actor_owner = AdminPanel::isOwnerAccount($actor_account_id, $account_logged->getName());
-$actor_account = $SQL->query('SELECT type, page_access FROM accounts WHERE id = ' . $actor_account_id . ' LIMIT 1')->fetch();
-$actor_type = $actor_account ? (int)$actor_account['type'] : 0;
-$actor_highest = $SQL->query('SELECT MAX(group_id) AS role FROM players WHERE account_id = ' . $actor_account_id)->fetch();
-$actor_character_role = $actor_highest ? (int)$actor_highest['role'] : 1;
-$actor_admin = $actor_owner || ($actor_level >= AdminPanel::PERM_ADMIN && ($actor_type >= 5 || $actor_character_role === 3));
-$actor_gm = $actor_level >= AdminPanel::PERM_ADMIN && !$actor_owner && !$actor_admin;
+$actor_level = (int)$admin_panel->getPermissionLevel();
+$actor_owner = $admin_panel->isOwner();
 
-function syncPromotedAccountRole($account_id)
-{
-	global $SQL;
-
-	$account_id = (int)$account_id;
-	if($account_id <= 0)
-		return;
-
-	$account = $SQL->query('SELECT id, name, type, page_access FROM accounts WHERE id = ' . $account_id . ' LIMIT 1')->fetch();
-	if(!$account)
-		return;
-	if(AdminPanel::isOwnerAccount($account_id, (string)$account['name']))
-		return;
-
-	if((int)$account['page_access'] >= AdminPanel::PERM_SUPER_ADMIN)
-		return;
-	if((int)$account['type'] >= 5)
-		return;
-
-	$has_god = $SQL->query('SELECT COUNT(*) AS total FROM players WHERE account_id = ' . $account_id . ' AND group_id = 3')->fetch();
-	$has_gm = $SQL->query('SELECT COUNT(*) AS total FROM players WHERE account_id = ' . $account_id . ' AND group_id = 2')->fetch();
-	$has_tutor = $SQL->query('SELECT COUNT(*) AS total FROM players WHERE account_id = ' . $account_id . ' AND group_id = 4')->fetch();
-
-	if($has_god && (int)$has_god['total'] > 0)
-		$SQL->query('UPDATE accounts SET type = 5, page_access = 100 WHERE id = ' . $account_id);
-	elseif($has_gm && (int)$has_gm['total'] > 0)
-		$SQL->query('UPDATE accounts SET type = 4, page_access = 100 WHERE id = ' . $account_id);
-	elseif($has_tutor && (int)$has_tutor['total'] > 0)
-		$SQL->query('UPDATE accounts SET type = 2, page_access = 0 WHERE id = ' . $account_id);
-	else
-		$SQL->query('UPDATE accounts SET type = 1, page_access = 0 WHERE id = ' . $account_id);
-}
+$action_to_group = array(
+	'player' => AdminPanel::GROUP_PLAYER,
+	'tutor' => AdminPanel::GROUP_TUTOR,
+	'seniortutor' => AdminPanel::GROUP_SENIOR_TUTOR,
+	'gm' => AdminPanel::GROUP_GAMEMASTER,
+	'cm' => AdminPanel::GROUP_COMMUNITY_MANAGER,
+	'god' => AdminPanel::GROUP_GOD,
+	'owner' => AdminPanel::GROUP_GOD_OWNER
+);
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
 	if(!AdminPanel::validateCSRFToken())
 	{
-		$notice = '<div class="alert alert-error">Token CSRF invalido.</div>';
+		$notice = '<div class="alert alert-error">Token CSRF inválido.</div>';
 	}
 	else
 	{
-		$character_id = (int)$_POST['character_id'];
+		$character_id = isset($_POST['character_id']) ? (int)$_POST['character_id'] : 0;
 		$action = isset($_POST['staff_action']) ? (string)$_POST['staff_action'] : '';
-		$reason = trim((string)$_POST['reason']);
+		$reason = isset($_POST['reason']) ? trim((string)$_POST['reason']) : '';
 
 		try
 		{
-			$target = $SQL->query('SELECT p.id, p.name, p.account_id, p.group_id,
+			$stmt = $SQL->prepare('SELECT p.id, p.name, p.account_id, p.group_id,
 				a.name AS account_name, a.type AS account_type, a.page_access
 				FROM players p JOIN accounts a ON a.id = p.account_id
-				WHERE p.id = ' . $character_id . ' LIMIT 1')->fetch();
+				WHERE p.id = ? LIMIT 1');
+			$stmt->execute(array($character_id));
+			$target = $stmt->fetch(PDO::FETCH_ASSOC);
 
 			if(!$target)
 			{
-				$notice = '<div class="alert alert-error">Personagem nao encontrado.</div>';
+				$notice = '<div class="alert alert-error">Personagem não encontrado.</div>';
 			}
 			elseif($reason === '')
 			{
-				$notice = '<div class="alert alert-error">Informe o motivo da alteracao.</div>';
+				$notice = '<div class="alert alert-error">Informe o motivo da alteração.</div>';
 			}
-			elseif(!in_array($action, array('player', 'tutor', 'gm', 'god', 'owner'), true))
+			elseif(!isset($action_to_group[$action]))
 			{
-				$notice = '<div class="alert alert-error">Acao invalida.</div>';
+				$notice = '<div class="alert alert-error">Cargo inválido.</div>';
 			}
 			else
 			{
-				$same_account = (int)$target['account_id'] === $actor_account_id;
-				$target_owner = AdminPanel::isOwnerAccount((int)$target['account_id'], (string)$target['account_name']);
+				$new_group = $action_to_group[$action];
+				$cur_group = (int)$target['group_id'];
+				$same_account = ((int)$target['account_id'] === $actor_account_id);
+				$target_owner_acc = AdminPanel::isOwnerAccount((int)$target['account_id'], (string)$target['account_name']) || (int)$target['page_access'] >= AdminPanel::PERM_OWNER;
+				$target_admin_acc = (int)$target['page_access'] >= AdminPanel::PERM_ADMIN;
 
-				if($target_owner && !$actor_owner)
-					$notice = '<div class="alert alert-error">Somente o Administrador Dono pode alterar personagens da conta Dono.</div>';
-				elseif($action === 'owner' && !$actor_owner)
-					$notice = '<div class="alert alert-error">Somente o Administrador Dono pode atribuir o cargo GOD Owner.</div>';
-				elseif($action === 'owner' && (int)$target['account_id'] !== $actor_account_id)
-					$notice = '<div class="alert alert-error">GOD Owner pertence exclusivamente a conta Administrador Dono.</div>';
-				elseif($action === 'tutor' && !$actor_owner && !$actor_admin && !$actor_gm)
-					$notice = '<div class="alert alert-error">Este ator nao pode promover personagem a Tutor.</div>';
-				elseif($action === 'god' && !$actor_owner && !($actor_admin && $same_account))
-					$notice = '<div class="alert alert-error">Somente o Administrador Dono ou o Administrador da propria conta pode promover um personagem a GOD.</div>';
-				elseif($action === 'gm' && !$actor_owner && !$actor_admin && !($actor_gm && $same_account))
-					$notice = '<div class="alert alert-error">Este ator nao pode promover este personagem a Gamemaster.</div>';
-				elseif($action === 'player' && (int)$target['group_id'] === 5 && !$actor_owner)
-					$notice = '<div class="alert alert-error">Somente o Administrador Dono pode rebaixar um personagem GOD Owner.</div>';
-				elseif($action === 'player' && (int)$target['group_id'] === 3 && !$actor_owner && !($actor_admin && $same_account))
-					$notice = '<div class="alert alert-error">Somente o Administrador Dono ou o Administrador da propria conta pode rebaixar este personagem GOD.</div>';
-				elseif($action === 'player' && (int)$target['group_id'] === 2 && !$actor_owner && !$actor_admin && !($actor_gm && $same_account))
-					$notice = '<div class="alert alert-error">Este ator nao pode rebaixar este personagem Gamemaster.</div>';
+				if($target_owner_acc && !$actor_owner)
+				{
+					$notice = '<div class="alert alert-error">Somente o Owner pode alterar personagens da conta Owner.</div>';
+				}
+				elseif(!$actor_owner && $target_admin_acc && !$same_account)
+				{
+					$notice = '<div class="alert alert-error">Somente o Owner pode alterar cargos de personagens pertencentes a outros Administradores.</div>';
+				}
+				elseif($new_group === AdminPanel::GROUP_GOD_OWNER && !$actor_owner)
+				{
+					$notice = '<div class="alert alert-error">O cargo GOD Owner é reservado exclusivamente ao Owner do servidor.</div>';
+				}
+				elseif($new_group === AdminPanel::GROUP_GOD_OWNER && !$target_owner_acc)
+				{
+					$notice = '<div class="alert alert-error">GOD Owner só pode ser atribuído a personagens da conta Owner (9999).</div>';
+				}
+				elseif($cur_group === AdminPanel::GROUP_GOD_OWNER && !$actor_owner)
+				{
+					$notice = '<div class="alert alert-error">Somente o Owner pode alterar um personagem GOD Owner.</div>';
+				}
+				elseif($new_group === AdminPanel::GROUP_GOD && !$actor_owner && !$same_account)
+				{
+					$notice = '<div class="alert alert-error">Somente o Owner pode promover personagens de outras contas ao cargo GOD.</div>';
+				}
+				elseif($cur_group === AdminPanel::GROUP_GOD && !$actor_owner && !$same_account)
+				{
+					$notice = '<div class="alert alert-error">Somente o Owner pode rebaixar o cargo GOD de outra conta.</div>';
+				}
 				else
 				{
-					$new_group = $action === 'owner' ? 5 : ($action === 'god' ? 3 : ($action === 'gm' ? 2 : ($action === 'tutor' ? 4 : 1)));
+					$upd = $SQL->prepare('UPDATE players SET group_id = ? WHERE id = ?');
+					$upd->execute(array($new_group, $character_id));
 
-					$SQL->query('UPDATE players SET group_id = ' . $new_group . ' WHERE id = ' . $character_id);
-					syncPromotedAccountRole((int)$target['account_id']);
+					AdminPanel::syncAccountRole((int)$target['account_id'], true);
+					AdminPanel::enqueueOnlineRoleSync($target['name'], $new_group, $account_logged->getName());
 
-					$role_name = $action === 'owner' ? 'GOD Owner' : ($action === 'god' ? 'GOD' : ($action === 'gm' ? 'Gamemaster' : ($action === 'tutor' ? 'Tutor' : 'Player')));
-					AdminPanel::logAction($actor_account_id, 'CHANGE_CHARACTER_STAFF', 'Personagem ' . $target['name'] . ' alterado para ' . $role_name . '. Motivo: ' . $reason, $character_id, true);
-					$notice = '<div class="alert alert-success">' . htmlspecialchars($target['name']) . ' agora esta como ' . $role_name . '.</div>';
+					$role_name = AdminPanel::getCharacterGroupName($new_group);
+					$old_role_name = AdminPanel::getCharacterGroupName($cur_group);
+					AdminPanel::logAction(
+						$actor_account_id,
+						'CHANGE_CHARACTER_STAFF',
+						'Personagem ' . $target['name'] . ' alterado de ' . $old_role_name . ' para ' . $role_name . '. Motivo: ' . $reason,
+						$character_id,
+						true
+					);
+					$notice = '<div class="alert alert-success">O cargo de <strong>' . htmlspecialchars($target['name']) . '</strong> foi atualizado para <strong>' . htmlspecialchars($role_name) . '</strong> (Jogo, Site e Banco sincronizados).</div>';
 				}
 			}
 		}
 		catch(PDOException $e)
 		{
 			AdminPanel::logAction($actor_account_id, 'STAFF_CHANGE_ERROR', 'Erro ao alterar personagem ' . $character_id, $character_id, false);
-			$notice = '<div class="alert alert-error">Nao foi possivel alterar o cargo.</div>';
+			$notice = '<div class="alert alert-error">Não foi possível alterar o cargo.</div>';
 		}
 	}
 
 	$redirectUrl = '?subtopic=adminpanel&admin_module=staff_management';
 	if(isset($_GET['search']) && trim((string)$_GET['search']) !== '')
 		$redirectUrl .= '&search=' . urlencode(trim((string)$_GET['search']));
+	if(isset($_GET['role_filter']) && trim((string)$_GET['role_filter']) !== '')
+		$redirectUrl .= '&role_filter=' . urlencode(trim((string)$_GET['role_filter']));
 	AdminPanel::redirectWithFlash($redirectUrl, $notice);
 }
 
 $search = isset($_GET['search']) ? trim((string)$_GET['search']) : '';
-$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Administradores do Jogo</h1><p class="subtitle">Promover ou rebaixar personagens por cargo</p></div><div class="admin-content">' . $notice;
-$main_content .= '<div class="alert alert-info">Ordem dos cargos: Player -> Tutor -> Gamemaster -> GOD -> GOD Owner. O GOD Owner possui um grupo separado e as permissoes exclusivas do cargo Owner.</div>';
-$main_content .= '<form method="GET" class="search-box" style="margin-bottom:20px"><input type="hidden" name="subtopic" value="adminpanel"><input type="hidden" name="admin_module" value="staff_management"><input name="search" value="' . htmlspecialchars($search) . '" placeholder="Buscar personagem ou conta..." class="form-control"><button class="btn btn-secondary">Buscar</button></form>';
-$main_content .= '<div class="table-section"><table class="admin-table"><thead><tr><th>Personagem</th><th>Conta</th><th>Cargo atual</th><th>Acao</th></tr></thead><tbody>';
+$role_filter = isset($_GET['role_filter']) ? trim((string)$_GET['role_filter']) : 'all';
+$all_groups = AdminPanel::getCharacterGroups();
+
+$main_content .= '<div class="admin-container"><div class="admin-header"><h1>Cargos da Equipe (In-Game)</h1><p class="subtitle">Gerenciar a hierarquia oficial de cargos dos personagens sincronizada entre Jogo, Site e Banco</p></div><div class="admin-content">' . $notice;
+$main_content .= '<div class="alert alert-info"><strong>Hierarquia oficial:</strong> 1. Player &rarr; 2. Tutor &rarr; 3. Senior Tutor &rarr; 4. Game Master &rarr; 5. Community Manager &rarr; 6. GOD &rarr; 7. GOD Owner (exclusivo da conta Owner 9999).</div>';
+$main_content .= '<form method="GET" class="search-box" style="margin-bottom:20px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+	<input type="hidden" name="subtopic" value="adminpanel">
+	<input type="hidden" name="admin_module" value="staff_management">
+	<input name="search" value="' . htmlspecialchars($search) . '" placeholder="Buscar personagem ou conta..." class="form-control" style="max-width:280px;">
+	<select name="role_filter" class="form-control-small">
+		<option value="all"' . ($role_filter === 'all' ? ' selected' : '') . '>Todos os personagens</option>
+		<option value="staff"' . ($role_filter === 'staff' ? ' selected' : '') . '>Somente Equipe (Tutor a GOD Owner)</option>';
+foreach($all_groups as $gid => $gname)
+{
+	$sel = ($role_filter === (string)$gid) ? ' selected' : '';
+	$main_content .= '<option value="' . (int)$gid . '"' . $sel . '>' . (int)$gid . ' - ' . htmlspecialchars($gname) . '</option>';
+}
+$main_content .= '</select>
+	<button class="btn btn-primary">Filtrar</button>
+	<a href="?subtopic=adminpanel&amp;admin_module=staff_management" class="btn btn-secondary">Limpar</a>
+</form>';
+
+$main_content .= '<div class="table-section"><table class="admin-table"><thead><tr><th>Personagem</th><th>Conta &amp; Acesso Site</th><th>Cargo Atual (group_id)</th><th>Alterar Cargo</th></tr></thead><tbody>';
 
 try
 {
-	$where = '';
+	$conds = array("p.name NOT LIKE '%Sample%'", 'p.deletion = 0');
 	if($search !== '')
 	{
 		$s = $SQL->quote('%' . $search . '%');
-		$where = ' WHERE p.name LIKE ' . $s . ' OR a.name LIKE ' . $s;
+		$conds[] = '(p.name LIKE ' . $s . ' OR a.name LIKE ' . $s . ')';
 	}
+	if($role_filter === 'staff')
+		$conds[] = 'p.group_id >= 2';
+	elseif(ctype_digit($role_filter) && isset($all_groups[(int)$role_filter]))
+		$conds[] = 'p.group_id = ' . (int)$role_filter;
+
+	$where = ' WHERE ' . implode(' AND ', $conds);
 
 	$characters = $SQL->query(
 		'SELECT p.id, p.name, p.group_id, p.account_id, a.name AS account_name, a.type AS account_type, a.page_access
 		 FROM players p JOIN accounts a ON a.id = p.account_id' . $where . '
-		 ORDER BY CASE p.group_id WHEN 1 THEN 1 WHEN 4 THEN 2 WHEN 2 THEN 3 WHEN 3 THEN 4 WHEN 5 THEN 5 ELSE 6 END, p.name ASC LIMIT 300'
+		 ORDER BY p.group_id DESC, p.name ASC LIMIT 300'
 	)->fetchAll();
 
 	if(!empty($characters))
-{
-	foreach($characters as $character)
 	{
-		$is_owner = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']);
-		$role = 'Player';
-		if((int)$character['group_id'] === 5) $role = 'GOD Owner';
-		elseif((int)$character['group_id'] === 4) $role = 'Tutor';
-		elseif((int)$character['group_id'] === 2) $role = 'Gamemaster';
-		elseif((int)$character['group_id'] === 3) $role = 'GOD';
-
-		$control = '<span class="status-error">Protegido</span>';
-		if(!$is_owner || $actor_owner)
+		foreach($characters as $character)
 		{
-			$same_account = (int)$character['account_id'] === $actor_account_id;
-			$can_god = $actor_owner || ($actor_admin && $same_account);
-			$can_gm = $actor_owner || $actor_admin || ($actor_gm && $same_account);
-			$can_tutor = $actor_owner || $actor_admin || $actor_gm;
+			$charGroupId = (int)$character['group_id'];
+			$is_target_owner = AdminPanel::isOwnerAccount((int)$character['account_id'], (string)$character['account_name']) || (int)$character['page_access'] >= AdminPanel::PERM_OWNER;
+			$is_target_admin = (int)$character['page_access'] >= AdminPanel::PERM_ADMIN;
+			$same_account = ((int)$character['account_id'] === $actor_account_id);
 
-			$control = '<form method="POST" class="staff-form">
-				<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
-				<input type="hidden" name="character_id" value="' . (int)$character['id'] . '">
-				<select name="staff_action" class="form-control-small" required>
-					<option value="player">Player</option>';
-			if($can_tutor)
-				$control .= '<option value="tutor">Tutor</option>';
-			if($can_gm)
-				$control .= '<option value="gm">Gamemaster</option>';
-			if($can_god)
-				$control .= '<option value="god">GOD</option>';
-			if($actor_owner && $same_account)
-				$control .= '<option value="owner">GOD Owner</option>';
-			$control .= '</select>
-				<input name="reason" type="text" maxlength="255" placeholder="Motivo" class="form-control-small" required>
-				<button type="submit" class="btn btn-secondary" onclick="return confirm(\'Confirmar alteracao deste personagem?\')">Aplicar</button>
-			</form>';
+			$roleLabel = AdminPanel::getCharacterGroupName($charGroupId);
+			$accAccessLabel = AdminPanel::getAccountAccessLabel((int)$character['page_access'], $is_target_owner);
+
+			$canModifyRow = $actor_owner || (!$is_target_owner && (!$is_target_admin || $same_account) && ($charGroupId < AdminPanel::GROUP_GOD || $same_account));
+
+			$control = '<span class="status-error">Protegido</span>';
+			if($canModifyRow)
+			{
+				$allowedOptions = array(
+					'player' => array(AdminPanel::GROUP_PLAYER, '1 - Player'),
+					'tutor' => array(AdminPanel::GROUP_TUTOR, '2 - Tutor'),
+					'seniortutor' => array(AdminPanel::GROUP_SENIOR_TUTOR, '3 - Senior Tutor'),
+					'gm' => array(AdminPanel::GROUP_GAMEMASTER, '4 - Game Master'),
+					'cm' => array(AdminPanel::GROUP_COMMUNITY_MANAGER, '5 - Community Manager')
+				);
+				if($actor_owner || $same_account)
+					$allowedOptions['god'] = array(AdminPanel::GROUP_GOD, '6 - GOD');
+				if($actor_owner && $is_target_owner)
+					$allowedOptions['owner'] = array(AdminPanel::GROUP_GOD_OWNER, '7 - GOD Owner');
+
+				$control = '<form method="POST" class="staff-form">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrf_token) . '">
+					<input type="hidden" name="character_id" value="' . (int)$character['id'] . '">
+					<select name="staff_action" class="form-control-small" required>';
+				foreach($allowedOptions as $actKey => $info)
+				{
+					$sel = ($charGroupId === (int)$info[0]) ? ' selected' : '';
+					$control .= '<option value="' . htmlspecialchars($actKey) . '"' . $sel . '>' . htmlspecialchars($info[1]) . '</option>';
+				}
+				$control .= '</select>
+					<input name="reason" type="text" maxlength="255" placeholder="Motivo obrigatório" class="form-control-small" required>
+					<button type="submit" class="btn btn-secondary" onclick="return confirm(\'Confirmar alteração do cargo deste personagem?\')">Aplicar</button>
+				</form>';
+			}
+
+			$main_content .= '<tr>
+				<td><strong>' . htmlspecialchars($character['name']) . '</strong></td>
+				<td>' . htmlspecialchars($character['account_name']) . ' <br><small style="color:#6b543b;">Site: ' . htmlspecialchars($accAccessLabel) . ' (' . (int)$character['page_access'] . ') &bull; Engine Type: ' . (int)$character['account_type'] . '</small></td>
+				<td><strong>' . htmlspecialchars($roleLabel) . '</strong> <small style="color:#6b543b;">(#' . $charGroupId . ')</small></td>
+				<td>' . $control . '</td>
+			</tr>';
 		}
-
-		$main_content .= '<tr><td><strong>' . htmlspecialchars($character['name']) . '</strong></td>
-			<td>' . htmlspecialchars($character['account_name']) . '</td>
-			<td>' . htmlspecialchars($role) . '</td><td>' . $control . '</td></tr>';
 	}
-}
 	else
 	{
 		$main_content .= '<tr><td colspan="4" class="text-center">Nenhum personagem encontrado.</td></tr>';

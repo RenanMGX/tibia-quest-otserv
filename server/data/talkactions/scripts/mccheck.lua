@@ -1,10 +1,6 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.COMMUNITY_MANAGER) then
 		return true
-	end
-
-	if player:getAccountType() < ACCOUNT_TYPE_GOD then
-		return false
 	end
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Multiclient Check List:")

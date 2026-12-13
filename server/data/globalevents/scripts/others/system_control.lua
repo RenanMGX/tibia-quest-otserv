@@ -1,4 +1,7 @@
 function onStartup()
+	if StaffRoles then
+		StaffRoles.ensureAlignedDatabase()
+	end
 	if SystemToggles then
 		SystemToggles.ensureSchema()
 		SystemToggles.reload()

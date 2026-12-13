@@ -24,6 +24,7 @@ function onStepIn(creature, item, position, fromPosition)
 	end
 
 	local townId = config[item.uid]
+	local townId = config[item.uid] or config[item.actionid]
 	if not townId then
 		return true
 	end

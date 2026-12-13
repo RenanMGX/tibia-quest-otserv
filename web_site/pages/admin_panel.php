@@ -3,8 +3,9 @@ if(!defined('INITIALIZED'))
 	exit;
 
 // Admin Panel Dashboard
-// Check if user has admin access
-if($group_id_of_acc_logged < $config['site']['access_admin_panel'])
+// Check if user has admin panel access (Moderador >= 50, Administrador >= 100, Owner >= 9999)
+$min_panel_access = AdminPanel::PERM_MODERATOR;
+if($group_id_of_acc_logged < $min_panel_access)
 {
 	$main_content .= '<h2>Acesso Negado</h2>Você não tem permissão para acessar o painel administrativo.';
 	exit;
@@ -57,7 +58,7 @@ if(file_exists($module_path))
 	$current_module_name = isset($available_modules[$admin_module]) ? $available_modules[$admin_module]['name'] : 'Dashboard';
 	$current_meta = isset($module_meta[$admin_module]) ? $module_meta[$admin_module] : array('group' => 'Geral', 'icon' => 'images/content/info.gif', 'desc' => '');
 	$perm_level = (int)$admin_panel->getPermissionLevel();
-	$perm_label = $perm_level >= AdminPanel::PERM_SUPER_ADMIN ? 'Super Admin' : ($perm_level >= AdminPanel::PERM_ADMIN ? 'Administrador' : 'Moderador');
+	$perm_label = AdminPanel::getAccountAccessLabel($perm_level, $admin_panel->isOwner());
 	$online_count = isset($config['status']['serverStatus_online']) && $config['status']['serverStatus_online'] == 1 ? (int)$config['status']['serverStatus_players'] : 0;
 	$server_is_online = isset($config['status']['serverStatus_online']) && $config['status']['serverStatus_online'] == 1;
 

@@ -64,4 +64,13 @@ function onStartup()
 			chest:setActionId(50726)
 		end
 	end
+
+	-- Portal de cidadania de Thais no templo (item 1387 em 32369, 32246, 6 sem UID/AID no mapa)
+	local thaisCitizenTile = Tile(Position(32369, 32246, 6))
+	if thaisCitizenTile then
+		local portal = thaisCitizenTile:getItemById(1387)
+		if portal then
+			portal:setActionId(9057)
+		end
+	end
 end

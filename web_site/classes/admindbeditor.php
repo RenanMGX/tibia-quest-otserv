@@ -4,7 +4,7 @@ if(!defined('INITIALIZED'))
 
 /**
  * AdminDbEditor - Editor completo de colunas das tabelas accounts e players
- * Restrito exclusivamente ao perfil Super Admin (page_access >= 9999).
+ * Restrito exclusivamente ao perfil Owner (page_access >= 9999).
  */
 class AdminDbEditor
 {
@@ -390,10 +390,40 @@ class AdminDbEditor
 				$newVal = $rawVal;
 			}
 
-			if($table === 'accounts' && $colName === 'page_access' && (int)$rowId === $loggedAccountId && (int)$newVal < AdminPanel::PERM_SUPER_ADMIN)
+			if($table === 'accounts' && $colName === 'page_access' && (int)$rowId === $loggedAccountId && (int)$newVal < AdminPanel::PERM_OWNER)
 			{
-				$result['errors'][] = 'Não é permitido reduzir o próprio page_access abaixo de 9999.';
+				$result['errors'][] = 'Não é permitido reduzir o próprio page_access abaixo de 9999 (Owner).';
 				continue;
+			}
+			if($table === 'accounts' && $colName === 'page_access' && !in_array((int)$newVal, array(0, 50, 100, 9999), true))
+			{
+				$result['errors'][] = 'A coluna page_access aceita apenas os níveis oficiais: 0 (Player Normal), 50 (Moderador), 100 (Administrador) ou 9999 (Owner).';
+				continue;
+			}
+			if($table === 'accounts' && $colName === 'type' && ((int)$newVal < 1 || (int)$newVal > 5))
+			{
+				$result['errors'][] = 'A coluna type do motor C++ aceita apenas valores de 1 a 5 (AccountType_t).';
+				continue;
+			}
+			if($table === 'players' && $colName === 'group_id')
+			{
+				$gidCheck = (int)$newVal;
+				if($gidCheck < 1 || $gidCheck > 7)
+				{
+					$result['errors'][] = 'A coluna group_id aceita apenas os cargos oficiais de 1 (Player) a 7 (GOD Owner).';
+					continue;
+				}
+				if($gidCheck === AdminPanel::GROUP_GOD_OWNER)
+				{
+					$effectiveAccId = isset($postedCols['account_id']) && preg_match('/^\d+$/', trim((string)$postedCols['account_id']))
+						? (int)$postedCols['account_id']
+						: (int)$currentRow['account_id'];
+					if(!AdminPanel::isOwnerAccount($effectiveAccId))
+					{
+						$result['errors'][] = 'O cargo 7 (GOD Owner) é reservado exclusivamente para personagens da conta Owner (9999).';
+						continue;
+					}
+				}
 			}
 
 			if($colName === 'name')
@@ -481,7 +511,7 @@ class AdminDbEditor
 	{
 		$editorId = 'dbEditor_' . preg_replace('/[^a-z0-9_]/i', '', $table);
 		$title = isset($options['title']) ? $options['title'] : ('Editor Completo da Tabela `' . $table . '`');
-		$subtitle = isset($options['subtitle']) ? $options['subtitle'] : 'Acesso exclusivo Super Admin (9999) a todas as colunas do banco de dados.';
+		$subtitle = isset($options['subtitle']) ? $options['subtitle'] : 'Acesso exclusivo Owner (9999) a todas as colunas do banco de dados.';
 		$warningHtml = isset($options['warning_html']) ? $options['warning_html'] : '';
 		$selectOptions = isset($options['select_options']) && is_array($options['select_options']) ? $options['select_options'] : array();
 		$totalCols = count($columns);
@@ -517,7 +547,7 @@ class AdminDbEditor
 		$html = '<div class="dbe-shell" id="' . htmlspecialchars($editorId) . '">';
 		$html .= '<div class="dbe-header">
 			<div>
-				<h3 class="dbe-title">' . htmlspecialchars($title) . ' <span class="dbe-badge-9999">SUPER ADMIN 9999</span></h3>
+				<h3 class="dbe-title">' . htmlspecialchars($title) . ' <span class="dbe-badge-9999">OWNER 9999</span></h3>
 				<p class="dbe-subtitle">' . htmlspecialchars($subtitle) . ' &bull; <strong>' . $totalCols . ' colunas</strong> carregadas diretamente do MySQL.</p>
 			</div>
 		</div>';

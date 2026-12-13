@@ -71,7 +71,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	if (potion.level and player:getLevel() < potion.level)
 			or (type(potion.vocations) == 'table' and not isInArray(potion.vocations, player:getVocation():getBase():getId()))
-			and not (player:getGroup():getId() >= 2) then
+			and not player:getGroup():getAccess() then
 		player:say(string.format('This potion can only be consumed by %s of level %d or higher.', potion.text, potion.level), TALKTYPE_MONSTER_SAY)
 		return true
 	end

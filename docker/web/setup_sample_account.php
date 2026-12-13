@@ -154,4 +154,63 @@ foreach($names as $name)
 	$stmt->execute();
 	$stmt->close();
 }
+
+// One-time non-destructive alignment of character cargos (1..7), account types (1..5), and page_access (0, 50, 100, 9999)
+$ownerAccName = strtolower(trim((string)(getenv('ADMIN_OWNER_ACCOUNT_NAME') ?: 'admin')));
+$ownerEsc = $mysqli->real_escape_string($ownerAccName);
+$mysqli->query(
+	'CREATE TABLE IF NOT EXISTS `z_schema_migrations` (
+		`migration_key` VARCHAR(64) NOT NULL,
+		`applied_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		PRIMARY KEY (`migration_key`)
+	) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+);
+$migRes = $mysqli->query("SELECT 1 FROM `z_schema_migrations` WHERE `migration_key` = 'roles_v2_1_to_7' LIMIT 1");
+if ($migRes && $migRes->num_rows === 0) {
+	$mysqli->query("
+		UPDATE `players` p
+		INNER JOIN `accounts` a ON a.`id` = p.`account_id`
+		SET p.`group_id` = CASE
+			WHEN p.`group_id` = 5 AND (a.`page_access` >= 9999 OR LOWER(a.`name`) = '{$ownerEsc}') THEN 7
+			WHEN p.`group_id` = 3 AND (a.`type` >= 5 OR a.`page_access` >= 100) THEN 6
+			WHEN p.`group_id` = 2 AND (a.`type` = 4 OR a.`page_access` >= 50) THEN 4
+			WHEN p.`group_id` = 4 AND a.`type` <= 2 AND a.`page_access` < 50 THEN 2
+			WHEN p.`group_id` = 7 AND NOT (a.`page_access` >= 9999 OR LOWER(a.`name`) = '{$ownerEsc}') THEN 6
+			ELSE p.`group_id`
+		END
+		WHERE p.`group_id` IN (2, 3, 4, 5, 7)
+	");
+	$mysqli->query("UPDATE `accounts` SET `page_access` = 9999 WHERE LOWER(`name`) = '{$ownerEsc}' AND `page_access` >= 100");
+	$mysqli->query("
+		UPDATE `accounts`
+		SET `page_access` = CASE
+			WHEN `page_access` >= 9999 THEN 9999
+			WHEN `page_access` >= 100 THEN 100
+			WHEN `page_access` >= 50 THEN 50
+			ELSE 0
+		END
+		WHERE `page_access` NOT IN (0, 50, 100, 9999)
+	");
+	$mysqli->query("
+		UPDATE `accounts` a
+		LEFT JOIN (
+			SELECT `account_id`, MAX(`group_id`) AS `max_group`
+			FROM `players`
+			WHERE `deletion` = 0
+			GROUP BY `account_id`
+		) pg ON pg.`account_id` = a.`id`
+		SET a.`type` = CASE
+			WHEN a.`page_access` >= 9999 OR LOWER(a.`name`) = '{$ownerEsc}' OR COALESCE(pg.`max_group`, 1) >= 6 THEN 5
+			WHEN COALESCE(pg.`max_group`, 1) >= 4 THEN 4
+			WHEN COALESCE(pg.`max_group`, 1) = 3 THEN 3
+			WHEN COALESCE(pg.`max_group`, 1) = 2 THEN 2
+			ELSE 1
+		END
+	");
+	$mysqli->query("INSERT IGNORE INTO `z_schema_migrations` (`migration_key`) VALUES ('roles_v2_1_to_7')");
+}
+if ($migRes) {
+	$migRes->free();
+}
+
 $mysqli->close();

@@ -1,13 +1,13 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return true
 	end
 
-	if player:getAccountType() < ACCOUNT_TYPE_GOD then
-		return false
-	end
-
 	if param == "shutdown" then
+		if not StaffRoles.hasRole(player, StaffRoles.GOD_OWNER) then
+			player:sendCancelMessage("Only GOD Owner can shut down the server process.")
+			return false
+		end
 		Game.setGameState(GAME_STATE_SHUTDOWN)
 	else
 		Game.setGameState(GAME_STATE_CLOSED)

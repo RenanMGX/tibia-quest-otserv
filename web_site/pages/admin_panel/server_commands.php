@@ -2,6 +2,12 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('server_commands') || !$admin_panel->hasPermission('manage_commands'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem executar comandos do servidor.</div>';
+	return;
+}
+
 $csrfToken = AdminPanel::getCSRFToken();
 $notice = AdminPanel::consumeFlash();
 

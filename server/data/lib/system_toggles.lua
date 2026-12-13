@@ -334,5 +334,10 @@ function SystemToggles.pollControl()
 		Game.startRaid(payload)
 	elseif action == "trigger_player_event" and payload ~= "" then
 		handleTriggerPlayerEvent(payload, requestedBy)
+	elseif action == "sync_player_role" and payload ~= "" then
+		if StaffRoles then
+			local parts = splitPipe(payload)
+			StaffRoles.applyOnlineSync(parts[1] or "", tonumber(parts[2]))
+		end
 	end
 end

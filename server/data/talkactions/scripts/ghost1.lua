@@ -1,10 +1,6 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
 		return true
-	end
-
-	if player:getAccountType() < ACCOUNT_TYPE_GOD then
-		return false
 	end
 
 	local position = player:getPosition()
@@ -12,12 +8,10 @@ function onSay(player, words, param)
 
 	player:setGhostMode(isGhost)
 	if isGhost then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "FICOU INVISIVEL.")
-		--position:sendMagicEffect(CONST_ME_YALAHARIGHOST)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Modo invisível ativado.")
 	else
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "TA APARECENDO DE NOVO.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Modo invisível desativado.")
 		position.x = position.x + 1
-		--position:sendMagicEffect(CONST_ME_SMOKE)
 	end
 	return false
 end

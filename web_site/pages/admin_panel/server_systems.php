@@ -2,6 +2,12 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('server_systems') || !$admin_panel->hasPermission('manage_systems'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem gerenciar sistemas do servidor.</div>';
+	return;
+}
+
 $featureCatalog = array(
 	'autoloot' => array(
 		'name' => 'AutoLoot System',

@@ -1,5 +1,5 @@
 function onSay(player, words, param)
-	if player:getAccountType() <= ACCOUNT_TYPE_GOD then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD_OWNER) then
 		return true
 	end
 
@@ -9,14 +9,19 @@ function onSay(player, words, param)
 		return false
 	end
 
-	if target:getAccountType() ~= ACCOUNT_TYPE_SENIORTUTOR then
-		player:sendCancelMessage("You can only promote a senior tutor to GM.")
+	if StaffRoles.getRole(target) ~= StaffRoles.SENIOR_TUTOR then
+		player:sendCancelMessage("You can only promote a Senior Tutor to Game Master.")
 		return false
 	end
 
-	target:setAccountType(ACCOUNT_TYPE_GAMEMASTER)
+	local ok, err = StaffRoles.setCharacterRoleByName(target:getName(), StaffRoles.GAMEMASTER)
+	if not ok then
+		player:sendCancelMessage(err or "Could not promote player.")
+		return false
+	end
+
 	target:setStorageValue(15956, 1)
-	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been promoted to a GM by " .. player:getName() .. ".")
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have promoted " .. target:getName() .. " to a GM.")
+	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been promoted to Game Master by " .. player:getName() .. ".")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have promoted " .. target:getName() .. " to Game Master.")
 	return false
 end
