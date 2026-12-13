@@ -4,6 +4,7 @@ if(!defined('INITIALIZED'))
 	exit;
 
 require_once __DIR__ . '/../system/outfit_helper.php';
+require_once __DIR__ . '/../system/achievements_helper.php';
 
 $name = '';
 if(isset($_REQUEST['name']))
@@ -281,6 +282,88 @@ if(!empty($name) && empty($stop_character_search))
 			</table>
 			<div style="text-align: center;">&nbsp;<br />&nbsp;</div></center>';
 		}
+
+		$achievementsData = getPlayerAchievementsData($player);
+		$achUnlocked = (int)$achievementsData['unlocked_count'];
+		$achTotal = (int)$achievementsData['total_available'];
+		$achPoints = (int)$achievementsData['total_points'];
+		$achSecretCount = (int)$achievementsData['secret_count'];
+		$achItems = $achievementsData['items'];
+
+		$main_content .= '
+		<style>
+			.char-ach-summary { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; font-size:12px; }
+			.char-ach-stats { display:flex; flex-wrap:wrap; gap:14px; }
+			.char-ach-list-wrap { max-height:360px; overflow-y:auto; border-top:1px solid #b9a482; }
+			.char-ach-grade { white-space:nowrap; text-align:center; width:64px; }
+			.char-ach-grade img { vertical-align:middle; }
+			.char-ach-name { font-weight:bold; color:#5A2800; }
+			.char-ach-secret { display:inline-block; margin-left:6px; padding:1px 5px; font-size:10px; font-weight:bold; color:#fff; background:#6b4c8c; border-radius:3px; vertical-align:middle; }
+			.char-ach-desc { font-size:11px; color:#4a3b2a; margin-top:2px; line-height:1.35; }
+			.char-ach-points { text-align:center; white-space:nowrap; width:65px; font-weight:bold; }
+		</style>
+		<table border="0" cellspacing="1" cellpadding="4" width="100%">
+			<tr bgcolor="'.$config['site']['vdarkborder'].'">
+				<td colspan="3" style="font-weight:bold;color:white;">
+					<img src="images/originals/Achievement.gif" width="16" height="16" style="vertical-align:middle;margin-right:4px;" alt="" />
+					Achievements
+				</td>
+			</tr>
+			<tr bgcolor="'.$config['site']['darkborder'].'">
+				<td colspan="3">
+					<div class="char-ach-summary">
+						<div class="char-ach-stats">
+							<span><b>Unlocked:</b> '.$achUnlocked.($achTotal > 0 ? ' / '.$achTotal : '').'</span>
+							<span><b>Achievement Points:</b> '.$achPoints.'</span>'.
+							($achSecretCount > 0 ? '<span><b>Secret:</b> '.$achSecretCount.'</span>' : '').'
+						</div>
+					</div>
+				</td>
+			</tr>';
+
+		if($achUnlocked > 0)
+		{
+			$main_content .= '
+			<tr>
+				<td colspan="3" style="padding:0;">
+					<div class="char-ach-list-wrap">
+						<table border="0" cellspacing="1" cellpadding="4" width="100%">
+							<tr bgcolor="'.$config['site']['darkborder'].'">
+								<td class="char-ach-grade"><b>Grade</b></td>
+								<td><b>Achievement</b></td>
+								<td class="char-ach-points"><b>Points</b></td>
+							</tr>';
+			foreach($achItems as $ach)
+			{
+				$bgcolor = (($number_of_rows++ % 2 == 1) ? $config['site']['darkborder'] : $config['site']['lightborder']);
+				$gradeIcons = str_repeat('<img src="images/originals/Achievement.gif" width="14" height="14" alt="*" />', (int)$ach['grade']);
+				$secretBadge = !empty($ach['secret']) ? '<span class="char-ach-secret">Secret</span>' : '';
+				$descHtml = !empty($ach['description']) ? '<div class="char-ach-desc">'.htmlspecialchars($ach['description'], ENT_QUOTES, 'UTF-8').'</div>' : '';
+				$main_content .= '
+							<tr bgcolor="'.$bgcolor.'">
+								<td class="char-ach-grade" title="Grade '.(int)$ach['grade'].'">'.$gradeIcons.'</td>
+								<td>
+									<div class="char-ach-name">'.htmlspecialchars($ach['name'], ENT_QUOTES, 'UTF-8').$secretBadge.'</div>
+									'.$descHtml.'
+								</td>
+								<td class="char-ach-points">'.(int)$ach['points'].'</td>
+							</tr>';
+			}
+			$main_content .= '
+						</table>
+					</div>
+				</td>
+			</tr>';
+		}
+		else
+		{
+			$main_content .= '
+			<tr bgcolor="'.$config['site']['lightborder'].'">
+				<td colspan="3">This character has not earned any achievements yet.</td>
+			</tr>';
+		}
+
+		$main_content .= '</table><br />';
 
 		if(isset($config['site']['quests']) && is_array($config['site']['quests']) && count($config['site']['quests']) > 0)
 		{
