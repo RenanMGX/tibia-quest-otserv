@@ -7,7 +7,8 @@ combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 function onGetFormulaValues(player, skill, attack, factor)
 	local skillTotal = 2 * player:getEffectiveSkillLevel(SKILL_DISTANCE)
 	local levelTotal = player:getLevel() / 5
-	return -(((skillTotal + attack / 2500) * 2.00) + (levelTotal) + 7), -(((skillTotal + attack / 1875) * 2.80) + (levelTotal) + 13)
+	return -(((skillTotal * 1.85) + (attack * 1.00)) + levelTotal + 15),
+		-(((skillTotal * 2.60) + (attack * 1.40)) + levelTotal + 25)
 end
 
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")

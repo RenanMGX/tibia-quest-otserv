@@ -4,7 +4,7 @@ combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ICEAREA)
 combat:setArea(createCombatArea(AREA_WAVE4, AREADIAGONAL_WAVE4))
 
 function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 0.8) + 5
+	local min = (level / 5) + (maglevel * 1.1) + 6
 	local max = (level / 5) + (maglevel * 2) + 12
 	return -min, -max
 end

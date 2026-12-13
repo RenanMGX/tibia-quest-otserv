@@ -15,13 +15,13 @@ function Party:onShareExperience(exp)
 	
 	local vocationsIds = {}
 	
-	local vocationId = self:getLeader():getVocation():getId()
+	local vocationId = self:getLeader():getVocation():getBase():getId()
 	if vocationId ~= VOCATION_NONE then
 		table.insert(vocationsIds, vocationId)
 	end
 	
 	for _, member in ipairs(self:getMembers()) do
-		vocationId = member:getVocation():getId()
+		vocationId = member:getVocation():getBase():getId()
 		if not isInArray(vocationsIds, vocationId) and vocationId ~= VOCATION_NONE then
 			table.insert(vocationsIds, vocationId)
 		end

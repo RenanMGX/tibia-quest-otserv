@@ -8,7 +8,7 @@ combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 function onGetFormulaValues(player, skill, attack, factor)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 5
-	return -(((skillTotal * 0.045) + 10) + (levelTotal)), -(((skillTotal * 0.065) + 18) + (levelTotal))
+	return -(((skillTotal * 0.055) + 12) + (levelTotal)), -(((skillTotal * 0.08) + 22) + (levelTotal))
 end
 
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")

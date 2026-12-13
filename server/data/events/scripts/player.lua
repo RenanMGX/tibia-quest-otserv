@@ -1005,15 +1005,15 @@ function Player:onGainExperience(source, exp, rawExp)
 			local tableVocs = {}
 			local count = 0
 			local totalCount = 0
-			local leaderId = party:getLeader():getVocation():getId()
-			if (leaderId) then
+			local leaderId = party:getLeader():getVocation():getBase():getId()
+			if (leaderId and leaderId ~= VOCATION_NONE) then
 				tableVocs[leaderId] = 1
 				count = count + 1
 				totalCount = totalCount + 1
 			end
 			for i, v in pairs(party:getMembers()) do
-				local vocId = v:getVocation():getId()
-				if (tableVocs[vocId] == nil) then
+				local vocId = v:getVocation():getBase():getId()
+				if (vocId ~= VOCATION_NONE and tableVocs[vocId] == nil) then
 					tableVocs[vocId] = 1
 					count = count + 1
 				end

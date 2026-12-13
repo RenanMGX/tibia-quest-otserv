@@ -9,15 +9,21 @@
 	<movevent event="StepIn" actionid="15999" script="tp999exit.lua" />
 
 	<!-- Threatened Dreams -->
-	<movevent event="Equip" itemid="29002" slot="ring" level="50" function="onEquipItem" />
-	<movevent event="DeEquip" itemid="29002" slot="ring" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="29003" slot="shield" level="80" function="onEquipItem">
+	<movevent event="Equip" itemid="29211" slot="ammo" function="onEquipItem" />
+	<movevent event="DeEquip" itemid="29211" slot="ammo" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="29212" slot="ammo" function="onEquipItem" />
+	<movevent event="DeEquip" itemid="29212" slot="ammo" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="29213" slot="ammo" function="onEquipItem" />
+	<movevent event="DeEquip" itemid="29213" slot="ammo" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="29003" slot="ring" level="50" function="onEquipItem" />
+	<movevent event="DeEquip" itemid="29003" slot="ring" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="29004" slot="shield" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
-	<movevent event="DeEquip" itemid="29003" slot="shield" function="onDeEquipItem" />
+	<movevent event="DeEquip" itemid="29004" slot="shield" function="onDeEquipItem" />
 
 	<!-- Halls of Hope TPs -->
 	<movevent event="StepIn" actionid="62147" script="hallsofhope/death.lua" />
@@ -785,20 +791,20 @@
 		<vocation name="Royal Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26182" slot="necklace" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="26130" slot="necklace" level="100" function="onEquipItem">
+	<movevent event="Equip" itemid="26130" slot="head" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
-	<movevent event="DeEquip" itemid="26130" slot="necklace" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="26131" slot="necklace" level="100" function="onEquipItem">
+	<movevent event="DeEquip" itemid="26130" slot="head" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="26131" slot="head" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
-	<movevent event="DeEquip" itemid="26131" slot="necklace" function="onDeEquipItem" />
+	<movevent event="DeEquip" itemid="26131" slot="head" function="onDeEquipItem" />
 
 	<!-- Rings -->
 	<movevent event="Equip" itemid="26190" slot="ring" level="100" function="onEquipItem" >
@@ -908,8 +914,8 @@
 		<vocation name="Royal Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24786" slot="head" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="25413" slot="feet" level="150" function="onEquipItem"/>
-	<movevent event="DeEquip" itemid="25413" slot="feet" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="25413" slot="head" level="150" function="onEquipItem"/>
+	<movevent event="DeEquip" itemid="25413" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24261" slot="head" level="80" function="onEquipItem"/>
 	<movevent event="DeEquip" itemid="24261" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2664" slot="head" function="onEquipItem" >
@@ -1233,8 +1239,8 @@
 	<movevent event="DeEquip" itemid="8819" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8821" slot="armor" level="50" function="onEquipItem" />
 	<movevent event="DeEquip" itemid="8821" slot="armor" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="29078" slot="armor" level="60" function="onEquipItem" />
-	<movevent event="DeEquip" itemid="29078" slot="armor" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="29079" slot="armor" level="60" function="onEquipItem" />
+	<movevent event="DeEquip" itemid="29079" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8865" slot="armor" level="65" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
@@ -1569,17 +1575,12 @@
 	<movevent event="Equip" itemid="23539" slot="legs" level="60" function="onEquipItem" />
 	<movevent event="DeEquip" itemid="23539" slot="legs" function="onDeEquipItem" />
 
-	<!-- wand of Darkness-->
-	<movevent event="Equip" itemid="29059" slot="hand" level="41" function="onEquipItem">
-		<vocation name="Sorcerer" />
-		<vocation name="Master Sorcerer" showInDescription="0" />
-	</movevent>
-	<movevent event="DeEquip" itemid="29059" slot="hand" function="onDeEquipItem" />
-
 	<!-- the scorcher -->
 	<movevent event="Equip" itemid="23719" slot="hand" level="1" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23719" slot="hand" function="onDeEquipItem" />
 
@@ -1668,31 +1669,41 @@
 	<movevent event="DeEquip" itemid="18409" slot="hand" function="onDeEquipItem" />	
 	
 	<!-- rod of mayhem -->
-	<movevent event="Equip" itemid="25888" slot="hand" level="250" function="onEquipItem">
+	<movevent event="Equip" itemid="25888" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25888" slot="hand" function="onDeEquipItem" />
 	
 	<!-- wand of mayhem -->
-	<movevent event="Equip" itemid="25887" slot="hand" level="250" function="onEquipItem">
+	<movevent event="Equip" itemid="25887" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
 	</movevent>
+	<movevent event="DeEquip" itemid="25887" slot="hand" function="onDeEquipItem" />
 	
-	<!-- dream blossom wand -->
-	<movevent event="Equip" itemid="29004" slot="hand" level="80" function="onEquipItem">
+	<!-- dream blossom staff -->
+	<movevent event="Equip" itemid="29005" slot="hand" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
-	<movevent event="DeEquip" itemid="29004" slot="hand" function="onDeEquipItem" />
+	<movevent event="DeEquip" itemid="29005" slot="hand" function="onDeEquipItem" />
 	
-	<!-- ferumbras staff -->
-	<movevent event="Equip" itemid="25421" slot="hand" level="100" function="onEquipItem">
+	<!-- wand of darkness -->
+	<movevent event="Equip" itemid="29060" slot="hand" level="41" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="29060" slot="hand" function="onDeEquipItem" />
+	
+	<!-- ferumbras staff -->
+	<movevent event="Equip" itemid="25421" slot="hand" level="65" function="onEquipItem">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25421" slot="hand" function="onDeEquipItem" />	
 	
@@ -1763,6 +1774,8 @@
 	<movevent event="Equip" itemid="23721" slot="hand" level="1" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23721" slot="hand" function="onDeEquipItem" />
 	
@@ -1802,14 +1815,14 @@
 	<movevent event="DeEquip" itemid="2181" slot="hand" function="onDeEquipItem" />
 
 	<!-- ogre sceptra -->
-	<movevent event="Equip" itemid="24839" slot="hand" level="33" function="onEquipItem">
+	<movevent event="Equip" itemid="24839" slot="hand" level="37" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24839" slot="hand" function="onDeEquipItem" />
 
 	<!-- hailstorm rod -->
-	<movevent event="Equip" itemid="2183" slot="hand" level="37" function="onEquipItem">
+	<movevent event="Equip" itemid="2183" slot="hand" level="33" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 	</movevent>
@@ -1863,13 +1876,6 @@
 		<vocation name="Elite Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25959" slot="hand" function="onDeEquipItem" />
-
-	<!-- sword of carving -->
-	<movevent event="Equip" itemid="25960" slot="hand" level="100" function="onEquipItem">
-		<vocation name="Knight" />
-		<vocation name="Elite Knight" showInDescription="0" />
-	</movevent>
-	<movevent event="DeEquip" itemid="25960" slot="hand" function="onDeEquipItem" />
 
 	<!-- slayer of carving -->
 	<movevent event="Equip" itemid="25963" slot="hand" level="100" function="onEquipItem">
@@ -2001,7 +2007,7 @@
 		<vocation name="Royal Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25523" slot="hand" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="22420" slot="hand" level="120" function="onEquipItem">
+	<movevent event="Equip" itemid="22420" slot="hand" level="150" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
 	</movevent>
@@ -2139,10 +2145,10 @@
 	<movevent event="Equip" itemid="25414" slot="shield" level="200" function="onEquipItem" />
 	<movevent event="DeEquip" itemid="25414" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25411" slot="shield" level="150" function="onEquipItem" >
-	<vocation name="Druid" />
+		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
-			<vocation name="sorcerer" />
-		<vocation name="Master sorcerer" showInDescription="0" />
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25411" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8905" slot="shield" level="100" function="onEquipItem">
@@ -2509,7 +2515,7 @@
 		<vocation name="Royal Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8855" slot="hand" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="22417" slot="hand" level="120" function="onEquipItem" >
+	<movevent event="Equip" itemid="22417" slot="hand" level="150" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
 	</movevent> 

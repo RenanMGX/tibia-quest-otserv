@@ -13248,7 +13248,7 @@
 	</item>
 	<item id="7589" article="a" name="strong mana potion">
 		<attribute key="weight" value="290" />
-		<attribute key="description" value="This potion can only be consumed by sorcerers, druids and paladins of level 50 or higher." />
+		<attribute key="description" value="This potion can only be consumed by sorcerers, druids, paladins and knights of level 50 or higher." />
 	</item>
 	<item id="7590" article="a" name="great mana potion">
 		<attribute key="weight" value="310" />
@@ -25638,7 +25638,7 @@
 		<attribute key="weaponType" value="club" />
 		<attribute key="extradef" value="3" />
 		<attribute key="skillClub" value="1" />
-		<attribute key="imbuingSlots" value="1" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="18453" article="a" name="crystal crossbow">
 		<attribute key="weight" value="8400" />
@@ -25690,7 +25690,7 @@
 		<attribute key="weaponType" value="sword" />
 		<attribute key="extradef" value="3" />
 		<attribute key="skillSword" value="1" />
-		<attribute key="imbuingSlots" value="1" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="18466" article="a" name="dead crystal golem">
 		<attribute key="containerSize" value="25" />
@@ -30240,7 +30240,7 @@
 		<attribute key="weaponType" value="sword" />
 		<attribute key="extradef" value="3" />
 		<attribute key="skillSword" value="1" />
-		<attribute key="imbuingSlots" value="1" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="22401" article="a" name="crude umbral slayer">
 		<attribute key="weight" value="10000" />
@@ -30338,7 +30338,7 @@
 		<attribute key="weaponType" value="club" />
 		<attribute key="extradef" value="3" />
 		<attribute key="skillClub" value="1" />
-		<attribute key="imbuingSlots" value="1" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="22413" article="a" name="crude umbral hammer">
 		<attribute key="weight" value="17000" />
@@ -37053,6 +37053,7 @@
 		<attribute key="description" value="Temporary magic powers enchant this staff." />
 		<attribute key="weight" value="3200" />
 		<attribute key="weaponType" value="wand" />
+		<attribute key="shootType" value="death" />
 		<attribute key="range" value="4" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="50" />

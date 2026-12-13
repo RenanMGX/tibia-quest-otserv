@@ -1,5 +1,8 @@
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
+	if not player then
+		return false
+	end
 	local min = ((player:getLevel() / 5) + (player:getMagicLevel() * 4.6) + 100)
 	local max = ((player:getLevel() / 5) + (player:getMagicLevel() * 9.6) + 125)
 

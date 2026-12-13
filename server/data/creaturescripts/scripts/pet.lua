@@ -26,27 +26,31 @@ function onLogin(cid)
 			pet = "emberwing"
 		elseif vocationid == 8 then
 			pet = "skullfrost"
-		end		
+		end
 	end
 
 	if pet then
 		position = player:getPosition()
 		summonpet = Game.createMonster(pet, position)
-		player:addSummon(summonpet)
-		player:setStorageValue(STORAGE_PET, os.time() + petTimeLeft)
-		summonpet:registerEvent('petdeath')
-		position:sendMagicEffect(CONST_ME_MAGIC_BLUE)
+		if summonpet then
+			player:addSummon(summonpet)
+			player:setStorageValue(STORAGE_PET, os.time() + petTimeLeft)
+			summonpet:registerEvent('petdeath')
+			position:sendMagicEffect(CONST_ME_MAGIC_BLUE)
+		end
 	end
 	return true
 end
-
 
 function onThink(cid, interval, item, position, lastPosition, fromPosition, toPosition)
 	local player = Player(cid)
 
 	if player and player:getStorageValue(STORAGE_PET) <= os.time() and player:getStorageValue(STORAGE_PET) > 0 then
-		doRemoveCreature (getCreatureSummons(cid)[1])
-		player:setStorageValue(STORAGE_PET,0)
+		local summons = getCreatureSummons(cid)
+		if summons and summons[1] then
+			doRemoveCreature(summons[1])
+		end
+		player:setStorageValue(STORAGE_PET, 0)
 	end
 	return true
 end
@@ -57,7 +61,7 @@ function onDeath(creature, corpse, lasthitkiller, mostdamagekiller, lasthitunjus
 		return false
 	end
 
-	if table.contains(petNames,creature:getName():lower()) then
+	if table.contains(petNames, creature:getName():lower()) then
 		player:setStorageValue(STORAGE_PET, os.time()) --imeddiately expire creature
 
 		-- maybe we need to remove creature from the game manually?

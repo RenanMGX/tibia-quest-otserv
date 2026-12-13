@@ -70,8 +70,8 @@
 		<skill id="5" multiplier="1.5" />
 		<skill id="6" multiplier="1.1" />
 	</vocation>
-	<vocation id="7" clientid="2" name="Royal Paladin" description="a royal paladin" gaincap="20" gainhp="10" gainmana="15" gainhpticks="1" gainhpamount="30" gainmanaticks="1" gainmanaamount="30" manamultiplier="1.4" attackspeed="1600" basespeed="220" soulmax="200" gainsoulticks="15" fromvoc="3">
-		<formula meleeDamage="1.0" distDamage="1.05" defense="1.0" armor="1.0" />
+	<vocation id="7" clientid="2" name="Royal Paladin" description="a royal paladin" gaincap="20" gainhp="10" gainmana="15" gainhpticks="1" gainhpamount="30" gainmanaticks="1" gainmanaamount="30" manamultiplier="1.4" attackspeed="1500" basespeed="220" soulmax="200" gainsoulticks="15" fromvoc="3">
+		<formula meleeDamage="1.0" distDamage="1.10" defense="1.0" armor="1.0" />
 		<skill id="0" multiplier="1.2" />
 		<skill id="1" multiplier="1.2" />
 		<skill id="2" multiplier="1.2" />

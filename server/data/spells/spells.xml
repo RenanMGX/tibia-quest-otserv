@@ -29,11 +29,11 @@
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 	</conjure>
-	<conjure group="support" spellid="191" name="Conjure Royal Star" words="exevo gran con grav" lvl="150" mana="1000" soul="0" prem="1" conjureId="29058" conjureCount="30" exhaustion="600000" groupcooldown="2000" needlearn="0" function="conjureItem">
+	<conjure group="support" spellid="191" name="Conjure Royal Star" words="exevo gran con grav" lvl="150" mana="1000" soul="0" prem="1" conjureId="29059" conjureCount="30" exhaustion="600000" groupcooldown="2000" needlearn="0" function="conjureItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 	</conjure>
-	<conjure group="support" spellid="193" name="Conjure Wand of Darkness" words="exevo gran mort" lvl="41" mana="250" soul="0" prem="1" conjureId="29059" conjureCount="250" exhaustion="180000" groupcooldown="2000" needlearn="0" function="conjureItem">
+	<conjure group="support" spellid="193" name="Conjure Wand of Darkness" words="exevo gran mort" lvl="41" mana="250" soul="0" prem="1" conjureId="29060" conjureCount="1" exhaustion="180000" groupcooldown="2000" needlearn="0" function="conjureItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" />
 	</conjure>
