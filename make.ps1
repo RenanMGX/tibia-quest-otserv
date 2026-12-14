@@ -232,6 +232,7 @@ function Show-Help {
     Write-Host "  make.ps1 env-init        Criar .env a partir do template com senhas aleatorias"
     Write-Host "  make.ps1 env-update      Adicionar variaveis novas do .env.example sem sobrescrever .env"
     Write-Host "  make.ps1 traefik-detect  Detectar Traefik externo rodando e configurar no .env"
+    Write-Host "  make.ps1 lfs-pull        Baixar apenas os arquivos Git LFS"
     Write-Host "  make.ps1 quickstart      validate + build + up + init + status"
     Write-Host "  make.ps1 info            Mostrar informacoes do sistema e modo Traefik"
     Write-Host "  make.ps1 version         Mostrar versoes do Docker e Compose"
@@ -635,6 +636,20 @@ function Execute-TraefikDetect {
     }
 }
 
+function Execute-LfsPull {
+    & git lfs version *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[ERRO] Git LFS nao encontrado. Instale o git-lfs primeiro." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "Pulling Git LFS files..." -ForegroundColor Green
+    & git lfs install
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & git lfs pull
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host "[OK] Git LFS files updated" -ForegroundColor Green
+}
+
 function Execute-Version {
     Write-Host "Docker Versions:" -ForegroundColor Blue
     docker --version
@@ -706,6 +721,7 @@ switch -CaseSensitive ($Command.ToLower()) {
     "env-init" { Execute-EnvInit }
     "env-update" { Execute-EnvUpdate }
     "traefik-detect" { Execute-TraefikDetect }
+    "lfs-pull" { Execute-LfsPull }
     "version" { Execute-Version }
     "info" { Execute-Info }
     default {

@@ -1,4 +1,4 @@
-.PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images prune-cache prune-system prune-all build build-fast build-up up run down restart stop start \
+.PHONY: help env env-init env-update traefik-detect lfs-pull deploy-vps prune-docker prune-images prune-cache prune-system prune-all build build-fast build-up up run down restart stop start \
 	stop-game start-game restart-game build-game build-client reload-webclient build-web build-security build-db build-web-fast build-web-fast-nocache \
 	logs logs-game logs-web logs-client logs-webclient logs-webclient-follow logs-db logs-pma logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db shell-pma \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
@@ -417,6 +417,16 @@ traefik-detect: ## Detectar Traefik externo rodando na VPS e configurar automati
 env: ## Show environment variables from .env
 	@echo "$(BLUE)OTServer Environment Variables:$(RESET)"
 	@if [ -f .env ]; then cat .env | grep -v '^#' | grep -v '^$$'; else echo "$(RED)Erro: .env nao encontrado. Execute 'make env-init'$(RESET)"; exit 1; fi
+
+lfs-pull: ## Pull only Git LFS files (without deploying containers)
+	@if ! git lfs version >/dev/null 2>&1; then \
+		echo "$(RED)Erro: Git LFS nao encontrado. Instale o git-lfs primeiro.$(RESET)"; \
+		exit 1; \
+	fi
+	@echo "$(GREEN)Pulling Git LFS files...$(RESET)"
+	git lfs install
+	git lfs pull
+	@echo "$(GREEN)✓ Git LFS files updated$(RESET)"
 
 deploy-vps: ## Pull Git LFS data, validate the map and deploy the game containers
 	@sh ./scripts/deploy-vps.sh
