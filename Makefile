@@ -1,6 +1,6 @@
 .PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
 	stop-game start-game restart-game build-game build-client reload-webclient build-web build-security build-db build-web-fast build-web-fast-nocache \
-	logs logs-game logs-web logs-client logs-webclient logs-webclient-follow logs-db logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db \
+	logs logs-game logs-web logs-client logs-webclient logs-webclient-follow logs-db logs-pma logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db shell-pma \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
 
@@ -49,7 +49,7 @@ build-up: ## Build docker images using cache and start services
 	echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"; \
 	echo "$(GREEN)Starting OTServer services...$(RESET)"; \
 	$(COMPOSE) up -d otserver-db; \
-	SERVICES="otserver-client otserver-game otserver-payment-worker otserver-web"; \
+	SERVICES="otserver-client otserver-game otserver-payment-worker otserver-web otserver-phpmyadmin"; \
 	if [ "$$SECURITY_ENABLED" = "true" ]; then \
 		SERVICES="$$SERVICES otserver-security"; \
 	fi; \
@@ -214,6 +214,9 @@ logs-webclient-follow: ## Follow clean WebClient debug/freeze/WebSocket logs in 
 logs-db: ## Show database logs
 	$(COMPOSE) logs -f otserver-db
 
+logs-pma: ## Show phpMyAdmin logs
+	$(COMPOSE) logs -f otserver-phpmyadmin
+
 logs-traefik: ## Show bundled Traefik logs (TRAEFIK_MODE=bundled)
 	$(COMPOSE) logs -f otserver-traefik
 
@@ -257,6 +260,9 @@ shell-web: ## Open bash shell in website container
 
 shell-db: ## Open MySQL shell in database container
 	$(COMPOSE) exec otserver-db sh -lc 'mysql -u root -p"$$MYSQL_ROOT_PASSWORD"'
+
+shell-pma: ## Open bash shell in phpMyAdmin container
+	$(COMPOSE) exec otserver-phpmyadmin bash
 
 # Validation & Testing
 validate: ## Validate docker-compose.yml
@@ -356,7 +362,7 @@ env-init: ## Criar .env a partir de .env.example com senhas fortes aleatorias
 	@if [ -f ./scripts/init-env.sh ]; then \
 		if [ "$(FORCE)" = "1" ]; then sh ./scripts/init-env.sh --force; else sh ./scripts/init-env.sh; fi; \
 	elif command -v pwsh >/dev/null 2>&1; then \
-		if [ "$(FORCE)" = "1" ]; then pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1 -Force; else pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; fi; \
+		if [ "$(FORCE)" ; then pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1 -Force; else pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; fi; \
 	elif command -v powershell.exe >/dev/null 2>&1; then \
 		if [ "$(FORCE)" = "1" ]; then powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1 -Force; else powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1; fi; \
 	else \

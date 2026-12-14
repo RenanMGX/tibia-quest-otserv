@@ -15,6 +15,7 @@ Servidor Open Tibia completo com servidor de jogo, website em PHP e banco MySQL,
 | Protocolo do jogo | 7172 | Comunicação principal do cliente |
 | Status / Live Cast | 7171 / 7173 | Status e transmissão ao vivo |
 | MySQL | 3306 | Banco de dados e persistência |
+| phpMyAdmin | 8080 | Interface web do MySQL (vinculada a `127.0.0.1`) |
 
 ## Requisitos
 
@@ -130,6 +131,7 @@ O script `scripts/init-env.ps1` cria o `.env` a partir do modelo e substitui os 
 - Servidor de jogo: `localhost:7171`
 - Protocolo do jogo: `localhost:7172`
 - MySQL: `localhost:3306`
+- phpMyAdmin: `http://localhost:8080/index.php` (ou `http://127.0.0.1:8080/index.php`)
 
 Nunca exponha portas administrativas ou o banco diretamente na internet sem firewall, autenticação forte e revisão de segurança.
 
@@ -149,6 +151,7 @@ Configuracoes principais:
 - `MYSQL_*`: credenciais e nome do banco;
 - `GAME_*`: nome, portas, rates, mundo e regras de jogo;
 - `WEB_*`: portas e configuracoes HTTP/HTTPS;
+- `PHPMYADMIN_PORT`: porta local do phpMyAdmin (padrao `8080`, vinculada a `127.0.0.1`);
 - `SMTP_*`: envio de email;
 - `MAIL_ADDRESS` e `GAME_OWNER_*`: dados publicos do servidor;
 - `PAGSEGURO_*`, `PAYPAL_*`, `ZAYPAY_*` e `CONTEUDOPAGO_*`: integracoes de pagamento opcionais.
@@ -205,6 +208,25 @@ docker compose exec otserver-game admin help
 ```
 
 O grupo de super administrador usa `ADMIN_TYPE=9999`. Altere a senha imediatamente e nao compartilhe credenciais de producao.
+
+### Usuarios do phpMyAdmin (`pma-user`)
+
+Para criar, alterar senha ou apagar usuarios que acessam o phpMyAdmin, use o comando `pma-user` no terminal Linux do container `otserver-1171-phpmyadmin` (ou via `docker compose exec`):
+
+```bash
+# Entrar no terminal do container do phpMyAdmin
+docker compose exec otserver-phpmyadmin bash
+
+# Dentro do container (ou prefixando com: docker compose exec otserver-phpmyadmin ...)
+pma-user create novo_user "SenhaForte123"          # acesso ao banco otserv (padrao)
+pma-user create admin_pma "SenhaForte123" admin     # acesso total a todos os bancos
+pma-user create leitor "SenhaForte123" readonly     # somente leitura no banco otserv
+pma-user change-password novo_user "NovaSenha456"   # alterar senha
+pma-user delete novo_user                           # apagar usuario
+pma-user list                                       # listar usuarios
+pma-user info novo_user                             # ver permissoes
+pma-user help                                       # ajuda
+```
 
 ## Backup e restauracao
 
