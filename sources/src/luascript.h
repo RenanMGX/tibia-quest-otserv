@@ -841,6 +841,10 @@ class LuaScriptInterface
 		static int luaPlayerSetKills(lua_State* L);
 
 		static int luaPlayerGetFreeCapacity(lua_State* L);
+		static int luaPlayerGetBagWeightReductionPct(lua_State* L);
+		static int luaPlayerSetBagWeightReductionPct(lua_State* L);
+		static int luaPlayerGetArmorPenPct(lua_State* L);
+		static int luaPlayerSetArmorPenPct(lua_State* L);
 
 		static int luaPlayerGetReward(lua_State* L);
 		static int luaPlayerRemoveReward(lua_State* L);

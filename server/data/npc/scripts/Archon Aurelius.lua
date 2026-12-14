@@ -127,6 +127,7 @@ local function handleProgression(cid, isConfirm)
 	if isConfirm then
 		player:setStorageValue(st.stage, 1)
 		player:setStorageValue(st.kills, 0)
+		player:setStorageValue(st.sentinelKilled, 0)
 		npcHandler:say("Que assim seja! Sua Prova dos Ecos começou: abata 20 criaturas primordiais (Demons, Hellhounds, Juggernauts, Grim Reapers, Furies, Vexclaws, Frazzlemaws, Asuras ou similares) e retorne aqui falando {mission} ou {crystal} para receber o Cristal da Provação!", cid)
 	else
 		npcHandler:say("Para transcender em uma {super promotion}, você deve superar a Prova dos Ecos (20 criaturas de alto escalão) e enfrentar o guardião exclusivo da sua classe em uma arena individual para forjar o {seal}. Aceita iniciar sua {mission} agora? Diga {yes}.", cid)

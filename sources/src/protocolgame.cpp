@@ -2500,7 +2500,7 @@ void ProtocolGame::sendSpellCooldown(uint8_t spellId, uint32_t time)
 {
 	NetworkMessage msg;
 	msg.addByte(0xA4);
-	if (player->getProtocolVersion() < 1120 && spellId >= 170) {
+	if (player->getProtocolVersion() < 1100 && spellId >= 170) {
 		spellId = 150;
 	}
 	msg.addByte(spellId);

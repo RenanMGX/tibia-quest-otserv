@@ -12,7 +12,8 @@
 		<parameter key="message_farewell" value="It was a pleasure to help you, |PLAYERNAME|." />
 		<parameter key="message_walkaway" value="Good bye." />
 		<parameter key="module_shop" value="1" />
-		<parameter key="shop_buyable" value="parcel,2595,15;letter,2597,8;label,2599,1;avalanche rune,2274,25;
+		<parameter key="shop_buyable" value="ascended crimson elixir,36060,820;ascended arcane phial,36061,620;ascended spirit draught,36062,640;sovereign rejuvenation elixir,36063,1650;
+			parcel,2595,15;letter,2597,8;label,2599,1;avalanche rune,2274,25;
 Stone Shower Rune,2288,37;
 Thunderstorm Rune,2315,37;
 blank rune,2260,10;

@@ -5,6 +5,10 @@
 	<parameters>
 		<parameter key="module_shop" value="1" />
 		<parameter key="shop_buyable" value="
+			ascended crimson elixir,36060,820;
+			ascended arcane phial,36061,620;
+			ascended spirit draught,36062,640;
+			sovereign rejuvenation elixir,36063,1650;
 			animate dead rune,2316,375;
 			avalanche rune,2274,25;
 			black pearl,2144,280;

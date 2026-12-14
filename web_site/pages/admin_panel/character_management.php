@@ -668,8 +668,10 @@ if($manageCharId > 0)
 			$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'edit' ? ' is-active' : '') . '" data-tab="edit">' . ($isSuperAdmin ? 'Editar Personagem (Todas as Colunas)' : 'Editar Personagem') . '</button>';
 		if($canManageCoins || $canManageEvents || $canSendItems)
 			$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'rewards' ? ' is-active' : '') . '" data-tab="rewards">Eventos, Coins &amp; Itens</button>';
-		$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'moderation' ? ' is-active' : '') . '" data-tab="moderation">Moderação &amp; Segurança</button>
-		</div>';
+		$main_content .= '<button type="button" class="admin-subtab-btn' . ($activeTab === 'moderation' ? ' is-active' : '') . '" data-tab="moderation">Moderação &amp; Segurança</button>';
+		if($admin_panel->canAccessModule('player_inventory'))
+			$main_content .= '<a class="admin-subtab-btn" style="text-decoration:none;" href="?subtopic=adminpanel&amp;admin_module=player_inventory&amp;player_id=' . (int)$char['id'] . '">Inventário &amp; Bag (Editar/Apagar)</a>';
+		$main_content .= '</div>';
 
 		// ==================== ABA 1: EDITAR PERSONAGEM ====================
 		$main_content .= '<div class="admin-subtab-panel' . ($activeTab === 'edit' ? ' is-active' : '') . '" data-tab-panel="edit">';

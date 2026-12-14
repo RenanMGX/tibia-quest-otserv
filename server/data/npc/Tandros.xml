@@ -14,7 +14,8 @@
 		<parameter key="message_walkaway" value="Farewell, |PLAYERNAME|." />
 		<parameter key="message_sendtrade" value="Of course, just browse through my wares. Or do you want to look only at {potions}, {wands} or {runes}?" />
 		<parameter key="module_shop" value="1" />
-		<parameter key="shop_buyable" value="avalanche rune,2274,25;
+		<parameter key="shop_buyable" value="ascended crimson elixir,36060,820;ascended arcane phial,36061,620;ascended spirit draught,36062,640;sovereign rejuvenation elixir,36063,1650;
+			avalanche rune,2274,25;
 Stone Shower Rune,2288,37;
 Thunderstorm Rune,2315,37;
 blank rune,2260,10;

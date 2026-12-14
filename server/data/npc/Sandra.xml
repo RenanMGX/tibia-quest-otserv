@@ -4,7 +4,7 @@
 	<look type="140" head="115" body="95" legs="125" feet="57" addons="1" />
 	<parameters>
 		<parameter key="module_shop" value="1" />
-		<parameter key="shop_buyable" value="		
+		<parameter key="shop_buyable" value="ascended crimson elixir,36060,820;ascended arcane phial,36061,620;ascended spirit draught,36062,640;sovereign rejuvenation elixir,36063,1650;
 			vial of blood,2006,15,2;
 			great health potion,7591,185;
 			ultimate mp,26029,345;

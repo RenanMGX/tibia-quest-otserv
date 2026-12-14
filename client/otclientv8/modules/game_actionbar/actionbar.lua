@@ -37,6 +37,25 @@ end
 local HEALTH_POTION_CLIENT_ID = 266
 local MANA_POTION_CLIENT_ID = 268
 
+local SUPER_CRIMSON_POTION_CLIENT_ID = 31227
+local SUPER_ARCANE_POTION_CLIENT_ID = 31228
+local SUPER_SPIRIT_POTION_CLIENT_ID = 31229
+
+local function getDefaultPotionClientIds(vocId, playerLevel)
+  local hpId = HEALTH_POTION_CLIENT_ID
+  local mpId = MANA_POTION_CLIENT_ID
+  if vocId and vocId >= 11 and vocId <= 18 and (playerLevel or 0) >= 400 then
+    if vocId == 17 or vocId == 18 then
+      hpId = SUPER_CRIMSON_POTION_CLIENT_ID
+    elseif vocId >= 11 and vocId <= 14 then
+      mpId = SUPER_ARCANE_POTION_CLIENT_ID
+    elseif vocId == 15 or vocId == 16 then
+      hpId = SUPER_SPIRIT_POTION_CLIENT_ID
+    end
+  end
+  return hpId, mpId
+end
+
 local function buildSpellHotkeyList()
   local list = {}
   for i = 3, 12 do
@@ -53,7 +72,7 @@ end
 
 local DEFAULT_SPELL_HOTKEYS = buildSpellHotkeyList()
 
-local function getVocationSpellsSortedByLevel(vocOrList)
+local function getVocationSpellsSortedByLevel(vocOrList, maxLevel)
   local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
   local defaultSpells = spellInfoRoot and spellInfoRoot['Default']
   if not defaultSpells or not vocOrList then
@@ -61,6 +80,7 @@ local function getVocationSpellsSortedByLevel(vocOrList)
   end
 
   local vocList = type(vocOrList) == "table" and vocOrList or { vocOrList }
+  local limitLevel = tonumber(maxLevel) or 0
   local list = {}
   for spellName, info in pairs(defaultSpells) do
     if info.vocations then
@@ -72,10 +92,13 @@ local function getVocationSpellsSortedByLevel(vocOrList)
         end
       end
       if matched then
-        table.insert(list, {
-          name = spellName,
-          level = tonumber(info.level) or 0
-        })
+        local reqLevel = tonumber(info.level) or 0
+        if limitLevel <= 0 or reqLevel <= limitLevel then
+          table.insert(list, {
+            name = spellName,
+            level = reqLevel
+          })
+        end
       end
     end
   end
@@ -152,15 +175,36 @@ local function hasConfiguredSpellsInBottomBar()
   return false
 end
 
+local function clearAllActionSlots()
+  for key, _ in pairs(settings) do
+    if type(key) == "string" and key:match("^%d+%.%d+$") then
+      settings[key] = nil
+    end
+  end
+  settings._defaultSpellsVocation = nil
+end
+
 local function applyDefaultActionBar(force)
   local changed = false
+
+  if force then
+    clearAllActionSlots()
+    changed = true
+  end
+
+  local player = g_game.getLocalPlayer()
+  local playerLevel = player and (tonumber(player:getLevel()) or 0) or 0
+  local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
+  local rawVoc = player and player:getVocation() or 0
+  local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or translateVocation(rawVoc)
+  local hpPotionClientId, mpPotionClientId = getDefaultPotionClientIds(vocId, playerLevel)
 
   local slot1 = settings["1.1"]
   if force or not slot1 or not slot1.type or slot1.type == TYPE.BLANK then
     settings["1.1"] = {
       hotkey = "F1",
       type = TYPE.ITEM,
-      itemId = HEALTH_POTION_CLIENT_ID,
+      itemId = hpPotionClientId,
       action = ACTION.USE_SELF
     }
     changed = true
@@ -171,18 +215,18 @@ local function applyDefaultActionBar(force)
     settings["1.2"] = {
       hotkey = "F2",
       type = TYPE.ITEM,
-      itemId = MANA_POTION_CLIENT_ID,
+      itemId = mpPotionClientId,
       action = ACTION.USE_SELF
     }
     changed = true
   end
 
-  local player = g_game.getLocalPlayer()
-  local rawVoc = player and player:getVocation() or 0
-  local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
-  local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or translateVocation(rawVoc)
+  if not force and playerLevel <= 0 then
+    return changed
+  end
+
   local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or vocId
-  local spells = (allowedVocs and ((type(allowedVocs) == "table" and #allowedVocs > 0) or type(allowedVocs) == "number")) and getVocationSpellsSortedByLevel(allowedVocs) or {}
+  local spells = (allowedVocs and ((type(allowedVocs) == "table" and #allowedVocs > 0) or type(allowedVocs) == "number")) and getVocationSpellsSortedByLevel(allowedVocs, playerLevel) or {}
 
   local prevDefaultVoc = tonumber(settings._defaultSpellsVocation)
   local shouldFillSpells = force
@@ -232,6 +276,10 @@ local function unbindActionBar(actionbar)
   end
   local gameRootPanel = modules.game_interface.getRootPanel()
   for _, actionButton in ipairs(actionbar.tabBar:getChildren()) do
+    if actionButton.cooldownEvent then
+      removeEvent(actionButton.cooldownEvent)
+      actionButton.cooldownEvent = nil
+    end
     local callback = actionButton.callback
     local hotkey = actionButton.hotkey and actionButton.hotkey:len() > 0 and actionButton.hotkey or false
     if callback and hotkey then
@@ -244,12 +292,16 @@ function resetToClassDefault()
   if not g_game.isOnline() or not actionBars[1] then
     return false
   end
-  unbindActionBar(actionBars[1])
+  for i = 1, #actionBars do
+    unbindActionBar(actionBars[i])
+  end
   applyDefaultActionBar(true)
-  setupActionBar(1)
+  for i = 1, #actionBars do
+    setupActionBar(i)
+  end
   save()
   if modules.game_textmessage then
-    modules.game_textmessage.displayStatusMessage("Hotbar atualizada para o padrao da sua classe.")
+    modules.game_textmessage.displayStatusMessage("Hotbar resetada e preenchida para sua classe e level.")
   end
   return true
 end

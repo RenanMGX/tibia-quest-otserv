@@ -44,6 +44,7 @@ if(file_exists($module_path))
 		'dashboard' => array('group' => 'Geral', 'icon' => 'images/menu/green-light.gif', 'desc' => 'Visão geral do servidor'),
 		'accounts' => array('group' => 'Jogadores', 'icon' => 'images/menu/icon-account.gif', 'desc' => 'Contas, VIP e banimentos'),
 		'character_management' => array('group' => 'Jogadores', 'icon' => 'images/menu/icon-community.gif', 'desc' => 'Personagens e atributos'),
+		'player_inventory' => array('group' => 'Jogadores', 'icon' => 'images/menu/icon-shops.gif', 'desc' => 'Ver, alterar ou apagar itens equipados e da bag (kick automático)'),
 		'staff_management' => array('group' => 'Equipe', 'icon' => 'images/menu/icon-support.gif', 'desc' => 'GMs, Gods e cargos'),
 		'tutors' => array('group' => 'Equipe', 'icon' => 'images/menu/icon-library.gif', 'desc' => 'Tutores e histórico'),
 		'news' => array('group' => 'Conteúdo', 'icon' => 'images/menu/icon-news.gif', 'desc' => 'Notícias e anúncios'),

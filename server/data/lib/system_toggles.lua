@@ -256,6 +256,157 @@ local function handleTriggerPlayerEvent(payload, requestedBy)
 	end
 end
 
+
+local function resolveInventoryTargetSid(guid, origPid, origSid, oldType)
+	local candidates = {}
+	if origSid > 0 and oldType > 0 then
+		candidates[#candidates + 1] = string.format(
+			"SELECT `sid` FROM `player_items` WHERE `player_id` = %d AND `sid` = %d AND `itemtype` = %d LIMIT 1;",
+			guid, origSid, oldType
+		)
+	end
+	if origPid >= 1 and origPid <= 11 and oldType > 0 then
+		candidates[#candidates + 1] = string.format(
+			"SELECT `sid` FROM `player_items` WHERE `player_id` = %d AND `pid` = %d AND `itemtype` = %d ORDER BY `sid` ASC LIMIT 1;",
+			guid, origPid, oldType
+		)
+	end
+	if origPid >= 100 and oldType > 0 then
+		candidates[#candidates + 1] = string.format(
+			"SELECT `sid` FROM `player_items` WHERE `player_id` = %d AND `pid` >= 100 AND `itemtype` = %d ORDER BY `sid` ASC LIMIT 1;",
+			guid, oldType
+		)
+	end
+	if origSid > 0 then
+		candidates[#candidates + 1] = string.format(
+			"SELECT `sid` FROM `player_items` WHERE `player_id` = %d AND `sid` = %d LIMIT 1;",
+			guid, origSid
+		)
+	end
+
+	for i = 1, #candidates do
+		local res = db.storeQuery(candidates[i])
+		if res ~= false then
+			local sid = result.getDataInt(res, "sid")
+			result.free(res)
+			if sid and sid > 0 then
+				return sid
+			end
+		end
+	end
+	return nil
+end
+
+local function collectChildSids(guid, rootSid)
+	local allSids = { rootSid }
+	local seen = { [rootSid] = true }
+	local frontier = { rootSid }
+
+	while #frontier > 0 do
+		local inParts = {}
+		for i = 1, #frontier do
+			inParts[#inParts + 1] = tostring(frontier[i])
+		end
+		local nextFrontier = {}
+		local q = string.format(
+			"SELECT `sid` FROM `player_items` WHERE `player_id` = %d AND `pid` IN (%s);",
+			guid, table.concat(inParts, ",")
+		)
+		local res = db.storeQuery(q)
+		if res ~= false then
+			repeat
+				local childSid = result.getDataInt(res, "sid")
+				if childSid and childSid > 0 and not seen[childSid] then
+					seen[childSid] = true
+					allSids[#allSids + 1] = childSid
+					nextFrontier[#nextFrontier + 1] = childSid
+				end
+			until not result.next(res)
+			result.free(res)
+		end
+		frontier = nextFrontier
+	end
+
+	return allSids
+end
+
+local function executeInventorySqlOp(op, guid, playerName, origPid, origSid, oldType, newType, newCount, clearAttrs, requestedBy, attempt)
+	local stillOnline = Player(guid)
+	if not stillOnline and playerName ~= "" then
+		stillOnline = Player(playerName)
+	end
+	if stillOnline then
+		stillOnline:remove()
+		if (attempt or 1) < 4 then
+			addEvent(executeInventorySqlOp, 250, op, guid, playerName, origPid, origSid, oldType, newType, newCount, clearAttrs, requestedBy, (attempt or 1) + 1)
+			return
+		end
+	end
+
+	local targetSid = resolveInventoryTargetSid(guid, origPid, origSid, oldType)
+	if not targetSid then
+		print(string.format("[AdminInventory] Item nao encontrado em player_items para GUID %d (%s): pid=%d sid=%d itemtype=%d", guid, playerName, origPid, origSid, oldType))
+		return
+	end
+
+	if op == "delete" then
+		local sids = collectChildSids(guid, targetSid)
+		local idStr = {}
+		for i = 1, #sids do
+			idStr[#idStr + 1] = tostring(sids[i])
+		end
+		db.query(string.format(
+			"DELETE FROM `player_items` WHERE `player_id` = %d AND `sid` IN (%s);",
+			guid, table.concat(idStr, ",")
+		))
+		print(string.format("[AdminInventory] Removido item sid=%d (%d registro(s)) do GUID %d (%s) por '%s'.", targetSid, #sids, guid, playerName, tostring(requestedBy or "Admin")))
+	elseif op == "edit" then
+		local safeNewType = math.max(100, tonumber(newType) or oldType)
+		local safeCount = math.max(1, math.min(100, tonumber(newCount) or 1))
+		if clearAttrs == 1 or safeNewType ~= oldType then
+			db.query(string.format(
+				"UPDATE `player_items` SET `itemtype` = %d, `count` = %d, `attributes` = '' WHERE `player_id` = %d AND `sid` = %d;",
+				safeNewType, safeCount, guid, targetSid
+			))
+		else
+			db.query(string.format(
+				"UPDATE `player_items` SET `count` = %d WHERE `player_id` = %d AND `sid` = %d;",
+				safeCount, guid, targetSid
+			))
+		end
+		print(string.format("[AdminInventory] Editado item sid=%d do GUID %d (%s) para itemtype=%d count=%d clearAttrs=%d por '%s'.", targetSid, guid, playerName, safeNewType, safeCount, clearAttrs, tostring(requestedBy or "Admin")))
+	end
+end
+
+local function handleInventoryOp(payload, requestedBy)
+	local parts = splitPipe(payload)
+	local op = (parts[1] or ""):lower()
+	local guid = tonumber(parts[2]) or 0
+	local playerName = parts[3] or ""
+	local origPid = tonumber(parts[4]) or 0
+	local origSid = tonumber(parts[5]) or 0
+	local oldType = tonumber(parts[6]) or 0
+	local newType = tonumber(parts[7]) or oldType
+	local newCount = tonumber(parts[8]) or 1
+	local clearAttrs = tonumber(parts[9]) or 0
+
+	if guid <= 0 or (op ~= "delete" and op ~= "edit") then
+		return
+	end
+
+	local target = Player(guid)
+	if not target and playerName ~= "" then
+		target = Player(playerName)
+	end
+
+	if target then
+		target:remove()
+		addEvent(executeInventorySqlOp, 250, op, guid, playerName, origPid, origSid, oldType, newType, newCount, clearAttrs, requestedBy, 1)
+	else
+		executeInventorySqlOp(op, guid, playerName, origPid, origSid, oldType, newType, newCount, clearAttrs, requestedBy, 1)
+	end
+end
+
 function SystemToggles.pollControl()
 	SystemToggles.reload()
 
@@ -343,5 +494,12 @@ function SystemToggles.pollControl()
 		if SuperPromotions and SuperPromotions.adminResetPlayer then
 			SuperPromotions.adminResetPlayer(payload, requestedBy)
 		end
+	elseif action == "save_player" and payload ~= "" then
+		local target = Player(payload)
+		if target then
+			target:save()
+		end
+	elseif action == "inventory_op" and payload ~= "" then
+		handleInventoryOp(payload, requestedBy)
 	end
 end

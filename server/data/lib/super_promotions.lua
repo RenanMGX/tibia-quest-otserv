@@ -38,7 +38,16 @@ SuperPromotions.config = {
 		returnZ = 650019,
 		voidAegisUntil = 650011,
 		wardenWardUntil = 650012,
-		templarBastionUntil = 650013
+		templarBastionUntil = 650013,
+		sovereignPotionCd = 650020,
+		infernoPhoenixUntil = 650021,
+		voidPactUntil = 650022,
+		terraSanctuaryUntil = 650023,
+		frostArmorUntil = 650024,
+		holyValorUntil = 650025,
+		ironStanceUntil = 650026,
+		bloodFrenzyUntil = 650027,
+		templarCitadelUntil = 650028
 	}
 }
 
@@ -1053,7 +1062,13 @@ function SuperPromotions.onKill(player, target)
 			if crystal then
 				crystal:remove(1)
 			end
+			if recipient:getStorageValue(st.kills) < SuperPromotions.config.requiredKills then
+				recipient:setStorageValue(st.kills, SuperPromotions.config.requiredKills)
+			end
 			SuperPromotions.giveAscensionSeal(recipient)
+			if recipient.addAchievement then
+				recipient:addAchievement("Ascension Challenger")
+			end
 			recipient:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
 			recipient:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Super Promoção] Vitória! Você conquistou o Selo da Ascensão e será teleportado de volta em 2 segundos!")
 			addEvent(teleportPlayerAfterVictory, 2500, recipient:getId(), slotIdx)
@@ -1095,6 +1110,29 @@ function SuperPromotions.sendSelectionUiPacket(player)
 		vocId, branches[1], branches[2]
 	)
 	return player:sendExtendedOpcode(SuperPromotions.config.opcode, payload)
+end
+
+function SuperPromotions.onUseSeal(player, item)
+	if not player or not item or item:getActionId() ~= SuperPromotions.config.sealActionId then
+		return false
+	end
+	if not SuperPromotions.isQuestItemOwnedBy(player, item) then
+		player:sendCancelMessage("Este Selo da Ascensão está vinculado a outro personagem.")
+		return true
+	end
+	local st = SuperPromotions.config.storages
+	if SuperPromotions.isSuperPromoted(player) or player:getStorageValue(st.stage) == 3 then
+		player:sendCancelMessage("Você já concluiu sua Ascensão definitiva.")
+		return true
+	end
+	local pos = player:getPosition()
+	local npcPos = SuperPromotions.config.npcPos
+	if not pos or pos.z ~= npcPos.z or pos:getDistance(npcPos) > 6 then
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, "Leve o Selo da Ascensão até Archon Aurelius no terraço sul de Thais (32342, 32269, 6) e fale {choose} (ou use o selo perto dele) para escolher sua Super Classe.")
+		return true
+	end
+	SuperPromotions.openSelectionModal(player)
+	return true
 end
 
 function SuperPromotions.openSelectionModal(player)
@@ -1212,6 +1250,10 @@ function SuperPromotions.completeAscension(player, chosenVocId)
 			classInfo.name, classInfo.archetype))
 	Game.broadcastMessage(string.format("[Super Promoção] %s alcançou o ápice de sua linhagem e ascendeu para %s!", player:getName(), classInfo.name), MESSAGE_EVENT_ADVANCE)
 
+	if player.addAchievement then
+		player:addAchievement("Ascension Challenger")
+		player:addAchievement("Ascended Sovereign")
+	end
 	if SuperPromotions.syncAffinity then
 		SuperPromotions.syncAffinity(player)
 	end
@@ -1306,7 +1348,13 @@ function SuperPromotions.onExtendedOpcode(player, opcode, buffer)
 		SuperPromotions.clientHasUi[player:getId()] = true
 	end
 
-	if req.action == "choose" then
+	if req.action == "fallback_modal" then
+		SuperPromotions.clientHasUi[player:getId()] = nil
+		if player:getStorageValue(SuperPromotions.config.storages.sentinelKilled) == 1 or player:getStorageValue(SuperPromotions.config.storages.stage) == 2 then
+			SuperPromotions.openSelectionModal(player)
+		end
+		return true
+	elseif req.action == "choose" then
 		local chosenVocId = tonumber(req.vocId)
 		local pos = player:getPosition()
 		local npcPos = SuperPromotions.config.npcPos
@@ -1356,6 +1404,36 @@ function SuperPromotions.onLogin(player)
 	elseif player:getStorageValue(st.trialFailed) == 1 then
 		player:setStorageValue(st.trialFailed, -1)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você foi derrotado na arena e retornou ao templo. Fale com Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
+	end
+
+	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo)
+	local curStage = player:getStorageValue(st.stage)
+	if SuperPromotions.isSuperPromoted(player) then
+		if curStage < 3 then
+			player:setStorageValue(st.stage, 3)
+			curStage = 3
+		end
+		if player:getStorageValue(st.kills) < SuperPromotions.config.requiredKills then
+			player:setStorageValue(st.kills, SuperPromotions.config.requiredKills)
+		end
+		if player:getStorageValue(st.sentinelKilled) ~= 1 then
+			player:setStorageValue(st.sentinelKilled, 1)
+			killed = true
+		end
+		if player:getStorageValue(st.chosenVoc) < 11 then
+			player:setStorageValue(st.chosenVoc, player:getVocation():getId())
+		end
+	elseif curStage >= 1 and player:getStorageValue(st.sentinelKilled) < 0 then
+		player:setStorageValue(st.sentinelKilled, (curStage >= 2) and 1 or 0)
+	end
+
+	if player.addAchievement then
+		if killed or curStage >= 2 or SuperPromotions.isSuperPromoted(player) then
+			player:addAchievement("Ascension Challenger")
+		end
+		if SuperPromotions.isSuperPromoted(player) or curStage >= 3 then
+			player:addAchievement("Ascended Sovereign")
+		end
 	end
 
 	if SuperPromotions.sanitizePlayerQuestItems then
@@ -1430,6 +1508,9 @@ SuperPromotions.AFFINITY_COND_REGEN = 900002
 SuperPromotions.activeSignatures = SuperPromotions.activeSignatures or {}
 SuperPromotions.playerStats = SuperPromotions.playerStats or {}
 SuperPromotions.reflectGuard = false
+SuperPromotions.procCooldowns = SuperPromotions.procCooldowns or {}
+SuperPromotions.dodgeCooldowns = SuperPromotions.dodgeCooldowns or {}
+SuperPromotions.activeMarks = SuperPromotions.activeMarks or {}
 
 -- Passivas inatas permanentes de cada Super Classe
 SuperPromotions.CLASS_PASSIVES = {
@@ -1443,589 +1524,1284 @@ SuperPromotions.CLASS_PASSIVES = {
 	[18] = { reductionPct = 10, reflectPct = 6 }            -- Templar Knight
 }
 
--- Tabela modular centralizada de Afinidade Oculta (todos os slots equipaveis).
--- Cada item libera um poder UNICO para 1 ou 2 super classes, sem repetir poderes entre classes.
+-- Tabela modular centralizada de Afinidade Oculta (todos os slots equipaveis, foco endgame Lvl 350-400+).
+-- Cada item libera um poder UNICO e tematico para 1 ou 2 super classes, visivel no onLook apenas para Super Promovidos.
 SuperPromotions.AFFINITY_ITEMS = {
 	-- === WANDS & RODS ===
 	[30692] = { -- Wand of Destruction
 		[11] = {
-			power = "Fornalha do Arconte",
-			desc = "+3 Magic Level e +5% dano em magias de Fire/Energy",
-			stats = { ml = 3, firePct = 5, energyPct = 5 }
+			power = "Combustão Solar",
+			desc = "+2 ML, +5% Dano de Fogo e 12% chance de incendiar o alvo (+65/tick)",
+			stats = { ml = 2, firePct = 5, burnChance = 12, burnDmg = 65 }
+		},
+		[12] = {
+			power = "Colapso Etéreo",
+			desc = "+2 ML, +4% Mana Leech e 10% chance de amaldiçoar o alvo (+60/tick)",
+			stats = { ml = 2, manaLeech = 4, curseChance = 10, curseDmg = 60 }
 		}
 	},
 	[18409] = { -- Wand of Everblazing
 		[11] = {
-			power = "Centelha Eterna",
-			desc = "+4% Crit Chance e +8% Crit Damage",
-			stats = { critChance = 4, critDamage = 8 }
+			power = "Núcleo Solar",
+			desc = "+1 ML, +6% Dano de Fogo, +3% Crit Chance e 10% chance de queimadura",
+			stats = { ml = 1, firePct = 6, critChance = 3, burnChance = 10, burnDmg = 55 }
 		}
 	},
 	[18390] = { -- Wand of Defiance
 		[12] = {
-			power = "Nexo Abissal",
-			desc = "+3 Magic Level e +6% dano de Death/Energy",
-			stats = { ml = 3, deathPct = 6, energyPct = 6 }
+			power = "Arco Voltaico",
+			desc = "+1 ML, +6% Dano de Energia e 12% chance de descarga em cadeia (+60)",
+			stats = { ml = 1, energyPct = 6, chainShockChance = 12, chainShockDmg = 60 }
 		}
 	},
 	[8910] = { -- Underworld Rod
 		[12] = {
-			power = "Sussurro do Vazio",
-			desc = "+2 Magic Level e +4% Mana Leech",
-			stats = { ml = 2, manaLeech = 4 }
+			power = "Sifão Abissal",
+			desc = "+5% Dano de Morte, +3% Sifão de Mana e 10% chance de maldição",
+			stats = { deathPct = 5, siphonManaPct = 3, curseChance = 10, curseDmg = 55 }
 		}
 	},
-	[30693] = { -- Rod of Destruction (Dual: 13 vs 14)
+	[30693] = { -- Rod of Destruction
 		[13] = {
-			power = "Cetro da Vida",
-			desc = "+3 Magic Level e +12% poder de cura",
-			stats = { ml = 3, healAmpPct = 12 }
+			power = "Vórtice Silvestre",
+			desc = "+2 ML, +6% Cura e 12% chance de envenenar o alvo (+60/tick)",
+			stats = { ml = 2, healAmpPct = 6, poisonChance = 12, poisonDmg = 60 }
 		},
 		[14] = {
-			power = "Estilhaço Absoluto",
-			desc = "+3 Magic Level e +5% Crit Chance (+10% Crit Damage)",
-			stats = { ml = 3, critChance = 5, critDamage = 10 }
+			power = "Zero Absoluto",
+			desc = "+2 ML, +5% Dano de Gelo e 14% chance de congelar e reduzir velocidade",
+			stats = { ml = 2, icePct = 5, frostSlowChance = 14 }
 		}
 	},
 	[18411] = { -- Muck Rod
 		[13] = {
-			power = "Raiz Primordial",
-			desc = "+2 Magic Level e +6% dano de Earth",
-			stats = { ml = 2, earthPct = 6 }
+			power = "Raízes Tóxicas",
+			desc = "+1 ML, +5% Dano de Terra e 10% chance de veneno (+55/tick)",
+			stats = { ml = 1, earthPct = 5, poisonChance = 10, poisonDmg = 55 }
 		}
 	},
 	[18412] = { -- Glacial Rod
 		[14] = {
-			power = "Cetro Boreal",
-			desc = "+3 Magic Level e +7% dano de Ice",
-			stats = { ml = 3, icePct = 7 }
+			power = "Lâmina Glacial",
+			desc = "+1 ML, +5% Dano de Gelo, +6% Crit Dano e 12% chance de lentidão gélida",
+			stats = { ml = 1, icePct = 5, critDamage = 6, frostSlowChance = 12 }
+		}
+	},
+	[32417] = { -- Falcon Wand
+		[11] = {
+			power = "Tempestade de Brasa",
+			desc = "+2 ML, +6% Dano de Fogo, +4% Crit Chance e 12% queimadura (+70/tick)",
+			stats = { ml = 2, firePct = 6, critChance = 4, burnChance = 12, burnDmg = 70 }
+		},
+		[12] = {
+			power = "Cetro Crepuscular",
+			desc = "+2 ML, +5% Dano de Morte, +5% Energia e 12% cadeia elétrica (+65)",
+			stats = { ml = 2, deathPct = 5, energyPct = 5, chainShockChance = 12, chainShockDmg = 65 }
+		}
+	},
+	[32416] = { -- Falcon Rod
+		[13] = {
+			power = "Santuário do Falcão",
+			desc = "+2 ML, +8% Cura, +5% Terra e 12% veneno (+65/tick)",
+			stats = { ml = 2, healAmpPct = 8, earthPct = 5, poisonChance = 12, poisonDmg = 65 }
+		},
+		[14] = {
+			power = "Garra Boreal",
+			desc = "+2 ML, +6% Dano de Gelo, +8% Crit Dano e 14% lentidão gélida",
+			stats = { ml = 2, icePct = 6, critDamage = 8, frostSlowChance = 14 }
+		}
+	},
+	[29005] = { -- Dream Blossom Staff
+		[13] = {
+			power = "Infusão de Pétalas",
+			desc = "+1 ML, +8% Cura, +4% Terra e +15 Mana/s",
+			stats = { ml = 1, healAmpPct = 8, earthPct = 4, manaRegen = 15 }
+		},
+		[14] = {
+			power = "Orvalho Onírico",
+			desc = "+1 ML, +5% Gelo, +160 Max Mana e 10% lentidão gélida",
+			stats = { ml = 1, icePct = 5, maxMana = 160, frostSlowChance = 10 }
+		}
+	},
+	[32522] = { -- Deepling Ceremonial Dagger
+		[14] = {
+			power = "Maré Abissal",
+			desc = "+1 ML, +5% Gelo, +3% Mana Leech e 12% lentidão gélida",
+			stats = { ml = 1, icePct = 5, manaLeech = 3, frostSlowChance = 12 }
+		}
+	},
+	[25422] = { -- Ferumbras' Staff
+		[11] = {
+			power = "Cetro da Cidadela",
+			desc = "+3 ML, +5% Dano de Fogo e +10% Crit Dano",
+			stats = { ml = 3, firePct = 5, critDamage = 10 }
+		},
+		[12] = {
+			power = "Domínio Arcano",
+			desc = "+3 ML, +5% Morte e 12% chance de maldição (+70/tick)",
+			stats = { ml = 3, deathPct = 5, curseChance = 12, curseDmg = 70 }
 		}
 	},
 
-	-- === SPELLBOOKS & SHIELDS ===
-	[22424] = { -- Umbral Master Spellbook (Dual: 11 vs 13)
+	-- === ESCUDOS & SPELLBOOKS ===
+	[22424] = { -- Umbral Master Spellbook
 		[11] = {
-			power = "Grimório das Cinzas",
-			desc = "+2 Magic Level e +6% dano de Fire",
-			stats = { ml = 2, firePct = 6 }
+			power = "Grimório da Pira",
+			desc = "+2 ML, +5% Dano de Fogo e +8% Eficiência de Mana Shield",
+			stats = { ml = 2, firePct = 5, manaShieldEffPct = 8 }
 		},
 		[13] = {
-			power = "Tomo Silvestre",
-			desc = "+300 Max HP e +10% poder de cura",
-			stats = { maxHp = 300, healAmpPct = 10 }
+			power = "Códice da Floresta",
+			desc = "+2 ML, +7% Cura e +8% Eficiência de Mana Shield",
+			stats = { ml = 2, healAmpPct = 7, manaShieldEffPct = 8 }
 		}
 	},
 	[8918] = { -- Spellbook of Dark Mysteries
 		[12] = {
-			power = "Códice Umbral",
-			desc = "+300 Max Mana e +5% dano de Death",
-			stats = { maxMana = 300, deathPct = 5 }
+			power = "Páginas Proibidas",
+			desc = "+2 ML, +10% Eficiência de Mana Shield e +4% Dano de Morte",
+			stats = { ml = 2, manaShieldEffPct = 10, deathPct = 4 }
 		}
 	},
 	[12647] = { -- Snake God's Wristguard
+		[13] = {
+			power = "Égide Ofídica",
+			desc = "+1 ML, +5% Terra e 10% chance de envenenar (+50/tick)",
+			stats = { ml = 1, earthPct = 5, poisonChance = 10, poisonDmg = 50 }
+		},
 		[14] = {
-			power = "Guarda Glacial",
-			desc = "+2 Magic Level e +8% Crit Damage",
-			stats = { ml = 2, critDamage = 8 }
+			power = "Barreira Permafrost",
+			desc = "+1 ML, +5% Gelo e +8% Eficiência de Mana Shield",
+			stats = { ml = 1, icePct = 5, manaShieldEffPct = 8 }
 		}
 	},
-	[15413] = { -- Ornate Shield (Dual: 16 vs 18)
+	[16112] = { -- Spellbook of Ancient Arcana
+		[11] = {
+			power = "Arquivo Flamejante",
+			desc = "+2 ML, +5% Fogo e +10% Eficiência de Mana Shield",
+			stats = { ml = 2, firePct = 5, manaShieldEffPct = 10 }
+		},
+		[12] = {
+			power = "Cifra Astral",
+			desc = "+2 ML, +5% Energia e +10% Eficiência de Mana Shield",
+			stats = { ml = 2, energyPct = 5, manaShieldEffPct = 10 }
+		}
+	},
+	[18401] = { -- Spellbook of Vigilance
+		[13] = {
+			power = "Vigília Silvestre",
+			desc = "+1 ML, +4% Terra e +4% Redução de Dano",
+			stats = { ml = 1, earthPct = 4, reductionPct = 4 }
+		},
+		[14] = {
+			power = "Vigília Glacial",
+			desc = "+1 ML, +4% Gelo e +8% Defesa com HP Baixo (<=45%)",
+			stats = { ml = 1, icePct = 4, lowHpDefPct = 8 }
+		}
+	},
+	[29004] = { -- Wooden Spellbook
+		[13] = {
+			power = "Tomo de Cerne",
+			desc = "+2 ML, +8% Cura e +4% Redução de Dano",
+			stats = { ml = 2, healAmpPct = 8, reductionPct = 4 }
+		}
+	},
+	[15413] = { -- Ornate Shield
 		[16] = {
-			power = "Broquel da Ordem",
-			desc = "+4 Shielding e -6% dano recebido",
-			stats = { shielding = 4, reductionPct = 6 }
+			power = "Muro de Ferro",
+			desc = "+3 Shielding e +5% Redução de Dano",
+			stats = { shielding = 3, reductionPct = 5 }
 		},
 		[18] = {
-			power = "Muralha Dourada",
-			desc = "+5 Shielding e +8% Reflexão Sagrada",
-			stats = { shielding = 5, reflectPct = 8 }
+			power = "Juramento do Bastião",
+			desc = "+3 Shielding e +10% Defesa com HP Baixo (<=45%)",
+			stats = { shielding = 3, lowHpDefPct = 10 }
 		}
 	},
 	[12644] = { -- Shield of Corruption
 		[17] = {
-			power = "Escudo Sanguinário",
-			desc = "+4 Melee Skills e +4% Life Leech",
-			stats = { melee = 4, lifeLeech = 4 }
+			power = "Baluarte Sanguinário",
+			desc = "+2 Sword, +2 Shielding e 10% chance de sangramento (+65/tick)",
+			stats = { sword = 2, shielding = 2, bleedChance = 10, bleedDmg = 65 }
 		}
 	},
 	[2514] = { -- Mastermind Shield
 		[18] = {
-			power = "Égide Antiga",
-			desc = "+4 Shielding e -6% dano recebido",
-			stats = { shielding = 4, reductionPct = 6 }
+			power = "Bastion de Aço",
+			desc = "+4 Shielding e +5% Reflexão Física Sagrada",
+			stats = { shielding = 4, reflectPct = 5 }
+		}
+	},
+	[32421] = { -- Falcon Shield
+		[16] = {
+			power = "Broquel Radiante",
+			desc = "+3 Shielding, +4% Redução de Dano e +3% Dano Sagrado extra",
+			stats = { shielding = 3, reductionPct = 4, holyProcPct = 3 }
+		},
+		[18] = {
+			power = "Bastião Alado",
+			desc = "+4 Shielding, +4% Reflexão e +10% Defesa com HP Baixo (<=45%)",
+			stats = { shielding = 4, reflectPct = 4, lowHpDefPct = 10 }
+		}
+	},
+	[32422] = { -- Falcon Escutcheon
+		[18] = {
+			power = "Brasão Soberano",
+			desc = "+5 Shielding, +6% Redução de Dano e +5% Reflexão Física",
+			stats = { shielding = 5, reductionPct = 6, reflectPct = 5 }
+		}
+	},
+	[30885] = { -- Gnome Shield
+		[16] = {
+			power = "Barreira de Cristal",
+			desc = "+3 Shielding, +4% Energia e +4% Esquiva (Dodge)",
+			stats = { shielding = 3, energyPct = 4, dodgePct = 4 }
+		},
+		[18] = {
+			power = "Guarda Rúnica",
+			desc = "+4 Shielding, +5% Redução de Dano e +15 Mana/s",
+			stats = { shielding = 4, reductionPct = 5, manaRegen = 15 }
+		}
+	},
+	[25382] = { -- Rift Shield
+		[17] = {
+			power = "Aparo Carmesim",
+			desc = "+3 Shielding, +3% Crit Chance e +4% Dano de Execução",
+			stats = { shielding = 3, critChance = 3, executePct = 4 }
+		},
+		[18] = {
+			power = "Égide Planar",
+			desc = "+4 Shielding e +10% Defesa com HP Baixo (<=45%)",
+			stats = { shielding = 4, lowHpDefPct = 10 }
+		}
+	},
+	[2522] = { -- Great Shield
+		[18] = {
+			power = "Baluarte Ancestral",
+			desc = "+5 Shielding, +250 Max HP e +4% Reflexão Física",
+			stats = { shielding = 5, maxHp = 250, reflectPct = 4 }
+		}
+	},
+	[2523] = { -- Blessed Shield
+		[15] = {
+			power = "Escudo Seráfico",
+			desc = "+2 Distance, +2 Shielding e +4% Dano Sagrado extra",
+			stats = { distance = 2, shielding = 2, holyProcPct = 4 }
+		},
+		[18] = {
+			power = "Égide Consagrada",
+			desc = "+6 Shielding, +8% Cura e +5% Reflexão Física",
+			stats = { shielding = 6, healAmpPct = 8, reflectPct = 5 }
 		}
 	},
 
 	-- === ARMAS MELEE ===
 	[22403] = { -- Umbral Master Slayer
 		[17] = {
-			power = "Lâmina do Carniceiro",
-			desc = "+4 Sword, +7% Crit Damage e +5% dano em execução",
-			stats = { sword = 4, critDamage = 7, executePct = 5 }
+			power = "Lâmina da Ruína",
+			desc = "+3 Sword, +10% Penetração de Armadura e 16% chance de sangramento (+90/tick)",
+			stats = { sword = 3, armorPenPct = 10, bleedChance = 16, bleedDmg = 90 }
 		}
 	},
 	[30684] = { -- Blade of Destruction
 		[17] = {
-			power = "Gume da Ruína",
-			desc = "+3 Sword e +5% Crit Chance (+10% Crit Damage)",
-			stats = { sword = 3, critChance = 5, critDamage = 10 }
+			power = "Fio da Carnificina",
+			desc = "+2 Sword, +4% Crit Chance e 14% chance de sangramento (+75/tick)",
+			stats = { sword = 2, critChance = 4, bleedChance = 14, bleedDmg = 75 }
+		}
+	},
+	[30685] = { -- Slayer of Destruction
+		[17] = {
+			power = "Arco do Carrasco",
+			desc = "+3 Sword, +5% Execução e 15% chance de sangramento (+85/tick)",
+			stats = { sword = 3, executePct = 5, bleedChance = 15, bleedDmg = 85 }
 		}
 	},
 	[22409] = { -- Umbral Master Chopper
 		[17] = {
-			power = "Machado Cataclísmico",
-			desc = "+4 Axe, +6% Crit Damage e +5% dano em execução",
-			stats = { axe = 4, critDamage = 6, executePct = 5 }
+			power = "Quebra-Armaduras",
+			desc = "+3 Axe, +14% Penetração de Armadura e +6% Dano de Execução",
+			stats = { axe = 3, armorPenPct = 14, executePct = 6 }
 		}
 	},
 	[30686] = { -- Axe of Destruction
 		[17] = {
-			power = "Fúria Serrilhada",
-			desc = "+3 Axe e +5% Crit Chance (+10% Crit Damage)",
-			stats = { axe = 3, critChance = 5, critDamage = 10 }
+			power = "Corte Brutal",
+			desc = "+2 Axe, +10% Crit Dano e 12% chance de sangramento (+80/tick)",
+			stats = { axe = 2, critDamage = 10, bleedChance = 12, bleedDmg = 80 }
+		}
+	},
+	[30687] = { -- Chopper of Destruction
+		[17] = {
+			power = "Fenda Sanguínea",
+			desc = "+3 Axe, +14% Penetração de Armadura e +10% Crit Dano",
+			stats = { axe = 3, armorPenPct = 14, critDamage = 10 }
 		}
 	},
 	[22415] = { -- Umbral Master Hammer
 		[17] = {
-			power = "Martelo Devastador",
-			desc = "+4 Club, +7% Crit Damage e +5% dano em execução",
-			stats = { club = 4, critDamage = 7, executePct = 5 }
+			power = "Esmaga-Crânios",
+			desc = "+3 Club, +14% Penetração de Armadura e +6% Dano de Execução",
+			stats = { club = 3, armorPenPct = 14, executePct = 6 }
 		}
 	},
 	[30688] = { -- Mace of Destruction
 		[17] = {
-			power = "Maça da Tempestade",
-			desc = "+3 Club e +4% Life Leech",
-			stats = { club = 3, lifeLeech = 4 }
+			power = "Concussão Bruta",
+			desc = "+2 Club, +12% Penetração de Armadura e +4% Crit Chance",
+			stats = { club = 2, armorPenPct = 12, critChance = 4 }
+		}
+	},
+	[30689] = { -- Hammer of Destruction
+		[17] = {
+			power = "Abalo Sísmico",
+			desc = "+3 Club, +15% Penetração de Armadura e +4% Crit Chance",
+			stats = { club = 3, armorPenPct = 15, critChance = 4 }
 		}
 	},
 	[22400] = { -- Umbral Masterblade
 		[18] = {
-			power = "Espada do Bastião",
-			desc = "+4 Shielding e +350 Max HP",
-			stats = { shielding = 4, maxHp = 350 }
+			power = "Lâmina do Juramento",
+			desc = "+3 Sword, +2 Shielding e +8% Penetração de Armadura",
+			stats = { sword = 3, shielding = 2, armorPenPct = 8 }
 		}
 	},
 	[22406] = { -- Umbral Master Axe
 		[18] = {
-			power = "Machado Juramentado",
-			desc = "+4 Shielding e -5% dano recebido",
-			stats = { shielding = 4, reductionPct = 5 }
+			power = "Machado do Vigia",
+			desc = "+3 Axe, +2 Shielding e +3% Life Leech",
+			stats = { axe = 3, shielding = 2, lifeLeech = 3 }
 		}
 	},
 	[22412] = { -- Umbral Master Mace
 		[18] = {
-			power = "Maça Consagrada",
-			desc = "+4 Shielding e +25 HP regen/s",
-			stats = { shielding = 4, hpRegen = 25 }
+			power = "Veredito Sagrado",
+			desc = "+3 Club, +10% Penetração de Armadura e +3% Reflexão",
+			stats = { club = 3, armorPenPct = 10, reflectPct = 3 }
+		}
+	},
+	[32423] = { -- Falcon Longsword
+		[17] = {
+			power = "Talho da Águia",
+			desc = "+3 Sword, +4% Crit Chance e 15% chance de sangramento (+95/tick)",
+			stats = { sword = 3, critChance = 4, bleedChance = 15, bleedDmg = 95 }
+		},
+		[18] = {
+			power = "Espada da Guarda Real",
+			desc = "+3 Sword, +3 Shielding e +10% Penetração de Armadura",
+			stats = { sword = 3, shielding = 3, armorPenPct = 10 }
+		}
+	},
+	[32424] = { -- Falcon Battleaxe
+		[17] = {
+			power = "Alabarda Tempestuosa",
+			desc = "+3 Axe, +12% Penetração de Armadura e 12% descarga elétrica em cadeia (+70)",
+			stats = { axe = 3, armorPenPct = 12, chainShockChance = 12, chainShockDmg = 70 }
+		}
+	},
+	[32425] = { -- Falcon Mace
+		[17] = {
+			power = "Impacto Estelar",
+			desc = "+2 Club, +12% Penetração de Armadura e +5% Execução",
+			stats = { club = 2, armorPenPct = 12, executePct = 5 }
+		},
+		[18] = {
+			power = "Maça do Templário",
+			desc = "+3 Club, +3% Redução de Dano e +8% Penetração de Armadura",
+			stats = { club = 3, reductionPct = 3, armorPenPct = 8 }
+		}
+	},
+	[30886] = { -- Gnome Sword
+		[17] = {
+			power = "Gume Voltaico",
+			desc = "+2 Sword, +3% Crit Chance e 12% descarga elétrica em cadeia (+65)",
+			stats = { sword = 2, critChance = 3, chainShockChance = 12, chainShockDmg = 65 }
+		},
+		[18] = {
+			power = "Lâmina Tesla",
+			desc = "+2 Sword, +2 Shielding e +4% Dano de Energia",
+			stats = { sword = 2, shielding = 2, energyPct = 4 }
+		}
+	},
+	[25416] = { -- Impaler of the Igniter
+		[17] = {
+			power = "Estocada Cauterizante",
+			desc = "+3 Sword, +10% Penetração de Armadura e 14% chance de queimadura (+75/tick)",
+			stats = { sword = 3, armorPenPct = 10, burnChance = 14, burnDmg = 75 }
+		}
+	},
+	[7431] = { -- Demonbone
+		[18] = {
+			power = "Esmaga-Medula",
+			desc = "+3 Club, +10% Penetração de Armadura e +3% Life Leech",
+			stats = { club = 3, armorPenPct = 10, lifeLeech = 3 }
+		}
+	},
+	[25383] = { -- Rift Lance
+		[17] = {
+			power = "Lança da Fissura",
+			desc = "+3 Axe, +12% Penetração de Armadura e 14% chance de sangramento (+80/tick)",
+			stats = { axe = 3, armorPenPct = 12, bleedChance = 14, bleedDmg = 80 }
 		}
 	},
 
-	-- === ARCOS, BESTAS & MUNICOES ===
+	-- === ARCOS & MUNICOES ===
 	[22418] = { -- Umbral Master Bow
 		[15] = {
-			power = "Arco do Serafim",
-			desc = "+4 Distance e +6% dano Holy extra nos disparos",
-			stats = { distance = 4, holyProcPct = 6 }
+			power = "Saraivada Solar",
+			desc = "+3 Distance, +5% Dano Sagrado extra e +4% Crit Chance",
+			stats = { distance = 3, holyProcPct = 5, critChance = 4 }
 		}
 	},
 	[22421] = { -- Umbral Master Crossbow
 		[15] = {
-			power = "Besta Celestial",
-			desc = "+4 Distance e +6% Crit Chance (+12% Crit Damage)",
-			stats = { distance = 4, critChance = 6, critDamage = 12 }
+			power = "Virote Perfurante",
+			desc = "+3 Distance, +12% Penetração de Armadura e +10% Crit Dano",
+			stats = { distance = 3, armorPenPct = 12, critDamage = 10 }
 		}
 	},
 	[8854] = { -- Warsinger Bow
 		[15] = {
-			power = "Canção da Alvorada",
-			desc = "+3 Distance e +10% Crit Damage",
-			stats = { distance = 3, critDamage = 10 }
+			power = "Mira de Águia",
+			desc = "+3 Distance, +4% Dano Sagrado extra e +8% Penetração de Armadura",
+			stats = { distance = 3, holyProcPct = 4, armorPenPct = 8 }
 		}
 	},
 	[30690] = { -- Bow of Destruction
 		[16] = {
-			power = "Arco da Vanguarda",
-			desc = "+3 Distance e +4% Life Leech",
-			stats = { distance = 3, lifeLeech = 4 }
+			power = "Saraivada de Cerco",
+			desc = "+2 Distance, +4% Crit Chance e +3% Redução de Dano",
+			stats = { distance = 2, critChance = 4, reductionPct = 3 }
 		}
 	},
 	[30691] = { -- Crossbow of Destruction
 		[16] = {
-			power = "Besta da Muralha",
-			desc = "+3 Distance e +250 Max HP",
-			stats = { distance = 3, maxHp = 250 }
+			power = "Disparo de Ruptura",
+			desc = "+2 Distance, +14% Penetração de Armadura e +5% Execução",
+			stats = { distance = 2, armorPenPct = 14, executePct = 5 }
+		}
+	},
+	[32418] = { -- Falcon Bow
+		[15] = {
+			power = "Perfurador Celeste",
+			desc = "+4 Distance, +5% Dano Sagrado extra e +10% Penetração de Armadura",
+			stats = { distance = 4, holyProcPct = 5, armorPenPct = 10 }
+		},
+		[16] = {
+			power = "Atirador da Cidadela",
+			desc = "+3 Distance, +12% Penetração de Armadura e +4% Crit Chance",
+			stats = { distance = 3, armorPenPct = 12, critChance = 4 }
+		}
+	},
+	[25522] = { -- Rift Bow
+		[15] = {
+			power = "Flecha da Fenda",
+			desc = "+3 Distance, +3% Crit Chance e 10% descarga elétrica em cadeia (+60)",
+			stats = { distance = 3, critChance = 3, chainShockChance = 10, chainShockDmg = 60 }
+		}
+	},
+	[25523] = { -- Rift Crossbow
+		[16] = {
+			power = "Balestra Dimensional",
+			desc = "+3 Distance, +14% Penetração de Armadura e +10% Crit Dano",
+			stats = { distance = 3, armorPenPct = 14, critDamage = 10 }
+		}
+	},
+	[16111] = { -- Thorn Spitter
+		[15] = {
+			power = "Virote Farpado",
+			desc = "+3 Distance e 14% chance de sangramento (+70/tick)",
+			stats = { distance = 3, bleedChance = 14, bleedDmg = 70 }
 		}
 	},
 	[29058] = { -- Spectral Bolt
 		[15] = {
-			power = "Virote Luminoso",
-			desc = "+2 Distance e +6% dano Holy extra nos disparos",
-			stats = { distance = 2, holyProcPct = 6 }
+			power = "Virote Espectral",
+			desc = "+10% Penetração de Armadura e +8% Crit Dano",
+			stats = { armorPenPct = 10, critDamage = 8 }
 		}
 	},
 	[18304] = { -- Crystalline Arrow
 		[15] = {
-			power = "Flecha Prisma",
-			desc = "+3% Crit Chance e +6% Crit Damage",
-			stats = { critChance = 3, critDamage = 6 }
+			power = "Ponta Prismática",
+			desc = "+8% Penetração de Armadura e +3% Dano Sagrado extra",
+			stats = { armorPenPct = 8, holyProcPct = 3 }
 		}
 	},
 	[29057] = { -- Diamond Arrow
 		[16] = {
-			power = "Munição Consagrada",
-			desc = "+2 Distance e +3% Life Leech",
-			stats = { distance = 2, lifeLeech = 3 }
+			power = "Estilhaço Diamante",
+			desc = "+8% Penetração de Armadura e 10% chance de sangramento (+55/tick)",
+			stats = { armorPenPct = 8, bleedChance = 10, bleedDmg = 55 }
 		}
 	},
 
-	-- === HELMETS ===
-	[9778] = { -- Yalahari Mask (Dual: 11 vs 12)
+	-- === ELMOS ===
+	[9778] = { -- Yalahari Mask
 		[11] = {
-			power = "Visão Piroclástica",
-			desc = "+2 Magic Level e +3% Crit Chance (+8% Crit Damage)",
-			stats = { ml = 2, critChance = 3, critDamage = 8 }
+			power = "Mente em Chamas",
+			desc = "+1 ML e +4% Dano de Fogo",
+			stats = { ml = 1, firePct = 4 }
 		},
 		[12] = {
-			power = "Coroa do Véu",
-			desc = "+3% Mana Leech e -5% dano recebido",
-			stats = { manaLeech = 3, reductionPct = 5 }
+			power = "Mente Abissal",
+			desc = "+1 ML e +6% Eficiência de Mana Shield",
+			stats = { ml = 1, manaShieldEffPct = 6 }
 		}
 	},
 	[12645] = { -- Elite Draken Helmet
 		[15] = {
-			power = "Elmo da Mira Divina",
-			desc = "+3 Distance e +4% Crit Chance (+8% Crit Damage)",
-			stats = { distance = 3, critChance = 4, critDamage = 8 }
+			power = "Visão do Caçador",
+			desc = "+2 Distance e +3% Crit Chance",
+			stats = { distance = 2, critChance = 3 }
 		}
 	},
 	[18403] = { -- Prismatic Helmet
 		[16] = {
-			power = "Elmo da Guarda",
-			desc = "+3 Shielding e +220 Max HP",
-			stats = { shielding = 3, maxHp = 220 }
+			power = "Elmo de Guarda",
+			desc = "+3% Redução de Dano e +6% Defesa com HP Baixo (<=45%)",
+			stats = { reductionPct = 3, lowHpDefPct = 6 }
 		}
 	},
 	[2493] = { -- Demon Helmet
 		[17] = {
-			power = "Elmo da Fúria",
-			desc = "+3 Melee Skills e +4% Crit Chance (+8% Crit Damage)",
-			stats = { melee = 3, critChance = 4, critDamage = 8 }
+			power = "Fúria Profana",
+			desc = "+2 Melee e +5% Dano de Execução",
+			stats = { melee = 2, executePct = 5 }
 		}
 	},
 	[11302] = { -- Zaoan Helmet
 		[18] = {
-			power = "Elmo Inexpugnável",
-			desc = "+300 Max HP e -5% dano recebido",
-			stats = { maxHp = 300, reductionPct = 5 }
+			power = "Elmo de Ferro",
+			desc = "+2 Shielding e +3% Redução de Dano",
+			stats = { shielding = 2, reductionPct = 3 }
+		}
+	},
+	[32414] = { -- Falcon Circlet
+		[11] = {
+			power = "Coroa da Chama",
+			desc = "+2 ML, +5% Fogo e +3% Crit Chance",
+			stats = { ml = 2, firePct = 5, critChance = 3 }
+		},
+		[12] = {
+			power = "Diadema do Vazio",
+			desc = "+2 ML, +5% Morte e +8% Eficiência de Mana Shield",
+			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 8 }
+		}
+	},
+	[32415] = { -- Falcon Coif
+		[15] = {
+			power = "Olhar de Falcão",
+			desc = "+2 Distance, +4% Crit Chance e +3% Dano Sagrado extra",
+			stats = { distance = 2, critChance = 4, holyProcPct = 3 }
+		},
+		[16] = {
+			power = "Capuz Sentinela",
+			desc = "+2 Distance, +3% Redução de Dano e +6% Defesa com HP Baixo",
+			stats = { distance = 2, reductionPct = 3, lowHpDefPct = 6 }
+		}
+	},
+	[30882] = { -- Gnome Helmet
+		[13] = {
+			power = "Elmo Telúrico",
+			desc = "+2 ML e +5% Dano de Terra",
+			stats = { ml = 2, earthPct = 5 }
+		},
+		[15] = {
+			power = "Visor Voltaico",
+			desc = "+2 Distance, +4% Energia e 8% descarga elétrica (+50)",
+			stats = { distance = 2, energyPct = 4, chainShockChance = 8, chainShockDmg = 50 }
+		}
+	},
+	[5903] = { -- Ferumbras' Hat
+		[11] = {
+			power = "Coroa do Arquimago",
+			desc = "+3 ML e +10% Crit Dano",
+			stats = { ml = 3, critDamage = 10 }
+		},
+		[12] = {
+			power = "Soberania do Vazio",
+			desc = "+3 ML e +10% Eficiência de Mana Shield",
+			stats = { ml = 3, manaShieldEffPct = 10 }
+		}
+	},
+	[27756] = { -- Porcelain Mask
+		[13] = {
+			power = "Máscara de Jade",
+			desc = "+2 ML e +8% Cura",
+			stats = { ml = 2, healAmpPct = 8 }
+		},
+		[14] = {
+			power = "Porcelana Gélida",
+			desc = "+2 ML e +5% Dano de Gelo",
+			stats = { ml = 2, icePct = 5 }
+		}
+	},
+	[25410] = { -- Visage of the End Days
+		[17] = {
+			power = "Semblante da Carnificina",
+			desc = "+2 Melee, +10% Crit Dano e +5% Execução",
+			stats = { melee = 2, critDamage = 10, executePct = 5 }
+		},
+		[18] = {
+			power = "Semblante da Fortaleza",
+			desc = "+3 Shielding e +10% Defesa com HP Baixo (<=45%)",
+			stats = { shielding = 3, lowHpDefPct = 10 }
 		}
 	},
 
-	-- === ARMORS ===
-	[12643] = { -- Royal Scale Robe (Dual: 11 vs 14)
+	-- === ARMADURAS ===
+	[12643] = { -- Royal Scale Robe
 		[11] = {
-			power = "Manto Ígneo",
-			desc = "+250 Max Mana e +5% dano de Fire",
-			stats = { maxMana = 250, firePct = 5 }
+			power = "Manto das Brasas",
+			desc = "+2 ML e +5% Dano de Fogo",
+			stats = { ml = 2, firePct = 5 }
 		},
 		[14] = {
-			power = "Manto da Tundra",
-			desc = "+2 Magic Level e +6% dano de Ice",
-			stats = { ml = 2, icePct = 6 }
+			power = "Escamas Gélidas",
+			desc = "+2 ML e +5% Dano de Gelo",
+			stats = { ml = 2, icePct = 5 }
 		}
 	},
 	[9776] = { -- Yalahari Armor
 		[12] = {
-			power = "Mortalha Etérea",
-			desc = "+250 Max HP e -6% dano recebido",
-			stats = { maxHp = 250, reductionPct = 6 }
+			power = "Coraça do Vazio",
+			desc = "+5% Dano de Morte e +8% Eficiência de Mana Shield",
+			stats = { deathPct = 5, manaShieldEffPct = 8 }
 		}
 	},
 	[18399] = { -- Gill Coat
 		[13] = {
-			power = "Veste do Bosque",
-			desc = "+2 Magic Level e -6% dano recebido",
-			stats = { ml = 2, reductionPct = 6 }
+			power = "Manto Telúrico",
+			desc = "+2 ML, +5% Terra e +6% Cura",
+			stats = { ml = 2, earthPct = 5, healAmpPct = 6 }
 		}
 	},
 	[8888] = { -- Master Archer's Armor
 		[15] = {
-			power = "Couraça do Arqueiro",
-			desc = "+3 Distance e +8% Crit Damage",
-			stats = { distance = 3, critDamage = 8 }
+			power = "Coraça de Luz",
+			desc = "+2 Distance e +4% Dano Sagrado extra",
+			stats = { distance = 2, holyProcPct = 4 }
 		}
 	},
 	[15407] = { -- Depth Lorica
 		[16] = {
-			power = "Lorica Inabalável",
-			desc = "+3 Distance e -6% dano recebido",
-			stats = { distance = 3, reductionPct = 6 }
+			power = "Escama Blindada",
+			desc = "+2 Distance, +3% Redução de Dano e +180 Max HP",
+			stats = { distance = 2, reductionPct = 3, maxHp = 180 }
 		}
 	},
 	[12642] = { -- Royal Draken Mail
 		[17] = {
-			power = "Armadura Dracônica",
-			desc = "+3 Melee Skills e +6% Crit Damage",
-			stats = { melee = 3, critDamage = 6 }
+			power = "Armadura do Dragão",
+			desc = "+2 Melee, +220 Max HP e +3% Life Leech",
+			stats = { melee = 2, maxHp = 220, lifeLeech = 3 }
 		}
 	},
 	[15406] = { -- Ornate Chestplate
 		[18] = {
-			power = "Peitoral Imortal",
-			desc = "+450 Max HP e -7% dano recebido",
-			stats = { maxHp = 450, reductionPct = 7 }
+			power = "Peitoral Inabalável",
+			desc = "+300 Max HP, +4% Redução de Dano e +4% Reflexão",
+			stats = { maxHp = 300, reductionPct = 4, reflectPct = 4 }
 		}
 	},
-
-	-- === LEGS ===
-	[9777] = { -- Yalahari Leg Piece (Dual: 11 vs 14)
-		[11] = {
-			power = "Passo Incandescente",
-			desc = "+2 Magic Level e +6% Crit Damage",
-			stats = { ml = 2, critDamage = 6 }
-		},
-		[14] = {
-			power = "Passo Congelante",
-			desc = "+30 Speed e +5% dano de Ice",
-			stats = { speed = 30, icePct = 5 }
-		}
-	},
-	[18400] = { -- Gill Legs (Dual: 12 vs 13)
-		[12] = {
-			power = "Grevas do Éter",
-			desc = "+2 Magic Level e +150 Max Mana",
-			stats = { ml = 2, maxMana = 150 }
-		},
-		[13] = {
-			power = "Vinhas Protetoras",
-			desc = "+200 Max HP e +15 HP regen/s",
-			stats = { maxHp = 200, hpRegen = 15 }
-		}
-	},
-	[18405] = { -- Prismatic Legs (Dual: 15 vs 16)
-		[15] = {
-			power = "Passada Ágil",
-			desc = "+2 Distance e +25 Speed",
-			stats = { distance = 2, speed = 25 }
-		},
-		[16] = {
-			power = "Grevas da Sentinela",
-			desc = "+250 Max HP e +3 Shielding",
-			stats = { maxHp = 250, shielding = 3 }
-		}
-	},
-	[15412] = { -- Ornate Legs (Dual: 17 vs 18)
+	[32419] = { -- Falcon Plate
 		[17] = {
-			power = "Grevas da Investida",
-			desc = "+3 Melee Skills e +25 Speed",
-			stats = { melee = 3, speed = 25 }
+			power = "Placa Carmesim",
+			desc = "+2 Melee, +300 Max HP e +8% Defesa com HP Baixo (<=45%)",
+			stats = { melee = 2, maxHp = 300, lowHpDefPct = 8 }
 		},
 		[18] = {
-			power = "Pilares de Aço",
-			desc = "+350 Max HP e +3 Shielding",
-			stats = { maxHp = 350, shielding = 3 }
+			power = "Placa Soberana",
+			desc = "+350 Max HP, +5% Redução de Dano e +4% Reflexão",
+			stats = { maxHp = 350, reductionPct = 5, reflectPct = 4 }
+		}
+	},
+	[30883] = { -- Gnome Armor
+		[15] = {
+			power = "Cota Faraday",
+			desc = "+2 Distance, +4% Energia e +4% Esquiva (Dodge)",
+			stats = { distance = 2, energyPct = 4, dodgePct = 4 }
+		},
+		[16] = {
+			power = "Núcleo Prismático",
+			desc = "+250 Max HP, +4% Redução de Dano e +3% Reflexão",
+			stats = { maxHp = 250, reductionPct = 4, reflectPct = 3 }
+		}
+	},
+	[25190] = { -- Firemind Raiment
+		[11] = {
+			power = "Núcleo Magmático",
+			desc = "+2 ML e +7% Dano de Fogo",
+			stats = { ml = 2, firePct = 7 }
+		}
+	},
+	[25191] = { -- Earthmind Raiment
+		[13] = {
+			power = "Manto Terramântico",
+			desc = "+2 ML, +6% Terra e +6% Cura",
+			stats = { ml = 2, earthPct = 6, healAmpPct = 6 }
+		}
+	},
+	[25192] = { -- Thundermind Raiment
+		[12] = {
+			power = "Manto da Tormenta",
+			desc = "+2 ML, +6% Energia e 10% descarga elétrica (+55)",
+			stats = { ml = 2, energyPct = 6, chainShockChance = 10, chainShockDmg = 55 }
+		}
+	},
+	[25193] = { -- Frostmind Raiment
+		[14] = {
+			power = "Manto Permafrost",
+			desc = "+2 ML, +6% Gelo e 12% chance de lentidão gélida",
+			stats = { ml = 2, icePct = 6, frostSlowChance = 12 }
+		}
+	},
+	[25186] = { -- Firesoul Tabard
+		[15] = {
+			power = "Tabardo Ígneo",
+			desc = "+2 Distance, +5% Fogo e 10% chance de queimadura (+55/tick)",
+			stats = { distance = 2, firePct = 5, burnChance = 10, burnDmg = 55 }
+		}
+	},
+	[25187] = { -- Earthsoul Tabard
+		[16] = {
+			power = "Tabardo do Bastião",
+			desc = "+2 Distance, +3% Redução de Dano e +8% Defesa com HP Baixo",
+			stats = { distance = 2, reductionPct = 3, lowHpDefPct = 8 }
+		}
+	},
+	[25174] = { -- Fireheart Cuirass
+		[17] = {
+			power = "Couraça Fornalha",
+			desc = "+2 Melee, +5% Fogo e 12% chance de queimadura (+65/tick)",
+			stats = { melee = 2, firePct = 5, burnChance = 12, burnDmg = 65 }
+		}
+	},
+	[25180] = { -- Thunderheart Cuirass
+		[17] = {
+			power = "Couraça Voltaica",
+			desc = "+2 Melee, +3% Crit Chance e 10% descarga elétrica (+60)",
+			stats = { melee = 2, critChance = 3, chainShockChance = 10, chainShockDmg = 60 }
+		}
+	},
+	[25183] = { -- Frostheart Cuirass
+		[18] = {
+			power = "Couraça Glacial",
+			desc = "+2 Shielding, +4% Redução de Dano e 12% lentidão gélida",
+			stats = { shielding = 2, reductionPct = 4, frostSlowChance = 12 }
+		}
+	},
+	[18404] = { -- Prismatic Armor
+		[16] = {
+			power = "Malha Prismática",
+			desc = "+200 Max HP, +4% Redução de Dano e +4% Esquiva (Dodge)",
+			stats = { maxHp = 200, reductionPct = 4, dodgePct = 4 }
 		}
 	},
 
-	-- === BOOTS ===
-	[9932] = { -- Firewalker Boots
+	-- === CALCAS ===
+	[9777] = { -- Yalahari Leg Piece
 		[11] = {
-			power = "Rastro Vulcânico",
-			desc = "+30 Speed e +4% dano de Fire",
-			stats = { speed = 30, firePct = 4 }
+			power = "Postura Ígnea",
+			desc = "+1 ML e +4% Dano de Fogo",
+			stats = { ml = 1, firePct = 4 }
+		},
+		[14] = {
+			power = "Passo Glacial",
+			desc = "+1 ML e +12 Velocidade",
+			stats = { ml = 1, speed = 12 }
 		}
 	},
-	[6132] = { -- Pair of Soft Boots (inativa) - Dual: 12 vs 13
+	[18400] = { -- Gill Legs
 		[12] = {
-			power = "Elo Drenante",
-			desc = "+25 Mana regen/s e +2% Mana Leech",
-			stats = { manaRegen = 25, manaLeech = 2 }
+			power = "Passo Umbral",
+			desc = "+1 ML e +6% Eficiência de Mana Shield",
+			stats = { ml = 1, manaShieldEffPct = 6 }
 		},
 		[13] = {
-			power = "Seiva Constante",
-			desc = "+20 HP regen/s e +10% poder de cura",
-			stats = { hpRegen = 20, healAmpPct = 10 }
+			power = "Raiz Firme",
+			desc = "+1 ML e +5% Cura",
+			stats = { ml = 1, healAmpPct = 5 }
+		}
+	},
+	[18405] = { -- Prismatic Legs
+		[15] = {
+			power = "Passo Preciso",
+			desc = "+2 Distance e +4% Esquiva (Dodge)",
+			stats = { distance = 2, dodgePct = 4 }
+		},
+		[16] = {
+			power = "Grevas da Muralha",
+			desc = "+3% Redução de Dano e +3% Esquiva (Dodge)",
+			stats = { reductionPct = 3, dodgePct = 3 }
+		}
+	},
+	[15412] = { -- Ornate Legs
+		[17] = {
+			power = "Postura de Combate",
+			desc = "+2 Melee e +5% Execução",
+			stats = { melee = 2, executePct = 5 }
+		},
+		[18] = {
+			power = "Base de Ferro",
+			desc = "+2 Shielding e +3% Redução de Dano",
+			stats = { shielding = 2, reductionPct = 3 }
+		}
+	},
+	[32420] = { -- Falcon Greaves
+		[17] = {
+			power = "Passo do Senhor",
+			desc = "+2 Melee, +4% Esquiva (Dodge) e +4% Execução",
+			stats = { melee = 2, dodgePct = 4, executePct = 4 }
+		},
+		[18] = {
+			power = "Grevas da Vanguarda",
+			desc = "+2 Shielding, +4% Redução de Dano e +8% Defesa com HP Baixo",
+			stats = { shielding = 2, reductionPct = 4, lowHpDefPct = 8 }
+		}
+	},
+	[30884] = { -- Gnome Legs
+		[14] = {
+			power = "Grevas Criogênicas",
+			desc = "+1 ML, +5% Gelo e +4% Esquiva (Dodge)",
+			stats = { ml = 1, icePct = 5, dodgePct = 4 }
+		},
+		[15] = {
+			power = "Grevas Cinéticas",
+			desc = "+2 Distance, +18 Velocidade e +5% Esquiva (Dodge)",
+			stats = { distance = 2, speed = 18, dodgePct = 5 }
+		}
+	},
+
+	-- === BOTAS ===
+	[9932] = { -- Firewalker Boots
+		[11] = {
+			power = "Passos de Magma",
+			desc = "+15 Velocidade, +3% Esquiva (Dodge) e +4% Dano de Fogo",
+			stats = { speed = 15, dodgePct = 3, firePct = 4 }
+		}
+	},
+	[6132] = { -- Pair of Soft Boots
+		[12] = {
+			power = "Fluxo Etéreo",
+			desc = "+20 Mana/s e +6% Eficiência de Mana Shield",
+			stats = { manaRegen = 20, manaShieldEffPct = 6 }
+		},
+		[13] = {
+			power = "Fonte Contínua",
+			desc = "+20 Mana/s e +6% Cura",
+			stats = { manaRegen = 20, healAmpPct = 6 }
 		}
 	},
 	[2195] = { -- Boots of Haste
 		[14] = {
-			power = "Ventos do Norte",
-			desc = "+35 Speed e +3% Crit Chance (+8% Crit Damage)",
-			stats = { speed = 35, critChance = 3, critDamage = 8 }
+			power = "Vento Cortante",
+			desc = "+25 Velocidade e +4% Esquiva (Dodge)",
+			stats = { speed = 25, dodgePct = 4 }
 		}
 	},
 	[18406] = { -- Prismatic Boots
 		[15] = {
-			power = "Asas de Prata",
-			desc = "+30 Speed e +3% Crit Chance (+8% Crit Damage)",
-			stats = { speed = 30, critChance = 3, critDamage = 8 }
+			power = "Passada Prismática",
+			desc = "+20 Velocidade e +5% Esquiva (Dodge)",
+			stats = { speed = 20, dodgePct = 5 }
 		}
 	},
-	[15410] = { -- Depth Calcei (Dual: 16 vs 18)
+	[15410] = { -- Depth Calcei
 		[16] = {
-			power = "Botas da Fronteira",
-			desc = "+200 Max HP e -4% dano recebido",
-			stats = { maxHp = 200, reductionPct = 4 }
+			power = "Botas Abissais",
+			desc = "+15 Velocidade, +4% Redução de Dano e +3% Esquiva",
+			stats = { speed = 15, reductionPct = 4, dodgePct = 3 }
 		},
 		[18] = {
-			power = "Base Firme",
-			desc = "+300 Max HP e -5% dano recebido",
-			stats = { maxHp = 300, reductionPct = 5 }
+			power = "Botas da Trincheira",
+			desc = "+2 Shielding, +150 Max HP e +4% Redução de Dano",
+			stats = { shielding = 2, maxHp = 150, reductionPct = 4 }
 		}
 	},
 	[11240] = { -- Guardian Boots
 		[17] = {
-			power = "Passos da Guerra",
-			desc = "+2 Melee Skills e +4% Life Leech",
-			stats = { melee = 2, lifeLeech = 4 }
+			power = "Passos Sangrentos",
+			desc = "+15 Velocidade, +20 HP/s e +4% Esquiva (Dodge)",
+			stats = { speed = 15, hpRegen = 20, dodgePct = 4 }
+		}
+	},
+	[2646] = { -- Golden Boots
+		[16] = {
+			power = "Passos Áureos",
+			desc = "+200 Max HP, +4% Esquiva (Dodge) e +3% Redução de Dano",
+			stats = { maxHp = 200, dodgePct = 4, reductionPct = 3 }
+		},
+		[18] = {
+			power = "Grevas Douradas",
+			desc = "+250 Max HP, +2 Shielding e +4% Reflexão",
+			stats = { maxHp = 250, shielding = 2, reflectPct = 4 }
+		}
+	},
+	[12646] = { -- Draken Boots
+		[15] = {
+			power = "Passos do Vento",
+			desc = "+25 Velocidade, +5% Esquiva (Dodge) e +1 Distance",
+			stats = { speed = 25, dodgePct = 5, distance = 1 }
+		},
+		[17] = {
+			power = "Botas Carmesins",
+			desc = "+20 Velocidade, +4% Esquiva (Dodge) e +4% Execução",
+			stats = { speed = 20, dodgePct = 4, executePct = 4 }
 		}
 	},
 
-	-- === RINGS ===
-	[8266] = { -- Koshei's Ancient Amulet (necklace)
-		[12] = {
-			power = "Amuleto do Ocaso",
-			desc = "+2 Magic Level e -5% dano recebido",
-			stats = { ml = 2, reductionPct = 5 }
-		}
-	},
+	-- === ANEIS ===
 	[2123] = { -- Ring of the Sky
 		[13] = {
-			power = "Anel da Aurora",
-			desc = "+2 Magic Level e +160 Max Mana",
-			stats = { ml = 2, maxMana = 160 }
+			power = "Aliança Celeste",
+			desc = "+2 ML, +6% Cura e +12 Mana/s",
+			stats = { ml = 2, healAmpPct = 6, manaRegen = 12 }
 		}
 	},
 	[29003] = { -- Butterfly Ring
 		[14] = {
-			power = "Prisma Gélido",
-			desc = "+2 Magic Level e +20 Speed",
-			stats = { ml = 2, speed = 20 }
+			power = "Vórtice Borboleta",
+			desc = "+1 ML, +4% Gelo e +4% Esquiva (Dodge)",
+			stats = { ml = 1, icePct = 4, dodgePct = 4 }
 		}
 	},
-	[2169] = { -- Time Ring (inativo)
+	[2169] = { -- Time Ring
 		[15] = {
-			power = "Reflexo Temporal",
-			desc = "+2 Distance e +30 Speed",
-			stats = { distance = 2, speed = 30 }
+			power = "Pulso Temporal",
+			desc = "+20 Velocidade, +3% Esquiva (Dodge) e +3% Crit Chance",
+			stats = { speed = 20, dodgePct = 3, critChance = 3 }
 		}
 	},
-	[18408] = { -- Prismatic Ring (inativo) - Dual: 16 vs 18
+	[18408] = { -- Prismatic Ring
 		[16] = {
-			power = "Selo Prismático",
-			desc = "+2 Distance e -5% dano recebido",
-			stats = { distance = 2, reductionPct = 5 }
+			power = "Selo Inquebrável",
+			desc = "+3% Redução de Dano e +4% Esquiva (Dodge)",
+			stats = { reductionPct = 3, dodgePct = 4 }
 		},
 		[18] = {
-			power = "Anel Inquebrável",
-			desc = "+4 Shielding e +6% Reflexão Sagrada",
-			stats = { shielding = 4, reflectPct = 6 }
+			power = "Círculo Guardião",
+			desc = "+4% Redução de Dano e +8% Defesa com HP Baixo (<=45%)",
+			stats = { reductionPct = 4, lowHpDefPct = 8 }
+		}
+	},
+	[26185] = { -- Ring of Blue Plasma
+		[11] = {
+			power = "Sinete Ígneo",
+			desc = "+2 ML, +4% Crit Chance e +4% Dano de Fogo",
+			stats = { ml = 2, critChance = 4, firePct = 4 }
+		},
+		[12] = {
+			power = "Sinete Umbral",
+			desc = "+2 ML, +4% Morte e +8% Eficiência de Mana Shield",
+			stats = { ml = 2, deathPct = 4, manaShieldEffPct = 8 }
+		}
+	},
+	[26187] = { -- Ring of Green Plasma
+		[13] = {
+			power = "Sinete Vital",
+			desc = "+1 ML, +7% Cura e +15 Mana/s",
+			stats = { ml = 1, healAmpPct = 7, manaRegen = 15 }
+		},
+		[15] = {
+			power = "Sinete da Precisão",
+			desc = "+3 Distance, +4% Crit Chance e +12 Velocidade",
+			stats = { distance = 3, critChance = 4, speed = 12 }
+		}
+	},
+	[26189] = { -- Ring of Red Plasma
+		[16] = {
+			power = "Sinete do Bastião",
+			desc = "+2 Distance, +3% Redução de Dano e +3% Esquiva",
+			stats = { distance = 2, reductionPct = 3, dodgePct = 3 }
+		},
+		[17] = {
+			power = "Sinete da Carnificina",
+			desc = "+3 Melee, +10% Crit Dano e 10% chance de sangramento (+60/tick)",
+			stats = { melee = 3, critDamage = 10, bleedChance = 10, bleedDmg = 60 }
+		}
+	},
+	[22516] = { -- Ring of Ending
+		[12] = {
+			power = "Elo da Entropia",
+			desc = "+2 ML, +2% Sifão de Mana e 12% maldição (+65/tick)",
+			stats = { ml = 2, siphonManaPct = 2, curseChance = 12, curseDmg = 65 }
+		},
+		[17] = {
+			power = "Banda da Finalidade",
+			desc = "+2 Melee, +8% Penetração de Armadura e +6% Execução",
+			stats = { melee = 2, armorPenPct = 8, executePct = 6 }
+		}
+	},
+	[2164] = { -- Might Ring
+		[18] = {
+			power = "Dedo da Égide",
+			desc = "+3% Redução de Dano e +8% Defesa com HP Baixo (<=45%)",
+			stats = { reductionPct = 3, lowHpDefPct = 8 }
 		}
 	},
 
-	-- === NECKLACES & AMULETS ===
-	[26182] = { -- Collar of Blue Plasma (Dual: 11 vs 15)
-		[11] = {
-			power = "Fio da Pira",
-			desc = "+2 Magic Level e +15 Mana regen/s",
-			stats = { ml = 2, manaRegen = 15 }
-		},
-		[15] = {
-			power = "Luz da Sentinela",
-			desc = "+2 Distance e +5% dano Holy extra nos disparos",
-			stats = { distance = 2, holyProcPct = 5 }
+	-- === AMULETOS ===
+	[8266] = { -- Koshei's Ancient Amulet
+		[12] = {
+			power = "Pacto da Filactéria",
+			desc = "+6% Dano de Morte, +3% Sifão de Mana e 10% chance de maldição (+55/tick)",
+			stats = { deathPct = 6, siphonManaPct = 3, curseChance = 10, curseDmg = 55 }
 		}
 	},
-	[26199] = { -- Collar of Green Plasma (inativo)
+	[26182] = { -- Collar of Blue Plasma
+		[11] = {
+			power = "Poço de Mana",
+			desc = "+2 ML, +250 Max Mana e +10% Potência de Poções",
+			stats = { ml = 2, maxMana = 250, potionAmpPct = 10 }
+		},
+		[15] = {
+			power = "Amuleto Astral",
+			desc = "+2 Distance, +4% Dano Sagrado extra e +10% Potência de Poções",
+			stats = { distance = 2, holyProcPct = 4, potionAmpPct = 10 }
+		}
+	},
+	[26199] = { -- Collar of Green Plasma
 		[13] = {
-			power = "Coração Esmeralda",
-			desc = "+250 Max HP e +18 Mana regen/s",
-			stats = { maxHp = 250, manaRegen = 18 }
+			power = "Infusão Esmeralda",
+			desc = "+1 ML, +8% Cura e +12% Potência de Poções",
+			stats = { ml = 1, healAmpPct = 8, potionAmpPct = 12 }
 		}
 	},
 	[18402] = { -- Gill Necklace
 		[14] = {
-			power = "Colar de Geada",
-			desc = "+2 Magic Level e +6% Crit Damage",
-			stats = { ml = 2, critDamage = 6 }
+			power = "Maré Glacial",
+			desc = "+1 ML, +5% Gelo e +10% Potência de Poções",
+			stats = { ml = 1, icePct = 5, potionAmpPct = 10 }
 		}
 	},
-	[30800] = { -- Foxtail Amulet (Dual: 16 vs 18)
+	[30800] = { -- Foxtail Amulet
 		[16] = {
-			power = "Talismã da Vanguarda",
-			desc = "+220 Max HP e +3% Life Leech",
-			stats = { maxHp = 220, lifeLeech = 3 }
+			power = "Guarda da Raposa",
+			desc = "+4% Redução de Dano, +3% Esquiva e +8% Potência de Poções",
+			stats = { reductionPct = 4, dodgePct = 3, potionAmpPct = 8 }
 		},
 		[18] = {
-			power = "Amuleto do Guardião",
-			desc = "+350 Max HP e -5% dano recebido",
-			stats = { maxHp = 350, reductionPct = 5 }
+			power = "Bastião Vulpino",
+			desc = "+2 Shielding, +4% Redução de Dano e +4% Reflexão",
+			stats = { shielding = 2, reductionPct = 4, reflectPct = 4 }
 		}
 	},
 	[26184] = { -- Collar of Red Plasma
 		[17] = {
-			power = "Colar Carmesim",
-			desc = "+3 Melee Skills e +5% Crit Chance (+10% Crit Damage)",
-			stats = { melee = 3, critChance = 5, critDamage = 10 }
+			power = "Coração Rubro",
+			desc = "+2 Melee, +3% Life Leech e +12% Potência de Poções",
+			stats = { melee = 2, lifeLeech = 3, potionAmpPct = 12 }
+		}
+	},
+	[25423] = { -- Ferumbras' Amulet
+		[11] = {
+			power = "Relíquia Pírica",
+			desc = "+2 ML, +5% Fogo e +3% Mana Leech",
+			stats = { ml = 2, firePct = 5, manaLeech = 3 }
+		},
+		[12] = {
+			power = "Relíquia Sombria",
+			desc = "+2 ML, +10% Eficiência de Mana Shield e +3% Mana Leech",
+			stats = { ml = 2, manaShieldEffPct = 10, manaLeech = 3 }
+		}
+	},
+	[23554] = { -- Glooth Amulet
+		[13] = {
+			power = "Catalisador Alquímico",
+			desc = "+14% Potência de Poções, +6% Cura e +4% Terra",
+			stats = { potionAmpPct = 14, healAmpPct = 6, earthPct = 4 }
+		},
+		[14] = {
+			power = "Frasco Criogênico",
+			desc = "+14% Potência de Poções, +4% Gelo e +18 Mana/s",
+			stats = { potionAmpPct = 14, icePct = 4, manaRegen = 18 }
+		}
+	},
+	[15403] = { -- Necklace of the Deep
+		[14] = {
+			power = "Pérola Abissal",
+			desc = "+10% Eficiência de Mana Shield, +4% Gelo e +3% Redução de Dano",
+			stats = { manaShieldEffPct = 10, icePct = 4, reductionPct = 3 }
+		},
+		[18] = {
+			power = "Baluarte Abissal",
+			desc = "+200 Max HP, +4% Redução de Dano e +10% Defesa com HP Baixo",
+			stats = { maxHp = 200, reductionPct = 4, lowHpDefPct = 10 }
+		}
+	},
+	[18407] = { -- Prismatic Necklace
+		[15] = {
+			power = "Talismã Prismático",
+			desc = "+2 Distance, +4% Esquiva (Dodge) e +15 Velocidade",
+			stats = { distance = 2, dodgePct = 4, speed = 15 }
+		},
+		[16] = {
+			power = "Talismã Sentinela",
+			desc = "+4% Redução de Dano, +8% Defesa com HP Baixo e +10% Poções",
+			stats = { reductionPct = 4, lowHpDefPct = 8, potionAmpPct = 10 }
 		}
 	},
 
-	-- === BACKPACKS ===
-	[18394] = { -- Crystal Backpack (Dual: 11 vs 14)
+	-- === MOCHILAS ===
+	[18394] = { -- Crystal Backpack
 		[11] = {
-			power = "Reserva Ígnea",
-			desc = "+180 Max Mana e +2% Crit Chance (+6% Crit Damage)",
-			stats = { maxMana = 180, critChance = 2, critDamage = 6 }
+			power = "Alforje de Alquimia",
+			desc = "-22% Peso dos itens na mochila, +10% Potência de Poções e +15 Mana/s",
+			stats = { bagWeightReductionPct = 22, potionAmpPct = 10, manaRegen = 15 }
 		},
 		[14] = {
-			power = "Aljava Criogênica",
-			desc = "+200 Max Mana e +25 Speed",
-			stats = { maxMana = 200, speed = 25 }
+			power = "Bolsa Cristalina",
+			desc = "-22% Peso dos itens na mochila, +10% Potência de Poções e +15 Mana/s",
+			stats = { bagWeightReductionPct = 22, potionAmpPct = 10, manaRegen = 15 }
 		}
 	},
 	[10521] = { -- Moon Backpack
 		[12] = {
-			power = "Bolsa do Eclipse",
-			desc = "+220 Max Mana e +2% Mana Leech",
-			stats = { maxMana = 220, manaLeech = 2 }
+			power = "Alforje Lunar",
+			desc = "-24% Peso dos itens na mochila, +20 Mana/s e +10 Velocidade",
+			stats = { bagWeightReductionPct = 24, manaRegen = 20, speed = 10 }
 		}
 	},
-	[2365] = { -- Backpack of Holding (Dual: 13 vs 16)
+	[2365] = { -- Backpack of Holding
 		[13] = {
-			power = "Relicário Vivo",
-			desc = "+200 Max Mana e +8% poder de cura",
-			stats = { maxMana = 200, healAmpPct = 8 }
+			power = "Espaço Dimensional",
+			desc = "-28% Peso dos itens na mochila, +12% Potência de Poções e +180 Max Mana",
+			stats = { bagWeightReductionPct = 28, potionAmpPct = 12, maxMana = 180 }
 		},
 		[16] = {
-			power = "Fardo Abençoado",
-			desc = "+240 Max HP e +2 Distance",
-			stats = { maxHp = 240, distance = 2 }
+			power = "Bolsa de Provisões",
+			desc = "-28% Peso dos itens na mochila, +12% Potência de Poções e +20 HP/s",
+			stats = { bagWeightReductionPct = 28, potionAmpPct = 12, hpRegen = 20 }
 		}
 	},
-	[10518] = { -- Demon Backpack (Dual: 17 vs 18)
+	[10518] = { -- Demon Backpack
 		[17] = {
-			power = "Bolsa do Saqueador",
-			desc = "+2 Melee Skills e +3% Life Leech",
-			stats = { melee = 2, lifeLeech = 3 }
+			power = "Mochila de Campanha",
+			desc = "-26% Peso dos itens na mochila, +12% Potência de Poções e +25 HP/s",
+			stats = { bagWeightReductionPct = 26, potionAmpPct = 12, hpRegen = 25 }
 		},
 		[18] = {
-			power = "Relicário Blindado",
-			desc = "+300 Max HP e +3 Shielding",
-			stats = { maxHp = 300, shielding = 3 }
+			power = "Mochila de Suprimentos",
+			desc = "-26% Peso dos itens na mochila, +25 HP/s e +2% Redução de Dano",
+			stats = { bagWeightReductionPct = 26, hpRegen = 25, reductionPct = 2 }
+		}
+	},
+	[26181] = { -- Energetic Backpack
+		[12] = {
+			power = "Condutor Portátil",
+			desc = "-26% Peso dos itens na mochila, +24 Mana/s e +12 Velocidade",
+			stats = { bagWeightReductionPct = 26, manaRegen = 24, speed = 12 }
+		},
+		[15] = {
+			power = "Alforje Cinético",
+			desc = "-24% Peso dos itens na mochila, +18 Velocidade e +10% Poções",
+			stats = { bagWeightReductionPct = 24, speed = 18, potionAmpPct = 10 }
+		}
+	},
+	[33318] = { -- Book Backpack
+		[11] = {
+			power = "Biblioteca Portátil",
+			desc = "-25% Peso dos itens na mochila, +1 ML e +18 Mana/s",
+			stats = { bagWeightReductionPct = 25, ml = 1, manaRegen = 18 }
+		},
+		[14] = {
+			power = "Tomo de Viagem",
+			desc = "-25% Peso dos itens na mochila, +12% Potência de Poções e +18 Mana/s",
+			stats = { bagWeightReductionPct = 25, potionAmpPct = 12, manaRegen = 18 }
+		}
+	},
+	[27061] = { -- Pillow Backpack
+		[13] = {
+			power = "Descanso Portátil",
+			desc = "-24% Peso dos itens na mochila, +6% Cura e +20 Mana/s",
+			stats = { bagWeightReductionPct = 24, healAmpPct = 6, manaRegen = 20 }
+		},
+		[18] = {
+			power = "Alívio de Batalha",
+			desc = "-24% Peso dos itens na mochila, +30 HP/s e +12% Poções",
+			stats = { bagWeightReductionPct = 24, hpRegen = 30, potionAmpPct = 12 }
+		}
+	},
+	[29080] = { -- Blossom Bag
+		[13] = {
+			power = "Bolsa Botânica",
+			desc = "-26% Peso dos itens na mochila, +15% Potência de Poções e +20 HP/s",
+			stats = { bagWeightReductionPct = 26, potionAmpPct = 15, hpRegen = 20 }
+		},
+		[15] = {
+			power = "Bolsa de Ervas",
+			desc = "-26% Peso dos itens na mochila, +14% Potência de Poções e +12 Velocidade",
+			stats = { bagWeightReductionPct = 26, potionAmpPct = 14, speed = 12 }
+		}
+	},
+
+	-- === EXTRAS ===
+	[29213] = { -- Shining Sun Catcher
+		[11] = {
+			power = "Prisma Solar",
+			desc = "+5% Dano de Fogo e 8% chance de queimadura (+50/tick)",
+			stats = { firePct = 5, burnChance = 8, burnDmg = 50 }
+		},
+		[15] = {
+			power = "Prisma Radiante",
+			desc = "+4% Dano Sagrado extra e +3% Esquiva (Dodge)",
+			stats = { holyProcPct = 4, dodgePct = 3 }
+		}
+	},
+	[29212] = { -- Gleaming Starlight Vial
+		[12] = {
+			power = "Frasco Estelar",
+			desc = "+4% Dano de Morte e +8% Eficiência de Mana Shield",
+			stats = { deathPct = 4, manaShieldEffPct = 8 }
+		},
+		[14] = {
+			power = "Frasco Boreal",
+			desc = "+5% Dano de Gelo e +16 Mana/s",
+			stats = { icePct = 5, manaRegen = 16 }
+		}
+	},
+	[29211] = { -- Lit Moon Mirror
+		[16] = {
+			power = "Espelho Lunar",
+			desc = "+8% Defesa com HP Baixo (<=45%) e +3% Esquiva (Dodge)",
+			stats = { lowHpDefPct = 8, dodgePct = 3 }
+		},
+		[18] = {
+			power = "Espelho Prateado",
+			desc = "+4% Reflexão Física e +3% Redução de Dano",
+			stats = { reflectPct = 4, reductionPct = 3 }
 		}
 	}
 }
 
--- Aliases de itens transformados ao equipar (garante Look e Bonus no item ativo e inativo)
+-- Variantes ativas / aliases para itens com tempo de uso ou brilho
 SuperPromotions.AFFINITY_ITEMS[2640] = SuperPromotions.AFFINITY_ITEMS[6132]   -- Soft Boots ativa
 SuperPromotions.AFFINITY_ITEMS[2206] = SuperPromotions.AFFINITY_ITEMS[2169]   -- Time Ring ativo
 SuperPromotions.AFFINITY_ITEMS[18528] = SuperPromotions.AFFINITY_ITEMS[18408] -- Prismatic Ring ativo
 SuperPromotions.AFFINITY_ITEMS[26183] = SuperPromotions.AFFINITY_ITEMS[26199] -- Collar of Green Plasma ativo
+SuperPromotions.AFFINITY_ITEMS[26198] = SuperPromotions.AFFINITY_ITEMS[26182] -- Collar of Blue Plasma inativo
+SuperPromotions.AFFINITY_ITEMS[26200] = SuperPromotions.AFFINITY_ITEMS[26184] -- Collar of Red Plasma inativo
+SuperPromotions.AFFINITY_ITEMS[26186] = SuperPromotions.AFFINITY_ITEMS[26185] -- Ring of Blue Plasma ativo
+SuperPromotions.AFFINITY_ITEMS[26188] = SuperPromotions.AFFINITY_ITEMS[26187] -- Ring of Green Plasma ativo
+SuperPromotions.AFFINITY_ITEMS[26190] = SuperPromotions.AFFINITY_ITEMS[26189] -- Ring of Red Plasma ativo
+SuperPromotions.AFFINITY_ITEMS[25424] = SuperPromotions.AFFINITY_ITEMS[25423] -- Ferumbras' Amulet variante
+SuperPromotions.AFFINITY_ITEMS[29032] = SuperPromotions.AFFINITY_ITEMS[29212] -- Starlight Vial base
+SuperPromotions.AFFINITY_ITEMS[29033] = SuperPromotions.AFFINITY_ITEMS[29212] -- Starlight Vial carregado
+SuperPromotions.AFFINITY_ITEMS[29034] = SuperPromotions.AFFINITY_ITEMS[29213] -- Sun Catcher base
+SuperPromotions.AFFINITY_ITEMS[29035] = SuperPromotions.AFFINITY_ITEMS[29213] -- Sun Catcher carregado
 
 local function clearAffinityConditions(player)
 	player:removeCondition(CONDITION_ATTRIBUTES, SuperPromotions.AFFINITY_COND_ATTR)
 	player:removeCondition(CONDITION_HASTE, SuperPromotions.AFFINITY_COND_HASTE)
 	player:removeCondition(CONDITION_REGENERATION, SuperPromotions.AFFINITY_COND_REGEN)
+	if player.setBagWeightReductionPct then
+		player:setBagWeightReductionPct(0)
+	end
+	if player.setArmorPenPct then
+		player:setArmorPenPct(0)
+	end
 end
 
 local function accumulateStats(acc, s)
@@ -2061,6 +2837,35 @@ local function accumulateStats(acc, s)
 	if s.executePct then acc.executePct = acc.executePct + s.executePct end
 	if s.reflectPct then acc.reflectPct = acc.reflectPct + s.reflectPct end
 	if s.siphonManaPct then acc.siphonManaPct = acc.siphonManaPct + s.siphonManaPct end
+	if s.armorPenPct then acc.armorPenPct = math.min(35, acc.armorPenPct + s.armorPenPct) end
+	if s.bagWeightReductionPct then acc.bagWeightReductionPct = math.min(40, acc.bagWeightReductionPct + s.bagWeightReductionPct) end
+	if s.potionAmpPct then acc.potionAmpPct = math.min(40, acc.potionAmpPct + s.potionAmpPct) end
+	if s.dodgePct then acc.dodgePct = math.min(10, acc.dodgePct + s.dodgePct) end
+	if s.lowHpDefPct then acc.lowHpDefPct = acc.lowHpDefPct + s.lowHpDefPct end
+	if s.manaShieldEffPct then acc.manaShieldEffPct = math.min(25, acc.manaShieldEffPct + s.manaShieldEffPct) end
+	if s.bleedChance then
+		acc.bleedChance = math.min(35, acc.bleedChance + s.bleedChance)
+		acc.bleedDmg = math.max(acc.bleedDmg, s.bleedDmg or 60)
+	end
+	if s.burnChance then
+		acc.burnChance = math.min(35, acc.burnChance + s.burnChance)
+		acc.burnDmg = math.max(acc.burnDmg, s.burnDmg or 55)
+	end
+	if s.poisonChance then
+		acc.poisonChance = math.min(35, acc.poisonChance + s.poisonChance)
+		acc.poisonDmg = math.max(acc.poisonDmg, s.poisonDmg or 55)
+	end
+	if s.curseChance then
+		acc.curseChance = math.min(35, acc.curseChance + s.curseChance)
+		acc.curseDmg = math.max(acc.curseDmg, s.curseDmg or 60)
+	end
+	if s.frostSlowChance then
+		acc.frostSlowChance = math.min(35, acc.frostSlowChance + s.frostSlowChance)
+	end
+	if s.chainShockChance then
+		acc.chainShockChance = math.min(30, acc.chainShockChance + s.chainShockChance)
+		acc.chainShockDmg = math.max(acc.chainShockDmg, s.chainShockDmg or 60)
+	end
 end
 
 function SuperPromotions.syncAffinity(player)
@@ -2096,7 +2901,15 @@ function SuperPromotions.syncAffinity(player)
 		lifeLeech = 0, manaLeech = 0, speed = 0, hpRegen = 0, manaRegen = 0,
 		firePct = 0, energyPct = 0, deathPct = 0, earthPct = 0, icePct = 0,
 		healAmpPct = 0, holyProcPct = 0, reductionPct = 0, executePct = 0,
-		reflectPct = 0, siphonManaPct = 0
+		reflectPct = 0, siphonManaPct = 0,
+		armorPenPct = 0, bagWeightReductionPct = 0, potionAmpPct = 0,
+		dodgePct = 0, lowHpDefPct = 0, manaShieldEffPct = 0,
+		bleedChance = 0, bleedDmg = 0,
+		burnChance = 0, burnDmg = 0,
+		poisonChance = 0, poisonDmg = 0,
+		curseChance = 0, curseDmg = 0,
+		frostSlowChance = 0,
+		chainShockChance = 0, chainShockDmg = 0
 	}
 
 	-- Soma passivas da super classe
@@ -2120,6 +2933,13 @@ function SuperPromotions.syncAffinity(player)
 
 	SuperPromotions.playerStats[pid] = acc
 	clearAffinityConditions(player)
+
+	if player.setBagWeightReductionPct and acc.bagWeightReductionPct > 0 then
+		player:setBagWeightReductionPct(acc.bagWeightReductionPct)
+	end
+	if player.setArmorPenPct and acc.armorPenPct > 0 then
+		player:setArmorPenPct(acc.armorPenPct)
+	end
 
 	local hasAttr = acc.ml > 0 or acc.sword > 0 or acc.axe > 0 or acc.club > 0
 		or acc.distance > 0 or acc.shielding > 0 or acc.maxHp > 0 or acc.maxMana > 0
@@ -2179,15 +2999,11 @@ local function delayedSync(playerId)
 end
 
 function SuperPromotions.scheduleSync(playerId)
-	if playerId then
-		addEvent(delayedSync, 1, playerId)
-	end
+	addEvent(delayedSync, 50, playerId)
 end
 
 function SuperPromotions.syncAllOnline()
-	local players = Game.getPlayers()
-	for i = 1, #players do
-		local p = players[i]
+	for _, p in ipairs(Game.getPlayers()) do
 		if p and SuperPromotions.CLASSES[p:getVocation():getId()] then
 			SuperPromotions.syncAffinity(p)
 		end
@@ -2195,7 +3011,7 @@ function SuperPromotions.syncAllOnline()
 end
 
 function SuperPromotions.onDeath(player)
-	if not player or not player:isPlayer() then
+	if not player then
 		return
 	end
 	local st = SuperPromotions.config.storages
@@ -2234,6 +3050,8 @@ function SuperPromotions.onLogout(player)
 	local pid = player:getId()
 	SuperPromotions.activeSignatures[pid] = nil
 	SuperPromotions.playerStats[pid] = nil
+	SuperPromotions.procCooldowns[pid] = nil
+	SuperPromotions.dodgeCooldowns[pid] = nil
 end
 
 function SuperPromotions.getHealingBonusPct(player)
@@ -2246,7 +3064,25 @@ function SuperPromotions.getHealingBonusPct(player)
 		SuperPromotions.syncAffinity(player)
 		stats = SuperPromotions.playerStats[pid]
 	end
-	return stats and (stats.healAmpPct or 0) or 0
+	local total = stats and (stats.healAmpPct or 0) or 0
+	local st = SuperPromotions.config.storages
+	if player:getStorageValue(st.terraSanctuaryUntil) >= os.time() then
+		total = total + 15
+	end
+	return total
+end
+
+function SuperPromotions.getPlayerPotionAmpPct(player)
+	if not player or not SuperPromotions.isSuperPromoted(player) then
+		return 0
+	end
+	local pid = player:getId()
+	local stats = SuperPromotions.playerStats[pid]
+	if not stats then
+		SuperPromotions.syncAffinity(player)
+		stats = SuperPromotions.playerStats[pid]
+	end
+	return stats and math.min(40, stats.potionAmpPct or 0) or 0
 end
 
 function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elementType, changeDamage)
@@ -2262,12 +3098,59 @@ function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elem
 	return normalDamage, elementDamage, elementType, changeDamage
 end
 
+local function applyAffinityDot(target, attackerId, condType, tickDmg, effect)
+	if not target or target:isRemoved() or tickDmg <= 0 then
+		return
+	end
+	local cond = Condition(condType)
+	cond:setParameter(CONDITION_PARAM_DELAYED, true)
+	cond:setParameter(CONDITION_PARAM_OWNER, attackerId)
+	cond:addDamage(3, 1000, -math.max(1, math.floor(tickDmg)))
+	target:addCondition(cond)
+	if effect then
+		target:getPosition():sendMagicEffect(effect)
+	end
+end
+
+local function applyAffinitySlow(target)
+	if not target or target:isRemoved() or target:hasCondition(CONDITION_PARALYZE) then
+		return
+	end
+	local slow = Condition(CONDITION_PARALYZE)
+	slow:setParameter(CONDITION_PARAM_TICKS, 2500)
+	slow:setFormula(-0.25, 0, -0.25, 0)
+	target:addCondition(slow)
+	target:getPosition():sendMagicEffect(CONST_ME_ICETORNADO)
+end
+
+local function triggerChainShock(attackerId, primaryTargetId, centerPos, shockDmg)
+	local attacker = Player(attackerId)
+	if not attacker or attacker:isRemoved() or shockDmg <= 0 then
+		return
+	end
+	local specs = Game.getSpectators(centerPos, false, false, 2, 2, 2, 2)
+	local hitCount = 0
+	for _, spec in ipairs(specs) do
+		if spec and spec:getId() ~= primaryTargetId and spec:isMonster() and not spec:getMaster() and not spec:isRemoved() then
+			pcall(doTargetCombatHealth, attackerId, spec, COMBAT_ENERGYDAMAGE, -shockDmg, -shockDmg, CONST_ME_ENERGYHIT)
+			hitCount = hitCount + 1
+			if hitCount >= 2 then
+				break
+			end
+		end
+	end
+end
+
 function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary)
 	if not target or not attacker or typePrimary == COMBAT_HEALING then
 		return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
 	end
 
-	-- 1) Modificadores ofensivos quando o atacante e Super Promovido
+	local now = os.time()
+	local nowMs = os.mtime()
+	local st = SuperPromotions.config.storages
+
+	-- 1) Modificadores ofensivos quando o atacante e jogador Super Promovido
 	if attacker:isPlayer() and SuperPromotions.isSuperPromoted(attacker) then
 		local aid = attacker:getId()
 		local stats = SuperPromotions.playerStats[aid]
@@ -2278,40 +3161,115 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 
 		if stats then
 			local mult = 1.0
-			if typePrimary == COMBAT_FIREDAMAGE and stats.firePct > 0 then
-				mult = mult + (stats.firePct / 100)
-			elseif typePrimary == COMBAT_ENERGYDAMAGE and stats.energyPct > 0 then
-				mult = mult + (stats.energyPct / 100)
-			elseif typePrimary == COMBAT_DEATHDAMAGE and stats.deathPct > 0 then
-				mult = mult + (stats.deathPct / 100)
-			elseif typePrimary == COMBAT_EARTHDAMAGE and stats.earthPct > 0 then
-				mult = mult + (stats.earthPct / 100)
-			elseif typePrimary == COMBAT_ICEDAMAGE and stats.icePct > 0 then
-				mult = mult + (stats.icePct / 100)
+			local fireBonus = stats.firePct or 0
+			if attacker:getStorageValue(st.infernoPhoenixUntil) >= now then
+				fireBonus = fireBonus + 12
+			end
+			local deathBonus = stats.deathPct or 0
+			local energyBonus = stats.energyPct or 0
+			local siphonPct = stats.siphonManaPct or 0
+			if attacker:getStorageValue(st.voidPactUntil) >= now then
+				deathBonus = deathBonus + 10
+				energyBonus = energyBonus + 10
+				siphonPct = siphonPct + 4
+			end
+			local earthBonus = stats.earthPct or 0
+			if attacker:getStorageValue(st.terraSanctuaryUntil) >= now then
+				earthBonus = earthBonus + 10
+			end
+			local execBonus = stats.executePct or 0
+			local leechBonus = 0
+			if attacker:getStorageValue(st.bloodFrenzyUntil) >= now then
+				execBonus = execBonus + 14
+				leechBonus = 5
+			end
+			local holyProcBonus = stats.holyProcPct or 0
+			if attacker:getStorageValue(st.holyValorUntil) >= now then
+				holyProcBonus = holyProcBonus + 8
 			end
 
-			if stats.executePct > 0 and target ~= attacker and target:getHealth() <= math.floor(target:getMaxHealth() * 0.4) then
-				mult = mult + (stats.executePct / 100)
+			if typePrimary == COMBAT_FIREDAMAGE and fireBonus > 0 then
+				mult = mult + (fireBonus / 100)
+			elseif typePrimary == COMBAT_ENERGYDAMAGE and energyBonus > 0 then
+				mult = mult + (energyBonus / 100)
+			elseif typePrimary == COMBAT_DEATHDAMAGE and deathBonus > 0 then
+				mult = mult + (deathBonus / 100)
+			elseif typePrimary == COMBAT_EARTHDAMAGE and earthBonus > 0 then
+				mult = mult + (earthBonus / 100)
+			elseif typePrimary == COMBAT_ICEDAMAGE and (stats.icePct or 0) > 0 then
+				mult = mult + (stats.icePct / 100)
+			elseif typePrimary == COMBAT_PHYSICALDAMAGE and attacker:getStorageValue(st.bloodFrenzyUntil) >= now then
+				mult = mult + 0.10
+			end
+
+			if execBonus > 0 and target ~= attacker and target:getHealth() <= math.floor(target:getMaxHealth() * 0.4) then
+				mult = mult + (execBonus / 100)
+			end
+
+			-- Marca temporaria de vulnerabilidade elemental (ex: Solar Pyre / Void Collapse)
+			local mark = SuperPromotions.activeMarks[target:getId()]
+			if mark and mark.untilTs >= now then
+				if mark.kind == "fire" and typePrimary == COMBAT_FIREDAMAGE then
+					mult = mult + 0.10
+				elseif mark.kind == "death" and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) then
+					mult = mult + 0.10
+				elseif mark.kind == "holy" and (typePrimary == COMBAT_HOLYDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) then
+					mult = mult + 0.08
+				end
 			end
 
 			if mult > 1.0 and damagePrimary > 0 then
 				damagePrimary = math.floor(damagePrimary * mult)
 			end
 
-			if stats.holyProcPct > 0 and target ~= attacker and (typePrimary == COMBAT_PHYSICALDAMAGE) and (typeSecondary == COMBAT_NONE or damageSecondary == 0) then
-				local bonusHoly = math.max(1, math.floor(damagePrimary * (stats.holyProcPct / 100)))
+			if holyProcBonus > 0 and target ~= attacker and (typePrimary == COMBAT_PHYSICALDAMAGE) and (typeSecondary == COMBAT_NONE or damageSecondary == 0) then
+				local bonusHoly = math.max(1, math.floor(damagePrimary * (holyProcBonus / 100)))
 				typeSecondary = COMBAT_HOLYDAMAGE
 				damageSecondary = bonusHoly
 			end
 
-			if stats.siphonManaPct > 0 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) and damagePrimary > 0 then
-				local manaGain = math.max(1, math.floor(damagePrimary * (stats.siphonManaPct / 100)))
+			if siphonPct > 0 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) and damagePrimary > 0 then
+				local manaGain = math.max(1, math.floor(damagePrimary * (siphonPct / 100)))
 				attacker:addMana(manaGain)
+			end
+
+			if leechBonus > 0 and target ~= attacker and damagePrimary > 0 then
+				attacker:addHealth(math.max(1, math.floor(damagePrimary * (leechBonus / 100))))
+			end
+
+			-- Procs tematicos de Afinidade Oculta (com ICD 1500ms para manter balanceamento em AoE)
+			if target ~= attacker and damagePrimary > 0 then
+				local lastProc = SuperPromotions.procCooldowns[aid] or 0
+				if (nowMs - lastProc) >= 1500 then
+					local fired = false
+					if not fired and stats.bleedChance > 0 and typePrimary == COMBAT_PHYSICALDAMAGE and math.random(1, 100) <= stats.bleedChance then
+						applyAffinityDot(target, aid, CONDITION_BLEEDING, stats.bleedDmg, CONST_ME_DRAWBLOOD)
+						fired = true
+					elseif not fired and stats.burnChance > 0 and (typePrimary == COMBAT_FIREDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) and math.random(1, 100) <= stats.burnChance then
+						applyAffinityDot(target, aid, CONDITION_FIRE, stats.burnDmg, CONST_ME_HITBYFIRE)
+						fired = true
+					elseif not fired and stats.poisonChance > 0 and typePrimary == COMBAT_EARTHDAMAGE and math.random(1, 100) <= stats.poisonChance then
+						applyAffinityDot(target, aid, CONDITION_POISON, stats.poisonDmg, CONST_ME_GREEN_RINGS)
+						fired = true
+					elseif not fired and stats.curseChance > 0 and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) and math.random(1, 100) <= stats.curseChance then
+						applyAffinityDot(target, aid, CONDITION_CURSED, stats.curseDmg, CONST_ME_MORTAREA)
+						fired = true
+					elseif not fired and stats.frostSlowChance > 0 and (typePrimary == COMBAT_ICEDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) and math.random(1, 100) <= stats.frostSlowChance then
+						applyAffinitySlow(target)
+						fired = true
+					elseif not fired and stats.chainShockChance > 0 and (typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) and math.random(1, 100) <= stats.chainShockChance then
+						addEvent(triggerChainShock, 1, aid, target:getId(), target:getPosition(), stats.chainShockDmg)
+						fired = true
+					end
+					if fired then
+						SuperPromotions.procCooldowns[aid] = nowMs
+					end
+				end
 			end
 		end
 	end
 
-	-- 2) Modificadores defensivos e reflexao quando o alvo e jogador Super Promovido
+	-- 2) Modificadores defensivos, esquiva e reflexao quando o alvo e jogador Super Promovido
 	if target:isPlayer() and SuperPromotions.isSuperPromoted(target) then
 		local tid = target:getId()
 		local stats = SuperPromotions.playerStats[tid]
@@ -2320,9 +3278,23 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			stats = SuperPromotions.playerStats[tid]
 		end
 
+		if stats and (stats.dodgePct or 0) > 0 and attacker ~= target and not SuperPromotions.reflectGuard and damagePrimary > 0 then
+			local lastDodge = SuperPromotions.dodgeCooldowns[tid] or 0
+			if (nowMs - lastDodge) >= 1200 and math.random(1, 100) <= math.min(10, stats.dodgePct) then
+				SuperPromotions.dodgeCooldowns[tid] = nowMs
+				target:getPosition():sendMagicEffect(CONST_ME_POFF)
+				return typePrimary, 0, typeSecondary, 0, colorPrimary, colorSecondary
+			end
+		end
+
 		local totalReduction = stats and (stats.reductionPct or 0) or 0
-		local now = os.time()
-		local st = SuperPromotions.config.storages
+		if stats and (stats.lowHpDefPct or 0) > 0 and target:getHealth() <= math.floor(target:getMaxHealth() * 0.45) then
+			totalReduction = totalReduction + stats.lowHpDefPct
+		end
+		if stats and (stats.manaShieldEffPct or 0) > 0 and target:hasCondition(CONDITION_MANASHIELD) then
+			totalReduction = totalReduction + math.min(25, stats.manaShieldEffPct)
+		end
+
 		if target:getStorageValue(st.voidAegisUntil) >= now then
 			totalReduction = totalReduction + 18
 		end
@@ -2331,6 +3303,24 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 		end
 		if target:getStorageValue(st.templarBastionUntil) >= now then
 			totalReduction = totalReduction + 20
+		end
+		if target:getStorageValue(st.frostArmorUntil) >= now then
+			totalReduction = totalReduction + 15
+		end
+		if target:getStorageValue(st.ironStanceUntil) >= now then
+			totalReduction = totalReduction + 18
+		end
+		if target:getStorageValue(st.templarCitadelUntil) >= now then
+			totalReduction = totalReduction + 18
+		end
+
+		-- Tradeoffs risco/recompensa de buffs agressivos
+		local dmgAmpTaken = 0
+		if target:getStorageValue(st.voidPactUntil) >= now then
+			dmgAmpTaken = dmgAmpTaken + 10
+		end
+		if target:getStorageValue(st.bloodFrenzyUntil) >= now then
+			dmgAmpTaken = dmgAmpTaken + 12
 		end
 
 		if totalReduction > 0 then
@@ -2344,8 +3334,26 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			end
 		end
 
-		if stats and stats.reflectPct > 0 and not SuperPromotions.reflectGuard and attacker ~= target and typePrimary == COMBAT_PHYSICALDAMAGE and damagePrimary > 0 then
-			local reflectDmg = math.floor(damagePrimary * (stats.reflectPct / 100))
+		if dmgAmpTaken > 0 then
+			local ampFactor = 1 + (dmgAmpTaken / 100)
+			if damagePrimary > 0 then
+				damagePrimary = math.floor(damagePrimary * ampFactor)
+			end
+			if damageSecondary > 0 then
+				damageSecondary = math.floor(damageSecondary * ampFactor)
+			end
+		end
+
+		local totalReflect = stats and (stats.reflectPct or 0) or 0
+		if target:getStorageValue(st.ironStanceUntil) >= now then
+			totalReflect = totalReflect + 8
+		end
+		if target:getStorageValue(st.templarCitadelUntil) >= now then
+			totalReflect = totalReflect + 12
+		end
+
+		if totalReflect > 0 and not SuperPromotions.reflectGuard and attacker ~= target and typePrimary == COMBAT_PHYSICALDAMAGE and damagePrimary > 0 then
+			local reflectDmg = math.floor(damagePrimary * (math.min(25, totalReflect) / 100))
 			local tPos = target:getPosition()
 			local aPos = attacker:getPosition()
 			if reflectDmg > 0 and tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
@@ -2379,7 +3387,8 @@ end
 local RESET_STORAGE_KEYS = {
 	650000, 650001, 650002, 650003, 650004, 650005,
 	650011, 650012, 650013, 650014, 650015, 650016,
-	650017, 650018, 650019
+	650017, 650018, 650019, 650020, 650021, 650022,
+	650023, 650024, 650025, 650026, 650027, 650028
 }
 
 function SuperPromotions.adminResetPlayer(targetName, requestedBy)
@@ -2403,6 +3412,10 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 		for i = 1, #RESET_STORAGE_KEYS do
 			target:setStorageValue(RESET_STORAGE_KEYS[i], -1)
 		end
+		if target.removeAchievement then
+			target:removeAchievement("Ascension Challenger")
+			target:removeAchievement("Ascended Sovereign")
+		end
 
 		local oldVocId = target:getVocation():getId()
 		local classInfo = SuperPromotions.CLASSES[oldVocId]
@@ -2420,6 +3433,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 		local pid = target:getId()
 		SuperPromotions.activeSignatures[pid] = nil
 		SuperPromotions.playerStats[pid] = nil
+		clearAffinityConditions(target)
 
 		if SuperPromotions.syncAffinity then
 			SuperPromotions.syncAffinity(target)

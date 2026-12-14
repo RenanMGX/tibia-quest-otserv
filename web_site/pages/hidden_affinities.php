@@ -47,7 +47,8 @@ $categoryLabels = array(
 	'BOTAS'                  => 'Botas',
 	'ANEIS'                  => 'Anéis',
 	'AMULETOS'               => 'Amuletos & Colares',
-	'MOCHILAS'               => 'Mochilas'
+	'MOCHILAS'               => 'Mochilas',
+	'EXTRAS'                 => 'Relíquias & Trinca Lunar'
 );
 
 $luaPaths = array(

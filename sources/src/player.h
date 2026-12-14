@@ -510,6 +510,21 @@ class Player final : public Creature, public Cylinder
 			}
 		}
 
+		uint16_t getBagWeightReductionPct() const {
+			return bagWeightReductionPct;
+		}
+		void setBagWeightReductionPct(uint16_t pct) {
+			bagWeightReductionPct = std::min<uint16_t>(pct, 40);
+			updateInventoryWeight();
+			sendStats();
+		}
+		uint16_t getArmorPenPct() const {
+			return armorPenPct;
+		}
+		void setArmorPenPct(uint16_t pct) {
+			armorPenPct = std::min<uint16_t>(pct, 35);
+		}
+
 		int32_t getMaxHealth() const final {
 			return std::max<int32_t>(1, healthMax + varStats[STAT_MAXHITPOINTS]);
 		}
@@ -1444,6 +1459,8 @@ class Player final : public Creature, public Cylinder
 		RewardChest* rewardChest = nullptr;
 
 		uint32_t inventoryWeight = 0;
+		uint16_t bagWeightReductionPct = 0;
+		uint16_t armorPenPct = 0;
 		uint32_t capacity = 40000;
 		uint32_t damageImmunities = 0;
 		uint32_t conditionImmunities = 0;

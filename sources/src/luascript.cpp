@@ -2283,6 +2283,10 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Player", "setCapacity", LuaScriptInterface::luaPlayerSetCapacity);
 
 	registerMethod("Player", "getFreeCapacity", LuaScriptInterface::luaPlayerGetFreeCapacity);
+	registerMethod("Player", "getBagWeightReductionPct", LuaScriptInterface::luaPlayerGetBagWeightReductionPct);
+	registerMethod("Player", "setBagWeightReductionPct", LuaScriptInterface::luaPlayerSetBagWeightReductionPct);
+	registerMethod("Player", "getArmorPenPct", LuaScriptInterface::luaPlayerGetArmorPenPct);
+	registerMethod("Player", "setArmorPenPct", LuaScriptInterface::luaPlayerSetArmorPenPct);
 
 	registerMethod("Player", "getKills", LuaScriptInterface::luaPlayerGetKills);
 	registerMethod("Player", "setKills", LuaScriptInterface::luaPlayerSetKills);
@@ -7955,6 +7959,58 @@ int LuaScriptInterface::luaPlayerGetFreeCapacity(lua_State* L)
 	Player* player = getUserdata<Player>(L, 1);
 	if (player) {
 		lua_pushnumber(L, player->getFreeCapacity());
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerGetBagWeightReductionPct(lua_State* L)
+{
+	// player:getBagWeightReductionPct()
+	Player* player = getUserdata<Player>(L, 1);
+	if (player) {
+		lua_pushnumber(L, player->getBagWeightReductionPct());
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerSetBagWeightReductionPct(lua_State* L)
+{
+	// player:setBagWeightReductionPct(pct)
+	Player* player = getUserdata<Player>(L, 1);
+	if (player) {
+		int32_t pct = std::max<int32_t>(0, std::min<int32_t>(40, getNumber<int32_t>(L, 2)));
+		player->setBagWeightReductionPct(static_cast<uint16_t>(pct));
+		pushBoolean(L, true);
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerGetArmorPenPct(lua_State* L)
+{
+	// player:getArmorPenPct()
+	Player* player = getUserdata<Player>(L, 1);
+	if (player) {
+		lua_pushnumber(L, player->getArmorPenPct());
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerSetArmorPenPct(lua_State* L)
+{
+	// player:setArmorPenPct(pct)
+	Player* player = getUserdata<Player>(L, 1);
+	if (player) {
+		int32_t pct = std::max<int32_t>(0, std::min<int32_t>(35, getNumber<int32_t>(L, 2)));
+		player->setArmorPenPct(static_cast<uint16_t>(pct));
+		pushBoolean(L, true);
 	} else {
 		lua_pushnil(L);
 	}

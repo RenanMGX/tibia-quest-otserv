@@ -431,7 +431,16 @@ void Player::updateInventoryWeight()
 	for (int i = CONST_SLOT_FIRST; i <= CONST_SLOT_LAST; ++i) {
 		const Item* item = inventory[i];
 		if (item) {
-			inventoryWeight += item->getWeight();
+			if (i == CONST_SLOT_BACKPACK && bagWeightReductionPct > 0) {
+				uint32_t bpBaseWeight = Item::items[item->getID()].weight;
+				uint32_t totalWeight = item->getWeight();
+				uint32_t contentWeight = totalWeight > bpBaseWeight ? (totalWeight - bpBaseWeight) : 0;
+				uint32_t pct = std::min<uint32_t>(bagWeightReductionPct, 40);
+				uint32_t reducedContent = (contentWeight * (100 - pct)) / 100;
+				inventoryWeight += bpBaseWeight + reducedContent;
+			} else {
+				inventoryWeight += item->getWeight();
+			}
 		}
 	}
 }

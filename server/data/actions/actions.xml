@@ -988,6 +988,10 @@
 	<action itemid="2562" script="other/fluids.lua" />
 	<action fromid="2574" toid="2577" script="other/fluids.lua" />
 
+	<action itemid="36063" script="other/potions.lua" />
+	<action itemid="36062" script="other/potions.lua" />
+	<action itemid="36061" script="other/potions.lua" />
+	<action itemid="36060" script="other/potions.lua" />
 	<action itemid="26031" script="other/potions.lua" />
 	<action itemid="26030" script="other/potions.lua" />
 	<action itemid="26029" script="other/potions.lua" />
@@ -1151,4 +1155,5 @@
 	<action itemid="21399" script="other/eventshop.lua" />
 	<action itemid="9074" script="other/mysterybox.lua" />
 	<action actionid="65001" script="super_promotion_crystal.lua" />
+	<action actionid="65002" script="super_promotion_crystal.lua" />
 </actions>

@@ -22,6 +22,7 @@
 #include "creature.h"
 #include "game.h"
 #include "monster.h"
+#include "player.h"
 #include "configmanager.h"
 #include "scheduler.h"
 
@@ -833,6 +834,14 @@ BlockType_t Creature::blockHit(Creature* attacker, CombatType_t combatType, int3
 
 		if (checkArmor) {
 			int32_t armor = getArmor();
+			if (attacker) {
+				if (const Player* attackerPlayer = attacker->getPlayer()) {
+					uint16_t pen = attackerPlayer->getArmorPenPct();
+					if (pen > 0 && armor > 0) {
+						armor = (armor * (100 - std::min<int32_t>(pen, 35))) / 100;
+					}
+				}
+			}
 			if (armor > 3) {
 				damage -= uniform_random(armor / 2, armor - (armor % 2 + 1));
 			} else if (armor > 0) {

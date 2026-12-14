@@ -40993,6 +40993,22 @@
 		<attribute key="showduration" value="1" />
 		<attribute key="showattributes" value="1" />
 	</item>
+	<item id="36060" article="an" name="ascended crimson elixir" plural="ascended crimson elixirs">
+		<attribute key="description" value="It can only be consumed by Super Knights of level 400 or higher." />
+		<attribute key="weight" value="350" />
+	</item>
+	<item id="36061" article="an" name="ascended arcane phial" plural="ascended arcane phials">
+		<attribute key="description" value="It can only be consumed by Super Sorcerers and Super Druids of level 400 or higher." />
+		<attribute key="weight" value="310" />
+	</item>
+	<item id="36062" article="an" name="ascended spirit draught" plural="ascended spirit draughts">
+		<attribute key="description" value="It can only be consumed by Super Paladins of level 400 or higher." />
+		<attribute key="weight" value="310" />
+	</item>
+	<item id="36063" article="a" name="sovereign rejuvenation elixir" plural="sovereign rejuvenation elixirs">
+		<attribute key="description" value="It can only be consumed by Super Promoted classes of level 450 or higher." />
+		<attribute key="weight" value="380" />
+	</item>
 	<item id="40001" name="water" />
 	<item id="40002" name="blood" />
 	<item id="40003" name="beer" />
