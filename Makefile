@@ -1,4 +1,4 @@
-.PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
+.PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images prune-cache prune-system prune-all build build-fast build-up up run down restart stop start \
 	stop-game start-game restart-game build-game build-client reload-webclient build-web build-security build-db build-web-fast build-web-fast-nocache \
 	logs logs-game logs-web logs-client logs-webclient logs-webclient-follow logs-db logs-pma logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db shell-pma \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
@@ -125,6 +125,29 @@ prune-docker: ## Remove unused Docker resources and build cache (destructive cac
 	docker network prune -f
 	docker builder prune -a -f
 	@echo "$(GREEN)✓ Unused Docker resources removed; volumes preserved$(RESET)"
+
+prune-cache: ## Remove unused Docker build cache
+	@echo "$(YELLOW)Removing unused Docker build cache...$(RESET)"
+	docker builder prune -f
+	@echo "$(GREEN)✓ Unused build cache removed$(RESET)"
+
+prune-system: ## Remove stopped containers, unused networks, unused images (-a) and build cache
+	@echo "$(YELLOW)Running full Docker system prune (-a)...$(RESET)"
+	docker system prune -a -f
+	@echo "$(GREEN)✓ Unused containers, networks, images and build cache removed; volumes preserved$(RESET)"
+
+prune-all: ## Remove all unused Docker resources including volumes (asks for confirmation)
+	@echo "$(RED)WARNING: This will run 'docker system prune -a --volumes' and remove all unused volumes!$(RESET)"
+	@echo "$(RED)Volumes may contain persistent application data.$(RESET)"
+	@printf "Are you sure? [y/N] "; \
+	read -r REPLY; \
+	case "$$REPLY" in \
+		[yY]|[yY][eE][sS]) ;; \
+		*) echo "$(YELLOW)Cancelled$(RESET)"; exit 0 ;; \
+	esac
+	@echo "$(YELLOW)Running Docker system prune (-a --volumes)...$(RESET)"
+	docker system prune -a --volumes -f
+	@echo "$(GREEN)✓ All unused Docker resources and volumes removed$(RESET)"
 
 build: ## Build all docker images using cache
 	@echo "$(GREEN)Building docker images...$(RESET)"

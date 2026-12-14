@@ -220,7 +220,10 @@ function Show-Help {
     Write-Host ""
     Write-Host "LIMPEZA:" -ForegroundColor Yellow
     Write-Host "  make.ps1 prune-images    Remover apenas imagens soltas"
+    Write-Host "  make.ps1 prune-cache     Remover cache de build nao utilizado"
     Write-Host "  make.ps1 prune-docker    Remover recursos Docker nao usados e build cache"
+    Write-Host "  make.ps1 prune-system    Limpeza completa (docker system prune -a)"
+    Write-Host "  make.ps1 prune-all       Limpeza completa com volumes (docker system prune -a --volumes)"
     Write-Host "  make.ps1 clean           Remover containers nao usados"
     Write-Host "  make.ps1 clean-volumes   Remover volumes (DELETA DADOS)"
     Write-Host "  make.ps1 destroy         Remover tudo"
@@ -250,6 +253,32 @@ function Execute-PruneDocker {
     docker network prune -f
     docker builder prune -a -f
     Write-Host "[OK] Unused Docker resources removed; volumes preserved" -ForegroundColor Green
+}
+
+function Execute-PruneCache {
+    Write-Host "Removing unused Docker build cache..." -ForegroundColor Yellow
+    docker builder prune -f
+    Write-Host "[OK] Unused build cache removed" -ForegroundColor Green
+}
+
+function Execute-PruneSystem {
+    Write-Host "Running full Docker system prune (-a)..." -ForegroundColor Yellow
+    docker system prune -a -f
+    Write-Host "[OK] Unused containers, networks, images and build cache removed; volumes preserved" -ForegroundColor Green
+}
+
+function Execute-PruneAll {
+    Write-Host "WARNING: This will run 'docker system prune -a --volumes' and remove all unused volumes!" -ForegroundColor Red
+    Write-Host "Volumes may contain persistent application data." -ForegroundColor Red
+    $response = Read-Host "Are you sure? [y/N]"
+    if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
+        Write-Host "Running Docker system prune (-a --volumes)..." -ForegroundColor Yellow
+        docker system prune -a --volumes -f
+        Write-Host "[OK] All unused Docker resources and volumes removed" -ForegroundColor Green
+    }
+    else {
+        Write-Host "Cancelled" -ForegroundColor Yellow
+    }
 }
 
 function Execute-Build {
@@ -667,7 +696,10 @@ switch -CaseSensitive ($Command.ToLower()) {
     "db-reset" { Execute-DbReset }
     "clean" { Execute-Clean }
     "prune-images" { Execute-PruneImages }
+    "prune-cache" { Execute-PruneCache }
     "prune-docker" { Execute-PruneDocker }
+    "prune-system" { Execute-PruneSystem }
+    "prune-all" { Execute-PruneAll }
     "clean-volumes" { Execute-CleanVolumes }
     "destroy" { Execute-Destroy }
     "quickstart" { Execute-QuickStart }
