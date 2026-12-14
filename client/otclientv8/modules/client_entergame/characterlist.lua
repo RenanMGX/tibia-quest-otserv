@@ -13,6 +13,15 @@ local loginEvent
 local autoReconnectEvent
 local lastLogout = 0
 local offlineTrainUseAt = 0
+local versionCheckCancel = nil
+
+local function cancelPendingVersionCheck()
+  if versionCheckCancel then
+    local fn = versionCheckCancel
+    versionCheckCancel = nil
+    fn()
+  end
+end
 
 if g_game and g_game.use and not g_game._origUseOfflineTrainHook then
   g_game._origUseOfflineTrainHook = g_game.use
@@ -58,6 +67,52 @@ local function tryLogin(charInfo, tries)
   g_settings.set('last-used-world', charInfo.worldName)
 end
 
+local function loginWithVersionCheck(charInfo)
+  if loadBox or versionCheckCancel then
+    return
+  end
+
+  if loginEvent then
+    removeEvent(loginEvent)
+    loginEvent = nil
+  end
+
+  if Services and type(Services.updater) == 'string' and Services.updater:len() > 4 then
+    if not EnterGame or not EnterGame.verifyClientVersion then
+      errorBox = displayErrorBox('Atualizacao Obrigatoria', 'Nao foi possivel verificar a versao do cliente. Reinicie o jogo e atualize pelo site.')
+      errorBox.onOk = function()
+        errorBox = nil
+        CharacterList.showAgain()
+      end
+      return
+    end
+
+    charactersWindow:hide()
+    versionCheckCancel = EnterGame.verifyClientVersion({
+      source = 'character_login',
+      character = charInfo.characterName,
+      onCheckComplete = function()
+        versionCheckCancel = nil
+      end,
+      onAllowed = function()
+        tryLogin(charInfo)
+      end,
+      onRestore = CharacterList.showAgain,
+      onError = function(err)
+        errorBox = displayErrorBox('Erro na Verificacao', err)
+        errorBox.onOk = function()
+          errorBox = nil
+          CharacterList.showAgain()
+        end
+      end
+    })
+    return
+  end
+
+  charactersWindow:hide()
+  tryLogin(charInfo)
+end
+
 local function updateWait(timeStart, timeEnd)
   if waitingWindow then
     local time = g_clock.seconds()
@@ -99,7 +154,7 @@ local function resendWait()
                            worldPort = selected.worldPort,
                            worldName = selected.worldName,
                            characterName = selected.characterName }
-        tryLogin(charInfo)
+        loginWithVersionCheck(charInfo)
       end
     end
   end
@@ -237,6 +292,7 @@ function CharacterList.terminate()
     loadBox:destroy()
     loadBox = nil
   end
+  cancelPendingVersionCheck()
 
   if waitingWindow then
     waitingWindow:destroy()
@@ -397,6 +453,10 @@ function CharacterList.isVisible()
 end
 
 function CharacterList.doLogin()
+  if loadBox or versionCheckCancel then
+    return
+  end
+
   removeEvent(autoReconnectEvent)
   autoReconnectEvent = nil
 
@@ -406,12 +466,7 @@ function CharacterList.doLogin()
                        worldPort = selected.worldPort,
                        worldName = selected.worldName,
                        characterName = selected.characterName }
-    charactersWindow:hide()
-    if loginEvent then
-      removeEvent(loginEvent)
-      loginEvent = nil
-    end
-    tryLogin(charInfo)
+    loginWithVersionCheck(charInfo)
   else
     displayErrorBox(tr('Error'), tr('You must select a character to login!'))
   end

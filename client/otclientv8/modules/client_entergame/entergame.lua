@@ -19,6 +19,15 @@ local protos = {"740", "760", "772", "792", "800", "810", "854", "860", "870", "
 
 local checkedByUpdater = {}
 local waitingForHttpResults = 0
+local versionCheckCancel = nil
+
+local function cancelPendingVersionCheck()
+  if versionCheckCancel then
+    local fn = versionCheckCancel
+    versionCheckCancel = nil
+    fn()
+  end
+end
 
 -- private functions
 local function onProtocolError(protocol, message, errorCode)
@@ -365,6 +374,7 @@ end
 function EnterGame.terminate()
   if not enterGame then return end
   g_keyboard.unbindKeyDown('Ctrl+G')
+  cancelPendingVersionCheck()
   
   enterGame:destroy()
   if loadBox then
@@ -429,150 +439,281 @@ function EnterGame.onServerChange()
   end
 end
 
-function EnterGame.doLogin(account, password, token, host)
-  if G and G.clientUpdateRequired then
-    local reqVer = G.clientRequiredVersion and ('v' .. tostring(G.clientRequiredVersion)) or 'mais recente'
-    local siteUrl = (G.clientDownloadUrl and G.clientDownloadUrl:len() > 0) and G.clientDownloadUrl or (Services and Services.website or '')
-    local msg = 'Seu cliente esta desatualizado e nao foi possivel concluir a atualizacao automatica.\n\n'
-      .. 'Versao obrigatoria do cliente: ' .. reqVer .. '\n'
-      .. 'Versao atual instalada: v' .. tostring(APP_VERSION_STR or APP_VERSION or 'desconhecida') .. '\n\n'
-      .. 'Por favor, baixe a nova versao no site'
-    if siteUrl and siteUrl:len() > 0 then
-      msg = msg .. ':\n' .. siteUrl
-    else
-      msg = msg .. '.'
+function EnterGame.verifyClientVersion(opts)
+  opts = opts or {}
+  local onAllowed = opts.onAllowed
+  local onRestore = opts.onRestore
+  local onError = opts.onError
+  local onCheckComplete = opts.onCheckComplete
+
+  if not Services or type(Services.updater) ~= 'string' or Services.updater:len() <= 4 then
+    if onCheckComplete then
+      onCheckComplete()
     end
-    local errorBox = displayErrorBox('Atualizacao Obrigatoria', msg)
-    connect(errorBox, { onOk = function()
-      if siteUrl and siteUrl:len() > 0 and g_platform and g_platform.openUrl then
-        g_platform.openUrl(siteUrl)
-      end
-      EnterGame.show()
-    end })
-    return
+    if onAllowed then
+      onAllowed()
+    end
+    return nil
   end
 
+  if not Updater and g_modules and g_modules.getModule("updater") then
+    g_modules.ensureModuleLoaded("updater")
+  end
+
+  if not Updater or not Updater.verifyVersion or not Updater.startUpdate then
+    if onCheckComplete then
+      onCheckComplete()
+    end
+    if onError then
+      onError('Modulo de atualizacao indisponivel. Baixe o cliente atualizado no site.')
+    elseif onRestore then
+      onRestore()
+    end
+    return nil
+  end
+
+  local cancelled = false
+  local checkCancelFn = nil
+  local box = displayCancelBox(tr('Please wait'), 'Verificando versao do cliente...')
+
+  local function cleanupBox()
+    if box then
+      box:destroy()
+      box = nil
+    end
+  end
+
+  connect(box, {
+    onCancel = function()
+      cancelled = true
+      box = nil
+      if checkCancelFn then
+        local fn = checkCancelFn
+        checkCancelFn = nil
+        fn()
+      end
+      if onCheckComplete then
+        onCheckComplete()
+      end
+      if onRestore then
+        onRestore()
+      end
+    end
+  })
+
+  checkCancelFn = Updater.verifyVersion({
+    source = opts.source or 'login',
+    character = opts.character
+  }, function(result)
+    checkCancelFn = nil
+    if cancelled then
+      return
+    end
+    cleanupBox()
+    if onCheckComplete then
+      onCheckComplete()
+    end
+
+    if result.status == 'ok' then
+      if onAllowed then
+        onAllowed()
+      end
+      return
+    end
+
+    if result.status == 'outdated' then
+      if g_resources and g_resources.isLoadedFromArchive and g_resources.isLoadedFromArchive() then
+        Updater.startUpdate(result.data, onRestore)
+      else
+        local siteUrl = (result.plan and result.plan.downloadUrl) or (Services and Services.website or '')
+        local msg = Updater.buildOutdatedMessage(result.plan and result.plan.remoteVersion, siteUrl)
+        local errBox = displayErrorBox('Atualizacao Obrigatoria', msg)
+        connect(errBox, {
+          onOk = function()
+            if siteUrl and siteUrl:len() > 4 and g_platform and g_platform.openUrl then
+              g_platform.openUrl(siteUrl)
+            end
+            if onRestore then
+              onRestore()
+            end
+          end
+        })
+      end
+      return
+    end
+
+    if onError then
+      onError(result.error or 'Nao foi possivel verificar a versao do cliente.')
+    elseif onRestore then
+      onRestore()
+    end
+  end)
+
+  return function()
+    if cancelled then
+      return
+    end
+    cancelled = true
+    cleanupBox()
+    if checkCancelFn then
+      local fn = checkCancelFn
+      checkCancelFn = nil
+      fn()
+    end
+  end
+end
+
+function EnterGame.doLogin(account, password, token, host)
   if g_game.isOnline() then
     local errorBox = displayErrorBox(tr('Login Error'), tr('Cannot login while already in game.'))
     connect(errorBox, { onOk = EnterGame.show })
     return
   end
-  
-  G.account = account or enterGame:getChildById('accountNameTextEdit'):getText()
-  G.password = password or enterGame:getChildById('accountPasswordTextEdit'):getText()
-  G.authenticatorToken = token or enterGame:getChildById('accountTokenTextEdit'):getText()
-  G.stayLogged = true
-  G.server = serverSelector:getText():trim()
-  G.host = host or serverHostTextEdit:getText()
-  G.clientVersion = tonumber(clientVersionSelector:getText())  
- 
-  if not rememberPasswordBox:isChecked() then
-    g_settings.set('account', G.account)
-    g_settings.set('password', G.password)  
-  end
-  g_settings.set('host', G.host)
-  g_settings.set('server', G.server)
-  g_settings.set('client-version', G.clientVersion)
-  g_settings.save()
 
-  local server_params = G.host:split(":")
-  if G.host:lower():find("http") ~= nil then
-    if #server_params >= 4 then
-      G.host = server_params[1] .. ":" .. server_params[2] .. ":" .. server_params[3] 
-      G.clientVersion = tonumber(server_params[4])
-    elseif #server_params >= 3 then
-      if tostring(tonumber(server_params[3])) == server_params[3] then
-        G.host = server_params[1] .. ":" .. server_params[2] 
-        G.clientVersion = tonumber(server_params[3])
+  if loadBox or versionCheckCancel then
+    return
+  end
+
+  local loginAccount = account or enterGame:getChildById('accountNameTextEdit'):getText()
+  local loginPassword = password or enterGame:getChildById('accountPasswordTextEdit'):getText()
+  local loginToken = token or enterGame:getChildById('accountTokenTextEdit'):getText()
+  local loginServer = serverSelector:getText():trim()
+  local loginHost = host or serverHostTextEdit:getText()
+  local loginClientVersion = tonumber(clientVersionSelector:getText())
+
+  local function proceedLogin()
+    G.account = loginAccount
+    G.password = loginPassword
+    G.authenticatorToken = loginToken
+    G.stayLogged = true
+    G.server = loginServer
+    G.host = loginHost
+    G.clientVersion = loginClientVersion
+
+    if not rememberPasswordBox:isChecked() then
+      g_settings.set('account', G.account)
+      g_settings.set('password', G.password)
+    end
+    g_settings.set('host', G.host)
+    g_settings.set('server', G.server)
+    g_settings.set('client-version', G.clientVersion)
+    g_settings.save()
+
+    local server_params = G.host:split(":")
+    if G.host:lower():find("http") ~= nil then
+      if #server_params >= 4 then
+        G.host = server_params[1] .. ":" .. server_params[2] .. ":" .. server_params[3]
+        G.clientVersion = tonumber(server_params[4])
+      elseif #server_params >= 3 then
+        if tostring(tonumber(server_params[3])) == server_params[3] then
+          G.host = server_params[1] .. ":" .. server_params[2]
+          G.clientVersion = tonumber(server_params[3])
+        end
+      end
+      return EnterGame.doLoginHttp()
+    end
+
+    local server_ip = server_params[1]
+    local server_port = 7171
+    if #server_params >= 2 then
+      server_port = tonumber(server_params[2])
+    end
+    if #server_params >= 3 then
+      G.clientVersion = tonumber(server_params[3])
+    end
+    if type(server_ip) ~= 'string' or server_ip:len() <= 3 or not server_port or not G.clientVersion then
+      return EnterGame.onError("Invalid server, it should be in format IP:PORT or it should be http url to login script")
+    end
+
+    local things = {
+      data = {G.clientVersion .. "/Tibia.dat", ""},
+      sprites = {G.clientVersion .. "/Tibia.cwm", ""},
+    }
+
+    local incorrectThings = validateThings(things)
+    if #incorrectThings > 0 then
+      things = {
+        data = {G.clientVersion .. "/Tibia.dat", ""},
+        sprites = {G.clientVersion .. "/Tibia.spr", ""},
+      }
+      incorrectThings = validateThings(things)
+    end
+    if #incorrectThings > 0 then
+      g_logger.error(incorrectThings)
+      if Updater and not checkedByUpdater[G.clientVersion] then
+        checkedByUpdater[G.clientVersion] = true
+        return Updater.check({
+          version = G.clientVersion,
+          host = G.host
+        }, EnterGame.show)
+      else
+        return EnterGame.onError(incorrectThings)
       end
     end
-    return EnterGame.doLoginHttp()      
-  end
-  
-  local server_ip = server_params[1]
-  local server_port = 7171
-  if #server_params >= 2 then
-    server_port = tonumber(server_params[2])
-  end
-  if #server_params >= 3 then
-    G.clientVersion = tonumber(server_params[3])
-  end
-  if type(server_ip) ~= 'string' or server_ip:len() <= 3 or not server_port or not G.clientVersion then
-    return EnterGame.onError("Invalid server, it should be in format IP:PORT or it should be http url to login script")  
-  end
-  
-  local things = {
-    data = {G.clientVersion .. "/Tibia.dat", ""},
-    sprites = {G.clientVersion .. "/Tibia.cwm", ""},
-  }
-  
-  local incorrectThings = validateThings(things)
-  if #incorrectThings > 0 then
-    things = {
-      data = {G.clientVersion .. "/Tibia.dat", ""},
-      sprites = {G.clientVersion .. "/Tibia.spr", ""},
-    }  
-    incorrectThings = validateThings(things)
-  end
-  if #incorrectThings > 0 then
-    g_logger.error(incorrectThings)
-    if Updater and not checkedByUpdater[G.clientVersion] then
-      checkedByUpdater[G.clientVersion] = true
-      return Updater.check({
-        version = G.clientVersion,
-        host = G.host
-      })
+
+    protocolLogin = ProtocolLogin.create()
+    protocolLogin.onLoginError = onProtocolError
+    protocolLogin.onSessionKey = onSessionKey
+    protocolLogin.onCharacterList = onCharacterList
+    protocolLogin.onUpdateNeeded = onUpdateNeeded
+    protocolLogin.onProxyList = onProxyList
+
+    EnterGame.hide()
+    loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to login server...'))
+    connect(loadBox, { onCancel = function(msgbox)
+                                    loadBox = nil
+                                    protocolLogin:cancelLogin()
+                                    EnterGame.show()
+                                  end })
+
+    if G.clientVersion == 1000 then -- some people don't understand that tibia 10 uses 1100 protocol
+      G.clientVersion = 1100
+    end
+    -- if you have custom rsa or protocol edit it here
+    g_game.setClientVersion(G.clientVersion)
+    g_game.setProtocolVersion(g_game.getClientProtocolVersion(G.clientVersion))
+    g_game.setCustomProtocolVersion(0)
+    g_game.setCustomOs(-1) -- disable
+    g_game.chooseRsa(G.host)
+    if #server_params <= 3 and not g_game.getFeature(GameExtendedOpcode) then
+      g_game.setCustomOs(2) -- set os to windows if opcodes are disabled
+    end
+
+    -- extra features from init.lua
+    for i = 4, #server_params do
+      g_game.enableFeature(tonumber(server_params[i]))
+    end
+
+    -- proxies
+    if g_proxy then
+      g_proxy.clear()
+    end
+
+    if modules.game_things.isLoaded() then
+      g_logger.info("Connecting to: " .. server_ip .. ":" .. server_port)
+      protocolLogin:login(server_ip, server_port, G.account, G.password, G.authenticatorToken, G.stayLogged)
     else
-      return EnterGame.onError(incorrectThings)
+      loadBox:destroy()
+      loadBox = nil
+      EnterGame.show()
     end
   end
 
-  protocolLogin = ProtocolLogin.create()
-  protocolLogin.onLoginError = onProtocolError
-  protocolLogin.onSessionKey = onSessionKey
-  protocolLogin.onCharacterList = onCharacterList
-  protocolLogin.onUpdateNeeded = onUpdateNeeded
-  protocolLogin.onProxyList = onProxyList
-
-  EnterGame.hide()
-  loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to login server...'))
-  connect(loadBox, { onCancel = function(msgbox)
-                                  loadBox = nil
-                                  protocolLogin:cancelLogin()
-                                  EnterGame.show()
-                                end })
-
-  if G.clientVersion == 1000 then -- some people don't understand that tibia 10 uses 1100 protocol
-    G.clientVersion = 1100
-  end
-  -- if you have custom rsa or protocol edit it here
-  g_game.setClientVersion(G.clientVersion)
-  g_game.setProtocolVersion(g_game.getClientProtocolVersion(G.clientVersion))
-  g_game.setCustomProtocolVersion(0)
-  g_game.setCustomOs(-1) -- disable
-  g_game.chooseRsa(G.host)
-  if #server_params <= 3 and not g_game.getFeature(GameExtendedOpcode) then
-    g_game.setCustomOs(2) -- set os to windows if opcodes are disabled
+  if Services and type(Services.updater) == 'string' and Services.updater:len() > 4 then
+    EnterGame.hide()
+    versionCheckCancel = EnterGame.verifyClientVersion({
+      source = 'entergame',
+      onCheckComplete = function()
+        versionCheckCancel = nil
+      end,
+      onAllowed = proceedLogin,
+      onRestore = EnterGame.show,
+      onError = EnterGame.onError
+    })
+    return
   end
 
-  -- extra features from init.lua
-  for i = 4, #server_params do
-    g_game.enableFeature(tonumber(server_params[i]))
-  end
-  
-  -- proxies
-  if g_proxy then
-    g_proxy.clear()
-  end
-  
-  if modules.game_things.isLoaded() then
-    g_logger.info("Connecting to: " .. server_ip .. ":" .. server_port)
-    protocolLogin:login(server_ip, server_port, G.account, G.password, G.authenticatorToken, G.stayLogged)
-  else
-    loadBox:destroy()
-    loadBox = nil
-    EnterGame.show()
-  end
+  proceedLogin()
 end
 
 function EnterGame.doLoginHttp()
