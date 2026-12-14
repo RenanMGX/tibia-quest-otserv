@@ -449,6 +449,12 @@ void ProtocolGame::onRecvFirstMessage(NetworkMessage& msg)
 		return;
 	}
 
+	uint32_t requiredClientBuild = static_cast<uint32_t>(g_config.getNumber(ConfigManager::CLIENT_APP_VERSION_MIN));
+	if (requiredClientBuild > 0 && !g_game.isClientBuildVerified(accountId, requiredClientBuild)) {
+		disconnectClient(Game::getOutdatedClientMessage(true));
+		return;
+	}
+
 	g_dispatcher.addTask(createTask(std::bind(&ProtocolGame::login, getThis(), characterName, accountId, operatingSystem)));
 }
 

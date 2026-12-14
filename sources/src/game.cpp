@@ -6399,3 +6399,49 @@ bool Game::hasDistanceEffect(uint8_t effectId) {
 	}
 	return false;
 }
+
+void Game::recordVerifiedClientBuild(uint32_t accountId, uint32_t clientBuild)
+{
+	if (accountId == 0) {
+		return;
+	}
+	std::lock_guard<std::mutex> lock(verifiedClientBuildsMutex);
+	verifiedClientBuilds[accountId] = clientBuild;
+}
+
+bool Game::isClientBuildVerified(uint32_t accountId, uint32_t minClientBuild) const
+{
+	if (minClientBuild == 0) {
+		return true;
+	}
+	if (accountId == 0) {
+		return false;
+	}
+	std::lock_guard<std::mutex> lock(verifiedClientBuildsMutex);
+	auto it = verifiedClientBuilds.find(accountId);
+	return it != verifiedClientBuilds.end() && it->second >= minClientBuild;
+}
+
+std::string Game::getOutdatedClientMessage(bool reopenHint)
+{
+	std::string downloadUrl = g_config.getString(ConfigManager::URL);
+	if (downloadUrl.empty()) {
+		downloadUrl = "o site oficial";
+	}
+	std::string reqVerStr = g_config.getString(ConfigManager::CLIENT_APP_VERSION_STR);
+	std::ostringstream ss;
+	if (reopenHint) {
+		ss << "Seu cliente esta desatualizado ou precisa ser reaberto!";
+	} else {
+		ss << "Seu cliente esta desatualizado!";
+	}
+	if (!reqVerStr.empty()) {
+		ss << "\nVersao obrigatoria do cliente: v" << reqVerStr;
+	}
+	if (reopenHint) {
+		ss << "\n\nFeche e abra o cliente novamente para atualizar automaticamente, ou baixe no site:\n" << downloadUrl;
+	} else {
+		ss << "\n\nPor favor, feche e abra o cliente para atualizar ou baixe a nova versao no site:\n" << downloadUrl;
+	}
+	return ss.str();
+}

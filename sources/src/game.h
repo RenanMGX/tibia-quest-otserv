@@ -507,6 +507,10 @@ class Game
 		bool hasEffect(uint8_t effectId);
 		bool hasDistanceEffect(uint8_t effectId);
 
+		void recordVerifiedClientBuild(uint32_t accountId, uint32_t clientBuild);
+		bool isClientBuildVerified(uint32_t accountId, uint32_t minClientBuild) const;
+		static std::string getOutdatedClientMessage(bool reopenHint);
+
 		Groups groups;
 		Map map;
 		Mounts mounts;
@@ -579,6 +583,9 @@ class Game
 		uint32_t lastStageLevel = 0;
 		bool stagesEnabled = false;
 		bool useLastStageLevel = false;
+
+		mutable std::mutex verifiedClientBuildsMutex;
+		std::unordered_map<uint32_t, uint32_t> verifiedClientBuilds;
 };
 
 #endif

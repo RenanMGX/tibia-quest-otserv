@@ -37,11 +37,17 @@ if g_game and g_game.use and not g_game._origUseOfflineTrainHook then
 end
 
 -- private functions
+local loginWithVersionCheck
+
 local function tryLogin(charInfo, tries)
   tries = tries or 1
 
   if tries > 50 then
     return
+  end
+
+  if not charInfo or not charInfo._versionVerified then
+    return loginWithVersionCheck(charInfo)
   end
 
   if g_game.isOnline() then
@@ -67,7 +73,11 @@ local function tryLogin(charInfo, tries)
   g_settings.set('last-used-world', charInfo.worldName)
 end
 
-local function loginWithVersionCheck(charInfo)
+loginWithVersionCheck = function(charInfo)
+  if not charInfo then
+    return
+  end
+
   if loadBox or versionCheckCancel then
     return
   end
@@ -95,6 +105,7 @@ local function loginWithVersionCheck(charInfo)
         versionCheckCancel = nil
       end,
       onAllowed = function()
+        charInfo._versionVerified = true
         tryLogin(charInfo)
       end,
       onRestore = CharacterList.showAgain,
@@ -110,6 +121,7 @@ local function loginWithVersionCheck(charInfo)
   end
 
   charactersWindow:hide()
+  charInfo._versionVerified = true
   tryLogin(charInfo)
 end
 

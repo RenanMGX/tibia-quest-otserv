@@ -106,7 +106,7 @@ void ProtocolLogin::getCastingStreamsList(const std::string& password, uint16_t 
 	disconnect();
 }
 
-void ProtocolLogin::getCharacterList(const std::string& accountName, const std::string& password, uint16_t version)
+void ProtocolLogin::getCharacterList(const std::string& accountName, const std::string& password, uint16_t version, uint32_t clientBuild)
 {
 	//dispatcher thread
 	Account account;
@@ -114,6 +114,8 @@ void ProtocolLogin::getCharacterList(const std::string& accountName, const std::
 		disconnectClient("Account name or password is not correct.", version);
 		return;
 	}
+
+	g_game.recordVerifiedClientBuild(account.id, clientBuild);
 
 	auto output = OutputMessagePool::getOutputMessage();
 	//Update premium days
@@ -223,9 +225,9 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 	std::string accountName = msg.getString();
 	std::string password = msg.getString();
 
+	uint32_t clientBuild = 0;
 	uint32_t requiredClientBuild = static_cast<uint32_t>(g_config.getNumber(ConfigManager::CLIENT_APP_VERSION_MIN));
 	if (requiredClientBuild > 0) {
-		uint32_t clientBuild = 0;
 		std::string clientTag = msg.getString();
 		if (clientTag == "OTCv8") {
 			msg.skipBytes(2); // OTCv8 engine version
@@ -238,18 +240,7 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 		}
 
 		if (clientBuild < requiredClientBuild) {
-			std::string downloadUrl = g_config.getString(ConfigManager::URL);
-			if (downloadUrl.empty()) {
-				downloadUrl = "o site oficial";
-			}
-			std::string reqVerStr = g_config.getString(ConfigManager::CLIENT_APP_VERSION_STR);
-			std::ostringstream ss;
-			ss << "Seu cliente esta desatualizado!";
-			if (!reqVerStr.empty()) {
-				ss << "\nVersao obrigatoria do cliente: v" << reqVerStr;
-			}
-			ss << "\n\nPor favor, baixe a nova versao do cliente no site:\n" << downloadUrl;
-			disconnectClient(ss.str(), version);
+			disconnectClient(Game::getOutdatedClientMessage(false), version);
 			return;
 		}
 	}
@@ -264,5 +255,5 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 		return;
 	}
 
-	g_dispatcher.addTask(createTask(std::bind(&ProtocolLogin::getCharacterList, thisPtr, accountName, password, version)));
+	g_dispatcher.addTask(createTask(std::bind(&ProtocolLogin::getCharacterList, thisPtr, accountName, password, version, clientBuild)));
 }
