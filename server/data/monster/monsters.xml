@@ -1150,4 +1150,10 @@
 	<monster name="Wild Fury Magic" file="specialcreatures/Wild_Magics/wild_fury_magic.xml" />
 	<monster name="Wild Nature Magic" file="specialcreatures/Wild_Magics/wild_nature_magic.xml" />
 	<monster name="Wild Water Magic" file="specialcreatures/Wild_Magics/wild_water_magic.xml" />
+	<!-- Super Promotions -->
+	<monster name="Ascension Sentinel" file="customs/ascension_sentinel.xml" />
+	<monster name="Ascension Juggernaut Ferronox" file="customs/ascension_ferronox.xml" />
+	<monster name="Ascension Duelist Valkorath" file="customs/ascension_valkorath.xml" />
+	<monster name="Ascension Elder Sylvanor" file="customs/ascension_sylvanor.xml" />
+	<monster name="Ascension Archon Pyrovox" file="customs/ascension_pyrovox.xml" />
 </monsters>

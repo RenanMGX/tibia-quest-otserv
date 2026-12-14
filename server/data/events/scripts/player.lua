@@ -189,6 +189,12 @@ function Player:onLook(thing, position, distance)
 			end
 		end
 	end
+	if thing:isItem() and SuperPromotions and SuperPromotions.getLookAffinityText then
+		local affText = SuperPromotions.getLookAffinityText(self, thing)
+		if affText then
+			description = description .. affText
+		end
+	end
 	self:sendTextMessage(MESSAGE_INFO_DESCR, description)
 end
 
@@ -221,7 +227,14 @@ function Player:onLookInBattleList(creature, distance)
 end
 
 function Player:onLookInTrade(partner, item, distance)
-	self:sendTextMessage(MESSAGE_INFO_DESCR, "You see " .. item:getDescription(distance))
+	local description = "You see " .. item:getDescription(distance)
+	if SuperPromotions and SuperPromotions.getLookAffinityText then
+		local affText = SuperPromotions.getLookAffinityText(self, item)
+		if affText then
+			description = description .. affText
+		end
+	end
+	self:sendTextMessage(MESSAGE_INFO_DESCR, description)
 end
 
 function Player:onLookInShop(itemType, count)
@@ -278,9 +291,17 @@ local function antiPush(self, item, count, fromPosition, toPosition, fromCylinde
 end
 
 function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, toCylinder)
+	if SuperPromotions and SuperPromotions.isSuperPromoted(self) and (fromPosition.x == CONTAINER_POSITION or toPosition.x == CONTAINER_POSITION) then
+		SuperPromotions.scheduleSync(self:getId())
+	end
 	if item:getActionId() == 50726 then
 		self:sendCancelMessage("Este ba√∫ n√£o pode ser movido.")
 		return false
+	end
+	if SuperPromotions and SuperPromotions.isSoulboundQuestItem and SuperPromotions.isSoulboundQuestItem(item) then
+		if not SuperPromotions.canMoveQuestItem(self, item, fromPosition, toPosition) then
+			return false
+		end
 	end
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
 		local allowed = false
@@ -609,6 +630,10 @@ function Player:onTurn(direction)
 end
 
 function Player:onTradeRequest(target, item)
+	if SuperPromotions and SuperPromotions.isSoulboundQuestItem and SuperPromotions.isSoulboundQuestItem(item) then
+		self:sendCancelMessage("Este item sagrado È vinculado ao personagem e n„o pode ser trocado.")
+		return false
+	end
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
 		self:sendCancelMessage("Este item √© pessoal e n√£o pode ser trocado.")
 		return false
@@ -617,6 +642,19 @@ function Player:onTradeRequest(target, item)
 end
 
 function Player:onTradeAccept(target, item, targetItem)
+	if SuperPromotions and SuperPromotions.isSoulboundQuestItem then
+		if SuperPromotions.isSoulboundQuestItem(item) or SuperPromotions.isSoulboundQuestItem(targetItem) then
+			self:sendCancelMessage("A troca falhou: itens da Ascens„o s„o vinculados ao personagem e intransferÌveis.")
+			if target and target:isPlayer() then
+				target:sendCancelMessage("A troca falhou: itens da Ascens„o s„o vinculados ao personagem e intransferÌveis.")
+			end
+			return false
+		end
+	end
+	if RookgaardLegacy and (RookgaardLegacy.isOracleScroll(item) or RookgaardLegacy.isOracleScroll(targetItem)) then
+		self:sendCancelMessage("Este item È pessoal e n„o pode ser trocado.")
+		return false
+	end
 	return true
 end
 
@@ -860,6 +898,9 @@ function Player:onCombatSpell(normalDamage, elementDamage, elementType, changeDa
 		end
 	end
 
+	if SuperPromotions and SuperPromotions.onCombatSpell then
+		normalDamage, elementDamage, elementType, changeDamage = SuperPromotions.onCombatSpell(self, normalDamage, elementDamage, elementType, changeDamage)
+	end
 	return normalDamage, elementDamage, elementType, changeDamage
 end
 
@@ -881,6 +922,7 @@ function Player:onMove()
 end
 
 function Player:onEquipImbuement(item)
+	if SuperPromotions and SuperPromotions.isSuperPromoted(self) then SuperPromotions.scheduleSync(self:getId()) end
 	local itemType = item:getType()
 	for i = 1, itemType:getImbuingSlots() do
 		local slotEnchant = item:getSpecialAttribute(i)
@@ -941,6 +983,7 @@ function Player:onEquipImbuement(item)
 end
 
 function Player:onDeEquipImbuement(item)
+	if SuperPromotions and SuperPromotions.isSuperPromoted(self) then SuperPromotions.scheduleSync(self:getId()) end
 	for i = 1, item:getType():getImbuingSlots() do
 		self:removeCondition(CONDITION_HASTE, item:getId() + i)
 		self:removeCondition(CONDITION_ATTRIBUTES, item:getId() + i)

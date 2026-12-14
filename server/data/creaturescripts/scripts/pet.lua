@@ -18,13 +18,13 @@ function onLogin(cid)
 	local petTimeLeft = player:getStorageValue(STORAGE_PET) - player:getLastLogout()
 
 	if petTimeLeft > 0 then
-		if vocationid == 5 then
+		if vocationid == 5 or vocationid == 11 or vocationid == 12 then
 			pet = "thundergiant"
-		elseif vocationid == 6 then
+		elseif vocationid == 6 or vocationid == 13 or vocationid == 14 then
 			pet = "grovebeast"
-		elseif vocationid == 7 then
+		elseif vocationid == 7 or vocationid == 15 or vocationid == 16 then
 			pet = "emberwing"
-		elseif vocationid == 8 then
+		elseif vocationid == 8 or vocationid == 17 or vocationid == 18 then
 			pet = "skullfrost"
 		end
 	end

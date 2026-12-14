@@ -1,0 +1,373 @@
+SuperPromoCard < Panel
+  width: 326
+  background-color: #191d24
+  border: 2 #3a414d
+  padding: 8
+
+  Panel
+    id: headerRow
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 98
+
+    UIWidget
+      id: classImage
+      anchors.top: parent.top
+      anchors.left: parent.left
+      size: 96 96
+      phantom: true
+
+    Panel
+      id: metaCol
+      anchors.top: parent.top
+      anchors.left: classImage.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+
+      Label
+        id: className
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 18
+        color: #fde68a
+        font: verdana-11px-rounded
+
+      Label
+        id: classArchetype
+        anchors.top: className.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 16
+        margin-top: 2
+        color: #93c5fd
+        font: verdana-11px-rounded
+
+      Label
+        id: classGains
+        anchors.top: classArchetype.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 4
+        color: #cbd5e1
+        font: verdana-11px-rounded
+        text-wrap: true
+        text-align: topLeft
+
+  Label
+    id: classSummary
+    anchors.top: headerRow.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 50
+    margin-top: 6
+    color: #e5e7eb
+    font: verdana-11px-rounded
+    text-wrap: true
+    text-align: topLeft
+
+  Panel
+    id: passiveBox
+    anchors.top: classSummary.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 46
+    margin-top: 4
+    background-color: #142218
+    border: 1 #2f5a38
+    padding: 5
+
+    Label
+      id: classPassive
+      anchors.fill: parent
+      color: #86efac
+      font: verdana-11px-rounded
+      text-wrap: true
+      text-align: topLeft
+
+  Panel
+    id: spellsBox
+    anchors.top: passiveBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: chooseBtn.top
+    margin-top: 6
+    margin-bottom: 8
+    background-color: #13171e
+    border: 1 #2b323d
+    padding: 6
+
+    Label
+      id: spellsHeader
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      !text: tr('Magias Exclusivas:')
+      color: #fbbf24
+      font: verdana-11px-rounded
+
+    Label
+      id: spell1Title
+      anchors.top: spellsHeader.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      margin-top: 3
+      color: #fde68a
+      font: verdana-11px-rounded
+
+    Label
+      id: spell1Desc
+      anchors.top: spell1Title.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 30
+      color: #cbd5e1
+      font: verdana-11px-rounded
+      text-wrap: true
+      text-align: topLeft
+
+    Label
+      id: spell2Title
+      anchors.top: spell1Desc.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      margin-top: 3
+      color: #fde68a
+      font: verdana-11px-rounded
+
+    Label
+      id: spell2Desc
+      anchors.top: spell2Title.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      color: #cbd5e1
+      font: verdana-11px-rounded
+      text-wrap: true
+      text-align: topLeft
+
+  Button
+    id: chooseBtn
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    !text: tr('Escolher esta Classe')
+
+SuperPromotionWindow < MainWindow
+  id: superPromotionWindow
+  !text: tr('Super Promoção — Escolha seu Caminho Definitivo')
+  size: 700 520
+  @onEscape: modules.game_superpromotion.hide()
+
+  Panel
+    id: selectPanel
+    anchors.fill: parent
+
+    Panel
+      id: topBanner
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 36
+      background-color: #241710
+      border: 1 #8a6d3b
+      padding: 5
+
+      Label
+        id: bannerLabel
+        anchors.fill: parent
+        !text: tr('Compare com calma as 2 evoluções da sua vocação. Você só pode escolher UMA e a decisão é IRREVERSÍVEL!')
+        color: #fde68a
+        font: verdana-11px-rounded
+        text-wrap: true
+        text-align: center
+
+    Panel
+      id: cardsPanel
+      anchors.top: topBanner.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: footerPanel.top
+      margin-top: 8
+      margin-bottom: 8
+
+      SuperPromoCard
+        id: leftCard
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+
+      SuperPromoCard
+        id: rightCard
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+
+    Panel
+      id: footerPanel
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 26
+
+      Label
+        id: footerHint
+        anchors.left: parent.left
+        anchors.right: cancelBtn.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 10
+        !text: tr('Dica: clique em "Escolher esta Classe" para revisar os detalhes finais antes de confirmar.')
+        color: #9aa4b2
+        font: verdana-11px-rounded
+
+      Button
+        id: cancelBtn
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 110
+        height: 24
+        !text: tr('Cancelar')
+        @onClick: modules.game_superpromotion.hide()
+
+  Panel
+    id: confirmPanel
+    anchors.fill: parent
+    visible: false
+
+    Panel
+      id: confirmCard
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: confirmFooter.top
+      margin-bottom: 10
+      background-color: #191d24
+      border: 2 #c48f2c
+      padding: 14
+
+      UIWidget
+        id: confirmImage
+        anchors.top: parent.top
+        anchors.left: parent.left
+        size: 128 128
+        phantom: true
+
+      Panel
+        id: confirmMeta
+        anchors.top: parent.top
+        anchors.left: confirmImage.right
+        anchors.right: parent.right
+        height: 128
+        margin-left: 14
+
+        Label
+          id: confirmHeading
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 18
+          !text: tr('JURAMENTO DE ASCENSÃO')
+          color: #93c5fd
+          font: verdana-11px-rounded
+
+        Label
+          id: confirmName
+          anchors.top: confirmHeading.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 22
+          margin-top: 2
+          color: #fde68a
+          font: verdana-11px-rounded
+
+        Label
+          id: confirmArchetype
+          anchors.top: confirmName.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 18
+          color: #fbbf24
+          font: verdana-11px-rounded
+
+        Label
+          id: confirmSummary
+          anchors.top: confirmArchetype.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          margin-top: 6
+          color: #e5e7eb
+          font: verdana-11px-rounded
+          text-wrap: true
+          text-align: topLeft
+
+      Panel
+        id: confirmDetailsBox
+        anchors.top: confirmImage.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: confirmWarnBox.top
+        margin-top: 12
+        margin-bottom: 10
+        background-color: #13171e
+        border: 1 #2b323d
+        padding: 10
+
+        Label
+          id: confirmDetails
+          anchors.fill: parent
+          color: #cbd5e1
+          font: verdana-11px-rounded
+          text-wrap: true
+          text-align: topLeft
+
+      Panel
+        id: confirmWarnBox
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 46
+        background-color: #2c1414
+        border: 1 #dc2626
+        padding: 8
+
+        Label
+          id: confirmWarnText
+          anchors.fill: parent
+          !text: tr('ATENÇÃO: Esta escolha é DEFINITIVA e IRREVERSÍVEL! Você receberá as magias exclusivas e despertará as Afinidades Ocultas desta classe.')
+          color: #fca5a5
+          font: verdana-11px-rounded
+          text-wrap: true
+          text-align: center
+
+    Panel
+      id: confirmFooter
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 28
+
+      Button
+        id: backBtn
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 170
+        height: 26
+        !text: tr('Voltar e Analisar')
+        @onClick: modules.game_superpromotion.backToSelection()
+
+      Button
+        id: confirmFinalBtn
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        width: 210
+        height: 26
+        !text: tr('Confirmar Super Promoção')
+        @onClick: modules.game_superpromotion.confirmSelection()

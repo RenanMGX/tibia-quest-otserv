@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ascension Sentinel" nameDescription="the Ascension Sentinel" race="energy" experience="50000" speed="310" manacost="0">
+	<health now="28000" max="28000" />
+	<look type="939" head="0" body="79" legs="114" feet="79" corpse="6068" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="85" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-220" max="-540" />
+		<attack name="holy" interval="2000" chance="20" range="7" radius="3" target="1" min="-260" max="-460">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+		<attack name="energy" interval="2000" chance="18" length="6" spread="2" min="-280" max="-480">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+		<attack name="physical" interval="2000" chance="15" radius="3" target="0" min="-200" max="-380">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+	</attacks>
+	<defenses armor="48" defense="48">
+		<defense name="healing" interval="3000" chance="15" min="180" max="320">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="20" />
+		<element holyPercent="25" />
+		<element firePercent="15" />
+		<element icePercent="15" />
+		<element earthPercent="15" />
+		<element deathPercent="15" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="15">
+		<voice sentence="Apenas quem domina sua linhagem merece ascender!" />
+		<voice sentence="Mostre-me a chama do seu Juramento!" />
+	</voices>
+</monster>

@@ -20,8 +20,12 @@
 	<movevent event="Equip" itemid="29004" slot="shield" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="29004" slot="shield" function="onDeEquipItem" />
 
@@ -619,29 +623,45 @@
 	<movevent event="Equip" itemid="7886" slot="feet" level="35" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7886" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7892" slot="feet" level="35" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7892" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7891" slot="feet" level="35" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7891" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7893" slot="feet" level="35" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7893" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24742" slot="feet" level="60" function="onEquipItem" />
@@ -655,15 +675,23 @@
 	<movevent event="Equip" fromid="11117" toid="11118" slot="feet" level="70" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" fromid="11117" toid="11118" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11240" slot="feet" level="70" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11240" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11303" slot="feet" function="onEquipItem" />
@@ -671,13 +699,19 @@
 	<movevent event="Equip" itemid="12646" slot="feet" level="80" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12646" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15410" slot="feet" level="150" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15410" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26133" slot="feet" level="150" function="onEquipItem"/>
@@ -687,13 +721,19 @@
 	<movevent event="Equip" itemid="18406" slot="feet" level="150" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18406" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23540" slot="feet" level="50" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23540" slot="feet" function="onDeEquipItem" />
 
@@ -701,15 +741,23 @@
 	<movevent event="Equip" itemid="26183" slot="necklace" level="150" function="onEquipItem" >
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26183" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26199" slot="necklace" level="150" function="onEquipItem" >
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26199" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="21469" slot="necklace" function="onEquipItem" />
@@ -769,42 +817,62 @@
 	<movevent event="Equip" itemid="23554" slot="necklace" level="75" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23554" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26200" slot="necklace" level="150" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26200" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26184" slot="necklace" level="150" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26184" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26198" slot="necklace" level="150" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26198" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26182" slot="necklace" level="150" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26182" slot="necklace" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26130" slot="head" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26130" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26131" slot="head" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26131" slot="head" function="onDeEquipItem" />
 
@@ -812,11 +880,15 @@
 	<movevent event="Equip" itemid="26190" slot="ring" level="100" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26190" slot="ring" level="100" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26189" slot="ring" level="100" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="26189" slot="ring" level="100" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22516" slot="ring" level="200" function="onEquipItem" />
@@ -824,25 +896,37 @@
 	<movevent event="Equip" itemid="26186" slot="ring" level="100" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>	
 	<movevent event="DeEquip" itemid="26186" slot="ring" level="100" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26185" slot="ring" level="100" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>	
 	<movevent event="DeEquip" itemid="26185" slot="ring" level="100" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26188" slot="ring" level="100" function="onEquipItem" >
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>	
 	<movevent event="DeEquip" itemid="26188" slot="ring" level="100" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="26187" slot="ring" level="100" function="onEquipItem" >
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>	
 	<movevent event="DeEquip" itemid="26187" slot="ring" level="100" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2164" slot="ring" function="onEquipItem" />
@@ -899,21 +983,29 @@
 	<movevent event="Equip" itemid="24783" slot="head" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24783" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24784" slot="head" level="100" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24784" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24785" slot="head" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24785" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24786" slot="head" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24786" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25413" slot="head" level="150" function="onEquipItem"/>
@@ -923,6 +1015,8 @@
 	<movevent event="Equip" itemid="2664" slot="head" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2664" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="5461" slot="head" function="onEquipItem" />
@@ -934,8 +1028,12 @@
 	<movevent event="Equip" itemid="2323" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2323" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2502" slot="head" function="onEquipItem" />
@@ -945,83 +1043,129 @@
 	<movevent event="Equip" itemid="7900" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7900" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7901" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7901" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7902" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7902" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7903" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7903" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8820" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8820" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="9778" slot="head" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="9778" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="10016" slot="head" level="50" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="10016" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="10570" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="10570" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11302" slot="head" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11302" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11368" slot="head" level="60" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11368" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12630" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12630" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12645" slot="head" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12645" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15408" slot="head" level="150" function="onEquipItem" />
@@ -1029,27 +1173,41 @@
 	<movevent event="Equip" itemid="18403" slot="head" level="150" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18403" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18398" slot="head" level="150" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18398" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="13756" slot="head" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13756" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23536" slot="head" level="70" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23536" slot="head" function="onDeEquipItem" />
 	
@@ -1057,41 +1215,63 @@
 	<movevent event="Equip" itemid="2466" slot="armor" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2466" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2472" slot="armor" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2472" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2476" slot="armor" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2476" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2487" slot="armor" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2487" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2492" slot="armor" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2492" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2500" slot="armor" level="60" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2500" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2503" slot="armor" function="onEquipItem" />
@@ -1099,144 +1279,212 @@
 	<movevent event="Equip" itemid="25177" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25177" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25178" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25178" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25179" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25179" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25191" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25191" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25187" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />		
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25187" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25174" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />		
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25174" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25175" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />		
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25175" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25176" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />		
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25176" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25190" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />	
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25190" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25192" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />	
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25192" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25186" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25186" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25188" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25188" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25189" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25189" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25183" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25183" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25180" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25180" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25181" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25181" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25182" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25182" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25184" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25184" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25185" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25185" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25193" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />	
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25193" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7884" slot="armor" level="50" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7884" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7897" slot="armor" level="50" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7897" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7898" slot="armor" level="50" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7898" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7899" slot="armor" level="50" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7899" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8819" slot="armor" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8819" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8821" slot="armor" level="50" function="onEquipItem" />
@@ -1246,209 +1494,309 @@
 	<movevent event="Equip" itemid="8865" slot="armor" level="65" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8865" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8866" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8866" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8867" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8867" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8868" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8868" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8869" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8869" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8870" slot="armor" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8870" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8871" slot="armor" function="onEquipItem" > 
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8871" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8872" slot="armor" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8872" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8877" slot="armor" level="60" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8877" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8878" slot="armor" level="60" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8878" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8879" slot="armor" level="60" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8879" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8880" slot="armor" level="60" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8880" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8881" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8881" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8882" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8882" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8883" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8883" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8884" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8884" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8885" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8885" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8886" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8886" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8887" slot="armor" level="75" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8887" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8888" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8888" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8889" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8889" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8890" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8890" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8891" slot="armor" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8891" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8892" slot="armor" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8892" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2660" slot="armor" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2660" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="9776" slot="armor" level="80" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="9776" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11301" slot="armor" level="50" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11301" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" fromid="11355" toid="11356" slot="armor" level="60" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" fromid="11355" toid="11356" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12607" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12607" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12643" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12643" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12642" slot="armor" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12642" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15406" slot="armor" level="200" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15406" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15407" slot="armor" level="150" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15407" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15489" slot="armor" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15489" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18399" slot="armor" level="150" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18399" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18404" slot="armor" level="120" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18404" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="21706" slot="armor" function="onEquipItem" />
@@ -1456,22 +1804,34 @@
 	<movevent event="Equip" itemid="21725" slot="armor" level="130" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 	<vocation name="Elder Druid" showInDescription="0" />
+	<vocation name="Terra Druid" showInDescription="0" />
+	<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="21725" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23537" slot="armor" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23537" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23535" slot="armor" level="40" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23535" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24741" slot="armor" level="50" function="onEquipItem" />	
@@ -1481,22 +1841,34 @@
 	<movevent event="Equip" itemid="2477" slot="legs" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2477" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2488" slot="legs" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2488" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2470" slot="legs" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2470" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2504" slot="legs" function="onEquipItem" />
@@ -1504,39 +1876,59 @@
 	<movevent event="Equip" itemid="7885" slot="legs" level="40" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7885" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7894" slot="legs" level="40" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7894" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7895" slot="legs" level="40" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7895" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7896" slot="legs" level="40" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7896" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8923" slot="legs" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8923" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="9777" slot="legs" level="80" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="9777" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11304" slot="legs" function="onEquipItem" />
@@ -1544,13 +1936,19 @@
 	<movevent event="Equip" itemid="15409" slot="legs" level="130" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15409" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15412" slot="legs" level="185" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15412" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15490" slot="legs" level="75" function="onEquipItem" />
@@ -1558,20 +1956,30 @@
 	<movevent event="Equip" itemid="18400" slot="legs" level="150" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18400" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18405" slot="legs" level="150" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18405" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="21700" slot="legs" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="21700" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23539" slot="legs" level="60" function="onEquipItem" />
@@ -1581,8 +1989,12 @@
 	<movevent event="Equip" itemid="23719" slot="hand" level="1" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23719" slot="hand" function="onDeEquipItem" />
 
@@ -1590,6 +2002,8 @@
 	<movevent event="Equip" itemid="2190" slot="hand" level="7" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2190" slot="hand" function="onDeEquipItem" />
 
@@ -1597,6 +2011,8 @@
 	<movevent event="Equip" itemid="2191" slot="hand" level="13" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2191" slot="hand" function="onDeEquipItem" />
 
@@ -1604,6 +2020,8 @@
 	<movevent event="Equip" itemid="2188" slot="hand" level="19" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2188" slot="hand" function="onDeEquipItem" />
 
@@ -1611,6 +2029,8 @@
 	<movevent event="Equip" itemid="8921" slot="hand" level="22" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8921" slot="hand" function="onDeEquipItem" />
 
@@ -1618,6 +2038,8 @@
 	<movevent event="Equip" itemid="2189" slot="hand" level="26" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2189" slot="hand" function="onDeEquipItem" />
 
@@ -1625,6 +2047,8 @@
 	<movevent event="Equip" itemid="2187" slot="hand" level="33" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2187" slot="hand" function="onDeEquipItem" />
 
@@ -1632,6 +2056,8 @@
 	<movevent event="Equip" itemid="13760" slot="hand" level="37" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13760" slot="hand" function="onDeEquipItem" />
 
@@ -1639,6 +2065,8 @@
 	<movevent event="Equip" itemid="8920" slot="hand" level="37" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8920" slot="hand" function="onDeEquipItem" />
 
@@ -1646,6 +2074,8 @@
 	<movevent event="Equip" itemid="13880" slot="hand" level="40" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13880" slot="hand" function="onDeEquipItem" />
 
@@ -1653,6 +2083,8 @@
 	<movevent event="Equip" itemid="8922" slot="hand" level="42" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8922" slot="hand" function="onDeEquipItem" />
 
@@ -1660,6 +2092,8 @@
 	<movevent event="Equip" itemid="18390" slot="hand" level="65" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18390" slot="hand" function="onDeEquipItem" />
 
@@ -1667,6 +2101,8 @@
 	<movevent event="Equip" itemid="18409" slot="hand" level="65" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18409" slot="hand" function="onDeEquipItem" />	
 	
@@ -1674,6 +2110,8 @@
 	<movevent event="Equip" itemid="25888" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25888" slot="hand" function="onDeEquipItem" />
 	
@@ -1681,6 +2119,8 @@
 	<movevent event="Equip" itemid="25887" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25887" slot="hand" function="onDeEquipItem" />
 	
@@ -1688,8 +2128,12 @@
 	<movevent event="Equip" itemid="29005" slot="hand" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="29005" slot="hand" function="onDeEquipItem" />
 	
@@ -1697,6 +2141,8 @@
 	<movevent event="Equip" itemid="29060" slot="hand" level="41" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="29060" slot="hand" function="onDeEquipItem" />
 	
@@ -1704,8 +2150,12 @@
 	<movevent event="Equip" itemid="25421" slot="hand" level="65" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25421" slot="hand" function="onDeEquipItem" />	
 	
@@ -1713,6 +2163,8 @@
 	<movevent event="Equip" itemid="25879" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25879" slot="hand" function="onDeEquipItem" />
 
@@ -1720,6 +2172,8 @@
 	<movevent event="Equip" itemid="25880" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25880" slot="hand" function="onDeEquipItem" />
 
@@ -1727,6 +2181,8 @@
 	<movevent event="Equip" itemid="25881" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25881" slot="hand" function="onDeEquipItem" />
 
@@ -1734,6 +2190,8 @@
 	<movevent event="Equip" itemid="25882" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25882" slot="hand" function="onDeEquipItem" />
 
@@ -1741,6 +2199,8 @@
 	<movevent event="Equip" itemid="25883" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25883" slot="hand" function="onDeEquipItem" />
 
@@ -1748,6 +2208,8 @@
 	<movevent event="Equip" itemid="25884" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25884" slot="hand" function="onDeEquipItem" />
 
@@ -1755,6 +2217,8 @@
 	<movevent event="Equip" itemid="25885" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25885" slot="hand" function="onDeEquipItem" />
 
@@ -1762,6 +2226,8 @@
 	<movevent event="Equip" itemid="25886" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25886" slot="hand" function="onDeEquipItem" />
 
@@ -1769,6 +2235,8 @@
 	<movevent event="Equip" itemid="25991" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25991" slot="hand" function="onDeEquipItem" />
 		
@@ -1776,8 +2244,12 @@
 	<movevent event="Equip" itemid="23721" slot="hand" level="1" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23721" slot="hand" function="onDeEquipItem" />
 	
@@ -1785,6 +2257,8 @@
 	<movevent event="Equip" itemid="2182" slot="hand" level="7" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2182" slot="hand" function="onDeEquipItem" />
 	
@@ -1792,6 +2266,8 @@
 	<movevent event="Equip" itemid="2186" slot="hand" level="13" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2186" slot="hand" function="onDeEquipItem" />
 
@@ -1799,6 +2275,8 @@
 	<movevent event="Equip" itemid="2185" slot="hand" level="19" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2185" slot="hand" function="onDeEquipItem" />
 
@@ -1806,6 +2284,8 @@
 	<movevent event="Equip" itemid="8911" slot="hand" level="22" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8911" slot="hand" function="onDeEquipItem" />
 
@@ -1813,6 +2293,8 @@
 	<movevent event="Equip" itemid="2181" slot="hand" level="26" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2181" slot="hand" function="onDeEquipItem" />
 
@@ -1820,6 +2302,8 @@
 	<movevent event="Equip" itemid="24839" slot="hand" level="37" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24839" slot="hand" function="onDeEquipItem" />
 
@@ -1827,6 +2311,8 @@
 	<movevent event="Equip" itemid="2183" slot="hand" level="33" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2183" slot="hand" function="onDeEquipItem" />
 
@@ -1834,6 +2320,8 @@
 	<movevent event="Equip" itemid="8912" slot="hand" level="37" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8912" slot="hand" function="onDeEquipItem" />
 
@@ -1841,6 +2329,8 @@
 	<movevent event="Equip" itemid="8910" slot="hand" level="42" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8910" slot="hand" function="onDeEquipItem" />
 
@@ -1848,6 +2338,8 @@
 	<movevent event="Equip" itemid="13872" slot="hand" level="40" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13872" slot="hand" function="onDeEquipItem" />
 
@@ -1855,6 +2347,8 @@
 	<movevent event="Equip" itemid="18411" slot="hand" level="65" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18411" slot="hand" function="onDeEquipItem" />
 
@@ -1862,6 +2356,8 @@
 	<movevent event="Equip" itemid="18412" slot="hand" level="65" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18412" slot="hand" function="onDeEquipItem" />
 	
@@ -1869,6 +2365,8 @@
 	<movevent event="Equip" itemid="25995" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25995" slot="hand" function="onDeEquipItem" />
 
@@ -1876,6 +2374,8 @@
 	<movevent event="Equip" itemid="25959" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25959" slot="hand" function="onDeEquipItem" />
 
@@ -1883,6 +2383,8 @@
 	<movevent event="Equip" itemid="25963" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25963" slot="hand" function="onDeEquipItem" />
 
@@ -1890,6 +2392,8 @@
 	<movevent event="Equip" itemid="25967" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25967" slot="hand" function="onDeEquipItem" />
 
@@ -1897,6 +2401,8 @@
 	<movevent event="Equip" itemid="25971" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25971" slot="hand" function="onDeEquipItem" />
 
@@ -1904,6 +2410,8 @@
 	<movevent event="Equip" itemid="25975" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25975" slot="hand" function="onDeEquipItem" />
 
@@ -1911,6 +2419,8 @@
 	<movevent event="Equip" itemid="25979" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25979" slot="hand" function="onDeEquipItem" />
 
@@ -1918,6 +2428,8 @@
 	<movevent event="Equip" itemid="25983" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25983" slot="hand" function="onDeEquipItem" />
 
@@ -1925,6 +2437,8 @@
 	<movevent event="Equip" itemid="25987" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25987" slot="hand" function="onDeEquipItem" />
 
@@ -1932,6 +2446,8 @@
 	<movevent event="Equip" itemid="25951" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25951" slot="hand" function="onDeEquipItem" />
 
@@ -1939,6 +2455,8 @@
 	<movevent event="Equip" itemid="25955" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25955" slot="hand" function="onDeEquipItem" />
 
@@ -1946,6 +2464,8 @@
 	<movevent event="Equip" itemid="25919" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25919" slot="hand" function="onDeEquipItem" />
 
@@ -1953,6 +2473,8 @@
 	<movevent event="Equip" itemid="25923" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25923" slot="hand" function="onDeEquipItem" />
 
@@ -1960,6 +2482,8 @@
 	<movevent event="Equip" itemid="25927" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25927" slot="hand" function="onDeEquipItem" />
 
@@ -1967,6 +2491,8 @@
 	<movevent event="Equip" itemid="25931" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25931" slot="hand" function="onDeEquipItem" />
 
@@ -1974,6 +2500,8 @@
 	<movevent event="Equip" itemid="25935" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25935" slot="hand" function="onDeEquipItem" />
 
@@ -1981,6 +2509,8 @@
 	<movevent event="Equip" itemid="25939" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25939" slot="hand" function="onDeEquipItem" />
 
@@ -1988,6 +2518,8 @@
 	<movevent event="Equip" itemid="25943" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25943" slot="hand" function="onDeEquipItem" />
 
@@ -1995,23 +2527,31 @@
 	<movevent event="Equip" itemid="25947" slot="hand" level="100" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25947" slot="hand" function="onDeEquipItem" />
 
 	<movevent event="Equip" itemid="25522" slot="hand" level="120" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25522" slot="hand" function="onDeEquipItem" />
 
 	<movevent event="Equip" itemid="25523" slot="hand" level="120" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25523" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22420" slot="hand" level="150" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22420" slot="hand" function="onDeEquipItem" />
 
@@ -2019,6 +2559,8 @@
 	<movevent event="Equip" itemid="22418" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22418" slot="hand" function="onDeEquipItem" />
 
@@ -2026,27 +2568,37 @@
 	<movevent event="Equip" itemid="22421" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22421" slot="hand" function="onDeEquipItem" />
 
 	<movevent event="Equip" itemid="13873" slot="hand" level="40" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13873" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8856" slot="hand" level="60" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8856" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8858" slot="hand" level="70" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8858" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22416" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22416" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18452" slot="hand" level="120" function="onEquipItem" />
@@ -2060,86 +2612,120 @@
 	<movevent event="Equip" itemid="22400" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22400" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22403" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22403" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2390" slot="hand" level="140" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2390" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22406" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22406" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22408" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22408" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2408" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2408" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22402" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22402" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8926" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8926" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22399" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22399" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8932" slot="hand" level="100" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8932" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22405" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22405" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22409" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22409" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22412" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22412" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22415" slot="hand" level="250" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22415" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22411" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22411" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22414" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22414" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7450" slot="hand" level="120" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7450" slot="hand" function="onDeEquipItem" />
 
@@ -2149,40 +2735,58 @@
 	<movevent event="Equip" itemid="25411" slot="shield" level="150" function="onEquipItem" >
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25411" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8905" slot="shield" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8905" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8906" slot="shield" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8906" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8907" slot="shield" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8907" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8908" slot="shield" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8908" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8909" slot="shield" level="100" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8909" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8900" slot="shield" level="30" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8900" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8901" slot="shield" level="40" function="onEquipItem" />
@@ -2190,100 +2794,154 @@
 	<movevent event="Equip" itemid="8902" slot="shield" level="50" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8902" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8903" slot="shield" level="60" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8903" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8904" slot="shield" level="70" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8904" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8918" slot="shield" level="80" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8918" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12647" slot="shield" level="100" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12647" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12644" slot="shield" level="80" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12644" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15411" slot="shield" level="120" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15411" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2175" slot="shield" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2175" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15413" slot="shield" level="130" function="onEquipItem">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15413" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="16112" slot="shield" level="150" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="16112" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18401" slot="shield" level="130" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18401" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18410" slot="shield" level="150" function="onEquipItem"> 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18410" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22422" slot="shield" level="75" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22422" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22423" slot="shield" level="150" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22423" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22424" slot="shield" level="250" function="onEquipItem">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22424" slot="shield" function="onDeEquipItem" />
 
@@ -2377,8 +3035,12 @@
 	<movevent event="Equip" itemid="24637" slot="feet" level="80" function="onEquipItem" >
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24637" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="5462" slot="feet" function="onEquipItem" />
@@ -2434,6 +3096,8 @@
 	<movevent event="Equip" itemid="15643" slot="hand" level="85" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15643" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="21696" slot="hand" function="onEquipItem" />
@@ -2443,41 +3107,57 @@
 	<movevent event="Equip" itemid="18454" slot="hand" level="105"  function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18454" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8857" slot="hand" level="40" function="onEquipItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8857" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="5803" slot="hand" level="75" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="5803" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8854" slot="hand" level="80" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8854" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8850" slot="hand" level="60" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8850" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8851" slot="hand" level="130" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8851" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8852" slot="hand" level="100" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8852" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8853" slot="hand" level="80" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8853" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2455" slot="hand" function="onEquipItem" />
@@ -2485,41 +3165,57 @@
 	<movevent event="Equip" itemid="8849" slot="hand" level="45" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8849" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="15644" slot="hand" level="50" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="15644" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="18453" slot="hand" level="90" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18453" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="16111" slot="hand" level="150" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="16111" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="21690" slot="hand" level="70" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="21690" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22419" slot="hand" level="75" function="onEquipItem" > 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22419" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8855" slot="hand" level="50" function="onEquipItem"> 
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8855" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22417" slot="hand" level="150" function="onEquipItem" >
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
 	</movevent> 
 	<movevent event="DeEquip" itemid="22417" slot="hand" function="onDeEquipItem" />
 	
@@ -2545,6 +3241,8 @@
 	<movevent event="Equip" itemid="2415" slot="hand" level="95" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2415" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2443" slot="hand" level="70" function="onEquipItem" />
@@ -2578,16 +3276,22 @@
 	<movevent event="Equip" itemid="7453" slot="hand" level="85" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7453" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2440" slot="hand" level="25" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2440" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2378" slot="hand" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2378" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2435" slot="hand" level="20" function="onEquipItem" />
@@ -2603,51 +3307,71 @@
 	<movevent event="Equip" itemid="6553" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="6553" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23551" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23551" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22407" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22407" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22404" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22404" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2454" slot="hand" level="65" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2454" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7436" slot="hand" level="45" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7436" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7413" slot="hand" level="40" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7413" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7380" slot="hand" level="35" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7380" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7454" slot="hand" level="30" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7454" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2387" slot="hand" level="25" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2387" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25415" slot="hand" level="150" function="onEquipItem" />
@@ -2681,6 +3405,8 @@
 	<movevent event="Equip" itemid="2444" slot="hand" level="65" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2444" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7426" slot="hand" level="40" function="onEquipItem" />
@@ -2688,31 +3414,43 @@
 	<movevent event="Equip" itemid="7414" slot="hand" level="60" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7414" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11308" slot="hand" level="55" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11308" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7428" slot="hand" level="55" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7428" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2391" slot="hand" level="50" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2391" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="20108" slot="hand" level="50" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="20108" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7452" slot="hand" level="30" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7452" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7429" slot="hand" level="75" function="onEquipItem" />
@@ -2768,6 +3506,8 @@
 	<movevent event="Equip" itemid="8929" slot="hand" level="100" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8929" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12648" slot="hand" level="82" function="onEquipItem" />
@@ -2775,21 +3515,29 @@
 	<movevent event="Equip" itemid="7423" slot="hand" level="85" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7423" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23549" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23549" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22410" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22410" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22413" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22413" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2436" slot="hand" level="30" function="onEquipItem" />
@@ -2819,6 +3567,8 @@
 	<movevent event="Equip" itemid="25422" slot="hand" level="100" function="onEquipItem" >
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25422" slot="hand" function="onDeEquipItem" />
 	
@@ -2826,31 +3576,43 @@
 	<movevent event="Equip" itemid="2377" slot="hand" level="20" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2377" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7449" slot="hand" level="25" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7449" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7407" slot="hand" level="30" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7407" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7382" slot="hand" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7382" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7403" slot="hand" level="65" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7403" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2413" slot="hand" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2413" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25416" slot="hand" level="150" function="onEquipItem" />
@@ -2858,46 +3620,64 @@
 	<movevent event="Equip" itemid="7405" slot="hand" level="70" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7405" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7391" slot="hand" level="50" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7391" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11306" slot="hand" level="50" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11306" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7402" slot="hand" level="45" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7402" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7386" slot="hand" level="40" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7386" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7406" slot="hand" level="35" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="7406" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="11309" slot="hand" level="20" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="11309" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="12613" slot="hand" level="58" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="12613" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="2393" slot="hand" level="55" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2393" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7417" slot="hand" level="65" function="onEquipItem" />
@@ -2943,38 +3723,52 @@
 	<movevent event="Equip" itemid="6528" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="6528" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="23550" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23550" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22401" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="22401" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="22398" slot="hand" level="75" function="onEquipItem" >
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
   <!-- blade of destruction -->
 	<movevent event="Equip" itemid="30684" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30684" slot="hand" function="onDeEquipItem" />
 	<!-- slayer of destruction -->
 	<movevent event="Equip" itemid="30685" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<!-- mace of destruction -->
 	<movevent event="DeEquip" itemid="30685" slot="hand" function="onDeEquipItem" />
 		<movevent event="Equip" itemid="30686" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<!-- club of destruction -->
 	<movevent event="DeEquip" itemid="30686" slot="hand" function="onDeEquipItem" />
@@ -2982,6 +3776,8 @@
 		<movevent event="Equip" itemid="30687" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30687" slot="hand" function="onDeEquipItem" />
 	
@@ -2989,12 +3785,16 @@
 	<movevent event="Equip" itemid="30688" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30688" slot="hand" function="onDeEquipItem" />
 		<!-- chopper of destruction -->
 	<movevent event="Equip" itemid="30689" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30689" slot="hand" function="onDeEquipItem" />
 	
@@ -3002,12 +3802,16 @@
 	<movevent event="Equip" itemid="30692" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30692" slot="hand" function="onDeEquipItem" />
 			<!-- rod of destruction -->
 	<movevent event="Equip" itemid="30693" slot="hand" level="200" function="onEquipItem" > 
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30693" slot="hand" function="onDeEquipItem" />
 	<movevent event="DeEquip" itemid="22398" slot="hand" function="onDeEquipItem" />

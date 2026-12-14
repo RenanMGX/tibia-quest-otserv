@@ -42,6 +42,8 @@ RUN APP_VER=$(python3 -c 'import json; print(json.load(open("/usr/share/nginx/ht
 COPY client/otclient-web /usr/share/nginx/html/play
 COPY client/otclientv8/modules/game_autoloot /usr/share/nginx/html/play/modules/game_autoloot
 COPY client/otclientv8/modules/game_huntanalyser /usr/share/nginx/html/play/modules/game_huntanalyser
+COPY client/otclientv8/modules/game_superpromotion /usr/share/nginx/html/play/modules/game_superpromotion
+COPY client/otclientv8/data/images/superpromotion /usr/share/nginx/html/play/images/superpromotion
 COPY client/otclientv8/data/images/topbuttons/analyzers.png /usr/share/nginx/html/play/analyzers.png
 COPY client/otclientv8/data/images/background.png /usr/share/nginx/html/play/background.png
 COPY client/otclientv8/data/things/1100/Tibia.dat /usr/share/nginx/html/play/things/1100/Tibia.dat

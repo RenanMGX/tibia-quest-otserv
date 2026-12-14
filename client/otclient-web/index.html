@@ -229,6 +229,13 @@
     var huntAnalyserAssets = {};
     var huntAnalyserFiles = ["huntanalyser.otmod", "huntanalyser.otui", "huntanalyser.lua"];
     var huntAnalyserIconBytes = null;
+    var superPromoAssets = {};
+    var superPromoFiles = ["superpromotion.otmod", "superpromotion.otui", "superpromotion.lua"];
+    var superPromoImages = {};
+    var superPromoImageFiles = [
+      "class_11.png", "class_12.png", "class_13.png", "class_14.png",
+      "class_15.png", "class_16.png", "class_17.png", "class_18.png"
+    ];
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
       "scrollbar.png", "arrow_horizontal.png", "arrow_vertical.png",
@@ -362,6 +369,209 @@
       }
 
       try {
+        if (FS.analyzePath("/modules/gamelib/spells.lua").exists) {
+          var sp = FS.readFile("/modules/gamelib/spells.lua", { encoding: "utf8" });
+          if (sp.indexOf("Infernal Cataclysm") === -1) {
+            sp = sp.replace(
+              "'Wrath of Nature'}",
+              "'Abyssal Singularity', 'Aegis Benediction', 'Aegis of the Void', 'Cataclysmic Cleave', 'Glacial Shatter', 'Infernal Cataclysm', 'Iron Bastion', 'Judgement Volley', 'Permafrost Surge', 'Pyre Overdrive', 'Radiant Focus', 'Sanctified Spearstorm', 'Sanctuary Bloom', 'Sovereign Retribution', 'Verdant Tempest', 'Warlord Frenzy', 'Wrath of Nature'}"
+            );
+            var superSpellEntries = [
+              "        ['Infernal Cataclysm'] = { id = 198, words = 'exevo max flam', exhaustion = 16000, premium = true, type = 'Instant', icon = 'infernalcataclysm', mana = 950, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): Explosive 3x3 fire burst with heavy burn.' },",
+              "        ['Pyre Overdrive'] = { id = 199, words = 'utamo gran flam', exhaustion = 45000, premium = true, type = 'Instant', icon = 'pyreoverdrive', mana = 450, level = 420, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): +12 Magic Level, +10% Crit Chance and +15% Crit Damage for 12s.' },",
+              "        ['Abyssal Singularity'] = { id = 200, words = 'exevo max mort', exhaustion = 14000, premium = true, type = 'Instant', icon = 'abyssalsingularity', mana = 900, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): Death + Energy implosion that curses targets and siphons mana.' },",
+              "        ['Aegis of the Void'] = { id = 201, words = 'utamo gran vita', exhaustion = 45000, premium = true, type = 'Instant', icon = 'aegisofthevoid', mana = 500, level = 420, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): -18% incoming damage, +8% Mana Leech and haste for 12s.' },",
+              "        ['Sanctuary Bloom'] = { id = 202, words = 'exura max sio', exhaustion = 14000, premium = true, type = 'Instant', icon = 'sanctuarybloom', mana = 650, level = 400, soul = 0, group = { [2] = 1000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): 3x3 mass heal that cleanses debuffs and grants regeneration.' },",
+              "        ['Verdant Tempest'] = { id = 203, words = 'exevo max tera', exhaustion = 16000, premium = true, type = 'Instant', icon = 'verdanttempest', mana = 880, level = 420, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): 3x3 earth tempest with poison and 50% monster slow.' },",
+              "        ['Glacial Shatter'] = { id = 204, words = 'exevo max frigo', exhaustion = 18000, premium = true, type = 'Instant', icon = 'glacialshatter', mana = 950, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): 3x3 cryogenic nuke with 40% monster chill slow.' },",
+              "        ['Permafrost Surge'] = { id = 205, words = 'utani gran frigo', exhaustion = 40000, premium = true, type = 'Instant', icon = 'permafrostsurge', mana = 420, level = 420, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): +10 Magic Level, +8% Crit Chance, +12% Crit Damage and high haste.' },",
+              "        ['Judgement Volley'] = { id = 206, words = 'exevo max san', exhaustion = 10000, premium = true, type = 'Instant', icon = 'judgementvolley', mana = 420, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): Empowered 3x3 holy barrage.' },",
+              "        ['Radiant Focus'] = { id = 207, words = 'utito gran san', exhaustion = 45000, premium = true, type = 'Instant', icon = 'radiantfocus', mana = 380, level = 420, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): +18% Distance, +10% Crit Chance, +15% Crit Damage and haste without healing lock.' },",
+              "        ['Aegis Benediction'] = { id = 208, words = 'exura max san', exhaustion = 8000, premium = true, type = 'Instant', icon = 'aegisbenediction', mana = 320, level = 400, soul = 0, group = { [2] = 1000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): Strong heal, mana restore, cleanse and -15% damage taken for 5s.' },",
+              "        ['Sanctified Spearstorm'] = { id = 209, words = 'exori max con', exhaustion = 8000, premium = true, type = 'Instant', icon = 'sanctifiedspearstorm', mana = 220, level = 420, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): Hybrid Physical + Holy spear strike that heals the caster.' },",
+              "        ['Cataclysmic Cleave'] = { id = 210, words = 'exori max', exhaustion = 10000, premium = true, type = 'Instant', icon = 'cataclysmiccleave', mana = 380, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): Massive 2x2 cleave inflicting bleeding.' },",
+              "        ['Warlord Frenzy'] = { id = 211, words = 'utito gran tempo', exhaustion = 45000, premium = true, type = 'Instant', icon = 'warlordfrenzy', mana = 340, level = 420, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): +30% Melee, +10% Crit Chance, +20% Crit Damage and +6% Life Leech for 10s.' },",
+              "        ['Iron Bastion'] = { id = 212, words = 'exeta gran res', exhaustion = 12000, premium = true, type = 'Instant', icon = 'ironbastion', mana = 280, level = 400, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): 2x2 taunt, +15% Shielding, regeneration and -20% damage taken for 6s.' },",
+              "        ['Sovereign Retribution'] = { id = 213, words = 'exori max shield', exhaustion = 10000, premium = true, type = 'Instant', icon = 'sovereignretribution', mana = 260, level = 420, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): Holy shockwave scaling with Shielding + Max HP and slowing monsters.' }"
+            ].join("\n");
+            sp = sp.replace(
+              "    } --[[,\n  ['Custom'] = {",
+              "\n" + superSpellEntries + "\n    } --[[,\n  ['Custom'] = {"
+            );
+            var superSpellIcons = [
+              "    ['infernalcataclysm'] = {49, 198},",
+              "    ['pyreoverdrive'] = {55, 199},",
+              "    ['abyssalsingularity'] = {54, 200},",
+              "    ['aegisofthevoid'] = {124, 201},",
+              "    ['sanctuarybloom'] = {9, 202},",
+              "    ['verdanttempest'] = {48, 203},",
+              "    ['glacialshatter'] = {50, 204},",
+              "    ['permafrostsurge'] = {102, 205},",
+              "    ['judgementvolley'] = {40, 206},",
+              "    ['radiantfocus'] = {121, 207},",
+              "    ['aegisbenediction'] = {60, 208},",
+              "    ['sanctifiedspearstorm'] = {59, 209},",
+              "    ['cataclysmiccleave'] = {22, 210},",
+              "    ['warlordfrenzy'] = {96, 211},",
+              "    ['ironbastion'] = {97, 212},",
+              "    ['sovereignretribution'] = {122, 213},"
+            ].join("\n");
+            sp = sp.replace(
+              "SpellIcons = {",
+              "SpellIcons = {\n" + superSpellIcons
+            );
+            sp = sp.replace(
+              "    [8] = 'Elite Knight'\n}",
+              [
+                "    [8] = 'Elite Knight',",
+                "    [11] = 'Inferno Sorcerer',",
+                "    [12] = 'Void Sorcerer',",
+                "    [13] = 'Terra Druid',",
+                "    [14] = 'Frost Druid',",
+                "    [15] = 'Holy Paladin',",
+                "    [16] = 'Iron Paladin',",
+                "    [17] = 'Blood Knight',",
+                "    [18] = 'Templar Knight'",
+                "}"
+              ].join("\n")
+            );
+            var superSyncLua = [
+              "",
+              "local OPCODE_SUPER_PROMO = 54",
+              "local _spState = { vocationId = 0, superId = 0, name = '' }",
+              "local _spListeners = {}",
+              "local _spLineage = { [1] = {1, 5, 11, 12}, [2] = {2, 6, 13, 14}, [3] = {3, 7, 15, 16}, [4] = {4, 8, 17, 18} }",
+              "local _spSuperAllowed = { [11] = {1, 5, 11}, [12] = {1, 5, 12}, [13] = {2, 6, 13}, [14] = {2, 6, 14}, [15] = {3, 7, 15}, [16] = {3, 7, 16}, [17] = {4, 8, 17}, [18] = {4, 8, 18} }",
+              "local _spClientAllowed = { [1] = {4, 8}, [11] = {4, 8}, [2] = {3, 7}, [12] = {3, 7}, [3] = {1, 5}, [13] = {1, 5}, [4] = {2, 6}, [14] = {2, 6} }",
+              "function Spells.getEffectivePrimaryVocationId(player)",
+              "    local sid = tonumber(_spState.superId) or 0",
+              "    if sid >= 11 and sid <= 18 then return sid end",
+              "    local sv = tonumber(_spState.vocationId) or 0",
+              "    if sv >= 1 and sv <= 18 then return sv end",
+              "    local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())",
+              "    local raw = p and p:getVocation() or 0",
+              "    if raw == 1 or raw == 11 then return 8",
+              "    elseif raw == 2 or raw == 12 then return 7",
+              "    elseif raw == 3 or raw == 13 then return 5",
+              "    elseif raw == 4 or raw == 14 then return 6",
+              "    end",
+              "    return 0",
+              "end",
+              "function Spells.getPlayerAllowedVocations(player)",
+              "    local sid = tonumber(_spState.superId) or 0",
+              "    if sid >= 11 and sid <= 18 and _spSuperAllowed[sid] then return _spSuperAllowed[sid] end",
+              "    local sv = tonumber(_spState.vocationId) or 0",
+              "    if sv == 1 or sv == 5 then return {1, 5}",
+              "    elseif sv == 2 or sv == 6 then return {2, 6}",
+              "    elseif sv == 3 or sv == 7 then return {3, 7}",
+              "    elseif sv == 4 or sv == 8 then return {4, 8}",
+              "    end",
+              "    local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())",
+              "    local raw = p and p:getVocation() or 0",
+              "    return _spClientAllowed[raw] or {}",
+              "end",
+              "function Spells.isSpellAllowedForPlayer(spellVocs, player)",
+              "    if type(spellVocs) ~= 'table' then return false end",
+              "    local allowed = Spells.getPlayerAllowedVocations(player)",
+              "    for _, v in ipairs(allowed) do",
+              "        if table.find(spellVocs, v) then return true end",
+              "    end",
+              "    return false",
+              "end",
+              "function Spells.matchesVocationFilter(spellVocs, filterVocId)",
+              "    local set = _spLineage[filterVocId]",
+              "    if not set or type(spellVocs) ~= 'table' then return false end",
+              "    for _, v in ipairs(set) do",
+              "        if table.find(spellVocs, v) then return true end",
+              "    end",
+              "    return false",
+              "end",
+              "function Spells.registerSuperPromoListener(id, cb)",
+              "    if type(id) == 'function' then cb = id; id = #_spListeners + 1 end",
+              "    if type(cb) == 'function' then _spListeners[id] = cb end",
+              "end",
+              "function Spells.requestSuperPromoSync()",
+              "    if not g_game or not g_game.isOnline() then return end",
+              "    local pg = g_game.getProtocolGame()",
+              "    local hasUi = (modules and modules.game_superpromotion) and 'true' or 'false'",
+              "    if pg and pg.sendExtendedOpcode then pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{\"action\":\"sync\",\"hasUi\":' .. hasUi .. '}') end",
+              "end",
+              "if Player then",
+              "    function Player:getSuperVocationId() return (self == g_game.getLocalPlayer()) and (tonumber(_spState.superId) or 0) or 0 end",
+              "    function Player:getSuperVocationName() return (self == g_game.getLocalPlayer() and _spState.name and #_spState.name > 0) and _spState.name or nil end",
+              "end",
+              "if ProtocolGame and ProtocolGame.registerExtendedOpcode then",
+              "    pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_SUPER_PROMO)",
+              "    ProtocolGame.registerExtendedOpcode(OPCODE_SUPER_PROMO, function(protocol, opcode, buffer)",
+              "        if type(buffer) ~= 'string' or #buffer == 0 then return end",
+              "        local ok, data = pcall(function() return json.decode(buffer) end)",
+              "        if ok and type(data) == 'table' then",
+              "            if data.action == 'sync' or data.vocationId ~= nil then",
+              "                _spState.vocationId = tonumber(data.vocationId) or 0",
+              "                _spState.superId = tonumber(data.superId) or 0",
+              "                _spState.name = tostring(data.name or '')",
+              "            end",
+              "            for _, cb in pairs(_spListeners) do pcall(cb, _spState, data) end",
+              "        end",
+              "    end)",
+              "end",
+              "if g_game then",
+              "    connect(g_game, {",
+              "        onGameStart = function() _spState = { vocationId = 0, superId = 0, name = '' }; scheduleEvent(function() Spells.requestSuperPromoSync() end, 250) end,",
+              "        onGameEnd = function() _spState = { vocationId = 0, superId = 0, name = '' } end",
+              "    })",
+              "end"
+            ].join("\n");
+            sp = sp + superSyncLua;
+            FS.writeFile("/modules/gamelib/spells.lua", sp);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to patch spells.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/player.lua").exists) {
+          var gp = FS.readFile("/modules/gamelib/player.lua", { encoding: "utf8" });
+          gp = gp.replace(
+            'function Player:getVocationNameByClientId()\n    return vocationNamesByClientId[self:getVocation()] or "Unknown Vocation"\nend',
+            'function Player:getVocationNameByClientId()\n    if self.getSuperVocationName then\n        local superName = self:getSuperVocationName()\n        if superName and #superName > 0 then\n            return superName\n        end\n    end\n    return vocationNamesByClientId[self:getVocation()] or "Unknown Vocation"\nend'
+          );
+          FS.writeFile("/modules/gamelib/player.lua", gp);
+        }
+      } catch (err) {
+        console.warn("Failed to patch player.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_spelllist/spelllist.lua").exists) {
+          var sll = FS.readFile("/modules/game_spelllist/spelllist.lua", { encoding: "utf8" });
+          sll = sll.replace(
+            "    initializeSpelllist()\n    resizeWindow()",
+            "    initializeSpelllist()\n    resizeWindow()\n    if Spells and Spells.registerSuperPromoListener then\n        Spells.registerSuperPromoListener('game_spelllist', function()\n            if spelllistWindow and g_game.isOnline() then updateSpelllist() end\n        end)\n    end"
+          );
+          sll = sll.replace(
+            "        if (not (filters.level) or info.level <= localPlayer:getLevel()) and\n" +
+            "            (not (filters.vocation) or table.find(info.vocations, localPlayer:getVocation())) and\n" +
+            "            (filters.vocationId == FILTER_VOCATION_ANY or table.find(info.vocations, filters.vocationId) or\n" +
+            "                table.find(info.vocations, filters.vocationId + 4)) and\n" +
+            "            (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and\n" +
+            "            (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or\n" +
+            "                (not (info.premium) and filters.premium == FILTER_PREMIUM_NO)) then",
+            "        local matchesMyVoc = (not (filters.vocation)) or ((Spells and Spells.isSpellAllowedForPlayer) and Spells.isSpellAllowedForPlayer(info.vocations, localPlayer) or table.find(info.vocations, localPlayer:getVocation()))\n" +
+            "        local matchesFilterVoc = (filters.vocationId == FILTER_VOCATION_ANY) or ((Spells and Spells.matchesVocationFilter) and Spells.matchesVocationFilter(info.vocations, filters.vocationId) or (table.find(info.vocations, filters.vocationId) or table.find(info.vocations, filters.vocationId + 4)))\n" +
+            "        if (not (filters.level) or info.level <= localPlayer:getLevel()) and matchesMyVoc and matchesFilterVoc and\n" +
+            "            (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and\n" +
+            "            (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or\n" +
+            "                (not (info.premium) and filters.premium == FILTER_PREMIUM_NO)) then"
+          );
+          FS.writeFile("/modules/game_spelllist/spelllist.lua", sll);
+        }
+      } catch (err) {
+        console.warn("Failed to patch spelllist.lua:", err);
+      }
+
+      try {
         if (FS.analyzePath("/modules/game_actionbar/game_actionbar.lua").exists) {
           var ab = FS.readFile("/modules/game_actionbar/game_actionbar.lua", { encoding: "utf8" });
           ab = ab.replace(
@@ -448,13 +658,20 @@
             "    local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)",
             "    local player = g_game.getLocalPlayer()",
             "    local rawVoc = player and player:getVocation() or 0",
-            "    local vocId = _otTranslateVocation(rawVoc)",
+            "    local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or _otTranslateVocation(rawVoc)",
+            "    local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or (vocId and { vocId } or {})",
             "    local spellsCount = 0",
-            "    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId then",
+            "    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId and vocId > 0 then",
             "        local spells = {}",
             "        for spellName, info in pairs(spellInfoRoot['Default']) do",
-            "            if _otHasVoc(info.vocations, vocId) and info.words then",
-            "                table.insert(spells, { name = spellName, level = tonumber(info.level) or 0, words = info.words })",
+            "            if info.vocations and info.words then",
+            "                local matched = false",
+            "                for _, av in ipairs(allowedVocs) do",
+            "                    if _otHasVoc(info.vocations, av) then matched = true; break end",
+            "                end",
+            "                if matched then",
+            "                    table.insert(spells, { name = spellName, level = tonumber(info.level) or 0, words = info.words })",
+            "                end",
             "            end",
             "        end",
             "        table.sort(spells, function(a, b)",
@@ -550,7 +767,7 @@
           );
           ab = ab.replace(
             "function online()",
-            "function online()\n    _otRegisterConsoleFilter()\n    scheduleEvent(function() if g_game.isOnline() and actionBarPanel then _otApplyDefaultActionBar(false); setupHotkeys() end end, 1000)"
+            "function online()\n    _otRegisterConsoleFilter()\n    if Spells and Spells.registerSuperPromoListener then\n        Spells.registerSuperPromoListener('game_actionbar', _otOnVocationChange)\n    end\n    scheduleEvent(function() if g_game.isOnline() and actionBarPanel then _otApplyDefaultActionBar(false); setupHotkeys() end end, 1000)"
           );
           ab = ab.replace(
             "function offline()",
@@ -1157,6 +1374,37 @@
       } catch (err) {
         console.warn("Failed to inject game_huntanalyser module:", err);
       }
+
+      try {
+        var spImgKeys = Object.keys(superPromoImages);
+        if (spImgKeys.length > 0) {
+          FS.mkdirTree("/data/images/superpromotion");
+          spImgKeys.forEach(function(name) {
+            if (superPromoImages[name]) {
+              FS.writeFile("/data/images/superpromotion/" + name, superPromoImages[name]);
+            }
+          });
+        }
+        if (superPromoAssets["superpromotion.otmod"] && superPromoAssets["superpromotion.otui"] && superPromoAssets["superpromotion.lua"]) {
+          FS.mkdirTree("/modules/game_superpromotion");
+          superPromoFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_superpromotion/" + name, superPromoAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod3 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod3.indexOf("game_superpromotion") === -1) {
+              if (imod3.indexOf("game_huntanalyser") !== -1) {
+                imod3 = imod3.replace("- game_huntanalyser", "- game_huntanalyser\n    - game_superpromotion");
+              } else {
+                imod3 = imod3.replace("- game_imbuing", "- game_imbuing\n    - game_superpromotion");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imod3);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_superpromotion module:", err);
+      }
     }
 
     function startGame() {
@@ -1362,6 +1610,26 @@
               .catch(function() {})
           ])).then(function() {
             removeRunDependency("huntanalyser_mod");
+          });
+        },
+        function() {
+          addRunDependency("superpromotion_mod");
+          Promise.all(superPromoFiles.map(function(name) {
+            return fetch("modules/game_superpromotion/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) superPromoAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }).concat(superPromoImageFiles.map(function(name) {
+            return fetch("images/superpromotion/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) superPromoImages[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }))).then(function() {
+            removeRunDependency("superpromotion_mod");
           });
         },
         function() {

@@ -237,12 +237,15 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 					local bonusInfo = self:getBonusInfo(i-1)
 					if (bonusInfo.Type == 1 and bonusInfo.Name == attacker:getName()) then
 						damagePrimary = damagePrimary - math.floor(damagePrimary * (bonusInfo.Value/100))
-						return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
+						break
 					end
 				end
 			end
 		end
 	end
 
+	if SuperPromotions and SuperPromotions.onDrainHealth then
+		typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary = SuperPromotions.onDrainHealth(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary)
+	end
 	return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
 end

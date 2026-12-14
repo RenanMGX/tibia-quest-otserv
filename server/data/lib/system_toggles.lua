@@ -339,5 +339,9 @@ function SystemToggles.pollControl()
 			local parts = splitPipe(payload)
 			StaffRoles.applyOnlineSync(parts[1] or "", tonumber(parts[2]))
 		end
+	elseif action == "reset_super_promotion" and payload ~= "" then
+		if SuperPromotions and SuperPromotions.adminResetPlayer then
+			SuperPromotions.adminResetPlayer(payload, requestedBy)
+		end
 	end
 end

@@ -575,6 +575,22 @@ echo "<a href='?subtopic=serverinfo'>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
+<a href='?subtopic=super_promotions'>
+  <div id='submenu_super_promotions' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_super_promotions' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="#ffd56b">Super Promoções</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
+<a href='?subtopic=hidden_affinities'>
+  <div id='submenu_hidden_affinities' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_hidden_affinities' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="#fde68a">Poderes Ocultos (Itens)</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
 <a href='?subtopic=umbral'>
   <div id='submenu_umbral' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>

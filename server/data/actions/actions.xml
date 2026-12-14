@@ -1150,4 +1150,5 @@
 	<action itemid="24683" script="vipbless.lua"/>
 	<action itemid="21399" script="other/eventshop.lua" />
 	<action itemid="9074" script="other/mysterybox.lua" />
+	<action actionid="65001" script="super_promotion_crystal.lua" />
 </actions>

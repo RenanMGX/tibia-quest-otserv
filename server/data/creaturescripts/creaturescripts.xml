@@ -211,4 +211,10 @@
 	<event type="kill" name="HuntAnalyserKill" script="others/hunt_analyser.lua" />
 	<event type="extendedopcode" name="HuntAnalyserOpcode" script="others/hunt_analyser.lua" />
 	<event type="logout" name="HuntAnalyserLogout" script="others/hunt_analyser.lua" />
+	<event type="kill" name="SuperPromoKill" script="others/super_promotions.lua" />
+	<event type="modalwindow" name="SuperPromoModal" script="others/super_promotions.lua" />
+	<event type="login" name="SuperPromoLogin" script="others/super_promotions.lua" />
+	<event type="logout" name="SuperPromoLogout" script="others/super_promotions.lua" />
+	<event type="death" name="SuperPromoDeath" script="others/super_promotions.lua" />
+	<event type="extendedopcode" name="SuperPromoOpcode" script="others/super_promotions.lua" />
 </creaturescripts>

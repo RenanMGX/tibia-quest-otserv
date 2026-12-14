@@ -43,9 +43,9 @@ function Player:getBaseVocId()
     if not voc then
         return 0
     end
-    local basevoc = voc:getDemotion()
-    if basevoc then
-        return basevoc:getId()
+    local base = voc:getBase()
+    if base then
+        return base:getId()
     end
     return voc:getId()
 end

@@ -55,7 +55,22 @@ $vocations = array(
 	5 => 'Master Sorcerer',
 	6 => 'Elder Druid',
 	7 => 'Royal Paladin',
-	8 => 'Elite Knight'
+	8 => 'Elite Knight',
+	11 => 'Inferno Sorcerer',
+	12 => 'Void Sorcerer',
+	13 => 'Terra Druid',
+	14 => 'Frost Druid',
+	15 => 'Holy Paladin',
+	16 => 'Iron Paladin',
+	17 => 'Blood Knight',
+	18 => 'Templar Knight'
+);
+
+$superBaseVocMap = array(
+	11 => 5, 12 => 5,
+	13 => 6, 14 => 6,
+	15 => 7, 16 => 7,
+	17 => 8, 18 => 8
 );
 
 $manageCharId = isset($_REQUEST['manage_char']) ? (int)$_REQUEST['manage_char'] : 0;
@@ -503,6 +518,79 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				}
 			}
 		}
+		elseif($charAction === 'reset_super_promotion' && $targetChar)
+		{
+			if(!$canEditChar || ($isProtectedTarget && !$isSuperAdmin))
+			{
+				$notice = '<div class="alert alert-error">Você não possui permissão para resetar a Super Promoção deste personagem.</div>';
+			}
+			else
+			{
+				$curVocId = (int)$targetChar['vocation'];
+				$baseVocId = isset($superBaseVocMap[$curVocId]) ? (int)$superBaseVocMap[$curVocId] : $curVocId;
+				$curVocLabel = isset($vocations[$curVocId]) ? $vocations[$curVocId] : ('#' . $curVocId);
+				$baseVocLabel = isset($vocations[$baseVocId]) ? $vocations[$baseVocId] : ('#' . $baseVocId);
+
+				$onlineStmt = $SQL->prepare('SELECT 1 FROM players_online WHERE player_id = ? LIMIT 1');
+				$onlineStmt->execute(array($targetCharId));
+				$isCharOnline = (bool)$onlineStmt->fetch();
+
+				if($isCharOnline)
+				{
+					adminEnsureControlPayloadColumn($SQL);
+					$ctrlStmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES ('reset_super_promotion', ?, ?, 'pending')");
+					$ctrlStmt->execute(array($targetChar['name'], $account_logged->getName()));
+
+					AdminPanel::logAction(
+						$account_logged->getId(),
+						'RESET_SUPER_PROMOTION',
+						'Reset ao vivo enfileirado para ' . $targetChar['name'] . ' (' . $curVocLabel . ' -> ' . $baseVocLabel . ')',
+						$targetCharId,
+						true
+					);
+					$notice = '<div class="alert alert-success">Reset da Super Promoção enfileirado para <strong>' . htmlspecialchars($targetChar['name']) . '</strong> (Online). Em até <strong>10 segundos</strong> a classe voltará para <strong>' . htmlspecialchars($baseVocLabel) . '</strong> e toda a jornada, abates, arena e itens da prova serão removidos ao vivo!</div>';
+				}
+				else
+				{
+					try
+					{
+						if(!$SQL->inTransaction())
+							$SQL->beginTransaction();
+
+						if($baseVocId !== $curVocId)
+						{
+							$updVoc = $SQL->prepare('UPDATE players SET vocation = ? WHERE id = ?');
+							$updVoc->execute(array($baseVocId, $targetCharId));
+						}
+
+						$updArenaPos = $SQL->prepare('UPDATE players SET posx = 0, posy = 0, posz = 0 WHERE id = ? AND posx >= 28050 AND posy >= 28050 AND posz = 7');
+						$updArenaPos->execute(array($targetCharId));
+
+						$delStor = $SQL->prepare('DELETE FROM `player_storage` WHERE `player_id` = ? AND `key` BETWEEN 650000 AND 650019');
+						$delStor->execute(array($targetCharId));
+
+						if($SQL->inTransaction())
+							$SQL->commit();
+
+						AdminPanel::logAction(
+							$account_logged->getId(),
+							'RESET_SUPER_PROMOTION',
+							'Reset via DB para ' . $targetChar['name'] . ' (' . $curVocLabel . ' -> ' . $baseVocLabel . ')',
+							$targetCharId,
+							true
+						);
+						$notice = '<div class="alert alert-success">Super Promoção e jornada de <strong>' . htmlspecialchars($targetChar['name']) . '</strong> resetadas com sucesso! Vocação: <strong>' . htmlspecialchars($curVocLabel) . ' &rarr; ' . htmlspecialchars($baseVocLabel) . '</strong>, storages limpos e eventuais Cristais/Selos serão removidos ao entrar no jogo.</div>';
+					}
+					catch(PDOException $e)
+					{
+						if($SQL->inTransaction())
+							$SQL->rollBack();
+						AdminPanel::logAction($account_logged->getId(), 'RESET_SUPER_PROMOTION', 'Erro ao resetar char ID ' . $targetCharId . ': ' . $e->getMessage(), $targetCharId, false);
+						$notice = '<div class="alert alert-error">Erro ao resetar Super Promoção no banco de dados.</div>';
+					}
+				}
+			}
+		}
 	}
 
 	$redirectUrl = '?subtopic=adminpanel&admin_module=character_management';
@@ -643,6 +731,57 @@ if($manageCharId > 0)
 		{
 			$main_content .= '<div class="dbe-info-banner">Seu nível de acesso não permite editar atributos deste personagem.</div>';
 		}
+
+		if($canShowEditTab)
+		{
+			$spStorages = array(650000 => -1, 650001 => 0, 650002 => -1, 650014 => -1, 650016 => -1);
+			try
+			{
+				$spStmt = $SQL->prepare('SELECT `key`, `value` FROM `player_storage` WHERE `player_id` = ? AND `key` IN (650000, 650001, 650002, 650014, 650016)');
+				$spStmt->execute(array((int)$char['id']));
+				foreach($spStmt->fetchAll(PDO::FETCH_ASSOC) as $stRow)
+				{
+					$spStorages[(int)$stRow['key']] = (int)$stRow['value'];
+				}
+			}
+			catch(PDOException $e) {}
+
+			$spCurVoc = (int)$char['vocation'];
+			$spTargetBase = isset($superBaseVocMap[$spCurVoc]) ? (int)$superBaseVocMap[$spCurVoc] : $spCurVoc;
+			$spTargetBaseName = isset($vocations[$spTargetBase]) ? $vocations[$spTargetBase] : ('Vocação #' . $spTargetBase);
+			$spStage = $spStorages[650000];
+			$spKills = max(0, $spStorages[650001]);
+			$spSentinel = ($spStorages[650002] === 1);
+			$spInArena = ($spStorages[650014] === 1);
+			$spFailed = ($spStorages[650016] === 1);
+
+			if(isset($superBaseVocMap[$spCurVoc]) || $spStage === 3)
+				$spStageLabel = 'Super Promovido (' . htmlspecialchars($vocName) . ')';
+			elseif($spSentinel || $spStage === 2)
+				$spStageLabel = 'Guardião derrotado (Selo da Ascensão obtido)';
+			elseif($spStage === 1)
+				$spStageLabel = 'Prova dos Ecos em andamento (' . $spKills . '/20 abates' . ($spInArena ? ' &bull; Em arena' : ($spFailed ? ' &bull; Derrota registrada' : '')) . ')';
+			else
+				$spStageLabel = 'Jornada não iniciada';
+
+			$main_content .= '<div class="table-section" style="margin-top:14px;border:1px solid #d4a46a;background:#fdf7ea;padding:12px;border-radius:6px;">
+				<h3 style="margin-top:0;color:#6e3a0e;">Super Promoção &mdash; Resetar para Classe Base</h3>
+				<p style="font-size:12px;margin:4px 0 8px;">Remove todo o progresso da <b>Provação da Ascensão</b> (storages <code>650000..650019</code>, abates, selo, cristal, buffs/afinidades e eventual arena ativa) e retorna o personagem para sua classe promovida base (<b>' . htmlspecialchars($spTargetBaseName) . '</b>), permitindo refazer a missão do zero.</p>
+				<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px;margin-bottom:10px;background:#fff;border:1px solid #e2d3ba;padding:8px 10px;border-radius:4px;">
+					<span><strong>Vocação atual:</strong> ' . htmlspecialchars($vocName) . ' (#' . $spCurVoc . ')</span>
+					<span><strong>Destino do reset:</strong> ' . htmlspecialchars($spTargetBaseName) . ' (#' . $spTargetBase . ')</span>
+					<span><strong>Status da jornada:</strong> ' . $spStageLabel . '</span>
+				</div>
+				<form method="post" style="margin:0;">
+					<input type="hidden" name="_csrf_token" value="' . htmlspecialchars($csrfToken) . '">
+					<input type="hidden" name="char_action" value="reset_super_promotion">
+					<input type="hidden" name="target_char_id" value="' . (int)$char['id'] . '">
+					<button type="submit" class="btn btn-danger" onclick="return confirm(\'Resetar a Super Promoção e todo o progresso da missão de ' . htmlspecialchars(addslashes($char['name'])) . ' para ' . htmlspecialchars(addslashes($spTargetBaseName)) . '?\')">Resetar Super Promoção para Classe Base</button>
+					<small style="margin-left:8px;color:#5f4d41;">' . ($char['online_status'] ? 'Personagem online: será aplicado ao vivo em até 10s.' : 'Personagem offline: aplicado imediatamente no banco (itens da quest limpos no próximo login).') . '</small>
+				</form>
+			</div>';
+		}
+
 		$main_content .= '</div>';
 
 		// ==================== ABA 2: EVENTOS, COINS & ITENS ====================

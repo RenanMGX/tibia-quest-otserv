@@ -5,7 +5,7 @@ cost = 100, -- Promotion cost in gp
 premium = "no"  -- is premium needed to buy promotion?
 }
  
-local disabledVocations = {0}
+local disabledVocations = {0, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18}
  
 
 function onSay(cid, words, param)

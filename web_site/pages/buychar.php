@@ -11,22 +11,9 @@ foreach ($getall as $tt) {
 $namer = $tt['name'];
 $queryt = $SQL->query("SELECT `name`, `vocation`, `level` FROM `players` WHERE `name` = '$namer' AND `hide_char` = 0");
 foreach ($queryt as $ty) {
-if ($ty['vocation'] == 1) {
-$tu = 'Sorcerer';
-} else if ($ty['vocation'] == 2) {
-$tu = 'Druid'; 
-} else if ($ty['vocation'] == 3) {
-$tu = 'Paladin'; 
-} else if ($ty['vocation'] == 4) {
-$tu = 'Knight';
-} else if ($ty['vocation'] == 5) {
-$tu = 'Sorcerer';
-} else if ($ty['vocation'] == 6) {
-$tu = 'Druid'; 
-} else if ($ty['vocation'] == 7) {
-$tu = 'Paladin'; 
-} else if ($ty['vocation'] == 8) {
-$tu = 'Knight';
+$tu = Website::getVocationName((int)$ty['vocation']);
+if ($tu === '' || $tu === false) {
+	$tu = 'Vocation #' . (int)$ty['vocation'];
 }
 $ee = $tt['name'];
 $ii = $tt['price'];

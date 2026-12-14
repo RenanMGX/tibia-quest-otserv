@@ -164,6 +164,14 @@ function init()
   initializeSpelllist()
   resizeWindow()
 
+  if Spells and Spells.registerSuperPromoListener then
+    Spells.registerSuperPromoListener('game_spelllist', function()
+      if spelllistWindow and g_game.isOnline() then
+        updateSpelllist()
+      end
+    end)
+  end
+
   if g_game.isOnline() then
     online()
   end
@@ -241,7 +249,9 @@ function updateSpelllist()
     local tmpLabel = spellList:getChildById(spell)
 
     local localPlayer = g_game.getLocalPlayer()
-    if (not(filters.level) or info.level <= localPlayer:getLevel()) and (not(filters.vocation) or table.find(info.vocations, localPlayer:getVocation())) and (filters.vocationId == FILTER_VOCATION_ANY or table.find(info.vocations, filters.vocationId) or table.find(info.vocations, filters.vocationId+4)) and (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or (not(info.premium) and filters.premium == FILTER_PREMIUM_NO)) then
+    local matchesMyVoc = (not(filters.vocation)) or ((Spells and Spells.isSpellAllowedForPlayer) and Spells.isSpellAllowedForPlayer(info.vocations, localPlayer) or table.find(info.vocations, localPlayer:getVocation()))
+    local matchesFilterVoc = (filters.vocationId == FILTER_VOCATION_ANY) or ((Spells and Spells.matchesVocationFilter) and Spells.matchesVocationFilter(info.vocations, filters.vocationId) or (table.find(info.vocations, filters.vocationId) or table.find(info.vocations, filters.vocationId+4)))
+    if (not(filters.level) or info.level <= localPlayer:getLevel()) and matchesMyVoc and matchesFilterVoc and (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or (not(info.premium) and filters.premium == FILTER_PREMIUM_NO)) then
       tmpLabel:setVisible(true)
     else
       tmpLabel:setVisible(false)

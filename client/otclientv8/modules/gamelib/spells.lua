@@ -4,7 +4,7 @@ SpelllistSettings = {
     iconSize = {width = 32, height = 32},
     spellListWidth = 210,
     spellWindowWidth = 550,
-    spellOrder = {'Animate Dead', 'Annihilation', 'Avalanche', 'Berserk', 'Blood Rage', 'Brutal Strike', 'Cancel Invisibility', 'Challenge', 'Chameleon', 'Charge', 'Conjure Arrow', 'Conjure Bolt', 'Conjure Explosive Arrow', 'Conjure Piercing Bolt', 'Conjure Poisoned Arrow', 'Conjure Power Bolt', 'Conjure Sniper Arrow', 'Convince Creature', 'Creature Illusion', 'Cure Bleeding', 'Cure Burning', 'Cure Curse', 'Cure Electrification', 'Cure Poison', 'Cure Poison Rune', 'Curse', 'Death Strike', 'Desintegrate', 'Destroy Field', 'Divine Caldera', 'Divine Healing', 'Divine Missile', 'Electrify', 'Enchant Party', 'Enchant Spear', 'Enchant Staff', 'Energy Beam', 'Energy Field', 'Energy Strike', 'Energy Wall', 'Energy Wave', 'Energybomb', 'Envenom', 'Eternal Winter', 'Ethereal Spear', 'Explosion', 'Fierce Berserk', 'Find Person', 'Fire Field', 'Fire Wall', 'Fire Wave', 'Fireball', 'Firebomb', 'Flame Strike', 'Food', 'Front Sweep', 'Great Energy Beam', 'Great Fireball', 'Great Light', 'Groundshaker', 'Haste', 'Heal Friend', 'Heal Party', 'Heavy Magic Missile', 'Hells Core', 'Holy Flash', 'Holy Missile', 'Ice Strike', 'Ice Wave', 'Icicle', 'Ignite', 'Inflict Wound', 'Intense Healing', 'Intense Healing Rune', 'Intense Recovery', 'Intense Wound Cleansing', 'Invisibility', 'Levitate', 'Light', 'Light Healing', 'Light Magic Missile', 'Lightning', 'Magic Rope', 'Magic Shield', 'Magic Wall', 'Mass Healing', 'Paralyze', 'Physical Strike', 'Poison Bomb', 'Poison Field', 'Poison Wall', 'Protect Party', 'Protector', 'Rage of the Skies', 'Recovery', 'Salvation', 'Sharpshooter', 'Soulfire', 'Stalagmite', 'Stone Shower', 'Strong Energy Strike', 'Strong Ethereal Spear', 'Strong Flame Strike', 'Strong Haste', 'Strong Ice Strike', 'Strong Ice Wave', 'Strong Terra Strike', 'Sudden Death', 'Summon Creature', 'Swift Foot', 'Terra Strike', 'Terra Wave', 'Thunderstorm', 'Train Party', 'Ultimate Energy Strike', 'Ultimate Flame Strike', 'Ultimate Healing', 'Ultimate Healing Rune', 'Ultimate Ice Strike', 'Ultimate Light', 'Ultimate Terra Strike', 'Whirlwind Throw', 'Wild Growth', 'Wound Cleansing', 'Wrath of Nature'}
+    spellOrder = {'Abyssal Singularity', 'Aegis Benediction', 'Aegis of the Void', 'Animate Dead', 'Annihilation', 'Avalanche', 'Berserk', 'Blood Rage', 'Brutal Strike', 'Cancel Invisibility', 'Cataclysmic Cleave', 'Challenge', 'Chameleon', 'Charge', 'Conjure Arrow', 'Conjure Bolt', 'Conjure Explosive Arrow', 'Conjure Piercing Bolt', 'Conjure Poisoned Arrow', 'Conjure Power Bolt', 'Conjure Sniper Arrow', 'Convince Creature', 'Creature Illusion', 'Cure Bleeding', 'Cure Burning', 'Cure Curse', 'Cure Electrification', 'Cure Poison', 'Cure Poison Rune', 'Curse', 'Death Strike', 'Desintegrate', 'Destroy Field', 'Divine Caldera', 'Divine Healing', 'Divine Missile', 'Electrify', 'Enchant Party', 'Enchant Spear', 'Enchant Staff', 'Energy Beam', 'Energy Field', 'Energy Strike', 'Energy Wall', 'Energy Wave', 'Energybomb', 'Envenom', 'Eternal Winter', 'Ethereal Spear', 'Explosion', 'Fierce Berserk', 'Find Person', 'Fire Field', 'Fire Wall', 'Fire Wave', 'Fireball', 'Firebomb', 'Flame Strike', 'Food', 'Front Sweep', 'Glacial Shatter', 'Great Energy Beam', 'Great Fireball', 'Great Light', 'Groundshaker', 'Haste', 'Heal Friend', 'Heal Party', 'Heavy Magic Missile', 'Hells Core', 'Holy Flash', 'Holy Missile', 'Ice Strike', 'Ice Wave', 'Icicle', 'Ignite', 'Infernal Cataclysm', 'Inflict Wound', 'Intense Healing', 'Intense Healing Rune', 'Intense Recovery', 'Intense Wound Cleansing', 'Invisibility', 'Iron Bastion', 'Judgement Volley', 'Levitate', 'Light', 'Light Healing', 'Light Magic Missile', 'Lightning', 'Magic Rope', 'Magic Shield', 'Magic Wall', 'Mass Healing', 'Paralyze', 'Permafrost Surge', 'Physical Strike', 'Poison Bomb', 'Poison Field', 'Poison Wall', 'Protect Party', 'Protector', 'Pyre Overdrive', 'Radiant Focus', 'Rage of the Skies', 'Recovery', 'Salvation', 'Sanctified Spearstorm', 'Sanctuary Bloom', 'Sharpshooter', 'Soulfire', 'Sovereign Retribution', 'Stalagmite', 'Stone Shower', 'Strong Energy Strike', 'Strong Ethereal Spear', 'Strong Flame Strike', 'Strong Haste', 'Strong Ice Strike', 'Strong Ice Wave', 'Strong Terra Strike', 'Sudden Death', 'Summon Creature', 'Swift Foot', 'Terra Strike', 'Terra Wave', 'Thunderstorm', 'Train Party', 'Ultimate Energy Strike', 'Ultimate Flame Strike', 'Ultimate Healing', 'Ultimate Healing Rune', 'Ultimate Ice Strike', 'Ultimate Light', 'Ultimate Terra Strike', 'Verdant Tempest', 'Warlord Frenzy', 'Whirlwind Throw', 'Wild Growth', 'Wound Cleansing', 'Wrath of Nature'}
   }--[[,
 
   ['Sample'] =  {
@@ -155,6 +155,23 @@ SpellInfo = {
     ['Restoration'] =              {id = 103, words = "exura max vita",        exhaustion = 6000,  premium = true,  type = 'Instant', icon = 'restoration',            mana = 260,    level = 300,soul = 0, group = {[2] = 1000},               vocations = {1, 2, 5, 6}},
     ["Nature's Embrace"] =         {id = 101, words = 'exura gran sio',        exhaustion = 60000, premium = true,  type = 'Instant', icon = 'naturesembrace',         mana = 400,    level = 300,soul = 0, group = {[2] = 1000},               vocations = {2, 6}, parameter = true},
     ['Divine Dazzle'] =            {id = 101, words = 'exana amp res',         exhaustion = 16000, premium = true,  type = 'Instant', icon = 'divinedazzle',           mana = 80,     level = 250,soul = 0, group = {[3] = 2000},               vocations = {3, 7}},
+    -- Super Promotions (Level 400+)
+    ['Infernal Cataclysm'] =       {id = 198, words = 'exevo max flam',        exhaustion = 16000, premium = true,  type = 'Instant', icon = 'infernalcataclysm',      mana = 950,    level = 400,soul = 0, group = {[1] = 2000},               vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): Explosive 3x3 fire burst with heavy burn.'},
+    ['Pyre Overdrive'] =           {id = 199, words = 'utamo gran flam',       exhaustion = 45000, premium = true,  type = 'Instant', icon = 'pyreoverdrive',          mana = 450,    level = 420,soul = 0, group = {[3] = 2000},               vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): +12 Magic Level, +10% Crit Chance and +15% Crit Damage for 12s.'},
+    ['Abyssal Singularity'] =      {id = 200, words = 'exevo max mort',        exhaustion = 14000, premium = true,  type = 'Instant', icon = 'abyssalsingularity',     mana = 900,    level = 400,soul = 0, group = {[1] = 2000},               vocations = {12}, description = 'Super Promotion (Void Sorcerer): Death + Energy implosion that curses targets and siphons mana.'},
+    ['Aegis of the Void'] =        {id = 201, words = 'utamo gran vita',       exhaustion = 45000, premium = true,  type = 'Instant', icon = 'aegisofthevoid',         mana = 500,    level = 420,soul = 0, group = {[3] = 2000},               vocations = {12}, description = 'Super Promotion (Void Sorcerer): -18% incoming damage, +8% Mana Leech and haste for 12s.'},
+    ['Sanctuary Bloom'] =          {id = 202, words = 'exura max sio',         exhaustion = 14000, premium = true,  type = 'Instant', icon = 'sanctuarybloom',         mana = 650,    level = 400,soul = 0, group = {[2] = 1000},               vocations = {13}, description = 'Super Promotion (Terra Druid): 3x3 mass heal that cleanses debuffs and grants regeneration.'},
+    ['Verdant Tempest'] =          {id = 203, words = 'exevo max tera',        exhaustion = 16000, premium = true,  type = 'Instant', icon = 'verdanttempest',         mana = 880,    level = 420,soul = 0, group = {[1] = 2000},               vocations = {13}, description = 'Super Promotion (Terra Druid): 3x3 earth tempest with poison and 50% monster slow.'},
+    ['Glacial Shatter'] =          {id = 204, words = 'exevo max frigo',       exhaustion = 18000, premium = true,  type = 'Instant', icon = 'glacialshatter',         mana = 950,    level = 400,soul = 0, group = {[1] = 2000},               vocations = {14}, description = 'Super Promotion (Frost Druid): 3x3 cryogenic nuke with 40% monster chill slow.'},
+    ['Permafrost Surge'] =         {id = 205, words = 'utani gran frigo',      exhaustion = 40000, premium = true,  type = 'Instant', icon = 'permafrostsurge',        mana = 420,    level = 420,soul = 0, group = {[3] = 2000},               vocations = {14}, description = 'Super Promotion (Frost Druid): +10 Magic Level, +8% Crit Chance, +12% Crit Damage and high haste.'},
+    ['Judgement Volley'] =         {id = 206, words = 'exevo max san',         exhaustion = 10000, premium = true,  type = 'Instant', icon = 'judgementvolley',        mana = 420,    level = 400,soul = 0, group = {[1] = 2000},               vocations = {15}, description = 'Super Promotion (Holy Paladin): Empowered 3x3 holy barrage.'},
+    ['Radiant Focus'] =            {id = 207, words = 'utito gran san',        exhaustion = 45000, premium = true,  type = 'Instant', icon = 'radiantfocus',           mana = 380,    level = 420,soul = 0, group = {[3] = 2000},               vocations = {15}, description = 'Super Promotion (Holy Paladin): +18% Distance, +10% Crit Chance, +15% Crit Damage and haste without healing lock.'},
+    ['Aegis Benediction'] =        {id = 208, words = 'exura max san',         exhaustion = 8000,  premium = true,  type = 'Instant', icon = 'aegisbenediction',       mana = 320,    level = 400,soul = 0, group = {[2] = 1000},               vocations = {16}, description = 'Super Promotion (Iron Paladin): Strong heal, mana restore, cleanse and -15% damage taken for 5s.'},
+    ['Sanctified Spearstorm'] =    {id = 209, words = 'exori max con',         exhaustion = 8000,  premium = true,  type = 'Instant', icon = 'sanctifiedspearstorm',   mana = 220,    level = 420,soul = 0, group = {[1] = 2000},               vocations = {16}, description = 'Super Promotion (Iron Paladin): Hybrid Physical + Holy spear strike that heals the caster.'},
+    ['Cataclysmic Cleave'] =       {id = 210, words = 'exori max',             exhaustion = 10000, premium = true,  type = 'Instant', icon = 'cataclysmiccleave',      mana = 380,    level = 400,soul = 0, group = {[1] = 2000},               vocations = {17}, description = 'Super Promotion (Blood Knight): Massive 2x2 cleave inflicting bleeding.'},
+    ['Warlord Frenzy'] =           {id = 211, words = 'utito gran tempo',      exhaustion = 45000, premium = true,  type = 'Instant', icon = 'warlordfrenzy',          mana = 340,    level = 420,soul = 0, group = {[3] = 2000},               vocations = {17}, description = 'Super Promotion (Blood Knight): +30% Melee, +10% Crit Chance, +20% Crit Damage and +6% Life Leech for 10s.'},
+    ['Iron Bastion'] =             {id = 212, words = 'exeta gran res',        exhaustion = 12000, premium = true,  type = 'Instant', icon = 'ironbastion',            mana = 280,    level = 400,soul = 0, group = {[3] = 2000},               vocations = {18}, description = 'Super Promotion (Templar Knight): 2x2 taunt, +15% Shielding, regeneration and -20% damage taken for 6s.'},
+    ['Sovereign Retribution'] =    {id = 213, words = 'exori max shield',      exhaustion = 10000, premium = true,  type = 'Instant', icon = 'sovereignretribution',   mana = 260,    level = 420,soul = 0, group = {[1] = 2000},               vocations = {18}, description = 'Super Promotion (Templar Knight): Holy shockwave scaling with Shielding + Max HP and slowing monsters.'},
 
   }--[[,
 
@@ -170,6 +187,23 @@ SpellInfo = {
 -- ['const_name'] =       {client_id, TFS_id}
 -- Conversion from TFS icon id to the id used by client (icons.png order)  
 SpellIcons = {
+  -- Super Promotion spells (using verified sprites 1..139 in defaultspells.png)
+  ['infernalcataclysm']         = {49, 198},
+  ['pyreoverdrive']             = {55, 199},
+  ['abyssalsingularity']        = {54, 200},
+  ['aegisofthevoid']            = {124, 201},
+  ['sanctuarybloom']            = {9, 202},
+  ['verdanttempest']            = {48, 203},
+  ['glacialshatter']            = {50, 204},
+  ['permafrostsurge']           = {102, 205},
+  ['judgementvolley']           = {40, 206},
+  ['radiantfocus']              = {121, 207},
+  ['aegisbenediction']          = {60, 208},
+  ['sanctifiedspearstorm']      = {59, 209},
+  ['cataclysmiccleave']         = {22, 210},
+  ['warlordfrenzy']             = {96, 211},
+  ['ironbastion']               = {97, 212},
+  ['sovereignretribution']      = {122, 213},
   -- new tibia spells, server owners - you will probably need to adjust TFS_id
   ['summonsorcererfamiliar']    = {130, 173},
   ['summondruidfamiliar']       = {129, 172},
@@ -332,7 +366,15 @@ VocationNames = {
   [5] = 'Master Sorcerer',
   [6] = 'Elder Druid',
   [7] = 'Royal Paladin',
-  [8] = 'Elite Knight'
+  [8] = 'Elite Knight',
+  [11] = 'Inferno Sorcerer',
+  [12] = 'Void Sorcerer',
+  [13] = 'Terra Druid',
+  [14] = 'Frost Druid',
+  [15] = 'Holy Paladin',
+  [16] = 'Iron Paladin',
+  [17] = 'Blood Knight',
+  [18] = 'Templar Knight'
 }
 
 SpellGroups = {
@@ -469,4 +511,180 @@ function Spells.getImageClip(id, profile)
     .. ((math.ceil(id/12)-1)*SpelllistSettings[profile].iconSize.height) .. ' ' 
     .. SpelllistSettings[profile].iconSize.width .. ' ' 
     .. SpelllistSettings[profile].iconSize.height
+end
+
+-- ============================================================================
+-- Super Promotions Client Sync (ExtendedOpcode 54)
+-- ============================================================================
+local OPCODE_SUPER_PROMO = 54
+local superPromoState = {
+  vocationId = 0,
+  superId = 0,
+  name = ''
+}
+local superPromoListeners = {}
+
+local LINEAGE_VOC_SETS = {
+  [1] = {1, 5, 11, 12}, -- Sorcerer
+  [2] = {2, 6, 13, 14}, -- Druid
+  [3] = {3, 7, 15, 16}, -- Paladin
+  [4] = {4, 8, 17, 18}, -- Knight
+}
+
+local SUPER_ALLOWED_VOCS = {
+  [11] = {1, 5, 11},
+  [12] = {1, 5, 12},
+  [13] = {2, 6, 13},
+  [14] = {2, 6, 14},
+  [15] = {3, 7, 15},
+  [16] = {3, 7, 16},
+  [17] = {4, 8, 17},
+  [18] = {4, 8, 18},
+}
+
+local CLIENT_VOC_ALLOWED = {
+  [1] = {4, 8},  [11] = {4, 8},
+  [2] = {3, 7},  [12] = {3, 7},
+  [3] = {1, 5},  [13] = {1, 5},
+  [4] = {2, 6},  [14] = {2, 6},
+}
+
+function Spells.getSuperPromotionState()
+  return superPromoState
+end
+
+function Spells.getEffectivePrimaryVocationId(player)
+  local sid = tonumber(superPromoState.superId) or 0
+  if sid >= 11 and sid <= 18 then
+    return sid
+  end
+  local sv = tonumber(superPromoState.vocationId) or 0
+  if sv >= 1 and sv <= 18 then
+    return sv
+  end
+  local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())
+  local raw = p and p:getVocation() or 0
+  if raw == 1 or raw == 11 then return 8
+  elseif raw == 2 or raw == 12 then return 7
+  elseif raw == 3 or raw == 13 then return 5
+  elseif raw == 4 or raw == 14 then return 6
+  end
+  return 0
+end
+
+function Spells.getPlayerAllowedVocations(player)
+  local sid = tonumber(superPromoState.superId) or 0
+  if sid >= 11 and sid <= 18 and SUPER_ALLOWED_VOCS[sid] then
+    return SUPER_ALLOWED_VOCS[sid]
+  end
+  local sv = tonumber(superPromoState.vocationId) or 0
+  if sv == 1 or sv == 5 then return {1, 5}
+  elseif sv == 2 or sv == 6 then return {2, 6}
+  elseif sv == 3 or sv == 7 then return {3, 7}
+  elseif sv == 4 or sv == 8 then return {4, 8}
+  end
+  local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())
+  local raw = p and p:getVocation() or 0
+  return CLIENT_VOC_ALLOWED[raw] or {}
+end
+
+function Spells.isSpellAllowedForPlayer(spellVocs, player)
+  if type(spellVocs) ~= 'table' then
+    return false
+  end
+  local allowed = Spells.getPlayerAllowedVocations(player)
+  for _, v in ipairs(allowed) do
+    if table.find(spellVocs, v) then
+      return true
+    end
+  end
+  return false
+end
+
+function Spells.matchesVocationFilter(spellVocs, filterVocId)
+  local set = LINEAGE_VOC_SETS[filterVocId]
+  if not set or type(spellVocs) ~= 'table' then
+    return false
+  end
+  for _, v in ipairs(set) do
+    if table.find(spellVocs, v) then
+      return true
+    end
+  end
+  return false
+end
+
+function Spells.registerSuperPromoListener(id, cb)
+  if type(id) == 'function' then
+    cb = id
+    id = #superPromoListeners + 1
+  end
+  if type(cb) == 'function' then
+    superPromoListeners[id] = cb
+  end
+end
+
+local function notifySuperPromoListeners(rawData)
+  for _, cb in pairs(superPromoListeners) do
+    pcall(cb, superPromoState, rawData)
+  end
+end
+
+function Spells.requestSuperPromoSync()
+  if not g_game or not g_game.isOnline() then
+    return
+  end
+  local protocolGame = g_game.getProtocolGame()
+  if protocolGame and protocolGame.sendExtendedOpcode then
+    local hasUi = (modules and modules.game_superpromotion) and 'true' or 'false'
+    protocolGame:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{"action":"sync","hasUi":' .. hasUi .. '}')
+  end
+end
+
+if Player then
+  function Player:getSuperVocationId()
+    if self == g_game.getLocalPlayer() then
+      return tonumber(superPromoState.superId) or 0
+    end
+    return 0
+  end
+
+  function Player:getSuperVocationName()
+    if self == g_game.getLocalPlayer() and superPromoState.name and #superPromoState.name > 0 then
+      return superPromoState.name
+    end
+    return nil
+  end
+end
+
+if ProtocolGame and ProtocolGame.registerExtendedOpcode then
+  pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_SUPER_PROMO)
+  ProtocolGame.registerExtendedOpcode(OPCODE_SUPER_PROMO, function(protocol, opcode, buffer)
+    if type(buffer) ~= 'string' or #buffer == 0 then
+      return
+    end
+    local ok, data = pcall(function() return json.decode(buffer) end)
+    if ok and type(data) == 'table' then
+      if data.action == 'sync' or data.vocationId ~= nil then
+        superPromoState.vocationId = tonumber(data.vocationId) or 0
+        superPromoState.superId = tonumber(data.superId) or 0
+        superPromoState.name = tostring(data.name or '')
+      end
+      notifySuperPromoListeners(data)
+    end
+  end)
+end
+
+if g_game then
+  connect(g_game, {
+    onGameStart = function()
+      superPromoState = { vocationId = 0, superId = 0, name = '' }
+      scheduleEvent(function()
+        Spells.requestSuperPromoSync()
+      end, 250)
+    end,
+    onGameEnd = function()
+      superPromoState = { vocationId = 0, superId = 0, name = '' }
+    end
+  })
 end

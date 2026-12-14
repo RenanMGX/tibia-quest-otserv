@@ -152,8 +152,8 @@ function DailyReward.getVocationSupplies(player)
 		return { {8704, 10}, {2789, 15} } -- Small Health Potion + Brown Mushroom
 	end
 
-	local isKnight = (vocId == 4 or vocId == 8)
-	local isPaladin = (vocId == 3 or vocId == 7)
+	local isKnight = (vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18)
+	local isPaladin = (vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16)
 
 	if level < 50 then
 		if isKnight then

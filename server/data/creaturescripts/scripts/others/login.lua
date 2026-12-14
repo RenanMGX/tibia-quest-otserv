@@ -85,7 +85,12 @@ local events = {
   'TimeGuardianKilled',
   'GoldenServantKilled',
   'DiamondServantKilled',
-  'LastLoreKilled'
+  'LastLoreKilled',
+  'SuperPromoKill',
+  'SuperPromoModal',
+  'SuperPromoLogout',
+  'SuperPromoDeath',
+  'SuperPromoOpcode'
 }
  
 local function onMovementRemoveProtection(cid, oldPosition, time)

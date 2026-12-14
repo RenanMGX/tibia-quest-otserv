@@ -53,20 +53,30 @@ end
 
 local DEFAULT_SPELL_HOTKEYS = buildSpellHotkeyList()
 
-local function getVocationSpellsSortedByLevel(vocId)
+local function getVocationSpellsSortedByLevel(vocOrList)
   local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
   local defaultSpells = spellInfoRoot and spellInfoRoot['Default']
-  if not defaultSpells or not vocId then
+  if not defaultSpells or not vocOrList then
     return {}
   end
 
+  local vocList = type(vocOrList) == "table" and vocOrList or { vocOrList }
   local list = {}
   for spellName, info in pairs(defaultSpells) do
-    if info.vocations and table.find(info.vocations, vocId) then
-      table.insert(list, {
-        name = spellName,
-        level = tonumber(info.level) or 0
-      })
+    if info.vocations then
+      local matched = false
+      for _, v in ipairs(vocList) do
+        if table.find(info.vocations, v) then
+          matched = true
+          break
+        end
+      end
+      if matched then
+        table.insert(list, {
+          name = spellName,
+          level = tonumber(info.level) or 0
+        })
+      end
     end
   end
 
@@ -169,12 +179,15 @@ local function applyDefaultActionBar(force)
 
   local player = g_game.getLocalPlayer()
   local rawVoc = player and player:getVocation() or 0
-  local vocId = translateVocation(rawVoc)
-  local spells = vocId and getVocationSpellsSortedByLevel(vocId) or {}
+  local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
+  local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or translateVocation(rawVoc)
+  local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or vocId
+  local spells = (allowedVocs and ((type(allowedVocs) == "table" and #allowedVocs > 0) or type(allowedVocs) == "number")) and getVocationSpellsSortedByLevel(allowedVocs) or {}
 
+  local prevDefaultVoc = tonumber(settings._defaultSpellsVocation)
   local shouldFillSpells = force
     or (not hasConfiguredSpellsInBottomBar())
-    or (vocId and settings._defaultSpellsVocation and settings._defaultSpellsVocation ~= vocId)
+    or (vocId and vocId > 0 and vocId <= 8 and prevDefaultVoc and prevDefaultVoc <= 8 and prevDefaultVoc ~= vocId)
 
   if shouldFillSpells then
     local totalNeeded = math.max(12, 2 + #spells)
@@ -323,6 +336,13 @@ function init()
   connect(LocalPlayer, {
     onVocationChange = onVocationChange
   })
+
+  local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
+  if spellsLib and spellsLib.registerSuperPromoListener then
+    spellsLib.registerSuperPromoListener('game_actionbar', function()
+      refreshDefaultActionBarIfNeeded()
+    end)
+  end
 
   registerConsoleFilter()
 
@@ -1071,12 +1091,21 @@ function assignSpell(widget)
     window.spellList.onChildFocusChange = nil
 
     local widgets = window.spellList:getChildren()
-    local vocation = translateVocation(g_game.getLocalPlayer():getVocation())
+    local localPlayer = g_game.getLocalPlayer()
+    local vocation = translateVocation(localPlayer:getVocation())
+    local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
 
     -- visible
     local fistVisible = nil
     for i, widget in ipairs(widgets) do
-      local viable = not filter or table.find(widget.voc, vocation) and true or false
+      local viable = not filter
+      if filter then
+        if spellsLib and spellsLib.isSpellAllowedForPlayer then
+          viable = spellsLib.isSpellAllowedForPlayer(widget.voc, localPlayer)
+        else
+          viable = table.find(widget.voc, vocation) and true or false
+        end
+      end
       widget:setVisible(viable)
       if viable and not fistVisible then
         fistVisible = widget

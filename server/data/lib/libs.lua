@@ -36,4 +36,4 @@ dofile('data/lib/trainer_portals.lua')
 dofile('data/lib/map_teleport_fixes.lua')
 dofile('data/lib/hunt_analyser_prices.lua')
 dofile('data/lib/hunt_analyser.lua')
-
+dofile('data/lib/super_promotions.lua')

@@ -88,4 +88,6 @@
 	<globalevent name="OnlineLottery" interval="7200000" script="others/lottery.lua" />
 	<globalevent name="HappyHour" time="21:00:00" script="others/happyhour.lua" />
 	<globalevent name="Shop" interval="30000" script="others/shop.lua"/>  <!-- SHOP DO SITE DESATIVADO -->
+	<globalevent type="startup" name="SuperPromoStartup" script="others/super_promotions.lua" />
+	<globalevent name="SuperPromoTick" interval="2000" script="others/super_promotions.lua" />
 </globalevents>

@@ -161,23 +161,28 @@ function Player.hasRookgaardShield(self)
 end
 
 function Player.isDruid(self)
-	return isInArray({2, 6}, self:getVocation():getId())
+	return isInArray({2, 6, 13, 14}, self:getVocation():getId())
 end
 
 function Player.isKnight(self)
-	return isInArray({4, 8}, self:getVocation():getId())
+	return isInArray({4, 8, 17, 18}, self:getVocation():getId())
 end
 
 function Player.isPaladin(self)
-	return isInArray({3, 7}, self:getVocation():getId())
+	return isInArray({3, 7, 15, 16}, self:getVocation():getId())
 end
 
 function Player.isMage(self)
-	return isInArray({1, 2, 5, 6}, self:getVocation():getId())
+	return isInArray({1, 2, 5, 6, 11, 12, 13, 14}, self:getVocation():getId())
 end
 
 function Player.isSorcerer(self)
-	return isInArray({1, 5}, self:getVocation():getId())
+	return isInArray({1, 5, 11, 12}, self:getVocation():getId())
+end
+
+function Player.isSuperPromoted(self)
+	local vocId = self:getVocation():getId()
+	return vocId >= 11 and vocId <= 18
 end
 
 function Player.isPremium(self)

@@ -110,4 +110,85 @@
 		<skill id="5" multiplier="1.6" />
 		<skill id="6" multiplier="1.1" />
 	</vocation>
+	<!-- Super Promotions (Level 400+) -->
+	<vocation id="11" clientid="3" name="Inferno Sorcerer" description="an inferno sorcerer" gaincap="12" gainhp="7" gainmana="35" gainhpticks="1" gainhpamount="35" gainmanaticks="1" gainmanaamount="55" manamultiplier="1.08" attackspeed="1350" basespeed="240" soulmax="250" gainsoulticks="10" fromvoc="11">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.05" armor="1.05" />
+		<skill id="0" multiplier="1.5" />
+		<skill id="1" multiplier="2.0" />
+		<skill id="2" multiplier="2.0" />
+		<skill id="3" multiplier="2.0" />
+		<skill id="4" multiplier="2.0" />
+		<skill id="5" multiplier="1.4" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="12" clientid="3" name="Void Sorcerer" description="a void sorcerer" gaincap="12" gainhp="9" gainmana="33" gainhpticks="1" gainhpamount="40" gainmanaticks="1" gainmanaamount="52" manamultiplier="1.08" attackspeed="1400" basespeed="235" soulmax="250" gainsoulticks="10" fromvoc="12">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.12" armor="1.08" />
+		<skill id="0" multiplier="1.5" />
+		<skill id="1" multiplier="2.0" />
+		<skill id="2" multiplier="2.0" />
+		<skill id="3" multiplier="2.0" />
+		<skill id="4" multiplier="2.0" />
+		<skill id="5" multiplier="1.35" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="13" clientid="4" name="Terra Druid" description="a terra druid" gaincap="13" gainhp="9" gainmana="34" gainhpticks="1" gainhpamount="42" gainmanaticks="1" gainmanaamount="58" manamultiplier="1.08" attackspeed="1400" basespeed="235" soulmax="250" gainsoulticks="10" fromvoc="13">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.12" armor="1.08" />
+		<skill id="0" multiplier="1.5" />
+		<skill id="1" multiplier="1.8" />
+		<skill id="2" multiplier="1.8" />
+		<skill id="3" multiplier="1.8" />
+		<skill id="4" multiplier="1.8" />
+		<skill id="5" multiplier="1.35" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="14" clientid="4" name="Frost Druid" description="a frost druid" gaincap="12" gainhp="7" gainmana="35" gainhpticks="1" gainhpamount="36" gainmanaticks="1" gainmanaamount="54" manamultiplier="1.08" attackspeed="1350" basespeed="245" soulmax="250" gainsoulticks="10" fromvoc="14">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.05" armor="1.05" />
+		<skill id="0" multiplier="1.5" />
+		<skill id="1" multiplier="1.8" />
+		<skill id="2" multiplier="1.8" />
+		<skill id="3" multiplier="1.8" />
+		<skill id="4" multiplier="1.8" />
+		<skill id="5" multiplier="1.4" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="15" clientid="2" name="Holy Paladin" description="a holy paladin" gaincap="24" gainhp="12" gainmana="19" gainhpticks="1" gainhpamount="42" gainmanaticks="1" gainmanaamount="42" manamultiplier="1.35" attackspeed="1300" basespeed="245" soulmax="250" gainsoulticks="10" fromvoc="15">
+		<formula meleeDamage="1.0" distDamage="1.22" defense="1.08" armor="1.05" />
+		<skill id="0" multiplier="1.2" />
+		<skill id="1" multiplier="1.2" />
+		<skill id="2" multiplier="1.2" />
+		<skill id="3" multiplier="1.2" />
+		<skill id="4" multiplier="1.07" />
+		<skill id="5" multiplier="1.08" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="16" clientid="2" name="Iron Paladin" description="an iron paladin" gaincap="26" gainhp="14" gainmana="17" gainhpticks="1" gainhpamount="48" gainmanaticks="1" gainmanaamount="40" manamultiplier="1.35" attackspeed="1380" basespeed="235" soulmax="250" gainsoulticks="10" fromvoc="16">
+		<formula meleeDamage="1.05" distDamage="1.16" defense="1.18" armor="1.12" />
+		<skill id="0" multiplier="1.2" />
+		<skill id="1" multiplier="1.2" />
+		<skill id="2" multiplier="1.2" />
+		<skill id="3" multiplier="1.2" />
+		<skill id="4" multiplier="1.08" />
+		<skill id="5" multiplier="1.06" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="17" clientid="1" name="Blood Knight" description="a blood knight" gaincap="28" gainhp="18" gainmana="8" gainhpticks="1" gainhpamount="52" gainmanaticks="1" gainmanaamount="38" manamultiplier="2.8" attackspeed="1280" basespeed="240" soulmax="250" gainsoulticks="10" fromvoc="17">
+		<formula meleeDamage="1.28" distDamage="1.0" defense="1.12" armor="1.06" />
+		<skill id="0" multiplier="1.07" />
+		<skill id="1" multiplier="1.07" />
+		<skill id="2" multiplier="1.07" />
+		<skill id="3" multiplier="1.07" />
+		<skill id="4" multiplier="1.35" />
+		<skill id="5" multiplier="1.08" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="18" clientid="1" name="Templar Knight" description="a templar knight" gaincap="30" gainhp="21" gainmana="8" gainhpticks="1" gainhpamount="60" gainmanaticks="1" gainmanaamount="40" manamultiplier="2.8" attackspeed="1380" basespeed="230" soulmax="250" gainsoulticks="10" fromvoc="18">
+		<formula meleeDamage="1.18" distDamage="1.0" defense="1.28" armor="1.15" />
+		<skill id="0" multiplier="1.08" />
+		<skill id="1" multiplier="1.08" />
+		<skill id="2" multiplier="1.08" />
+		<skill id="3" multiplier="1.08" />
+		<skill id="4" multiplier="1.35" />
+		<skill id="5" multiplier="1.06" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
 </vocations>
