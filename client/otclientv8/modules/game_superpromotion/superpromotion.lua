@@ -704,14 +704,24 @@ local function getSpellsLib()
   return nil
 end
 
+_spHandshakeDone = false
+
 function sendHandshake()
   if not g_game or not g_game.isOnline() then
+    return
+  end
+  if _spHandshakeDone then
     return
   end
   local ready = ensureWindowCreated()
   local pg = g_game.getProtocolGame()
   if pg and pg.sendExtendedOpcode then
-    pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{"action":"sync","hasUi":' .. (ready and 'true' or 'false') .. '}')
+    local ok = pcall(function()
+      pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{"action":"sync","hasUi":' .. (ready and 'true' or 'false') .. '}')
+    end)
+    if ok then
+      _spHandshakeDone = true
+    end
   end
 end
 
@@ -747,11 +757,11 @@ function init()
       onGameStart = function()
         ensureWindowCreated()
         registerPromoListener()
-        scheduleEvent(sendHandshake, 150)
-        scheduleEvent(sendHandshake, 600)
-        scheduleEvent(sendHandshake, 1500)
+        _spHandshakeDone = false
+        scheduleEvent(sendHandshake, 1000)
       end,
       onGameEnd = function()
+        _spHandshakeDone = true
         hide()
       end
     })
