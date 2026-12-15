@@ -186,6 +186,10 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		target:addCondition(sovereignRegen)
 	end
 
+	if SuperPromotions and SuperPromotions.onUsePotion then
+		SuperPromotions.onUsePotion(player, itemId, potion)
+	end
+
 	if potion.cdStorage and potion.cdSeconds then
 		player:setStorageValue(potion.cdStorage, os.time() + potion.cdSeconds)
 	end
