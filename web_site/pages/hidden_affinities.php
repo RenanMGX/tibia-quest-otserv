@@ -67,6 +67,7 @@ foreach($luaPaths as $lp)
 }
 
 $affinityItems = array();
+$totalCatalogPairs = 0;
 if($luaRaw)
 {
 	$luaUtf8 = function_exists('mb_convert_encoding')
@@ -84,6 +85,7 @@ if($luaRaw)
 		$lines = preg_split('/\r\n|\r|\n/', $block);
 		$currentCat = 'Equipamentos';
 		$currentItemId = null;
+		$currentVocId = null;
 
 		foreach($lines as $line)
 		{
@@ -96,27 +98,60 @@ if($luaRaw)
 			if(preg_match('/^\t\[(\d+)\]\s*=\s*\{\s*(?:--\s*(.+?))?\s*$/', $line, $mItem))
 			{
 				$currentItemId = (int)$mItem[1];
+				$currentVocId = null;
 				$rawName = isset($mItem[2]) ? trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $mItem[2])) : ('Item #' . $currentItemId);
 				$affinityItems[$currentItemId] = array(
 					'id' => $currentItemId,
 					'name' => $rawName !== '' ? $rawName : ('Item #' . $currentItemId),
 					'category' => $currentCat,
-					'classes' => array()
+					'classes' => array(),
+					'entries' => array()
 				);
 				continue;
 			}
 			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-8])\]\s*=\s*\{/', $line, $mVoc))
 			{
 				$vocId = (int)$mVoc[1];
-				if(isset($superClasses[$vocId]) && !in_array($vocId, $affinityItems[$currentItemId]['classes'], true))
+				if(isset($superClasses[$vocId]))
 				{
-					$affinityItems[$currentItemId]['classes'][] = $vocId;
+					$currentVocId = $vocId;
+					if(!in_array($vocId, $affinityItems[$currentItemId]['classes'], true))
+					{
+						$affinityItems[$currentItemId]['classes'][] = $vocId;
+						$totalCatalogPairs++;
+					}
+					if(!isset($affinityItems[$currentItemId]['entries'][$vocId]))
+					{
+						$affinityItems[$currentItemId]['entries'][$vocId] = array(
+							'power' => '',
+							'desc' => ''
+						);
+					}
 				}
 				continue;
+			}
+			if($currentItemId !== null && $currentVocId !== null)
+			{
+				if(preg_match('/^\t\t\tpower\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $line, $mPower))
+				{
+					$affinityItems[$currentItemId]['entries'][$currentVocId]['power'] = stripcslashes($mPower[1]);
+					continue;
+				}
+				if(preg_match('/^\t\t\tdesc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $line, $mDesc))
+				{
+					$affinityItems[$currentItemId]['entries'][$currentVocId]['desc'] = stripcslashes($mDesc[1]);
+					continue;
+				}
+				if(preg_match('/^\t\t\}\s*,?\s*$/', $line))
+				{
+					$currentVocId = null;
+					continue;
+				}
 			}
 			if(preg_match('/^\t\}\s*,?\s*$/', $line))
 			{
 				$currentItemId = null;
+				$currentVocId = null;
 			}
 		}
 	}
@@ -128,12 +163,75 @@ foreach($affinityItems as $it)
 	$usedCategories[$it['category']] = true;
 }
 
+$viewerAccountId = (isset($logged) && $logged && isset($account_logged) && $account_logged && method_exists($account_logged, 'isLoaded') && $account_logged->isLoaded())
+	? (int)$account_logged->getId()
+	: 0;
+$viewerPageAccess = isset($group_id_of_acc_logged) ? (int)$group_id_of_acc_logged : 0;
+$viewerAccountType = 1;
+$isAdminView = false;
+
+if($viewerAccountId > 0 && isset($SQL) && $SQL)
+{
+	try
+	{
+		$accRow = $SQL->query('SELECT `name`, `type`, `page_access` FROM `accounts` WHERE `id` = ' . $viewerAccountId . ' LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+		if($accRow)
+		{
+			$viewerPageAccess = max($viewerPageAccess, (int)$accRow['page_access']);
+			$viewerAccountType = (int)$accRow['type'];
+			$isOwner = class_exists('AdminPanel') && AdminPanel::isOwnerAccount($viewerAccountId, (string)$accRow['name']);
+			$adminMinAccess = class_exists('AdminPanel') ? AdminPanel::PERM_ADMIN : 100;
+			if($viewerPageAccess >= $adminMinAccess || $viewerAccountType >= 5 || $isOwner)
+			{
+				$isAdminView = true;
+			}
+		}
+	}
+	catch(PDOException $e) {}
+}
+
+$discoveredMap = array();
+$discoveredPairsCount = 0;
+if(!$isAdminView && $viewerAccountId > 0 && isset($SQL) && $SQL)
+{
+	try
+	{
+		$SQL->query("CREATE TABLE IF NOT EXISTS `super_promo_discoveries` (
+			`account_id` INT(11) NOT NULL,
+			`item_id` INT(11) UNSIGNED NOT NULL,
+			`vocation_id` TINYINT(3) UNSIGNED NOT NULL,
+			`discovered_at` INT(11) UNSIGNED NOT NULL,
+			PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
+			KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+			CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+		$stmt = $SQL->prepare('SELECT `item_id`, `vocation_id` FROM `super_promo_discoveries` WHERE `account_id` = ?');
+		$stmt->execute(array($viewerAccountId));
+		while($row = $stmt->fetch(PDO::FETCH_ASSOC))
+		{
+			$iid = (int)$row['item_id'];
+			$vid = (int)$row['vocation_id'];
+			if(isset($affinityItems[$iid]['entries'][$vid]) && empty($discoveredMap[$iid][$vid]))
+			{
+				$discoveredMap[$iid][$vid] = true;
+				$discoveredPairsCount++;
+			}
+		}
+	}
+	catch(PDOException $e) {}
+}
+
+$discoveryPct = $totalCatalogPairs > 0 ? round(($discoveredPairsCount / $totalCatalogPairs) * 100) : 0;
+
 $main_content .= '
 <style type="text/css">
 .ha-wrap { font-family: Verdana, Arial, Helvetica, sans-serif; font-size: 12px; color: #2b2117; }
 .ha-intro { background: #e9d6b5; border: 1px solid #8a7352; border-radius: 3px; padding: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .ha-intro-copy { flex: 1 1 420px; line-height: 1.5; }
-.ha-intro-title { font-size: 15px; font-weight: bold; color: #5a2800; margin-bottom: 4px; }
+.ha-intro-title { font-size: 15px; font-weight: bold; color: #5a2800; margin-bottom: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ha-admin-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #2d572c; color: #e8ffdc; border: 1px solid #1e3d1d; font-size: 10px; font-weight: bold; letter-spacing: 0.3px; }
+.ha-codex-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #5a2800; color: #ffe08a; border: 1px solid #3a1a00; font-size: 10px; font-weight: bold; }
 .ha-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: linear-gradient(to bottom, #7b614b, #543e2d); border: 1px solid #3d2405; border-radius: 3px; color: #ffe08a !important; font-weight: bold; font-size: 11px; text-decoration: none !important; white-space: nowrap; }
 .ha-back-btn:hover { filter: brightness(1.12); }
 
@@ -143,12 +241,13 @@ $main_content .= '
 .ha-pill { padding: 4px 10px; border: 1px solid #6b4e35; background: #e2cca8; color: #3a2614; border-radius: 3px; font-family: Verdana, Arial, sans-serif; font-size: 10px; font-weight: bold; cursor: pointer; transition: filter .12s ease; }
 .ha-pill:hover { filter: brightness(0.95); }
 .ha-pill.is-active { background: #5a2800; color: #ffe08a; border-color: #2b1d12; }
-.ha-search { padding: 5px 8px; border: 1px solid #8a7352; border-radius: 3px; background: #fff9ee; font-family: Verdana, Arial, sans-serif; font-size: 11px; color: #2b2117; min-width: 220px; }
+.ha-search { padding: 5px 8px; border: 1px solid #8a7352; border-radius: 3px; background: #fff9ee; font-family: Verdana, Arial, sans-serif; font-size: 11px; color: #2b2117; min-width: 210px; }
 .ha-count { margin-left: auto; font-size: 11px; font-weight: bold; color: #5a2800; }
 
 .ha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .ha-card { background: #f1e0c6; border: 1px solid #9e8462; border-radius: 3px; padding: 9px; display: flex; gap: 10px; align-items: flex-start; }
 .ha-card.is-hidden { display: none; }
+.ha-card.is-discovered { border-color: #7d5b2b; box-shadow: inset 0 0 0 1px rgba(212, 168, 79, 0.35); }
 .ha-sprite { width: 42px; height: 42px; background: #d4c0a1; border: 1px solid #8a7352; border-radius: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ha-sprite img { width: 32px; height: 32px; image-rendering: pixelated; }
 .ha-card-body { flex: 1; min-width: 0; }
@@ -157,6 +256,13 @@ $main_content .= '
 .ha-dual-tag { background: #5a2800; color: #ffe08a; padding: 1px 5px; border-radius: 2px; font-size: 9px; font-weight: bold; }
 .ha-classes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
 .ha-class-badge { display: inline-block; padding: 2px 7px; border-radius: 2px; font-size: 10px; font-weight: bold; color: #ffffff; }
+.ha-power-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
+.ha-power-box { background: #fff7e6; border: 1px solid #cbb28b; border-left: 3px solid #5a2800; border-radius: 2px; padding: 4px 6px; font-size: 10px; line-height: 1.4; color: #2b2117; }
+.ha-power-box.is-hidden { display: none; }
+.ha-power-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 1px; }
+.ha-power-cls { font-size: 9px; font-weight: bold; color: #5a2800; text-transform: uppercase; letter-spacing: 0.2px; }
+.ha-power-title { font-weight: bold; color: #3a1a00; }
+.ha-power-desc { color: #3d3124; }
 .ha-mystery-note { font-size: 10px; color: #4e3b28; font-style: italic; background: #e4cfa9; border-left: 2px solid #8a6d3b; padding: 3px 6px; border-radius: 2px; }
 
 @media screen and (max-width: 1020px) {
@@ -174,10 +280,35 @@ $main_content .= '
 		<tr>
 			<td class="InnerTableContainer">
 				<div class="ha-intro">
-					<div class="ha-intro-copy">
+					<div class="ha-intro-copy">';
+
+if($isAdminView)
+{
+	$main_content .= '
+						<div class="ha-intro-title">
+							<span>Catálogo Completo de Poderes Ocultos</span>
+							<span class="ha-admin-badge">Modo Admin</span>
+						</div>
+						Visualizando integralmente os <b>' . count($affinityItems) . ' equipamentos</b> e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> das 8 Super Classes.';
+}
+elseif($viewerAccountId > 0)
+{
+	$main_content .= '
+						<div class="ha-intro-title">
+							<span>Codex de Afinidades da Sua Conta</span>
+							<span class="ha-codex-badge">' . $discoveredPairsCount . ' / ' . $totalCatalogPairs . ' reveladas (' . $discoveryPct . '%)</span>
+						</div>
+						Abaixo estão os <b>' . count($affinityItems) . ' equipamentos</b> com poder oculto. Ao dar <b>Look</b> in-game com sua Super Classe, o poder fica gravado permanentemente no Codex da sua conta!';
+}
+else
+{
+	$main_content .= '
 						<div class="ha-intro-title">Descubra quais itens reagem à sua Super Classe</div>
 						Abaixo estão listados os <b>' . count($affinityItems) . ' equipamentos</b> que possuem um poder secreto adormecido.<br>
-						<b style="color:#7a1c1c;">Sem Spoilers:</b> O efeito exato permanece oculto — apenas personagens <b>já Super Promovidos</b> conseguem enxergar o selo <code>[Afinidade Oculta]</code> ao dar <b>Look</b> no item dentro do jogo!
+						<b style="color:#7a1c1c;">Sem Spoilers:</b> <a href="?subtopic=accountmanagement">Faça login</a> ou dê <b>Look</b> no item in-game após ascender para revelar e consultar seus poderes descobertos no Codex.';
+}
+
+$main_content .= '
 					</div>
 					<a href="?subtopic=super_promotions" class="ha-back-btn">&larr; Voltar para Super Promoções</a>
 				</div>
@@ -207,8 +338,30 @@ foreach(array_keys($usedCategories) as $catName)
 }
 
 $main_content .= '
-						</select>
-						<input type="text" id="haSearchInput" class="ha-search" placeholder="Buscar item pelo nome..." oninput="haApplyFilters()">
+						</select>';
+
+if($isAdminView)
+{
+	$main_content .= '
+						<select id="haStateSelect" class="ha-search" style="min-width:175px;" onchange="haApplyFilters()">
+							<option value="all">Todas as ressonâncias</option>
+							<option value="multi">Apenas Múltiplas Classes</option>
+							<option value="single">Apenas Classe Única</option>
+						</select>';
+}
+elseif($viewerAccountId > 0)
+{
+	$main_content .= '
+						<select id="haStateSelect" class="ha-search" style="min-width:175px;" onchange="haApplyFilters()">
+							<option value="all">Codex: Todos os itens</option>
+							<option value="discovered">Apenas Descobertos</option>
+							<option value="undiscovered">Ainda Ocultos</option>
+						</select>';
+}
+
+$searchPlaceholder = $isAdminView ? 'Buscar item ou poder oculto...' : ($viewerAccountId > 0 ? 'Buscar item ou poder descoberto...' : 'Buscar item pelo nome...');
+$main_content .= '
+						<input type="text" id="haSearchInput" class="ha-search" placeholder="' . $searchPlaceholder . '" oninput="haApplyFilters()">
 						<span id="haVisibleCount" class="ha-count">Exibindo ' . count($affinityItems) . ' de ' . count($affinityItems) . ' itens</span>
 					</div>
 				</div>
@@ -218,27 +371,102 @@ $main_content .= '
 foreach($affinityItems as $item)
 {
 	$clsListStr = implode(',', $item['classes']);
-	$isDual = count($item['classes']) > 1;
+	$clsCount = count($item['classes']);
+	$resLabel = $clsCount >= 3 ? 'Ressonância Múltipla (' . $clsCount . ')' : ($clsCount === 2 ? 'Ressonância Dupla' : '');
+
+	$revealedClasses = array();
+	$hiddenClassesCount = 0;
+	$searchBlobParts = array($item['name']);
+
+	foreach($item['classes'] as $vocId)
+	{
+		$isVocDiscovered = !$isAdminView && $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId]);
+		if($isAdminView || $isVocDiscovered)
+		{
+			$revealedClasses[] = $vocId;
+			if(isset($item['entries'][$vocId]))
+			{
+				$searchBlobParts[] = $item['entries'][$vocId]['power'];
+				$searchBlobParts[] = $item['entries'][$vocId]['desc'];
+			}
+		}
+		else
+		{
+			$hiddenClassesCount++;
+		}
+	}
+
+	$hasAnyDiscovered = !$isAdminView && count($revealedClasses) > 0;
+	$stateAttr = $isAdminView
+		? ($clsCount > 1 ? 'multi' : 'single')
+		: ($hasAnyDiscovered ? 'discovered' : 'undiscovered');
+	$revealedClsStr = implode(',', $revealedClasses);
+	$searchBlobRaw = implode(' ', $searchBlobParts);
+	$searchBlob = function_exists('mb_strtolower') ? mb_strtolower($searchBlobRaw, 'UTF-8') : strtolower($searchBlobRaw);
+
 	$main_content .= '
-					<div class="ha-card" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars(strtolower($item['name']), ENT_QUOTES, 'UTF-8') . '">
+					<div class="ha-card' . ($hasAnyDiscovered ? ' is-discovered' : '') . '" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-revealed-classes="' . htmlspecialchars($revealedClsStr, ENT_QUOTES, 'UTF-8') . '" data-state="' . htmlspecialchars($stateAttr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8') . '">
 						<div class="ha-sprite"><img src="./images/items/' . (int)$item['id'] . '.gif" width="32" height="32" alt="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"></div>
 						<div class="ha-card-body">
 							<div class="ha-item-name">' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '</div>
 							<div class="ha-item-meta">
 								<span>' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '</span>'
-								. ($isDual ? '<span class="ha-dual-tag">Ressonância Dupla</span>' : '') . '
+								. ($resLabel !== '' ? '<span class="ha-dual-tag">' . htmlspecialchars($resLabel, ENT_QUOTES, 'UTF-8') . '</span>' : '') . '
 							</div>
 							<div class="ha-classes">';
 
 	foreach($item['classes'] as $vocId)
 	{
 		$cinfo = $superClasses[$vocId];
-		$main_content .= '<span class="ha-class-badge" style="background:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . '</span>';
+		$badgeMark = (!$isAdminView && $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId])) ? ' &#10003;' : '';
+		$main_content .= '<span class="ha-class-badge" style="background:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . $badgeMark . '</span>';
 	}
 
 	$main_content .= '
-							</div>
-							<div class="ha-mystery-note">Poder oculto secreto — revele in-game no <b>Look</b> após ascender.</div>
+							</div>';
+
+	if(count($revealedClasses) > 0)
+	{
+		$main_content .= '
+							<div class="ha-power-list">';
+		foreach($revealedClasses as $vocId)
+		{
+			$cinfo = $superClasses[$vocId];
+			$entryData = isset($item['entries'][$vocId]) ? $item['entries'][$vocId] : array('power' => '', 'desc' => '');
+			$powTitle = $entryData['power'] !== '' ? $entryData['power'] : 'Afinidade Despertada';
+			$powDesc = $entryData['desc'] !== '' ? $entryData['desc'] : 'Consulte in-game via Look.';
+			$main_content .= '
+								<div class="ha-power-box" data-power-voc="' . (int)$vocId . '" style="border-left-color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">
+									<div class="ha-power-head">
+										<span class="ha-power-cls" style="color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . ':</span>
+										<span class="ha-power-title">' . htmlspecialchars($powTitle, ENT_QUOTES, 'UTF-8') . '</span>
+									</div>
+									<div class="ha-power-desc">' . htmlspecialchars($powDesc, ENT_QUOTES, 'UTF-8') . '</div>
+								</div>';
+		}
+		$main_content .= '
+							</div>';
+	}
+
+	if($hiddenClassesCount > 0)
+	{
+		if(count($revealedClasses) === 0)
+		{
+			$mysteryMsg = $viewerAccountId > 0
+				? 'Poder oculto secreto — revele in-game no <b>Look</b> após ascender.'
+				: 'Poder oculto secreto — <a href="?subtopic=accountmanagement">faça login</a> ou revele in-game no <b>Look</b> após ascender.';
+		}
+		else
+		{
+			$mysteryMsg = $hiddenClassesCount === 1
+				? '+1 poder de outra Super Classe ainda oculto — revele in-game no <b>Look</b>.'
+				: '+' . $hiddenClassesCount . ' poderes de outras Super Classes ainda ocultos — revele in-game no <b>Look</b>.';
+		}
+		$main_content .= '
+							<div class="ha-mystery-note">' . $mysteryMsg . '</div>';
+	}
+
+	$main_content .= '
 						</div>
 					</div>';
 }
@@ -267,8 +495,10 @@ function haSetClass(val) {
 }
 function haApplyFilters() {
 	var catEl = document.getElementById("haCatSelect");
+	var stateEl = document.getElementById("haStateSelect");
 	var searchEl = document.getElementById("haSearchInput");
 	var catVal = catEl ? catEl.value : "all";
+	var stateVal = stateEl ? stateEl.value : "all";
 	var query = searchEl ? searchEl.value.toLowerCase().trim() : "";
 	var cards = document.querySelectorAll(".ha-card");
 	var visible = 0;
@@ -276,13 +506,33 @@ function haApplyFilters() {
 		var card = cards[i];
 		var clsAttr = card.getAttribute("data-classes") || "";
 		var clsArr = clsAttr ? clsAttr.split(",") : [];
+		var revAttr = card.getAttribute("data-revealed-classes") || "";
+		var revArr = revAttr ? revAttr.split(",") : [];
+		var itemState = card.getAttribute("data-state") || "";
 		var itemCat = card.getAttribute("data-cat") || "";
 		var itemName = card.getAttribute("data-name") || "";
 		var okClass = (haSelectedClass === "all") || (clsArr.indexOf(haSelectedClass) !== -1);
 		var okCat = (catVal === "all") || (itemCat === catVal);
 		var okName = (query === "") || (itemName.indexOf(query) !== -1);
-		if (okClass && okCat && okName) {
+		var okState = true;
+		if (stateVal === "discovered") {
+			okState = (haSelectedClass === "all") ? (revArr.length > 0) : (revArr.indexOf(haSelectedClass) !== -1);
+		} else if (stateVal === "undiscovered") {
+			okState = (haSelectedClass === "all") ? (revArr.length === 0) : (okClass && revArr.indexOf(haSelectedClass) === -1);
+		} else if (stateVal !== "all") {
+			okState = (itemState === stateVal);
+		}
+		if (okClass && okCat && okState && okName) {
 			card.classList.remove("is-hidden");
+			var pBoxes = card.querySelectorAll(".ha-power-box");
+			for (var j = 0; j < pBoxes.length; j++) {
+				var pVoc = pBoxes[j].getAttribute("data-power-voc") || "";
+				if (haSelectedClass === "all" || pVoc === haSelectedClass) {
+					pBoxes[j].classList.remove("is-hidden");
+				} else {
+					pBoxes[j].classList.add("is-hidden");
+				}
+			}
 			visible++;
 		} else {
 			card.classList.add("is-hidden");

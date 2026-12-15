@@ -685,6 +685,20 @@ local function isPositionInArenaRegion(pos)
 	return getArenaSlotFromPos(pos) ~= nil
 end
 
+function SuperPromotions.isArenaStaff(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	local group = player:getGroup()
+	if group and (group:getAccess() or group:getId() >= 4) then
+		return true
+	end
+	if StaffRoles and StaffRoles.hasRole and StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
+		return true
+	end
+	return false
+end
+
 local function getSafeTemplePos(player)
 	local town = player and player.getTown and player:getTown()
 	local tPos = town and town.getTemplePosition and town:getTemplePosition()
@@ -916,6 +930,10 @@ local function handleArenaTimeout(slotIdx)
 		owner:setStorageValue(st.arenaSlot, -1)
 		owner:setStorageValue(st.trialFailed, -1)
 		clearSavedReturnPos(owner)
+		if SuperPromotions.isArenaStaff(owner) then
+			owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão - Staff] O tempo desta instância expirou; como Staff, você não foi kickado nem teleportado.")
+			return
+		end
 		local tPos = getSafeTemplePos(owner)
 		owner:teleportTo(tPos)
 		tPos:sendMagicEffect(CONST_ME_POFF)
@@ -1206,6 +1224,97 @@ function SuperPromotions.openConfirmModal(player, chosenVocId)
 	return true
 end
 
+SuperPromotions.discoveryCache = SuperPromotions.discoveryCache or {}
+SuperPromotions.discoveryCacheState = SuperPromotions.discoveryCacheState or {}
+
+function SuperPromotions.ensureAccountDiscoveriesLoaded(accountId)
+	accountId = tonumber(accountId) or 0
+	if accountId <= 0 then
+		return nil
+	end
+	local cache = SuperPromotions.discoveryCache[accountId]
+	if not cache then
+		cache = {}
+		SuperPromotions.discoveryCache[accountId] = cache
+	end
+	local state = SuperPromotions.discoveryCacheState[accountId]
+	if state == "loading" or state == "ready" then
+		return cache
+	end
+	SuperPromotions.discoveryCacheState[accountId] = "loading"
+	if db and db.asyncStoreQuery then
+		local q = string.format(
+			"SELECT `item_id`, `vocation_id` FROM `super_promo_discoveries` WHERE `account_id` = %d;",
+			accountId
+		)
+		db.asyncStoreQuery(q, function(resId)
+			if SuperPromotions.discoveryCacheState[accountId] == nil then
+				if resId and resId ~= false then
+					result.free(resId)
+				end
+				return
+			end
+			local targetCache = SuperPromotions.discoveryCache[accountId]
+			if not targetCache then
+				targetCache = {}
+				SuperPromotions.discoveryCache[accountId] = targetCache
+			end
+			if resId and resId ~= false then
+				repeat
+					local iid = result.getNumber(resId, "item_id")
+					local vid = result.getNumber(resId, "vocation_id")
+					if iid and vid and iid > 0 and vid > 0 then
+						targetCache[iid .. ":" .. vid] = true
+					end
+				until not result.next(resId)
+				result.free(resId)
+			end
+			SuperPromotions.discoveryCacheState[accountId] = "ready"
+		end)
+	else
+		SuperPromotions.discoveryCacheState[accountId] = "ready"
+	end
+	return cache
+end
+
+function SuperPromotions.recordAffinityDiscovery(player, canonicalItemId, vocId, powerName)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	local accId = player.getAccountId and player:getAccountId() or 0
+	if not accId or accId <= 0 then
+		return false
+	end
+	canonicalItemId = tonumber(canonicalItemId) or 0
+	vocId = tonumber(vocId) or 0
+	if canonicalItemId <= 0 or vocId <= 0 then
+		return false
+	end
+	local wasReady = (SuperPromotions.discoveryCacheState[accId] == "ready")
+	local cache = SuperPromotions.ensureAccountDiscoveriesLoaded(accId)
+	if not cache then
+		return false
+	end
+	local key = canonicalItemId .. ":" .. vocId
+	if cache[key] then
+		return false
+	end
+	cache[key] = true
+	if db and db.asyncQuery then
+		db.asyncQuery(string.format(
+			"INSERT IGNORE INTO `super_promo_discoveries` (`account_id`, `item_id`, `vocation_id`, `discovered_at`) VALUES (%d, %d, %d, %d);",
+			accId, canonicalItemId, vocId, os.time()
+		))
+	end
+	if wasReady then
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, string.format(
+			"[Codex da Ascensão] Poder oculto '%s' descoberto e salvo em sua conta!",
+			tostring(powerName or "Desconhecido")
+		))
+	end
+	return true
+end
+
 function SuperPromotions.completeAscension(player, chosenVocId)
 	if not player then
 		return false
@@ -1257,6 +1366,7 @@ function SuperPromotions.completeAscension(player, chosenVocId)
 		player:addAchievement("Ascension Challenger")
 		player:addAchievement("Ascended Sovereign")
 	end
+	SuperPromotions.ensureAccountDiscoveriesLoaded(player:getAccountId())
 	if SuperPromotions.syncAffinity then
 		SuperPromotions.syncAffinity(player)
 	end
@@ -1383,18 +1493,21 @@ function SuperPromotions.onLogin(player)
 	local inArena = player:getStorageValue(st.inArena) == 1
 	local insideRegion = isPositionInArenaRegion(player:getPosition())
 	local killed = player:getStorageValue(st.sentinelKilled) == 1
+	local isStaff = SuperPromotions.isArenaStaff(player)
 
 	if inArena or (insideRegion and not killed) then
-		-- Desconexao/reconexao durante o duelo conta como derrota
+		-- Desconexao/reconexao durante o duelo conta como derrota (Staff nunca e kickada)
 		releaseArenasOwnedBy(player:getGuid())
 		player:setStorageValue(st.inArena, -1)
 		player:setStorageValue(st.arenaSlot, -1)
 		player:setStorageValue(st.trialFailed, -1)
 		clearSavedReturnPos(player)
-		local tPos = getSafeTemplePos(player)
-		player:teleportTo(tPos)
-		tPos:sendMagicEffect(CONST_ME_POFF)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você desconectou durante a luta na arena (considerado derrota). Retorne a Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
+		if not isStaff then
+			local tPos = getSafeTemplePos(player)
+			player:teleportTo(tPos)
+			tPos:sendMagicEffect(CONST_ME_POFF)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você desconectou durante a luta na arena (considerado derrota). Retorne a Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
+		end
 	elseif insideRegion and killed then
 		-- Saiu antes do teleporte automatico de vitoria
 		releaseArenasOwnedBy(player:getGuid())
@@ -1402,8 +1515,10 @@ function SuperPromotions.onLogin(player)
 		clearSavedReturnPos(player)
 		player:setStorageValue(st.inArena, -1)
 		player:setStorageValue(st.arenaSlot, -1)
-		player:teleportTo(dest)
-		dest:sendMagicEffect(CONST_ME_TELEPORT)
+		if not isStaff then
+			player:teleportTo(dest)
+			dest:sendMagicEffect(CONST_ME_TELEPORT)
+		end
 	elseif player:getStorageValue(st.trialFailed) == 1 then
 		player:setStorageValue(st.trialFailed, -1)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você foi derrotado na arena e retornou ao templo. Fale com Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
@@ -1439,6 +1554,9 @@ function SuperPromotions.onLogin(player)
 		end
 	end
 
+	if SuperPromotions.isSuperPromoted(player) then
+		SuperPromotions.ensureAccountDiscoveriesLoaded(player:getAccountId())
+	end
 	if SuperPromotions.sanitizePlayerQuestItems then
 		SuperPromotions.sanitizePlayerQuestItems(player)
 	end
@@ -1451,7 +1569,25 @@ function SuperPromotions.onLogin(player)
 	end
 end
 
+function SuperPromotions.ensureDiscoveryTable()
+	if not db or not db.query then
+		return
+	end
+	db.query([[
+		CREATE TABLE IF NOT EXISTS `super_promo_discoveries` (
+			`account_id` INT(11) NOT NULL,
+			`item_id` INT(11) UNSIGNED NOT NULL,
+			`vocation_id` TINYINT(3) UNSIGNED NOT NULL,
+			`discovered_at` INT(11) UNSIGNED NOT NULL,
+			PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
+			KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+			CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+	]])
+end
+
 function SuperPromotions.onStartup()
+	SuperPromotions.ensureDiscoveryTable()
 	local pos = SuperPromotions.config.npcPos
 	local existing = false
 	local specs = Game.getSpectators(pos, false, false, 3, 3, 3, 3)
@@ -1487,7 +1623,7 @@ function SuperPromotions.onGlobalTick()
 			if specs then
 				for i = 1, #specs do
 					local sp = specs[i]
-					if sp and sp:isPlayer() and sp:getGuid() ~= info.ownerGuid then
+					if sp and sp:isPlayer() and sp:getGuid() ~= info.ownerGuid and not SuperPromotions.isArenaStaff(sp) then
 						local tPos = getSafeTemplePos(sp)
 						sp:teleportTo(tPos)
 						sp:sendCancelMessage("Esta instância da Arena da Ascensão pertence a outro jogador.")
@@ -1755,6 +1891,70 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
+	[2186] = { -- Moonlight Rod
+		[13] = {
+			power = "Seiva do Luar",
+			desc = "+1 ML, +5% Terra, 14% Veneno (55/tick) e ataques regeneram 35 de Mana ao acertar (ICD 2.4s)",
+			stats = { ml = 1, earthPct = 5, poisonChance = 14, poisonDmg = 55 },
+			mechanics = {
+				{ kind = "mana_refund", id = "moonrod_13", trigger = "attack", refundMana = 35, icdMs = 2400 }
+			}
+		},
+		[14] = {
+			power = "Orvalho Lunar",
+			desc = "+1 ML, +4% Gelo, 15% Lentidão (26%) e ataques regeneram 35 de Mana ao acertar (ICD 2.2s)",
+			stats = { ml = 1, icePct = 4, frostSlowChance = 15, frostSlowPct = 26 },
+			mechanics = {
+				{ kind = "mana_refund", id = "moonrod_14", trigger = "attack", refundMana = 35, icdMs = 2200 }
+			}
+		}
+	},
+	[8920] = { -- Wand of Starstorm
+		[11] = {
+			power = "Fagulha Estelar",
+			desc = "+2 ML, +5% Energia, 12% Cadeia Elétrica (+65) e +6% dano enquanto Mana >=70%",
+			stats = { ml = 2, energyPct = 5, chainShockChance = 12, chainShockDmg = 65, highManaDmgPct = 6 }
+		},
+		[12] = {
+			power = "Chuva Estelar",
+			desc = "+2 ML, +5% Energia, +3% Siphon Mana e ataques restauram 40 de Mana com Mana <60% (ICD 2.4s)",
+			stats = { ml = 2, energyPct = 5, siphonManaPct = 3 },
+			mechanics = {
+				{ kind = "mana_refund", id = "starstorm_12", trigger = "attack", maxManaBelowPct = 60, refundMana = 40, icdMs = 2400 }
+			}
+		}
+	},
+	[29060] = { -- Wand of Darkness
+		[11] = {
+			power = "Chama Profana",
+			desc = "+2 ML, +5% Fogo e acertos em alvos queimando invocam Eco Sombrio de Morte (ICD 2.6s)",
+			stats = { ml = 2, firePct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "wanddark_11", requires = "fire", dmgType = COMBAT_DEATHDAMAGE, pctOfHit = 0.24, baseBonus = 50, maxDmg = 400, effect = CONST_ME_MORTAREA, icdMs = 2600 }
+			}
+		},
+		[12] = {
+			power = "Eclipse da Destruição",
+			desc = "+2 ML, +6% Morte, +5% Execução (HP <=30%) e 12% Maldição Sombria (60/tick)",
+			stats = { ml = 2, deathPct = 6, executePct = 5, curseChance = 12, curseDmg = 60 }
+		}
+	},
+	[32523] = { -- Deepling Fork
+		[13] = {
+			power = "Maré Abissal",
+			desc = "+2 ML, +5% Cura e conjurar curas gera Barreira Sismomarítima de 7% Max HP (ICD 8s)",
+			stats = { ml = 2, healAmpPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "deepfork_13", trigger = "on_heal", pctMaxHp = 7, durationMs = 4500, icdMs = 8000 }
+			}
+		},
+		[14] = {
+			power = "Tridente dos Mares",
+			desc = "+2 ML, +6% Gelo, +5% dano à distância (>=4 SQMs) e +7% Resistência a Gelo",
+			stats = { ml = 2, icePct = 6, sniperPct = 5, iceResPct = 7 }
+		}
+	},
+
 	-- === ESCUDOS & SPELLBOOKS ===
 	[22424] = { -- Umbral Master Spellbook
 		[11] = {
@@ -1960,6 +2160,55 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { shielding = 5, healAmpPct = 8 },
 			mechanics = {
 				{ kind = "last_stand", id = "blessedsh_18", thresholdPct = 28, hitMitigatePct = 35, barrierPct = 12, cleanse = true, icdMs = 50000, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+
+	[2520] = { -- Demon Shield
+		[11] = {
+			power = "Égide Infernal",
+			desc = "+2 ML, +3% Redução de Dano, +7% Resistência a Fogo e bloqueios liberam Contra-Braseiro de Fogo (ICD 2.2s)",
+			stats = { ml = 2, reductionPct = 3, fireResPct = 7 },
+			mechanics = {
+				{ kind = "shield_counter", id = "demonsh_11", dmgType = COMBAT_FIREDAMAGE, baseDmg = 55, scaleStat = "ml", scaleMult = 1.6, icdMs = 2200, effect = CONST_ME_HITBYFIRE }
+			}
+		},
+		[18] = {
+			power = "Bastião Demoníaco",
+			desc = "+2 Shielding, +4% Redução, +5% Resistência a Fogo e +5% Redução em Box (<=1 SQM)",
+			stats = { shielding = 2, reductionPct = 4, fireResPct = 5, boxDefPct = 5 }
+		}
+	},
+	[8902] = { -- Spellbook of Mind Control
+		[12] = {
+			power = "Domínio Psíquico",
+			desc = "+2 ML, +5% Eficiência de Mana Shield, +2% Siphon Mana e ataques restauram 40 Mana com Mana <60% (ICD 2.4s)",
+			stats = { ml = 2, manaShieldEffPct = 5, siphonManaPct = 2 },
+			mechanics = {
+				{ kind = "mana_refund", id = "mindbook_12", trigger = "attack", maxManaBelowPct = 60, refundMana = 40, icdMs = 2400 }
+			}
+		},
+		[13] = {
+			power = "Tomo da Simbiose",
+			desc = "+2 ML, +6% Cura, +5% dano contra alvos em Lentidão e +8% Potência de DoT",
+			stats = { ml = 2, healAmpPct = 6, ccAmpPct = 5, dotAmpPct = 8 }
+		}
+	},
+	[18410] = { -- Prismatic Shield
+		[16] = {
+			power = "Refração Prismática",
+			desc = "+2 Shielding, +4% Redução, +3% Esquiva e esquivar concede Barreira de 6% Max HP (ICD 7s)",
+			stats = { shielding = 2, reductionPct = 4, dodgePct = 3 },
+			mechanics = {
+				{ kind = "barrier", id = "prismsh_16", trigger = "on_dodge", pctMaxHp = 6, durationMs = 4000, icdMs = 7000 }
+			}
+		},
+		[18] = {
+			power = "Prisma Sagrado",
+			desc = "+3 Shielding, +5% Redução, +4% Reflexão e 3 bloqueios geram Barreira Sagrada de 8% Max HP",
+			stats = { shielding = 3, reductionPct = 5, reflectPct = 4 },
+			mechanics = {
+				{ kind = "charge", id = "prismsh_18", trigger = "hurt", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "barrier", barrierPct = 8, effect = CONST_ME_HOLYDAMAGE }
 			}
 		}
 	},
@@ -2182,6 +2431,49 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
+	[2400] = { -- Magic Sword
+		[17] = {
+			power = "Lâmina da Bravura",
+			desc = "+3 Sword, +4% Físico, 14% Sangramento (65/tick) e +4% Execução (HP <=30%)",
+			stats = { sword = 3, physicalPct = 4, bleedChance = 14, bleedDmg = 65, executePct = 4 }
+		},
+		[18] = {
+			power = "Fio do Valor",
+			desc = "+2 Sword, +2 Shielding, +4% Redução e 4 golpes carregam Barreira Sagrada de 8% Max HP",
+			stats = { sword = 2, shielding = 2, reductionPct = 4 },
+			mechanics = {
+				{ kind = "charge", id = "magicsword_18", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "barrier", barrierPct = 8, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[8924] = { -- Hellforged Axe
+		[17] = {
+			power = "Forja do Abismo",
+			desc = "+3 Axe, +5% Fogo, 14% Queimadura (70/tick) e golpes em alvos queimando detonam Brasa Adicional (ICD 2s)",
+			stats = { axe = 3, firePct = 5, burnChance = 14, burnDmg = 70 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "hellforged_17", requires = "fire", dmgType = COMBAT_FIREDAMAGE, pctOfHit = 0.24, baseBonus = 50, maxDmg = 410, effect = CONST_ME_HITBYFIRE, icdMs = 2000 }
+			}
+		}
+	},
+	[8925] = { -- Solar Axe
+		[18] = {
+			power = "Chama Solar",
+			desc = "+3 Axe, +14% do golpe físico convertido em Sagrado e +6% Cura recebida",
+			stats = { axe = 3, healAmpPct = 6 },
+			mechanics = {
+				{ kind = "hybrid_split", id = "solaraxe_18", fromType = COMBAT_PHYSICALDAMAGE, toType = COMBAT_HOLYDAMAGE, pct = 0.14, maxDmg = 260 }
+			}
+		}
+	},
+	[15414] = { -- Ornate Mace
+		[18] = {
+			power = "Maça Consagrada",
+			desc = "+3 Club, +20% Cura de Poções, +120 HP extra ao usar poções (ICD 8s) e +4% Redução em Box",
+			stats = { club = 3, potionAmpPct = 20, potionExtraHp = 120, boxDefPct = 4 }
+		}
+	},
+
 	-- === ARCOS & MUNICOES ===
 	[22418] = { -- Umbral Master Bow
 		[15] = {
@@ -2305,6 +2597,52 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Tempestade Diamante",
 			desc = "+4% Dano Sagrado extra em disparos e +5% dano contra alvos afetados por DoT",
 			stats = { holyProcPct = 4, dotAmpPct = 5 }
+		}
+	},
+
+	[8851] = { -- Royal Crossbow
+		[16] = {
+			power = "Virote Real",
+			desc = "+2 Distance, +10% Penetração de Armadura, +4% Físico e +6% Defesa HP Baixo",
+			stats = { distance = 2, armorPenPct = 10, physicalPct = 4, lowHpDefPct = 6 }
+		}
+	},
+	[8852] = { -- The Devileye
+		[15] = {
+			power = "Olho Purificado",
+			desc = "+3% Crit Chance, +14% Crit Damage e +6% dano à distância (>=4 SQMs) por +4% dano sofrido",
+			stats = { critChance = 3, critDamage = 14, sniperPct = 6, berserkTakenPct = 4 }
+		},
+		[16] = {
+			power = "Mira Implacável",
+			desc = "+3 Distance, +12% Penetração de Armadura e 20% de Eco Físico retardado (ICD 2.4s)",
+			stats = { distance = 3, armorPenPct = 12 },
+			mechanics = {
+				{ kind = "echo_strike", id = "devileye_16", chance = 20, pctOfHit = 0.36, dmgType = COMBAT_PHYSICALDAMAGE, delayMs = 150, icdMs = 2400, maxDmg = 430, effect = CONST_ME_HITAREA }
+			}
+		}
+	},
+	[15643] = { -- Hive Bow
+		[15] = {
+			power = "Enxame Áureo",
+			desc = "+2 Distance, +5% Sagrado, 18% Ricochete Sagrado (ICD 1.8s) e 4 disparos geram Pulso Áureo no grupo",
+			stats = { distance = 2, holyPct = 5 },
+			mechanics = {
+				{ kind = "ricochet", id = "hivebow_15", chance = 18, radius = 2, maxTargets = 2, pctOfHit = 0.36, maxDmg = 340, dmgType = COMBAT_HOLYDAMAGE, icdMs = 1800, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_FLASHARROW },
+				{ kind = "charge", id = "hivebow_chg_15", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "heal_pulse", baseDmg = 115, scaleStat = "distance", scaleMult = 1.3, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[6529] = { -- Infernal Bolt
+		[15] = {
+			power = "Fagulha Consagrada",
+			desc = "+5% Proc Sagrado, +4% Fogo e 12% Queimadura (60/tick) nos disparos",
+			stats = { holyProcPct = 5, firePct = 4, burnChance = 12, burnDmg = 60 }
+		},
+		[16] = {
+			power = "Ponta Perfurante",
+			desc = "+10% Penetração de Armadura, +4% Execução (HP <=30%) e +60 HP ao abater inimigos (ICD 1.2s)",
+			stats = { armorPenPct = 10, executePct = 4, killHealHp = 60 }
 		}
 	},
 
@@ -2448,6 +2786,31 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "shield_counter", id = "visage_18", dmgType = COMBAT_PHYSICALDAMAGE, baseDmg = 60, scaleMult = 2.2, icdMs = 2200, effect = CONST_ME_HITAREA }
 			}
+		}
+	},
+
+	[2498] = { -- Royal Helmet
+		[15] = {
+			power = "Elmo da Coroa",
+			desc = "+2 Distance, +5% Sagrado e +6% dano enquanto Mana >=70%",
+			stats = { distance = 2, holyPct = 5, highManaDmgPct = 6 }
+		},
+		[18] = {
+			power = "Comandante Real",
+			desc = "+150 Max HP, +3% Redução, +5% Cura e +6% Defesa em Box (<=1 SQM)",
+			stats = { maxHp = 150, reductionPct = 3, healAmpPct = 5, boxDefPct = 6 }
+		}
+	},
+	[15408] = { -- Depth Galea
+		[14] = {
+			power = "Elmo Abissal",
+			desc = "+1 ML, +18 Mana/s, +6% Gelo e +5% dano em alvos sob Lentidão",
+			stats = { ml = 1, manaRegen = 18, icePct = 6, ccAmpPct = 5 }
+		},
+		[16] = {
+			power = "Escafandro Blindado",
+			desc = "+150 Max HP, +4% Redução, +7% Resistência a Gelo e +6% Defesa HP Baixo",
+			stats = { maxHp = 150, reductionPct = 4, iceResPct = 7, lowHpDefPct = 6 }
 		}
 	},
 
@@ -2648,6 +3011,51 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
+	[2472] = { -- Magic Plate Armor
+		[17] = {
+			power = "Placa Sanguínea",
+			desc = "+2 Melee, +220 Max HP, +3% Life Leech e +100 HP ao abater inimigos (ICD 1.2s)",
+			stats = { melee = 2, maxHp = 220, lifeLeech = 3, killHealHp = 100 }
+		},
+		[18] = {
+			power = "Armadura Rúnica",
+			desc = "+250 Max HP, +5% Redução e sofrer dano gera Barreira Rúnica de 7% Max HP (ICD 9s)",
+			stats = { maxHp = 250, reductionPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "mpa_18", trigger = "on_hurt", pctMaxHp = 7, durationMs = 4500, icdMs = 9000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[2503] = { -- Dwarven Armor
+		[16] = {
+			power = "Cota Anã",
+			desc = "+180 Max HP, +4% Redução, +7% Resistência Física e +6% Defesa HP Baixo",
+			stats = { maxHp = 180, reductionPct = 4, physResPct = 7, lowHpDefPct = 6 }
+		},
+		[17] = {
+			power = "Aço da Montanha",
+			desc = "+160 Max HP, +3% Redução, +6% Resistência Física e +5% dano corpo a corpo (<=1 SQM)",
+			stats = { maxHp = 160, reductionPct = 3, physResPct = 6, closeRangePct = 5 }
+		}
+	},
+	[15489] = { -- Calopteryx Cape
+		[12] = {
+			power = "Asas do Vazio",
+			desc = "+1 ML, +15 Velocidade, +3% Esquiva e +6% Eficiência de Mana Shield",
+			stats = { ml = 1, speed = 15, dodgePct = 3, manaShieldEffPct = 6 }
+		},
+		[13] = {
+			power = "Casulo Quitinado",
+			desc = "+1 ML, +5% Cura, +5% Terra e +7% Resistência a Gelo",
+			stats = { ml = 1, healAmpPct = 5, earthPct = 5, iceResPct = 7 }
+		},
+		[14] = {
+			power = "Manto Quitinado",
+			desc = "+1 ML, +5% Gelo, +15 Velocidade e 18% de Lentidão (28%) ao acertar",
+			stats = { ml = 1, icePct = 5, speed = 15, frostSlowChance = 18, frostSlowPct = 28 }
+		}
+	},
+
 	-- === CALCAS ===
 	[9777] = { -- Yalahari Leg Piece
 		[11] = {
@@ -2725,6 +3133,61 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Grevas Cinéticas",
 			desc = "+2 Distance, +18 Velocidade, +5% Esquiva e +2% Esquiva extra com >=600 oz de Cap livre",
 			stats = { distance = 2, speed = 18, dodgePct = 5, capSpeedThreshold = 600, capDodgeBonus = 2 }
+		}
+	},
+
+	[2504] = { -- Dwarven Legs
+		[16] = {
+			power = "Passo de Granito",
+			desc = "+120 Max HP, +4% Redução de Dano e +6% Resistência Física",
+			stats = { maxHp = 120, reductionPct = 4, physResPct = 6 }
+		},
+		[18] = {
+			power = "Base Inabalável",
+			desc = "+2 Shielding, +3% Redução e +6% Defesa em Box (<=1 SQM)",
+			stats = { shielding = 2, reductionPct = 3, boxDefPct = 6 }
+		}
+	},
+	[11304] = { -- Zaoan Legs
+		[15] = {
+			power = "Passada Equilibrada",
+			desc = "+1 Distance, +3% Esquiva, +10 Velocidade e +4% Resistência Física",
+			stats = { distance = 1, dodgePct = 3, speed = 10, physResPct = 4 }
+		},
+		[17] = {
+			power = "Grevas do Guerreiro",
+			desc = "+2 Melee, +4% Execução (HP <=30%) e +4% Resistência Física",
+			stats = { melee = 2, executePct = 4, physResPct = 4 }
+		}
+	},
+	[15409] = { -- Depth Ocrea
+		[11] = {
+			power = "Grevas Ígneas",
+			desc = "+1 ML, +16 Mana/s, +4% Fogo e +5% dano enquanto Mana >=70%",
+			stats = { ml = 1, manaRegen = 16, firePct = 4, highManaDmgPct = 5 }
+		},
+		[12] = {
+			power = "Fluxo Submarino",
+			desc = "+1 ML, +18 Mana/s, +6% Eficiência de Mana Shield e absorver dano nele restaura 40 de Mana (ICD 2.6s)",
+			stats = { ml = 1, manaRegen = 18, manaShieldEffPct = 6 },
+			mechanics = {
+				{ kind = "mana_shield_absorb", id = "deepocrea_12", manaRestore = 40, icdMs = 2600, effect = CONST_ME_LOSEENERGY }
+			}
+		}
+	},
+	[15490] = { -- Grasshopper Legs
+		[13] = {
+			power = "Salto Silvestre",
+			desc = "+1 ML, +18 Velocidade, +5% Cura e +5% dano à distância (>=4 SQMs)",
+			stats = { ml = 1, speed = 18, healAmpPct = 5, sniperPct = 5 }
+		},
+		[15] = {
+			power = "Pernas Ágeis",
+			desc = "+20 Velocidade, +3% Esquiva e esquivar acelera +22 Speed por 2.5s e restaura 3% Mana (ICD 2.2s)",
+			stats = { speed = 20, dodgePct = 3 },
+			mechanics = {
+				{ kind = "dodge_react", id = "grasshopper_15", hasteSpeed = 22, hasteMs = 2500, manaGainPct = 3, icdMs = 2200 }
+			}
 		}
 	},
 
@@ -2825,6 +3288,34 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "echo_strike", id = "drakenboots_17", chance = 20, pctOfHit = 0.35, dmgType = COMBAT_PHYSICALDAMAGE, delayMs = 150, icdMs = 2300, maxDmg = 410, effect = CONST_ME_HITAREA }
 			}
+		}
+	},
+
+	[7891] = { -- Magma Boots
+		[11] = {
+			power = "Passo Vulcânico",
+			desc = "+12 Velocidade, +5% Fogo, 14% Queimadura (60/tick) e +5% Potência de DoT",
+			stats = { speed = 12, firePct = 5, burnChance = 14, burnDmg = 60, dotAmpPct = 5 }
+		},
+		[17] = {
+			power = "Rastro Ardente",
+			desc = "+15 Velocidade, +4% Físico e 4 golpes liberam Explosão de Fogo em área (ICD 5s)",
+			stats = { speed = 15, physicalPct = 4 },
+			mechanics = {
+				{ kind = "charge", id = "magmaboots_17", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", dmgType = COMBAT_FIREDAMAGE, baseDmg = 105, scaleStat = "melee", scaleMult = 1.4, effect = CONST_ME_FIREAREA }
+			}
+		}
+	},
+	[25412] = { -- Treader of Torment
+		[17] = {
+			power = "Marcha do Tormento",
+			desc = "+15 Velocidade, +2 Melee, +5% dano enquanto HP <=50% e +3% Life Leech",
+			stats = { speed = 15, melee = 2, lowHpOffPct = 5, lifeLeech = 3 }
+		},
+		[18] = {
+			power = "Solado de Ferro",
+			desc = "+12 Velocidade, +4% Redução de Dano, +4% Reflexão e +6% Defesa em Box",
+			stats = { speed = 12, reductionPct = 4, reflectPct = 4, boxDefPct = 6 }
 		}
 	},
 
@@ -2968,6 +3459,19 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
+	[6300] = { -- Death Ring
+		[12] = {
+			power = "Anel do Ocaso",
+			desc = "+5% Morte, +5% Execução (HP <=30%), +60 Mana ao abater e +6% Potência de DoT",
+			stats = { deathPct = 5, executePct = 5, killHealMana = 60, dotAmpPct = 6 }
+		},
+		[17] = {
+			power = "Selo da Ceifa",
+			desc = "+4% Execução, +3% Crit Chance, +80 HP ao abater e +10% Fúria por 4s ao usar poções (ICD 8s)",
+			stats = { executePct = 4, critChance = 3, killHealHp = 80, potionFuryPct = 10 }
+		}
+	},
+
 	-- === AMULETOS ===
 	[8266] = { -- Koshei's Ancient Amulet
 		[12] = {
@@ -3079,6 +3583,25 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
+	[10219] = { -- Sacred Tree Amulet
+		[13] = {
+			power = "Bênção da Árvore Sagrada",
+			desc = "+6% Cura, +5% Terra e golpe letal <30% HP ativa Último Suspiro com Barreira de 10% Max HP (ICD 50s)",
+			stats = { healAmpPct = 6, earthPct = 5 },
+			mechanics = {
+				{ kind = "last_stand", id = "sacredtree_13", thresholdPct = 30, hitMitigatePct = 30, barrierPct = 10, cleanse = true, icdMs = 50000, effect = CONST_ME_PLANTATTACK }
+			}
+		},
+		[16] = {
+			power = "Escudo de Seiva",
+			desc = "+4% Redução, +7% Resistência a Terra e sofrer dano forte gera Barreira de 6% Max HP (ICD 9s)",
+			stats = { reductionPct = 4, earthResPct = 7 },
+			mechanics = {
+				{ kind = "barrier", id = "sacredtree_16", trigger = "on_hurt", pctMaxHp = 6, durationMs = 4500, icdMs = 9000, effect = CONST_ME_GREEN_RINGS }
+			}
+		}
+	},
+
 	-- === MOCHILAS ===
 	[18394] = { -- Crystal Backpack
 		[11] = {
@@ -3177,6 +3700,19 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
+	[10522] = { -- Crown Backpack
+		[15] = {
+			power = "Mochila da Coroa",
+			desc = "Reduz peso na mochila em 15%, +15% Cura de Poções e poções purificam 1 DoT/Paralyze (ICD 8s)",
+			stats = { bagWeightReductionPct = 15, potionAmpPct = 15, potionCleanse = true }
+		},
+		[18] = {
+			power = "Provisão Real",
+			desc = "Reduz peso na mochila em 16%, +15% Cura de Poções e poções dão +120 HP e Barreira 5% Max HP (ICD 8s)",
+			stats = { bagWeightReductionPct = 16, potionAmpPct = 15, potionExtraHp = 120, potionBarrierPct = 5 }
+		}
+	},
+
 	-- === EXTRAS ===
 	[29213] = { -- Shining Sun Catcher
 		[11] = {
@@ -3231,6 +3767,39 @@ SuperPromotions.AFFINITY_ITEMS = {
 				{ kind = "charge", id = "moonmirror_18", trigger = "hurt", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "barrier", barrierPct = 8, effect = CONST_ME_HOLYDAMAGE }
 			}
 		}
+	},
+	[2361] = { -- Frozen Starlight
+		[12] = {
+			power = "Estrela do Éter",
+			desc = "+1 ML, +18 Mana/s, +4% Energia e ataques reembolsam 35 de Mana com Mana <65% (ICD 2.4s)",
+			stats = { ml = 1, manaRegen = 18, energyPct = 4 },
+			mechanics = {
+				{ kind = "mana_refund", id = "starlightf_12", trigger = "attack", maxManaBelowPct = 65, refundMana = 35, icdMs = 2400 }
+			}
+		},
+		[14] = {
+			power = "Luz Estelar Glacial",
+			desc = "+1 ML, +16 Mana/s, +5% Gelo e +6% dano enquanto Mana >=70%",
+			stats = { ml = 1, manaRegen = 16, icePct = 5, highManaDmgPct = 6 }
+		}
+	},
+	[21695] = { -- Sun Mirror
+		[11] = {
+			power = "Espelho Solar",
+			desc = "+1 ML, +5% Fogo, +5% Resistência a Fogo e Marca Solar amplifica dano em +7% por 4s (ICD 3.8s)",
+			stats = { ml = 1, firePct = 5, fireResPct = 5 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "sunmirror_11", markKind = "fire", bonusPct = 7, durationSec = 4, icdMs = 3800, effect = CONST_ME_HITBYFIRE }
+			}
+		},
+		[15] = {
+			power = "Reflexo Dourado",
+			desc = "+5% Proc Sagrado, +6% Resistência a Sagrado e acertos curam aliado próximo ou 50% em si (ICD 4.5s)",
+			stats = { holyProcPct = 5, holyResPct = 6 },
+			mechanics = {
+				{ kind = "ally_pulse", id = "sunmirror_15", trigger = "hit", radius = 4, healBase = 100, scaleStat = "distance", scaleMult = 1.1, soloFactor = 0.5, icdMs = 4500, effect = CONST_ME_HOLYAREA }
+			}
+		}
 	}
 }
 
@@ -3249,6 +3818,7 @@ SuperPromotions.AFFINITY_ALIASES = {
 	[25421] = 25422, -- Ferumbras' Staff variante weapons.xml
 	[29032] = 29212, -- Starlight Vial base
 	[29033] = 29212, -- Starlight Vial carregado
+	[6301]  = 6300,  -- Death Ring ativo
 	[29034] = 29213, -- Sun Catcher base
 	[29035] = 29213  -- Sun Catcher carregado
 }
@@ -3785,7 +4355,7 @@ function SuperPromotions.onDeath(player)
 	if player:getStorageValue(st.inArena) == 1 or isPositionInArenaRegion(player:getPosition()) then
 		player:setStorageValue(st.inArena, -1)
 		player:setStorageValue(st.arenaSlot, -1)
-		if player:getStorageValue(st.sentinelKilled) ~= 1 then
+		if not SuperPromotions.isArenaStaff(player) and player:getStorageValue(st.sentinelKilled) ~= 1 then
 			player:setStorageValue(st.trialFailed, 1)
 		end
 		clearSavedReturnPos(player)
@@ -3815,11 +4385,13 @@ function SuperPromotions.onLogout(player)
 		releaseArenasOwnedBy(player:getGuid())
 		player:setStorageValue(st.inArena, -1)
 		player:setStorageValue(st.arenaSlot, -1)
-		if player:getStorageValue(st.sentinelKilled) ~= 1 then
-			player:setStorageValue(st.trialFailed, 1)
-			player:teleportTo(getSafeTemplePos(player))
-		else
-			player:teleportTo(getSavedReturnPos(player))
+		if not SuperPromotions.isArenaStaff(player) then
+			if player:getStorageValue(st.sentinelKilled) ~= 1 then
+				player:setStorageValue(st.trialFailed, 1)
+				player:teleportTo(getSafeTemplePos(player))
+			else
+				player:teleportTo(getSavedReturnPos(player))
+			end
 		end
 		clearSavedReturnPos(player)
 	end
@@ -3829,6 +4401,20 @@ function SuperPromotions.onLogout(player)
 	SuperPromotions.combatState[pid] = nil
 	SuperPromotions.procCooldowns[pid] = nil
 	SuperPromotions.dodgeCooldowns[pid] = nil
+	local accId = player.getAccountId and player:getAccountId() or 0
+	if accId and accId > 0 then
+		local otherOnline = false
+		for _, online in ipairs(Game.getPlayers()) do
+			if online:getId() ~= pid and online:getAccountId() == accId then
+				otherOnline = true
+				break
+			end
+		end
+		if not otherOnline then
+			SuperPromotions.discoveryCache[accId] = nil
+			SuperPromotions.discoveryCacheState[accId] = nil
+		end
+	end
 end
 
 local function triggerAllyPulse(player, radius, healBase, scaleStat, scaleMult, manaAmount, soloFactor, effect)
@@ -4736,7 +5322,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								local aPos = attacker:getPosition()
 								if tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
 									defState.cds[cdKey] = nowMs + (m.icdMs or 2200)
-									local scDmg = math.floor((m.baseDmg or 55) + getScaleStatValue(target, "shielding") * (m.scaleMult or 2.2))
+									local scDmg = math.floor((m.baseDmg or 55) + getScaleStatValue(target, m.scaleStat or "shielding") * (m.scaleMult or 2.2))
 									if isPvP then scDmg = math.max(1, math.floor(scDmg * 0.5)) end
 									addEvent(triggerEchoStrike, 1, tid, attacker:getId(), scDmg, m.dmgType or COMBAT_HOLYDAMAGE, m.effect or CONST_ME_HOLYDAMAGE)
 									if m.applySlow then
@@ -4804,6 +5390,7 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	local vocId = viewer:getVocation():getId()
 	local aff = entry[vocId]
 	if aff then
+		SuperPromotions.recordAffinityDiscovery(viewer, canonicalId, vocId, aff.power)
 		local classInfo = SuperPromotions.CLASSES[vocId]
 		return string.format("\n[Afinidade Oculta - %s]: %s (%s).", classInfo.name, aff.power, aff.desc)
 	end
