@@ -1,0 +1,8 @@
+Module
+  name: game_hiddenpowers
+  description: HUD de Poderes Ocultos e procs condicionais exclusiva para Super Promovidos
+  author: OTServer
+  sandboxed: true
+  scripts: [ hiddenpowers ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -221,7 +221,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = "20261214b";
+    var WEB_ASSET_VER = "20261215b";
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -237,6 +237,9 @@
       "class_11.png", "class_12.png", "class_13.png", "class_14.png",
       "class_15.png", "class_16.png", "class_17.png", "class_18.png"
     ];
+    var hiddenPowersAssets = {};
+    var hiddenPowersFiles = ["hiddenpowers.otmod", "hiddenpowers.otui", "hiddenpowers.lua"];
+    var hiddenPowersIconBytes = null;
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
       "scrollbar.png", "arrow_horizontal.png", "arrow_vertical.png",
@@ -583,6 +586,9 @@
               "        if table.find(spellVocs, v) then return true end",
               "    end",
               "    return false",
+              "end",
+              "function Spells.getSuperPromotionState()",
+              "    return _spState",
               "end",
               "function Spells.registerSuperPromoListener(id, cb)",
               "    if type(id) == 'function' then cb = id; id = #_spListeners + 1 end",
@@ -1487,6 +1493,10 @@
         if (FS.analyzePath("/modules/game_buttons/buttons.lua").exists) {
           var bl = FS.readFile("/modules/game_buttons/buttons.lua", { encoding: "utf8" });
           bl = bl.replace(
+            "function updateOrder()",
+            "function updateOrder()\n  if not contentsPanel or not contentsPanel.buttons then return end"
+          );
+          bl = bl.replace(
             "if visibleCount > 6 and buttonsWindow:getHeight() < 30 then\n    buttonsWindow:setHeight(buttonsWindow:getHeight() + 22)\n   end",
             "local rows = math.max(1, math.ceil(visibleCount / 6))\n   local desiredHeight = 4 + (rows * 22)\n   if buttonsWindow:getHeight() < desiredHeight then\n    buttonsWindow:setHeight(desiredHeight)\n   end"
           );
@@ -1547,6 +1557,38 @@
         }
       } catch (err) {
         console.warn("Failed to inject game_superpromotion module:", err);
+      }
+
+      try {
+        if (hiddenPowersIconBytes) {
+          FS.mkdirTree("/data/images/topbuttons");
+          FS.writeFile("/data/images/topbuttons/hiddenpowers.png", hiddenPowersIconBytes);
+        }
+        if (hiddenPowersAssets["hiddenpowers.otmod"] && hiddenPowersAssets["hiddenpowers.otui"] && hiddenPowersAssets["hiddenpowers.lua"]) {
+          FS.mkdirTree("/modules/game_hiddenpowers");
+          hiddenPowersFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_hiddenpowers/" + name, hiddenPowersAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod4 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod4.indexOf("game_hiddenpowers") === -1) {
+              if (imod4.indexOf("game_cyclopedia") !== -1) {
+                imod4 = imod4.replace("- game_cyclopedia", "- game_cyclopedia\n    - game_hiddenpowers");
+              } else if (imod4.indexOf("game_shaders") !== -1) {
+                imod4 = imod4.replace("- game_shaders", "- game_shaders\n    - game_hiddenpowers");
+              } else if (imod4.indexOf("game_superpromotion") !== -1) {
+                imod4 = imod4.replace("- game_superpromotion", "- game_superpromotion\n    - game_hiddenpowers");
+              } else if (imod4.indexOf("game_huntanalyser") !== -1) {
+                imod4 = imod4.replace("- game_huntanalyser", "- game_huntanalyser\n    - game_hiddenpowers");
+              } else {
+                imod4 = imod4.replace("- game_imbuing", "- game_imbuing\n    - game_hiddenpowers");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imod4);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_hiddenpowers module:", err);
       }
     }
 
@@ -1773,6 +1815,26 @@
               .catch(function() {});
           }))).then(function() {
             removeRunDependency("superpromotion_mod");
+          });
+        },
+        function() {
+          addRunDependency("hiddenpowers_mod");
+          Promise.all(hiddenPowersFiles.map(function(name) {
+            return fetch("modules/game_hiddenpowers/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) hiddenPowersAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }).concat([
+            fetch("hiddenpowers.png?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) hiddenPowersIconBytes = new Uint8Array(buf);
+              })
+              .catch(function() {})
+          ])).then(function() {
+            removeRunDependency("hiddenpowers_mod");
           });
         },
         function() {

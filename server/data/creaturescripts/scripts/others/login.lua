@@ -90,7 +90,8 @@ local events = {
   'SuperPromoModal',
   'SuperPromoLogout',
   'SuperPromoDeath',
-  'SuperPromoOpcode'
+  'SuperPromoOpcode',
+  'HiddenPowersOpcode'
 }
  
 local function onMovementRemoveProtection(cid, oldPosition, time)

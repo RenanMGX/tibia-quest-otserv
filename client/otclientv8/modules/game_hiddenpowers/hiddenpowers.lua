@@ -1,0 +1,947 @@
+local OPCODE_HIDDEN_POWERS = 55
+local TICK_INTERVAL_MS = 100
+
+local hudWindow = nil
+local contentsPanel = nil
+local topMenuButton = nil
+local tickEvent = nil
+local currentTab = 'all'
+local chunkBuffers = {}
+
+local isSuperPromoted = false
+local state = {
+  vocId = 0,
+  vocName = '',
+  items = {},
+  stats = {},
+  activeBuffs = {},
+  buffOrder = {}
+}
+
+local buffWidgets = {}
+local condWidgets = {}
+
+local CAT_COLORS = {
+  kill = '#f59e0b',
+  def = '#38bdf8',
+  off = '#f87171',
+  charge = '#c084fc',
+  proc = '#fbbf24',
+  heal = '#4ade80',
+  util = '#60a5fa'
+}
+
+local STAT_GROUPS = {
+  {
+    title = 'Ofensivo & Crítico',
+    color = '#fca5a5',
+    entries = {
+      { key = 'ml', label = 'Magic Level', fmt = '+%d' },
+      { key = 'sword', label = 'Sword Fighting', fmt = '+%d' },
+      { key = 'axe', label = 'Axe Fighting', fmt = '+%d' },
+      { key = 'club', label = 'Club Fighting', fmt = '+%d' },
+      { key = 'distance', label = 'Distance Fighting', fmt = '+%d' },
+      { key = 'critChance', label = 'Chance Crítica', fmt = '+%d%%' },
+      { key = 'critDamage', label = 'Dano Crítico', fmt = '+%d%%' },
+      { key = 'lifeLeech', label = 'Life Leech', fmt = '+%d%%' },
+      { key = 'manaLeech', label = 'Mana Leech', fmt = '+%d%%' },
+      { key = 'siphonManaPct', label = 'Sifão de Mana', fmt = '+%d%%' },
+      { key = 'armorPenPct', label = 'Pen. Armadura', fmt = '+%d%%' },
+      { key = 'executePct', label = 'Execução (<=40%)', fmt = '+%d%%' },
+      { key = 'holyProcPct', label = 'Proc Sagrado', fmt = '+%d%%' },
+      { key = 'dotAmpPct', label = 'Dano vs DoT', fmt = '+%d%%' },
+      { key = 'ccAmpPct', label = 'Dano vs Slow', fmt = '+%d%%' },
+      { key = 'highManaDmgPct', label = 'Dano Mana >=70%', fmt = '+%d%%' },
+      { key = 'lowHpOffPct', label = 'Dano HP <=50%', fmt = '+%d%%' },
+      { key = 'sniperPct', label = 'Sniper (>=4 SQM)', fmt = '+%d%%' },
+      { key = 'closeRangePct', label = 'Curta Dist. (<=1)', fmt = '+%d%%' }
+    }
+  },
+  {
+    title = 'Elemental & Cura',
+    color = '#fbbf24',
+    entries = {
+      { key = 'firePct', label = 'Dano de Fogo', fmt = '+%d%%' },
+      { key = 'energyPct', label = 'Dano de Energia', fmt = '+%d%%' },
+      { key = 'deathPct', label = 'Dano de Death', fmt = '+%d%%' },
+      { key = 'earthPct', label = 'Dano de Terra', fmt = '+%d%%' },
+      { key = 'icePct', label = 'Dano de Gelo', fmt = '+%d%%' },
+      { key = 'holyPct', label = 'Dano Sagrado', fmt = '+%d%%' },
+      { key = 'physicalPct', label = 'Dano Físico', fmt = '+%d%%' },
+      { key = 'healAmpPct', label = 'Eficácia Cura', fmt = '+%d%%' }
+    }
+  },
+  {
+    title = 'Defesa & Resistências',
+    color = '#7dd3fc',
+    entries = {
+      { key = 'maxHp', label = 'HP Máximo', fmt = '+%d' },
+      { key = 'maxMana', label = 'MP Máximo', fmt = '+%d' },
+      { key = 'shielding', label = 'Shielding', fmt = '+%d' },
+      { key = 'reductionPct', label = 'Redução de Dano', fmt = '-%d%%' },
+      { key = 'lowHpDefPct', label = 'Def. HP <=45%', fmt = '-%d%%' },
+      { key = 'boxDefPct', label = 'Def. Melee', fmt = '-%d%%' },
+      { key = 'manaShieldEffPct', label = 'Def. Utamo Vita', fmt = '-%d%%' },
+      { key = 'dodgePct', label = 'Esquiva', fmt = '+%d%%' },
+      { key = 'reflectPct', label = 'Reflexão', fmt = '+%d%%' },
+      { key = 'berserkTakenPct', label = 'Dano Sofrido', fmt = '+%d%%', color = '#f87171' },
+      { key = 'fireResPct', label = 'Res. Fogo', fmt = '+%d%%' },
+      { key = 'iceResPct', label = 'Res. Gelo', fmt = '+%d%%' },
+      { key = 'energyResPct', label = 'Res. Energia', fmt = '+%d%%' },
+      { key = 'earthResPct', label = 'Res. Terra', fmt = '+%d%%' },
+      { key = 'deathResPct', label = 'Res. Death', fmt = '+%d%%' },
+      { key = 'holyResPct', label = 'Res. Holy', fmt = '+%d%%' },
+      { key = 'physResPct', label = 'Res. Física', fmt = '+%d%%' }
+    }
+  },
+  {
+    title = 'Utilidade, Poções & Abate',
+    color = '#86efac',
+    entries = {
+      { key = 'speed', label = 'Velocidade', fmt = '+%d' },
+      { key = 'hpRegen', label = 'Regen. Vida', fmt = '+%d/s' },
+      { key = 'manaRegen', label = 'Regen. Mana', fmt = '+%d/s' },
+      { key = 'soulRegen', label = 'Regen. Soul', fmt = '+%d/12s' },
+      { key = 'bagWeightReductionPct', label = 'Peso Backpack', fmt = '-%d%%' },
+      { key = 'potionAmpPct', label = 'Eficácia Poções', fmt = '+%d%%' },
+      { key = 'potionExtraMana', label = 'Poção +Mana', fmt = '+%d' },
+      { key = 'potionExtraHp', label = 'Poção +HP', fmt = '+%d' },
+      { key = 'potionSpeed', label = 'Poção Velocidade', fmt = '+%d' },
+      { key = 'potionBarrierPct', label = 'Poção Barreira', fmt = '%d%% HP' },
+      { key = 'potionFuryPct', label = 'Poção Fúria', fmt = '+%d%%' },
+      { key = 'potionCleanse', label = 'Poção Purificar', boolText = 'Ativo' },
+      { key = 'capSpeedThreshold', label = 'Bônus Cap', fmt = '%d oz' },
+      { key = 'killHealHp', label = 'Abate +HP', fmt = '+%d' },
+      { key = 'killHealMana', label = 'Abate +Mana', fmt = '+%d' },
+      { key = 'killHasteSpeed', label = 'Abate +Vel.', fmt = '+%d' },
+      { key = 'killSoulChance', label = 'Abate Soul', fmt = '%d%%' },
+      { key = 'bleedChance', label = 'Chance Sangrar', fmt = '%d%%' },
+      { key = 'burnChance', label = 'Chance Queimar', fmt = '%d%%' },
+      { key = 'poisonChance', label = 'Chance Veneno', fmt = '%d%%' },
+      { key = 'curseChance', label = 'Chance Maldição', fmt = '%d%%' },
+      { key = 'frostSlowChance', label = 'Chance Slow Gelo', fmt = '%d%%' },
+      { key = 'chainShockChance', label = 'Chance Choque', fmt = '%d%%' }
+    }
+  }
+}
+
+local function nowMillis()
+  if g_clock and g_clock.millis then
+    return g_clock.millis()
+  end
+  return math.floor(os.time() * 1000)
+end
+
+local function sendPayload(tbl)
+  if not g_game or not g_game.isOnline() then
+    return
+  end
+  local pg = g_game.getProtocolGame()
+  if pg and pg.sendExtendedOpcode then
+    pg:sendExtendedOpcode(OPCODE_HIDDEN_POWERS, json.encode(tbl))
+  end
+end
+
+local function utf8ToLatin1(str)
+  if type(str) ~= 'string' or #str == 0 then
+    return ''
+  end
+  local out = {}
+  local i = 1
+  local n = #str
+  while i <= n do
+    local b1 = str:byte(i)
+    if (b1 == 0xC2 or b1 == 0xC3) and i < n then
+      local b2 = str:byte(i + 1)
+      if b2 >= 0x80 and b2 <= 0xBF then
+        local cp = (b1 - 0xC0) * 64 + (b2 - 0x80)
+        if cp <= 255 then
+          out[#out + 1] = string.char(cp)
+          i = i + 2
+        else
+          out[#out + 1] = string.char(b1)
+          i = i + 1
+        end
+      else
+        out[#out + 1] = string.char(b1)
+        i = i + 1
+      end
+    else
+      out[#out + 1] = string.char(b1)
+      i = i + 1
+    end
+  end
+  return table.concat(out)
+end
+
+local function safeUpdateButtonsOrder()
+  local gb = modules and modules.game_buttons
+  if gb and gb.updateOrder and gb.contentsPanel and gb.contentsPanel.buttons then
+    pcall(gb.updateOrder)
+  end
+end
+
+local function countActiveBuffs()
+  local n = 0
+  for _ in pairs(state.activeBuffs) do
+    n = n + 1
+  end
+  return n
+end
+
+local function formatSeconds(ms)
+  local sec = math.max(0, ms) / 1000
+  if sec >= 10 then
+    return string.format('%ds', math.ceil(sec))
+  end
+  return string.format('%.1fs', sec)
+end
+
+local function updateBuffCardVisual(widget, buff, nowMs)
+  if not widget or not buff then return end
+  local remMs = math.max(0, buff.expiresAt - nowMs)
+  local dur = math.max(1, buff.dur or 1)
+  local ratio = math.max(0, math.min(1, remMs / dur))
+
+  local titleText = buff.name or buff.k
+  if buff.stacks and buff.stacks > 0 and buff.maxStacks and buff.maxStacks > 0 then
+    titleText = string.format('%s [%d/%d]', titleText, buff.stacks, buff.maxStacks)
+  end
+  local titleLbl = widget:getChildById('buffTitle')
+  if titleLbl then
+    titleLbl:setText(titleText)
+  end
+
+  local timerText = formatSeconds(remMs)
+  local timerLbl = widget:getChildById('buffTimer')
+  if timerLbl then
+    timerLbl:setText(timerText)
+  end
+  local infoText = (buff.info and #buff.info > 0) and buff.info or 'Efeito ativo'
+  local infoLbl = widget:getChildById('buffInfo')
+  if infoLbl then
+    infoLbl:setText(infoText)
+  end
+  if widget.setTooltip then
+    widget:setTooltip(titleText .. '\n' .. infoText .. ' (' .. timerText .. ')')
+  end
+
+  local track = widget:getChildById('timerTrack')
+  local fill = track and track:getChildById('timerFill')
+  if track and fill then
+    local color = CAT_COLORS[buff.cat] or '#fbbf24'
+    fill:setBackgroundColor(color)
+    local tw = track:getWidth()
+    if not tw or tw <= 6 then
+      tw = 152
+    end
+    local usable = math.max(0, tw - 2)
+    fill:setWidth(math.max(2, math.floor(usable * ratio)))
+  end
+end
+
+local function getConditionalSnapshots()
+  local list = {}
+  local st = state.stats or {}
+  local player = g_game and g_game.getLocalPlayer and g_game.getLocalPlayer() or nil
+
+  if (tonumber(st.capSpeedThreshold) or 0) > 0 then
+    local active = st.capBonusActive == true
+    local bonusParts = {}
+    if (tonumber(st.capSpeedBonus) or 0) > 0 then
+      bonusParts[#bonusParts + 1] = '+' .. tostring(st.capSpeedBonus) .. ' Vel'
+    end
+    if (tonumber(st.capDodgeBonus) or 0) > 0 then
+      bonusParts[#bonusParts + 1] = '+' .. tostring(st.capDodgeBonus) .. '% Esq'
+    end
+    list[#list + 1] = {
+      id = 'cap',
+      label = string.format('Cap >= %d oz', tonumber(st.capSpeedThreshold) or 0),
+      active = active,
+      activeText = #bonusParts > 0 and table.concat(bonusParts, ' ') or 'ATIVO',
+      inactiveText = 'Inativo',
+      color = '#86efac'
+    }
+  end
+
+  if (tonumber(st.lowHpDefPct) or 0) > 0 then
+    local active = false
+    if player and player:getMaxHealth() > 0 then
+      active = player:getHealth() <= math.floor(player:getMaxHealth() * 0.45)
+    end
+    list[#list + 1] = {
+      id = 'lowHpDef',
+      label = 'HP <= 45% (Def.)',
+      active = active,
+      activeText = '-' .. tostring(st.lowHpDefPct) .. '% Dano',
+      inactiveText = 'Inativo',
+      color = '#38bdf8'
+    }
+  end
+
+  if (tonumber(st.lowHpOffPct) or 0) > 0 then
+    local active = false
+    if player and player:getMaxHealth() > 0 then
+      active = player:getHealth() <= math.floor(player:getMaxHealth() * 0.50)
+    end
+    list[#list + 1] = {
+      id = 'lowHpOff',
+      label = 'HP <= 50% (Ofens.)',
+      active = active,
+      activeText = '+' .. tostring(st.lowHpOffPct) .. '% Dano',
+      inactiveText = 'Inativo',
+      color = '#f87171'
+    }
+  end
+
+  if (tonumber(st.highManaDmgPct) or 0) > 0 then
+    local active = false
+    if player and player:getMaxMana() > 0 then
+      active = player:getMana() >= math.floor(player:getMaxMana() * 0.70)
+    end
+    list[#list + 1] = {
+      id = 'highMana',
+      label = 'Mana >= 70%',
+      active = active,
+      activeText = '+' .. tostring(st.highManaDmgPct) .. '% Dano',
+      inactiveText = 'Inativo',
+      color = '#60a5fa'
+    }
+  end
+
+  if (tonumber(st.manaShieldEffPct) or 0) > 0 then
+    local active = false
+    if player and PlayerStates and PlayerStates.ManaShield then
+      active = player:hasState(PlayerStates.ManaShield)
+    end
+    list[#list + 1] = {
+      id = 'manaShield',
+      label = 'Utamo Vita',
+      active = active,
+      activeText = '-' .. tostring(st.manaShieldEffPct) .. '% Dano',
+      inactiveText = 'Inativo',
+      color = '#c084fc'
+    }
+  end
+
+  return list
+end
+
+local function updateConditionalsOnly()
+  if not contentsPanel then return end
+  local conds = getConditionalSnapshots()
+  for _, c in ipairs(conds) do
+    local row = condWidgets[c.id]
+    if row then
+      local val = row:getChildById('value')
+      if val then
+        val:setText(c.active and c.activeText or c.inactiveText)
+        val:setColor(c.active and c.color or '#6b7280')
+      end
+    end
+  end
+end
+
+local function updateLayoutGeometry()
+  if not contentsPanel then return end
+  local tabBar = contentsPanel and contentsPanel:getChildById('tabBar')
+  local statsBtn = tabBar and tabBar:getChildById('tabStatsBtn')
+  if statsBtn then
+    statsBtn:setText('Bônus')
+  end
+  local tabContent = contentsPanel:getChildById('tabContent')
+  local activePanel = tabContent:getChildById('activePanel')
+  local statsPanel = tabContent:getChildById('statsPanel')
+
+  local activeCount = countActiveBuffs()
+  local condCount = #getConditionalSnapshots()
+
+  if currentTab == 'active' then
+    statsPanel:hide()
+    activePanel:show()
+    local totalH = tabContent:getHeight()
+    if not totalH or totalH < 80 then totalH = 180 end
+    activePanel:setHeight(totalH)
+  elseif currentTab == 'stats' then
+    activePanel:hide()
+    activePanel:setHeight(0)
+    statsPanel:setMarginTop(0)
+    statsPanel:show()
+  else
+    statsPanel:setMarginTop(4)
+    statsPanel:show()
+    activePanel:show()
+    local contentH = 22
+    if activeCount > 0 then
+      contentH = contentH + (activeCount * 39)
+    else
+      contentH = contentH + 18
+    end
+    if condCount > 0 then
+      contentH = contentH + (condCount * 19) + 4
+    end
+    local maxH = math.max(96, math.floor((tabContent:getHeight() or 210) * 0.52))
+    activePanel:setHeight(math.min(maxH, math.max(44, contentH)))
+  end
+end
+
+local function updateTabButtons()
+  if not contentsPanel then return end
+  local tabBar = contentsPanel:getChildById('tabBar')
+  local activeBtn = tabBar:getChildById('tabActiveBtn')
+  local cnt = countActiveBuffs()
+  if activeBtn then
+    activeBtn:setText(cnt > 0 and string.format('Ativos (%d)', cnt) or tr('Ativos'))
+  end
+  local map = {
+    all = 'tabAllBtn',
+    active = 'tabActiveBtn',
+    stats = 'tabStatsBtn'
+  }
+  for k, id in pairs(map) do
+    local b = tabBar:getChildById(id)
+    if b then
+      b:setOn(currentTab == k)
+    end
+  end
+end
+
+local function rebuildActiveList()
+  if not contentsPanel then return end
+  local activeScroll = contentsPanel:getChildById('tabContent'):getChildById('activePanel'):getChildById('activeScroll')
+  activeScroll:destroyChildren()
+  buffWidgets = {}
+  condWidgets = {}
+
+  local nowMs = nowMillis()
+  local ordered = {}
+  for k, buff in pairs(state.activeBuffs) do
+    if buff.expiresAt > nowMs then
+      ordered[#ordered + 1] = buff
+    else
+      state.activeBuffs[k] = nil
+    end
+  end
+  table.sort(ordered, function(a, b)
+    if a.startedAt ~= b.startedAt then
+      return (a.startedAt or 0) > (b.startedAt or 0)
+    end
+    return tostring(a.k) < tostring(b.k)
+  end)
+
+  local title = g_ui.createWidget('HiddenPowerSectionTitle', activeScroll)
+  title:setText('PROCS & BUFFS (' .. #ordered .. ')')
+
+  if #ordered == 0 then
+    local empty = g_ui.createWidget('Label', activeScroll)
+    empty:setText('Sem procs ativos no momento.')
+    empty:setColor('#9aa4b2')
+    empty:setFont('verdana-11px-rounded')
+    empty:setHeight(16)
+  else
+    for _, buff in ipairs(ordered) do
+      local card = g_ui.createWidget('HiddenPowerBuffCard', activeScroll)
+      local track = card:getChildById('timerTrack')
+      if track then
+        track.onGeometryChange = function()
+          if state.activeBuffs[buff.k] then
+            updateBuffCardVisual(card, state.activeBuffs[buff.k], nowMillis())
+          end
+        end
+      end
+      updateBuffCardVisual(card, buff, nowMs)
+      buffWidgets[buff.k] = card
+    end
+  end
+
+  local conds = getConditionalSnapshots()
+  if #conds > 0 then
+    local cTitle = g_ui.createWidget('HiddenPowerSectionTitle', activeScroll)
+    cTitle:setText('CONDIÇÕES PASSIVAS')
+    cTitle:setColor('#93c5fd')
+    for _, c in ipairs(conds) do
+      local row = g_ui.createWidget('HiddenPowerCondRow', activeScroll)
+      row:getChildById('label'):setText(c.label)
+      local val = row:getChildById('value')
+      val:setText(c.active and c.activeText or c.inactiveText)
+      val:setColor(c.active and c.color or '#6b7280')
+      condWidgets[c.id] = row
+    end
+  end
+
+  updateTabButtons()
+  updateLayoutGeometry()
+end
+
+local function rebuildStatsList()
+  if not contentsPanel then return end
+  local statusBar = contentsPanel:getChildById('statusBar')
+  local classLbl = statusBar:getChildById('classLabel')
+  local countLbl = statusBar:getChildById('itemCountLabel')
+
+  local items = state.items or {}
+  classLbl:setText((state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe')
+  countLbl:setText(string.format('%d %s', #items, #items == 1 and 'item' or 'itens'))
+
+  if #items > 0 then
+    local tipLines = { 'Poderes Ocultos Ativos (' .. #items .. '):' }
+    for _, it in ipairs(items) do
+      tipLines[#tipLines + 1] = string.format('- %s: %s', tostring(it.name or it.id), tostring(it.power or ''))
+    end
+    statusBar:setTooltip(table.concat(tipLines, '\n'))
+  else
+    statusBar:setTooltip('Nenhum equipamento com Poder Oculto equipado.')
+  end
+
+  local statsScroll = contentsPanel:getChildById('tabContent'):getChildById('statsPanel'):getChildById('statsScroll')
+  statsScroll:destroyChildren()
+
+  local st = state.stats or {}
+  local anyStat = false
+
+  for _, grp in ipairs(STAT_GROUPS) do
+    local rows = {}
+    for _, ent in ipairs(grp.entries) do
+      local val = st[ent.key]
+      if ent.boolText then
+        if val == true then
+          rows[#rows + 1] = { label = ent.label, text = ent.boolText, color = ent.color or grp.color }
+        end
+      elseif type(val) == 'number' and val ~= 0 then
+        local txt = string.format(ent.fmt, val)
+        if ent.key == 'speed' and st.capBonusActive and (tonumber(st.capSpeedBonus) or 0) > 0 then
+          txt = string.format('+%d (+%d)', val, tonumber(st.capSpeedBonus) or 0)
+        elseif ent.key == 'dodgePct' and st.capBonusActive and (tonumber(st.capDodgeBonus) or 0) > 0 then
+          txt = string.format('+%d%% (+%d%%)', val, tonumber(st.capDodgeBonus) or 0)
+        end
+        rows[#rows + 1] = { label = ent.label, text = txt, color = ent.color or grp.color }
+      end
+    end
+    if #rows > 0 then
+      anyStat = true
+      local sec = g_ui.createWidget('HiddenPowerSectionTitle', statsScroll)
+      sec:setText(grp.title)
+      sec:setColor(grp.color)
+      for _, r in ipairs(rows) do
+        local row = g_ui.createWidget('HiddenPowerStatRow', statsScroll)
+        row:getChildById('label'):setText(r.label)
+        local valW = row:getChildById('value')
+        valW:setText(r.text)
+        valW:setColor(r.color)
+      end
+    end
+  end
+
+  if not anyStat then
+    local empty = g_ui.createWidget('Label', statsScroll)
+    empty:setText('Nenhum bônus ativo.')
+    empty:setColor('#9aa4b2')
+    empty:setFont('verdana-11px-rounded')
+    empty:setHeight(16)
+  end
+
+  if #items > 0 then
+    local itemTitle = g_ui.createWidget('HiddenPowerSectionTitle', statsScroll)
+    itemTitle:setText('ITENS DESPERTADOS (' .. #items .. ')')
+    itemTitle:setColor('#fde68a')
+    for _, it in ipairs(items) do
+      local row = g_ui.createWidget('HiddenPowerItemRow', statsScroll)
+      local icon = row:getChildById('itemIcon')
+      if icon then
+        icon:setItemId(tonumber(it.cid) or tonumber(it.id) or 0)
+      end
+      row:getChildById('itemPower'):setText(tostring(it.power or 'Poder Oculto'))
+      row:getChildById('itemName'):setText(tostring(it.name or ('ID ' .. tostring(it.id))))
+    end
+  end
+end
+
+local function stopTick()
+  if tickEvent then
+    removeEvent(tickEvent)
+    tickEvent = nil
+  end
+end
+
+local function onTick()
+  if not isSuperPromoted then
+    stopTick()
+    return
+  end
+
+  local nowMs = nowMillis()
+  local expiredAny = false
+  for k, buff in pairs(state.activeBuffs) do
+    if nowMs >= buff.expiresAt then
+      state.activeBuffs[k] = nil
+      expiredAny = true
+    elseif hudWindow and hudWindow:isVisible() and buffWidgets[k] then
+      updateBuffCardVisual(buffWidgets[k], buff, nowMs)
+    end
+  end
+
+  if expiredAny then
+    rebuildActiveList()
+  end
+
+  if next(state.activeBuffs) == nil then
+    stopTick()
+  end
+end
+
+local function ensureTickRunning()
+  if tickEvent or not isSuperPromoted or next(state.activeBuffs) == nil then
+    return
+  end
+  tickEvent = cycleEvent(onTick, TICK_INTERVAL_MS)
+end
+
+local function applySuperVisibility(enable)
+  isSuperPromoted = (enable == true)
+  if not topMenuButton or not hudWindow then return end
+
+  if isSuperPromoted then
+    topMenuButton:show()
+    safeUpdateButtonsOrder()
+    local wasClosed = hudWindow:getSettings('closed')
+    if wasClosed ~= true then
+      hudWindow:open(true)
+      topMenuButton:setOn(true)
+    else
+      hudWindow:close(true)
+      topMenuButton:setOn(false)
+    end
+  else
+    stopTick()
+    state.activeBuffs = {}
+    state.items = {}
+    state.stats = {}
+    hudWindow:close(true)
+    topMenuButton:setOn(false)
+    topMenuButton:hide()
+    safeUpdateButtonsOrder()
+  end
+end
+
+local function upsertBuff(evt, skipRebuild)
+  if type(evt) ~= 'table' or not evt.k then
+    return false
+  end
+  local k = tostring(evt.k)
+  local dur = math.max(0, tonumber(evt.dur) or 0)
+  local rem = (evt.rem ~= nil) and math.max(0, tonumber(evt.rem) or 0) or dur
+  if dur <= 0 or rem <= 0 then
+    local existed = state.activeBuffs[k] ~= nil
+    state.activeBuffs[k] = nil
+    if not skipRebuild and existed then
+      rebuildActiveList()
+    end
+    return existed
+  end
+
+  local nowMs = nowMillis()
+  local existing = state.activeBuffs[k]
+  local needRebuild = (existing == nil)
+  state.activeBuffs[k] = {
+    k = k,
+    name = utf8ToLatin1(tostring(evt.name or (existing and existing.name) or k)),
+    info = utf8ToLatin1(tostring(evt.info or '')),
+    cat = tostring(evt.cat or (existing and existing.cat) or 'proc'),
+    dur = dur,
+    startedAt = existing and existing.startedAt or nowMs,
+    expiresAt = nowMs + rem,
+    stacks = tonumber(evt.stacks) or 0,
+    maxStacks = tonumber(evt.maxStacks) or 0,
+    val = tonumber(evt.val)
+  }
+
+  ensureTickRunning()
+  if not skipRebuild then
+    if needRebuild or not buffWidgets[k] then
+      rebuildActiveList()
+    else
+      updateBuffCardVisual(buffWidgets[k], state.activeBuffs[k], nowMs)
+    end
+  end
+  return true
+end
+
+local function handleDecodedMessage(data)
+  if type(data) ~= 'table' then
+    return
+  end
+
+  if data.t == 's' then
+    if data.super ~= true then
+      applySuperVisibility(false)
+      return
+    end
+    state.vocId = tonumber(data.vocId) or 0
+    state.vocName = utf8ToLatin1(tostring(data.vocName or ''))
+    state.items = {}
+    if type(data.items) == 'table' then
+      for _, it in ipairs(data.items) do
+        if type(it) == 'table' then
+          state.items[#state.items + 1] = {
+            id = tonumber(it.id) or 0,
+            cid = tonumber(it.cid) or 0,
+            name = utf8ToLatin1(tostring(it.name or '')),
+            power = utf8ToLatin1(tostring(it.power or ''))
+          }
+        end
+      end
+    end
+    state.stats = type(data.stats) == 'table' and data.stats or {}
+
+    local nowMs = nowMillis()
+    local nextBuffs = {}
+    -- Preserva buffs locais ainda vivos se nao houver conflito, e concilia os recebidos do servidor
+    for k, b in pairs(state.activeBuffs) do
+      if b.expiresAt > nowMs and k:sub(1, 7) ~= 'charge:' and k ~= 'barrier' and k ~= 'potion_fury' and k ~= 'last_stand' then
+        nextBuffs[k] = b
+      end
+    end
+    state.activeBuffs = nextBuffs
+    if type(data.buffs) == 'table' then
+      for _, b in ipairs(data.buffs) do
+        upsertBuff(b, true)
+      end
+    end
+
+    applySuperVisibility(true)
+    rebuildStatsList()
+    rebuildActiveList()
+    ensureTickRunning()
+  elseif data.t == 'b' then
+    if not isSuperPromoted then
+      return
+    end
+    upsertBuff(data, false)
+  elseif data.t == 'u' then
+    if not isSuperPromoted or not data.k then
+      return
+    end
+    local k = tostring(data.k)
+    local existing = state.activeBuffs[k]
+    if existing then
+      local rem = tonumber(data.rem)
+      if rem ~= nil then
+        if rem <= 0 then
+          state.activeBuffs[k] = nil
+          rebuildActiveList()
+          return
+        end
+        existing.expiresAt = nowMillis() + rem
+      end
+      if data.info ~= nil then
+        existing.info = utf8ToLatin1(tostring(data.info))
+      end
+      if data.val ~= nil then
+        existing.val = tonumber(data.val)
+      end
+      if buffWidgets[k] then
+        updateBuffCardVisual(buffWidgets[k], existing, nowMillis())
+      end
+    end
+  elseif data.t == 'c' then
+    if not isSuperPromoted then
+      return
+    end
+    state.stats = state.stats or {}
+    state.stats.capBonusActive = (data.capActive == true)
+    rebuildStatsList()
+    updateConditionalsOnly()
+  elseif data.t == 'clear' then
+    state.activeBuffs = {}
+    stopTick()
+    if isSuperPromoted then
+      rebuildActiveList()
+    end
+  end
+end
+
+local function reassembleChunk(buffer)
+  if type(buffer) ~= 'string' or buffer:sub(1, 2) ~= 'C|' then
+    return buffer
+  end
+  local seqStr, idxStr, totalStr, part = buffer:match('^C|(%d+)|(%d+)|(%d+)|(.*)$')
+  local seq = tonumber(seqStr)
+  local idx = tonumber(idxStr)
+  local total = tonumber(totalStr)
+  if not seq or not idx or not total or total < 1 or idx < 1 or idx > total then
+    return nil
+  end
+  local entry = chunkBuffers[seq]
+  if not entry then
+    local count = 0
+    for _ in pairs(chunkBuffers) do count = count + 1 end
+    if count >= 4 then chunkBuffers = {} end
+    entry = { total = total, received = 0, parts = {} }
+    chunkBuffers[seq] = entry
+  end
+  if entry.parts[idx] == nil then
+    entry.parts[idx] = part
+    entry.received = entry.received + 1
+  end
+  if entry.received >= entry.total then
+    chunkBuffers[seq] = nil
+    local merged = {}
+    for i = 1, entry.total do
+      merged[#merged + 1] = entry.parts[i] or ''
+    end
+    return table.concat(merged)
+  end
+  return nil
+end
+
+local function onExtendedOpcode(protocol, opcode, buffer)
+  if opcode ~= OPCODE_HIDDEN_POWERS then
+    return
+  end
+  local fullBuffer = reassembleChunk(buffer)
+  if not fullBuffer then
+    return
+  end
+  local ok, data = pcall(json.decode, fullBuffer)
+  if ok and type(data) == 'table' then
+    handleDecodedMessage(data)
+  end
+end
+
+local function onSuperPromoSync(spState, rawData)
+  if type(spState) ~= 'table' then return end
+  local sid = tonumber(spState.superId) or 0
+  if sid >= 11 and sid <= 18 then
+    if not isSuperPromoted then
+      sendPayload({ action = 'hello' })
+    end
+  elseif isSuperPromoted then
+    applySuperVisibility(false)
+  end
+end
+
+local function onLocalConditionCheck()
+  if isSuperPromoted and hudWindow and hudWindow:isVisible() then
+    updateConditionalsOnly()
+  end
+end
+
+local function onGameStart()
+  chunkBuffers = {}
+  state.activeBuffs = {}
+  state.items = {}
+  state.stats = {}
+  applySuperVisibility(false)
+  local sp = Spells or (modules.gamelib and modules.gamelib.Spells)
+  local vocId = 0
+  if sp and sp.getSuperPromotionState then
+    local st = sp.getSuperPromotionState()
+    vocId = st and tonumber(st.superId) or 0
+  elseif sp and sp.getEffectivePrimaryVocationId then
+    vocId = tonumber(sp.getEffectivePrimaryVocationId()) or 0
+  end
+  if vocId >= 11 and vocId <= 18 then
+    sendPayload({ action = 'hello' })
+  end
+end
+
+local function onGameEnd()
+  chunkBuffers = {}
+  applySuperVisibility(false)
+end
+
+function init()
+  ProtocolGame.registerExtendedOpcode(OPCODE_HIDDEN_POWERS, onExtendedOpcode)
+  connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  connect(LocalPlayer, {
+    onHealthChange = onLocalConditionCheck,
+    onManaChange = onLocalConditionCheck,
+    onStatesChange = onLocalConditionCheck
+  })
+
+  if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
+    local okBtn, btn = pcall(
+      modules.client_topmenu.addRightGameToggleButton,
+      'hiddenPowersButton',
+      'Poderes Ocultos',
+      '/images/topbuttons/hiddenpowers',
+      toggle
+    )
+    if okBtn and btn then
+      topMenuButton = btn
+      topMenuButton:setOn(false)
+      topMenuButton:hide()
+    end
+  end
+
+  hudWindow = g_ui.loadUI('hiddenpowers', modules.game_interface.getRightPanel())
+  hudWindow:setup()
+  hudWindow:close(true)
+
+  contentsPanel = hudWindow:getChildById('contentsPanel')
+  local tabContent = contentsPanel:getChildById('tabContent')
+  if tabContent then
+    tabContent.onGeometryChange = function()
+      updateLayoutGeometry()
+    end
+  end
+
+  local sp = Spells or (modules.gamelib and modules.gamelib.Spells)
+  if sp and sp.registerSuperPromoListener then
+    sp.registerSuperPromoListener('game_hiddenpowers', onSuperPromoSync)
+  end
+
+  if g_game.isOnline() then
+    onGameStart()
+  end
+end
+
+function terminate()
+  stopTick()
+  disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  disconnect(LocalPlayer, {
+    onHealthChange = onLocalConditionCheck,
+    onManaChange = onLocalConditionCheck,
+    onStatesChange = onLocalConditionCheck
+  })
+  pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_HIDDEN_POWERS)
+
+  if hudWindow then
+    hudWindow:destroy()
+    hudWindow = nil
+  end
+  if topMenuButton then
+    topMenuButton:destroy()
+    topMenuButton = nil
+  end
+  buffWidgets = {}
+  condWidgets = {}
+end
+
+function onMiniWindowClose()
+  if topMenuButton then
+    topMenuButton:setOn(false)
+  end
+end
+
+function toggle()
+  if not isSuperPromoted or not hudWindow or not topMenuButton then
+    return
+  end
+  if topMenuButton:isOn() then
+    hudWindow:close()
+    topMenuButton:setOn(false)
+  else
+    hudWindow:open()
+    topMenuButton:setOn(true)
+    sendPayload({ action = 'sync' })
+    rebuildActiveList()
+    rebuildStatsList()
+  end
+end
+
+function selectTab(tabName)
+  currentTab = tabName or 'all'
+  updateTabButtons()
+  updateLayoutGeometry()
+end

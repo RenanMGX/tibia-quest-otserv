@@ -15,6 +15,7 @@ SuperPromotions.config = {
 	summonCooldownSec = 60,
 	sentinelTimeoutMs = 5 * 60 * 1000,
 	opcode = 54,
+	affinityHudOpcode = 55,
 	modalSelectId = 7950,
 	modalConfirmId = 7951,
 	buttons = {
@@ -1425,6 +1426,152 @@ local function delayedClientSync(playerId)
 	end
 end
 
+SuperPromotions.hudChunkSeq = SuperPromotions.hudChunkSeq or 0
+local HUD_CHUNK_SIZE = 3800
+
+local function hudJsonEscape(str)
+	str = tostring(str or "")
+	local out = {}
+	for i = 1, #str do
+		local b = str:byte(i)
+		if b == 92 then
+			out[#out + 1] = "\\\\"
+		elseif b == 34 then
+			out[#out + 1] = '\\"'
+		elseif b == 10 then
+			out[#out + 1] = "\\n"
+		elseif b == 13 then
+			out[#out + 1] = "\\r"
+		elseif b == 9 then
+			out[#out + 1] = "\\t"
+		elseif b < 32 then
+			-- ignorar caracteres de controle
+		elseif b >= 128 then
+			out[#out + 1] = string.format("\\u%04x", b)
+		else
+			out[#out + 1] = string.char(b)
+		end
+	end
+	return '"' .. table.concat(out) .. '"'
+end
+
+local function hudJsonEncode(val)
+	local t = type(val)
+	if t == "nil" then
+		return "null"
+	elseif t == "boolean" then
+		return val and "true" or "false"
+	elseif t == "number" then
+		if val ~= val or val == math.huge or val == -math.huge then
+			return "0"
+		end
+		return tostring(math.floor(val) == val and math.floor(val) or val)
+	elseif t == "string" then
+		return hudJsonEscape(val)
+	elseif t == "table" then
+		local isArray = true
+		local maxIdx = 0
+		for k, _ in pairs(val) do
+			if type(k) ~= "number" or k < 1 or math.floor(k) ~= k then
+				isArray = false
+				break
+			end
+			if k > maxIdx then
+				maxIdx = k
+			end
+		end
+		if isArray and maxIdx > 0 then
+			local parts = {}
+			for i = 1, maxIdx do
+				parts[i] = hudJsonEncode(val[i])
+			end
+			return "[" .. table.concat(parts, ",") .. "]"
+		else
+			local parts = {}
+			for k, v in pairs(val) do
+				if v ~= nil then
+					parts[#parts + 1] = hudJsonEscape(tostring(k)) .. ":" .. hudJsonEncode(v)
+				end
+			end
+			return "{" .. table.concat(parts, ",") .. "}"
+		end
+	end
+	return "null"
+end
+
+local function sendHudOpcode(player, tbl)
+	if not player or not player:isPlayer() or not player.sendExtendedOpcode then
+		return false
+	end
+	if not player:isUsingOtClient() then
+		return false
+	end
+	local payload = hudJsonEncode(tbl)
+	local opcode = SuperPromotions.config.affinityHudOpcode
+	if #payload <= HUD_CHUNK_SIZE then
+		return player:sendExtendedOpcode(opcode, payload)
+	end
+	SuperPromotions.hudChunkSeq = (SuperPromotions.hudChunkSeq % 1000000) + 1
+	local seq = SuperPromotions.hudChunkSeq
+	local total = math.ceil(#payload / HUD_CHUNK_SIZE)
+	for idx = 1, total do
+		local s = (idx - 1) * HUD_CHUNK_SIZE + 1
+		local e = math.min(idx * HUD_CHUNK_SIZE, #payload)
+		local frame = string.format("C|%d|%d|%d|%s", seq, idx, total, payload:sub(s, e))
+		if not player:sendExtendedOpcode(opcode, frame) then
+			return false
+		end
+	end
+	return true
+end
+
+function SuperPromotions.sendAffinityHudReset(player)
+	if not player or not player:isPlayer() or not player:isUsingOtClient() then
+		return false
+	end
+	return sendHudOpcode(player, { t = "s", super = false })
+end
+
+function SuperPromotions.sendAffinityHudClear(player)
+	if not player or not SuperPromotions.isSuperPromoted(player) then
+		return false
+	end
+	return sendHudOpcode(player, { t = "clear" })
+end
+
+local function sendAffinityHudBuff(player, evt)
+	if not player or not SuperPromotions.isSuperPromoted(player) or type(evt) ~= "table" then
+		return false
+	end
+	local payload = {
+		t = "b",
+		k = evt.k,
+		name = evt.name,
+		info = evt.info or "",
+		dur = math.max(0, math.floor(tonumber(evt.dur) or 0)),
+		cat = evt.cat or "proc"
+	}
+	if evt.rem ~= nil then payload.rem = math.max(0, math.floor(tonumber(evt.rem) or 0)) end
+	if evt.stacks and evt.stacks > 0 then payload.stacks = evt.stacks end
+	if evt.maxStacks and evt.maxStacks > 0 then payload.maxStacks = evt.maxStacks end
+	if evt.val ~= nil then payload.val = math.max(0, math.floor(tonumber(evt.val) or 0)) end
+	return sendHudOpcode(player, payload)
+end
+
+local function sendAffinityHudUpdate(player, evt)
+	if not player or not SuperPromotions.isSuperPromoted(player) or type(evt) ~= "table" then
+		return false
+	end
+	local payload = {
+		t = "u",
+		k = evt.k,
+		val = evt.val,
+		info = evt.info,
+		rem = evt.rem
+	}
+	return sendHudOpcode(player, payload)
+end
+
 local function parseOpcodeBuffer(buffer)
 	local out = {}
 	if type(buffer) ~= "string" or #buffer == 0 then
@@ -1566,6 +1713,14 @@ function SuperPromotions.onLogin(player)
 	if player and player:isUsingOtClient() then
 		SuperPromotions.syncClientVocation(player)
 		addEvent(delayedClientSync, 400, player:getId())
+		if SuperPromotions.isSuperPromoted(player) then
+			addEvent(function(pid)
+				local p = Player(pid)
+				if p and SuperPromotions.isSuperPromoted(p) then
+					SuperPromotions.syncAffinity(p, true)
+				end
+			end, 450, player:getId())
+		end
 	end
 end
 
@@ -3839,7 +3994,7 @@ local function getCombatState(pid)
 		st = {
 			cds = {},
 			stacks = {},
-			barrier = { amount = 0, untilMs = 0 },
+			barrier = { amount = 0, untilMs = 0, durationMs = 4500 },
 			lastActiveCombatMs = 0,
 			lastSigCheckMs = 0,
 			lastSoulTickAt = 0,
@@ -3945,8 +4100,18 @@ local function grantBarrier(player, amount, durationMs)
 	if nextAmt <= current and st.barrier.untilMs >= nowMs then
 		return 0
 	end
+	local durMs = durationMs or 4500
 	st.barrier.amount = nextAmt
-	st.barrier.untilMs = nowMs + (durationMs or 4500)
+	st.barrier.untilMs = nowMs + durMs
+	st.barrier.durationMs = durMs
+	sendAffinityHudBuff(player, {
+		k = "barrier",
+		name = "Barreira de Absorção",
+		info = nextAmt .. " HP",
+		dur = durMs,
+		val = nextAmt,
+		cat = "def"
+	})
 	return nextAmt
 end
 
@@ -4113,7 +4278,7 @@ local function applyClassPassives(acc, pStats)
 	end
 end
 
-local function applyDynamicHaste(player, acc, st)
+local function applyDynamicHaste(player, acc, st, emitCapEvent)
 	local totalSpeed = acc.speed
 	local capActive = false
 	local capDodge = 0
@@ -4125,8 +4290,17 @@ local function applyDynamicHaste(player, acc, st)
 			capDodge = acc.capDodgeBonus
 		end
 	end
+	local prevCapActive = st.capBonusActive
 	st.capBonusActive = capActive
 	st.capDodgeBonus = capDodge
+	if emitCapEvent and prevCapActive ~= capActive and SuperPromotions.isSuperPromoted(player) then
+		sendHudOpcode(player, {
+			t = "c",
+			capActive = capActive,
+			capSpeedBonus = capActive and acc.capSpeedBonus or 0,
+			capDodgeBonus = capActive and acc.capDodgeBonus or 0
+		})
+	end
 
 	player:removeCondition(CONDITION_HASTE, SuperPromotions.AFFINITY_COND_HASTE)
 	if totalSpeed > 0 then
@@ -4137,7 +4311,143 @@ local function applyDynamicHaste(player, acc, st)
 	end
 end
 
-function SuperPromotions.syncAffinity(player)
+local HUD_STAT_KEYS = {
+	"ml", "sword", "axe", "club", "distance", "shielding",
+	"maxHp", "maxMana", "critChance", "critDamage",
+	"lifeLeech", "manaLeech", "speed", "hpRegen", "manaRegen", "soulRegen",
+	"firePct", "energyPct", "deathPct", "earthPct", "icePct", "holyPct", "physicalPct",
+	"healAmpPct", "holyProcPct", "reductionPct", "executePct",
+	"reflectPct", "siphonManaPct",
+	"armorPenPct", "bagWeightReductionPct", "potionAmpPct",
+	"dodgePct", "lowHpDefPct", "boxDefPct", "manaShieldEffPct",
+	"dotAmpPct", "ccAmpPct", "highManaDmgPct", "lowHpOffPct",
+	"sniperPct", "closeRangePct", "berserkTakenPct",
+	"fireResPct", "iceResPct", "energyResPct", "earthResPct", "deathResPct", "holyResPct", "physResPct",
+	"capSpeedThreshold", "capSpeedBonus", "capDodgeBonus",
+	"killHealHp", "killHealMana", "killHasteSpeed", "killSoulChance",
+	"potionExtraMana", "potionExtraHp", "potionSpeed", "potionBarrierPct", "potionFuryPct",
+	"bleedChance", "burnChance", "poisonChance", "curseChance", "frostSlowChance", "chainShockChance"
+}
+
+local function getMechMeta(stats, m)
+	if stats and stats.mechMeta and m then
+		return stats.mechMeta[m]
+	end
+	return nil
+end
+
+function SuperPromotions.sendAffinityHudSnapshot(player)
+	if not player or not SuperPromotions.isSuperPromoted(player) then
+		return false
+	end
+	if not player:isUsingOtClient() then
+		return false
+	end
+	local pid = player:getId()
+	local vocId = player:getVocation():getId()
+	local classInfo = SuperPromotions.CLASSES[vocId]
+	local stats = SuperPromotions.playerStats[pid]
+	if not classInfo or not stats then
+		return false
+	end
+	local st = getCombatState(pid)
+	local nowMs = os.mtime()
+
+	local outStats = {}
+	for i = 1, #HUD_STAT_KEYS do
+		local k = HUD_STAT_KEYS[i]
+		local v = stats[k]
+		if type(v) == "number" and v ~= 0 then
+			outStats[k] = v
+		end
+	end
+	if stats.potionCleanse then
+		outStats.potionCleanse = true
+	end
+	if st.capBonusActive then
+		outStats.capBonusActive = true
+	end
+
+	local activeBuffs = {}
+	if st.barrier and st.barrier.amount > 0 and st.barrier.untilMs > nowMs then
+		activeBuffs[#activeBuffs + 1] = {
+			k = "barrier",
+			name = "Barreira de Absorção",
+			info = st.barrier.amount .. " HP",
+			dur = st.barrier.durationMs or 4500,
+			rem = st.barrier.untilMs - nowMs,
+			val = st.barrier.amount,
+			cat = "def"
+		}
+	end
+	if (st.potionFuryUntilMs or 0) > nowMs and (st.potionFuryPct or 0) > 0 then
+		activeBuffs[#activeBuffs + 1] = {
+			k = "potion_fury",
+			name = "Fúria da Poção",
+			info = "+" .. st.potionFuryPct .. "% Dano",
+			dur = 4000,
+			rem = st.potionFuryUntilMs - nowMs,
+			cat = "off"
+		}
+	end
+	for i = 1, #(stats.mechanics or {}) do
+		local m = stats.mechanics[i]
+		local meta = getMechMeta(stats, m)
+		if m.kind == "charge" and m.id then
+			local entry = st.stacks[m.id]
+			if entry and entry.count > 0 and entry.expiresMs > nowMs then
+				activeBuffs[#activeBuffs + 1] = {
+					k = "charge:" .. m.id,
+					name = (meta and meta.power) or "Acúmulo Arcano",
+					info = string.format("Cargas %d/%d", entry.count, m.maxStacks or 4),
+					dur = m.durationMs or 6500,
+					rem = entry.expiresMs - nowMs,
+					stacks = entry.count,
+					maxStacks = m.maxStacks or 4,
+					cat = "charge"
+				}
+			end
+		elseif m.kind == "last_stand" then
+			local cdUntil = SuperPromotions.lastStandCds[player:getGuid()] or 0
+			if cdUntil > nowMs then
+				activeBuffs[#activeBuffs + 1] = {
+					k = "last_stand",
+					name = (meta and meta.power) or "Último Recurso",
+					info = string.format("-%d%% Dano (Recarga)", m.hitMitigatePct or 35),
+					dur = m.icdMs or 50000,
+					rem = cdUntil - nowMs,
+					cat = "def"
+				}
+			end
+		end
+	end
+
+	return sendHudOpcode(player, {
+		t = "s",
+		super = true,
+		vocId = vocId,
+		vocName = classInfo.name,
+		items = stats.hudItems or {},
+		stats = outStats,
+		buffs = activeBuffs
+	})
+end
+
+function SuperPromotions.onHudExtendedOpcode(player, opcode, buffer)
+	if not player or not player:isPlayer() or opcode ~= SuperPromotions.config.affinityHudOpcode then
+		return true
+	end
+	if not SuperPromotions.isSuperPromoted(player) then
+		return true
+	end
+	local req = parseOpcodeBuffer(buffer)
+	if req.action == "hello" or req.action == "sync" then
+		SuperPromotions.syncAffinity(player, true)
+	end
+	return true
+end
+
+function SuperPromotions.syncAffinity(player, forceHudSync)
 	if not player or not player:isPlayer() then
 		return
 	end
@@ -4150,6 +4460,7 @@ function SuperPromotions.syncAffinity(player)
 			clearTemporaryAffinityConditions(player)
 			SuperPromotions.activeSignatures[pid] = nil
 			SuperPromotions.playerStats[pid] = nil
+			SuperPromotions.sendAffinityHudReset(player)
 		end
 		return
 	end
@@ -4161,6 +4472,9 @@ function SuperPromotions.syncAffinity(player)
 	end
 	local sig = table.concat(sigParts, ":")
 	if SuperPromotions.activeSignatures[pid] == sig then
+		if forceHudSync then
+			SuperPromotions.sendAffinityHudSnapshot(player)
+		end
 		return
 	end
 	SuperPromotions.activeSignatures[pid] = sig
@@ -4187,7 +4501,9 @@ function SuperPromotions.syncAffinity(player)
 		frostSlowChance = 0, frostSlowPct = 0,
 		chainShockChance = 0, chainShockDmg = 0,
 		mechanics = {},
-		hasChargeId = {}
+		hasChargeId = {},
+		hudItems = {},
+		mechMeta = {}
 	}
 
 	-- Soma afinidades ocultas nos 10 slots (deduplicado por ID canonico)
@@ -4201,12 +4517,22 @@ function SuperPromotions.syncAffinity(player)
 			local aff = entry and entry[vocId]
 			if aff and not seenCanonical[canonicalId] then
 				seenCanonical[canonicalId] = true
+				local itType = ItemType(iid)
+				local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or iid
+				local itemName = item:getName()
+				acc.hudItems[#acc.hudItems + 1] = {
+					id = iid,
+					cid = cid,
+					name = itemName,
+					power = aff.power or ""
+				}
 				accumulateEquipStats(acc, aff.stats)
 				local mechList = aff.mechanics
 				if mechList then
 					for i = 1, #mechList do
 						local m = mechList[i]
 						acc.mechanics[#acc.mechanics + 1] = m
+						acc.mechMeta[m] = { power = aff.power or "", itemName = itemName }
 						if m.kind == "charge" and m.id then
 							acc.hasChargeId[m.id] = true
 						end
@@ -4279,6 +4605,7 @@ function SuperPromotions.syncAffinity(player)
 		end
 		player:addCondition(regen, true)
 	end
+	SuperPromotions.sendAffinityHudSnapshot(player)
 end
 
 local function ensureSynced(player, nowMs)
@@ -4333,7 +4660,7 @@ function SuperPromotions.onAffinityTick()
 					local freeOz = math.floor((p:getFreeCapacity() or 0) / 100)
 					local shouldActive = (freeOz >= stats.capSpeedThreshold)
 					if shouldActive ~= st.capBonusActive then
-						applyDynamicHaste(p, stats, st)
+						applyDynamicHaste(p, stats, st, true)
 					end
 				end
 				if stats.soulRegen > 0 and isOutsidePz(p) and p:getSoul() < p:getMaxSoul() then
@@ -4370,6 +4697,7 @@ function SuperPromotions.onDeath(player)
 		cState.potionFuryUntilMs = 0
 	end
 	clearTemporaryAffinityConditions(player)
+	SuperPromotions.sendAffinityHudClear(player)
 end
 
 function SuperPromotions.onLogout(player)
@@ -4539,13 +4867,39 @@ local function handleChargeMechanic(player, st, m, nowMs, target, isPvP)
 	entry.expiresMs = nowMs + (m.durationMs or 6500)
 	st.cds[stackKey] = nowMs + (m.stackIcdMs or 800)
 
-	if entry.count < (m.maxStacks or 4) then
+	local pidStats = SuperPromotions.playerStats[player:getId()]
+	local meta = getMechMeta(pidStats, m)
+	local maxSt = m.maxStacks or 4
+	if entry.count < maxSt then
+		sendAffinityHudBuff(player, {
+			k = "charge:" .. m.id,
+			name = (meta and meta.power) or "Acúmulo Arcano",
+			info = string.format("Cargas %d/%d", entry.count, maxSt),
+			dur = m.durationMs or 6500,
+			stacks = entry.count,
+			maxStacks = maxSt,
+			cat = "charge"
+		})
 		return
 	end
 
 	entry.count = 0
 	entry.expiresMs = 0
 	st.cds[climaxKey] = nowMs + (m.climaxIcdMs or 4500)
+	sendAffinityHudBuff(player, {
+		k = "charge:" .. m.id,
+		name = (meta and meta.power) or "Acúmulo Arcano",
+		dur = 0,
+		rem = 0,
+		cat = "charge"
+	})
+	sendAffinityHudBuff(player, {
+		k = "climax:" .. m.id,
+		name = (meta and meta.power) or "Clímax Arcano",
+		info = "Clímax Ativado!",
+		dur = m.climaxIcdMs or 4500,
+		cat = "proc"
+	})
 
 	local pid = player:getId()
 	local statVal = getScaleStatValue(player, m.scaleStat or "ml")
@@ -4591,8 +4945,17 @@ local function processHealMechanics(player, nowMs)
 			local cdKey = "ally_pulse:" .. (m.id or tostring(i))
 			if (st.cds[cdKey] or 0) <= nowMs then
 				if triggerAllyPulse(player, m.radius or 4, m.healBase or 120, m.scaleStat or "ml", m.scaleMult or 1.6, m.manaAmount or 0, m.soloFactor or 0.5, m.effect) then
-					st.cds[cdKey] = nowMs + (m.icdMs or 4000)
+					local icd = m.icdMs or 4000
+					st.cds[cdKey] = nowMs + icd
 					firedPulse = true
+					local meta = getMechMeta(stats, m)
+					sendAffinityHudBuff(player, {
+						k = cdKey,
+						name = (meta and meta.power) or "Pulso Vital",
+						info = "Cura em Grupo",
+						dur = icd,
+						cat = "heal"
+					})
 				end
 			end
 		elseif m.kind == "barrier" and m.trigger == "on_heal" and not firedBarrier then
@@ -4670,8 +5033,17 @@ function SuperPromotions.onUsePotion(player, itemId, potion)
 	if stats.potionExtraHp > 0 then
 		player:addHealth(stats.potionExtraHp)
 	end
+	local emittedPotionTimed = false
 	if stats.potionSpeed > 0 then
 		applyTempHaste(player, stats.potionSpeed, 3500)
+		emittedPotionTimed = true
+		sendAffinityHudBuff(player, {
+			k = "potion_haste",
+			name = "Impulso da Poção",
+			info = "+" .. stats.potionSpeed .. " Vel.",
+			dur = 3500,
+			cat = "util"
+		})
 	end
 	if stats.potionCleanse then
 		for i = 1, #CLEANSE_CONDITIONS do
@@ -4685,12 +5057,31 @@ function SuperPromotions.onUsePotion(player, itemId, potion)
 	if isOutsidePz(player) then
 		if stats.potionBarrierPct > 0 then
 			local bAmt = math.floor(player:getMaxHealth() * (stats.potionBarrierPct / 100))
-			grantBarrier(player, bAmt, 4500)
+			if grantBarrier(player, bAmt, 4500) > 0 then
+				emittedPotionTimed = true
+			end
 		end
 		if stats.potionFuryPct > 0 then
 			st.potionFuryUntilMs = nowMs + 4000
 			st.potionFuryPct = stats.potionFuryPct
+			emittedPotionTimed = true
+			sendAffinityHudBuff(player, {
+				k = "potion_fury",
+				name = "Fúria da Poção",
+				info = "+" .. stats.potionFuryPct .. "% Dano",
+				dur = 4000,
+				cat = "off"
+			})
 		end
+	end
+	if not emittedPotionTimed then
+		sendAffinityHudBuff(player, {
+			k = "potion_react",
+			name = "Sinergia de Poção",
+			info = "Ativada",
+			dur = 8000,
+			cat = "util"
+		})
 	end
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
 end
@@ -4722,6 +5113,24 @@ function SuperPromotions.handleAffinityKill(player, target)
 		end
 		if stats.killHasteSpeed > 0 then
 			applyTempHaste(player, stats.killHasteSpeed, 3000)
+			sendAffinityHudBuff(player, {
+				k = "kill_haste",
+				name = "Ímpeto ao Abater",
+				info = "+" .. stats.killHasteSpeed .. " Vel.",
+				dur = 3000,
+				cat = "kill"
+			})
+		else
+			local parts = {}
+			if stats.killHealHp > 0 then parts[#parts + 1] = "+" .. stats.killHealHp .. " HP" end
+			if stats.killHealMana > 0 then parts[#parts + 1] = "+" .. stats.killHealMana .. " MP" end
+			sendAffinityHudBuff(player, {
+				k = "kill_vital",
+				name = "Sifão ao Abater",
+				info = table.concat(parts, " "),
+				dur = 1500,
+				cat = "kill"
+			})
 		end
 		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_RED)
 	end
@@ -4731,6 +5140,13 @@ function SuperPromotions.handleAffinityKill(player, target)
 		if math.random(1, 100) <= stats.killSoulChance then
 			player:addSoul(1)
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+			sendAffinityHudBuff(player, {
+				k = "kill_soul",
+				name = "Colheita de Alma",
+				info = "+1 Soul",
+				dur = 12000,
+				cat = "util"
+			})
 		end
 	end
 end
@@ -4755,12 +5171,21 @@ function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elem
 					if (st.cds[cdKey] or 0) <= nowMs then
 						local manaPct = (player:getMana() / math.max(1, player:getMaxMana())) * 100
 						if manaPct <= (m.maxManaBelowPct or 100) then
-							st.cds[cdKey] = nowMs + (m.icdMs or 2200)
+							local icd = m.icdMs or 2200
+							st.cds[cdKey] = nowMs + icd
 							local gain = m.refundMana or math.max(25, math.floor(player:getMaxMana() * ((m.refundPct or 1.5) / 100)))
 							player:addMana(gain)
 							if m.effect then
 								player:getPosition():sendMagicEffect(m.effect)
 							end
+							local meta = getMechMeta(stats, m)
+							sendAffinityHudBuff(player, {
+								k = cdKey,
+								name = (meta and meta.power) or "Refluxo de Mana",
+								info = "+" .. gain .. " Mana",
+								dur = icd,
+								cat = "util"
+							})
 							break
 						end
 					end
@@ -4779,8 +5204,18 @@ function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elem
 				if m.kind == "mana_refund" and m.trigger == "heal" then
 					local cdKey = "mana_refund:" .. (m.id or tostring(i))
 					if (st.cds[cdKey] or 0) <= nowMs then
-						st.cds[cdKey] = nowMs + (m.icdMs or 2500)
-						player:addMana(m.refundMana or 40)
+						local icd = m.icdMs or 2500
+						local gain = m.refundMana or 40
+						st.cds[cdKey] = nowMs + icd
+						player:addMana(gain)
+						local meta = getMechMeta(stats, m)
+						sendAffinityHudBuff(player, {
+							k = cdKey,
+							name = (meta and meta.power) or "Refluxo de Mana",
+							info = "+" .. gain .. " Mana",
+							dur = icd,
+							cat = "util"
+						})
 					end
 				end
 			end
@@ -4991,36 +5426,42 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 					if math.random(1, 100) <= stats.bleedChance then
 						attState.cds["dot_bleed"] = nowMs + 1600
 						applyAffinityDot(target, aid, CONDITION_BLEEDING, stats.bleedDmg, CONST_ME_DRAWBLOOD, isPvP)
+						sendAffinityHudBuff(attacker, { k = "dot_bleed", name = "Sangramento", info = stats.bleedDmg .. "/tick", dur = 1600, cat = "off" })
 					end
 				end
 				if stats.burnChance > 0 and (typePrimary == COMBAT_FIREDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) and (attState.cds["dot_burn"] or 0) <= nowMs then
 					if math.random(1, 100) <= stats.burnChance then
 						attState.cds["dot_burn"] = nowMs + 1600
 						applyAffinityDot(target, aid, CONDITION_FIRE, stats.burnDmg, CONST_ME_HITBYFIRE, isPvP)
+						sendAffinityHudBuff(attacker, { k = "dot_burn", name = "Queimadura", info = stats.burnDmg .. "/tick", dur = 1600, cat = "off" })
 					end
 				end
 				if stats.poisonChance > 0 and typePrimary == COMBAT_EARTHDAMAGE and (attState.cds["dot_poison"] or 0) <= nowMs then
 					if math.random(1, 100) <= stats.poisonChance then
 						attState.cds["dot_poison"] = nowMs + 1600
 						applyAffinityDot(target, aid, CONDITION_POISON, stats.poisonDmg, CONST_ME_GREEN_RINGS, isPvP)
+						sendAffinityHudBuff(attacker, { k = "dot_poison", name = "Veneno Oculto", info = stats.poisonDmg .. "/tick", dur = 1600, cat = "off" })
 					end
 				end
 				if stats.curseChance > 0 and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) and (attState.cds["dot_curse"] or 0) <= nowMs then
 					if math.random(1, 100) <= stats.curseChance then
 						attState.cds["dot_curse"] = nowMs + 1600
 						applyAffinityDot(target, aid, CONDITION_CURSED, stats.curseDmg, CONST_ME_MORTAREA, isPvP)
+						sendAffinityHudBuff(attacker, { k = "dot_curse", name = "Maldição", info = stats.curseDmg .. "/tick", dur = 1600, cat = "off" })
 					end
 				end
 				if stats.frostSlowChance > 0 and (typePrimary == COMBAT_ICEDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) and (attState.cds["frost_slow"] or 0) <= nowMs then
 					if math.random(1, 100) <= stats.frostSlowChance then
 						attState.cds["frost_slow"] = nowMs + 1800
 						applyAffinitySlow(target, stats.frostSlowPct, 2600, CONST_ME_ICETORNADO)
+						sendAffinityHudBuff(attacker, { k = "frost_slow", name = "Congelamento", info = "-" .. stats.frostSlowPct .. "% Vel. Alvo", dur = 2600, cat = "off" })
 					end
 				end
 				if stats.chainShockChance > 0 and (typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) and (attState.cds["chain_shock"] or 0) <= nowMs then
 					if math.random(1, 100) <= stats.chainShockChance then
 						attState.cds["chain_shock"] = nowMs + 1600
 						addEvent(triggerMonsterSplash, 1, aid, target:getId(), target:getPosition(), 2, 2, stats.chainShockDmg, COMBAT_ENERGYDAMAGE, CONST_ME_ENERGYHIT, CONST_ANI_ENERGY)
+						sendAffinityHudBuff(attacker, { k = "chain_shock", name = "Descarga em Cadeia", info = stats.chainShockDmg .. " Dano", dur = 1600, cat = "off" })
 					end
 				end
 
@@ -5053,17 +5494,22 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									attacker:addMana(math.max(10, math.floor(bonus * m.manaPct)))
 								end
 								firedExploit = true
+								local meta = getMechMeta(stats, m)
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Explorar Condição", info = "+" .. bonus .. " Dano", dur = m.icdMs or 1800, cat = "off" })
 							end
 						elseif m.kind == "echo_strike" and not firedEcho then
 							local cdKey = "echo:" .. (m.id or tostring(i))
 							if (attState.cds[cdKey] or 0) <= nowMs then
 								local typeOk = (not m.onlyType) or (typePrimary == m.onlyType)
 								if typeOk and math.random(1, 100) <= (m.chance or 20) then
-									attState.cds[cdKey] = nowMs + (m.icdMs or 2400)
+									local icd = m.icdMs or 2400
+									attState.cds[cdKey] = nowMs + icd
 									local echoDmg = math.min(m.maxDmg or 480, math.max(20, math.floor(damagePrimary * (m.pctOfHit or 0.40))))
 									if isPvP then echoDmg = math.max(1, math.floor(echoDmg * 0.5)) end
 									addEvent(triggerEchoStrike, m.delayMs or 160, aid, target:getId(), echoDmg, m.dmgType or typePrimary, m.effect or CONST_ME_HITAREA, m.distEffect)
 									firedEcho = true
+									local meta = getMechMeta(stats, m)
+									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Golpe Eco", info = echoDmg .. " Dano", dur = icd, cat = "off" })
 								end
 							end
 						elseif m.kind == "charge" and m.trigger == "hit" then
@@ -5073,18 +5519,24 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 						elseif m.kind == "ricochet" and not firedRicochet then
 							local cdKey = "ricochet:" .. (m.id or tostring(i))
 							if (attState.cds[cdKey] or 0) <= nowMs and math.random(1, 100) <= (m.chance or 22) then
-								attState.cds[cdKey] = nowMs + (m.icdMs or 1700)
+								local icd = m.icdMs or 1700
+								attState.cds[cdKey] = nowMs + icd
 								local rDmg = math.min(m.maxDmg or 360, math.max(25, math.floor(damagePrimary * (m.pctOfHit or 0.42))))
 								addEvent(triggerMonsterSplash, 1, aid, target:getId(), target:getPosition(), m.radius or 2, m.maxTargets or 2, rDmg, m.dmgType or typePrimary, m.effect or CONST_ME_HITAREA, m.distEffect)
 								firedRicochet = true
+								local meta = getMechMeta(stats, m)
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Ricochete", info = rDmg .. " Dano", dur = icd, cat = "off" })
 							end
 						elseif m.kind == "cleave_splash" and not firedCleave then
 							local cdKey = "cleave:" .. (m.id or tostring(i))
 							if (attState.cds[cdKey] or 0) <= nowMs and math.random(1, 100) <= (m.chance or 22) then
-								attState.cds[cdKey] = nowMs + (m.icdMs or 1800)
+								local icd = m.icdMs or 1800
+								attState.cds[cdKey] = nowMs + icd
 								local cDmg = math.min(m.maxDmg or 400, math.max(30, math.floor(damagePrimary * (m.pctOfHit or 0.36))))
 								addEvent(triggerMonsterSplash, 1, aid, target:getId(), target:getPosition(), m.radius or 1, m.maxTargets or 3, cDmg, m.dmgType or typePrimary, m.effect or CONST_ME_GROUNDSHAKER)
 								firedCleave = true
+								local meta = getMechMeta(stats, m)
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Corte Amplo", info = cDmg .. " Dano", dur = icd, cat = "off" })
 							end
 						elseif m.kind == "barrier" and m.trigger == "on_attack" and not firedAtkBarrier then
 							local cdKey = "barrier:" .. (m.id or "atk")
@@ -5103,36 +5555,50 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							local cdKey = "ally_pulse:" .. (m.id or tostring(i))
 							if (attState.cds[cdKey] or 0) <= nowMs then
 								if triggerAllyPulse(attacker, m.radius or 4, m.healBase or 100, m.scaleStat or "ml", m.scaleMult or 1.3, m.manaAmount or 0, m.soloFactor or 0.5, m.effect) then
-									attState.cds[cdKey] = nowMs + (m.icdMs or 4500)
+									local icd = m.icdMs or 4500
+									attState.cds[cdKey] = nowMs + icd
 									firedPulse = true
+									local meta = getMechMeta(stats, m)
+									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Pulso Vital", info = "Cura Aliada", dur = icd, cat = "heal" })
 								end
 							end
 						elseif m.kind == "elemental_mark" then
 							local cdKey = "mark:" .. (m.id or m.markKind)
 							if (attState.cds[cdKey] or 0) <= nowMs then
+								local durSec = m.durationSec or 4
 								attState.cds[cdKey] = nowMs + (m.icdMs or 3500)
 								SuperPromotions.activeMarks[target:getId()] = {
 									kind = m.markKind,
 									pct = m.bonusPct or 8,
-									untilTs = now + (m.durationSec or 4)
+									untilTs = now + durSec
 								}
 								if m.effect then
 									target:getPosition():sendMagicEffect(m.effect)
 								end
+								local meta = getMechMeta(stats, m)
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Marca Elemental", info = string.format("+%d%% %s", m.bonusPct or 8, tostring(m.markKind or "")), dur = durSec * 1000, cat = "off" })
 							end
 						elseif m.kind == "vital_leech_proc" and m.trigger == "hit" then
 							local cdKey = "vital:" .. (m.id or tostring(i))
 							if (attState.cds[cdKey] or 0) <= nowMs and math.random(1, 100) <= (m.chance or 25) then
 								local hpPct = (attacker:getHealth() / math.max(1, attacker:getMaxHealth())) * 100
 								if hpPct <= (m.hpBelowPct or 100) then
-									attState.cds[cdKey] = nowMs + (m.icdMs or 2000)
+									local icd = m.icdMs or 2000
+									attState.cds[cdKey] = nowMs + icd
+									local infoParts = {}
 									if m.healPctMaxHp and m.healPctMaxHp > 0 then
-										attacker:addHealth(math.max(25, math.floor(attacker:getMaxHealth() * (m.healPctMaxHp / 100))))
+										local hAmt = math.max(25, math.floor(attacker:getMaxHealth() * (m.healPctMaxHp / 100)))
+										attacker:addHealth(hAmt)
+										infoParts[#infoParts + 1] = "+" .. hAmt .. " HP"
 									end
 									if m.manaPctMaxMana and m.manaPctMaxMana > 0 then
-										attacker:addMana(math.max(20, math.floor(attacker:getMaxMana() * (m.manaPctMaxMana / 100))))
+										local mAmt = math.max(20, math.floor(attacker:getMaxMana() * (m.manaPctMaxMana / 100)))
+										attacker:addMana(mAmt)
+										infoParts[#infoParts + 1] = "+" .. mAmt .. " MP"
 									end
 									if m.effect then attacker:getPosition():sendMagicEffect(m.effect) end
+									local meta = getMechMeta(stats, m)
+									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Sifão Vital", info = table.concat(infoParts, " "), dur = icd, cat = "heal" })
 								end
 							end
 						end
@@ -5155,15 +5621,21 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				if (nowMs - lastDodge) >= 1200 and math.random(1, 100) <= effDodge then
 					SuperPromotions.dodgeCooldowns[tid] = nowMs
 					target:getPosition():sendMagicEffect(CONST_ME_POFF)
+					local emittedDodge = false
 					if stats.mechanics then
 						for i = 1, #stats.mechanics do
 							local m = stats.mechanics[i]
 							if m.kind == "dodge_react" then
 								local cdKey = "dodge_react:" .. (m.id or tostring(i))
 								if (defState.cds[cdKey] or 0) <= nowMs then
-									defState.cds[cdKey] = nowMs + (m.icdMs or 2000)
+									local icd = m.icdMs or 2000
+									defState.cds[cdKey] = nowMs + icd
+									local meta = getMechMeta(stats, m)
 									if m.hasteSpeed and m.hasteSpeed > 0 then
-										applyTempHaste(target, m.hasteSpeed, m.hasteMs or 2500)
+										local hMs = m.hasteMs or 2500
+										applyTempHaste(target, m.hasteSpeed, hMs)
+										emittedDodge = true
+										sendAffinityHudBuff(target, { k = "dodge_haste", name = (meta and meta.power) or "Reflexo de Esquiva", info = "+" .. m.hasteSpeed .. " Vel.", dur = hMs, cat = "def" })
 									end
 									if m.manaGainPct and m.manaGainPct > 0 then
 										target:addMana(math.max(20, math.floor(target:getMaxMana() * (m.manaGainPct / 100))))
@@ -5180,6 +5652,10 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 											addEvent(triggerEchoStrike, 1, tid, attacker:getId(), cDmg, m.dmgType or COMBAT_PHYSICALDAMAGE, m.effect or CONST_ME_HITAREA, m.distEffect)
 										end
 									end
+									if not emittedDodge then
+										emittedDodge = true
+										sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Contra-Esquiva", info = "Ativada", dur = icd, cat = "def" })
+									end
 								end
 							elseif m.kind == "barrier" and m.trigger == "on_dodge" then
 								local cdKey = "barrier:" .. (m.id or "dodge")
@@ -5191,6 +5667,9 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								end
 							end
 						end
+					end
+					if not emittedDodge then
+						sendAffinityHudBuff(target, { k = "dodge", name = "Esquiva", info = "Dano Evitado", dur = 1200, cat = "def" })
 					end
 					return typePrimary, 0, typeSecondary, 0, colorPrimary, colorSecondary
 				end
@@ -5215,6 +5694,11 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 					end
 					if absorbed > 0 then
 						target:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+						if defState.barrier.amount <= 0 then
+							sendAffinityHudBuff(target, { k = "barrier", name = "Barreira de Absorção", dur = 0, rem = 0, val = 0, cat = "def" })
+						else
+							sendAffinityHudUpdate(target, { k = "barrier", val = defState.barrier.amount, info = defState.barrier.amount .. " HP", rem = math.max(0, defState.barrier.untilMs - nowMs) })
+						end
 					end
 					if damagePrimary == 0 and damageSecondary == 0 then
 						return typePrimary, 0, typeSecondary, 0, colorPrimary, colorSecondary
@@ -5278,7 +5762,8 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							local nextHp = curHp - incoming
 							if incoming >= math.floor(maxHp * 0.12) and nextHp <= math.floor(maxHp * ((m.thresholdPct or 28) / 100)) then
 								if (SuperPromotions.lastStandCds[tGuid] or 0) <= nowMs then
-									SuperPromotions.lastStandCds[tGuid] = nowMs + (m.icdMs or 50000)
+									local icd = m.icdMs or 50000
+									SuperPromotions.lastStandCds[tGuid] = nowMs + icd
 									local mitFactor = 1 - ((m.hitMitigatePct or 35) / 100)
 									if damagePrimary > 0 then damagePrimary = math.max(1, math.floor(damagePrimary * mitFactor)) end
 									if damageSecondary > 0 then damageSecondary = math.max(1, math.floor(damageSecondary * mitFactor)) end
@@ -5288,23 +5773,33 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									end
 									grantBarrier(target, math.floor(maxHp * ((m.barrierPct or 12) / 100)), 4500)
 									target:getPosition():sendMagicEffect(m.effect or CONST_ME_HOLYAREA)
+									local meta = getMechMeta(stats, m)
+									sendAffinityHudBuff(target, { k = "last_stand", name = (meta and meta.power) or "Último Recurso", info = string.format("-%d%% Dano (Recarga)", m.hitMitigatePct or 35), dur = icd, cat = "def" })
 								end
 							end
 						elseif m.kind == "mana_shield_absorb" and not firedMsAbsorb and target:hasCondition(CONDITION_MANASHIELD) and target:getMana() > 0 then
 							local cdKey = "ms_absorb:" .. (m.id or tostring(i))
 							if (defState.cds[cdKey] or 0) <= nowMs then
-								defState.cds[cdKey] = nowMs + (m.icdMs or 2500)
+								local icd = m.icdMs or 2500
+								defState.cds[cdKey] = nowMs + icd
+								local infoTxt = "Mana Shield"
 								if m.manaRestore and m.manaRestore > 0 then
 									target:addMana(m.manaRestore)
+									infoTxt = "+" .. m.manaRestore .. " MP"
 								end
 								if m.healHpPct and m.healHpPct > 0 then
-									target:addHealth(math.max(25, math.floor(maxHp * (m.healHpPct / 100))))
+									local hAmt = math.max(25, math.floor(maxHp * (m.healHpPct / 100)))
+									target:addHealth(hAmt)
+									infoTxt = "+" .. hAmt .. " HP"
 								end
 								if m.convertBarrierPct and m.convertBarrierPct > 0 then
 									grantBarrier(target, math.floor(maxHp * (m.convertBarrierPct / 100)), 4000)
+									infoTxt = "Barreira"
 								end
 								if m.effect then target:getPosition():sendMagicEffect(m.effect) end
 								firedMsAbsorb = true
+								local meta = getMechMeta(stats, m)
+								sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Égide Arcana", info = infoTxt, dur = icd, cat = "def" })
 							end
 						elseif m.kind == "barrier" and m.trigger == "on_hurt" and not firedDefBarrier then
 							local cdKey = "barrier:" .. (m.id or "hurt")
@@ -5321,7 +5816,8 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								local tPos = target:getPosition()
 								local aPos = attacker:getPosition()
 								if tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
-									defState.cds[cdKey] = nowMs + (m.icdMs or 2200)
+									local icd = m.icdMs or 2200
+									defState.cds[cdKey] = nowMs + icd
 									local scDmg = math.floor((m.baseDmg or 55) + getScaleStatValue(target, m.scaleStat or "shielding") * (m.scaleMult or 2.2))
 									if isPvP then scDmg = math.max(1, math.floor(scDmg * 0.5)) end
 									addEvent(triggerEchoStrike, 1, tid, attacker:getId(), scDmg, m.dmgType or COMBAT_HOLYDAMAGE, m.effect or CONST_ME_HOLYDAMAGE)
@@ -5332,6 +5828,8 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 										target:addHealth(m.healSelf)
 									end
 									firedCounter = true
+									local meta = getMechMeta(stats, m)
+									sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Contra-Ataque", info = scDmg .. " Dano", dur = icd, cat = "def" })
 								end
 							end
 						elseif m.kind == "charge" and m.trigger == "hurt" then
@@ -5340,13 +5838,21 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							local cdKey = "vital_hurt:" .. (m.id or tostring(i))
 							if (defState.cds[cdKey] or 0) <= nowMs and math.random(1, 100) <= (m.chance or 25) then
 								if (curHp / maxHp) * 100 <= (m.hpBelowPct or 100) then
-									defState.cds[cdKey] = nowMs + (m.icdMs or 2500)
+									local icd = m.icdMs or 2500
+									defState.cds[cdKey] = nowMs + icd
+									local infoParts = {}
 									if m.healPctMaxHp and m.healPctMaxHp > 0 then
-										target:addHealth(math.max(25, math.floor(maxHp * (m.healPctMaxHp / 100))))
+										local hAmt = math.max(25, math.floor(maxHp * (m.healPctMaxHp / 100)))
+										target:addHealth(hAmt)
+										infoParts[#infoParts + 1] = "+" .. hAmt .. " HP"
 									end
 									if m.manaPctMaxMana and m.manaPctMaxMana > 0 then
-										target:addMana(math.max(20, math.floor(target:getMaxMana() * (m.manaPctMaxMana / 100))))
+										local mAmt = math.max(20, math.floor(target:getMaxMana() * (m.manaPctMaxMana / 100)))
+										target:addMana(mAmt)
+										infoParts[#infoParts + 1] = "+" .. mAmt .. " MP"
 									end
+									local meta = getMechMeta(stats, m)
+									sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Sifão Vital", info = table.concat(infoParts, " "), dur = icd, cat = "heal" })
 								end
 							end
 						end
@@ -5456,6 +5962,9 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 		end
 		if SuperPromotions.syncClientVocation then
 			SuperPromotions.syncClientVocation(target)
+		end
+		if SuperPromotions.sendAffinityHudReset then
+			SuperPromotions.sendAffinityHudReset(target)
 		end
 
 		target:getPosition():sendMagicEffect(CONST_ME_POFF)
