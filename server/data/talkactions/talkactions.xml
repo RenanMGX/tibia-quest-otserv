@@ -81,7 +81,7 @@
 	<talkaction words="!cast" separator=" " level="player" script="start_cast.lua" description="Inicia a transmissão ao vivo (Cast) da sua tela, opcionalmente com senha." />
 	<talkaction words="!stopcast" level="player" script="stop_cast.lua" description="Encerra a transmissão ao vivo (Cast) atual." />
 	<talkaction words="!spectators" level="player" script="spectators.lua" description="Lista os espectadores conectados à sua transmissão (Cast)." />
-	<talkaction words="!points" level="player" script="sp.lua" description="Abre o painel Character Mastery para distribuir pontos de maestria ganhos ao subir de nível (Vida, Mana, Cap, ML e Skills)." />
+	<talkaction words="!points" level="player" script="sp.lua" description="Abre o painel Character Mastery para distribuir pontos de maestria ganhos até o nível 400 (Vida, Mana, Cap, ML e Skills)." />
 	<talkaction words="/citywar" level="player" script="wardarashia.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
 	<talkaction words="/citywar" level="player" script="waredron.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
 	<talkaction words="/citywar" level="player" script="warlb.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />

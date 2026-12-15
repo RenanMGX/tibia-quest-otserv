@@ -5,7 +5,7 @@ end
  
 function onAdvance(player, skill, oldLevel, newLevel)
     if skill == SKILL_LEVEL then
-        player:skillPointsAdvance(newLevel)
+        player:skillPointsAdvance(oldLevel, newLevel)
     end
     return true
 end
