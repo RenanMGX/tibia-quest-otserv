@@ -2,41 +2,45 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local nova = Combat()
 nova:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
-nova:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_FIREAREA)
+nova:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SOLAR_SUPERNOVA)
 nova:setArea(createCombatArea(AREA_CROSS5X5))
 
-function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 7.6) + 80
-	local max = (level / 5) + (maglevel * 11.4) + 130
+function onGetFormulaNova(player, level, maglevel)
+	local min = (level / 5) + (maglevel * 7.0) + 75
+	local max = (level / 5) + (maglevel * 10.4) + 125
 	return -min, -max
 end
-nova:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
+nova:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaNova")
 
 local flare = Combat()
 flare:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
-flare:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EXPLOSIONAREA)
+flare:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EMBER_VORTEX)
 flare:setArea(createCombatArea(AREA_CIRCLE3X3))
 
-function onGetFlareValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 4.2) + 45
-	local max = (level / 5) + (maglevel * 6.4) + 75
+function onGetFormulaFlare(player, level, maglevel)
+	local min = (level / 5) + (maglevel * 3.6) + 40
+	local max = (level / 5) + (maglevel * 5.4) + 70
 	return -min, -max
 end
-flare:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFlareValues")
+flare:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaFlare")
+
+local function runFlare(playerId, var)
+	local player = Player(playerId)
+	if player then
+		flare:execute(player, var)
+	end
+end
 
 function onCastSpell(creature, var)
 	if creature:getStorageValue(warPrivate_UE) > 0 then
 		return false
 	end
-	local pos = creature:getPosition()
 	if not nova:execute(creature, var) then
 		return false
 	end
-	addEvent(function(cid, px, py, pz)
-		local p = Player(cid)
-		if p and not p:isRemoved() then
-			flare:execute(p, Variant(Position(px, py, pz)))
-		end
-	end, 350, creature:getId(), pos.x, pos.y, pos.z)
+	local player = creature:getPlayer()
+	if player then
+		addEvent(runFlare, 320, player:getId(), var)
+	end
 	return true
 end

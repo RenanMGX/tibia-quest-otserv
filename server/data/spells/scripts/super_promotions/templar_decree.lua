@@ -9,9 +9,12 @@ slow:setFormula(-0.30, 0, -0.30, 0)
 
 function onGetFormulaValues(player, level, maglevel)
 	local shieldSkill = player:getEffectiveSkillLevel(SKILL_SHIELD)
-	local hpScale = player:getMaxHealth() * 0.045
-	local min = (level / 4) + (shieldSkill * 2.8) + hpScale + 50
-	local max = (level / 4) + (shieldSkill * 3.8) + (hpScale * 1.35) + 85
+	local melee = math.max(player:getEffectiveSkillLevel(SKILL_SWORD), player:getEffectiveSkillLevel(SKILL_AXE), player:getEffectiveSkillLevel(SKILL_CLUB))
+	local weap = player:getSlotItem(CONST_SLOT_LEFT)
+	local atk = (weap and weap:getType():getAttack() > 0) and weap:getType():getAttack() or 40
+	local skillTotal = melee * atk
+	local min = (level / 4) + (skillTotal * 0.10) + (shieldSkill * 2.6) + 50
+	local max = (level / 4) + (skillTotal * 0.13) + (shieldSkill * 3.4) + 85
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")

@@ -1,35 +1,31 @@
-dofile('data/lib/miscellaneous/warPrivate_lib.lua')
-
 local carnage = Combat()
 carnage:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
-carnage:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_DRAWBLOOD)
+carnage:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_CRIMSON_REND)
 carnage:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 carnage:setParameter(COMBAT_PARAM_USECHARGES, 1)
 carnage:setArea(createCombatArea(AREA_CIRCLE3X3))
 
-local drainCounter = {}
-
-function onGetFormulaValues(player, skill, attack, factor)
+function onGetFormulaCarnage(player, skill, attack, factor)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 4
-	return -(((skillTotal * 0.175) + 45) + levelTotal), -(((skillTotal * 0.22) + 75) + levelTotal)
+	return -(((skillTotal * 0.155) + 40) + levelTotal), -(((skillTotal * 0.195) + 70) + levelTotal)
 end
-carnage:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
+carnage:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaCarnage")
 
-function onTargetCreature(creature, target)
+local totalHealed = 0
+
+function onTargetCarnage(creature, target)
 	local player = creature:getPlayer()
-	if not player or not target or target == player then
-		return true
-	end
-	local pid = player:getId()
-	local cnt = drainCounter[pid] or 0
-	if cnt < 6 then
-		drainCounter[pid] = cnt + 1
-		player:addHealth(math.floor(75 + (player:getLevel() * 0.15)))
+	if player and target and target ~= player and totalHealed < 450 then
+		local perHit = math.min(450 - totalHealed, math.floor(60 + (player:getLevel() * 0.10)))
+		if perHit > 0 then
+			player:addHealth(perHit)
+			totalHealed = totalHealed + perHit
+		end
 	end
 	return true
 end
-carnage:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
+carnage:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCarnage")
 
 local slam = Combat()
 slam:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
@@ -37,30 +33,33 @@ slam:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_GROUNDSHAKER)
 slam:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 slam:setArea(createCombatArea(AREA_CIRCLE2X2))
 
-function onGetSlamValues(player, skill, attack, factor)
+function onGetFormulaSlam(player, skill, attack, factor)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 4
-	return -(((skillTotal * 0.095) + 30) + levelTotal), -(((skillTotal * 0.125) + 50) + levelTotal)
+	return -(((skillTotal * 0.085) + 25) + levelTotal), -(((skillTotal * 0.115) + 45) + levelTotal)
 end
-slam:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetSlamValues")
+slam:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaSlam")
+
+local function runSlam(playerId, var)
+	local player = Player(playerId)
+	if player then
+		slam:execute(player, var)
+	end
+end
 
 function onCastSpell(creature, var)
-	if creature:getStorageValue(warPrivate_UE) > 0 then
+	local player = creature:getPlayer()
+	if player and SuperPromotions and SuperPromotions.consumeHpSacrifice then
+		SuperPromotions.consumeHpSacrifice(player, 8, 25)
+	end
+	totalHealed = 0
+	if not carnage:execute(creature, var) then
+		totalHealed = 0
 		return false
 	end
-	local pid = creature:getId()
-	local pos = creature:getPosition()
-	drainCounter[pid] = 0
-	local ok = carnage:execute(creature, var)
-	drainCounter[pid] = nil
-	if not ok then
-		return false
+	totalHealed = 0
+	if player then
+		addEvent(runSlam, 260, player:getId(), var)
 	end
-	addEvent(function(cid, px, py, pz)
-		local p = Player(cid)
-		if p and not p:isRemoved() then
-			slam:execute(p, Variant(Position(px, py, pz)))
-		end
-	end, 300, pid, pos.x, pos.y, pos.z)
 	return true
 end

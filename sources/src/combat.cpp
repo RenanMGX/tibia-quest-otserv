@@ -512,7 +512,7 @@ void Combat::CombatHealthFunc(Creature* caster, Creature* target, const CombatPa
 		}
 	}
 
-	if (caster) {
+	if (damage.primary.value < 0 && caster) {
 		Player* casterPlayer = caster->getPlayer();
 		if (casterPlayer) {
 			casterPlayer->doCriticalDamage(damage);
@@ -766,13 +766,12 @@ void Combat::doCombat(Creature* caster, Creature* target) const
 	if (params.combatType != COMBAT_NONE) {
 		CombatDamage damage = getCombatDamage(caster, target);
 
-		if (damage.primary.value < 0 && caster && caster->getPlayer()) {
-			caster->getPlayer()->doCriticalDamage(damage);
-		}
-
 		if (damage.primary.type != COMBAT_MANADRAIN) {
 			doCombatHealth(caster, target, damage, params);
 		} else {
+			if (damage.primary.value < 0 && caster && caster->getPlayer()) {
+				caster->getPlayer()->doCriticalDamage(damage);
+			}
 			doCombatMana(caster, target, damage, params);
 		}
 	} else {
@@ -786,12 +785,12 @@ void Combat::doCombat(Creature* caster, const Position& position) const
 	if (params.combatType != COMBAT_NONE) {
 		CombatDamage damage = getCombatDamage(caster, nullptr);
 
-		if (damage.primary.value < 0 && caster && caster->getPlayer()) {
-			caster->getPlayer()->doCriticalDamage(damage);
-		}
 		if (damage.primary.type != COMBAT_MANADRAIN) {
 			doCombatHealth(caster, position, area.get(), damage, params);
 		} else {
+			if (damage.primary.value < 0 && caster && caster->getPlayer()) {
+				caster->getPlayer()->doCriticalDamage(damage);
+			}
 			doCombatMana(caster, position, area.get(), damage, params);
 		}
 	} else {

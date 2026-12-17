@@ -1,44 +1,60 @@
-dofile('data/lib/miscellaneous/warPrivate_lib.lua')
-
 local impact = Combat()
 impact:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
 impact:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EXPLOSIONHIT)
-impact:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_FIRE)
+impact:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_SOLAR_LANCE)
 impact:setArea(createCombatArea(AREA_CIRCLE2X2))
 
-function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 5.2) + 55
+function onGetFormulaImpact(player, level, maglevel)
+	local min = (level / 5) + (maglevel * 5.4) + 55
 	local max = (level / 5) + (maglevel * 7.8) + 90
 	return -min, -max
 end
-impact:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
+impact:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaImpact")
 
-local aftershock = Combat()
-aftershock:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
-aftershock:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_FIREAREA)
-aftershock:setArea(createCombatArea(AREA_CIRCLE2X2))
-
-function onGetAftershockValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 3.8) + 40
-	local max = (level / 5) + (maglevel * 5.6) + 65
-	return -min, -max
+function onTargetImpact(creature, target)
+	local player = creature:getPlayer()
+	if player and target and target ~= player and SuperPromotions and SuperPromotions.activeMarks then
+		SuperPromotions.activeMarks[target:getId()] = { kind = "fire", pct = 8, untilTs = os.time() + 5 }
+	end
+	return true
 end
-aftershock:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetAftershockValues")
+impact:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetImpact")
+
+local emberArea = createCombatArea(AREA_CIRCLE2X2)
+local function pulseEmberField(playerId, centerPos, pulseIndex)
+	local player = Player(playerId)
+	if not player then
+		return
+	end
+	centerPos:sendMagicEffect(CONST_ME_EMBER_VORTEX)
+	local dmgMin = math.floor((player:getLevel() / 10) + (player:getMagicLevel() * 1.4) + 25)
+	local dmgMax = math.floor((player:getLevel() / 10) + (player:getMagicLevel() * 2.0) + 40)
+	local prevGuard = SuperPromotions and SuperPromotions.procGuard
+	if SuperPromotions then SuperPromotions.procGuard = true end
+	doAreaCombatHealth(playerId, COMBAT_FIREDAMAGE, centerPos, emberArea, -dmgMin, -dmgMax, CONST_ME_HITBYFIRE)
+	if SuperPromotions then SuperPromotions.procGuard = prevGuard end
+end
 
 function onCastSpell(creature, var)
-	if creature:getStorageValue(warPrivate_UE) > 0 then
-		return false
-	end
-	local t = Creature(var:getNumber())
-	local cpos = t and t:getPosition() or creature:getPosition()
 	if not impact:execute(creature, var) then
 		return false
 	end
-	addEvent(function(cid, px, py, pz)
-		local p = Player(cid)
-		if p and not p:isRemoved() then
-			aftershock:execute(p, Variant(Position(px, py, pz)))
+	local player = creature:getPlayer()
+	if player then
+		local centerPos = var:getPosition()
+		if centerPos.x == 0 then
+			local t = Creature(var:getNumber())
+			if t then centerPos = t:getPosition() end
 		end
-	end, 320, creature:getId(), cpos.x, cpos.y, cpos.z)
+		if centerPos.x > 0 then
+			for tick = 1, 3 do
+				addEvent(pulseEmberField, tick * 1000, player:getId(), centerPos, tick)
+			end
+		end
+		if SuperPromotions and SuperPromotions.addClassResource then
+			local gain = (player:getStorageValue(650021) >= os.time()) and 2 or 1
+			SuperPromotions.addClassResource(player, "heat", gain, 5, 14000, "Calor Arcano", "charge")
+		end
+	end
 	return true
 end

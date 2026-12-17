@@ -1,6 +1,19 @@
 -- Sistema Central de Super Promocoes, Jornada e Afinidade Oculta
 -- Codificacao obrigatoria: ISO-8859-1
 
+CONST_ME_SOLAR_SUPERNOVA = CONST_ME_SOLAR_SUPERNOVA or 196
+CONST_ME_EMBER_VORTEX = CONST_ME_EMBER_VORTEX or 197
+CONST_ME_VOID_SINGULARITY = CONST_ME_VOID_SINGULARITY or 198
+CONST_ME_GAIA_BLOOM = CONST_ME_GAIA_BLOOM or 199
+CONST_ME_CRYSTAL_SHATTER = CONST_ME_CRYSTAL_SHATTER or 200
+CONST_ME_SERAPH_DECREE = CONST_ME_SERAPH_DECREE or 201
+CONST_ME_IRON_AEGIS = CONST_ME_IRON_AEGIS or 202
+CONST_ME_CRIMSON_REND = CONST_ME_CRIMSON_REND or 203
+
+CONST_ANI_SOLAR_LANCE = CONST_ANI_SOLAR_LANCE or 60
+CONST_ANI_VOID_ORB = CONST_ANI_VOID_ORB or 61
+CONST_ANI_SERAPH_BOLT = CONST_ANI_SERAPH_BOLT or 62
+
 SuperPromotions = SuperPromotions or {}
 
 SuperPromotions.config = {
@@ -41,11 +54,11 @@ SuperPromotions.config = {
 		wardenWardUntil = 650012,
 		templarBastionUntil = 650013,
 		sovereignPotionCd = 650020,
-		infernoPhoenixUntil = 650021,
+		infernoOverdriveUntil = 650021,
 		voidPactUntil = 650022,
 		terraSanctuaryUntil = 650023,
-		frostArmorUntil = 650024,
-		holyValorUntil = 650025,
+		frostSurgeUntil = 650024,
+		holyFocusUntil = 650025,
 		ironStanceUntil = 650026,
 		bloodFrenzyUntil = 650027,
 		templarCitadelUntil = 650028
@@ -126,11 +139,15 @@ SuperPromotions.CLASSES = {
 		parentVocId = 5,
 		parentName = "Master Sorcerer",
 		baseVocId = 1,
-		archetype = "Piromante Explosivo",
-		shortDesc = "Burst Fire/Energy, criticos magicos e regen elevado de mana.",
+		archetype = "Piromante da Forja Solar",
+		shortDesc = "Acumula Calor Arcano (0-5) em magias de Fogo para detonar queimaduras com Ruptura Termica.",
 		spells = {
-			"exevo max flam (Infernal Cataclysm - Lvl 400)",
-			"utamo gran flam (Pyre Overdrive - Lvl 420)"
+			"exevo ignis (Ignis Lance - Lvl 400)",
+			"exevo max flam (Infernal Cataclysm - Lvl 430)",
+			"utamo gran flam (Solar Overdrive - Lvl 470)",
+			"exevo meteor flam (Cinder Meteor - Lvl 515)",
+			"exori detonate flam (Thermal Rupture - Lvl 560)",
+			"exevo ultimas flam (Supernova Apocalypse - Lvl 610)"
 		}
 	},
 	[12] = {
@@ -139,11 +156,15 @@ SuperPromotions.CLASSES = {
 		parentVocId = 5,
 		parentName = "Master Sorcerer",
 		baseVocId = 1,
-		archetype = "Arcanista Sombrio",
-		shortDesc = "Dano Death/Energy, sifao de mana e mitigacao arcana.",
+		archetype = "Tecelao do Vazio",
+		shortDesc = "Vortice gravitacional que atrai monstros, selos entropicos e sinergia nativa com Mana Shield.",
 		spells = {
-			"exevo max mort (Abyssal Singularity - Lvl 400)",
-			"utamo gran vita (Aegis of the Void - Lvl 420)"
+			"exori umbra (Rift Bolt - Lvl 400)",
+			"exevo max mort (Abyssal Singularity - Lvl 430)",
+			"utamo gran vita (Aegis of the Void - Lvl 470)",
+			"exevo umbra lux (Entropic Collapse - Lvl 515)",
+			"exevo drain mort (Soul Devourer - Lvl 560)",
+			"exevo ultimas mort (Cosmic Eclipse - Lvl 610)"
 		}
 	},
 	[13] = {
@@ -152,11 +173,16 @@ SuperPromotions.CLASSES = {
 		parentVocId = 6,
 		parentName = "Elder Druid",
 		baseVocId = 2,
-		archetype = "Guardiao Vital",
-		shortDesc = "Cura suprema em grupo, purificacao e controle Earth.",
+		archetype = "Guardiao Simbiotico",
+		shortDesc = "Invoca Broto de Gaia pulsante no campo, purifica debuffs em grupo e escala venenos por ML.",
 		spells = {
-			"exura max sio (Sanctuary Bloom - Lvl 400)",
-			"exevo max tera (Verdant Tempest - Lvl 420)"
+			"exori silva (Thorn Pierce - Lvl 400)",
+			"exura max sio (Sanctuary Bloom - Lvl 425)",
+			"exevo silva hur (Bramble Wave - Lvl 460)",
+			"utevo silva (Grove Totem - Lvl 495)",
+			"utamo silva (Barkskin Aegis - Lvl 530)",
+			"exevo gran silva (Gaia Wrath - Lvl 570)",
+			"exevo ultimas tera (Worldtree Cataclysm - Lvl 610)"
 		}
 	},
 	[14] = {
@@ -166,10 +192,14 @@ SuperPromotions.CLASSES = {
 		parentName = "Elder Druid",
 		baseVocId = 2,
 		archetype = "Soberano Criogenico",
-		shortDesc = "Alto DPS em Ice pura, slow glacial e mobilidade superior.",
+		shortDesc = "Aplica Cristalizacao glacial e estilhaca inimigos congelados em cadeia (sem cura de grupo).",
 		spells = {
-			"exevo max frigo (Glacial Shatter - Lvl 400)",
-			"utani gran frigo (Permafrost Surge - Lvl 420)"
+			"exori glacies (Cryo Lance - Lvl 400)",
+			"exevo glacies hur (Glacial Cone - Lvl 440)",
+			"utani gran frigo (Permafrost Surge - Lvl 475)",
+			"exevo max frigo (Glacial Shatter - Lvl 515)",
+			"exevo gran glacies (Rime Cascade - Lvl 560)",
+			"exevo ultimas frigo (Absolute Borealis - Lvl 610)"
 		}
 	},
 	[15] = {
@@ -178,11 +208,15 @@ SuperPromotions.CLASSES = {
 		parentVocId = 7,
 		parentName = "Royal Paladin",
 		baseVocId = 3,
-		archetype = "Atirador Sagrado",
-		shortDesc = "Precisao letal a distancia, proc Holy e criticos altos.",
+		archetype = "Atirador Serafico",
+		shortDesc = "Acumula Selos Seraficos (1-3) a distancia e detona em dano Holy que ignora armadura.",
 		spells = {
-			"exevo max san (Judgement Volley - Lvl 400)",
-			"utito gran san (Radiant Focus - Lvl 420)"
+			"exori seraph con (Seraphic Arrow - Lvl 400)",
+			"exevo max san (Judgement Volley - Lvl 435)",
+			"utito gran san (Radiant Focus - Lvl 475)",
+			"exevo lux san (Luminous Cascade - Lvl 515)",
+			"exori gran san (Divine Lance - Lvl 560)",
+			"exevo ultimas san (Heaven Decree - Lvl 610)"
 		}
 	},
 	[16] = {
@@ -191,11 +225,15 @@ SuperPromotions.CLASSES = {
 		parentVocId = 7,
 		parentName = "Royal Paladin",
 		baseVocId = 3,
-		archetype = "Sentinela Blindada",
-		shortDesc = "Off-tank hibrido para box, mais HP/defesa e sustain.",
+		archetype = "Sentinela do Bastiao",
+		shortDesc = "Off-tank de box que gera Cargas de Bastiao e Barreira Runica para disparar o Canhao.",
 		spells = {
 			"exura max san (Aegis Benediction - Lvl 400)",
-			"exori max con (Sanctified Spearstorm - Lvl 420)"
+			"exori max con (Sanctified Spearstorm - Lvl 435)",
+			"exeta sentinel res (Sanctified Guard - Lvl 475)",
+			"utamo sentinel (Ironwarden Stance - Lvl 510)",
+			"exori bastion con (Bulwark Cannon - Lvl 555)",
+			"exevo ultimas warden (Colossus Judgement - Lvl 605)"
 		}
 	},
 	[17] = {
@@ -204,11 +242,14 @@ SuperPromotions.CLASSES = {
 		parentVocId = 8,
 		parentName = "Elite Knight",
 		baseVocId = 4,
-		archetype = "Brutamontes de Execucao",
-		shortDesc = "DPS fisico brutal, cleave amplo e bonus contra feridos.",
+		archetype = "Carrasco Carmesim",
+		shortDesc = "Sacrifica HP atual em combos de alto risco para estourar Hemorragias e executar feridos.",
 		spells = {
-			"exori max (Cataclysmic Cleave - Lvl 400)",
-			"utito gran tempo (Warlord Frenzy - Lvl 420)"
+			"exori sanguis (Hemorrhage Strike - Lvl 400)",
+			"exori max (Cataclysmic Cleave - Lvl 445)",
+			"utito sanguis (Bloodlust Ascendant - Lvl 490)",
+			"exori rush (Savage Leap - Lvl 540)",
+			"exori ultimas gore (Carnage Apocalypse - Lvl 600)"
 		}
 	},
 	[18] = {
@@ -217,11 +258,15 @@ SuperPromotions.CLASSES = {
 		parentVocId = 8,
 		parentName = "Elite Knight",
 		baseVocId = 4,
-		archetype = "Muralha Sagrada",
-		shortDesc = "Tanque supremo de grupo, HP massivo, taunt e contra-ataque.",
+		archetype = "Muralha da Cruzada",
+		shortDesc = "Tanque ancora de grupo: provoca 3x3, projeta barreira em aliados e escala por Shielding.",
 		spells = {
-			"exeta gran res (Iron Bastion - Lvl 400)",
-			"exori max shield (Sovereign Retribution - Lvl 420)"
+			"exori aegis (Aegis Bash - Lvl 400)",
+			"exeta max res (Templar Decree - Lvl 435)",
+			"utamo citadel (Radiant Citadel - Lvl 480)",
+			"exura citadel ico (Consecrated Recovery - Lvl 525)",
+			"exori justiciar (Justiciar Hammer - Lvl 565)",
+			"exori ultimas aegis (Sovereign Crusade - Lvl 610)"
 		}
 	}
 }
@@ -1812,15 +1857,15 @@ SuperPromotions.CAPS = {
 	hpRegenMax = 120,
 	manaRegenMax = 150,
 	soulRegenMax = 3,
-	reductionEquipMax = 28,
-	reductionTotalMax = 40,
+	reductionEquipMax = 24,
+	reductionTotalMax = 34,
 	lowHpDefMax = 14,
 	boxDefMax = 10,
 	manaShieldEffMax = 25,
 	elemResMax = 12,
 	dodgeMax = 12,
-	reflectMax = 20,
-	reflectTotalMax = 28,
+	reflectMax = 14,
+	reflectTotalMax = 18,
 	armorPenMax = 35,
 	bagWeightMax = 40,
 	potionAmpMax = 35,
@@ -1857,14 +1902,14 @@ SuperPromotions.activeMarks = SuperPromotions.activeMarks or {}
 
 -- Passivas inatas permanentes de cada Super Classe
 SuperPromotions.CLASS_PASSIVES = {
-	[11] = { firePct = 8, energyPct = 4 },                 -- Inferno Sorcerer
-	[12] = { deathPct = 7, energyPct = 4, siphonManaPct = 2 }, -- Void Sorcerer
-	[13] = { healAmpPct = 15, earthPct = 6 },               -- Terra Druid
-	[14] = { icePct = 10 },                                 -- Frost Druid
-	[15] = { holyProcPct = 6 },                             -- Holy Paladin
-	[16] = { reductionPct = 8, healAmpPct = 8 },            -- Iron Paladin
-	[17] = { executePct = 12 },                             -- Blood Knight
-	[18] = { reductionPct = 10, reflectPct = 6 }            -- Templar Knight
+	[11] = { firePct = 7, energyPct = 3 },                                        -- Inferno Sorcerer
+	[12] = { deathPct = 6, energyPct = 4, siphonManaPct = 3, manaShieldEffPct = 12 }, -- Void Sorcerer
+	[13] = { healAmpPct = 12, earthPct = 8, dotAmpPct = 15 },                     -- Terra Druid
+	[14] = { icePct = 8, speed = 10, ccAmpPct = 7 },                              -- Frost Druid
+	[15] = { holyProcPct = 7, holyPct = 5 },                                      -- Holy Paladin
+	[16] = { reductionPct = 8, healAmpPct = 10 },                                 -- Iron Paladin
+	[17] = { executePct = 10, lifeLeech = 4 },                                    -- Blood Knight
+	[18] = { reductionPct = 10, reflectPct = 5 }                                  -- Templar Knight
 }
 
 -- Tabela modular centralizada de Afinidade Oculta (525 itens equipaveis, paridade 112 por Super Classe).
@@ -8082,16 +8127,20 @@ local function getCombatState(pid)
 		st = {
 			cds = {},
 			stacks = {},
+			classRes = {},
+			totemExpiresMs = 0,
 			barrier = { amount = 0, untilMs = 0, durationMs = 4500 },
-			lastActiveCombatMs = 0,
-			lastSigCheckMs = 0,
-			lastSoulTickAt = 0,
+			potionFuryUntilMs = 0,
+			potionFuryPct = 0,
 			capBonusActive = false,
 			capDodgeBonus = 0,
-			potionFuryUntilMs = 0,
-			potionFuryPct = 0
+			lastActiveCombatMs = 0,
+			lastSoulTickAt = 0
 		}
 		SuperPromotions.combatState[pid] = st
+	end
+	if not st.classRes then
+		st.classRes = {}
 	end
 	return st
 end
@@ -8201,6 +8250,184 @@ local function grantBarrier(player, amount, durationMs)
 		cat = "def"
 	})
 	return nextAmt
+end
+
+function SuperPromotions.grantBarrier(player, amount, durationMs)
+	return grantBarrier(player, amount, durationMs)
+end
+
+function SuperPromotions.sendClassBuffHud(player, evt)
+	return sendAffinityHudBuff(player, evt)
+end
+
+function SuperPromotions.getClassResource(player, key)
+	if not player or not key then
+		return 0
+	end
+	local st = getCombatState(player:getId())
+	local entry = st.classRes and st.classRes[key]
+	if not entry or entry.expiresMs < os.mtime() then
+		return 0
+	end
+	return entry.count or 0
+end
+
+function SuperPromotions.addClassResource(player, key, delta, maxVal, durationMs, hudName, cat)
+	if not player or not key then
+		return 0
+	end
+	local st = getCombatState(player:getId())
+	local nowMs = os.mtime()
+	local entry = st.classRes[key]
+	local cur = (entry and entry.expiresMs >= nowMs) and (entry.count or 0) or 0
+	local nextVal = math.max(0, math.min(maxVal or 5, cur + (delta or 1)))
+	local dur = durationMs or 14000
+	st.classRes[key] = { count = nextVal, expiresMs = nowMs + dur, durationMs = dur, name = hudName, maxVal = maxVal or 5, cat = cat or "charge" }
+	if hudName then
+		sendAffinityHudBuff(player, {
+			k = "cls:" .. key,
+			name = hudName,
+			info = string.format("%d/%d", nextVal, maxVal or 5),
+			dur = dur,
+			stacks = nextVal,
+			maxStacks = maxVal or 5,
+			cat = cat or "charge"
+		})
+	end
+	return nextVal
+end
+
+function SuperPromotions.consumeClassResource(player, key)
+	if not player or not key then
+		return 0
+	end
+	local st = getCombatState(player:getId())
+	local nowMs = os.mtime()
+	local entry = st.classRes[key]
+	local cur = (entry and entry.expiresMs >= nowMs) and (entry.count or 0) or 0
+	st.classRes[key] = nil
+	sendAffinityHudBuff(player, { k = "cls:" .. key, name = (entry and entry.name) or key, dur = 0, rem = 0, cat = (entry and entry.cat) or "charge" })
+	return cur
+end
+
+function SuperPromotions.consumeHpSacrifice(player, pctCurrentHp, minRemainPctMaxHp)
+	if not player or player:isRemoved() then
+		return 0
+	end
+	local curHp = player:getHealth()
+	local maxHp = math.max(1, player:getMaxHealth())
+	local floorHp = math.floor(maxHp * ((minRemainPctMaxHp or 25) / 100))
+	if curHp <= floorHp then
+		return 0
+	end
+	local cost = math.floor(curHp * ((pctCurrentHp or 5) / 100))
+	cost = math.min(cost, curHp - floorHp)
+	if cost > 0 then
+		player:addHealth(-cost)
+	end
+	return cost
+end
+
+function SuperPromotions.addSeraphSeal(player, target, durationSec)
+	if not player or not target or target == player or target:isRemoved() then
+		return 0
+	end
+	local tid = target:getId()
+	local now = os.time()
+	local cur = SuperPromotions.activeMarks[tid]
+	local stacks = (cur and cur.kind == "seraph" and cur.untilTs >= now) and (cur.stacks or 1) or 0
+	stacks = math.min(3, stacks + 1)
+	SuperPromotions.activeMarks[tid] = { kind = "seraph", pct = 4 * stacks, stacks = stacks, untilTs = now + (durationSec or 6), ownerId = player:getId() }
+	target:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
+	sendAffinityHudBuff(player, { k = "cls:seraph", name = "Selo Serafico", info = string.format("%d/3 Selos", stacks), dur = (durationSec or 6) * 1000, stacks = stacks, maxStacks = 3, cat = "off" })
+	return stacks
+end
+
+function SuperPromotions.consumeSeraphSeals(target)
+	if not target then
+		return 0
+	end
+	local tid = target:getId()
+	local cur = SuperPromotions.activeMarks[tid]
+	if cur and cur.kind == "seraph" and cur.untilTs >= os.time() then
+		local stacks = cur.stacks or 1
+		SuperPromotions.activeMarks[tid] = nil
+		return stacks
+	end
+	return 0
+end
+
+function SuperPromotions.pulseTemplarAura(player, radius, barrierPct, healBase)
+	if not player or player:isRemoved() then
+		return 0
+	end
+	local pos = player:getPosition()
+	local r = radius or 3
+	local specs = Game.getSpectators(pos, false, true, r, r, r, r)
+	if not specs then
+		return 0
+	end
+	local count = 0
+	local party = player:getParty()
+	for i = 1, #specs do
+		local ally = specs[i]
+		if ally and ally:isPlayer() and (ally == player or (party and ally:getParty() == party)) then
+			if ally ~= player then
+				local bAmt = math.max(80, math.floor(ally:getMaxHealth() * ((barrierPct or 4) / 100)))
+				if SuperPromotions.isSuperPromoted(ally) then
+					grantBarrier(ally, bAmt, 4000)
+				end
+				if healBase and healBase > 0 then
+					ally:addHealth(healBase)
+				end
+				ally:getPosition():sendMagicEffect(CONST_ME_IRON_AEGIS)
+				count = count + 1
+			end
+		end
+	end
+	return count
+end
+
+function SuperPromotions.pullMonstersToCenter(player, centerPos, radius, maxPull)
+	if not player or not centerPos then
+		return 0
+	end
+	local centerTile = Tile(centerPos)
+	if not centerTile or centerTile:hasFlag(TILESTATE_PROTECTIONZONE) then
+		return 0
+	end
+	local r = radius or 2
+	local specs = Game.getSpectators(centerPos, false, false, r, r, r, r)
+	if not specs then
+		return 0
+	end
+	local pulled = 0
+	for i = 1, #specs do
+		if pulled >= (maxPull or 6) then
+			break
+		end
+		local mob = specs[i]
+		if mob and mob:isMonster() and not mob:getMaster() and not mob:isRemoved() then
+			local mPos = mob:getPosition()
+			local mType = mob:getType()
+			local isBoss = mType and (mType:isBoss() or mob:getMaxHealth() >= 25000)
+			if not isBoss and mPos.z == centerPos.z then
+				local dist = mPos:getDistance(centerPos)
+				if dist >= 2 and dist <= r then
+					local dx = (centerPos.x > mPos.x) and 1 or ((centerPos.x < mPos.x) and -1 or 0)
+					local dy = (centerPos.y > mPos.y) and 1 or ((centerPos.y < mPos.y) and -1 or 0)
+					local stepPos = Position(mPos.x + dx, mPos.y + dy, mPos.z)
+					local stepTile = Tile(stepPos)
+					if stepTile and not stepTile:hasFlag(TILESTATE_PROTECTIONZONE) and not stepTile:hasFlag(TILESTATE_BLOCKSOLID) and not stepTile:getTopCreature() and player:isSightClear(stepPos, true) then
+						mob:teleportTo(stepPos, true)
+						stepPos:sendMagicEffect(CONST_ME_PURPLESMOKE)
+						pulled = pulled + 1
+					end
+				end
+			end
+		end
+	end
+	return pulled
 end
 
 local function getScaleStatValue(player, scaleStat)
@@ -8354,10 +8581,16 @@ local function applyClassPassives(acc, pStats)
 	if pStats.deathPct then acc.deathPct = acc.deathPct + pStats.deathPct end
 	if pStats.earthPct then acc.earthPct = acc.earthPct + pStats.earthPct end
 	if pStats.icePct then acc.icePct = acc.icePct + pStats.icePct end
+	if pStats.holyPct then acc.holyPct = acc.holyPct + pStats.holyPct end
 	if pStats.healAmpPct then acc.healAmpPct = acc.healAmpPct + pStats.healAmpPct end
 	if pStats.holyProcPct then acc.holyProcPct = acc.holyProcPct + pStats.holyProcPct end
 	if pStats.siphonManaPct then acc.siphonManaPct = acc.siphonManaPct + pStats.siphonManaPct end
 	if pStats.executePct then acc.executePct = acc.executePct + pStats.executePct end
+	if pStats.dotAmpPct then acc.dotAmpPct = math.min(caps.dotAmpMax, acc.dotAmpPct + pStats.dotAmpPct) end
+	if pStats.ccAmpPct then acc.ccAmpPct = math.min(caps.ccAmpMax, acc.ccAmpPct + pStats.ccAmpPct) end
+	if pStats.manaShieldEffPct then acc.manaShieldEffPct = math.min(caps.manaShieldEffMax, acc.manaShieldEffPct + pStats.manaShieldEffPct) end
+	if pStats.lifeLeech then acc.lifeLeech = math.min(caps.lifeLeechMax, acc.lifeLeech + pStats.lifeLeech) end
+	if pStats.speed then acc.speed = math.min(caps.speedMax, acc.speed + pStats.speed) end
 	if pStats.reductionPct then
 		acc.reductionPct = math.min(caps.reductionEquipMax, acc.reductionPct + pStats.reductionPct)
 	end
@@ -8505,6 +8738,23 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 					dur = m.icdMs or 50000,
 					rem = cdUntil - nowMs,
 					cat = "def"
+				}
+			end
+		end
+	end
+
+	if st.classRes then
+		for rKey, entry in pairs(st.classRes) do
+			if entry and (entry.count or 0) > 0 and (entry.expiresMs or 0) > nowMs then
+				activeBuffs[#activeBuffs + 1] = {
+					k = "cls:" .. rKey,
+					name = entry.name or rKey,
+					info = string.format("%d/%d", entry.count, entry.maxVal or 5),
+					dur = entry.durationMs or 14000,
+					rem = entry.expiresMs - nowMs,
+					stacks = entry.count,
+					maxStacks = entry.maxVal or 5,
+					cat = entry.cat or "charge"
 				}
 			end
 		end
@@ -8782,6 +9032,8 @@ function SuperPromotions.onDeath(player)
 		cState.barrier.amount = 0
 		cState.barrier.untilMs = 0
 		cState.stacks = {}
+		cState.classRes = {}
+		cState.totemExpiresMs = 0
 		cState.potionFuryUntilMs = 0
 	end
 	clearTemporaryAffinityConditions(player)
@@ -9398,9 +9650,10 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 
 		if stats and attState then
 			local mult = 1.0
+			local vocId = attacker:getVocation():getId()
 			local fireBonus = stats.firePct or 0
-			if attacker:getStorageValue(stStorage.infernoPhoenixUntil) >= now then
-				fireBonus = fireBonus + 12
+			if vocId == 11 and typePrimary == COMBAT_FIREDAMAGE and target ~= attacker and target:hasCondition(CONDITION_FIRE) then
+				fireBonus = fireBonus + 6
 			end
 			local deathBonus = stats.deathPct or 0
 			local energyBonus = stats.energyPct or 0
@@ -9417,12 +9670,12 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			local execBonus = stats.executePct or 0
 			local leechBonus = 0
 			if attacker:getStorageValue(stStorage.bloodFrenzyUntil) >= now then
-				execBonus = execBonus + 14
-				leechBonus = 5
+				execBonus = execBonus + 10
+				leechBonus = 6
 			end
 			local holyProcBonus = stats.holyProcPct or 0
-			if attacker:getStorageValue(stStorage.holyValorUntil) >= now then
-				holyProcBonus = holyProcBonus + 8
+			if attacker:getStorageValue(stStorage.holyFocusUntil) >= now then
+				holyProcBonus = holyProcBonus + 5
 			end
 
 			if typePrimary == COMBAT_FIREDAMAGE and fireBonus > 0 then
@@ -9440,11 +9693,15 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			elseif typePrimary == COMBAT_PHYSICALDAMAGE then
 				local physBonus = stats.physicalPct or 0
 				if attacker:getStorageValue(stStorage.bloodFrenzyUntil) >= now then
-					physBonus = physBonus + 10
+					physBonus = physBonus + 8
 				end
 				if physBonus > 0 then
 					mult = mult + (physBonus / 100)
 				end
+			end
+
+			if attacker:getStorageValue(stStorage.templarCitadelUntil) >= now then
+				mult = math.max(0.70, mult - 0.15)
 			end
 
 			if execBonus > 0 and target ~= attacker and target:getHealth() <= math.floor(target:getMaxHealth() * 0.4) then
@@ -9454,14 +9711,16 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			local mark = SuperPromotions.activeMarks[target:getId()]
 			if mark and mark.untilTs >= now then
 				if mark.kind == "fire" and typePrimary == COMBAT_FIREDAMAGE then
-					mult = mult + (mark.pct or 10) / 100
-				elseif mark.kind == "death" and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) then
-					mult = mult + (mark.pct or 10) / 100
-				elseif mark.kind == "holy" and (typePrimary == COMBAT_HOLYDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) then
 					mult = mult + (mark.pct or 8) / 100
-				elseif mark.kind == "ice" and typePrimary == COMBAT_ICEDAMAGE then
+				elseif (mark.kind == "death" or mark.kind == "entropy") and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) then
 					mult = mult + (mark.pct or 8) / 100
+				elseif (mark.kind == "holy" or mark.kind == "seraph") and (typePrimary == COMBAT_HOLYDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE) then
+					mult = mult + (mark.pct or 8) / 100
+				elseif (mark.kind == "ice" or mark.kind == "crystal") and typePrimary == COMBAT_ICEDAMAGE then
+					mult = mult + (mark.pct or 7) / 100
 				elseif mark.kind == "earth" and typePrimary == COMBAT_EARTHDAMAGE then
+					mult = mult + (mark.pct or 8) / 100
+				elseif mark.kind == "phys" and typePrimary == COMBAT_PHYSICALDAMAGE then
 					mult = mult + (mark.pct or 8) / 100
 				end
 			end
@@ -9510,6 +9769,12 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				local bonusHoly = math.max(1, math.floor(damagePrimary * (pct / 100)))
 				typeSecondary = COMBAT_HOLYDAMAGE
 				damageSecondary = bonusHoly
+			end
+			if isDirectHit and vocId == 15 and target ~= attacker and typePrimary == COMBAT_PHYSICALDAMAGE and (attState.cds["cls_seraph_proc"] or 0) <= nowMs then
+				if math.random(1, 100) <= 22 then
+					attState.cds["cls_seraph_proc"] = nowMs + 1500
+					SuperPromotions.addSeraphSeal(attacker, target, 6)
+				end
 			end
 
 			if isDirectHit and siphonPct > 0 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) and damagePrimary > 0 then
@@ -9827,12 +10092,18 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				totalReduction = totalReduction + stats[resKey]
 			end
 
-			if target:getStorageValue(stStorage.voidAegisUntil) >= now then totalReduction = totalReduction + 18 end
-			if target:getStorageValue(stStorage.wardenWardUntil) >= now then totalReduction = totalReduction + 15 end
-			if target:getStorageValue(stStorage.templarBastionUntil) >= now then totalReduction = totalReduction + 20 end
-			if target:getStorageValue(stStorage.frostArmorUntil) >= now then totalReduction = totalReduction + 15 end
-			if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReduction = totalReduction + 18 end
-			if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReduction = totalReduction + 18 end
+			if target:getStorageValue(stStorage.voidAegisUntil) >= now then totalReduction = totalReduction + 15 end
+			if target:getStorageValue(stStorage.wardenWardUntil) >= now then totalReduction = totalReduction + 14 end
+			if target:getStorageValue(stStorage.templarBastionUntil) >= now then totalReduction = totalReduction + 14 end
+			if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReduction = totalReduction + 16 end
+			if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReduction = totalReduction + 16 end
+
+			if attacker:isMonster() then
+				local attMark = SuperPromotions.activeMarks[attacker:getId()]
+				if attMark and attMark.kind == "entropy" and attMark.untilTs >= now then
+					totalReduction = totalReduction + 10
+				end
+			end
 
 			if totalReduction > 0 then
 				totalReduction = math.min(caps.reductionTotalMax, totalReduction)
@@ -9842,8 +10113,20 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			end
 
 			local dmgAmpTaken = stats.berserkTakenPct or 0
+			if target:getStorageValue(stStorage.infernoOverdriveUntil) >= now and typePrimary == COMBAT_PHYSICALDAMAGE then
+				dmgAmpTaken = dmgAmpTaken + 8
+			end
 			if target:getStorageValue(stStorage.voidPactUntil) >= now then dmgAmpTaken = dmgAmpTaken + 10 end
 			if target:getStorageValue(stStorage.bloodFrenzyUntil) >= now then dmgAmpTaken = dmgAmpTaken + 12 end
+
+			if target:getVocation():getId() == 16 and not SuperPromotions.procGuard and attacker ~= target and isOutsidePz(target) and (defState.cds["cls_bastion_hit"] or 0) <= nowMs then
+				local tPos = target:getPosition()
+				local aPos = attacker:getPosition()
+				if tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
+					defState.cds["cls_bastion_hit"] = nowMs + 2500
+					SuperPromotions.addClassResource(target, "bastion", 1, 3, 14000, "Carga de Bastiao", "charge")
+				end
+			end
 			if dmgAmpTaken > 0 then
 				local ampFactor = 1 + (dmgAmpTaken / 100)
 				if damagePrimary > 0 then damagePrimary = math.floor(damagePrimary * ampFactor) end
@@ -9962,8 +10245,8 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				end
 
 				local totalReflect = stats.reflectPct or 0
-				if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReflect = totalReflect + 8 end
-				if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReflect = totalReflect + 12 end
+				if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReflect = totalReflect + 6 end
+				if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReflect = totalReflect + 8 end
 
 				if totalReflect > 0 and typePrimary == COMBAT_PHYSICALDAMAGE and damagePrimary > 0 then
 					local effReflect = math.min(caps.reflectTotalMax, totalReflect)

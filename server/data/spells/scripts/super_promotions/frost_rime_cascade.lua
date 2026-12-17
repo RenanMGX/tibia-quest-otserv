@@ -3,19 +3,26 @@ combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_GIANTICE)
 combat:setArea(createCombatArea(AREA_BEAM7))
 
+local chill = Condition(CONDITION_PARALYZE)
+chill:setParameter(CONDITION_PARAM_TICKS, 3500)
+chill:setFormula(-0.35, 0, -0.35, 0)
+
 function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 8.4) + 90
-	local max = (level / 5) + (maglevel * 12.6) + 145
+	local min = (level / 5) + (maglevel * 7.4) + 80
+	local max = (level / 5) + (maglevel * 11.0) + 130
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
 
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
-	if player and target and target ~= player and target:hasCondition(CONDITION_PARALYZE) then
-		local sMin = math.floor((player:getLevel() / 8) + (player:getMagicLevel() * 1.4) + 25)
-		local sMax = math.floor((player:getLevel() / 8) + (player:getMagicLevel() * 2.1) + 45)
-		doTargetCombatHealth(player:getId(), target, COMBAT_ICEDAMAGE, -sMin, -sMax, CONST_ME_ICEATTACK)
+	if player and target and target ~= player then
+		if target:isMonster() and not target:getMaster() then
+			target:addCondition(chill)
+		end
+		if SuperPromotions and SuperPromotions.activeMarks then
+			SuperPromotions.activeMarks[target:getId()] = { kind = "crystal", pct = 7, untilTs = os.time() + 5 }
+		end
 	end
 	return true
 end

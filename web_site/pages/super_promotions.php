@@ -46,7 +46,7 @@ $lineages = array(
 		'parent' => 'Master Sorcerer',
 		'image' => './images/vocations/sorcerer.png',
 		'accent' => '#b83b1d',
-		'tagline' => 'Escolha entre a devastação piromântica pura em área ou o domínio sombrio com drenagem arcana de mana.',
+		'tagline' => 'Escolha entre acumular Calor Arcano para explodir queimaduras em área ou dobrar a gravidade e o Mana Shield com o Vazio.',
 		'arena' => 'Arena Arcana',
 		'boss' => 'Ascension Archon Pyrovox',
 		'arenaDesc' => 'Piso de mármore escuro com 4 pilares arcanos para posicionamento e kiting mágico.',
@@ -54,59 +54,55 @@ $lineages = array(
 			array(
 				'id' => 11,
 				'name' => 'Inferno Sorcerer',
-				'archetype' => 'Piromante Explosivo',
-				'poseTag' => 'Ofensivo • Burst Elemental',
+				'archetype' => 'Piromante da Forja Solar',
+				'poseTag' => 'Calor Arcano • Detonação Fire',
 				'color' => '#b83b1d',
 				'art' => './images/super_promotions/class_art_11.jpg',
 				'artAlt' => 'Concept art do Inferno Sorcerer em pose de ataque conjurando fogo e raios',
-				'summary' => 'Canhão elemental focado em explosões massivas de Fire e Energy, acertos críticos mágicos e regeneração agressiva de mana.',
+				'summary' => 'Sobrevivente da fornalha de Pyrovox que acumula cargas de Calor Arcano (0–5) em cada conjuração ígnea para potencializar cataclismos e detonar queimaduras com Thermal Rupture.',
 				'stats' => array(
-					'Dano Burst' => 98,
-					'Sobrevivência' => 62,
-					'Sustentação' => 76,
-					'Controle' => 65,
-					'Mobilidade' => 84
+					'Dano Burst' => 95,
+					'Sobrevivência' => 52,
+					'Sustentação' => 74,
+					'Controle' => 64,
+					'Mobilidade' => 80
 				),
-				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1350ms &bull; Speed 240 &bull; Mana Regen +55/s &bull; Def 1.05x',
-				'passive' => 'Passiva Inata: +8% de dano em Fire e +4% em Energy em todas as magias e ataques.',
+				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1380ms &bull; Speed 240 &bull; Mana Regen +55/s &bull; Def 1.04x',
+				'passive' => 'Passiva & Mecânica: +7% Fire, +3% Energy e +6% dano bônus de Fogo em alvos incendiados. Acumula Calor Arcano (0–5) para ampliar Infernal Cataclysm e detonar queimaduras.',
 				'spells' => array(
-					array('words' => 'exevo max flam', 'title' => 'Infernal Cataclysm', 'meta' => 'Lvl 400 | Mana 950 | CD 16s | Premium', 'desc' => 'Explosão de fogo em área 3x3 com alto escalonamento de ML e queimadura contínua.'),
-					array('words' => 'utamo gran flam', 'title' => 'Pyre Overdrive', 'meta' => 'Lvl 420 | Mana 450 | CD 45s | Premium', 'desc' => 'Concede +12 Magic Level, +10% Crit Chance e +15% Crit Damage por 12 segundos.'),
-					array('words' => 'exori ignis', 'title' => 'Scorching Lance', 'meta' => 'Lvl 440 | Mana 240 | CD 6s | Premium', 'desc' => 'Lança solar concentrada de Fogo com queimadura contínua de 4 ticks.'),
-					array('words' => 'exevo ignis hur', 'title' => 'Solar Flare Wave', 'meta' => 'Lvl 475 | Mana 420 | CD 10s | Premium', 'desc' => 'Cone frontal de fogo que expõe os alvos a +10% dano de Fogo por 5s.'),
-					array('words' => 'utamo ignis', 'title' => 'Phoenix Mantle', 'meta' => 'Lvl 510 | Mana 520 | Soul 4 | CD 38s | Premium', 'desc' => 'Manto da Fênix: +10 ML, +8% Crit Chance, +12% Dano Fire e cura inicial por 10s.'),
-					array('words' => 'exevo meteor flam', 'title' => 'Cinder Meteor', 'meta' => 'Lvl 545 | Mana 780 | Soul 4 | CD 16s | Premium', 'desc' => 'Meteoro em área 2x2 no alvo seguido de segunda explosão incendiária (320ms).'),
-					array('words' => 'exevo gran ignis lux', 'title' => 'Magma Fissure', 'meta' => 'Lvl 580 | Mana 920 | Soul 6 | CD 20s | Premium', 'desc' => 'Feixe perfurante de magma em 7 tiles aplicando queimadura pesada.'),
-					array('words' => 'exevo ultimas flam', 'title' => 'Supernova Apocalypse', 'meta' => 'Lvl 620 | Mana 1450 | Soul 10 | CD 36s | Premium', 'desc' => 'Cataclismo supremo 5x5 em dupla onda solar (requer Soul e não-UE PvP).')
+					array('words' => 'exevo ignis', 'title' => 'Ignis Lance', 'meta' => 'Lvl 400 | Mana 220 | CD 5s | Premium', 'desc' => 'Lança de fogo perfurante em linha de 3 tiles aplicando queimadura contínua e +1 Calor Arcano.'),
+					array('words' => 'exevo max flam', 'title' => 'Infernal Cataclysm', 'meta' => 'Lvl 430 | Mana 780 | CD 14s | Premium', 'desc' => 'Explosão solar 3x3 com queimadura que ganha +4% de dano por carga de Calor (máx. +20%).'),
+					array('words' => 'utamo gran flam', 'title' => 'Solar Overdrive', 'meta' => 'Lvl 470 | Mana 420 | CD 40s | Premium', 'desc' => 'Postura única (10s): +9 ML, +7% Crit Chance, +12% Crit Damage e dobra geração de Calor (troca: +8% dano físico sofrido).'),
+					array('words' => 'exevo meteor flam', 'title' => 'Cinder Meteor', 'meta' => 'Lvl 515 | Mana 720 | Soul 4 | CD 16s | Premium', 'desc' => 'Meteoro 2x2 no alvo marcando +8% vuln Fire e criando um Campo de Brasas pulsante por 3 segundos.'),
+					array('words' => 'exori detonate flam', 'title' => 'Thermal Rupture', 'meta' => 'Lvl 560 | Mana 540 | Soul 4 | CD 12s | Premium', 'desc' => 'Consome todo o Calor Arcano acumulado e explode as queimaduras ativas nos inimigos em área 3x3.'),
+					array('words' => 'exevo ultimas flam', 'title' => 'Supernova Apocalypse', 'meta' => 'Lvl 610 | Mana 1350 | Soul 10 | CD 34s | Premium', 'desc' => 'Cataclismo supremo 5x5 em dupla onda solar incandescente (bloqueada em War Anti-Entrosa UE).')
 				)
 			),
 			array(
 				'id' => 12,
 				'name' => 'Void Sorcerer',
-				'archetype' => 'Arcanista Sombrio',
-				'poseTag' => 'Tático • Sifão & Mitigação',
+				'archetype' => 'Tecelão do Vazio',
+				'poseTag' => 'Vórtice • Entropia & Mana Shield',
 				'color' => '#6b3fa0',
 				'art' => './images/super_promotions/class_art_12.jpg',
 				'artAlt' => 'Concept art do Void Sorcerer em prontidão sustentando tomo e esfera do vazio',
-				'summary' => 'Especialista em Death e Energy que converte dano mágico em mana, amaldiçoa alvos prioritários e resiste a combates prolongados.',
+				'summary' => 'Manipulador de fissuras dimensionais que puxa monstros para o centro de singularidades, aplica Selos Entrópicos que enfraquecem o ataque inimigo e potencializa seu Mana Shield.',
 				'stats' => array(
-					'Dano Burst' => 88,
+					'Dano Burst' => 84,
 					'Sobrevivência' => 82,
 					'Sustentação' => 94,
-					'Controle' => 80,
-					'Mobilidade' => 80
+					'Controle' => 86,
+					'Mobilidade' => 78
 				),
-				'gains' => 'HP +9/lvl &bull; Mana +33/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1400ms &bull; Speed 235 &bull; Def 1.12x &bull; Armor 1.08x',
-				'passive' => 'Passiva Inata: +7% dano Death, +4% Energy e sifão automático de 2% do dano mágico em Mana.',
+				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1400ms &bull; Speed 235 &bull; Def 1.10x &bull; Armor 1.08x',
+				'passive' => 'Passiva & Mecânica: +6% Death, +4% Energy, +3% Sifão de Mana e +12% eficiência de Mana Shield. Atrai monstros não-boss em singularidades e reduz em 10% o dano causado por alvos sob Entropia.',
 				'spells' => array(
-					array('words' => 'exevo max mort', 'title' => 'Abyssal Singularity', 'meta' => 'Lvl 400 | Mana 900 | CD 14s | Premium', 'desc' => 'Implosão Death + Energy no alvo (área 2x2) que amaldiçoa e restaura até 260 de mana.'),
-					array('words' => 'utamo gran vita', 'title' => 'Aegis of the Void', 'meta' => 'Lvl 420 | Mana 500 | CD 45s | Premium', 'desc' => 'Reduz dano recebido em 18%, adiciona +8% Mana Leech e +35 Speed por 12 segundos.'),
-					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 440 | Mana 230 | CD 6s | Premium', 'desc' => 'Projétil híbrido Death + Energy que restaura 45 de mana ao atingir.'),
-					array('words' => 'exevo umbra lux', 'title' => 'Entropic Beam', 'meta' => 'Lvl 475 | Mana 430 | CD 10s | Premium', 'desc' => 'Feixe entrópico 7-tile que amaldiçoa alvos (+10% vuln Death/Energy por 5s).'),
-					array('words' => 'utamo umbra', 'title' => 'Umbral Pact', 'meta' => 'Lvl 510 | Mana 480 | Soul 5 | CD 40s | Premium', 'desc' => 'Pacto Umbral: +12 ML, +6% Mana Leech, +10% Death/Energy (+10% dano sofrido).'),
-					array('words' => 'exori storm mort', 'title' => 'Neural Shatter', 'meta' => 'Lvl 545 | Mana 690 | Soul 4 | CD 14s | Premium', 'desc' => 'Onda psicocinética Energy em cone que atordoa e reduz velocidade (-35%).'),
-					array('words' => 'exevo drain mort', 'title' => 'Soul Devourer', 'meta' => 'Lvl 580 | Mana 860 | Soul 6 | CD 22s | Premium', 'desc' => 'Implosão 2x2 drenando até 5 alvos para restaurar 2% da mana máxima por acerto.'),
-					array('words' => 'exevo ultimas mort', 'title' => 'Cosmic Eclipse', 'meta' => 'Lvl 620 | Mana 1400 | Soul 10 | CD 38s | Premium', 'desc' => 'Eclipse Cósmico 5x5: implosão Death seguida de onda de choque Energy.')
+					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 400 | Mana 210 | CD 5s | Premium', 'desc' => 'Orbe sombrio que aplica Selo Entrópico (6s) e restaura mana ao atingir (bônus sob Mana Shield ou alvo selado).'),
+					array('words' => 'exevo max mort', 'title' => 'Abyssal Singularity', 'meta' => 'Lvl 430 | Mana 760 | CD 14s | Premium', 'desc' => 'Vórtice 3x3 no alvo que atrai monstros não-boss adjacentes ao centro, amaldiçoa e aplica Entropia.'),
+					array('words' => 'utamo gran vita', 'title' => 'Aegis of the Void', 'meta' => 'Lvl 470 | Mana 450 | CD 40s | Premium', 'desc' => 'Postura única (10s): -15% dano sofrido, +7% Mana Leech, +35 Speed e Barreira escalada por Mana Máxima.'),
+					array('words' => 'exevo umbra lux', 'title' => 'Entropic Collapse', 'meta' => 'Lvl 515 | Mana 460 | Soul 3 | CD 10s | Premium', 'desc' => 'Feixe Energy 7-tile que detona Selos Entrópicos para dano Death extra e recuperação de mana.'),
+					array('words' => 'exevo drain mort', 'title' => 'Soul Devourer', 'meta' => 'Lvl 560 | Mana 780 | Soul 5 | CD 18s | Premium', 'desc' => 'Implosão 2x2 drenando até 5 alvos para restaurar Mana e HP (com teto balanceado por conjuração).'),
+					array('words' => 'exevo ultimas mort', 'title' => 'Cosmic Eclipse', 'meta' => 'Lvl 610 | Mana 1320 | Soul 10 | CD 36s | Premium', 'desc' => 'Eclipse Cósmico 5x5: implosão Death com -35% slow em monstros seguida de onda de choque Energy.')
 				)
 			)
 		)
@@ -116,7 +112,7 @@ $lineages = array(
 		'parent' => 'Elder Druid',
 		'image' => './images/vocations/druid.png',
 		'accent' => '#2e7d32',
-		'tagline' => 'Escolha entre sustentar o grupo com curas supremas e controle natural ou dominar a hunt com gelo letal.',
+		'tagline' => 'Escolha entre invocar Brotos de Gaia que curam o grupo e escalar venenos ou dominar a cristalização e estilhaçamento glacial.',
 		'arena' => 'Arena da Natureza',
 		'boss' => 'Ascension Elder Sylvanor',
 		'arenaDesc' => 'Clareira de pedra e grama antiga com 4 árvores protetoras como cobertura tática.',
@@ -124,59 +120,56 @@ $lineages = array(
 			array(
 				'id' => 13,
 				'name' => 'Terra Druid',
-				'archetype' => 'Guardião Vital',
-				'poseTag' => 'Suporte Supremo • Controle Earth',
+				'archetype' => 'Guardião Simbiótico',
+				'poseTag' => 'Totem de Campo • Purificação & Earth',
 				'color' => '#2e7d32',
 				'art' => './images/super_promotions/class_art_13.jpg',
 				'artAlt' => 'Concept art do Terra Druid em prontidão com cajado de esmeralda e aura restauradora',
-				'summary' => 'Pilar da party: cura em área inigualável que purifica condições negativas, combinada com tempestades terrestres de lentidão.',
+				'summary' => 'Portador da semente da Árvore-Mundo: planta Brotos de Gaia pulsantes no chão, purifica condições negativas em grupo e escala venenos naturais pelo Magic Level.',
 				'stats' => array(
-					'Dano Burst' => 78,
-					'Sobrevivência' => 85,
+					'Dano Burst' => 76,
+					'Sobrevivência' => 84,
 					'Sustentação' => 98,
-					'Controle' => 92,
-					'Mobilidade' => 80
+					'Controle' => 90,
+					'Mobilidade' => 78
 				),
-				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +13/lvl &bull; AtkSpeed 1400ms &bull; Speed 235 &bull; Regen 42 HP / 58 Mana &bull; Def 1.12x',
-				'passive' => 'Passiva Inata: +15% de potência em todas as curas e +6% de dano em magias de Earth.',
+				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +13/lvl &bull; AtkSpeed 1420ms &bull; Speed 235 &bull; Regen 42 HP / 58 Mana &bull; Def 1.12x',
+				'passive' => 'Passiva & Mecânica: +12% potência em Curas, +8% Earth e +15% dano em DoTs. Venenos escalam por ML e o Broto de Gaia pulsa cura em aliados e dano Earth em monstros.',
 				'spells' => array(
-					array('words' => 'exura max sio', 'title' => 'Sanctuary Bloom', 'meta' => 'Lvl 400 | Mana 650 | CD 14s | Premium', 'desc' => 'Grande cura em área 3x3 que limpa veneno, fogo, energia, sangramento, maldição e paralisia + regen.'),
-					array('words' => 'exevo max tera', 'title' => 'Verdant Tempest', 'meta' => 'Lvl 420 | Mana 880 | CD 16s | Premium', 'desc' => 'Tempestade Earth em área 3x3 que envenena e aplica lentidão de 50% em monstros.'),
-					array('words' => 'exori silva', 'title' => 'Thorn Pierce', 'meta' => 'Lvl 440 | Mana 210 | CD 6s | Premium', 'desc' => 'Espinho silvestre Earth com veneno contínuo que cura o druida ao acertar.'),
-					array('words' => 'exevo silva hur', 'title' => 'Bramble Wave', 'meta' => 'Lvl 475 | Mana 390 | CD 10s | Premium', 'desc' => 'Onda de espinhos frontal que reduz a velocidade de monstros em 45% por 3s.'),
-					array('words' => 'utamo silva', 'title' => 'Heartwood Sanctuary', 'meta' => 'Lvl 510 | Mana 540 | Soul 4 | CD 40s | Premium', 'desc' => 'Santuário do Cerne: +8 ML, +600 Max HP, alta regeneração, +15% Cura e +10% Earth (10s).'),
-					array('words' => 'exura silva mas', 'title' => 'Verdant Renewal', 'meta' => 'Lvl 545 | Mana 680 | Soul 4 | CD 16s | Premium', 'desc' => 'Renovação 3x3 de cura poderosa que remove veneno, fogo, energia, sangramento e paralisia.'),
-					array('words' => 'exevo gran silva', 'title' => 'Gaia Wrath', 'meta' => 'Lvl 580 | Mana 900 | Soul 6 | CD 22s | Premium', 'desc' => 'Erupção violenta 3x3 de Terra restaurando 10% do HP máximo do conjurador.'),
-					array('words' => 'exevo ultimas tera', 'title' => 'Worldtree Cataclysm', 'meta' => 'Lvl 620 | Mana 1380 | Soul 10 | CD 36s | Premium', 'desc' => 'Cataclismo da Árvore-Mundo 5x5: dano + veneno massivo e cura de aliados próximos.')
+					array('words' => 'exori silva', 'title' => 'Thorn Pierce', 'meta' => 'Lvl 400 | Mana 200 | CD 5s | Premium', 'desc' => 'Espinhos Earth com veneno escalado pelo Magic Level e cura própria ao acertar.'),
+					array('words' => 'exura max sio', 'title' => 'Sanctuary Bloom', 'meta' => 'Lvl 425 | Mana 600 | CD 12s | Premium', 'desc' => 'Cura 3x3 em grupo que limpa veneno, fogo, energia, sangramento, maldição e paralisia + HoT 5s.'),
+					array('words' => 'exevo silva hur', 'title' => 'Bramble Wave', 'meta' => 'Lvl 460 | Mana 390 | CD 10s | Premium', 'desc' => 'Onda frontal de espinhos que reduz a velocidade de monstros em 45% por 3s.'),
+					array('words' => 'utevo silva', 'title' => 'Grove Totem', 'meta' => 'Lvl 495 | Mana 540 | Soul 4 | CD 22s | Premium', 'desc' => 'Invoca um Broto de Gaia no solo (6s, sem bloquear): pulsa 4x curando aliados 3x3 e ferindo monstros em Earth.'),
+					array('words' => 'utamo silva', 'title' => 'Barkskin Aegis', 'meta' => 'Lvl 530 | Mana 480 | Soul 4 | CD 42s | Premium', 'desc' => 'Postura única (10s): +7 ML, +450 Max HP, +12% Cura, +10% Earth e Barreira de Casca inicial.'),
+					array('words' => 'exevo gran silva', 'title' => 'Gaia Wrath', 'meta' => 'Lvl 570 | Mana 820 | Soul 6 | CD 18s | Premium', 'desc' => 'Erupção Earth 3x3 que explode venenos ativos nos inimigos e restaura 8% do HP máximo.'),
+					array('words' => 'exevo ultimas tera', 'title' => 'Worldtree Cataclysm', 'meta' => 'Lvl 610 | Mana 1300 | Soul 10 | CD 36s | Premium', 'desc' => 'Cataclismo 5x5 Earth + veneno e onda restauradora para aliados da party próximos.')
 				)
 			),
 			array(
 				'id' => 14,
 				'name' => 'Frost Druid',
 				'archetype' => 'Soberano Criogênico',
-				'poseTag' => 'Ofensivo • Ice & Kiting',
+				'poseTag' => 'Cristalização • Estilhaçamento Ice',
 				'color' => '#0277bd',
 				'art' => './images/super_promotions/class_art_14.jpg',
 				'artAlt' => 'Concept art do Frost Druid em ataque lançando estilhaços de gelo com cajado cristalino',
-				'summary' => 'Druida ofensivo de Ice pura desenhado para alto DPS solo e em grupo, críticos congelantes e mobilidade superior.',
+				'summary' => 'Especialista ofensivo de Ice pura que abdica de curas em grupo para congelar e cristalizar presas, detonando estilhaços glaciais em cadeia em altas velocidades.',
 				'stats' => array(
-					'Dano Burst' => 94,
-					'Sobrevivência' => 68,
-					'Sustentação' => 80,
-					'Controle' => 86,
-					'Mobilidade' => 92
+					'Dano Burst' => 92,
+					'Sobrevivência' => 62,
+					'Sustentação' => 74,
+					'Controle' => 88,
+					'Mobilidade' => 94
 				),
-				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1350ms &bull; Speed 245 &bull; Mana Regen +54/s &bull; Def 1.05x',
-				'passive' => 'Passiva Inata: +10% de dano em todas as magias e efeitos de Ice.',
+				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1360ms &bull; Speed 245 &bull; Mana Regen +54/s &bull; Def 1.05x',
+				'passive' => 'Passiva & Mecânica: +8% Ice, +10 Speed base e +7% dano contra alvos lentos. Habilidades iniciais aplicam Cristalização, que estilhaça em 2x2 ao receber Glacial Shatter ou Borealis.',
 				'spells' => array(
-					array('words' => 'exevo max frigo', 'title' => 'Glacial Shatter', 'meta' => 'Lvl 400 | Mana 950 | CD 18s | Premium', 'desc' => 'Explosão glacial 3x3 de alto escalonamento com retardo criogênico imediato em monstros.'),
-					array('words' => 'utani gran frigo', 'title' => 'Permafrost Surge', 'meta' => 'Lvl 420 | Mana 420 | CD 40s | Premium', 'desc' => 'Concede +10 Magic Level, +8% Crit Chance, +12% Crit Damage e grande velocidade por 12s.'),
-					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 440 | Mana 220 | CD 6s | Premium', 'desc' => 'Lança criogênica focada que aplica lentidão glacial de 30% em monstros.'),
-					array('words' => 'exevo glacies hur', 'title' => 'Glacial Cone', 'meta' => 'Lvl 475 | Mana 410 | CD 10s | Premium', 'desc' => 'Cone congelante amplo com lentidão glacial de 45% nos monstros.'),
-					array('words' => 'utamo glacies', 'title' => 'Permafrost Armor', 'meta' => 'Lvl 510 | Mana 490 | Soul 4 | CD 40s | Premium', 'desc' => 'Armadura Permafrost: +6 ML, +500 Max HP, -15% dano recebido e remove queimadura (8s).'),
-					array('words' => 'exevo hail frigo', 'title' => 'Hailstone Barrage', 'meta' => 'Lvl 545 | Mana 740 | Soul 4 | CD 14s | Premium', 'desc' => 'Tempestade de granizo 2x2 no alvo com dupla onda congelante.'),
-					array('words' => 'exevo gran glacies', 'title' => 'Rime Cascade', 'meta' => 'Lvl 580 | Mana 890 | Soul 6 | CD 20s | Premium', 'desc' => 'Feixe glacial 7-tile que causa dano extra em alvos já sob lentidão.'),
-					array('words' => 'exevo ultimas frigo', 'title' => 'Absolute Borealis', 'meta' => 'Lvl 620 | Mana 1420 | Soul 10 | CD 36s | Premium', 'desc' => 'Borealis Absoluta 5x5 em dupla ruptura glacial aplicando -50% lentidão.')
+					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 195 | CD 4.5s | Premium', 'desc' => 'Lança rápida de gelo que aplica Cristalização (5s) e -30% lentidão em monstros.'),
+					array('words' => 'exevo glacies hur', 'title' => 'Glacial Cone', 'meta' => 'Lvl 440 | Mana 400 | CD 10s | Premium', 'desc' => 'Cone congelante amplo que cristaliza múltiplos alvos e aplica -45% slow.'),
+					array('words' => 'utani gran frigo', 'title' => 'Permafrost Surge', 'meta' => 'Lvl 475 | Mana 400 | CD 38s | Premium', 'desc' => 'Postura única (10s): +8 ML, +6% Crit Chance, +10% Crit Damage, +85 Speed e remove Fogo/Paralisia.'),
+					array('words' => 'exevo max frigo', 'title' => 'Glacial Shatter', 'meta' => 'Lvl 515 | Mana 820 | Soul 4 | CD 14s | Premium', 'desc' => 'Explosão glacial 3x3 que estilhaça alvos Cristalizados causando ondas secundárias 2x2 de gelo.'),
+					array('words' => 'exevo gran glacies', 'title' => 'Rime Cascade', 'meta' => 'Lvl 560 | Mana 840 | Soul 6 | CD 16s | Premium', 'desc' => 'Feixe glacial 7-tile que aplica Cristalização e desaceleração (-35%) em linha.'),
+					array('words' => 'exevo ultimas frigo', 'title' => 'Absolute Borealis', 'meta' => 'Lvl 610 | Mana 1340 | Soul 10 | CD 34s | Premium', 'desc' => 'Nevasca 5x5 em dupla ruptura aplicando -50% slow e estilhaçando cristalizações ativas.')
 				)
 			)
 		)
@@ -186,7 +179,7 @@ $lineages = array(
 		'parent' => 'Royal Paladin',
 		'image' => './images/vocations/paladin.png',
 		'accent' => '#b78916',
-		'tagline' => 'Escolha entre a precisão sagrada de longo alcance ou a versatilidade blindada para segurar boxes intensas.',
+		'tagline' => 'Escolha entre acumular Selos Seráficos de longo alcance ou erguer o Bastião Rúnico na linha de frente.',
 		'arena' => 'Arena do Horizonte',
 		'boss' => 'Ascension Duelist Valkorath',
 		'arenaDesc' => 'Arena ampla (9 SQMs de raio) em ladrilho claro ideal para movimentação e controle de distância.',
@@ -194,59 +187,55 @@ $lineages = array(
 			array(
 				'id' => 15,
 				'name' => 'Holy Paladin',
-				'archetype' => 'Atirador Sagrado',
-				'poseTag' => 'Ofensivo • Crítico & Proc Holy',
+				'archetype' => 'Atirador Seráfico',
+				'poseTag' => 'Selos Seráficos • Sniper Holy',
 				'color' => '#b78916',
 				'art' => './images/super_promotions/class_art_15.jpg',
 				'artAlt' => 'Concept art do Holy Paladin em pose de disparo com arco dourado e flecha radiante',
-				'summary' => 'Arqueiro/besteiro de precisão implacável com ataques acelerados, descarga sagrada automática em disparos e críticos devastadores.',
+				'summary' => 'Arqueiro celestial que acumula até 3 Selos Seráficos nos inimigos à distância máxima e os detona com dano sagrado puro que perfura armadura física.',
 				'stats' => array(
-					'Dano Burst' => 95,
-					'Sobrevivência' => 72,
-					'Sustentação' => 78,
+					'Dano Burst' => 94,
+					'Sobrevivência' => 68,
+					'Sustentação' => 76,
 					'Controle' => 70,
-					'Mobilidade' => 95
+					'Mobilidade' => 94
 				),
-				'gains' => 'HP +12/lvl &bull; Mana +19/lvl &bull; Cap +24/lvl &bull; AtkSpeed 1300ms &bull; Speed 245 &bull; Dist 1.22x',
-				'passive' => 'Passiva Inata: Disparos físicos adicionam +6% de dano bônus Holy automaticamente.',
+				'gains' => 'HP +12/lvl &bull; Mana +19/lvl &bull; Cap +24/lvl &bull; AtkSpeed 1320ms &bull; Speed 245 &bull; Dist 1.22x &bull; Def 1.06x',
+				'passive' => 'Passiva & Mecânica: +7% proc Holy em disparos físicos e +5% dano em magias Holy. Disparos e Seraphic Arrow acumulam Selos Seráficos (1–3) detonáveis por Volley, Lance e Decree.',
 				'spells' => array(
-					array('words' => 'exevo max san', 'title' => 'Judgement Volley', 'meta' => 'Lvl 400 | Mana 420 | CD 10s | Premium', 'desc' => 'Saraivada sagrada em área 3x3 muito superior ao Divine Caldera.'),
-					array('words' => 'utito gran san', 'title' => 'Radiant Focus', 'meta' => 'Lvl 420 | Mana 380 | CD 45s | Premium', 'desc' => 'Aumenta Distance em +18%, Crit Chance em +10%, Crit Damage em +15% e Speed sem travar cura.'),
-					array('words' => 'exori seraph con', 'title' => 'Seraphic Arrow', 'meta' => 'Lvl 440 | Mana 160 | CD 5s | Premium', 'desc' => 'Flecha serafica Physical + Holy aplicando +8% vulnerabilidade sagrada por 5s.'),
-					array('words' => 'exevo lux san', 'title' => 'Luminous Cascade', 'meta' => 'Lvl 475 | Mana 310 | CD 10s | Premium', 'desc' => 'Cascata direcional sagrada que fere inimigos e cura o paladino.'),
-					array('words' => 'utito seraph san', 'title' => 'Archangel Valor', 'meta' => 'Lvl 510 | Mana 420 | Soul 4 | CD 42s | Premium', 'desc' => 'Valor Arcangélico: +20% Distance, +12% Crit, +18% Crit Dmg e +8% Holy proc (sem travar cura).'),
-					array('words' => 'exori gran san', 'title' => 'Divine Lance', 'meta' => 'Lvl 545 | Mana 360 | Soul 4 | CD 12s | Premium', 'desc' => 'Lança divina de alta velocidade que ignora redução física de armadura.'),
-					array('words' => 'exevo gran seraph san', 'title' => 'Solar Judgement', 'meta' => 'Lvl 580 | Mana 580 | Soul 6 | CD 20s | Premium', 'desc' => 'Julgamento Solar 3x3 seguido de rajada celestial secundária.'),
-					array('words' => 'exevo ultimas san', 'title' => 'Heaven Decree', 'meta' => 'Lvl 620 | Mana 880 | Soul 8 | CD 34s | Premium', 'desc' => 'Decreto Celestial 5x5 que golpeia inimigos e cura aliados próximos.')
+					array('words' => 'exori seraph con', 'title' => 'Seraphic Arrow', 'meta' => 'Lvl 400 | Mana 155 | CD 5s | Premium', 'desc' => 'Disparo rápido Physical + Holy que aplica +1 Selo Seráfico no alvo (máx. 3 acúmulos).'),
+					array('words' => 'exevo max san', 'title' => 'Judgement Volley', 'meta' => 'Lvl 435 | Mana 390 | CD 10s | Premium', 'desc' => 'Saraivada sagrada 3x3 que detona Selos Seráficos para burst Holy extra e cura leve.'),
+					array('words' => 'utito gran san', 'title' => 'Radiant Focus', 'meta' => 'Lvl 475 | Mana 360 | CD 42s | Premium', 'desc' => 'Postura única (10s): +16% Distance, +8% Crit, +12% Crit Dmg, +50 Speed e +5% Holy Proc (troca: -15% Shielding, sem travar cura).'),
+					array('words' => 'exevo lux san', 'title' => 'Luminous Cascade', 'meta' => 'Lvl 515 | Mana 310 | Soul 3 | CD 10s | Premium', 'desc' => 'Onda direcional sagrada que fere inimigos em cone e cura o paladino.'),
+					array('words' => 'exori gran san', 'title' => 'Divine Lance', 'meta' => 'Lvl 560 | Mana 350 | Soul 4 | CD 12s | Premium', 'desc' => 'Lança de luz alcance 6 que ignora armadura física e detona Selos Seráficos.'),
+					array('words' => 'exevo ultimas san', 'title' => 'Heaven Decree', 'meta' => 'Lvl 610 | Mana 840 | Soul 8 | CD 34s | Premium', 'desc' => 'Decreto Celestial 5x5 que consome Selos próximos e cura aliados da party.')
 				)
 			),
 			array(
 				'id' => 16,
 				'name' => 'Iron Paladin',
-				'archetype' => 'Sentinela Blindada',
-				'poseTag' => 'Off-Tank • Sustain & Defesa',
+				'archetype' => 'Sentinela do Bastião',
+				'poseTag' => 'Carga de Bastião • Off-Tank',
 				'color' => '#795548',
 				'art' => './images/super_promotions/class_art_16.jpg',
 				'artAlt' => 'Concept art do Iron Paladin em postura defensiva com escudo rúnico e lança prateada',
-				'summary' => 'Paladino híbrido de linha de frente projetado para aguentar boxes pesadas com redução natural de dano, cura e escudo rúnico.',
+				'summary' => 'Artífice de escudo e lança curta que absorve impactos na borda da box para acumular Cargas de Bastião, sustentando-se com Barreira Rúnica e disparando o Canhão do Bastião.',
 				'stats' => array(
-					'Dano Burst' => 82,
+					'Dano Burst' => 78,
 					'Sobrevivência' => 92,
 					'Sustentação' => 92,
-					'Controle' => 74,
-					'Mobilidade' => 82
+					'Controle' => 76,
+					'Mobilidade' => 76
 				),
-				'gains' => 'HP +14/lvl &bull; Mana +17/lvl &bull; Cap +26/lvl &bull; AtkSpeed 1380ms &bull; Speed 235 &bull; Dist 1.16x &bull; Def 1.18x &bull; Armor 1.12x',
-				'passive' => 'Passiva Inata: -8% de todo dano recebido e +8% de potência em todas as curas.',
+				'gains' => 'HP +14/lvl &bull; Mana +17/lvl &bull; Cap +26/lvl &bull; AtkSpeed 1380ms &bull; Speed 235 &bull; Dist 1.15x &bull; Def 1.18x &bull; Armor 1.12x',
+				'passive' => 'Passiva & Mecânica: -8% de todo dano recebido e +10% potência em curas próprias. Receber golpes de perto ou conjurar Aegis/Spearstorm gera Cargas de Bastião (0–3) para ampliar Bulwark Cannon.',
 				'spells' => array(
-					array('words' => 'exura max san', 'title' => 'Aegis Benediction', 'meta' => 'Lvl 400 | Mana 320 | CD 8s | Premium', 'desc' => 'Cura intensa de HP + 120 de Mana + remove sangramento/paralisia + -15% dano sofrido por 5s.'),
-					array('words' => 'exori max con', 'title' => 'Sanctified Spearstorm', 'meta' => 'Lvl 420 | Mana 220 | CD 8s | Premium', 'desc' => 'Ataque duplo Physical + Holy à distância com cura instantânea garantida no impacto.'),
-					array('words' => 'exori sentinel con', 'title' => 'Sentinel Javelin', 'meta' => 'Lvl 440 | Mana 150 | CD 5s | Premium', 'desc' => 'Dardo blindado que reduz velocidade em 35% e cura o Iron Paladin.'),
-					array('words' => 'exeta sentinel res', 'title' => 'Sanctified Wall', 'meta' => 'Lvl 475 | Mana 260 | CD 12s | Premium', 'desc' => 'Onda 2x2 que provoca monstros (Exeta) e restaura 180 de mana.'),
-					array('words' => 'utamo sentinel', 'title' => 'Ironwarden Stance', 'meta' => 'Lvl 510 | Mana 390 | Soul 4 | CD 42s | Premium', 'desc' => 'Postura Sentinela: +15% Distance, +25% Shielding, +600 HP, -18% dano e +8% Reflect (-10% speed).'),
-					array('words' => 'exura sentinel san', 'title' => 'Vanguard Purification', 'meta' => 'Lvl 545 | Mana 360 | Soul 4 | CD 14s | Premium', 'desc' => 'Purificação 2x2 em grupo que limpa debuffs e restaura +200 de mana.'),
-					array('words' => 'exori bastion con', 'title' => 'Bulwark Cannon', 'meta' => 'Lvl 580 | Mana 460 | Soul 5 | CD 18s | Premium', 'desc' => 'Disparo pesado em feixe de 5 tiles escalando com Distance + Shielding.'),
-					array('words' => 'exevo ultimas warden', 'title' => 'Colossus Judgement', 'meta' => 'Lvl 620 | Mana 720 | Soul 8 | CD 32s | Premium', 'desc' => 'Impacto sísmico 3x3 Physical + Holy garantindo 4s de Warden Ward (-15% dano).')
+					array('words' => 'exura max san', 'title' => 'Aegis Benediction', 'meta' => 'Lvl 400 | Mana 310 | CD 8s | Premium', 'desc' => 'Cura intensa + 100 mana + remove sangramento/paralisia + Barreira rúnica (4.5s) e +1 Carga de Bastião.'),
+					array('words' => 'exori max con', 'title' => 'Sanctified Spearstorm', 'meta' => 'Lvl 435 | Mana 210 | CD 7s | Premium', 'desc' => 'Disparo híbrido Physical + Holy com cura instantânea no impacto e +1 Carga de Bastião.'),
+					array('words' => 'exeta sentinel res', 'title' => 'Sanctified Guard', 'meta' => 'Lvl 475 | Mana 240 | CD 12s | Premium', 'desc' => 'Onda 2x2 de resgate que provoca monstros próximos (Exeta) e restaura 150 de mana.'),
+					array('words' => 'utamo sentinel', 'title' => 'Ironwarden Stance', 'meta' => 'Lvl 510 | Mana 370 | Soul 4 | CD 40s | Premium', 'desc' => 'Postura única (8s): +12% Dist, +25% Shield, +500 HP, -16% dano sofrido, +6% Reflect e Barreira (troca: -12% speed).'),
+					array('words' => 'exori bastion con', 'title' => 'Bulwark Cannon', 'meta' => 'Lvl 555 | Mana 430 | Soul 5 | CD 16s | Premium', 'desc' => 'Feixe pesado 5-tile (Distance + Shielding) que consome Cargas de Bastião (+10% dano por carga).'),
+					array('words' => 'exevo ultimas warden', 'title' => 'Colossus Judgement', 'meta' => 'Lvl 605 | Mana 680 | Soul 8 | CD 32s | Premium', 'desc' => 'Impacto sísmico 3x3 com -35% slow, 4s de Warden Ward (-14% dano) e renovação de Barreira.')
 				)
 			)
 		)
@@ -256,7 +245,7 @@ $lineages = array(
 		'parent' => 'Elite Knight',
 		'image' => './images/vocations/knight.png',
 		'accent' => '#a92222',
-		'tagline' => 'Escolha entre a fúria sangrenta de execução física ou a muralha sagrada impenetrável dos templários.',
+		'tagline' => 'Escolha entre sacrificar vitalidade para executar inimigos sangrando ou proteger a party como âncora sagrada da box.',
 		'arena' => 'Arena de Ferro',
 		'boss' => 'Ascension Juggernaut Ferronox',
 		'arenaDesc' => 'Arena compacta e aberta em pedra e ferro (7 SQMs de raio), desenhada para duelo corpo a corpo justo.',
@@ -264,59 +253,54 @@ $lineages = array(
 			array(
 				'id' => 17,
 				'name' => 'Blood Knight',
-				'archetype' => 'Brutamontes de Execução',
-				'poseTag' => 'Ofensivo • Execução & Leech',
+				'archetype' => 'Carrasco Carmesim',
+				'poseTag' => 'Sacrifício Vital • Hemorragia',
 				'color' => '#a92222',
 				'art' => './images/super_promotions/class_art_17.jpg',
 				'artAlt' => 'Concept art do Blood Knight em ataque feroz desferindo golpe com espada rúnica',
-				'summary' => 'Cavaleiro de dano físico avassalador, ataques mais rápidos, sangramento brutal e bônus massivo para finalizar alvos feridos.',
+				'summary' => 'Repertório enxuto de alto risco e recompensa: sacrifica frações do próprio HP atual para desferir golpes massivos que estouram hemorragias e finalizam alvos abaixo de 40% de vida.',
 				'stats' => array(
-					'Dano Burst' => 98,
-					'Sobrevivência' => 82,
-					'Sustentação' => 84,
-					'Controle' => 74,
-					'Mobilidade' => 84
+					'Dano Burst' => 96,
+					'Sobrevivência' => 70,
+					'Sustentação' => 78,
+					'Controle' => 72,
+					'Mobilidade' => 86
 				),
-				'gains' => 'HP +18/lvl &bull; Mana +8/lvl &bull; Cap +28/lvl &bull; AtkSpeed 1280ms &bull; Speed 240 &bull; Melee 1.28x &bull; Def 1.12x',
-				'passive' => 'Passiva Inata: +12% de dano bônus contra alvos abaixo de 40% de HP (Execução).',
+				'gains' => 'HP +18/lvl &bull; Mana +8/lvl &bull; Cap +28/lvl &bull; AtkSpeed 1290ms &bull; Speed 240 &bull; Melee 1.25x &bull; Def 1.10x',
+				'passive' => 'Passiva & Mecânica: +10% Execução (<40% HP) e +4% Life Leech físico natural. Golpes-chave sacrificam 5%–8% do HP atual (mínimo 25% Max HP) para estourar sangramentos.',
 				'spells' => array(
-					array('words' => 'exori max', 'title' => 'Cataclysmic Cleave', 'meta' => 'Lvl 400 | Mana 380 | CD 10s | Premium', 'desc' => 'Golpe giratório 2x2 devastador com multiplicador elevado de arma/skill e sangramento.'),
-					array('words' => 'utito gran tempo', 'title' => 'Warlord Frenzy', 'meta' => 'Lvl 420 | Mana 340 | CD 45s | Premium', 'desc' => 'Concede +30% Melee Skill, +10% Crit (+20% Crit Dmg) e +6% Life Leech sem zerar a defesa.'),
-					array('words' => 'exori sanguis', 'title' => 'Hemorrhage Strike', 'meta' => 'Lvl 440 | Mana 170 | CD 5s | Premium', 'desc' => 'Golpe brutal com arma aplicando sangramento severo e roubo de vida.'),
-					array('words' => 'exori gran sanguis', 'title' => 'Reaver Whirlwind', 'meta' => 'Lvl 475 | Mana 290 | CD 9s | Premium', 'desc' => 'Redemoinho 2x2 com corte extra de Execução em alvos abaixo de 40% de HP.'),
-					array('words' => 'utito sanguis', 'title' => 'Bloodlust Ascendant', 'meta' => 'Lvl 510 | Mana 360 | Soul 5 | CD 42s | Premium', 'desc' => 'Sede Ascendente: +22% Melee, +12% Crit, +8% Life Leech e +14% Execução (+12% dano sofrido).'),
-					array('words' => 'exori rush', 'title' => 'Savage Leap', 'meta' => 'Lvl 545 | Mana 260 | Soul 3 | CD 12s | Premium', 'desc' => 'Investida frontal 3x2 esmagando inimigos enquanto concede +40 Speed por 3s.'),
-					array('words' => 'exori decimate', 'title' => 'Crimson Guillotine', 'meta' => 'Lvl 580 | Mana 450 | Soul 6 | CD 18s | Premium', 'desc' => 'Guilhotina Carmesim: corte executor escalado pelo HP perdido do alvo.'),
-					array('words' => 'exori ultimas gore', 'title' => 'Carnage Apocalypse', 'meta' => 'Lvl 620 | Mana 680 | Soul 8 | CD 34s | Premium', 'desc' => 'Apocalipse Carnificina 3x3 em dupla onda drenando vida por alvo atingido.')
+					array('words' => 'exori sanguis', 'title' => 'Hemorrhage Strike', 'meta' => 'Lvl 400 | Mana 160 | CD 5s | Premium', 'desc' => 'Golpe 1x1 com arma aplicando sangramento severo escalado pelo nível.'),
+					array('words' => 'exori max', 'title' => 'Cataclysmic Cleave', 'meta' => 'Lvl 445 | Mana 320 | CD 9s | Premium', 'desc' => 'Giro 2x2 que sacrifica 5% do HP atual e estoura dano extra em alvos sangrando ou feridos (<40% HP).'),
+					array('words' => 'utito sanguis', 'title' => 'Bloodlust Ascendant', 'meta' => 'Lvl 490 | Mana 340 | Soul 5 | CD 40s | Premium', 'desc' => 'Postura única (8s): +28% Melee, +8% Crit, +14% Crit Dmg, +6% Leech e +10% Execução (troca: +12% dano sofrido).'),
+					array('words' => 'exori rush', 'title' => 'Savage Leap', 'meta' => 'Lvl 540 | Mana 250 | Soul 3 | CD 12s | Premium', 'desc' => 'Investida frontal 3x2 esmagando inimigos enquanto concede +45 Speed por 3 segundos.'),
+					array('words' => 'exori ultimas gore', 'title' => 'Carnage Apocalypse', 'meta' => 'Lvl 600 | Mana 620 | Soul 8 | CD 32s | Premium', 'desc' => 'Corte 3x3 em duas ondas sacrificando 8% HP atual com drenagem vital por alvo (teto de 450 HP por cast).')
 				)
 			),
 			array(
 				'id' => 18,
 				'name' => 'Templar Knight',
-				'archetype' => 'Muralha Sagrada',
-				'poseTag' => 'Tanque Supremo • Reflexão Holy',
+				'archetype' => 'Muralha da Cruzada',
+				'poseTag' => 'Aura Protetora • Shielding',
 				'color' => '#455a64',
 				'art' => './images/super_promotions/class_art_18.jpg',
 				'artAlt' => 'Concept art do Templar Knight em postura imponente com escudo dourado e espada longa',
-				'summary' => 'O tanque definitivo para hunts extremas e bosses: HP máximo massivo, mitigação natural, provocação 2x2 e contra-ataque sagrado.',
+				'summary' => 'A âncora definitiva de qualquer grupo: provoca hordas em área 3x3, projeta barreiras e curas para aliados próximos e escala golpes diretamente com Shielding e arma.',
 				'stats' => array(
-					'Dano Burst' => 76,
+					'Dano Burst' => 68,
 					'Sobrevivência' => 100,
-					'Sustentação' => 94,
-					'Controle' => 94,
-					'Mobilidade' => 74
+					'Sustentação' => 92,
+					'Controle' => 96,
+					'Mobilidade' => 70
 				),
-				'gains' => 'HP +21/lvl &bull; Mana +8/lvl &bull; Cap +30/lvl &bull; AtkSpeed 1380ms &bull; Speed 230 &bull; Def 1.28x &bull; Armor 1.15x',
-				'passive' => 'Passiva Inata: -10% de todo dano recebido e reflete 6% do dano físico corpo-a-corpo em Holy.',
+				'gains' => 'HP +21/lvl &bull; Mana +8/lvl &bull; Cap +30/lvl &bull; AtkSpeed 1380ms &bull; Speed 230 &bull; Def 1.25x &bull; Armor 1.14x',
+				'passive' => 'Passiva & Mecânica: -10% de todo dano sofrido e +5% Reflexão Sagrada corpo-a-corpo (teto global 34% redução / 18% reflect). Habilidades de Cidadela pulsam barreira em aliados 3x3.',
 				'spells' => array(
-					array('words' => 'exeta gran res', 'title' => 'Iron Bastion', 'meta' => 'Lvl 400 | Mana 280 | CD 12s | Premium', 'desc' => 'Provoca monstros em área 2x2, concede +15% Shielding, 120 HP regen/s e -20% dano por 6s.'),
-					array('words' => 'exori max shield', 'title' => 'Sovereign Retribution', 'meta' => 'Lvl 420 | Mana 260 | CD 10s | Premium', 'desc' => 'Onda de choque sagrada que escala com Shielding + Melee + HP Máximo e aplica slow.'),
-					array('words' => 'exori aegis', 'title' => 'Aegis Bash', 'meta' => 'Lvl 440 | Mana 140 | CD 5s | Premium', 'desc' => 'Escudada com arma que escala com Shielding + Dano Holy e força aggro.'),
-					array('words' => 'exeta max res', 'title' => 'Templar Decree', 'meta' => 'Lvl 475 | Mana 240 | CD 10s | Premium', 'desc' => 'Decreto 3x3 sagrado que provoca todos os monstros e aplica -30% slow.'),
-					array('words' => 'utamo citadel', 'title' => 'Radiant Citadel', 'meta' => 'Lvl 510 | Mana 340 | Soul 4 | CD 42s | Premium', 'desc' => 'Cidadela Radiante: +30% Shielding, +750 Max HP, -18% dano recebido e +12% Reflect (8s).'),
-					array('words' => 'exura citadel ico', 'title' => 'Consecrated Recovery', 'meta' => 'Lvl 545 | Mana 300 | Soul 4 | CD 14s | Premium', 'desc' => 'Recuperação emergencial escalada pelo HP Máximo + limpeza de sangramento/veneno/paralisia.'),
-					array('words' => 'exori justiciar', 'title' => 'Justiciar Hammer', 'meta' => 'Lvl 580 | Mana 390 | Soul 6 | CD 16s | Premium', 'desc' => 'Onda frontal da Cruzada causando dano Physical + Holy e curando aliados próximos.'),
-					array('words' => 'exori ultimas aegis', 'title' => 'Sovereign Crusade', 'meta' => 'Lvl 620 | Mana 640 | Soul 8 | CD 34s | Premium', 'desc' => 'Domo sagrado 3x3 escalado por Max HP + Shielding garantindo 5s de Templar Bastion.')
+					array('words' => 'exori aegis', 'title' => 'Aegis Bash', 'meta' => 'Lvl 400 | Mana 140 | CD 5s | Premium', 'desc' => 'Escudada Physical + Holy escalada por Shielding que força aggro 1x1.'),
+					array('words' => 'exeta max res', 'title' => 'Templar Decree', 'meta' => 'Lvl 435 | Mana 230 | CD 10s | Premium', 'desc' => 'Onda sagrada 3x3 (Shielding + Melee) que provoca todos os monstros e aplica -30% slow.'),
+					array('words' => 'utamo citadel', 'title' => 'Radiant Citadel', 'meta' => 'Lvl 480 | Mana 330 | Soul 4 | CD 40s | Premium', 'desc' => 'Postura única (8s): +30% Shield, +650 HP, -16% dano, +8% Reflect e pulso protetor 3x3 (troca: -15% dano causado).'),
+					array('words' => 'exura citadel ico', 'title' => 'Consecrated Recovery', 'meta' => 'Lvl 525 | Mana 290 | Soul 4 | CD 14s | Premium', 'desc' => 'Recuperação emergencial escalada por 12% do Max HP + ML limpando Bleed/Poison/Paralyze/Curse.'),
+					array('words' => 'exori justiciar', 'title' => 'Justiciar Hammer', 'meta' => 'Lvl 565 | Mana 360 | Soul 5 | CD 14s | Premium', 'desc' => 'Onda frontal Physical + Holy que cura aliados próximos da party.'),
+					array('words' => 'exori ultimas aegis', 'title' => 'Sovereign Crusade', 'meta' => 'Lvl 610 | Mana 600 | Soul 8 | CD 32s | Premium', 'desc' => 'Domo sagrado 3x3 com taunt, pulso de Barreira em aliados e 5s de Templar Bastion (-14% dano).')
 				)
 			)
 		)
@@ -995,7 +979,7 @@ $main_content .= '
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
 				<h2>Super Promoções &mdash; Os Oito Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>64 novas magias (Nv. 400 ao 620)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e <b>525 itens com Afinidade Oculta</b> (896 ressonâncias distribuídas igualmente entre as 8 Super Classes).</p>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>48 novas magias com mecânicas exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e <b>525 itens com Afinidade Oculta</b> (896 ressonâncias distribuídas igualmente entre as 8 Super Classes).</p>
 			</div>
 			<div class="sp-hero-strip" aria-label="Prévia das 8 Super Classes">';
 
@@ -1016,7 +1000,7 @@ $main_content .= '
 		<div class="sp-badges">
 			<span class="sp-badge sp-badge--gold">Nível 400+</span>
 			<span class="sp-badge">8 Super Classes</span>
-			<span class="sp-badge">64 Magias Exclusivas</span>
+			<span class="sp-badge">48 Magias Exclusivas</span>
 			<span class="sp-badge">4 Poções Exclusivas (400+)</span>
 			<span class="sp-badge">525 Itens Ocultos</span>
 			<span class="sp-badge">4 Arenas Instanciadas</span>

@@ -8,8 +8,8 @@ function onGetFormulaValues(player, skill, attack, factor)
 	local shieldSkill = player:getEffectiveSkillLevel(SKILL_SHIELD)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 4
-	local min = (skillTotal * 0.125) + (shieldSkill * 2.2) + levelTotal + 35
-	local max = (skillTotal * 0.165) + (shieldSkill * 3.0) + levelTotal + 60
+	local min = (skillTotal * 0.115) + (shieldSkill * 2.0) + levelTotal + 35
+	local max = (skillTotal * 0.150) + (shieldSkill * 2.7) + levelTotal + 60
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
@@ -22,9 +22,16 @@ function onTargetCreature(creature, target)
 	if target:isMonster() and not target:getMaster() then
 		doChallengeCreature(player, target)
 	end
-	local hMin = math.floor(140 + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.4))
-	local hMax = math.floor(210 + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.9))
+	local hMin = math.floor(110 + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.2))
+	local hMax = math.floor(165 + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.6))
+	if target:isPlayer() then
+		hMin = math.max(1, math.floor(hMin * 0.5))
+		hMax = math.max(1, math.floor(hMax * 0.5))
+	end
+	local prevGuard = SuperPromotions and SuperPromotions.procGuard
+	if SuperPromotions then SuperPromotions.procGuard = true end
 	doTargetCombatHealth(player:getId(), target, COMBAT_HOLYDAMAGE, -hMin, -hMax, CONST_ME_HOLYDAMAGE)
+	if SuperPromotions then SuperPromotions.procGuard = prevGuard end
 	return true
 end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")

@@ -1,42 +1,58 @@
 dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
-local collapse = Combat()
-collapse:setParameter(COMBAT_PARAM_TYPE, COMBAT_DEATHDAMAGE)
-collapse:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MORTAREA)
-collapse:setArea(createCombatArea(AREA_CROSS5X5))
+local eclipse = Combat()
+eclipse:setParameter(COMBAT_PARAM_TYPE, COMBAT_DEATHDAMAGE)
+eclipse:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_VOID_SINGULARITY)
+eclipse:setArea(createCombatArea(AREA_CROSS5X5))
 
-function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 7.4) + 80
-	local max = (level / 5) + (maglevel * 11.2) + 125
+local slow = Condition(CONDITION_PARALYZE)
+slow:setParameter(CONDITION_PARAM_TICKS, 3500)
+slow:setFormula(-0.35, 0, -0.35, 0)
+
+function onGetFormulaEclipse(player, level, maglevel)
+	local min = (level / 5) + (maglevel * 6.8) + 75
+	local max = (level / 5) + (maglevel * 10.2) + 120
 	return -min, -max
 end
-collapse:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
+eclipse:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaEclipse")
 
-local shock = Combat()
-shock:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
-shock:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_PURPLEENERGY)
-shock:setArea(createCombatArea(AREA_CIRCLE3X3))
+function onTargetEclipse(creature, target)
+	if target and target:isMonster() and not target:getMaster() then
+		target:addCondition(slow)
+	end
+	return true
+end
+eclipse:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetEclipse")
 
-function onGetShockValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 4.2) + 45
-	local max = (level / 5) + (maglevel * 6.4) + 75
+local shockwave = Combat()
+shockwave:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+shockwave:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_PURPLEENERGY)
+shockwave:setArea(createCombatArea(AREA_CIRCLE3X3))
+
+function onGetFormulaShock(player, level, maglevel)
+	local min = (level / 5) + (maglevel * 3.5) + 40
+	local max = (level / 5) + (maglevel * 5.2) + 65
 	return -min, -max
 end
-shock:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetShockValues")
+shockwave:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaShock")
+
+local function runShockwave(playerId, var)
+	local player = Player(playerId)
+	if player then
+		shockwave:execute(player, var)
+	end
+end
 
 function onCastSpell(creature, var)
 	if creature:getStorageValue(warPrivate_UE) > 0 then
 		return false
 	end
-	local pos = creature:getPosition()
-	if not collapse:execute(creature, var) then
+	if not eclipse:execute(creature, var) then
 		return false
 	end
-	addEvent(function(cid, px, py, pz)
-		local p = Player(cid)
-		if p and not p:isRemoved() then
-			shock:execute(p, Variant(Position(px, py, pz)))
-		end
-	end, 350, creature:getId(), pos.x, pos.y, pos.z)
+	local player = creature:getPlayer()
+	if player then
+		addEvent(runShockwave, 350, player:getId(), var)
+	end
 	return true
 end

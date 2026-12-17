@@ -5,8 +5,8 @@ combat:setArea(createCombatArea(AREA_WAVE4))
 
 function onGetFormulaValues(player, level, maglevel)
 	local distSkill = player:getEffectiveSkillLevel(SKILL_DISTANCE)
-	local min = (level / 5) + (maglevel * 6.4) + (distSkill * 1.4) + 55
-	local max = (level / 5) + (maglevel * 9.0) + (distSkill * 1.9) + 90
+	local min = (level / 5) + (maglevel * 5.8) + (distSkill * 1.4) + 50
+	local max = (level / 5) + (maglevel * 8.2) + (distSkill * 1.8) + 85
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
@@ -17,7 +17,7 @@ function onCastSpell(creature, var)
 	end
 	local player = creature:getPlayer()
 	if player then
-		local heal = math.floor(200 + (player:getMagicLevel() * 3.5))
+		local heal = math.floor(110 + (player:getMagicLevel() * 3.5))
 		player:addHealth(heal)
 	end
 	return true

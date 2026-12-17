@@ -8,12 +8,13 @@ combat:setArea(createCombatArea(AREA_SHORTWAVE3))
 local rushHaste = Condition(CONDITION_HASTE)
 rushHaste:setParameter(CONDITION_PARAM_SUBID, 517)
 rushHaste:setParameter(CONDITION_PARAM_TICKS, 3000)
-rushHaste:setParameter(CONDITION_PARAM_SPEED, 80)
+rushHaste:setParameter(CONDITION_PARAM_SPEED, 90)
+rushHaste:setParameter(CONDITION_PARAM_BUFF_SPELL, true)
 
 function onGetFormulaValues(player, skill, attack, factor)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 4
-	return -(((skillTotal * 0.175) + 45) + levelTotal), -(((skillTotal * 0.225) + 75) + levelTotal)
+	return -(((skillTotal * 0.160) + 40) + levelTotal), -(((skillTotal * 0.205) + 65) + levelTotal)
 end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
 

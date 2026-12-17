@@ -113,8 +113,17 @@ enum MagicEffectClasses : uint8_t {
 	CONST_ME_CRITICAL_DAMAGE = 173,
 	// 174 is empty
 	CONST_ME_PLUNGING_FISH = 175,
+	// 176-195 are client 11.x effects; 196-203 are Super Promotion custom effects
+	CONST_ME_SOLAR_SUPERNOVA = 196,
+	CONST_ME_EMBER_VORTEX = 197,
+	CONST_ME_VOID_SINGULARITY = 198,
+	CONST_ME_GAIA_BLOOM = 199,
+	CONST_ME_CRYSTAL_SHATTER = 200,
+	CONST_ME_SERAPH_DECREE = 201,
+	CONST_ME_IRON_AEGIS = 202,
+	CONST_ME_CRIMSON_REND = 203,
 
-	CONST_ME_LAST = CONST_ME_PLUNGING_FISH,
+	CONST_ME_LAST = CONST_ME_CRIMSON_REND,
 };
 
 enum ShootType_t : uint8_t {
@@ -173,8 +182,12 @@ enum ShootType_t : uint8_t {
 
 	CONST_ANI_GLOOTHSPEAR = 53,
 	CONST_ANI_SIMPLEARROW = 54,
+	// 55-59 are client 11.x missiles; 60-62 are Super Promotion custom missiles
+	CONST_ANI_SOLAR_LANCE = 60,
+	CONST_ANI_VOID_ORB = 61,
+	CONST_ANI_SERAPH_BOLT = 62,
 
-	CONST_ANI_LAST = CONST_ANI_SIMPLEARROW,
+	CONST_ANI_LAST = CONST_ANI_SERAPH_BOLT,
 
 	// for internal use, don't send to client
 	CONST_ANI_WEAPONTYPE = 0xFE, // 254
