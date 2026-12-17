@@ -7,7 +7,7 @@ combat:setArea(createCombatArea(AREA_SHORTWAVE3))
 
 local rushHaste = Condition(CONDITION_HASTE)
 rushHaste:setParameter(CONDITION_PARAM_SUBID, 517)
-rushHaste:setParameter(CONDITION_PARAM_TICKS, 3000)
+rushHaste:setParameter(CONDITION_PARAM_TICKS, 9000)
 rushHaste:setParameter(CONDITION_PARAM_SPEED, 90)
 rushHaste:setParameter(CONDITION_PARAM_BUFF_SPELL, true)
 

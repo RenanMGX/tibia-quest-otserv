@@ -2276,7 +2276,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[32423] = { -- Falcon Longsword
 		[17] = {
 			power = "Talho da Águia",
-			desc = "[Passivo] +3 Sword | [Ao acertar Físico: 16% chance] Sangramento de 65/s por 3s (50% PvP; Recarga: 1.6s) | [Ao abater monstro] +174 HP, +14 Velocidade (3s) (Recarga: 1.5s)",
+			desc = "[Passivo] +3 Sword | [Ao acertar Físico: 16% chance] Sangramento de 65/s por 3s (50% PvP; Recarga: 1.6s) | [Ao abater monstro] +174 HP, +14 Velocidade (9s) (Recarga: 1.5s)",
 			stats = { sword = 3, bleedChance = 16, bleedDmg = 65, killHealHp = 174, killHasteSpeed = 14 }
 		},
 		[18] = {
@@ -2852,10 +2852,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 		},
 		[16] = {
 			power = "Arco de Seda",
-			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (2.5s), +2% Max Mana (Recarga: 2s)",
+			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s), +2% Max Mana (Recarga: 2s)",
 			stats = { distance = 2, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i8857_v16_ddg", manaGainPct = 2, hasteSpeed = 22, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i8857_v16_ddg", manaGainPct = 2, hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
 			}
 		}
 	},
@@ -3219,10 +3219,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[25411] = { -- Book of Lies
 		[12] = {
 			power = "Tomo da Ilusão",
-			desc = "[Passivo] +2 ML, +3% Esquiva (Recarga global 1.2s) | [Sob Utamo Vita] -5% Dano Recebido | [Ao esquivar] +24 Velocidade (2.5s), +2% Max Mana (Recarga: 2s)",
+			desc = "[Passivo] +2 ML, +3% Esquiva (Recarga global 1.2s) | [Sob Utamo Vita] -5% Dano Recebido | [Ao esquivar] +24 Velocidade (7.5s), +2% Max Mana (Recarga: 2s)",
 			stats = { ml = 2, manaShieldEffPct = 5, dodgePct = 3 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i25411_v12_ddg", manaGainPct = 2, hasteSpeed = 24, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i25411_v12_ddg", manaGainPct = 2, hasteSpeed = 24, hasteMs = 7500, icdMs = 2000 }
 			}
 		},
 		[14] = {
@@ -3292,10 +3292,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2537] = { -- Amazon Shield
 		[15] = {
 			power = "Broquel das Amazonas",
-			desc = "[Passivo] +2 Distance, +8 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (2.5s) (Recarga: 2s)",
+			desc = "[Passivo] +2 Distance, +8 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2s)",
 			stats = { distance = 2, speed = 8, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i2537_v15_ddg", hasteSpeed = 22, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i2537_v15_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
 			}
 		}
 	},
@@ -3630,10 +3630,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2499] = { -- Amazon Helmet
 		[16] = {
 			power = "Diadema Amazônico",
-			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (2.5s) (Recarga: 2s)",
+			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2s)",
 			stats = { distance = 2, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i2499_v16_ddg", hasteSpeed = 22, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i2499_v16_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
 			}
 		}
 	},
@@ -3836,10 +3836,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[30883] = { -- Gnome Armor
 		[15] = {
 			power = "Cota Faraday",
-			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +28 Velocidade (2.5s), +7% Max Mana (Recarga: 2s)",
+			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +28 Velocidade (7.5s), +7% Max Mana (Recarga: 2s)",
 			stats = { distance = 2, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i30883_v15_ddg", manaGainPct = 7, hasteSpeed = 28, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i30883_v15_ddg", manaGainPct = 7, hasteSpeed = 28, hasteMs = 7500, icdMs = 2000 }
 			}
 		},
 		[16] = {
@@ -4176,10 +4176,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[18405] = { -- Prismatic Legs
 		[15] = {
 			power = "Passo Preciso",
-			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +20 Velocidade (2.5s), +2% Max HP (Recarga: 2s)",
+			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +20 Velocidade (7.5s), +2% Max HP (Recarga: 2s)",
 			stats = { distance = 2, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i18405_v15_ddg", healGainPct = 2, hasteSpeed = 20, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i18405_v15_ddg", healGainPct = 2, hasteSpeed = 20, hasteMs = 7500, icdMs = 2000 }
 			}
 		},
 		[16] = {
@@ -4203,7 +4203,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[32420] = { -- Falcon Greaves
 		[17] = {
 			power = "Passo do Senhor",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP, +3% Esquiva (Recarga global 1.2s) | [Ao abater monstro] +11 Velocidade (3s) (Recarga: 1.5s)",
+			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP, +3% Esquiva (Recarga global 1.2s) | [Ao abater monstro] +11 Velocidade (9s) (Recarga: 1.5s)",
 			stats = { melee = 2, executePct = 1, dodgePct = 3, killHasteSpeed = 11 }
 		}
 	},
@@ -4274,10 +4274,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 		},
 		[15] = {
 			power = "Pernas Ágeis",
-			desc = "[Passivo] +14 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (2.5s), +7% Max Mana (Recarga: 2.2s)",
+			desc = "[Passivo] +14 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s), +7% Max Mana (Recarga: 2.2s)",
 			stats = { speed = 14, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i15490_v15_ddg", manaGainPct = 7, hasteSpeed = 22, hasteMs = 2500, icdMs = 2200 }
+				{ kind = "dodge_react", id = "i15490_v15_ddg", manaGainPct = 7, hasteSpeed = 22, hasteMs = 7500, icdMs = 2200 }
 			}
 		}
 	},
@@ -4339,10 +4339,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[9932] = { -- Firewalker Boots
 		[11] = {
 			power = "Passos de Magma",
-			desc = "[Passivo] +15 Velocidade, +3% Esquiva (Recarga global 1.2s), +7% Res. Fogo | [Ao esquivar] +25 Velocidade (2.5s) (Recarga: 2s)",
+			desc = "[Passivo] +15 Velocidade, +3% Esquiva (Recarga global 1.2s), +7% Res. Fogo | [Ao esquivar] +25 Velocidade (7.5s) (Recarga: 2s)",
 			stats = { speed = 15, dodgePct = 3, fireResPct = 7 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i9932_v11_ddg", hasteSpeed = 25, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i9932_v11_ddg", hasteSpeed = 25, hasteMs = 7500, icdMs = 2000 }
 			}
 		}
 	},
@@ -4361,10 +4361,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2195] = { -- Boots of Haste
 		[15] = {
 			power = "Passada do Vento",
-			desc = "[Passivo] +14 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +28 Velocidade (2.5s), +6% Max Mana (Recarga: 2s)",
+			desc = "[Passivo] +14 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +28 Velocidade (7.5s), +6% Max Mana (Recarga: 2s)",
 			stats = { speed = 14, dodgePct = 2 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i2195_v15_ddg", manaGainPct = 6, hasteSpeed = 28, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i2195_v15_ddg", manaGainPct = 6, hasteSpeed = 28, hasteMs = 7500, icdMs = 2000 }
 			}
 		}
 	},
@@ -4403,7 +4403,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		},
 		[17] = {
 			power = "Passos Sangrentos",
-			desc = "[Passivo] +24 HP/s, +13 Velocidade | [Ao abater monstro] +260 HP, +30 Velocidade (3s) (Recarga: 1.5s)",
+			desc = "[Passivo] +24 HP/s, +13 Velocidade | [Ao abater monstro] +260 HP, +30 Velocidade (9s) (Recarga: 1.5s)",
 			stats = { hpRegen = 24, speed = 13, killHealHp = 260, killHasteSpeed = 30 }
 		}
 	},
@@ -4503,15 +4503,15 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[29003] = { -- Butterfly Ring
 		[13] = {
 			power = "Asas da Primavera",
-			desc = "[Passivo] +1 ML, +1% Eficácia de Curas | [Ao abater monstro] +255 Mana, +41 Velocidade (3s) (Recarga: 1.5s)",
+			desc = "[Passivo] +1 ML, +1% Eficácia de Curas | [Ao abater monstro] +255 Mana, +41 Velocidade (9s) (Recarga: 1.5s)",
 			stats = { ml = 1, healAmpPct = 1, killHealMana = 255, killHasteSpeed = 41 }
 		},
 		[14] = {
 			power = "Vórtice Borboleta",
-			desc = "[Passivo] +1 ML, +3% Dano Gelo, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] +26 Velocidade (2.5s) (Recarga: 2s)",
+			desc = "[Passivo] +1 ML, +3% Dano Gelo, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] +26 Velocidade (7.5s) (Recarga: 2s)",
 			stats = { ml = 1, icePct = 3, dodgePct = 3 },
 			mechanics = {
-				{ kind = "dodge_react", id = "i29003_v14_ddg", hasteSpeed = 26, hasteMs = 2500, icdMs = 2000 }
+				{ kind = "dodge_react", id = "i29003_v14_ddg", hasteSpeed = 26, hasteMs = 7500, icdMs = 2000 }
 			}
 		}
 	},
@@ -4719,7 +4719,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[30800] = { -- Foxtail Amulet
 		[16] = {
 			power = "Guarda da Raposa",
-			desc = "[Passivo] +6% Cura/Mana de Poções, -3% Dano Recebido, +1% Esquiva (Recarga global 1.2s) | [Ao usar poção] +19 Velocidade (3.5s) (Recarga: 8s)",
+			desc = "[Passivo] +6% Cura/Mana de Poções, -3% Dano Recebido, +1% Esquiva (Recarga global 1.2s) | [Ao usar poção] +19 Velocidade (10.5s) (Recarga: 8s)",
 			stats = { potionAmpPct = 6, reductionPct = 3, dodgePct = 1, potionSpeed = 19 }
 		},
 		[18] = {
@@ -5006,7 +5006,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[10518] = { -- Demon Backpack
 		[17] = {
 			power = "Mochila de Campanha",
-			desc = "[Passivo] -18% Peso na Backpack, +6% Cura/Mana de Poções | [Ao abater monstro] +157 HP, +15 Velocidade (3s) (Recarga: 1.5s)",
+			desc = "[Passivo] -18% Peso na Backpack, +6% Cura/Mana de Poções | [Ao abater monstro] +157 HP, +15 Velocidade (9s) (Recarga: 1.5s)",
 			stats = { bagWeightReductionPct = 18, potionAmpPct = 6, killHealHp = 157, killHasteSpeed = 15 }
 		},
 		[18] = {
@@ -5018,7 +5018,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[26181] = { -- Energetic Backpack
 		[12] = {
 			power = "Condutor Portátil",
-			desc = "[Passivo] +25 Mana/s, -33% Peso na Backpack | [Ao usar poção] +28 Velocidade (3.5s) (Recarga: 8s)",
+			desc = "[Passivo] +25 Mana/s, -33% Peso na Backpack | [Ao usar poção] +28 Velocidade (10.5s) (Recarga: 8s)",
 			stats = { manaRegen = 25, bagWeightReductionPct = 33, potionSpeed = 28 }
 		},
 		[15] = {
@@ -5044,7 +5044,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[29080] = { -- Blossom Bag
 		[15] = {
 			power = "Bolsa de Ervas",
-			desc = "[Passivo] -22% Peso na Backpack, +9% Cura/Mana de Poções | [Ao abater monstro] +82 Mana, +19 Velocidade (3s) (Recarga: 1.5s)",
+			desc = "[Passivo] -22% Peso na Backpack, +9% Cura/Mana de Poções | [Ao abater monstro] +82 Mana, +19 Velocidade (9s) (Recarga: 1.5s)",
 			stats = { bagWeightReductionPct = 22, potionAmpPct = 9, killHealMana = 82, killHasteSpeed = 19 }
 		}
 	},
@@ -5431,7 +5431,7 @@ local function applyTempHaste(player, speedBonus, durationMs)
 		return
 	end
 	local haste = Condition(CONDITION_HASTE, SuperPromotions.AFFINITY_COND_TEMP_HASTE)
-	haste:setParameter(CONDITION_PARAM_TICKS, durationMs or 3000)
+	haste:setParameter(CONDITION_PARAM_TICKS, durationMs or 9000)
 	haste:setParameter(CONDITION_PARAM_SPEED, speedBonus * 2)
 	player:addCondition(haste, true)
 end
@@ -6614,13 +6614,13 @@ function SuperPromotions.onUsePotion(player, itemId, potion)
 	end
 	local emittedPotionTimed = false
 	if stats.potionSpeed > 0 then
-		applyTempHaste(player, stats.potionSpeed, 3500)
+		applyTempHaste(player, stats.potionSpeed, 10500)
 		emittedPotionTimed = true
 		sendAffinityHudBuff(player, {
 			k = "potion_haste",
 			name = "Impulso da Poção",
 			info = "+" .. stats.potionSpeed .. " Vel.",
-			dur = 3500,
+			dur = 10500,
 			cat = "util"
 		})
 	end
@@ -6691,12 +6691,12 @@ function SuperPromotions.handleAffinityKill(player, target)
 			player:addMana(stats.killHealMana)
 		end
 		if stats.killHasteSpeed > 0 then
-			applyTempHaste(player, stats.killHasteSpeed, 3000)
+			applyTempHaste(player, stats.killHasteSpeed, 9000)
 			sendAffinityHudBuff(player, {
 				k = "kill_haste",
 				name = "Ímpeto ao Abater",
 				info = "+" .. stats.killHasteSpeed .. " Vel.",
-				dur = 3000,
+				dur = 9000,
 				cat = "kill"
 			})
 		else
@@ -7224,7 +7224,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									defState.cds[cdKey] = nowMs + icd
 									local meta = getMechMeta(stats, m)
 									if m.hasteSpeed and m.hasteSpeed > 0 then
-										local hMs = m.hasteMs or 2500
+										local hMs = m.hasteMs or 7500
 										applyTempHaste(target, m.hasteSpeed, hMs)
 										emittedDodge = true
 										sendAffinityHudBuff(target, { k = "dodge_haste", name = (meta and meta.power) or "Reflexo de Esquiva", info = "+" .. m.hasteSpeed .. " Vel.", dur = hMs, cat = "def" })

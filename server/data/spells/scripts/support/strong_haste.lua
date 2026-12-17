@@ -4,7 +4,7 @@ combat:setParameter(COMBAT_PARAM_DISPEL, CONDITION_PARALYZE)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, false)
 
 local condition = Condition(CONDITION_HASTE)
-condition:setParameter(CONDITION_PARAM_TICKS, 22000)
+condition:setParameter(CONDITION_PARAM_TICKS, 66000)
 condition:setFormula(0.7, -56, 0.7, -56)
 combat:setCondition(condition)
 

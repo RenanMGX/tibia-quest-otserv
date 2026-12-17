@@ -7,7 +7,7 @@ exhaust:setParameter(CONDITION_PARAM_TICKS, 10000)
 combat:setCondition(exhaust)
 
 local speed = Condition(CONDITION_HASTE)
-speed:setParameter(CONDITION_PARAM_TICKS, 10000)
+speed:setParameter(CONDITION_PARAM_TICKS, 30000)
 speed:setFormula(0.8, -72, 0.8, -72)
 combat:setCondition(speed)
 

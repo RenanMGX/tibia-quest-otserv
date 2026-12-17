@@ -12,7 +12,7 @@ combat:setCondition(attrs)
 
 local haste = Condition(CONDITION_HASTE)
 haste:setParameter(CONDITION_PARAM_SUBID, 501)
-haste:setParameter(CONDITION_PARAM_TICKS, 10000)
+haste:setParameter(CONDITION_PARAM_TICKS, 30000)
 haste:setParameter(CONDITION_PARAM_SPEED, 70)
 combat:setCondition(haste)
 

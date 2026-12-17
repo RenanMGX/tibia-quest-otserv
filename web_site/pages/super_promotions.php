@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 if(!defined('INITIALIZED'))
 	exit;
 
@@ -99,7 +99,7 @@ $lineages = array(
 				'spells' => array(
 					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 400 | Mana 210 | CD 5s | Premium', 'desc' => 'Orbe sombrio que aplica Selo Entrópico (6s) e restaura mana ao atingir (bônus sob Mana Shield ou alvo selado).'),
 					array('words' => 'exevo max mort', 'title' => 'Abyssal Singularity', 'meta' => 'Lvl 430 | Mana 760 | CD 14s | Premium', 'desc' => 'Vórtice 3x3 no alvo que atrai monstros não-boss adjacentes ao centro, amaldiçoa e aplica Entropia.'),
-					array('words' => 'utamo gran vita', 'title' => 'Aegis of the Void', 'meta' => 'Lvl 470 | Mana 450 | CD 40s | Premium', 'desc' => 'Postura única (10s): -15% dano sofrido, +7% Mana Leech, +35 Speed e Barreira escalada por Mana Máxima.'),
+					array('words' => 'utamo gran vita', 'title' => 'Aegis of the Void', 'meta' => 'Lvl 470 | Mana 450 | CD 40s | Premium', 'desc' => 'Postura única (10s): -15% dano sofrido, +7% Mana Leech e Barreira escalada por Mana Máxima, além de +35 Speed por 30s.'),
 					array('words' => 'exevo umbra lux', 'title' => 'Entropic Collapse', 'meta' => 'Lvl 515 | Mana 460 | Soul 3 | CD 10s | Premium', 'desc' => 'Feixe Energy 7-tile que detona Selos Entrópicos para dano Death extra e recuperação de mana.'),
 					array('words' => 'exevo drain mort', 'title' => 'Soul Devourer', 'meta' => 'Lvl 560 | Mana 780 | Soul 5 | CD 18s | Premium', 'desc' => 'Implosão 2x2 drenando até 5 alvos para restaurar Mana e HP (com teto balanceado por conjuração).'),
 					array('words' => 'exevo ultimas mort', 'title' => 'Cosmic Eclipse', 'meta' => 'Lvl 610 | Mana 1320 | Soul 10 | CD 36s | Premium', 'desc' => 'Eclipse Cósmico 5x5: implosão Death com -35% slow em monstros seguida de onda de choque Energy.')
@@ -166,7 +166,7 @@ $lineages = array(
 				'spells' => array(
 					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 195 | CD 4.5s | Premium', 'desc' => 'Lança rápida de gelo que aplica Cristalização (5s) e -30% lentidão em monstros.'),
 					array('words' => 'exevo glacies hur', 'title' => 'Glacial Cone', 'meta' => 'Lvl 440 | Mana 400 | CD 10s | Premium', 'desc' => 'Cone congelante amplo que cristaliza múltiplos alvos e aplica -45% slow.'),
-					array('words' => 'utani gran frigo', 'title' => 'Permafrost Surge', 'meta' => 'Lvl 475 | Mana 400 | CD 38s | Premium', 'desc' => 'Postura única (10s): +8 ML, +6% Crit Chance, +10% Crit Damage, +85 Speed e remove Fogo/Paralisia.'),
+					array('words' => 'utani gran frigo', 'title' => 'Permafrost Surge', 'meta' => 'Lvl 475 | Mana 400 | CD 38s | Premium', 'desc' => 'Postura única (10s): +8 ML, +6% Crit Chance, +10% Crit Damage, remove Fogo/Paralisia e concede +85 Speed por 30s.'),
 					array('words' => 'exevo max frigo', 'title' => 'Glacial Shatter', 'meta' => 'Lvl 515 | Mana 820 | Soul 4 | CD 14s | Premium', 'desc' => 'Explosão glacial 3x3 que estilhaça alvos Cristalizados causando ondas secundárias 2x2 de gelo.'),
 					array('words' => 'exevo gran glacies', 'title' => 'Rime Cascade', 'meta' => 'Lvl 560 | Mana 840 | Soul 6 | CD 16s | Premium', 'desc' => 'Feixe glacial 7-tile que aplica Cristalização e desaceleração (-35%) em linha.'),
 					array('words' => 'exevo ultimas frigo', 'title' => 'Absolute Borealis', 'meta' => 'Lvl 610 | Mana 1340 | Soul 10 | CD 34s | Premium', 'desc' => 'Nevasca 5x5 em dupla ruptura aplicando -50% slow e estilhaçando cristalizações ativas.')
@@ -205,7 +205,7 @@ $lineages = array(
 				'spells' => array(
 					array('words' => 'exori seraph con', 'title' => 'Seraphic Arrow', 'meta' => 'Lvl 400 | Mana 155 | CD 5s | Premium', 'desc' => 'Disparo rápido Physical + Holy que aplica +1 Selo Seráfico no alvo (máx. 3 acúmulos).'),
 					array('words' => 'exevo max san', 'title' => 'Judgement Volley', 'meta' => 'Lvl 435 | Mana 390 | CD 10s | Premium', 'desc' => 'Saraivada sagrada 3x3 que detona Selos Seráficos para burst Holy extra e cura leve.'),
-					array('words' => 'utito gran san', 'title' => 'Radiant Focus', 'meta' => 'Lvl 475 | Mana 360 | CD 42s | Premium', 'desc' => 'Postura única (10s): +16% Distance, +8% Crit, +12% Crit Dmg, +50 Speed e +5% Holy Proc (troca: -15% Shielding, sem travar cura).'),
+					array('words' => 'utito gran san', 'title' => 'Radiant Focus', 'meta' => 'Lvl 475 | Mana 360 | CD 42s | Premium', 'desc' => 'Postura única (10s): +16% Distance, +8% Crit, +12% Crit Dmg, +5% Holy Proc e +50 Speed por 30s (troca: -15% Shielding, sem travar cura).'),
 					array('words' => 'exevo lux san', 'title' => 'Luminous Cascade', 'meta' => 'Lvl 515 | Mana 310 | Soul 3 | CD 10s | Premium', 'desc' => 'Onda direcional sagrada que fere inimigos em cone e cura o paladino.'),
 					array('words' => 'exori gran san', 'title' => 'Divine Lance', 'meta' => 'Lvl 560 | Mana 350 | Soul 4 | CD 12s | Premium', 'desc' => 'Lança de luz alcance 6 que ignora armadura física e detona Selos Seráficos.'),
 					array('words' => 'exevo ultimas san', 'title' => 'Heaven Decree', 'meta' => 'Lvl 610 | Mana 840 | Soul 8 | CD 34s | Premium', 'desc' => 'Decreto Celestial 5x5 que consome Selos próximos e cura aliados da party.')
@@ -272,7 +272,7 @@ $lineages = array(
 					array('words' => 'exori sanguis', 'title' => 'Hemorrhage Strike', 'meta' => 'Lvl 400 | Mana 160 | CD 5s | Premium', 'desc' => 'Golpe 1x1 com arma aplicando sangramento severo escalado pelo nível.'),
 					array('words' => 'exori max', 'title' => 'Cataclysmic Cleave', 'meta' => 'Lvl 445 | Mana 320 | CD 9s | Premium', 'desc' => 'Giro 2x2 que sacrifica 5% do HP atual e estoura dano extra em alvos sangrando ou feridos (<40% HP).'),
 					array('words' => 'utito sanguis', 'title' => 'Bloodlust Ascendant', 'meta' => 'Lvl 490 | Mana 340 | Soul 5 | CD 40s | Premium', 'desc' => 'Postura única (8s): +28% Melee, +8% Crit, +14% Crit Dmg, +6% Leech e +10% Execução (troca: +12% dano sofrido).'),
-					array('words' => 'exori rush', 'title' => 'Savage Leap', 'meta' => 'Lvl 540 | Mana 250 | Soul 3 | CD 12s | Premium', 'desc' => 'Investida frontal 3x2 esmagando inimigos enquanto concede +45 Speed por 3 segundos.'),
+					array('words' => 'exori rush', 'title' => 'Savage Leap', 'meta' => 'Lvl 540 | Mana 250 | Soul 3 | CD 12s | Premium', 'desc' => 'Investida frontal 3x2 esmagando inimigos enquanto concede +45 Speed por 9 segundos.'),
 					array('words' => 'exori ultimas gore', 'title' => 'Carnage Apocalypse', 'meta' => 'Lvl 600 | Mana 620 | Soul 8 | CD 32s | Premium', 'desc' => 'Corte 3x3 em duas ondas sacrificando 8% HP atual com drenagem vital por alvo (teto de 450 HP por cast).')
 				)
 			),
