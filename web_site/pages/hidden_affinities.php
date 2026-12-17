@@ -25,6 +25,36 @@ if(!function_exists('ha_caption_box'))
 	}
 }
 
+if(!function_exists('ha_format_power_desc'))
+{
+	function ha_format_power_desc($raw)
+	{
+		$parts = preg_split('/\s*\|\s*/', trim((string)$raw));
+		if(!$parts || count($parts) === 0)
+			return '';
+		$html = '';
+		foreach($parts as $seg)
+		{
+			$seg = trim($seg);
+			if($seg === '')
+				continue;
+			if(preg_match('/^\[([^\]]+)\]\s*(.*)$/s', $seg, $m))
+			{
+				$tag = trim($m[1]);
+				$body = trim($m[2]);
+				$isTradeoff = (stripos($tag, 'Trade-off') !== false);
+				$tagCls = 'ha-desc-tag' . ($isTradeoff ? ' is-tradeoff' : '');
+				$html .= '<div class="ha-desc-line"><span class="' . $tagCls . '">[' . htmlspecialchars($tag, ENT_QUOTES, 'UTF-8') . ']</span> ' . htmlspecialchars($body, ENT_QUOTES, 'UTF-8') . '</div>';
+			}
+			else
+			{
+				$html .= '<div class="ha-desc-line">' . htmlspecialchars($seg, ENT_QUOTES, 'UTF-8') . '</div>';
+			}
+		}
+		return $html;
+	}
+}
+
 $superClasses = array(
 	11 => array('name' => 'Inferno Sorcerer', 'parent' => 'MS', 'color' => '#d9480f'),
 	12 => array('name' => 'Void Sorcerer',         'parent' => 'MS', 'color' => '#6b21a8'),
@@ -262,7 +292,10 @@ $main_content .= '
 .ha-power-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 1px; }
 .ha-power-cls { font-size: 9px; font-weight: bold; color: #5a2800; text-transform: uppercase; letter-spacing: 0.2px; }
 .ha-power-title { font-weight: bold; color: #3a1a00; }
-.ha-power-desc { color: #3d3124; }
+.ha-power-desc { color: #3d3124; display: flex; flex-direction: column; gap: 2px; }
+.ha-desc-line { line-height: 1.38; }
+.ha-desc-tag { display: inline-block; font-weight: bold; color: #5a2800; background: #ecd8b8; padding: 0 3px; border-radius: 2px; font-size: 9.5px; }
+.ha-desc-tag.is-tradeoff { color: #8c1d18; background: #f8d7da; }
 .ha-mystery-note { font-size: 10px; color: #4e3b28; font-style: italic; background: #e4cfa9; border-left: 2px solid #8a6d3b; padding: 3px 6px; border-radius: 2px; }
 
 @media screen and (max-width: 1020px) {
@@ -441,7 +474,7 @@ foreach($affinityItems as $item)
 										<span class="ha-power-cls" style="color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . ':</span>
 										<span class="ha-power-title">' . htmlspecialchars($powTitle, ENT_QUOTES, 'UTF-8') . '</span>
 									</div>
-									<div class="ha-power-desc">' . htmlspecialchars($powDesc, ENT_QUOTES, 'UTF-8') . '</div>
+									<div class="ha-power-desc">' . ha_format_power_desc($powDesc) . '</div>
 								</div>';
 		}
 		$main_content .= '

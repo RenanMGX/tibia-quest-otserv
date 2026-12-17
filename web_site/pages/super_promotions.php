@@ -995,7 +995,7 @@ $main_content .= '
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
 				<h2>Super Promoções &mdash; Os Oito Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>64 novas magias (Nv. 400 ao 620)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e mais de <b>130 itens com Afinidade Oculta</b>.</p>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>64 novas magias (Nv. 400 ao 620)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e <b>525 itens com Afinidade Oculta</b> (896 ressonâncias distribuídas igualmente entre as 8 Super Classes).</p>
 			</div>
 			<div class="sp-hero-strip" aria-label="Prévia das 8 Super Classes">';
 
@@ -1018,7 +1018,7 @@ $main_content .= '
 			<span class="sp-badge">8 Super Classes</span>
 			<span class="sp-badge">64 Magias Exclusivas</span>
 			<span class="sp-badge">4 Poções Exclusivas (400+)</span>
-			<span class="sp-badge">130+ Itens Ocultos</span>
+			<span class="sp-badge">525 Itens Ocultos</span>
 			<span class="sp-badge">4 Arenas Instanciadas</span>
 			<span class="sp-badge">Escolha Irreversível</span>
 			<span class="sp-badge">' . (int)$totalAscended . ' Jogadores Ascendidos</span>
