@@ -3,7 +3,7 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v8_quest_and_utilities_rework';
+	return 'v9_mount_speeds_rework';
 }
 
 function getDefaultShopCatalogOffers() {
@@ -368,6 +368,31 @@ function ensureShopCatalogSeeded($SQL) {
 		$hasVersion = ($check && $check->fetch());
 
 		if ($hasVersion) {
+			return;
+		}
+
+		$countStmt = $SQL->query('SELECT COUNT(*) AS total FROM `z_shop_offer`');
+		$countRow = $countStmt ? $countStmt->fetch() : false;
+		$existingCount = $countRow ? (int) $countRow['total'] : 0;
+
+		if ($existingCount > 0) {
+			$updatedOk = true;
+			foreach ($offers as $offer) {
+				if ($offer[3] !== 'mount') {
+					continue;
+				}
+				$res = $SQL->query(
+					'UPDATE `z_shop_offer` SET `offer_description` = ' . $SQL->quote($offer[4])
+					. ' WHERE `offer_type` = \'mount\' AND `itemid1` = ' . (int) $offer[1]
+				);
+				if ($res === false) {
+					$updatedOk = false;
+					break;
+				}
+			}
+			if ($updatedOk) {
+				$SQL->query('INSERT IGNORE INTO `z_shop_catalog_version` (`version`) VALUES (' . $SQL->quote($version) . ')');
+			}
 			return;
 		}
 
