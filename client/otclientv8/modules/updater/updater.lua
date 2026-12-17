@@ -48,6 +48,14 @@ local function restoreHttpTimeout()
   end
 end
 
+local function clearUpdateRequired()
+  if G then
+    G.clientUpdateRequired = false
+    G.clientRequiredVersion = nil
+    G.clientDownloadUrl = nil
+  end
+end
+
 local function markUpdateRequired()
   if not updateNeeded then return end
   G = G or {}
@@ -299,9 +307,7 @@ local function updateFiles(data, keepCurrentFiles)
       return Updater.error("Nova versao obrigatoria disponivel (v" .. tostring(plan.remoteVersion or plan.remoteCode) .. "), mas nenhum arquivo de atualizacao foi encontrado.")
     end
     updateNeeded = false
-    if G then
-      G.clientUpdateRequired = false
-    end
+    clearUpdateRequired()
     updaterWindow.status:setText("Cliente atualizado (v" .. getCurrentVersionStr() .. ")")
     updaterWindow.mainProgress:setPercent(100)
     scheduledEvent = scheduleEvent(Updater.abort, 150)
@@ -357,9 +363,7 @@ local function updateFiles(data, keepCurrentFiles)
         g_resources.updateExecutable(plan.binary)
       end
       updateNeeded = false
-      if G then
-        G.clientUpdateRequired = false
-      end
+      clearUpdateRequired()
       restoreHttpTimeout()
       if restart then
         g_app.restart()
@@ -409,6 +413,8 @@ function Updater.verifyVersion(args, callback)
   local cancelled = false
   local opId = 0
   local failEvent = nil
+  local retryEvent = nil
+  local maxAttempts = 3
 
   local payload = {
     version = APP_VERSION,
@@ -419,72 +425,101 @@ function Updater.verifyVersion(args, callback)
     args = args or {}
   }
 
-  local oldTimeout = HTTP and HTTP.timeout or nil
-  if HTTP then
-    HTTP.timeout = 10
-  end
-  local ok, postResult = pcall(HTTP.postJSON, Services.updater, payload, function(data, err)
+  local function sendAttempt(attempt)
     if cancelled then
       return
     end
-    if err then
-      return callback({
-        status = 'error',
-        error = "Nao foi possivel verificar se o cliente esta atualizado.\n\nErro: " .. tostring(err)
-      })
-    end
 
-    local plan, evalErr = evaluateUpdateData(data)
-    if not plan then
-      return callback({
-        status = 'error',
-        error = evalErr
-      })
+    local oldTimeout = HTTP and HTTP.timeout or nil
+    if HTTP then
+      HTTP.timeout = 8
     end
-
-    if plan.needsUpdate then
-      G = G or {}
-      G.clientUpdateRequired = true
-      G.clientRequiredVersion = plan.remoteVersion
-      G.clientDownloadUrl = getDownloadSiteUrl(plan.downloadUrl)
-      return callback({
-        status = 'outdated',
-        data = data,
-        plan = plan
-      })
-    end
-
-    if G then
-      G.clientUpdateRequired = false
-    end
-    return callback({
-      status = 'ok',
-      data = data,
-      plan = plan
-    })
-  end)
-  if HTTP and oldTimeout ~= nil then
-    HTTP.timeout = oldTimeout
-  end
-
-  if ok then
-    opId = postResult
-  else
-    failEvent = scheduleEvent(function()
-      if not cancelled then
-        callback({
-          status = 'error',
-          error = "Nao foi possivel verificar a versao do cliente: " .. tostring(postResult)
-        })
+    local ok, postResult = pcall(HTTP.postJSON, Services.updater, payload, function(data, err)
+      opId = 0
+      if cancelled then
+        return
       end
-    end, 0)
+
+      local errMsg = nil
+      if err then
+        errMsg = "Nao foi possivel verificar se o cliente esta atualizado.\n\nErro: " .. tostring(err)
+      else
+        local plan, evalErr = evaluateUpdateData(data)
+        if not plan then
+          errMsg = evalErr
+        else
+          if plan.needsUpdate then
+            G = G or {}
+            G.clientUpdateRequired = true
+            G.clientRequiredVersion = plan.remoteVersion
+            G.clientDownloadUrl = getDownloadSiteUrl(plan.downloadUrl)
+            return callback({
+              status = 'outdated',
+              data = data,
+              plan = plan
+            })
+          end
+
+          clearUpdateRequired()
+          return callback({
+            status = 'ok',
+            data = data,
+            plan = plan
+          })
+        end
+      end
+
+      if attempt < maxAttempts then
+        retryEvent = scheduleEvent(function()
+          retryEvent = nil
+          sendAttempt(attempt + 1)
+        end, 800)
+        return
+      end
+
+      return callback({
+        status = 'error',
+        transient = true,
+        error = errMsg
+      })
+    end)
+    if HTTP and oldTimeout ~= nil then
+      HTTP.timeout = oldTimeout
+    end
+
+    if ok then
+      opId = postResult
+    else
+      if attempt < maxAttempts then
+        retryEvent = scheduleEvent(function()
+          retryEvent = nil
+          sendAttempt(attempt + 1)
+        end, 800)
+        return
+      end
+      failEvent = scheduleEvent(function()
+        if not cancelled then
+          callback({
+            status = 'error',
+            transient = true,
+            error = "Nao foi possivel verificar a versao do cliente: " .. tostring(postResult)
+          })
+        end
+      end, 0)
+    end
   end
+
+  sendAttempt(1)
 
   return function()
     cancelled = true
     if failEvent then
       removeEvent(failEvent)
       failEvent = nil
+    end
+    if retryEvent then
+      removeEvent(retryEvent)
+      retryEvent = nil
     end
     if opId and opId ~= 0 and HTTP then
       HTTP.cancel(opId)
@@ -508,7 +543,7 @@ function Updater.startUpdate(prefetchedData, onAbortCallback)
   end
 
   abortCallback = onAbortCallback
-  updateNeeded = true
+  updateNeeded = false
   checkCompleted = false
   pendingRemoteVersion = nil
   pendingDownloadUrl = nil
@@ -537,8 +572,16 @@ end
 
 function Updater.abort()
   g_logger.setOnLog(nil)
-  HTTP.cancel(httpOperationId)
+  if httpOperationId and httpOperationId ~= 0 then
+    HTTP.cancel(httpOperationId)
+    httpOperationId = 0
+  end
   removeEvent(scheduledEvent)
+  scheduledEvent = nil
+  updateNeeded = false
+  checkCompleted = false
+  pendingRemoteVersion = nil
+  pendingDownloadUrl = nil
   restoreHttpTimeout()
   if updaterWindow then
     updaterWindow:destroy()
@@ -574,43 +617,64 @@ function Updater.check(args, onAbortCallback)
   local updateData = nil
   local function progressUpdater(value)
     removeEvent(scheduledEvent)
+    if not updaterWindow then return end
     if value == 100 then
       return Updater.error("Tempo limite esgotado ao verificar atualizacoes.")
     end
     if updateData and (value > 60 or (not g_app.isMobile() or not ALLOW_CUSTOM_SERVERS or not loadModulesFunction)) then
       return updateFiles(updateData)
     end
-    scheduledEvent = scheduleEvent(function() progressUpdater(value + 1) end, 100)
+    scheduledEvent = scheduleEvent(function() progressUpdater(value + 1) end, 160)
     updaterWindow.mainProgress:setPercent(value)
   end
   progressUpdater(0)
 
   if HTTP and prevHttpTimeout == nil then
     prevHttpTimeout = HTTP.timeout
-    HTTP.timeout = 15
+    HTTP.timeout = 12
   end
 
-  httpOperationId = HTTP.postJSON(Services.updater, {
-    version = APP_VERSION,
-    versionStr = getCurrentVersionStr(),
-    build = g_app.getVersion(),
-    os = g_app.getOs(),
-    platform = g_window.getPlatformType(),
-    args = args or {}
-  }, function(data, err)
-    if err then
-      return Updater.error("Falha ao conectar no servidor de atualizacao: " .. tostring(err))
-    end
-    updateData = data
-  end)
+  local function sendCheck(attempt)
+    if not updaterWindow then return end
+    httpOperationId = HTTP.postJSON(Services.updater, {
+      version = APP_VERSION,
+      versionStr = getCurrentVersionStr(),
+      build = g_app.getVersion(),
+      os = g_app.getOs(),
+      platform = g_window.getPlatformType(),
+      args = args or {}
+    }, function(data, err)
+      httpOperationId = 0
+      if not updaterWindow then return end
+      if err then
+        if attempt < 2 then
+          scheduleEvent(function()
+            sendCheck(attempt + 1)
+          end, 800)
+          return
+        end
+        return Updater.error("Falha ao conectar no servidor de atualizacao: " .. tostring(err))
+      end
+      updateData = data
+    end)
+  end
+  sendCheck(1)
 end
 
 function Updater.error(message)
   removeEvent(scheduledEvent)
+  scheduledEvent = nil
+  if httpOperationId and httpOperationId ~= 0 and HTTP then
+    HTTP.cancel(httpOperationId)
+    httpOperationId = 0
+  end
   restoreHttpTimeout()
-  markUpdateRequired()
+  if updateNeeded then
+    markUpdateRequired()
+  end
   if not updaterWindow then return end
 
+  local isConfirmedUpdate = updateNeeded
   local siteUrl = getDownloadSiteUrl()
   local fullMsg = "Nao foi possivel atualizar o cliente automaticamente.\n\n"
     .. tostring(message) .. "\n\n"
@@ -623,7 +687,7 @@ function Updater.error(message)
 
   local errBox = displayErrorBox("Erro na Atualizacao", fullMsg)
   errBox.onOk = function()
-    if updateNeeded and siteUrl:len() > 0 and g_platform and g_platform.openUrl then
+    if isConfirmedUpdate and siteUrl:len() > 0 and g_platform and g_platform.openUrl then
       g_platform.openUrl(siteUrl)
     end
     Updater.abort()

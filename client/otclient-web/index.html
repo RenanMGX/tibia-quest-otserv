@@ -349,6 +349,7 @@
           var cl = FS.readFile("/modules/client_entergame/characterlist.lua", { encoding: "utf8" });
           var offlineTrainHook = [
             "local _offlineTrainUseAt = 0",
+            "local _otSessionRefreshTried = false",
             "if g_game and g_game.use and not g_game._origUseOfflineTrainHook then",
             "    g_game._origUseOfflineTrainHook = g_game.use",
             "    g_game.use = function(thing)",
@@ -360,12 +361,42 @@
             "        end",
             "        return g_game._origUseOfflineTrainHook(thing)",
             "    end",
+            "end",
+            "local function _otShowWebLoginError(message)",
+            "    errorBox = displayErrorBox(tr('Login Error'), message)",
+            "    errorBox.onOk = function()",
+            "        errorBox = nil",
+            "        CharacterList.showAgain()",
+            "    end",
+            "end",
+            "local function _otTryRefreshWebLogin(message)",
+            "    if type(message) ~= 'string' then return false end",
+            "    local low = message:lower()",
+            "    if not (low:find('precisa ser reaberto', 1, true) or low:find('desatualizado', 1, true)) then return false end",
+            "    if _otSessionRefreshTried or not G or not G.account or not G.password or not G.host then return false end",
+            "    _otSessionRefreshTried = true",
+            "    local p = ProtocolLogin.create()",
+            "    p.onSessionKey = function(proto, sk) G.sessionKey = sk end",
+            "    p.onCharacterList = function(proto, chars, acc) G.characters = chars; G.characterAccount = acc; CharacterList.doLogin() end",
+            "    p.onLoginError = function(proto, errMsg) _otShowWebLoginError(errMsg or message) end",
+            "    p.onUpdateNeeded = function(proto) _otShowWebLoginError(message) end",
+            "    p:login(G.host, tonumber(G.port) or 7171, G.account, G.password, G.authenticatorToken, G.stayLogged)",
+            "    return true",
             "end"
           ].join("\n");
-          cl = offlineTrainHook + "\n" + cl.replace(
-            "function scheduleAutoReconnect()\n    if not g_settings.getBoolean('autoReconnect')",
-            "function scheduleAutoReconnect()\n    if _offlineTrainUseAt > 0 and (g_clock.millis() - _offlineTrainUseAt) <= 5000 then\n        _offlineTrainUseAt = 0\n        lastLogout = g_clock.millis()\n        removeAutoReconnectEvent()\n        return\n    end\n    if not g_settings.getBoolean('autoReconnect')"
-          );
+          cl = offlineTrainHook + "\n" + cl
+            .replace(
+              "function scheduleAutoReconnect()\n    if not g_settings.getBoolean('autoReconnect')",
+              "function scheduleAutoReconnect()\n    if _offlineTrainUseAt > 0 and (g_clock.millis() - _offlineTrainUseAt) <= 5000 then\n        _offlineTrainUseAt = 0\n        lastLogout = g_clock.millis()\n        removeAutoReconnectEvent()\n        return\n    end\n    if not g_settings.getBoolean('autoReconnect')"
+            )
+            .replace(
+              "function onGameLoginError(message)\n    CharacterList.destroyLoadBox()\n    errorBox = displayErrorBox(tr('Login Error'), message)\n    errorBox.onOk = function()\n        errorBox = nil\n        CharacterList.showAgain()\n    end\nend",
+              "function onGameLoginError(message)\n    CharacterList.destroyLoadBox()\n    if _otTryRefreshWebLogin(message) then return end\n    _otShowWebLoginError(message)\nend"
+            )
+            .replace(
+              "connect(g_game, {\n        onGameStart = CharacterList.destroyLoadBox\n    })",
+              "connect(g_game, {\n        onGameStart = function() _otSessionRefreshTried = false; CharacterList.destroyLoadBox() end\n    })"
+            );
           FS.writeFile("/modules/client_entergame/characterlist.lua", cl);
         }
       } catch (err) {

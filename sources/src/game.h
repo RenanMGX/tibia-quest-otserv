@@ -507,6 +507,7 @@ class Game
 		bool hasEffect(uint8_t effectId);
 		bool hasDistanceEffect(uint8_t effectId);
 
+		void loadVerifiedClientBuilds();
 		void recordVerifiedClientBuild(uint32_t accountId, uint32_t clientBuild);
 		bool isClientBuildVerified(uint32_t accountId, uint32_t minClientBuild) const;
 		static std::string getOutdatedClientMessage(bool reopenHint);

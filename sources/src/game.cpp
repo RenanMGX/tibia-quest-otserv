@@ -82,6 +82,8 @@ void Game::start(ServiceManager* manager)
 {
 	serviceManager = manager;
 
+	loadVerifiedClientBuilds();
+
 	g_scheduler.addEvent(createSchedulerTask(EVENT_LIGHTINTERVAL, std::bind(&Game::checkLight, this)));
 	g_scheduler.addEvent(createSchedulerTask(EVENT_CREATURE_THINK_INTERVAL, std::bind(&Game::checkCreatures, this, 0)));
 	g_scheduler.addEvent(createSchedulerTask(EVENT_DECAYINTERVAL, std::bind(&Game::checkDecay, this)));
@@ -6400,13 +6402,48 @@ bool Game::hasDistanceEffect(uint8_t effectId) {
 	return false;
 }
 
+void Game::loadVerifiedClientBuilds()
+{
+	Database& db = Database::getInstance();
+	db.executeQuery(
+		"CREATE TABLE IF NOT EXISTS `account_client_builds` ("
+		"`account_id` int(11) NOT NULL,"
+		"`client_build` int(11) unsigned NOT NULL DEFAULT '0',"
+		"`updated_at` int(11) unsigned NOT NULL DEFAULT '0',"
+		"PRIMARY KEY (`account_id`),"
+		"CONSTRAINT `fk_acb_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE"
+		") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+	);
+
+	DBResult_ptr result = db.storeQuery("SELECT `account_id`, `client_build` FROM `account_client_builds`");
+	if (!result) {
+		return;
+	}
+
+	std::lock_guard<std::mutex> lock(verifiedClientBuildsMutex);
+	do {
+		uint32_t accountId = result->getNumber<uint32_t>("account_id");
+		uint32_t clientBuild = result->getNumber<uint32_t>("client_build");
+		if (accountId > 0 && clientBuild > 0) {
+			verifiedClientBuilds[accountId] = clientBuild;
+		}
+	} while (result->next());
+}
+
 void Game::recordVerifiedClientBuild(uint32_t accountId, uint32_t clientBuild)
 {
 	if (accountId == 0) {
 		return;
 	}
-	std::lock_guard<std::mutex> lock(verifiedClientBuildsMutex);
-	verifiedClientBuilds[accountId] = clientBuild;
+	{
+		std::lock_guard<std::mutex> lock(verifiedClientBuildsMutex);
+		verifiedClientBuilds[accountId] = clientBuild;
+	}
+	std::ostringstream query;
+	query << "INSERT INTO `account_client_builds` (`account_id`, `client_build`, `updated_at`) VALUES ("
+	      << accountId << ", " << clientBuild << ", " << static_cast<uint64_t>(time(nullptr))
+	      << ") ON DUPLICATE KEY UPDATE `client_build` = VALUES(`client_build`), `updated_at` = VALUES(`updated_at`)";
+	g_databaseTasks.addTask(query.str());
 }
 
 bool Game::isClientBuildVerified(uint32_t accountId, uint32_t minClientBuild) const

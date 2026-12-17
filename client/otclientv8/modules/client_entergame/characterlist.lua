@@ -14,6 +14,10 @@ local autoReconnectEvent
 local lastLogout = 0
 local offlineTrainUseAt = 0
 local versionCheckCancel = nil
+local sessionRefreshCancel = nil
+local currentCharInfo = nil
+local needsLoginRefresh = false
+local reconnectAttempts = 0
 
 local function cancelPendingVersionCheck()
   if versionCheckCancel then
@@ -21,6 +25,36 @@ local function cancelPendingVersionCheck()
     versionCheckCancel = nil
     fn()
   end
+end
+
+local function cancelPendingSessionRefresh()
+  if sessionRefreshCancel then
+    local fn = sessionRefreshCancel
+    sessionRefreshCancel = nil
+    fn()
+  end
+end
+
+local function isReopenOrOutdatedMessage(message)
+  if type(message) ~= 'string' then return false end
+  local lower = message:lower()
+  return lower:find('precisa ser reaberto', 1, true) ~= nil
+    or lower:find('desatualizado', 1, true) ~= nil
+end
+
+local function isTransientLoginError(message)
+  if type(message) ~= 'string' then return false end
+  local lower = message:lower()
+  return lower:find('starting up', 1, true) ~= nil
+    or lower:find('maintenance', 1, true) ~= nil
+    or lower:find('shutting down', 1, true) ~= nil
+    or lower:find('already logged in', 1, true) ~= nil
+    or lower:find('try again', 1, true) ~= nil
+    or lower:find('please wait', 1, true) ~= nil
+    or lower:find('connection', 1, true) ~= nil
+    or lower:find('timed out', 1, true) ~= nil
+    or lower:find('timeout', 1, true) ~= nil
+    or lower:find('refused', 1, true) ~= nil
 end
 
 if g_game and g_game.use and not g_game._origUseOfflineTrainHook then
@@ -47,7 +81,7 @@ local function tryLogin(charInfo, tries)
   end
 
   if not charInfo or not charInfo._versionVerified then
-    return loginWithVersionCheck(charInfo)
+    return loginWithVersionCheck(charInfo, charInfo and charInfo._isAutoReconnect)
   end
 
   if g_game.isOnline() then
@@ -58,6 +92,7 @@ local function tryLogin(charInfo, tries)
     return
   end
 
+  currentCharInfo = charInfo
   CharacterList.hide()
   g_game.loginWorld(G.account, G.password, charInfo.worldName, charInfo.worldHost, charInfo.worldPort, charInfo.characterName, G.authenticatorToken, G.sessionKey)
   g_logger.info("Login to " .. charInfo.worldHost .. ":" .. charInfo.worldPort)
@@ -73,18 +108,67 @@ local function tryLogin(charInfo, tries)
   g_settings.set('last-used-world', charInfo.worldName)
 end
 
-loginWithVersionCheck = function(charInfo)
+loginWithVersionCheck = function(charInfo, isAutoReconnect)
   if not charInfo then
     return
   end
 
-  if loadBox or versionCheckCancel then
+  if loadBox or versionCheckCancel or sessionRefreshCancel then
     return
   end
 
   if loginEvent then
     removeEvent(loginEvent)
     loginEvent = nil
+  end
+
+  charInfo._isAutoReconnect = isAutoReconnect == true
+
+  local function proceedAfterVersionCheck()
+    charInfo._versionVerified = true
+
+    if needsLoginRefresh and not charInfo._loginRefreshed and EnterGame and EnterGame.refreshLoginSession then
+      charInfo._loginRefreshed = true
+      if not charInfo._isAutoReconnect then
+        loadBox = displayCancelBox(tr('Please wait'), tr('Connecting to login server...'))
+        connect(loadBox, { onCancel = function()
+          loadBox = nil
+          cancelPendingSessionRefresh()
+          CharacterList.showAgain()
+        end })
+      end
+
+      sessionRefreshCancel = EnterGame.refreshLoginSession({
+        onSuccess = function()
+          sessionRefreshCancel = nil
+          needsLoginRefresh = false
+          CharacterList.destroyLoadBox()
+          tryLogin(charInfo)
+        end,
+        onError = function(err, errorCode)
+          sessionRefreshCancel = nil
+          CharacterList.destroyLoadBox()
+          local transient = (errorCode ~= nil and errorCode ~= false) or isTransientLoginError(err)
+          if charInfo._isAutoReconnect and transient then
+            scheduleAutoReconnect()
+            return
+          end
+          if not errorBox then
+            errorBox = displayErrorBox(tr('Login Error'), err or 'Nao foi possivel conectar ao servidor de login.')
+            errorBox.onOk = function()
+              errorBox = nil
+              CharacterList.showAgain()
+            end
+          end
+          if transient then
+            scheduleAutoReconnect()
+          end
+        end
+      })
+      return
+    end
+
+    tryLogin(charInfo)
   end
 
   if Services and type(Services.updater) == 'string' and Services.updater:len() > 4 then
@@ -101,13 +185,12 @@ loginWithVersionCheck = function(charInfo)
     versionCheckCancel = EnterGame.verifyClientVersion({
       source = 'character_login',
       character = charInfo.characterName,
+      silent = charInfo._isAutoReconnect,
+      allowOnTransientError = true,
       onCheckComplete = function()
         versionCheckCancel = nil
       end,
-      onAllowed = function()
-        charInfo._versionVerified = true
-        tryLogin(charInfo)
-      end,
+      onAllowed = proceedAfterVersionCheck,
       onRestore = CharacterList.showAgain,
       onError = function(err)
         errorBox = displayErrorBox('Erro na Verificacao', err)
@@ -121,8 +204,7 @@ loginWithVersionCheck = function(charInfo)
   end
 
   charactersWindow:hide()
-  charInfo._versionVerified = true
-  tryLogin(charInfo)
+  proceedAfterVersionCheck()
 end
 
 local function updateWait(timeStart, timeEnd)
@@ -186,12 +268,27 @@ end
 
 function onGameLoginError(message)
   CharacterList.destroyLoadBox()
+  if isReopenOrOutdatedMessage(message) and currentCharInfo and not currentCharInfo._loginRefreshed and EnterGame and EnterGame.refreshLoginSession then
+    needsLoginRefresh = true
+    local retryInfo = {
+      worldHost = currentCharInfo.worldHost,
+      worldPort = currentCharInfo.worldPort,
+      worldName = currentCharInfo.worldName,
+      characterName = currentCharInfo.characterName,
+      _isAutoReconnect = currentCharInfo._isAutoReconnect
+    }
+    loginWithVersionCheck(retryInfo, retryInfo._isAutoReconnect)
+    return
+  end
+
   errorBox = displayErrorBox(tr("Login Error"), message)
   errorBox.onOk = function()
     errorBox = nil
     CharacterList.showAgain()
   end
-  scheduleAutoReconnect()
+  if isTransientLoginError(message) then
+    scheduleAutoReconnect()
+  end
 end
 
 function onGameLoginToken(unknown)
@@ -206,6 +303,7 @@ end
 
 function onGameConnectionError(message, code)
   CharacterList.destroyLoadBox()
+  needsLoginRefresh = true
   if (not g_game.isOnline() or code ~= 2) and not errorBox then -- code 2 is normal disconnect, end of file
     local text = translateNetworkError(code, g_game.getProtocolGame() and g_game.getProtocolGame():isConnecting(), message)
     errorBox = displayErrorBox(tr("Connection Error"), text)
@@ -226,7 +324,14 @@ function onGameUpdateNeeded(signature)
   end  
 end
 
+function onGameStart()
+  reconnectAttempts = 0
+  needsLoginRefresh = false
+  CharacterList.destroyLoadBox()
+end
+
 function onGameEnd()
+  needsLoginRefresh = true
   scheduleAutoReconnect()
   CharacterList.showAgain()
 end
@@ -251,10 +356,12 @@ function scheduleAutoReconnect()
   if autoReconnectEvent then
     removeEvent(autoReconnectEvent)    
   end
-  autoReconnectEvent = scheduleEvent(executeAutoReconnect, 2500)
+  local delay = math.min(15000, 2500 + (reconnectAttempts * 2500))
+  autoReconnectEvent = scheduleEvent(executeAutoReconnect, delay)
 end
 
-function executeAutoReconnect()  
+function executeAutoReconnect()
+  autoReconnectEvent = nil
   if not autoReconnectButton or not autoReconnectButton:isOn() or g_game.isOnline() then
     return
   end
@@ -262,7 +369,8 @@ function executeAutoReconnect()
     errorBox:destroy()
     errorBox = nil
   end
-  CharacterList.doLogin()
+  reconnectAttempts = reconnectAttempts + 1
+  CharacterList.doLogin(true)
 end
 
 -- public functions
@@ -272,7 +380,7 @@ function CharacterList.init()
   connect(g_game, { onLoginToken = onGameLoginToken })
   connect(g_game, { onUpdateNeeded = onGameUpdateNeeded })
   connect(g_game, { onConnectionError = onGameConnectionError })
-  connect(g_game, { onGameStart = CharacterList.destroyLoadBox })
+  connect(g_game, { onGameStart = onGameStart })
   connect(g_game, { onLoginWait = onLoginWait })
   connect(g_game, { onGameEnd = onGameEnd })
   connect(g_game, { onLogout = onLogout })
@@ -288,7 +396,7 @@ function CharacterList.terminate()
   disconnect(g_game, { onLoginToken = onGameLoginToken })
   disconnect(g_game, { onUpdateNeeded = onGameUpdateNeeded })
   disconnect(g_game, { onConnectionError = onGameConnectionError })
-  disconnect(g_game, { onGameStart = CharacterList.destroyLoadBox })
+  disconnect(g_game, { onGameStart = onGameStart })
   disconnect(g_game, { onLoginWait = onLoginWait })
   disconnect(g_game, { onGameEnd = onGameEnd })
   disconnect(g_game, { onLogout = onLogout })
@@ -305,6 +413,7 @@ function CharacterList.terminate()
     loadBox = nil
   end
   cancelPendingVersionCheck()
+  cancelPendingSessionRefresh()
 
   if waitingWindow then
     waitingWindow:destroy()
@@ -330,6 +439,8 @@ function CharacterList.terminate()
 end
 
 function CharacterList.create(characters, account, otui)
+  needsLoginRefresh = false
+  reconnectAttempts = 0
   if not otui then otui = 'characterlist' end
   if charactersWindow then
     charactersWindow:destroy()
@@ -464,9 +575,13 @@ function CharacterList.isVisible()
   return false
 end
 
-function CharacterList.doLogin()
-  if loadBox or versionCheckCancel then
+function CharacterList.doLogin(isAutoReconnect)
+  if loadBox or versionCheckCancel or sessionRefreshCancel then
     return
+  end
+
+  if not isAutoReconnect then
+    reconnectAttempts = 0
   end
 
   removeEvent(autoReconnectEvent)
@@ -478,7 +593,7 @@ function CharacterList.doLogin()
                        worldPort = selected.worldPort,
                        worldName = selected.worldName,
                        characterName = selected.characterName }
-    loginWithVersionCheck(charInfo)
+    loginWithVersionCheck(charInfo, isAutoReconnect)
   else
     displayErrorBox(tr('Error'), tr('You must select a character to login!'))
   end
