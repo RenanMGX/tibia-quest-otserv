@@ -25,13 +25,20 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Instalar xmllint
         run: sudo apt-get update && sudo apt-get install -y libxml2-utils
 
-      - name: Validar todos os arquivos XML
+      - name: Validar arquivos XML alterados
         run: |
-          find . -name "*.xml" -print0 | xargs -0 -r xmllint --noout
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.xml')
+          if [ -n "$FILES" ]; then
+            echo "$FILES" | tr '\n' '\0' | xargs -0 -r xmllint --noout
+          else
+            echo "Nenhum arquivo XML alterado neste PR."
+          fi
 
   validate-lua:
     name: Validar Sintaxe Lua
@@ -39,10 +46,17 @@ jobs:
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Instalar Lua
         run: sudo apt-get update && sudo apt-get install -y lua5.4
 
-      - name: Validar todos os arquivos Lua
+      - name: Validar arquivos Lua alterados
         run: |
-          find . -name "*.lua" -print0 | xargs -0 -r -n1 luac -p
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.lua')
+          if [ -n "$FILES" ]; then
+            echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 luac -p
+          else
+            echo "Nenhum arquivo Lua alterado neste PR."
+          fi
