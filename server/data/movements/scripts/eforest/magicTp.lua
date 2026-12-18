@@ -1,4 +1,3 @@
-local destination = configExf.randpos[math.random(#configExf.randpos)]
 function onStepIn(creature, item, position, fromPosition)
 	local player = creature:getPlayer()
 	if not player then
@@ -6,8 +5,10 @@ function onStepIn(creature, item, position, fromPosition)
 	end
 
 	if player:getStorageValue(configExf.stats) == 1 then
-	   player:teleportTo(destination)
-       destination:sendMagicEffect
-return true
-end
+		local destination = configExf.randpos[math.random(#configExf.randpos)]
+		player:teleportTo(destination)
+		destination:sendMagicEffect(CONST_ME_TELEPORT)
+	end
 
+	return true
+end
