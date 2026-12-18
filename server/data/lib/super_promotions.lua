@@ -1858,7 +1858,8 @@ SuperPromotions.CAPS = {
 	manaRegenMax = 150,
 	soulRegenMax = 3,
 	reductionEquipMax = 24,
-	reductionTotalMax = 34,
+	reductionBuffMax = 18,
+	reductionTotalMax = 40,
 	lowHpDefMax = 14,
 	boxDefMax = 10,
 	manaShieldEffMax = 25,
@@ -1902,14 +1903,14 @@ SuperPromotions.activeMarks = SuperPromotions.activeMarks or {}
 
 -- Passivas inatas permanentes de cada Super Classe
 SuperPromotions.CLASS_PASSIVES = {
-	[11] = { firePct = 7, energyPct = 3 },                                        -- Inferno Sorcerer
-	[12] = { deathPct = 6, energyPct = 4, siphonManaPct = 3, manaShieldEffPct = 12 }, -- Void Sorcerer
-	[13] = { healAmpPct = 12, earthPct = 8, dotAmpPct = 15 },                     -- Terra Druid
-	[14] = { icePct = 8, speed = 10, ccAmpPct = 7 },                              -- Frost Druid
+	[11] = { firePct = 7, energyPct = 3, critChance = 3, dotAmpPct = 6 },           -- Inferno Sorcerer
+	[12] = { deathPct = 6, energyPct = 4, siphonManaPct = 3, manaShieldEffPct = 9 }, -- Void Sorcerer
+	[13] = { healAmpPct = 12, earthPct = 8, dotAmpPct = 10 },                     -- Terra Druid
+	[14] = { icePct = 10, speed = 10, ccAmpPct = 7, critChance = 3 },              -- Frost Druid
 	[15] = { holyProcPct = 7, holyPct = 5 },                                      -- Holy Paladin
-	[16] = { reductionPct = 8, healAmpPct = 10 },                                 -- Iron Paladin
+	[16] = { reductionPct = 6, healAmpPct = 10 },                                 -- Iron Paladin
 	[17] = { executePct = 10, lifeLeech = 4 },                                    -- Blood Knight
-	[18] = { reductionPct = 10, reflectPct = 5 }                                  -- Templar Knight
+	[18] = { reductionPct = 8, reflectPct = 5 }                                   -- Templar Knight
 }
 
 -- Tabela modular de Afinidade Oculta (320 itens equipaveis, 448 pares, 56 poderes por Super Classe).
@@ -1987,10 +1988,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[18411] = { -- Muck Rod
 		[13] = {
 			power = "Lodo Restaurador",
-			desc = "[Passivo] +1 ML | [Ao acertar Terra/Físico: 16% chance] Veneno de 120/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar alvo sob Veneno] Dano extra Terra (46% do golpe + 89, máx. 751; cura 100% do bônus em HP; 50% PvP; Recarga: 1.8s)",
+			desc = "[Passivo] +1 ML | [Ao acertar Terra/Físico: 16% chance] Veneno de 120/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar alvo sob Veneno] Dano extra Terra (25% do golpe + 89, máx. 420; cura 35% do bônus em HP; 50% PvP; Recarga: 1.8s)",
 			stats = { ml = 1, poisonChance = 16, poisonDmg = 120 },
 			mechanics = {
-				{ kind = "cond_exploit", id = "i18411_v13_exp", requires = "poison", pctOfHit = 0.46, baseBonus = 89, healPct = 1, maxDmg = 751, icdMs = 1800, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
+				{ kind = "cond_exploit", id = "i18411_v13_exp", requires = "poison", pctOfHit = 0.25, baseBonus = 89, healPct = 0.35, maxDmg = 420, icdMs = 1800, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
 			}
 		}
 	},
@@ -2026,20 +2027,20 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2182] = { -- Snakebite Rod
 		[13] = {
 			power = "Presa Ofídica",
-			desc = "[Passivo] +2 ML, +1% Eficácia de Curas | [Ao curar] Pulso Vital em aliado ferido a 4 SQMs: cura 650 + 1.6x ML (50% solo; Recarga: 4s)",
+			desc = "[Passivo] +2 ML, +1% Eficácia de Curas | [Ao curar] Pulso Vital em aliado ferido a 4 SQMs: cura 180 + 1.6x ML (50% solo; Recarga: 4s)",
 			stats = { ml = 2, healAmpPct = 1 },
 			mechanics = {
-				{ kind = "ally_pulse", id = "i2182_v13_pls", trigger = "heal", healBase = 650, scaleStat = "ml", scaleMult = 1.6, soloFactor = 0.5, radius = 4, icdMs = 4000, effect = CONST_ME_MAGIC_GREEN }
+				{ kind = "ally_pulse", id = "i2182_v13_pls", trigger = "heal", healBase = 180, scaleStat = "ml", scaleMult = 1.6, soloFactor = 0.5, radius = 4, icdMs = 4000, effect = CONST_ME_MAGIC_GREEN }
 			}
 		}
 	},
 	[29005] = { -- Dream Blossom Staff
 		[13] = {
 			power = "Pólen Onírico",
-			desc = "[Passivo] +1 ML, +1% Eficácia de Curas | [Ao curar] +1 carga (máx. 3, dura 7s, mín. 0.9s/carga); na 3ª cura aliado ferido em 4 SQMs (1787 + 1.6x ML + 80 Mana; 70% solo) (Recarga: 5s)",
+			desc = "[Passivo] +1 ML, +1% Eficácia de Curas | [Ao curar] +1 carga (máx. 3, dura 7s, mín. 0.9s/carga); na 3ª cura aliado ferido em 4 SQMs (230 + 1.6x ML + 80 Mana; 70% solo) (Recarga: 5s)",
 			stats = { ml = 1, healAmpPct = 1 },
 			mechanics = {
-				{ kind = "charge", id = "i29005_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 900, durationMs = 7000, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 1787, scaleStat = "ml", scaleMult = 1.6, manaAmt = 80, effect = CONST_ME_MAGIC_GREEN }
+				{ kind = "charge", id = "i29005_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 900, durationMs = 7000, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 230, scaleStat = "ml", scaleMult = 1.6, manaAmt = 80, effect = CONST_ME_MAGIC_GREEN }
 			}
 		}
 	},
@@ -2259,8 +2260,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[30685] = { -- Slayer of Destruction
 		[17] = {
 			power = "Sentença do Carrasco",
-			desc = "[Passivo] +3 Sword, +1% Dano em alvo <=40% HP | [HP <=50%] +74% Dano | [Trade-off] +29% Dano Recebido",
-			stats = { sword = 3, executePct = 1, lowHpOffPct = 74, berserkTakenPct = 29 }
+			desc = "[Passivo] +3 Sword, +1% Dano em alvo <=40% HP | [HP <=50%] +16% Dano | [Trade-off] +12% Dano Recebido",
+			stats = { sword = 3, executePct = 1, lowHpOffPct = 16, berserkTakenPct = 12 }
 		}
 	},
 	[22400] = { -- Umbral Masterblade
@@ -2291,10 +2292,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[12649] = { -- Blade of Corruption
 		[17] = {
 			power = "Gume da Corrupção",
-			desc = "[Passivo] +2 Sword, +3% Chance Crítica | [Ao acertar: 22% chance] Eco após 160ms de 96% do golpe em Energia (máx. 1141; 50% PvP; Recarga: 2.3s)",
+			desc = "[Passivo] +2 Sword, +3% Chance Crítica | [Ao acertar: 22% chance] Eco após 160ms de 38% do golpe em Energia (máx. 440; 50% PvP; Recarga: 2.3s)",
 			stats = { sword = 2, critChance = 3 },
 			mechanics = {
-				{ kind = "echo_strike", id = "i12649_v17_echo", chance = 22, pctOfHit = 0.96, maxDmg = 1141, delayMs = 160, icdMs = 2300, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+				{ kind = "echo_strike", id = "i12649_v17_echo", chance = 22, pctOfHit = 0.38, maxDmg = 440, delayMs = 160, icdMs = 2300, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
 			}
 		}
 	},
@@ -2478,10 +2479,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[15404] = { -- Deepling Axe
 		[18] = {
 			power = "Maré Consagrada",
-			desc = "[Passivo] +2 Axe, +5% Eficácia de Curas | [Ao acertar Físico sem dano secundário] +42% do golpe em dano extra Holy (máx. 717; 50% PvP)",
+			desc = "[Passivo] +2 Axe, +5% Eficácia de Curas | [Ao acertar Físico sem dano secundário] +16% do golpe em dano extra Holy (máx. 280; 50% PvP)",
 			stats = { axe = 2, healAmpPct = 5 },
 			mechanics = {
-				{ kind = "hybrid_split", id = "i15404_v18_hyb", pct = 0.42, maxDmg = 717, fromType = COMBAT_PHYSICALDAMAGE, toType = COMBAT_HOLYDAMAGE }
+				{ kind = "hybrid_split", id = "i15404_v18_hyb", pct = 0.16, maxDmg = 280, fromType = COMBAT_PHYSICALDAMAGE, toType = COMBAT_HOLYDAMAGE }
 			}
 		}
 	},
@@ -2566,10 +2567,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[8928] = { -- Obsidian Truncheon
 		[17] = {
 			power = "Impacto de Obsidiana",
-			desc = "[Passivo] +2 Club, +8% Pen. Armadura | [Ao acertar alvo sob Slow] Dano extra Energia (136% do golpe + 295, máx. 2225; 50% PvP; Recarga: 1.8s)",
+			desc = "[Passivo] +2 Club, +8% Pen. Armadura | [Ao acertar alvo sob Slow] Dano extra Energia (25% do golpe + 55, máx. 420; 50% PvP; Recarga: 1.8s)",
 			stats = { club = 2, armorPenPct = 8 },
 			mechanics = {
-				{ kind = "cond_exploit", id = "i8928_v17_exp", requires = "slow", pctOfHit = 1.36, baseBonus = 295, maxDmg = 2225, icdMs = 1800, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+				{ kind = "cond_exploit", id = "i8928_v17_exp", requires = "slow", pctOfHit = 0.25, baseBonus = 55, maxDmg = 420, icdMs = 1800, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
 			}
 		},
 		[18] = {
@@ -2709,10 +2710,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[18304] = { -- Crystalline Arrow
 		[15] = {
 			power = "Estilhaço Prismático",
-			desc = "[Passivo] +8% Pen. Armadura | [Ao acertar: 22% chance] Ricochete Físico em até 1 monstro(s) a 2 SQMs por 337% do golpe (máx. 3066; Recarga: 1.6s)",
+			desc = "[Passivo] +8% Pen. Armadura | [Ao acertar: 22% chance] Ricochete Físico em até 1 monstro(s) a 2 SQMs por 40% do golpe (máx. 380; Recarga: 1.6s)",
 			stats = { armorPenPct = 8 },
 			mechanics = {
-				{ kind = "ricochet", id = "i18304_v15_ric", chance = 22, pctOfHit = 3.37, radius = 2, maxTargets = 1, maxDmg = 3066, icdMs = 1600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA, distEffect = CONST_ANI_CRYSTALLINEARROW }
+				{ kind = "ricochet", id = "i18304_v15_ric", chance = 22, pctOfHit = 0.40, radius = 2, maxTargets = 1, maxDmg = 380, icdMs = 1600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA, distEffect = CONST_ANI_CRYSTALLINEARROW }
 			}
 		}
 	},
@@ -2733,8 +2734,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[8852] = { -- The Devileye
 		[15] = {
 			power = "Olho Purificado",
-			desc = "[Passivo] +3% Chance Crítica, +14% Dano Crítico | [Alvo >=4 SQMs] +55% Dano | [Trade-off] +32% Dano Recebido",
-			stats = { critChance = 3, critDamage = 14, sniperPct = 55, berserkTakenPct = 32 }
+			desc = "[Passivo] +3% Chance Crítica, +14% Dano Crítico | [Alvo >=4 SQMs] +14% Dano | [Trade-off] +12% Dano Recebido",
+			stats = { critChance = 3, critDamage = 14, sniperPct = 14, berserkTakenPct = 12 }
 		},
 		[16] = {
 			power = "Mira Implacável",
@@ -2815,10 +2816,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[21690] = { -- Triple Bolt Crossbow
 		[15] = {
 			power = "Saraivada Tripla",
-			desc = "[Passivo] +2 Distance | [Ao acertar] +1 carga (máx. 3, dura 6.5s, mín. 0.8s/carga); na 3ª causa 1075 + 1.5x Distance Físico no alvo (50% PvP) (Recarga: 4.2s)",
+			desc = "[Passivo] +2 Distance | [Ao acertar] +1 carga (máx. 3, dura 6.5s, mín. 0.8s/carga); na 3ª causa 195 + 1.5x Distance Físico no alvo (50% PvP) (Recarga: 4.2s)",
 			stats = { distance = 2 },
 			mechanics = {
-				{ kind = "charge", id = "i21690_v15_chg", trigger = "hit", maxStacks = 3, stackIcdMs = 850, durationMs = 6500, climaxIcdMs = 4200, climaxType = "burst", baseDmg = 1075, scaleStat = "distance", scaleMult = 1.5, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				{ kind = "charge", id = "i21690_v15_chg", trigger = "hit", maxStacks = 3, stackIcdMs = 850, durationMs = 6500, climaxIcdMs = 4200, climaxType = "burst", baseDmg = 195, scaleStat = "distance", scaleMult = 1.5, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
 			}
 		},
 		[16] = {
@@ -3120,8 +3121,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[25382] = { -- Rift Shield
 		[17] = {
 			power = "Aparo da Fenda",
-			desc = "[Passivo] +3 Shielding, +4% Chance Crítica | [HP <=50%] +51% Dano | [Trade-off] +29% Dano Recebido",
-			stats = { shielding = 3, critChance = 4, lowHpOffPct = 51, berserkTakenPct = 29 }
+			desc = "[Passivo] +3 Shielding, +4% Chance Crítica | [HP <=50%] +15% Dano | [Trade-off] +12% Dano Recebido",
+			stats = { shielding = 3, critChance = 4, lowHpOffPct = 15, berserkTakenPct = 12 }
 		},
 		[18] = {
 			power = "Égide Planar",
@@ -3255,8 +3256,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[6391] = { -- Nightmare Shield
 		[17] = {
 			power = "Pavês do Pesadelo",
-			desc = "[Passivo] +3 Shielding, +1% Dano em alvo <=40% HP | [HP <=50%] +38% Dano | [Trade-off] +22% Dano Recebido",
-			stats = { shielding = 3, executePct = 1, lowHpOffPct = 38, berserkTakenPct = 22 }
+			desc = "[Passivo] +3 Shielding, +1% Dano em alvo <=40% HP | [HP <=50%] +14% Dano | [Trade-off] +10% Dano Recebido",
+			stats = { shielding = 3, executePct = 1, lowHpOffPct = 14, berserkTakenPct = 10 }
 		}
 	},
 	[6433] = { -- Necromancer Shield
@@ -3437,8 +3438,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2493] = { -- Demon Helmet
 		[17] = {
 			power = "Fúria Demoníaca",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP | [HP <=50%] +51% Dano | [Trade-off] +29% Dano Recebido",
-			stats = { melee = 2, executePct = 1, lowHpOffPct = 51, berserkTakenPct = 29 }
+			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP | [HP <=50%] +15% Dano | [Trade-off] +12% Dano Recebido",
+			stats = { melee = 2, executePct = 1, lowHpOffPct = 15, berserkTakenPct = 12 }
 		},
 		[18] = {
 			power = "Chifres da Fortaleza",
@@ -3529,10 +3530,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[3971] = { -- Charmer's Tiara
 		[13] = {
 			power = "Tiara da Encantadora",
-			desc = "[Passivo] +2 ML, +1% Eficácia de Curas | [Ao curar] Pulso Vital em aliado ferido a 4 SQMs: cura 630 + 1.5x ML (50% solo; Recarga: 4s)",
+			desc = "[Passivo] +2 ML, +1% Eficácia de Curas | [Ao curar] Pulso Vital em aliado ferido a 4 SQMs: cura 175 + 1.5x ML (50% solo; Recarga: 4s)",
 			stats = { ml = 2, healAmpPct = 1 },
 			mechanics = {
-				{ kind = "ally_pulse", id = "i3971_v13_pls", trigger = "heal", healBase = 630, scaleStat = "ml", scaleMult = 1.5, soloFactor = 0.5, radius = 4, icdMs = 4000, effect = CONST_ME_MAGIC_GREEN }
+				{ kind = "ally_pulse", id = "i3971_v13_pls", trigger = "heal", healBase = 175, scaleStat = "ml", scaleMult = 1.5, soloFactor = 0.5, radius = 4, icdMs = 4000, effect = CONST_ME_MAGIC_GREEN }
 			}
 		},
 		[14] = {
@@ -4354,8 +4355,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 		},
 		[13] = {
 			power = "Fonte Contínua",
-			desc = "[Passivo] +151 Mana/s, +1 Soul/12s fora de PZ, +1% Eficácia de Curas",
-			stats = { manaRegen = 151, soulRegen = 1, healAmpPct = 1 }
+			desc = "[Passivo] +150 Mana/s, +1 Soul/12s fora de PZ, +1% Eficácia de Curas",
+			stats = { manaRegen = 150, soulRegen = 1, healAmpPct = 1 }
 		}
 	},
 	[2195] = { -- Boots of Haste
@@ -4563,10 +4564,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[26187] = { -- Ring of Green Plasma
 		[13] = {
 			power = "Sinete Vital",
-			desc = "[Passivo] +1 ML, +63 Mana/s, +1% Eficácia de Curas | [Ao acertar] Pulso Vital em aliado ferido a 4 SQMs: cura 462 + 1.3x ML (50% solo; Recarga: 4.5s)",
+			desc = "[Passivo] +1 ML, +63 Mana/s, +1% Eficácia de Curas | [Ao acertar] Pulso Vital em aliado ferido a 4 SQMs: cura 180 + 1.3x ML (50% solo; Recarga: 4.5s)",
 			stats = { ml = 1, manaRegen = 63, healAmpPct = 1 },
 			mechanics = {
-				{ kind = "ally_pulse", id = "i26187_v13_pls", trigger = "hit", healBase = 462, scaleStat = "ml", scaleMult = 1.3, soloFactor = 0.5, radius = 4, icdMs = 4500, effect = CONST_ME_MAGIC_GREEN }
+				{ kind = "ally_pulse", id = "i26187_v13_pls", trigger = "hit", healBase = 180, scaleStat = "ml", scaleMult = 1.3, soloFactor = 0.5, radius = 4, icdMs = 4500, effect = CONST_ME_MAGIC_GREEN }
 			}
 		}
 	},
@@ -4590,8 +4591,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 		},
 		[17] = {
 			power = "Banda da Finalidade",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +7% Pen. Armadura | [HP <=50%] +51% Dano | [Trade-off] +29% Dano Recebido",
-			stats = { melee = 2, armorPenPct = 7, lowHpOffPct = 51, berserkTakenPct = 29 }
+			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +7% Pen. Armadura | [HP <=50%] +15% Dano | [Trade-off] +12% Dano Recebido",
+			stats = { melee = 2, armorPenPct = 7, lowHpOffPct = 15, berserkTakenPct = 12 }
 		}
 	},
 	[2164] = { -- Might Ring
@@ -4674,10 +4675,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2168] = { -- Life Ring
 		[13] = {
 			power = "Anel da Vida Eterna",
-			desc = "[Passivo] +1 ML, +1% Eficácia de Curas | [Ao curar] Pulso Vital em aliado ferido a 4 SQMs: cura 1103 + 1.4x ML (50% solo; Recarga: 4.5s)",
+			desc = "[Passivo] +1 ML, +1% Eficácia de Curas | [Ao curar] Pulso Vital em aliado ferido a 4 SQMs: cura 150 + 1.4x ML (50% solo; Recarga: 4.5s)",
 			stats = { ml = 1, healAmpPct = 1 },
 			mechanics = {
-				{ kind = "ally_pulse", id = "i2168_v13_pls", trigger = "heal", healBase = 1103, scaleStat = "ml", scaleMult = 1.4, soloFactor = 0.5, radius = 4, icdMs = 4500, effect = CONST_ME_MAGIC_GREEN }
+				{ kind = "ally_pulse", id = "i2168_v13_pls", trigger = "heal", healBase = 150, scaleStat = "ml", scaleMult = 1.4, soloFactor = 0.5, radius = 4, icdMs = 4500, effect = CONST_ME_MAGIC_GREEN }
 			}
 		}
 	},
@@ -4758,8 +4759,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[23554] = { -- Glooth Amulet
 		[13] = {
 			power = "Catalisador Alquímico",
-			desc = "[Passivo] +14% Cura/Mana de Poções, +1% Eficácia de Curas | [Ao usar poção] +1203 HP (Recarga: 8s)",
-			stats = { potionAmpPct = 14, healAmpPct = 1, potionExtraHp = 1203 }
+			desc = "[Passivo] +14% Cura/Mana de Poções, +1% Eficácia de Curas | [Ao usar poção] +320 HP (Recarga: 8s)",
+			stats = { potionAmpPct = 14, healAmpPct = 1, potionExtraHp = 320 }
 		},
 		[14] = {
 			power = "Frasco Criogênico",
@@ -4982,8 +4983,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 		},
 		[13] = {
 			power = "Mochila da Maré Viva",
-			desc = "[Passivo] +47 Mana/s, -62% Peso na Backpack, +1% Eficácia de Curas",
-			stats = { manaRegen = 47, bagWeightReductionPct = 62, healAmpPct = 1 }
+			desc = "[Passivo] +47 Mana/s, -40% Peso na Backpack, +1% Eficácia de Curas",
+			stats = { manaRegen = 47, bagWeightReductionPct = 40, healAmpPct = 1 }
 		},
 		[14] = {
 			power = "Bolsa do Plenilúnio",
@@ -5037,8 +5038,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[15646] = { -- Buggy Backpack
 		[13] = {
 			power = "Mochila Quitina",
-			desc = "[Passivo] +34 Mana/s, -46% Peso na Backpack, +1% Eficácia de Curas | [Ao usar poção] +347 HP (Recarga: 8s)",
-			stats = { manaRegen = 34, bagWeightReductionPct = 46, healAmpPct = 1, potionExtraHp = 347 }
+			desc = "[Passivo] +34 Mana/s, -38% Peso na Backpack, +1% Eficácia de Curas | [Ao usar poção] +347 HP (Recarga: 8s)",
+			stats = { manaRegen = 34, bagWeightReductionPct = 38, healAmpPct = 1, potionExtraHp = 347 }
 		}
 	},
 	[5926] = { -- Pirate Backpack
@@ -5063,8 +5064,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[5801] = { -- Jewelled Backpack
 		[11] = {
 			power = "Mochila Cravejada",
-			desc = "[Passivo] +1 ML, -41% Peso na Backpack | [Ao usar poção] +216 Mana (Recarga: 8s)",
-			stats = { ml = 1, bagWeightReductionPct = 41, potionExtraMana = 216 }
+			desc = "[Passivo] +1 ML, -38% Peso na Backpack | [Ao usar poção] +216 Mana (Recarga: 8s)",
+			stats = { ml = 1, bagWeightReductionPct = 38, potionExtraMana = 216 }
 		},
 		[12] = {
 			power = "Cofre de Gemas",
@@ -5087,8 +5088,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[9774] = { -- Brocade Backpack
 		[13] = {
 			power = "Mochila Bordada",
-			desc = "[Passivo] -66% Peso na Backpack, +1% Eficácia de Curas | [Ao usar poção] +515 HP (Recarga: 8s)",
-			stats = { bagWeightReductionPct = 66, healAmpPct = 1, potionExtraHp = 515 }
+			desc = "[Passivo] -40% Peso na Backpack, +1% Eficácia de Curas | [Ao usar poção] +515 HP (Recarga: 8s)",
+			stats = { bagWeightReductionPct = 40, healAmpPct = 1, potionExtraHp = 515 }
 		}
 	},
 	[15645] = { -- Deepling Backpack
@@ -5106,8 +5107,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[11119] = { -- Heart Backpack
 		[13] = {
 			power = "Coração Silvestre",
-			desc = "[Passivo] +54 HP/s, -54% Peso na Backpack, +1% Eficácia de Curas",
-			stats = { hpRegen = 54, bagWeightReductionPct = 54, healAmpPct = 1 }
+			desc = "[Passivo] +54 HP/s, -40% Peso na Backpack, +1% Eficácia de Curas",
+			stats = { hpRegen = 54, bagWeightReductionPct = 40, healAmpPct = 1 }
 		}
 	},
 	-- === EXTRAS ===
@@ -5443,83 +5444,6 @@ function SuperPromotions.resolveAffinityId(itemId)
 	return SuperPromotions.AFFINITY_ALIASES[itemId] or itemId
 end
 
--- Itens temporarios / com cargas: infinitos APENAS enquanto equipados pela Super Classe que desperta seu poder oculto
-SuperPromotions.TEMPORARY_WEAR_ITEMS = {
-	-- Duracao ativa (durMs = duracao padrao em ms)
-	[2045]  = { durMs = 180000 },   -- lit lamp
-	[2048]  = { durMs = 240000 },   -- lit candlestick
-	[2049]  = { durMs = 60000 },    -- used candlestick
-	[2163]  = { durMs = 3000000 },  -- magic light wand
-	[2202]  = { durMs = 600000 },   -- stealth ring
-	[2204]  = { durMs = 600000 },   -- energy ring
-	[2205]  = { durMs = 1200000 },  -- life ring
-	[2206]  = { durMs = 600000 },   -- time ring
-	[2212]  = { durMs = 1800000 },  -- club ring
-	[2343]  = { durMs = 1800000 },  -- helmet of the ancients (encantado)
-	[2640]  = { durMs = 14400000 }, -- pair of soft boots
-	[5812]  = { durMs = 3000000 },  -- skull candle (acesa)
-	[6301]  = { durMs = 480000 },   -- death ring
-	[8906]  = { durMs = 1200000 },  -- fiery rainbow shield
-	[8907]  = { durMs = 1200000 },  -- icy rainbow shield
-	[8908]  = { durMs = 1200000 },  -- sparking rainbow shield
-	[8909]  = { durMs = 1200000 },  -- terran rainbow shield
-	[9932]  = { durMs = 3600000 },  -- firewalker boots
-	[10311] = { durMs = 15000 },    -- claw of 'The Noxious Spawn' (ativa)
-	[10312] = { durMs = 86400000 }, -- claw of 'The Noxious Spawn' (exaurida)
-	[10315] = { durMs = 86400000 }, -- claw of 'The Noxious Spawn' (variante)
-	[18528] = { durMs = 3600000 },  -- prismatic ring
-	[24790] = { durMs = 3600000 },  -- enchanted werewolf amulet
-	[26182] = { durMs = 1800000 },  -- collar of blue plasma
-	[26183] = { durMs = 1800000 },  -- collar of green plasma
-	[26184] = { durMs = 1800000 },  -- collar of red plasma
-	[26186] = { durMs = 1800000 },  -- ring of blue plasma
-	[26188] = { durMs = 1800000 },  -- ring of green plasma
-	[26190] = { durMs = 1800000 },  -- ring of red plasma
-	[29057] = { durMs = 3600000 },  -- diamond arrow (tempo de expiracao)
-	[29058] = { durMs = 3600000 },  -- spectral bolt (tempo de expiracao)
-	[29060] = { durMs = 900000 },   -- wand of darkness
-	-- Itens com cargas (charges = cargas padrao)
-	[2161]  = { charges = 200 },    -- strange talisman
-	[2164]  = { charges = 20 },     -- might ring
-	[2170]  = { charges = 200 },    -- silver amulet
-	[2198]  = { charges = 50 },     -- elven amulet
-	[2201]  = { charges = 200 },    -- dragon necklace
-	[7746]  = { charges = 1000 },   -- fiery mystic blade
-	[7765]  = { charges = 1000 },   -- icy mystic blade
-	[7856]  = { charges = 1000 },   -- earth mystic blade
-	[7871]  = { charges = 1000 },   -- energy mystic blade
-	[7887]  = { charges = 200 },    -- terra amulet
-	[7888]  = { charges = 200 },    -- glacier amulet
-	[7890]  = { charges = 200 },    -- magma amulet
-	[10219] = { charges = 5 },      -- sacred tree amulet
-	[10220] = { charges = 5 },      -- leviathan's amulet
-	[10221] = { charges = 5 },      -- shockwave amulet
-	[15403] = { charges = 50 },     -- necklace of the deep
-	[18407] = { charges = 750 },    -- prismatic necklace
-	[23554] = { charges = 20 },     -- glooth amulet
-	-- Variantes base/inativas (apenas aviso no onLook)
-	[2044]  = { hintOnly = true },
-	[2047]  = { hintOnly = true },
-	[2162]  = { hintOnly = true },
-	[2165]  = { hintOnly = true },
-	[2167]  = { hintOnly = true },
-	[2168]  = { hintOnly = true },
-	[2169]  = { hintOnly = true },
-	[2209]  = { hintOnly = true },
-	[5813]  = { hintOnly = true },
-	[6132]  = { hintOnly = true },
-	[6300]  = { hintOnly = true },
-	[9933]  = { hintOnly = true },
-	[10310] = { hintOnly = true },
-	[18408] = { hintOnly = true },
-	[24717] = { hintOnly = true },
-	[26185] = { hintOnly = true },
-	[26187] = { hintOnly = true },
-	[26189] = { hintOnly = true },
-	[26198] = { hintOnly = true },
-	[26199] = { hintOnly = true },
-	[26200] = { hintOnly = true }
-}
 
 local function getCombatState(pid)
 	local st = SuperPromotions.combatState[pid]
@@ -6081,6 +6005,8 @@ local function applyClassPassives(acc, pStats)
 	if pStats.holyProcPct then acc.holyProcPct = acc.holyProcPct + pStats.holyProcPct end
 	if pStats.siphonManaPct then acc.siphonManaPct = acc.siphonManaPct + pStats.siphonManaPct end
 	if pStats.executePct then acc.executePct = acc.executePct + pStats.executePct end
+	if pStats.critChance then acc.critChance = math.min(caps.critChanceMax, acc.critChance + pStats.critChance) end
+	if pStats.critDamage then acc.critDamage = math.min(caps.critDamageMax, acc.critDamage + pStats.critDamage) end
 	if pStats.dotAmpPct then acc.dotAmpPct = math.min(caps.dotAmpMax, acc.dotAmpPct + pStats.dotAmpPct) end
 	if pStats.ccAmpPct then acc.ccAmpPct = math.min(caps.ccAmpMax, acc.ccAmpPct + pStats.ccAmpPct) end
 	if pStats.manaShieldEffPct then acc.manaShieldEffPct = math.min(caps.manaShieldEffMax, acc.manaShieldEffPct + pStats.manaShieldEffPct) end
@@ -7260,7 +7186,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				end
 			end
 
-			if mult > 1.0 and damagePrimary > 0 then
+			if mult ~= 1.0 and damagePrimary > 0 then
 				damagePrimary = math.floor(damagePrimary * mult)
 			end
 
@@ -7576,38 +7502,42 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				end
 			end
 
-			local totalReduction = stats.reductionPct or 0
+			local equipReduction = stats.reductionPct or 0
 			if (stats.lowHpDefPct or 0) > 0 and target:getHealth() <= math.floor(target:getMaxHealth() * 0.45) then
-				totalReduction = totalReduction + stats.lowHpDefPct
+				equipReduction = equipReduction + stats.lowHpDefPct
 			end
 			if (stats.boxDefPct or 0) > 0 and attacker ~= target then
 				local tPos = target:getPosition()
 				local aPos = attacker:getPosition()
 				if tPos.z == aPos.z and tPos:getDistance(aPos) <= 1 then
-					totalReduction = totalReduction + stats.boxDefPct
+					equipReduction = equipReduction + stats.boxDefPct
 				end
 			end
 			if (stats.manaShieldEffPct or 0) > 0 and target:hasCondition(CONDITION_MANASHIELD) then
-				totalReduction = totalReduction + stats.manaShieldEffPct
+				equipReduction = equipReduction + stats.manaShieldEffPct
 			end
 			local resKey = ELEM_RESIST_MAP[typePrimary]
 			if resKey and (stats[resKey] or 0) > 0 then
-				totalReduction = totalReduction + stats[resKey]
+				equipReduction = equipReduction + stats[resKey]
 			end
+			equipReduction = math.min(caps.reductionEquipMax, equipReduction)
 
-			if target:getStorageValue(stStorage.voidAegisUntil) >= now then totalReduction = totalReduction + 15 end
-			if target:getStorageValue(stStorage.wardenWardUntil) >= now then totalReduction = totalReduction + 14 end
-			if target:getStorageValue(stStorage.templarBastionUntil) >= now then totalReduction = totalReduction + 14 end
-			if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReduction = totalReduction + 16 end
-			if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReduction = totalReduction + 16 end
+			local buffReduction = 0
+			if target:getStorageValue(stStorage.voidAegisUntil) >= now then buffReduction = buffReduction + 15 end
+			if target:getStorageValue(stStorage.wardenWardUntil) >= now then buffReduction = buffReduction + 14 end
+			if target:getStorageValue(stStorage.templarBastionUntil) >= now then buffReduction = buffReduction + 14 end
+			if target:getStorageValue(stStorage.ironStanceUntil) >= now then buffReduction = buffReduction + 16 end
+			if target:getStorageValue(stStorage.templarCitadelUntil) >= now then buffReduction = buffReduction + 16 end
 
 			if attacker:isMonster() then
 				local attMark = SuperPromotions.activeMarks[attacker:getId()]
 				if attMark and attMark.kind == "entropy" and attMark.untilTs >= now then
-					totalReduction = totalReduction + 10
+					buffReduction = buffReduction + 10
 				end
 			end
+			buffReduction = math.min(caps.reductionBuffMax or 18, buffReduction)
 
+			local totalReduction = equipReduction + buffReduction
 			if totalReduction > 0 then
 				totalReduction = math.min(caps.reductionTotalMax, totalReduction)
 				local factor = 1 - (totalReduction / 100)
