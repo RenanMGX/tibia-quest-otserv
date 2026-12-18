@@ -22,6 +22,17 @@ CREATE TABLE IF NOT EXISTS `accounts` (
   `next_email` int(11) NOT NULL DEFAULT 0,
   `last_post` int(11) unsigned NOT NULL DEFAULT 0,
   `guild_points` int(11) NOT NULL DEFAULT 0,
+  `vote` int(11) NOT NULL DEFAULT '0',
+  `create_date` int(11) NOT NULL DEFAULT '0',
+  `vip_time` int(11) NOT NULL DEFAULT '0',
+  `guild_points_stats` int(11) NOT NULL DEFAULT '0',
+  `passed` int(11) NOT NULL DEFAULT '0',
+  `block` int(11) NOT NULL DEFAULT '0',
+  `refresh` int(11) NOT NULL DEFAULT '0',
+  `birth_date` varchar(50) NOT NULL DEFAULT '',
+  `gender` varchar(20) NOT NULL DEFAULT '',
+  `loyalty_points` bigint(20) NOT NULL DEFAULT '0',
+  `authToken` varchar(100) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB;
@@ -100,6 +111,34 @@ CREATE TABLE IF NOT EXISTS `players` (
   `hide_char` tinyint(1) NOT NULL DEFAULT 0,
   `marriage_status` tinyint(1) NOT NULL DEFAULT 0,
   `marriage_spouse` int(11) NOT NULL DEFAULT 0,
+  `blessings1` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings2` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings3` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings4` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings5` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings6` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings7` tinyint(4) NOT NULL DEFAULT '0',
+  `blessings8` tinyint(4) NOT NULL DEFAULT '0',
+  `description` varchar(255) NOT NULL DEFAULT '',
+  `cast` tinyint(1) NOT NULL DEFAULT '0',
+  `skill_criticalhit_chance` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `skill_criticalhit_damage` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `skill_lifeleech_chance` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `skill_lifeleech_amount` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `skill_manaleech_chance` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `skill_manaleech_amount` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `prey_stamina_1` int(11) DEFAULT NULL,
+  `prey_stamina_2` int(11) DEFAULT NULL,
+  `prey_stamina_3` int(11) DEFAULT NULL,
+  `prey_column` smallint(6) NOT NULL DEFAULT '1',
+  `bonus_reroll` int(11) NOT NULL DEFAULT '0',
+  `xpboost_stamina` smallint(5) DEFAULT NULL,
+  `xpboost_value` tinyint(4) DEFAULT NULL,
+  `hide_skills` int(11) DEFAULT NULL,
+  `hide_set` int(11) DEFAULT NULL,
+  `former` varchar(255) NOT NULL DEFAULT '-',
+  `signature` varchar(255) NOT NULL DEFAULT '',
+  `loyalty_ranking` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`),
   FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE,
@@ -435,3 +474,80 @@ CREATE TRIGGER `oncreate_guilds` AFTER INSERT ON `guilds`
 END
 //
 DELIMITER ;
+
+-- 11.90 Tables
+CREATE TABLE IF NOT EXISTS `player_prey` (
+  `player_id` int(11) NOT NULL,
+  `name` varchar(50) NOT NULL,
+  `mindex` smallint(6) NOT NULL,
+  `mcolumn` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `player_preytimes` (
+  `player_id` int(11) NOT NULL,
+  `bonus_type1` int(11) NOT NULL,
+  `bonus_value1` int(11) NOT NULL,
+  `bonus_name1` varchar(50) NOT NULL,
+  `bonus_type2` int(11) NOT NULL,
+  `bonus_value2` int(11) NOT NULL,
+  `bonus_name2` varchar(50) NOT NULL,
+  `bonus_type3` int(11) NOT NULL,
+  `bonus_value3` int(11) NOT NULL,
+  `bonus_name3` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `player_kills` (
+  `player_id` int(11) NOT NULL,
+  `time` bigint(20) UNSIGNED NOT NULL DEFAULT '0',
+  `target` int(11) NOT NULL,
+  `unavenged` tinyint(1) NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `store_history` (
+  `account_id` int(11) NOT NULL,
+  `mode` smallint(2) NOT NULL DEFAULT '0',
+  `description` varchar(3500) NOT NULL,
+  `coin_amount` int(12) NOT NULL,
+  `time` bigint(20) UNSIGNED NOT NULL,
+  `timestamp` int(11) NOT NULL DEFAULT '0',
+  `id` int(11) NOT NULL,
+  `coins` int(11) NOT NULL DEFAULT '0'
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `blessings_history` (
+  `id` int(11) NOT NULL,
+  `player_id` int(11) NOT NULL,
+  `blessing` tinyint(4) NOT NULL,
+  `loss` tinyint(1) NOT NULL,
+  `timestamp` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `player_misc` (
+  `player_id` int(11) NOT NULL,
+  `info` blob NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `player_former_names` (
+  `id` int(11) NOT NULL,
+  `player_id` int(11) NOT NULL,
+  `former_name` varchar(35) NOT NULL,
+  `date` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+CREATE TABLE IF NOT EXISTS `super_promo_discoveries` (
+  `account_id` int(11) NOT NULL,
+  `item_id` int(11) unsigned NOT NULL,
+  `vocation_id` tinyint(3) unsigned NOT NULL,
+  `discovered_at` int(11) unsigned NOT NULL,
+  PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
+  KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+  CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `account_client_builds` (
+  `account_id` int(11) NOT NULL,
+  `client_build` int(11) unsigned NOT NULL DEFAULT '0',
+  `updated_at` int(11) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`account_id`),
+  CONSTRAINT `fk_acb_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

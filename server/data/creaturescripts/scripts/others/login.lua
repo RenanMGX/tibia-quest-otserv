@@ -1,212 +1,251 @@
 local events = {
-    'ElementalSpheresOverlords',
-    'BigfootBurdenVersperoth',
-    'Razzagorn',
-    'Shatterer',
-    'Zamulosh',	
+	'ElementalSpheresOverlords',
+	'BigfootBurdenVersperoth',
+	'Razzagorn',
+	'Shatterer',
+	'Zamulosh', 
 	'The Hunger',
 	'The Rage',
 	'Eradicator',
 	'Eradicator1',
 	'Rupture',
-	'World Devourer',	
-    'Tarbaz',
-    'Shulgrax',
-    'Ragiaz',
-    'Plagirath',
-    'Mazoran',
-    'Destabilized',
-    'BigfootBurdenWiggler',
-    'SvargrondArenaKill',
-    'NewFrontierShardOfCorruption',
-    'NewFrontierTirecz',
-    'ServiceOfYalaharDiseasedTrio',
-    'ServiceOfYalaharAzerus',
-    'ServiceOfYalaharQuaraLeaders',
-    'InquisitionBosses',
-    'InquisitionUngreez',
-    'KillingInTheNameOfKills',
+	'World Devourer',   
+	'Tarbaz',
+	'Shulgrax',
+	'Ragiaz',
+	'Plagirath',
+	'Mazoran',
+	'Destabilized',
+	'BigfootBurdenWiggler',
+	'SvargrondArenaKill',
+	'NewFrontierShardOfCorruption',
+	'NewFrontierTirecz',
+	'ServiceOfYalaharDiseasedTrio',
+	'ServiceOfYalaharAzerus',
+	'ServiceOfYalaharQuaraLeaders',
+	'InquisitionBosses',
+	'InquisitionUngreez',
+	'KillingInTheNameOfKills',
 	'KillingInTheNameOfKillss',
 	'KillingInTheNameOfKillsss',
-    'MastersVoiceServants',
-    'SecretServiceBlackKnight',
-    'ThievesGuildNomad',
-    'WotELizardMagistratus',
-    'WotELizardNoble',
-    'WotEKeeper',
-    'WotEBosses',
-    'WotEZalamon',
-    'WarzoneThree',
-    'PlayerDeath',
-    'AdvanceSave',
-    'bossesWarzone',
-    'AdvanceRookgaard',
-    'PythiusTheRotten',
-    'DropLoot',
-    'Yielothax',
-    'BossParticipation',
-    'Energized Raging Mage',
-    'Raging Mage', 
-    'modalMD1',
+	'MastersVoiceServants',
+	'SecretServiceBlackKnight',
+	'ThievesGuildNomad',
+	'WotELizardMagistratus',
+	'WotELizardNoble',
+	'WotEKeeper',
+	'Maxxed',
+	'WotEBosses',
+	'WotEZalamon',
+	'WarzoneThree',
+	'PlayerDeath',
+	'AdvanceSave',
+	'bossesWarzone',
+	'AdvanceRookgaard',
+	'PythiusTheRotten',
+	'AutoLoot',
+	'AutoLootModal',
+	'AutoLootOpcode',
+	'HuntAnalyserKill',
+	'HuntAnalyserOpcode',
+	'HuntAnalyserLogout',
+	'DailyRewardModal',
+	'TaskSystemKill',
+	'TaskSystemModal',
+	'PartyFinderModal',
+	'PartyFinderLogout',
+	'EventShopModal',
+	'RookgaardTutorialModal',
+	'HelpCommandsModal',
+	'DropLoot',
+	'Yielothax',
+	'BossParticipation',
+	'Energized Raging Mage',
+	'Raging Mage', 
+	'modalMD1',
 	'VibrantEgg',
-    'DeathCounter',
-    'KillCounter',
-    'bless1',
-    'AutoLoot',
-    'AutoLootModal',
-    'DailyRewardModal',
-    'TaskSystemKill',
-    'TaskSystemModal',
-    'PartyFinderModal',
-    'PartyFinderLogout',
-    'ForgeModal',
-    'ForgePlayerDodge',
-    'EventShopModal',
-    'RookgaardTutorialModal'
- 
+	'DeathCounter',
+	'KillCounter',
+	'bless1',
+	'FreeBlessAdvance',
+	'lowerRoshamuul',
+	'SpikeTaskQuestCrystal',
+	'SpikeTaskQuestDrillworm',
+	'petlogin',
+	'Idle',
+	'petthink',
+	'UpperSpikeKill',
+	'MiddleSpikeKill',
+	'LowerSpikeKill',
+  'LadyTenebrisKilled',
+  'LloydKilled',
+  'ThornKnightKilled',
+  'DragonkingKilled',
+  'HorrorKilled',
+  'TimeGuardianKilled',
+  'GoldenServantKilled',
+  'DiamondServantKilled',
+  'LastLoreKilled',
+  'SuperPromoKill',
+  'SuperPromoModal',
+  'SuperPromoLogout',
+  'SuperPromoDeath',
+  'SuperPromoOpcode',
+  'HiddenPowersOpcode'
 }
  
 local function onMovementRemoveProtection(cid, oldPosition, time)
-    local player = Player(cid)
-    if not player then
-        return true
-    end
+	local player = Player(cid)
+	if not player then
+		return true
+	end
  
-    local playerPosition = player:getPosition()
-    if (playerPosition.x ~= oldPosition.x or playerPosition.y ~= oldPosition.y or playerPosition.z ~= oldPosition.z) or player:getTarget() then
-        player:setStorageValue(Storage.combatProtectionStorage, 0)
-        return true
-    end
+	local playerPosition = player:getPosition()
+	if (playerPosition.x ~= oldPosition.x or playerPosition.y ~= oldPosition.y or playerPosition.z ~= oldPosition.z) or player:getTarget() then
+		player:setStorageValue(Storage.combatProtectionStorage, 0)
+		return true
+	end
  
-    addEvent(onMovementRemoveProtection, 1000, cid, oldPosition, time - 1) 
+	addEvent(onMovementRemoveProtection, 1000, cid, oldPosition, time - 1) 
 end
  
 function onLogin(player)
 	local loginStr = 'Welcome to ' .. configManager.getString(configKeys.SERVER_NAME) .. '!'
 	if player:getLastLoginSaved() <= 0 then
-		loginStr = loginStr .. ' Please choose your outfit.'
+		loginStr = loginStr .. ' Please choose your outfit.'        
+		player:setBankBalance(0)
+		player:setOutfit({lookType = (player:getSex() == 1 and 128 or 136), lookHead = 78, lookBody = 106, lookLegs = 58, lookFeet = 76})     
 		player:sendTutorial(1)
 	else
-		if loginStr ~= '' then
+		if loginStr ~= "" then
 			player:sendTextMessage(MESSAGE_STATUS_DEFAULT, loginStr)
 		end
 
 		loginStr = string.format('Your last visit was on %s.', os.date('%a %b %d %X %Y', player:getLastLoginSaved()))
 	end
  
-    player:sendTextMessage(MESSAGE_STATUS_DEFAULT, loginStr)
+	player:sendTextMessage(MESSAGE_STATUS_DEFAULT, loginStr)
    
-    local playerId = player:getId()
- 
-    -- Stamina
-    nextUseStaminaTime[playerId] = 1
- 
-    -- STAMINA DEVIDO A QUEDAS START
-   
-    --local stamina_full = 42 * 60 -- config. 42 = horas
-   -- if player:getStamina() >= stamina_full then
-      --  player:sendCancelMessage("Your stamina is already full.")
-   -- elseif player:getPremiumDays() < 1 then
-     --   player:sendCancelMessage("You must have a premium account.")
-   -- else
-      --  player:setStamina(stamina_full)
-     -- player:sendTextMessage(MESSAGE_INFO_DESCR, "Your stamina has been refilled.")      
-   -- end
-   
-    -- STAMINA DEVIDO A QUEDAS END
-   
-    -- Promotion
-   --[[ local vocation = player:getVocation()
-    local promotion = vocation:getPromotion()
-    if player:isPremium() then
-        local value = player:getStorageValue(Storage.Promotion)
-        if not promotion and value ~= 1 then
-            player:setStorageValue(Storage.Promotion, 1)
-        elseif value == 1 then
-            player:setVocation(promotion)
-        end
-    elseif not promotion then
-        player:setVocation(vocation:getDemotion())
-    end--]]
-   
-     -- ABRIR CHANNELS
-    if(not isInArray({1,2,3,5,6,7,8}, player:getVocation():getId()) or player:getLevel() < 6) then
-   -- player:openChannel(7)   -- help channel
-    player:openChannel(3)   -- world chat 
-    player:openChannel(6)   -- advertsing rook main
+	local playerId = player:getId()
+    
+	player:loadSpecialStorage()
+
+    --[[-- Maintenance mode
+    if (player:getGroup():getId() < 2) then
+        return false
     else
-  --  player:openChannel(7)   -- help channel
-    player:openChannel(3)   -- world chat
-    player:openChannel(5)   -- advertsing main 
-    end
+        
+    end--]]
+
+	if (player:getGroup():getId() >= 4) then
+		player:setGhostMode(true)
+	end
+
+	-- Stamina
+	nextUseStaminaTime[playerId] = 1
+
+	-- EXP Stamina
+	nextUseXpStamina[playerId] = 1
+
+	-- Prey Stamina
+	for i = 1, 3 do
+		nextUseStaminaPrey[playerId + i] = {Time = 1}
+	end
+
+	-- Prey Data
+	if (player:getVocation():getId() ~= 0) then
+		local columnUnlocked = getUnlockedColumn(player)
+		if (not columnUnlocked) then
+			columnUnlocked = 0
+		end
+
+		for i = 0, columnUnlocked do
+			sendPreyData(player, i)
+		end
+	end
+
+	local roleId = StaffRoles and StaffRoles.getRole(player) or player:getGroup():getId()
+	if roleId == 2 or roleId == 3 then
+		local msg = [[:: Regras da Equipe de Tutores ::
+			1) Com 3 advertências você perde o cargo.
+			2) Sem conversas paralelas no Help; se houver ofensa ou spam, aplique mute.
+			3) Seja educado no Help e no privado, orientando os jogadores com clareza.
+			4) Mantenha sempre os canais Help e Tutor abertos enquanto estiver online.
+			5) O canal Help é exclusivo para dúvidas sobre o jogo e o servidor.
+			6) Não é permitido divulgar comércio ou grupos de hunt no canal Help.
+			7) Caso o jogador relate um bug, oriente-o a usar !report ou abrir ticket no site.
+			8) Mantenha boa escrita e postura exemplar como representante da equipe.
+			- Comandos disponíveis: consulte !comandos.]]
+		player:popupFYI(msg)
+	end
    
-    --
-    -- Rewards
-    local rewards = #player:getRewardList()
-    if(rewards > 0) then
-        player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have %d %s in your reward chest.", rewards, rewards > 1 and "rewards" or "reward"))
-    end
+	-- OPEN CHANNERLS (ABRIR CHANNELS)
+	if table.contains({"Rookgaard", "Dawnport"}, player:getTown():getName())then
+		player:openChannel(6) -- advertsing rook main
+	else
+		player:openChannel(5) -- advertsing main
+	end
+	player:openChannel(3) -- world chat
+	--player:openChannel(7) -- help channel
+
+	-- Rewards
+	local rewards = #player:getRewardList()
+	if(rewards > 0) then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have %d %s in your reward chest.", rewards, rewards > 1 and "rewards" or "reward"))
+	end
  
-    -- Update player id
-    local stats = player:inBossFight()
-    if stats then
-        stats.playerId = player:getId()
-    end
+	-- Update player id
+	local stats = player:inBossFight()
+	if stats then
+		stats.playerId = player:getId()
+	end
  
-    -- fury gates
-   
-    if Game.getStorageValue(GlobalStorage.FuryGates, (9710)) == 1 then -- for venore
-      player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Fury Gate is on Venore Today.')
-elseif Game.getStorageValue(GlobalStorage.FuryGates, (9711)) == 2 then -- for ab...
-      player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Fury Gate is on Abdendriel Today.')
-      elseif Game.getStorageValue(GlobalStorage.FuryGates, (9712)) == 3 then -- for ab...
-      player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Fury Gate is on Thais Today.')
-      elseif Game.getStorageValue(GlobalStorage.FuryGates, (9713)) == 4 then -- for ab...
-      player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Fury Gate is on Carlin Today.')
-      elseif Game.getStorageValue(GlobalStorage.FuryGates, (9714)) == 5 then -- for ab...
-      player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Fury Gate is on Edron Today.')
-      elseif Game.getStorageValue(GlobalStorage.FuryGates, (9716)) == 6 then -- for ab...
-     player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, 'Fury Gate is on Kazordoon Today.')
-      end
-     
-   
-    player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, '[TIBIA COINS] For purchases above 20 BRL receive Double Coins.')
-        player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[Bugs Fixed] !')
-        player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[BONUS EXP] Command for check !exp.')
-        player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[GUILD LEADER COMMAND] Will change all outfits from members !outfit.')
-        player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, '[AUTOLOOT] Use !autoloot para configurar coleta automatica de itens e moedas.')
+	player:registerEvent("RewardConfirmModal")
 
-    if DailyReward and (not SystemToggles or SystemToggles.isEnabled("daily_reward")) then
-        local dailyStatus = DailyReward.getStatus(player)
-        if dailyStatus.canClaim then
-            local dailyInfo = DailyReward.config.days[dailyStatus.dayInCycle]
-            player:sendTextMessage(
-                MESSAGE_EVENT_ADVANCE,
-                string.format("[Daily Reward] %s está disponível! Digite !daily para resgatar (Sequência: %d dia(s)).", dailyInfo.title, dailyStatus.nextStreak)
-            )
-        end
-    end
+	if DailyReward and (not SystemToggles or SystemToggles.isEnabled("daily_reward")) then
+		local dailyStatus = DailyReward.getStatus(player)
+		if dailyStatus.canClaim then
+			local dailyInfo = DailyReward.config.days[dailyStatus.dayInCycle]
+			player:sendTextMessage(
+				MESSAGE_EVENT_ADVANCE,
+				string.format("[Daily Reward] %s está disponível! Digite !daily para resgatar (Sequência: %d dia(s)).", dailyInfo.title, dailyStatus.nextStreak)
+			)
+		end
+	end
 
-    if RookgaardLegacy then
-        RookgaardLegacy.syncPlayerOutfits(player)
-    end
+	if RookgaardLegacy then
+		RookgaardLegacy.syncPlayerOutfits(player)
+	end
 
-    if SeasonalEvents then
-        SeasonalEvents.onPlayerLogin(player)
-    end
+	if SeasonalEvents then
+		SeasonalEvents.onPlayerLogin(player)
+	end
 
-    if RookgaardTutorial then
-        RookgaardTutorial.onPlayerLogin(player)
-    end
-   
-    -- Events
-    for i = 1, #events do
-        player:registerEvent(events[i])
-    end
+	if RookgaardTutorial then
+		RookgaardTutorial.onPlayerLogin(player)
+	end
+
+	-- Events
+	for i = 1, #events do
+		player:registerEvent(events[i])
+	end
  
-    if player:getStorageValue(Storage.combatProtectionStorage) <= os.time() then
-        player:setStorageValue(Storage.combatProtectionStorage, os.time() + 10)
-        onMovementRemoveProtection(playerId, player:getPosition(), 10)
-    end
-    return true
+	if player:getStorageValue(Storage.combatProtectionStorage) < 1 then
+		player:setStorageValue(Storage.combatProtectionStorage, 1)
+		onMovementRemoveProtection(playerId, player:getPosition(), 10)
+	end
+
+	-- Exp stats
+	local staminaMinutes = player:getStamina()
+	local Boost = player:getExpBoostStamina()
+	if staminaMinutes > 2400 and player:isPremium() then
+		player:setStaminaXpBoost(150) -- 200 = 1.0x, 200 = 2.0x, ... premium account
+	elseif staminaMinutes <= 840 then
+		player:setStaminaXpBoost(50) -- 50 = 0.5x   all players
+	else
+		player:setStaminaXpBoost(100)
+	end
+
+	player:setStoreXpBoost(Boost > 0 and 50 or 0)
+	return true
 end

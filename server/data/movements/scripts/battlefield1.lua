@@ -13,13 +13,13 @@ function onStepIn(creature, item, position, fromPosition)
 	
 	
 	if player:getLevel() < 100 then
-	local vaza = {x = 32470, y = 32474, z = 6} 
+	local vaza = {x = 32310, y = 31859, z = 6} 
 	player:teleportTo(vaza)
     player:sendTextMessage(MESSAGE_INFO_DESCR, "YOU NEED LEVEL 100+ TO ENTER.")
 	return false
     end	
 	
-	if player:getGroup():getId() >= 3 then
+	if player:getGroup():getAccess() then
 		return player:teleportTo(_Lib_Battle_Info1.TeamOne1.pos1)
 	end
 
@@ -35,8 +35,8 @@ function onStepIn(creature, item, position, fromPosition)
 
 	if Game.getStorageValue(_Lib_Battle_Info1.storage_count1) == 0 then
 	removeBattleTp1()
-	broadcastMessage("Battlefield vai comecar em 2 minutos, comece a criar sua estrategia de combate!")
-	addEvent(broadcastMessage, 2 * 60 * 1000 - 500, "BattleField vai comecar agora!")
+	broadcastMessage("Battlefield vai comecar em 2 minutos, comece a criar sua estrategia de combate!", MESSAGE_EVENT_ADVANCE)
+	addEvent(broadcastMessage, 2 * 60 * 1000 - 500, "BattleField vai comecar agora!", MESSAGE_EVENT_ADVANCE)
 	addEvent(OpenWallBattle1, 2 * 60 * 1000)
 	end
 	return true

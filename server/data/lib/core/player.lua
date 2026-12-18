@@ -36,15 +36,33 @@ end
 function Player.setExhaustion(self, value, time)
     return self:setStorageValue(value, time + os.time())
 end
-
+ 
 function Player.getExhaustion(self, value)
     local storage = self:getStorageValue(value)
     if storage <= 0 then
-       return 0
+        return 0
     end
-   return storage - os.time()
+    return storage - os.time()
 end
-
+ 
+function Player.addFamePoint(self)
+    local points = self:getStorageValue(SPIKE_FAME_POINTS)
+    local current = math.max(0, points)
+    self:setStorageValue(SPIKE_FAME_POINTS, current + 1)
+    self:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "You have received a fame point.")
+end
+ 
+function Player.getFamePoints(self)
+    local points = self:getStorageValue(SPIKE_FAME_POINTS)
+    return math.max(0, points)
+end
+ 
+function Player.removeFamePoints(self, amount)
+    local points = self:getStorageValue(SPIKE_FAME_POINTS)
+    local current = math.max(0, points)
+    self:setStorageValue(SPIKE_FAME_POINTS, current - amount)
+end
+ 
 function Player.depositMoney(self, amount)
 	if not self:removeMoney(amount) then
 		return false
@@ -79,9 +97,12 @@ end
 
 function Player.getBlessings(self)
 	local blessings = 0
-	for i = 1, 5 do
+	for i = 2, 8 do
 		if self:hasBlessing(i) then
 			blessings = blessings + 1
+			if blessings >= 5 then
+				break
+			end
 		end
 	end
 	return blessings
@@ -140,23 +161,28 @@ function Player.hasRookgaardShield(self)
 end
 
 function Player.isDruid(self)
-	return isInArray({2, 6}, self:getVocation():getId())
+	return isInArray({2, 6, 13, 14}, self:getVocation():getId())
 end
 
 function Player.isKnight(self)
-	return isInArray({4, 8}, self:getVocation():getId())
+	return isInArray({4, 8, 17, 18}, self:getVocation():getId())
 end
 
 function Player.isPaladin(self)
-	return isInArray({3, 7}, self:getVocation():getId())
+	return isInArray({3, 7, 15, 16}, self:getVocation():getId())
 end
 
 function Player.isMage(self)
-	return isInArray({1, 2, 5, 6}, self:getVocation():getId())
+	return isInArray({1, 2, 5, 6, 11, 12, 13, 14}, self:getVocation():getId())
 end
 
 function Player.isSorcerer(self)
-	return isInArray({1, 5}, self:getVocation():getId())
+	return isInArray({1, 5, 11, 12}, self:getVocation():getId())
+end
+
+function Player.isSuperPromoted(self)
+	local vocId = self:getVocation():getId()
+	return vocId >= 11 and vocId <= 18
 end
 
 function Player.isPremium(self)
@@ -184,6 +210,12 @@ end
 
 function Player.sendExtendedOpcode(self, opcode, buffer)
 	if not self:isUsingOtClient() then
+		return false
+	end
+
+	buffer = tostring(buffer or "")
+	if #buffer > 8192 then
+		print(string.format("[Warning - Player.sendExtendedOpcode] Opcode %d payload too large (%d bytes, max 8192) for player %s.", tonumber(opcode) or -1, #buffer, self:getName()))
 		return false
 	end
 
@@ -242,3 +274,20 @@ function Player.addManaSpent(...)
 	APPLY_SKILL_MULTIPLIER = true
 	return ret
 end
+
+--jlcvp - impact analyser
+function Player.sendHealingImpact(self, healAmmount)
+	local msg = NetworkMessage()
+	msg:addByte(0xCC) -- DEC: 204
+	msg:addByte(0) -- 0 = healing / 1 = damage (boolean)
+	msg:addU32(healAmmount) -- unsigned int
+	msg:sendToPlayer(self)
+end
+
+function Player.sendDamageImpact(self, damage)
+	local msg = NetworkMessage()
+	msg:addByte(0xCC) -- DEC: 204
+	msg:addByte(1) -- 0 = healing / 1 = damage (boolean)
+	msg:addU32(damage) -- unsigned int
+	msg:sendToPlayer(self)
+end 

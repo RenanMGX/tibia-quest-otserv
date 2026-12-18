@@ -2,10 +2,17 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('seasonal_events') || !$admin_panel->hasPermission('manage_events'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem gerenciar eventos sazonais.</div>';
+	return;
+}
+
 SeasonalEvents::ensureSchema($SQL);
 
 $feedback = '';
 $feedbackType = 'success';
+$flashNotice = AdminPanel::consumeFlash();
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
@@ -86,13 +93,18 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			}
 		}
 	}
+
+	$bg = $feedbackType === 'success' ? '#e7f6ec' : '#fdecea';
+	$bd = $feedbackType === 'success' ? '#2e7d32' : '#c62828';
+	$flashHtml = '<div style="padding: 12px 14px; margin-bottom: 14px; border-radius: 6px; background: ' . $bg . '; border: 1px solid ' . $bd . '; color: #1f2937;"><b>' . htmlspecialchars($feedback) . '</b></div>';
+	AdminPanel::redirectWithFlash('?subtopic=adminpanel&admin_module=seasonal_events', $flashHtml);
 }
 
 $states = SeasonalEvents::getStates($SQL);
 $activeEvent = SeasonalEvents::getActiveEvent($SQL);
 $csrfToken = AdminPanel::getCSRFToken();
 
-$main_content .= '<div class="admin-container">';
+$main_content .= '<div class="admin-container">' . $flashNotice;
 
 if($feedback !== '')
 {

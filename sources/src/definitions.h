@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,15 +22,13 @@
 
 static constexpr auto STATUS_SERVER_NAME = "OTX Server";
 static constexpr auto STATUS_SERVER_VERSION = "3";
-static constexpr auto MINOR_VERSION = "7";
-static constexpr auto REVISION_VERSION = "807";
-static constexpr auto SOFTWARE_CODENAME = "SAILOR";
-static constexpr auto STATUS_SERVER_DEVELOPERS = "Mattyx14, Brewsterl, Malucooo and The Forgotten Server Developers";
-static constexpr auto GIT_REPO = "https://github.com/mattyx14/otxserver/tree/otxserv3/";
+static constexpr auto MINOR_VERSION = "10";
+static constexpr auto STATUS_SERVER_DEVELOPERS = "Matt Gomez, Leandro Brewster, Erick Nunes, Joao Leonardo Pereira, Bruno Carvalho, Charles Kassab, OTX Contributors and The Forgotten Server Developers";
+static constexpr auto GIT_REPO = "https://gitlab.com/malucooo/Otxserver-Global/";
 
-static constexpr auto CLIENT_VERSION_MIN = 1098;
-static constexpr auto CLIENT_VERSION_MAX = 1099;
-static constexpr auto CLIENT_VERSION_STR = "10.99";
+static constexpr auto CLIENT_VERSION_MIN = 1100;
+static constexpr auto CLIENT_VERSION_MAX = 1171;
+static constexpr auto CLIENT_VERSION_STR = "11.71";
 
 static constexpr auto AUTHENTICATOR_DIGITS = 6U;
 static constexpr auto AUTHENTICATOR_PERIOD = 30U;

@@ -2,6 +2,20 @@ if not globalStorageTable then
 	globalStorageTable = {}
 end
 
+function getGlobalStorageValueDB(key)
+    local resultId = db.storeQuery("SELECT `value` FROM `global_storage` WHERE `key` = " .. key)
+    if resultId ~= false then
+        local val = result.getString(resultId, "value")
+        result.free(resultId)
+        return val
+    end
+    return -1
+end
+ 
+function setGlobalStorageValueDB(key, value)
+    db.query("INSERT INTO `global_storage` (`key`, `value`) VALUES (".. key ..", ".. value ..") ON DUPLICATE KEY UPDATE `value` = ".. value)
+end
+
 function Game.broadcastMessage(message, messageType)
 	if messageType == nil then
 		messageType = MESSAGE_STATUS_WARNING

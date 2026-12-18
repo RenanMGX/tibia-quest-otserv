@@ -5,4 +5,4 @@ if target.itemid == 5465 then
 		Game.createItem(5467, 1, toPosition)
 		return true
 	end
-	end
+end

@@ -14,18 +14,18 @@
 			energy field rune,2277,38;
 			energy wall rune,2279,85;
 			explosion rune,2313,31;
-			fire bomb rune,2305,117;
+			fire bomb rune,2305,55;
 			fire field rune,2301,28;
 			fire wall rune,2303,61;
 			great fireball rune,2304,45;
-			great health potion,7591,190;
-			great mana potion,7590,120;
-			great spirit potion,8472,190;
-			health potion,7618,45;
+			great health potion,7591,185;
+			great mana potion,7590,115;
+			great spirit potion,8472,185;
+			health potion,7618,40;
 			heavy magic missile rune,2311,12;
 			intense healing rune,2265,95;
 			light magic missile rune,2287,4;
-			mana potion,7620,50;
+			mana potion,7620,45;
 			moonlight rod,2186,1000;
 			necrotic rod,2185,5000;
 			poison field rune,2285,21;
@@ -33,16 +33,19 @@
 			snakebite rod,2182,500;
 			spellbook,2175,150;
 			stalagmite rune,2292,12;
-			strong health potion,7588,100;
-			strong mana potion,7589,80;
+			strong health potion,7588,95;
+			strong mana potion,7589,75;
 			sudden death rune,2268,108;
 			terra rod,2181,10000;
 			ultimate healing rune,2273,175;
-			ultimate health potion,8473,310;
+			ultimate health potion,8473,305;
 			wand of cosmic energy,2189,10000;
 			wand of decay,2188,5000;
 			wand of dragonbreath,2191,1000;
-			wand of vortex,2190,500;" />
+			wand of vortex,2190,500;
+			empty potion flask,7636,5;
+			empty potion flask,7634,5;
+			empty potion flask,7635,5;" />
 		<parameter key="shop_sellable" value="
 			empty potion flask,7634,5;
 			empty potion flask,7635,5;

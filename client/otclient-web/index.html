@@ -1,0 +1,1966 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no" />
+  <link rel="icon" href="favicon.ico" />
+  <title>OTClient Web</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d0d12 url("background.png") center center / cover no-repeat;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior: contain;
+    }
+    .backbuffer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .hud-status {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 2;
+      color: #f0e6d2;
+      font-size: 16px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="hud-status" id="title-text">Carregando...</div>
+  <canvas class="backbuffer" id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+
+  <script>
+    var cfg = window.OTSERVER_WEB_CONFIG || {
+      serverName: "OTServer",
+      host: window.location.hostname || "127.0.0.1",
+      loginPort: 7171,
+      clientVersion: 1100,
+      clientAppVersion: "1.0.0",
+      clientAppVersionCode: 10000
+    };
+    document.title = cfg.serverName + " - Web Client (v" + (cfg.clientAppVersion || "1.0.0") + ")";
+
+    var WebTelemetry = (function() {
+      var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
+      var queue = [];
+      var ring = [];
+      var lastMsgKey = "";
+      var lastMsgAt = 0;
+      var suppressed = 0;
+      var flushTimer = null;
+      var endpoint = (window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/")) || "/play") + "/telemetry";
+
+      function memInfo() {
+        try {
+          if (performance && performance.memory) {
+            return {
+              usedMB: Math.round(performance.memory.usedJSHeapSize / 1048576),
+              totalMB: Math.round(performance.memory.totalJSHeapSize / 1048576),
+              limitMB: Math.round(performance.memory.jsHeapSizeLimit / 1048576)
+            };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function remember(line) {
+        if (!line) return;
+        ring.push(String(line).slice(0, 260));
+        if (ring.length > 20) ring.shift();
+      }
+
+      function flush(useBeacon) {
+        if (flushTimer) {
+          clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+        if (queue.length === 0) return;
+        var batch = queue.splice(0, 25);
+        var body = JSON.stringify({
+          sid: sid,
+          ver: String(cfg.clientAppVersion || "1.0.0"),
+          events: batch
+        });
+        try {
+          if (useBeacon && navigator.sendBeacon) {
+            navigator.sendBeacon(endpoint, new Blob([body], { type: "application/json" }));
+            return;
+          }
+          fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: body,
+            keepalive: true
+          }).catch(function() {});
+        } catch (e) {}
+      }
+
+      function log(level, type, msg, extra, immediate) {
+        var text = String(msg || "").slice(0, 900);
+        var now = Date.now();
+        var key = type + "|" + text.slice(0, 120);
+        if (!immediate && key === lastMsgKey && (now - lastMsgAt) < 3000) {
+          suppressed++;
+          return;
+        }
+        if (suppressed > 0) {
+          queue.push({ level: "INFO", type: "dedup", msg: "Suppressed " + suppressed + " repeated events" });
+          suppressed = 0;
+        }
+        lastMsgKey = key;
+        lastMsgAt = now;
+
+        var ev = { level: level || "INFO", type: type || "log", msg: text };
+        if (extra !== undefined && extra !== null) {
+          ev.extra = extra;
+        }
+        queue.push(ev);
+        if (queue.length > 40) queue.shift();
+
+        if (immediate || queue.length >= 10) {
+          flush(immediate === true);
+        } else if (!flushTimer) {
+          flushTimer = setTimeout(function() { flush(false); }, 4000);
+        }
+      }
+
+      // Main-thread freeze detector (only while tab is visible)
+      var lastTick = Date.now();
+      var hiddenAt = document.visibilityState === "hidden" ? Date.now() : 0;
+      document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "hidden") {
+          hiddenAt = Date.now();
+          flush(true);
+        } else {
+          lastTick = Date.now();
+          hiddenAt = 0;
+        }
+      });
+      setInterval(function() {
+        var now = Date.now();
+        var delta = now - lastTick;
+        lastTick = now;
+        if (document.visibilityState === "visible" && hiddenAt === 0 && delta >= 4000) {
+          log("WARN", "freeze", "Main thread blocked for " + delta + "ms", {
+            mem: memInfo(),
+            recent: ring.slice(-8)
+          }, true);
+        }
+      }, 2000);
+
+      window.addEventListener("pagehide", function() { flush(true); });
+      window.__otReportBug = function(note) {
+        log("WARN", "user_report", note || "Manual bug marker", {
+          mem: memInfo(),
+          recent: ring.slice(-15)
+        }, true);
+      };
+
+      log("INFO", "session_start", "WebClient loaded", {
+        ua: (navigator.userAgent || "").slice(0, 160),
+        coi: !!window.crossOriginIsolated,
+        cores: navigator.hardwareConcurrency || 0,
+        memGB: navigator.deviceMemory || 0,
+        screen: window.innerWidth + "x" + window.innerHeight
+      }, false);
+
+      return { log: log, remember: remember, flush: flush, memInfo: memInfo, recent: function() { return ring.slice(-15); } };
+    })();
+
+    (function() {
+      var NativeWebSocket = window.WebSocket;
+      window.WebSocket = function(url, protocols) {
+        var rewritten = String(url || "");
+        var m = rewritten.match(/^wss?:\/\/[^\/]+:(\d+)/i);
+        if (m) {
+          var wsProto = window.location.protocol === "https:" ? "wss://" : "ws://";
+          rewritten = wsProto + window.location.host + "/ws/" + m[1];
+          console.log("[WebClient] Routing WebSocket:", url, "->", rewritten);
+        }
+        var ws = protocols !== undefined
+          ? new NativeWebSocket(rewritten, protocols)
+          : new NativeWebSocket(rewritten);
+        try {
+          ws.addEventListener("error", function() {
+            WebTelemetry.log("ERROR", "ws_error", "WebSocket error on " + rewritten, { readyState: ws.readyState }, true);
+          });
+          ws.addEventListener("close", function(ev) {
+            if (!ev.wasClean || (ev.code && ev.code !== 1000 && ev.code !== 1005)) {
+              WebTelemetry.log("WARN", "ws_close", "WebSocket closed on " + rewritten, {
+                code: ev.code,
+                reason: ev.reason || "",
+                wasClean: !!ev.wasClean
+              }, true);
+            }
+          });
+        } catch (e) {}
+        return ws;
+      };
+      window.WebSocket.prototype = NativeWebSocket.prototype;
+      window.WebSocket.CONNECTING = NativeWebSocket.CONNECTING;
+      window.WebSocket.OPEN = NativeWebSocket.OPEN;
+      window.WebSocket.CLOSING = NativeWebSocket.CLOSING;
+      window.WebSocket.CLOSED = NativeWebSocket.CLOSED;
+    })();
+
+    var canvas = document.getElementById("canvas");
+    var WEB_ASSET_VER = "20261217a";
+    var customBgBytes = null;
+    var customFontBytes = null;
+    var retroUiAssets = {};
+    var autoLootAssets = {};
+    var autoLootFiles = ["autoloot.otmod", "autoloot.otui", "autoloot.lua"];
+    var huntAnalyserAssets = {};
+    var huntAnalyserFiles = ["huntanalyser.otmod", "huntanalyser.otui", "huntanalyser.lua"];
+    var huntAnalyserIconBytes = null;
+    var superPromoAssets = {};
+    var superPromoFiles = ["superpromotion.otmod", "superpromotion.otui", "superpromotion.lua"];
+    var superPromoImages = {};
+    var superPromoImageFiles = [
+      "class_11.png", "class_12.png", "class_13.png", "class_14.png",
+      "class_15.png", "class_16.png", "class_17.png", "class_18.png"
+    ];
+    var hiddenPowersAssets = {};
+    var hiddenPowersFiles = ["hiddenpowers.otmod", "hiddenpowers.otui", "hiddenpowers.lua"];
+    var hiddenPowersIconBytes = null;
+    var defaultSpellsPngBytes = null;
+    var retroUiFiles = [
+      "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
+      "scrollbar.png", "arrow_horizontal.png", "arrow_vertical.png",
+      "combobox_rounded.png", "combobox_square.png", "textedit.png",
+      "spinbox.png", "spinbox_up.png", "spinbox_down.png",
+      "separator_vertical.png", "separator_horizontal.png", "colorbox.png",
+      "panel_side.png", "panel_bottom.png", "panel_map.png", "panel_flat.png",
+      "panel_top.png", "menubox.png", "item.png"
+    ];
+    var gameStarted = false;
+
+    function patchVirtualFiles() {
+      try {
+        if (customBgBytes) {
+          FS.mkdirTree("/data/images");
+          FS.writeFile("/data/images/background.png", customBgBytes);
+        }
+        if (defaultSpellsPngBytes) {
+          FS.mkdirTree("/data/images/game/spells");
+          FS.writeFile("/data/images/game/spells/defaultspells.png", defaultSpellsPngBytes);
+        }
+        if (customFontBytes) {
+          FS.mkdirTree("/data/fonts");
+          FS.writeFile("/data/fonts/verdana-11px-rounded_cp1252.png", customFontBytes);
+        }
+        FS.mkdirTree("/data/images/ui");
+        Object.keys(retroUiAssets).forEach(function(name) {
+          if (retroUiAssets[name]) {
+            FS.writeFile("/data/images/ui/" + name, retroUiAssets[name]);
+          }
+        });
+      } catch (err) {
+        console.warn("Failed to replace /data/images/background.png:", err);
+      }
+      try {
+        if (!FS.analyzePath("/init.lua").exists) return;
+        var content = FS.readFile("/init.lua", { encoding: "utf8" });
+        var safeHost = String(cfg.host || "127.0.0.1").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        var safeName = String(cfg.serverName || "OTServer").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        var port = Number(cfg.loginPort) || 7171;
+        var version = Number(cfg.clientVersion) || 1100;
+
+        var serversBlock =
+          "Servers_init = {\n" +
+          '    ["' + safeHost + '"] = {\n' +
+          '        ["port"] = ' + port + ',\n' +
+          '        ["protocol"] = ' + version + ',\n' +
+          '        ["httpLogin"] = false\n' +
+          '    }\n' +
+          "}";
+
+        content = content.replace(/--\[\[\s*Servers_init\s*=[\s\S]*?\]\]/, serversBlock);
+        content = content.replace(/g_app\.setName\("[^"]*"\);?/, 'g_app.setName("' + safeName + '");');
+        FS.writeFile("/init.lua", content);
+      } catch (err) {
+        console.warn("Failed to patch /init.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_locales/locales.lua").exists) {
+          var loc = FS.readFile("/modules/client_locales/locales.lua", { encoding: "utf8" });
+          loc = loc.replace("local defaultLocaleName = 'en'", "local defaultLocaleName = 'pt'");
+          loc = loc.replace(
+            /if g_app\.hasUpdater\(\) then[\s\S]*?connect\(g_app,\s*\{\s*onRun\s*=\s*createWindow,?\s*\}\)\s*end/,
+            "g_settings.set('locale', defaultLocaleName)"
+          );
+          FS.writeFile("/modules/client_locales/locales.lua", loc);
+        }
+      } catch (err) {
+        console.warn("Failed to patch locales.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/protocollogin.lua").exists) {
+          var pl = FS.readFile("/modules/gamelib/protocollogin.lua", { encoding: "utf8" });
+          var appVerCode = Number(cfg.clientAppVersionCode) || 10000;
+          var verInject =
+            "    msg:addString(self.accountPassword)\n" +
+            '    msg:addString("OTCv8")\n' +
+            "    msg:addU16(0)\n" +
+            '    msg:addString("OTSV")\n' +
+            "    msg:addU32(" + appVerCode + ")";
+          if (pl.indexOf('msg:addString("OTSV")') === -1) {
+            pl = pl.replace("    msg:addString(self.accountPassword)", verInject);
+            FS.writeFile("/modules/gamelib/protocollogin.lua", pl);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to patch protocollogin.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_entergame/entergame.lua").exists) {
+          var eg = FS.readFile("/modules/client_entergame/entergame.lua", { encoding: "utf8" });
+          eg = eg.replace(
+            /local function updateLabelText\(\)[\s\S]*?\nend/,
+            'local function updateLabelText()\n    enterGame:setText(tr("Enter Game"))\n    enterGame:getChildById(\'emailLabel\'):setText("Login:")\n    enterGame:getChildById(\'rememberEmailBox\'):setText(tr("Remember password"))\nend'
+          );
+          eg = eg.replace(
+            "enterGame = g_ui.displayUI('entergame')",
+            "enterGame = g_ui.displayUI('entergame')\n    enterGame.onEnter = function() end\n    local _accEd = enterGame:getChildById('accountNameTextEdit')\n    local _pwdEd = enterGame:getChildById('accountPasswordTextEdit')\n    local function _onLoginKeyUp(widget, keyCode, keyboardModifiers)\n        if keyCode == KeyEnter and enterGame and enterGame:isVisible() then\n            EnterGame.doLogin()\n            return true\n        end\n        return false\n    end\n    if _accEd then _accEd.onKeyUp = _onLoginKeyUp end\n    if _pwdEd then _pwdEd.onKeyUp = _onLoginKeyUp end\n    local _origDoLogin = EnterGame.doLogin\n    EnterGame.doLogin = function(...)\n        local now = g_clock.millis()\n        if EnterGame._lastLoginAt and (now - EnterGame._lastLoginAt) < 1000 then return end\n        EnterGame._lastLoginAt = now\n        return _origDoLogin(...)\n    end"
+          );
+          FS.writeFile("/modules/client_entergame/entergame.lua", eg);
+        }
+      } catch (err) {
+        console.warn("Failed to patch entergame.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_entergame/characterlist.lua").exists) {
+          var cl = FS.readFile("/modules/client_entergame/characterlist.lua", { encoding: "utf8" });
+          var offlineTrainHook = [
+            "local _offlineTrainUseAt = 0",
+            "local _otSessionRefreshTried = false",
+            "if g_game and g_game.use and not g_game._origUseOfflineTrainHook then",
+            "    g_game._origUseOfflineTrainHook = g_game.use",
+            "    g_game.use = function(thing)",
+            "        if thing and thing.getId then",
+            "            local id = thing:getId()",
+            "            if id and id >= 18488 and id <= 18492 then",
+            "                _offlineTrainUseAt = g_clock.millis()",
+            "            end",
+            "        end",
+            "        return g_game._origUseOfflineTrainHook(thing)",
+            "    end",
+            "end",
+            "local function _otShowWebLoginError(message)",
+            "    errorBox = displayErrorBox(tr('Login Error'), message)",
+            "    errorBox.onOk = function()",
+            "        errorBox = nil",
+            "        CharacterList.showAgain()",
+            "    end",
+            "end",
+            "local function _otTryRefreshWebLogin(message)",
+            "    if type(message) ~= 'string' then return false end",
+            "    local low = message:lower()",
+            "    if not (low:find('precisa ser reaberto', 1, true) or low:find('desatualizado', 1, true)) then return false end",
+            "    if _otSessionRefreshTried or not G or not G.account or not G.password or not G.host then return false end",
+            "    _otSessionRefreshTried = true",
+            "    local p = ProtocolLogin.create()",
+            "    p.onSessionKey = function(proto, sk) G.sessionKey = sk end",
+            "    p.onCharacterList = function(proto, chars, acc) G.characters = chars; G.characterAccount = acc; CharacterList.doLogin() end",
+            "    p.onLoginError = function(proto, errMsg) _otShowWebLoginError(errMsg or message) end",
+            "    p.onUpdateNeeded = function(proto) _otShowWebLoginError(message) end",
+            "    p:login(G.host, tonumber(G.port) or 7171, G.account, G.password, G.authenticatorToken, G.stayLogged)",
+            "    return true",
+            "end"
+          ].join("\n");
+          cl = offlineTrainHook + "\n" + cl
+            .replace(
+              "function scheduleAutoReconnect()\n    if not g_settings.getBoolean('autoReconnect')",
+              "function scheduleAutoReconnect()\n    if _offlineTrainUseAt > 0 and (g_clock.millis() - _offlineTrainUseAt) <= 5000 then\n        _offlineTrainUseAt = 0\n        lastLogout = g_clock.millis()\n        removeAutoReconnectEvent()\n        return\n    end\n    if not g_settings.getBoolean('autoReconnect')"
+            )
+            .replace(
+              "function onGameLoginError(message)\n    CharacterList.destroyLoadBox()\n    errorBox = displayErrorBox(tr('Login Error'), message)\n    errorBox.onOk = function()\n        errorBox = nil\n        CharacterList.showAgain()\n    end\nend",
+              "function onGameLoginError(message)\n    CharacterList.destroyLoadBox()\n    if _otTryRefreshWebLogin(message) then return end\n    _otShowWebLoginError(message)\nend"
+            )
+            .replace(
+              "connect(g_game, {\n        onGameStart = CharacterList.destroyLoadBox\n    })",
+              "connect(g_game, {\n        onGameStart = function() _otSessionRefreshTried = false; CharacterList.destroyLoadBox() end\n    })"
+            );
+          FS.writeFile("/modules/client_entergame/characterlist.lua", cl);
+        }
+      } catch (err) {
+        console.warn("Failed to patch characterlist.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/spells.lua").exists) {
+          var sp = FS.readFile("/modules/gamelib/spells.lua", { encoding: "utf8" });
+          if (sp.indexOf("Infernal Cataclysm") === -1) {
+            sp = sp.replace(
+              "'Wrath of Nature'}",
+              "'Absolute Borealis', 'Abyssal Singularity', 'Aegis Bash', 'Aegis Benediction', 'Aegis of the Void', 'Barkskin Aegis', 'Bloodlust Ascendant', 'Bramble Wave', 'Bulwark Cannon', 'Carnage Apocalypse', 'Cataclysmic Cleave', 'Cinder Meteor', 'Colossus Judgement', 'Consecrated Recovery', 'Cosmic Eclipse', 'Cryo Lance', 'Divine Lance', 'Entropic Collapse', 'Gaia Wrath', 'Glacial Cone', 'Glacial Shatter', 'Grove Totem', 'Heaven Decree', 'Hemorrhage Strike', 'Ignis Lance', 'Infernal Cataclysm', 'Ironwarden Stance', 'Judgement Volley', 'Justiciar Hammer', 'Luminous Cascade', 'Permafrost Surge', 'Radiant Citadel', 'Radiant Focus', 'Rift Bolt', 'Rime Cascade', 'Sanctified Guard', 'Sanctified Spearstorm', 'Sanctuary Bloom', 'Savage Leap', 'Seraphic Arrow', 'Solar Overdrive', 'Soul Devourer', 'Sovereign Crusade', 'Supernova Apocalypse', 'Templar Decree', 'Thermal Rupture', 'Thorn Pierce', 'Worldtree Cataclysm', 'Wrath of Nature'}"
+            );
+            var superSpellEntries = [
+              "        ['Ignis Lance'] = { id = 198, words = 'exevo ignis', exhaustion = 5000, premium = true, type = 'Instant', icon = 'ignislance', mana = 220, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): 3-tile fire lance applying Burn and +1 Arcane Heat.' },",
+              "        ['Infernal Cataclysm'] = { id = 199, words = 'exevo max flam', exhaustion = 14000, premium = true, type = 'Instant', icon = 'infernalcataclysm', mana = 780, level = 430, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): 3x3 fire burst (+4% per Heat stack) with Burn.' },",
+              "        ['Solar Overdrive'] = { id = 200, words = 'utamo gran flam', exhaustion = 40000, premium = true, type = 'Instant', icon = 'solaroverdrive', mana = 420, level = 470, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): Stance (+9 ML, +7% Crit, +12% Crit Dmg, 2x Heat, -8% phys def).' },",
+              "        ['Cinder Meteor'] = { id = 201, words = 'exevo meteor flam', exhaustion = 16000, premium = true, type = 'Instant', icon = 'cindermeteor', mana = 720, level = 515, soul = 4, group = { [1] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): 2x2 meteor leaving a pulsing 3s Ember Field.' },",
+              "        ['Thermal Rupture'] = { id = 202, words = 'exori detonate flam', exhaustion = 12000, premium = true, type = 'Instant', icon = 'thermalrupture', mana = 540, level = 560, soul = 4, group = { [1] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): Consumes all Arcane Heat to detonate active burns in 3x3.' },",
+              "        ['Supernova Apocalypse'] = { id = 203, words = 'exevo ultimas flam', exhaustion = 34000, premium = true, type = 'Instant', icon = 'supernovaapocalypse', mana = 1350, level = 610, soul = 10, group = { [1] = 2000 }, parameter = false, vocations = {11}, description = 'Super Promotion (Inferno Sorcerer): Ultimate 5x5 twin-ring solar cataclysm.' },",
+              "        ['Rift Bolt'] = { id = 204, words = 'exori umbra', exhaustion = 5000, premium = true, type = 'Instant', icon = 'riftbolt', mana = 210, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): Death+Energy bolt applying Entropic Seal and restoring mana.' },",
+              "        ['Abyssal Singularity'] = { id = 205, words = 'exevo max mort', exhaustion = 14000, premium = true, type = 'Instant', icon = 'abyssalsingularity', mana = 760, level = 430, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): 3x3 vortex pulling nearby monsters inward and applying Entropy.' },",
+              "        ['Aegis of the Void'] = { id = 206, words = 'utamo gran vita', exhaustion = 40000, premium = true, type = 'Instant', icon = 'aegisofthevoid', mana = 450, level = 470, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): Stance (-15% damage taken, +7% Mana Leech, haste, Mana Barrier).' },",
+              "        ['Entropic Collapse'] = { id = 207, words = 'exevo umbra lux', exhaustion = 10000, premium = true, type = 'Instant', icon = 'entropiccollapse', mana = 460, level = 515, soul = 3, group = { [1] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): 7-tile beam detonating Entropic Seals and restoring mana.' },",
+              "        ['Soul Devourer'] = { id = 208, words = 'exevo drain mort', exhaustion = 18000, premium = true, type = 'Instant', icon = 'souldevourer', mana = 780, level = 560, soul = 5, group = { [1] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): 2x2 void implosion draining up to 5 targets for Mana and HP.' },",
+              "        ['Cosmic Eclipse'] = { id = 209, words = 'exevo ultimas mort', exhaustion = 36000, premium = true, type = 'Instant', icon = 'cosmiceclipse', mana = 1320, level = 610, soul = 10, group = { [1] = 2000 }, parameter = false, vocations = {12}, description = 'Super Promotion (Void Sorcerer): Ultimate 5x5 Death implosion (-35% slow) + Energy shockwave.' },",
+              "        ['Thorn Pierce'] = { id = 210, words = 'exori silva', exhaustion = 5000, premium = true, type = 'Instant', icon = 'thornpierce', mana = 200, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): Earth thorns with ML-scaling poison and self-heal.' },",
+              "        ['Sanctuary Bloom'] = { id = 211, words = 'exura max sio', exhaustion = 12000, premium = true, type = 'Instant', icon = 'sanctuarybloom', mana = 600, level = 425, soul = 0, group = { [2] = 1000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): 3x3 mass heal purging debuffs and granting regeneration.' },",
+              "        ['Bramble Wave'] = { id = 212, words = 'exevo silva hur', exhaustion = 10000, premium = true, type = 'Instant', icon = 'bramblewave', mana = 390, level = 460, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): Thorny earth wave applying -45% monster slow.' },",
+              "        ['Grove Totem'] = { id = 213, words = 'utevo silva', exhaustion = 22000, premium = true, type = 'Instant', icon = 'grovetotem', mana = 540, level = 495, soul = 4, group = { [3] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): Plants a 6s Grove Totem pulsing 3x3 ally healing and Earth damage.' },",
+              "        ['Barkskin Aegis'] = { id = 214, words = 'utamo silva', exhaustion = 42000, premium = true, type = 'Instant', icon = 'barkskinaegis', mana = 480, level = 530, soul = 4, group = { [3] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): Stance (+7 ML, +450 Max HP, +12% Heal, +10% Earth, Barrier).' },",
+              "        ['Gaia Wrath'] = { id = 215, words = 'exevo gran silva', exhaustion = 18000, premium = true, type = 'Instant', icon = 'gaiawrath', mana = 820, level = 570, soul = 6, group = { [1] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): 3x3 Earth eruption bursting active poisons and healing 8% Max HP.' },",
+              "        ['Worldtree Cataclysm'] = { id = 216, words = 'exevo ultimas tera', exhaustion = 36000, premium = true, type = 'Instant', icon = 'worldtreecataclysm', mana = 1300, level = 610, soul = 10, group = { [1] = 2000 }, parameter = false, vocations = {13}, description = 'Super Promotion (Terra Druid): Ultimate 5x5 Earth upheaval damaging foes and healing allies.' },",
+              "        ['Cryo Lance'] = { id = 217, words = 'exori glacies', exhaustion = 4500, premium = true, type = 'Instant', icon = 'cryolance', mana = 195, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): Fast Ice lance applying Crystallization and -30% slow.' },",
+              "        ['Glacial Cone'] = { id = 218, words = 'exevo glacies hur', exhaustion = 10000, premium = true, type = 'Instant', icon = 'glacialcone', mana = 400, level = 440, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): Sweeping ice cone crystallizing targets (-45% slow).' },",
+              "        ['Permafrost Surge'] = { id = 219, words = 'utani gran frigo', exhaustion = 38000, premium = true, type = 'Instant', icon = 'permafrostsurge', mana = 400, level = 475, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): Stance (+8 ML, +6% Crit, +10% Crit Dmg, +85 Speed, dispel).' },",
+              "        ['Glacial Shatter'] = { id = 220, words = 'exevo max frigo', exhaustion = 14000, premium = true, type = 'Instant', icon = 'glacialshatter', mana = 820, level = 515, soul = 4, group = { [1] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): 3x3 blast shattering Crystallized foes into 2x2 ice bursts.' },",
+              "        ['Rime Cascade'] = { id = 221, words = 'exevo gran glacies', exhaustion = 16000, premium = true, type = 'Instant', icon = 'rimecascade', mana = 840, level = 560, soul = 6, group = { [1] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): 7-tile glacial beam applying Crystallization and -35% slow.' },",
+              "        ['Absolute Borealis'] = { id = 222, words = 'exevo ultimas frigo', exhaustion = 34000, premium = true, type = 'Instant', icon = 'absoluteborealis', mana = 1340, level = 610, soul = 10, group = { [1] = 2000 }, parameter = false, vocations = {14}, description = 'Super Promotion (Frost Druid): Ultimate 5x5 twin blizzard freezing (-50%) and shattering.' },",
+              "        ['Seraphic Arrow'] = { id = 223, words = 'exori seraph con', exhaustion = 5000, premium = true, type = 'Instant', icon = 'seraphicarrow', mana = 155, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): Physical+Holy shot applying +1 Seraphic Seal (max 3).' },",
+              "        ['Judgement Volley'] = { id = 224, words = 'exevo max san', exhaustion = 10000, premium = true, type = 'Instant', icon = 'judgementvolley', mana = 390, level = 435, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): 3x3 holy volley detonating Seraphic Seals with light heal.' },",
+              "        ['Radiant Focus'] = { id = 225, words = 'utito gran san', exhaustion = 42000, premium = true, type = 'Instant', icon = 'radiantfocus', mana = 360, level = 475, soul = 0, group = { [3] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): Stance (+16% Dist, +8% Crit, +12% Crit Dmg, -15% Shield).' },",
+              "        ['Luminous Cascade'] = { id = 226, words = 'exevo lux san', exhaustion = 10000, premium = true, type = 'Instant', icon = 'luminouscascade', mana = 310, level = 515, soul = 3, group = { [1] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): Directional holy wave blasting foes and healing caster.' },",
+              "        ['Divine Lance'] = { id = 227, words = 'exori gran san', exhaustion = 12000, premium = true, type = 'Instant', icon = 'divinelance', mana = 350, level = 560, soul = 4, group = { [1] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): Long-range lance piercing armor and detonating Seraphic Seals.' },",
+              "        ['Heaven Decree'] = { id = 228, words = 'exevo ultimas san', exhaustion = 34000, premium = true, type = 'Instant', icon = 'heavendecree', mana = 840, level = 610, soul = 8, group = { [1] = 2000 }, parameter = false, vocations = {15}, description = 'Super Promotion (Holy Paladin): Ultimate 5x5 decree consuming Seals and healing allies.' },",
+              "        ['Aegis Benediction'] = { id = 229, words = 'exura max san', exhaustion = 8000, premium = true, type = 'Instant', icon = 'aegisbenediction', mana = 310, level = 400, soul = 0, group = { [2] = 1000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): Strong heal, +100 mana, cleanse, Barrier and +1 Bastion.' },",
+              "        ['Sanctified Spearstorm'] = { id = 230, words = 'exori max con', exhaustion = 7000, premium = true, type = 'Instant', icon = 'sanctifiedspearstorm', mana = 210, level = 435, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): Physical+Holy strike healing caster and granting +1 Bastion.' },",
+              "        ['Sanctified Guard'] = { id = 231, words = 'exeta sentinel res', exhaustion = 12000, premium = true, type = 'Instant', icon = 'sanctifiedguard', mana = 240, level = 475, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): 2x2 rescue shockwave challenging monsters and +150 mana.' },",
+              "        ['Ironwarden Stance'] = { id = 232, words = 'utamo sentinel', exhaustion = 40000, premium = true, type = 'Instant', icon = 'ironwardenstance', mana = 370, level = 510, soul = 4, group = { [3] = 2000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): Stance (+12% Dist, +25% Shield, +500 HP, -16% dmg, +6% Reflect).' },",
+              "        ['Bulwark Cannon'] = { id = 233, words = 'exori bastion con', exhaustion = 16000, premium = true, type = 'Instant', icon = 'bulwarkcannon', mana = 430, level = 555, soul = 5, group = { [1] = 2000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): 5-tile beam (Dist+Shield) consuming Bastion (+10%/stack).' },",
+              "        ['Colossus Judgement'] = { id = 234, words = 'exevo ultimas warden', exhaustion = 32000, premium = true, type = 'Instant', icon = 'colossusjudgement', mana = 680, level = 605, soul = 8, group = { [1] = 2000 }, parameter = false, vocations = {16}, description = 'Super Promotion (Iron Paladin): 3x3 seismic slam with -35% slow, Warden Ward and Barrier.' },",
+              "        ['Hemorrhage Strike'] = { id = 235, words = 'exori sanguis', exhaustion = 5000, premium = true, type = 'Instant', icon = 'hemorrhagestrike', mana = 160, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): Weapon strike inflicting heavy level-scaled bleeding.' },",
+              "        ['Cataclysmic Cleave'] = { id = 236, words = 'exori max', exhaustion = 9000, premium = true, type = 'Instant', icon = 'cataclysmiccleave', mana = 320, level = 445, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): 2x2 cleave sacrificing 5% HP to rupture bleeding/low-HP foes.' },",
+              "        ['Bloodlust Ascendant'] = { id = 237, words = 'utito sanguis', exhaustion = 40000, premium = true, type = 'Instant', icon = 'bloodlustascendant', mana = 340, level = 490, soul = 5, group = { [3] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): Stance (+28% Melee, +8% Crit, +6% Leech, risk: +12% dmg taken).' },",
+              "        ['Savage Leap'] = { id = 238, words = 'exori rush', exhaustion = 12000, premium = true, type = 'Instant', icon = 'savageleap', mana = 250, level = 540, soul = 3, group = { [1] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): Forward sweep crushing enemies and granting +45 Speed for 3s.' },",
+              "        ['Carnage Apocalypse'] = { id = 239, words = 'exori ultimas gore', exhaustion = 32000, premium = true, type = 'Instant', icon = 'carnageapocalypse', mana = 620, level = 600, soul = 8, group = { [1] = 2000 }, parameter = false, vocations = {17}, description = 'Super Promotion (Blood Knight): Twin 3x3 crimson devastation sacrificing 8% HP and draining life.' },",
+              "        ['Aegis Bash'] = { id = 240, words = 'exori aegis', exhaustion = 5000, premium = true, type = 'Instant', icon = 'aegisbash', mana = 140, level = 400, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): Shield+weapon strike scaling with Shielding and taunting.' },",
+              "        ['Templar Decree'] = { id = 241, words = 'exeta max res', exhaustion = 10000, premium = true, type = 'Instant', icon = 'templardecree', mana = 230, level = 435, soul = 0, group = { [1] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): 3x3 holy shockwave taunting monsters and applying -30% slow.' },",
+              "        ['Radiant Citadel'] = { id = 242, words = 'utamo citadel', exhaustion = 40000, premium = true, type = 'Instant', icon = 'radiantcitadel', mana = 330, level = 480, soul = 4, group = { [3] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): Stance (+30% Shield, +650 HP, -16% dmg taken, 3x3 aura, -15% dmg).' },",
+              "        ['Consecrated Recovery'] = { id = 243, words = 'exura citadel ico', exhaustion = 14000, premium = true, type = 'Instant', icon = 'consecratedrecovery', mana = 290, level = 525, soul = 4, group = { [2] = 1000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): Emergency heal scaling with Max HP + debuff cleanse.' },",
+              "        ['Justiciar Hammer'] = { id = 244, words = 'exori justiciar', exhaustion = 14000, premium = true, type = 'Instant', icon = 'justiciarhammer', mana = 360, level = 565, soul = 5, group = { [1] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): Directional crusade strike healing nearby party allies.' },",
+              "        ['Sovereign Crusade'] = { id = 245, words = 'exori ultimas aegis', exhaustion = 32000, premium = true, type = 'Instant', icon = 'sovereigncrusade', mana = 600, level = 610, soul = 8, group = { [1] = 2000 }, parameter = false, vocations = {18}, description = 'Super Promotion (Templar Knight): 3x3 holy dome taunting foes, pulsing ally Barrier and 5s Ward.' },"
+            ].join("\n");
+            sp = sp.replace(
+              "    } --[[,\n  ['Custom'] = {",
+              "\n" + superSpellEntries + "\n    } --[[,\n  ['Custom'] = {"
+            );
+            var superSpellIcons = [
+              "    ['ignislance'] = {146, 198},",
+              "    ['infernalcataclysm'] = {49, 199},",
+              "    ['solaroverdrive'] = {55, 200},",
+              "    ['cindermeteor'] = {147, 201},",
+              "    ['thermalrupture'] = {145, 202},",
+              "    ['supernovaapocalypse'] = {49, 203},",
+              "    ['riftbolt'] = {38, 204},",
+              "    ['abyssalsingularity'] = {148, 205},",
+              "    ['aegisofthevoid'] = {124, 206},",
+              "    ['entropiccollapse'] = {149, 207},",
+              "    ['souldevourer'] = {54, 208},",
+              "    ['cosmiceclipse'] = {52, 209},",
+              "    ['thornpierce'] = {37, 210},",
+              "    ['sanctuarybloom'] = {9, 211},",
+              "    ['bramblewave'] = {47, 212},",
+              "    ['grovetotem'] = {150, 213},",
+              "    ['barkskinaegis'] = {151, 214},",
+              "    ['gaiawrath'] = {61, 215},",
+              "    ['worldtreecataclysm'] = {48, 216},",
+              "    ['cryolance'] = {153, 217},",
+              "    ['glacialcone'] = {46, 218},",
+              "    ['permafrostsurge'] = {102, 219},",
+              "    ['glacialshatter'] = {152, 220},",
+              "    ['rimecascade'] = {45, 221},",
+              "    ['absoluteborealis'] = {50, 222},",
+              "    ['seraphicarrow'] = {154, 223},",
+              "    ['judgementvolley'] = {40, 224},",
+              "    ['radiantfocus'] = {121, 225},",
+              "    ['luminouscascade'] = {53, 226},",
+              "    ['divinelance'] = {39, 227},",
+              "    ['heavendecree'] = {155, 228},",
+              "    ['aegisbenediction'] = {60, 229},",
+              "    ['sanctifiedspearstorm'] = {59, 230},",
+              "    ['sanctifiedguard'] = {157, 231},",
+              "    ['ironwardenstance'] = {122, 232},",
+              "    ['bulwarkcannon'] = {156, 233},",
+              "    ['colossusjudgement'] = {59, 234},",
+              "    ['hemorrhagestrike'] = {23, 235},",
+              "    ['cataclysmiccleave'] = {158, 236},",
+              "    ['bloodlustascendant'] = {96, 237},",
+              "    ['savageleap'] = {98, 238},",
+              "    ['carnageapocalypse'] = {159, 239},",
+              "    ['aegisbash'] = {25, 240},",
+              "    ['templardecree'] = {97, 241},",
+              "    ['radiantcitadel'] = {160, 242},",
+              "    ['consecratedrecovery'] = {132, 243},",
+              "    ['justiciarhammer'] = {20, 244},",
+              "    ['sovereigncrusade'] = {131, 245},"
+            ].join("\n");
+            sp = sp.replace(
+              "SpellIcons = {",
+              "SpellIcons = {\n" + superSpellIcons
+            );
+            sp = sp.replace(
+              "    [8] = 'Elite Knight'\n}",
+              [
+                "    [8] = 'Elite Knight',",
+                "    [11] = 'Inferno Sorcerer',",
+                "    [12] = 'Void Sorcerer',",
+                "    [13] = 'Terra Druid',",
+                "    [14] = 'Frost Druid',",
+                "    [15] = 'Holy Paladin',",
+                "    [16] = 'Iron Paladin',",
+                "    [17] = 'Blood Knight',",
+                "    [18] = 'Templar Knight'",
+                "}"
+              ].join("\n")
+            );
+            var superSyncLua = [
+              "",
+              "local OPCODE_SUPER_PROMO = 54",
+              "local _spState = { vocationId = 0, superId = 0, name = '' }",
+              "local _spListeners = {}",
+              "local _spLineage = { [1] = {1, 5, 11, 12}, [2] = {2, 6, 13, 14}, [3] = {3, 7, 15, 16}, [4] = {4, 8, 17, 18} }",
+              "local _spSuperAllowed = { [11] = {1, 5, 11}, [12] = {1, 5, 12}, [13] = {2, 6, 13}, [14] = {2, 6, 14}, [15] = {3, 7, 15}, [16] = {3, 7, 16}, [17] = {4, 8, 17}, [18] = {4, 8, 18} }",
+              "local _spClientAllowed = { [1] = {4, 8}, [11] = {4, 8}, [2] = {3, 7}, [12] = {3, 7}, [3] = {1, 5}, [13] = {1, 5}, [4] = {2, 6}, [14] = {2, 6} }",
+              "function Spells.getEffectivePrimaryVocationId(player)",
+              "    local sid = tonumber(_spState.superId) or 0",
+              "    if sid >= 11 and sid <= 18 then return sid end",
+              "    local sv = tonumber(_spState.vocationId) or 0",
+              "    if sv >= 1 and sv <= 18 then return sv end",
+              "    local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())",
+              "    local raw = p and p:getVocation() or 0",
+              "    if raw == 1 or raw == 11 then return 8",
+              "    elseif raw == 2 or raw == 12 then return 7",
+              "    elseif raw == 3 or raw == 13 then return 5",
+              "    elseif raw == 4 or raw == 14 then return 6",
+              "    end",
+              "    return 0",
+              "end",
+              "function Spells.getPlayerAllowedVocations(player)",
+              "    local sid = tonumber(_spState.superId) or 0",
+              "    if sid >= 11 and sid <= 18 and _spSuperAllowed[sid] then return _spSuperAllowed[sid] end",
+              "    local sv = tonumber(_spState.vocationId) or 0",
+              "    if sv == 1 or sv == 5 then return {1, 5}",
+              "    elseif sv == 2 or sv == 6 then return {2, 6}",
+              "    elseif sv == 3 or sv == 7 then return {3, 7}",
+              "    elseif sv == 4 or sv == 8 then return {4, 8}",
+              "    end",
+              "    local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())",
+              "    local raw = p and p:getVocation() or 0",
+              "    return _spClientAllowed[raw] or {}",
+              "end",
+              "function Spells.isSpellAllowedForPlayer(spellVocs, player)",
+              "    if type(spellVocs) ~= 'table' then return false end",
+              "    local allowed = Spells.getPlayerAllowedVocations(player)",
+              "    for _, v in ipairs(allowed) do",
+              "        if table.find(spellVocs, v) then return true end",
+              "    end",
+              "    return false",
+              "end",
+              "function Spells.matchesVocationFilter(spellVocs, filterVocId)",
+              "    local set = _spLineage[filterVocId]",
+              "    if not set or type(spellVocs) ~= 'table' then return false end",
+              "    for _, v in ipairs(set) do",
+              "        if table.find(spellVocs, v) then return true end",
+              "    end",
+              "    return false",
+              "end",
+              "function Spells.getSuperPromotionState()",
+              "    return _spState",
+              "end",
+              "function Spells.registerSuperPromoListener(id, cb)",
+              "    if type(id) == 'function' then cb = id; id = #_spListeners + 1 end",
+              "    if type(cb) == 'function' then _spListeners[id] = cb end",
+              "end",
+              "function Spells.requestSuperPromoSync()",
+              "    if not g_game or not g_game.isOnline() then return end",
+              "    local pg = g_game.getProtocolGame()",
+              "    local mod = modules and modules.game_superpromotion",
+              "    if mod and mod.ensureWindowCreated then pcall(mod.ensureWindowCreated) end",
+              "    local hasUi = (mod and (not mod.isUiReady or mod.isUiReady())) and 'true' or 'false'",
+              "    if pg and pg.sendExtendedOpcode then pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{\"action\":\"sync\",\"hasUi\":' .. hasUi .. '}') end",
+              "end",
+              "if Player then",
+              "    function Player:getSuperVocationId() return (self == g_game.getLocalPlayer()) and (tonumber(_spState.superId) or 0) or 0 end",
+              "    function Player:getSuperVocationName() return (self == g_game.getLocalPlayer() and _spState.name and #_spState.name > 0) and _spState.name or nil end",
+              "end",
+              "if ProtocolGame and ProtocolGame.registerExtendedOpcode then",
+              "    pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_SUPER_PROMO)",
+              "    ProtocolGame.registerExtendedOpcode(OPCODE_SUPER_PROMO, function(protocol, opcode, buffer)",
+              "        if type(buffer) ~= 'string' or #buffer == 0 then return end",
+              "        local ok, data = pcall(function() return json.decode(buffer) end)",
+              "        if ok and type(data) == 'table' then",
+              "            if data.action == 'sync' or data.vocationId ~= nil then",
+              "                _spState.vocationId = tonumber(data.vocationId) or 0",
+              "                _spState.superId = tonumber(data.superId) or 0",
+              "                _spState.name = tostring(data.name or '')",
+              "            end",
+              "            local notifiedSp = false",
+              "            for id, cb in pairs(_spListeners) do",
+              "                if id == 'game_superpromotion' then notifiedSp = true end",
+              "                local okCb, errCb = pcall(cb, _spState, data)",
+              "                if not okCb and g_logger and g_logger.error then g_logger.error('[SuperPromo] ' .. tostring(errCb)) end",
+              "            end",
+              "            if not notifiedSp and modules and modules.game_superpromotion and modules.game_superpromotion.onSuperPromoEvent then",
+              "                local okDirect, errDirect = pcall(modules.game_superpromotion.onSuperPromoEvent, _spState, data)",
+              "                if not okDirect and g_logger and g_logger.error then g_logger.error('[SuperPromo] Direct: ' .. tostring(errDirect)) end",
+              "            end",
+              "        end",
+              "    end)",
+              "end",
+              "if g_game then",
+              "    connect(g_game, {",
+              "        onGameStart = function() _spState = { vocationId = 0, superId = 0, name = '' }; scheduleEvent(function() Spells.requestSuperPromoSync() end, 250); scheduleEvent(function() Spells.requestSuperPromoSync() end, 1200) end,",
+              "        onGameEnd = function() _spState = { vocationId = 0, superId = 0, name = '' } end",
+              "    })",
+              "end"
+            ].join("\n");
+            sp = sp + superSyncLua;
+            FS.writeFile("/modules/gamelib/spells.lua", sp);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to patch spells.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/player.lua").exists) {
+          var gp = FS.readFile("/modules/gamelib/player.lua", { encoding: "utf8" });
+          gp = gp.replace(
+            'function Player:getVocationNameByClientId()\n    return vocationNamesByClientId[self:getVocation()] or "Unknown Vocation"\nend',
+            'function Player:getVocationNameByClientId()\n    if self.getSuperVocationName then\n        local superName = self:getSuperVocationName()\n        if superName and #superName > 0 then\n            return superName\n        end\n    end\n    return vocationNamesByClientId[self:getVocation()] or "Unknown Vocation"\nend'
+          );
+          FS.writeFile("/modules/gamelib/player.lua", gp);
+        }
+      } catch (err) {
+        console.warn("Failed to patch player.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_spelllist/spelllist.lua").exists) {
+          var sll = FS.readFile("/modules/game_spelllist/spelllist.lua", { encoding: "utf8" });
+          sll = sll.replace(
+            "    initializeSpelllist()\n    resizeWindow()",
+            "    initializeSpelllist()\n    resizeWindow()\n    if Spells and Spells.registerSuperPromoListener then\n        Spells.registerSuperPromoListener('game_spelllist', function()\n            if spelllistWindow and g_game.isOnline() then updateSpelllist() end\n        end)\n    end"
+          );
+          sll = sll.replace(
+            "        if (not (filters.level) or info.level <= localPlayer:getLevel()) and\n" +
+            "            (not (filters.vocation) or table.find(info.vocations, localPlayer:getVocation())) and\n" +
+            "            (filters.vocationId == FILTER_VOCATION_ANY or table.find(info.vocations, filters.vocationId) or\n" +
+            "                table.find(info.vocations, filters.vocationId + 4)) and\n" +
+            "            (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and\n" +
+            "            (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or\n" +
+            "                (not (info.premium) and filters.premium == FILTER_PREMIUM_NO)) then",
+            "        local matchesMyVoc = (not (filters.vocation)) or ((Spells and Spells.isSpellAllowedForPlayer) and Spells.isSpellAllowedForPlayer(info.vocations, localPlayer) or table.find(info.vocations, localPlayer:getVocation()))\n" +
+            "        local matchesFilterVoc = (filters.vocationId == FILTER_VOCATION_ANY) or ((Spells and Spells.matchesVocationFilter) and Spells.matchesVocationFilter(info.vocations, filters.vocationId) or (table.find(info.vocations, filters.vocationId) or table.find(info.vocations, filters.vocationId + 4)))\n" +
+            "        if (not (filters.level) or info.level <= localPlayer:getLevel()) and matchesMyVoc and matchesFilterVoc and\n" +
+            "            (filters.groupId == FILTER_GROUP_ANY or info.group[filters.groupId]) and\n" +
+            "            (filters.premium == FILTER_PREMIUM_ANY or (info.premium and filters.premium == FILTER_PREMIUM_YES) or\n" +
+            "                (not (info.premium) and filters.premium == FILTER_PREMIUM_NO)) then"
+          );
+          FS.writeFile("/modules/game_spelllist/spelllist.lua", sll);
+        }
+      } catch (err) {
+        console.warn("Failed to patch spelllist.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_actionbar/game_actionbar.lua").exists) {
+          var ab = FS.readFile("/modules/game_actionbar/game_actionbar.lua", { encoding: "utf8" });
+          ab = ab.replace(
+            "setupActionBar()\n        loadActionBar()",
+            "setupActionBar()\n        loadActionBar()\n        setActionBarVisible(true)"
+          );
+          var defaultActionBarPatch = [
+            "local function _otTranslateVocation(id)",
+            "    if id == 1 or id == 11 or id == 8 then return 8",
+            "    elseif id == 2 or id == 12 or id == 7 then return 7",
+            "    elseif id == 3 or id == 13 or id == 5 then return 5",
+            "    elseif id == 4 or id == 14 or id == 6 then return 6",
+            "    end",
+            "    return nil",
+            "end",
+            "local function _otBuildSpellHotkeys()",
+            "    local list = {}",
+            "    for i = 3, 12 do table.insert(list, 'F' .. i) end",
+            "    local prefixes = { 'Shift+F', 'Ctrl+F', 'Alt+F', 'Ctrl+Shift+F', 'Alt+Shift+F' }",
+            "    for _, p in ipairs(prefixes) do",
+            "        for i = 1, 12 do table.insert(list, p .. i) end",
+            "    end",
+            "    return list",
+            "end",
+            "local function _otFormatHotkeyLabel(hk)",
+            "    if type(hk) ~= 'string' then return '' end",
+            "    return hk:gsub('Shift', 'S'):gsub('Alt', 'A'):gsub('Ctrl', 'C'):gsub('+', '')",
+            "end",
+            "local function _otClearAllActionSlots()",
+            "    for idx = 1, maxSlots do",
+            "        local slotId = 'slot' .. idx",
+            "        clearSlotById(slotId)",
+            "        local sl = actionBarPanel:getChildById(slotId)",
+            "        if sl then",
+            "            sl.words = nil",
+            "            sl.itemId = nil",
+            "            sl.useType = nil",
+            "            sl.text = nil",
+            "            sl.parameter = nil",
+            "            sl.hotkey = nil",
+            "            pcall(function() sl:setItemId(0) end)",
+            "            pcall(function() sl:setImageSource('') end)",
+            "            pcall(function() sl:getChildById('text'):setText('') end)",
+            "            pcall(function() sl:setBorderWidth(0) end)",
+            "            sl:getChildById('key'):setText('')",
+            "        end",
+            "    end",
+            "end",
+            "local function _otGetDefaultPotions(vocId, playerLevel)",
+            "    local hpId = 266",
+            "    local mpId = 268",
+            "    if vocId and vocId >= 11 and vocId <= 18 and (playerLevel or 0) >= 400 then",
+            "        if vocId == 17 or vocId == 18 then",
+            "            hpId = 31227",
+            "        elseif vocId >= 11 and vocId <= 14 then",
+            "            mpId = 31228",
+            "        elseif vocId == 15 or vocId == 16 then",
+            "            hpId = 31229",
+            "        end",
+            "    end",
+            "    return hpId, mpId",
+            "end",
+            "local function _otHasVoc(vocs, id)",
+            "    if type(vocs) ~= 'table' then return false end",
+            "    for _, v in pairs(vocs) do",
+            "        if v == id then return true end",
+            "    end",
+            "    return false",
+            "end",
+            "function _otApplyDefaultActionBar(force)",
+            "    if not actionBarPanel then return false end",
+            "    local changed = false",
+            "    if force then",
+            "        unbindHotkeys()",
+            "        _otClearAllActionSlots()",
+            "        changed = true",
+            "    end",
+            "    local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)",
+            "    local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)",
+            "    local player = g_game.getLocalPlayer()",
+            "    local rawVoc = player and player:getVocation() or 0",
+            "    local playerLevel = player and (tonumber(player:getLevel()) or 0) or 0",
+            "    local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or _otTranslateVocation(rawVoc)",
+            "    local hpPotionId, mpPotionId = _otGetDefaultPotions(vocId, playerLevel)",
+            "    local s1 = actionBarPanel:getChildById('slot1')",
+            "    if s1 and (force or (not s1.itemId and not s1.words and not s1.text)) then",
+            "        s1.itemId = hpPotionId",
+            "        s1.useType = HOTKEY_USEONSELF",
+            "        s1.hotkey = (not force and s1.hotkey) or 'F1'",
+            "        s1:getChildById('key'):setText(_otFormatHotkeyLabel(s1.hotkey))",
+            "        loadObject(s1)",
+            "        changed = true",
+            "    end",
+            "    local s2 = actionBarPanel:getChildById('slot2')",
+            "    if s2 and (force or (not s2.itemId and not s2.words and not s2.text)) then",
+            "        s2.itemId = mpPotionId",
+            "        s2.useType = HOTKEY_USEONSELF",
+            "        s2.hotkey = (not force and s2.hotkey) or 'F2'",
+            "        s2:getChildById('key'):setText(_otFormatHotkeyLabel(s2.hotkey))",
+            "        loadObject(s2)",
+            "        changed = true",
+            "    end",
+            "    local hasCustom = false",
+            "    if not force then",
+            "        for idx = 3, maxSlots do",
+            "            local sl = actionBarPanel:getChildById('slot' .. idx)",
+            "            if sl and (sl.itemId or sl.words or sl.text) then",
+            "                hasCustom = true",
+            "                break",
+            "            end",
+            "        end",
+            "    end",
+            "    if not force and playerLevel <= 0 then",
+            "        if changed then saveActionBar() end",
+            "        return true, rawVoc, 0",
+            "    end",
+            "    local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or (vocId and { vocId } or {})",
+            "    local spellsCount = 0",
+            "    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId and vocId > 0 then",
+            "        local spells = {}",
+            "        for spellName, info in pairs(spellInfoRoot['Default']) do",
+            "            if info.vocations and info.words then",
+            "                local matched = false",
+            "                for _, av in ipairs(allowedVocs) do",
+            "                    if _otHasVoc(info.vocations, av) then matched = true; break end",
+            "                end",
+            "                local reqLevel = tonumber(info.level) or 0",
+            "                if matched and (playerLevel <= 0 or reqLevel <= playerLevel) then",
+            "                    table.insert(spells, { name = spellName, level = reqLevel, words = info.words })",
+            "                end",
+            "            end",
+            "        end",
+            "        table.sort(spells, function(a, b)",
+            "            if a.level ~= b.level then return a.level < b.level end",
+            "            return a.name < b.name",
+            "        end)",
+            "        spellsCount = #spells",
+            "        local hkList = _otBuildSpellHotkeys()",
+            "        local slotIdx = 3",
+            "        for _, sp in ipairs(spells) do",
+            "            if slotIdx > maxSlots then break end",
+            "            local sl = actionBarPanel:getChildById('slot' .. slotIdx)",
+            "            if sl and sp.words then",
+            "                sl.words = sp.words",
+            "                sl.itemId = 469",
+            "                sl:setItemId(469)",
+            "                sl.parameter = nil",
+            "                sl.hotkey = hkList[slotIdx - 2] or ''",
+            "                sl:getChildById('key'):setText(_otFormatHotkeyLabel(sl.hotkey))",
+            "                if spellsLib then",
+            "                    local ok = pcall(function()",
+            "                        local _, profile, sName = spellsLib.getSpellByWords(sp.words)",
+            "                        local iconId = tonumber(spellsLib.getClientId(sName or sp.name))",
+            "                        sl:setImageSource(spellsLib.getIconFileByProfile(profile or 'Default'))",
+            "                        sl:setImageClip(spellsLib.getImageClip(iconId or 1, profile or 'Default'))",
+            "                        sl:getChildById('text'):setText('')",
+            "                        sl:setBorderWidth(0)",
+            "                    end)",
+            "                    if not ok then",
+            "                        sl:getChildById('text'):setText(sp.words)",
+            "                    end",
+            "                end",
+            "                slotIdx = slotIdx + 1",
+            "                changed = true",
+            "            end",
+            "        end",
+            "    end",
+            "    if changed then",
+            "        saveActionBar()",
+            "    end",
+            "    return true, rawVoc, spellsCount",
+            "end",
+            "local _otConsoleFilterRegistered = false",
+            "function _otResetToClassDefault()",
+            "    if not g_game.isOnline() or not actionBarPanel then return false end",
+            "    local _, rawVoc, spellsCount = _otApplyDefaultActionBar(true)",
+            "    setupHotkeys()",
+            "    if modules.game_textmessage then",
+            "        if spellsCount > 0 then",
+            "            modules.game_textmessage.displayStatusMessage('Hotbar resetada e preenchida para sua classe e level.')",
+            "        else",
+            "            modules.game_textmessage.displayStatusMessage('Hotbar: vocacao=' .. tostring(rawVoc) .. ', magias=' .. tostring(spellsCount))",
+            "        end",
+            "    end",
+            "    return true",
+            "end",
+            "local function _otOnConsoleMessageFilter(message)",
+            "    local cmd = type(message) == 'string' and message:lower():match('^%s*(.-)%s*$') or ''",
+            "    if cmd == '!hotbar' or cmd == '!resethotbar' then",
+            "        _otResetToClassDefault()",
+            "        return true",
+            "    end",
+            "    return false",
+            "end",
+            "function _otRegisterConsoleFilter()",
+            "    if _otConsoleFilterRegistered then return end",
+            "    if modules.game_console and modules.game_console.addFilter then",
+            "        modules.game_console.addFilter(_otOnConsoleMessageFilter)",
+            "        _otConsoleFilterRegistered = true",
+            "    end",
+            "end",
+            "local function _otOnVocationChange()",
+            "    if actionBarPanel then",
+            "        _otApplyDefaultActionBar(false)",
+            "        setupHotkeys()",
+            "    end",
+            "end",
+            "function _otUnregisterConsoleFilter()",
+            "    if not _otConsoleFilterRegistered then return end",
+            "    if modules.game_console and modules.game_console.removeFilter then",
+            "        modules.game_console.removeFilter(_otOnConsoleMessageFilter)",
+            "    end",
+            "    _otConsoleFilterRegistered = false",
+            "end"
+          ].join("\n");
+          ab = ab.replace(
+            "function loadActionBar()",
+            function() { return defaultActionBarPatch + "\n\nfunction loadActionBar()"; }
+          );
+          ab = ab.replace(
+            "    setupHotkeys()\nend\n\nfunction setActionBarVisible",
+            "    _otApplyDefaultActionBar(false)\n    setupHotkeys()\nend\n\nfunction setActionBarVisible"
+          );
+          ab = ab.replace(
+            "function online()",
+            "function online()\n    _otRegisterConsoleFilter()\n    if Spells and Spells.registerSuperPromoListener then\n        Spells.registerSuperPromoListener('game_actionbar', _otOnVocationChange)\n    end\n    scheduleEvent(function() if g_game.isOnline() and actionBarPanel then _otApplyDefaultActionBar(false); setupHotkeys() end end, 1000)"
+          );
+          ab = ab.replace(
+            "function offline()",
+            "function offline()\n    _otUnregisterConsoleFilter()"
+          );
+          ab = ab.replace(
+            "function terminate()\n    actionBar:destroy()",
+            "function terminate()\n    _otUnregisterConsoleFilter()\n    actionBar:destroy()"
+          );
+          FS.writeFile("/modules/game_actionbar/game_actionbar.lua", ab);
+        }
+      } catch (err) {
+        console.warn("Failed to patch game_actionbar.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_console/console.lua").exists) {
+          var con = FS.readFile("/modules/game_console/console.lua", { encoding: "utf8" });
+          con = con.replace(
+            "defaultTab = addTab(tr('Local Chat'), true)",
+            "defaultTab = addTab(tr('Local Chat'), true)\n    if consoleTabBar and defaultTab then consoleTabBar:selectTab(defaultTab) end\n    scheduleEvent(function() if consoleTabBar and defaultTab then consoleTabBar:selectTab(defaultTab) end end, 500)"
+          );
+          FS.writeFile("/modules/game_console/console.lua", con);
+        }
+      } catch (err) {
+        console.warn("Failed to patch console.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_bottommenu/bottommenu.otui").exists) {
+          var bm = FS.readFile("/modules/client_bottommenu/bottommenu.otui", { encoding: "utf8" });
+          bm = bm.replace("text: OTClient Redemption", "text: " + String(cfg.serverName || "OTServer"));
+          FS.writeFile("/modules/client_bottommenu/bottommenu.otui", bm);
+        }
+      } catch (err) {
+        console.warn("Failed to patch bottommenu.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_textmessage/textmessage.otui").exists) {
+          var tm = [
+            "TextMessageLabel < UILabel",
+            "  font: verdana-11px-rounded",
+            "  text-align: center",
+            "  text-wrap: true",
+            "  text-auto-resize: false",
+            "  width: 420",
+            "  height: 20",
+            "  margin-bottom: 2",
+            "  visible: false",
+            "",
+            "Panel",
+            "  anchors.fill: gameMapPanel",
+            "  focusable: false",
+            "",
+            "  Panel",
+            "    id: centerTextMessagePanel",
+            "    layout:",
+            "      type: verticalBox",
+            "      fit-children: true",
+            "    width: 420",
+            "    anchors.centerIn: parent",
+            "",
+            "    TextMessageLabel",
+            "      id: highCenterLabel",
+            "    TextMessageLabel",
+            "      id: middleCenterLabel",
+            "    TextMessageLabel",
+            "      id: lowCenterLabel",
+            "",
+            "  TextMessageLabel",
+            "    id: privateLabel",
+            "    anchors.top: parent.top",
+            "    anchors.bottom: centerTextMessagePanel.top",
+            "    anchors.horizontalCenter: parent.horizontalCenter",
+            "    margin-top: 8",
+            "    width: 420",
+            "",
+            "  TextMessageLabel",
+            "    id: statusLabel",
+            "    anchors.bottom: parent.bottom",
+            "    anchors.horizontalCenter: parent.horizontalCenter",
+            "    width: 420",
+            "    margin-bottom: 6",
+            ""
+          ].join("\n");
+          FS.writeFile("/modules/game_textmessage/textmessage.otui", tm);
+        }
+      } catch (err) {
+        console.warn("Failed to patch textmessage.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_textmessage/textmessage.lua").exists) {
+          var tml = FS.readFile("/modules/game_textmessage/textmessage.lua", { encoding: "utf8" });
+          tml = tml.replace(
+            "        label:setVisible(true)",
+            "        label:setHeight(math.max(18, label:getTextSize().height + 4))\n        label:setVisible(true)"
+          );
+          FS.writeFile("/modules/game_textmessage/textmessage.lua", tml);
+        }
+      } catch (err) {
+        console.warn("Failed to patch textmessage.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_options/data_options.lua").exists) {
+          var dop = FS.readFile("/modules/client_options/data_options.lua", { encoding: "utf8" });
+          dop = dop.replace(/classicControl\s*=\s*false/, "classicControl                    = true");
+          dop = dop.replace(
+            /(showFps\s*=\s*\{\s*value\s*=\s*)false/,
+            "$1true"
+          );
+          dop = dop.replace(
+            /(showPing\s*=\s*\{\s*value\s*=\s*)false/,
+            "$1true"
+          );
+          dop = dop.replace(
+            /(backgroundFrameRate\s*=\s*\{\s*value\s*=\s*)201/,
+            "$160"
+          );
+          dop = dop.replace(
+            /(antialiasingMode\s*=\s*\{\s*value\s*=\s*)1/,
+            "$10"
+          );
+          dop = dop.replace(
+            /(floorFading\s*=\s*\{\s*value\s*=\s*)500/,
+            "$10"
+          );
+          dop = dop.replace(
+            /(preciseControl\s*=\s*\{\s*value\s*=\s*)false/,
+            "$1true"
+          );
+          FS.writeFile("/modules/client_options/data_options.lua", dop);
+        }
+      } catch (err) {
+        console.warn("Failed to patch data_options.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/client_options/options.lua").exists) {
+          var opt = FS.readFile("/modules/client_options/options.lua", { encoding: "utf8" });
+          opt = opt.replace(
+            "    configureCharacterCategories()\n    addEvent(setup)",
+            "    g_settings.set('enableAudio', false)\n    g_settings.set('enableMusicSound', false)\n    if not g_settings.getBoolean('classicControlMigrated', false) then\n        g_settings.set('classicControl', true)\n        g_settings.set('classicControlMigrated', true)\n    end\n    if not g_settings.getBoolean('webPerfMigratedV1', false) then\n        g_settings.set('backgroundFrameRate', 60)\n        g_settings.set('antialiasingMode', 0)\n        g_settings.set('floorFading', 0)\n        g_settings.set('preciseControl', true)\n        g_settings.set('optimizeFps', true)\n        g_settings.set('forceEffectOptimization', true)\n        g_settings.set('webPerfMigratedV1', true)\n    end\n    configureCharacterCategories()\n    addEvent(setup)"
+          );
+          FS.writeFile("/modules/client_options/options.lua", opt);
+        }
+      } catch (err) {
+        console.warn("Failed to patch options.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/data/styles/10-windows.otui").exists) {
+          var winOtui = FS.readFile("/data/styles/10-windows.otui", { encoding: "utf8" });
+          winOtui = winOtui
+            .replace("size: 200 200", "size: 236 207")
+            .replace("color: #dfdfdf", "color: #AFAFAF")
+            .replace("text-offset: 0 6", "text-offset: 0 2")
+            .replace("image-border: 6", "image-border: 4")
+            .replace("image-border-top: 27", "image-border-top: 17")
+            .replace("padding-top: 36", "padding-top: 25");
+          FS.writeFile("/data/styles/10-windows.otui", winOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch 10-windows.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/data/styles/30-miniwindow.otui").exists) {
+          var mwOtui = FS.readFile("/data/styles/30-miniwindow.otui", { encoding: "utf8" });
+          mwOtui = mwOtui
+            .replace("text-offset: 24 5", "text-offset: 24 2")
+            .replace("image-border-top: 23", "image-border-top: 20")
+            .replace("&minimizedHeight: 24", "&minimizedHeight: 20")
+            .replace("color: #909090", "color: #9F9F9F")
+            .replace("margin-top: 5\n    margin-right: 5", "margin-top: 2\n    margin-right: 4")
+            .replace("step: 14\n    margin-top: 22", "step: 14\n    margin-top: 19")
+            .replace("margin-bottom: 3\n  margin-top: 22", "margin-bottom: 3\n  margin-top: 19");
+          FS.writeFile("/data/styles/30-miniwindow.otui", mwOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch 30-miniwindow.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/data/styles/20-popupmenus.otui").exists) {
+          var pmOtui = FS.readFile("/data/styles/20-popupmenus.otui", { encoding: "utf8" });
+          pmOtui = pmOtui.replace(/image-source: \/images\/ui\/3pixel_frame_borderimage/g, "image-source: /images/ui/menubox");
+          FS.writeFile("/data/styles/20-popupmenus.otui", pmOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch 20-popupmenus.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_interface/gameinterface.otui").exists) {
+          var giOtui = FS.readFile("/modules/game_interface/gameinterface.otui", { encoding: "utf8" });
+          giOtui = giOtui
+            .replace("GameSidePanel < UIMiniWindowContainer\n  image-source: /images/ui/2pixel_up_frame_borderimage", "GameSidePanel < UIMiniWindowContainer\n  image-source: /images/ui/panel_side")
+            .replace("GameBottomPanel < Panel\n  image-source: /images/ui/background_dark\n  image-repeated: true", "GameBottomPanel < Panel\n  image-source: /images/ui/panel_bottom\n  image-border: 7");
+          FS.writeFile("/modules/game_interface/gameinterface.otui", giOtui);
+        }
+      } catch (err) {
+        console.warn("Failed to patch gameinterface.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_modaldialog/modaldialog.lua").exists) {
+          var md = FS.readFile("/modules/game_modaldialog/modaldialog.lua", { encoding: "utf8" });
+          md = md.replace(
+            "    local horizontalPadding = modalDialog:getPaddingLeft() + modalDialog:getPaddingRight()\n" +
+            "    buttonsWidth = buttonsWidth + horizontalPadding\n\n" +
+            "    modalDialog:setWidth(math.min(modalDialog.maximumWidth,\n" +
+            "                                  math.max(buttonsWidth, messageLabel:getWidth(), modalDialog.minimumWidth)))\n" +
+            "    messageLabel:setWidth(math.min(modalDialog.maximumWidth,\n" +
+            "                                   math.max(buttonsWidth, messageLabel:getWidth(), modalDialog.minimumWidth)) -\n" +
+            "                              horizontalPadding)\n" +
+            "    modalDialog:setHeight(modalDialog:getHeight() + additionalHeight + messageLabel:getHeight() - 8)",
+            "    local horizontalPadding = modalDialog:getPaddingLeft() + modalDialog:getPaddingRight()\n" +
+            "    buttonsWidth = buttonsWidth + horizontalPadding\n" +
+            "    local maxChoiceWidth = 0\n" +
+            "    for _, child in ipairs(choiceList:getChildren()) do\n" +
+            "        local cw = child:getTextSize().width + horizontalPadding + 28\n" +
+            "        if cw > maxChoiceWidth then maxChoiceWidth = cw end\n" +
+            "    end\n" +
+            "    local targetWidth = math.min(modalDialog.maximumWidth, math.max(buttonsWidth, messageLabel:getWidth() + horizontalPadding, maxChoiceWidth, modalDialog.minimumWidth))\n" +
+            "    modalDialog:setWidth(targetWidth)\n" +
+            "    messageLabel:setWidth(targetWidth - horizontalPadding)\n" +
+            "    messageLabel:setText(message)\n" +
+            "    local wrappedHeight = math.max(messageLabel:getHeight(), messageLabel:getTextSize().height)\n" +
+            "    modalDialog:setHeight(modalDialog:getHeight() + additionalHeight + wrappedHeight + 6)"
+          );
+          FS.writeFile("/modules/game_modaldialog/modaldialog.lua", md);
+        }
+      } catch (err) {
+        console.warn("Failed to patch modaldialog.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_console/console.otui").exists) {
+          var cot = FS.readFile("/modules/game_console/console.otui", { encoding: "utf8" });
+          cot = cot.replace(
+            "ConsoleTabBarButton < UIButton\n" +
+            "  size: 96 18\n" +
+            "  image-source: /images/ui/console_button\n" +
+            "  image-clip: 0 18 96 18\n" +
+            "  color: #7f7f7fff\n" +
+            "  font: verdana-11px-rounded\n" +
+            "  &ignoreTextResize: true\n" +
+            "  anchors.top: parent.top\n" +
+            "  anchors.left: parent.left\n" +
+            "  padding: 5",
+            "ConsoleTabBarButton < UIButton\n" +
+            "  height: 18\n" +
+            "  width: 96\n" +
+            "  image-source: /images/ui/console_button\n" +
+            "  image-clip: 0 18 96 18\n" +
+            "  image-border: 6\n" +
+            "  color: #7f7f7fff\n" +
+            "  font: verdana-11px-rounded\n" +
+            "  text-horizontal-auto-resize: true\n" +
+            "  anchors.top: parent.top\n" +
+            "  anchors.left: parent.left\n" +
+            "  padding-left: 10\n" +
+            "  padding-right: 10"
+          );
+          FS.writeFile("/modules/game_console/console.otui", cot);
+        }
+      } catch (err) {
+        console.warn("Failed to patch console.otui:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/ui/uiminimap.lua").exists) {
+          var mm = FS.readFile("/modules/gamelib/ui/uiminimap.lua", { encoding: "utf8" });
+          var minimapWalkPatch = [
+            "local _mmMaxDist = 250",
+            "local _mmMaxComplexity = 12000",
+            "local _mmSegmentSteps = 80",
+            "local _mmRepathAt = 15",
+            "local _mmLastPathAt = 0",
+            "local _mmActiveWalk = nil",
+            "local _mmWalkHooked = false",
+            "local _mmDirDelta = {",
+            "    [North] = { 0, -1 },",
+            "    [East] = { 1, 0 },",
+            "    [South] = { 0, 1 },",
+            "    [West] = { -1, 0 },",
+            "    [NorthEast] = { 1, -1 },",
+            "    [SouthEast] = { 1, 1 },",
+            "    [SouthWest] = { -1, 1 },",
+            "    [NorthWest] = { -1, -1 }",
+            "}",
+            "local function _mmClearWalk() _mmActiveWalk = nil end",
+            "_G._otClearMinimapWalk = _mmClearWalk",
+            "local function _mmNow()",
+            "    return (g_clock and g_clock.millis) and g_clock.millis() or 0",
+            "end",
+            "local function _mmSliceDirs(dirs, maxSteps)",
+            "    if not dirs or #dirs == 0 then return nil end",
+            "    local limit = math.min(#dirs, maxSteps)",
+            "    if #dirs <= limit then return dirs end",
+            "    local seg = {}",
+            "    for i = 1, limit do seg[i] = dirs[i] end",
+            "    return seg",
+            "end",
+            "local function _mmFindPathSafe(startPos, destPos, maxComplexity)",
+            "    if not startPos or not destPos or startPos.z ~= destPos.z then",
+            "        return nil, PathFindResults and PathFindResults.Impossible or 2, destPos",
+            "    end",
+            "    if not g_map or not g_map.findPath then",
+            "        return nil, PathFindResults and PathFindResults.NoWay or 4, destPos",
+            "    end",
+            "    local flags = 7",
+            "    if PathFindFlags then",
+            "        flags = (PathFindFlags.AllowNullTiles or 1) + (PathFindFlags.AllowCreatures or 2) + (PathFindFlags.AllowNonPathable or 4)",
+            "    end",
+            "    local dirs, result = g_map.findPath(startPos, destPos, maxComplexity or _mmMaxComplexity, flags)",
+            "    local okCode = PathFindResults and PathFindResults.Ok or 0",
+            "    local impCode = PathFindResults and PathFindResults.Impossible or 2",
+            "    if result == okCode and dirs and #dirs > 0 then",
+            "        return dirs, result, destPos",
+            "    end",
+            "    if result == impCode then",
+            "        local adj = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }",
+            "        local adjComp = math.min(maxComplexity or _mmMaxComplexity, 6000)",
+            "        for _, off in ipairs(adj) do",
+            "            local alt = { x = destPos.x + off[1], y = destPos.y + off[2], z = destPos.z }",
+            "            local aDirs, aRes = g_map.findPath(startPos, alt, adjComp, flags)",
+            "            if aRes == okCode and aDirs and #aDirs > 0 then",
+            "                return aDirs, aRes, alt",
+            "            end",
+            "        end",
+            "    end",
+            "    return nil, result, destPos",
+            "end",
+            "local function _mmOnPosChange(player, newPos, oldPos)",
+            "    if not _mmActiveWalk or not newPos then return end",
+            "    local now = _mmNow()",
+            "    if _mmActiveWalk.lastStepAt > 0 and (now - _mmActiveWalk.lastStepAt) > 5000 then",
+            "        _mmActiveWalk = nil",
+            "        return",
+            "    end",
+            "    local dest = _mmActiveWalk.dest",
+            "    if newPos.z ~= dest.z or Position.distance(newPos, dest) <= 1 then",
+            "        _mmActiveWalk = nil",
+            "        return",
+            "    end",
+            "    if oldPos then",
+            "        if Position.distance(newPos, oldPos) > 1 then",
+            "            _mmActiveWalk = nil",
+            "            return",
+            "        end",
+            "        if _mmActiveWalk.stepIdx > 2 then",
+            "            local expectedDir = _mmActiveWalk.dirs[_mmActiveWalk.stepIdx]",
+            "            local delta = expectedDir ~= nil and _mmDirDelta[expectedDir] or nil",
+            "            if not delta or (newPos.x - oldPos.x) ~= delta[1] or (newPos.y - oldPos.y) ~= delta[2] then",
+            "                _mmActiveWalk = nil",
+            "                return",
+            "            end",
+            "        end",
+            "    end",
+            "    _mmActiveWalk.stepIdx = _mmActiveWalk.stepIdx + 1",
+            "    _mmActiveWalk.lastStepAt = now",
+            "    local remainingInSeg = #_mmActiveWalk.dirs - _mmActiveWalk.stepIdx + 1",
+            "    if remainingInSeg <= _mmRepathAt then",
+            "        if now > 0 and (now - _mmLastPathAt) < 400 then return end",
+            "        _mmLastPathAt = now",
+            "        local dirs, _, actualDest = _mmFindPathSafe(newPos, dest, _mmMaxComplexity)",
+            "        if dirs and #dirs > 0 then",
+            "            local seg = _mmSliceDirs(dirs, _mmSegmentSteps)",
+            "            if #dirs > _mmSegmentSteps then",
+            "                _mmActiveWalk = { dest = { x = actualDest.x, y = actualDest.y, z = actualDest.z }, dirs = seg, stepIdx = 1, lastStepAt = now }",
+            "            else",
+            "                _mmActiveWalk = nil",
+            "            end",
+            "            g_game.autoWalk(seg, newPos)",
+            "        else",
+            "            _mmActiveWalk = nil",
+            "        end",
+            "    end",
+            "end",
+            "local function _mmEnsureHooks()",
+            "    if _mmWalkHooked then return end",
+            "    _mmWalkHooked = true",
+            "    connect(LocalPlayer, { onPositionChange = _mmOnPosChange, onAutoWalkFail = _mmClearWalk })",
+            "    connect(g_game, { onGameEnd = _mmClearWalk })",
+            "end",
+            "local function _mmStartAutoWalk(player, mapPos)",
+            "    if not player or not mapPos then return false end",
+            "    local playerPos = player:getPosition()",
+            "    if not playerPos then return false end",
+            "    if playerPos.z ~= mapPos.z or Position.distance(playerPos, mapPos) > _mmMaxDist then",
+            "        modules.game_textmessage.displayStatusMessage(tr('Destination is out of range.'))",
+            "        return false",
+            "    end",
+            "    if playerPos.x == mapPos.x and playerPos.y == mapPos.y then return true end",
+            "    local now = _mmNow()",
+            "    if now > 0 and (now - _mmLastPathAt) < 200 then return true end",
+            "    _mmLastPathAt = now",
+            "    _mmEnsureHooks()",
+            "    _mmClearWalk()",
+            "    player:stopAutoWalk()",
+            "    local dirs, result, actualDest = _mmFindPathSafe(playerPos, mapPos, _mmMaxComplexity)",
+            "    if dirs and #dirs > 0 then",
+            "        local seg = _mmSliceDirs(dirs, _mmSegmentSteps)",
+            "        if #dirs > _mmSegmentSteps then",
+            "            _mmActiveWalk = { dest = { x = actualDest.x, y = actualDest.y, z = actualDest.z }, dirs = seg, stepIdx = 1, lastStepAt = now }",
+            "        end",
+            "        g_game.autoWalk(seg, playerPos)",
+            "        return true",
+            "    end",
+            "    local tooFarCode = PathFindResults and PathFindResults.TooFar or 3",
+            "    if result == tooFarCode then",
+            "        modules.game_textmessage.displayStatusMessage(tr('Destination is out of range.'))",
+            "    else",
+            "        modules.game_textmessage.displayStatusMessage(tr('There is no way.'))",
+            "    end",
+            "    return false",
+            "end"
+          ].join("\n");
+          mm = minimapWalkPatch + "\n" + mm
+            .replace(
+              "        if Position.distance(player:getPosition(), widget.pos) > 250 then\n" +
+              "            modules.game_textmessage.displayStatusMessage(tr('Destination is out of range.'))\n" +
+              "            return false\n" +
+              "        end\n\n" +
+              "        if widget:getParent().autowalk then\n" +
+              "            player:autoWalk(widget.pos)\n" +
+              "        end",
+              "        if widget:getParent().autowalk then\n" +
+              "            return _mmStartAutoWalk(player, widget.pos)\n" +
+              "        end"
+            )
+            .replace(
+              "        if Position.distance(player:getPosition(), mapPos) > 250 then\n" +
+              "            modules.game_textmessage.displayStatusMessage(tr('Destination is out of range.'))\n" +
+              "            return false\n" +
+              "        end\n\n" +
+              "        if self.autowalk then\n" +
+              "            player:autoWalk(mapPos)\n" +
+              "        end",
+              "        if self.autowalk then\n" +
+              "            return _mmStartAutoWalk(player, mapPos)\n" +
+              "        end"
+            );
+          FS.writeFile("/modules/gamelib/ui/uiminimap.lua", mm);
+        }
+      } catch (err) {
+        console.warn("Failed to patch uiminimap.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_interface/gameinterface.lua").exists) {
+          var gi = FS.readFile("/modules/game_interface/gameinterface.lua", { encoding: "utf8" });
+          var giWalkPatch = [
+            "local _giLastAutoWalkAt = 0",
+            "local function _giDirFromDelta(dx, dy)",
+            "    if dx == 0 and dy == -1 then return North",
+            "    elseif dx == 1 and dy == 0 then return East",
+            "    elseif dx == 0 and dy == 1 then return South",
+            "    elseif dx == -1 and dy == 0 then return West",
+            "    elseif dx == 1 and dy == -1 then return NorthEast",
+            "    elseif dx == 1 and dy == 1 then return SouthEast",
+            "    elseif dx == -1 and dy == 1 then return SouthWest",
+            "    elseif dx == -1 and dy == -1 then return NorthWest",
+            "    end",
+            "    return nil",
+            "end",
+            "local function _giStartAutoWalk(player, destPos)",
+            "    if _G._otClearMinimapWalk then _G._otClearMinimapWalk() end",
+            "    if not player or not destPos then return false end",
+            "    local playerPos = player:getPosition()",
+            "    if not playerPos or playerPos.z ~= destPos.z then return false end",
+            "    local dx = destPos.x - playerPos.x",
+            "    local dy = destPos.y - playerPos.y",
+            "    if dx == 0 and dy == 0 then return true end",
+            "    local stepDir = _giDirFromDelta(dx, dy)",
+            "    if stepDir ~= nil then",
+            "        g_game.walk(stepDir, true)",
+            "        return true",
+            "    end",
+            "    local now = (g_clock and g_clock.millis) and g_clock.millis() or 0",
+            "    if now > 0 and (now - _giLastAutoWalkAt) < 120 then return true end",
+            "    _giLastAutoWalkAt = now",
+            "    if not g_map or not g_map.findPath then return false end",
+            "    local flags = PathFindFlags and (PathFindFlags.AllowNullTiles or 1) or 1",
+            "    local okCode = PathFindResults and PathFindResults.Ok or 0",
+            "    local impCode = PathFindResults and PathFindResults.Impossible or 2",
+            "    local dirs, result = g_map.findPath(playerPos, destPos, 2500, flags)",
+            "    if result == okCode and dirs and #dirs > 0 then",
+            "        g_game.autoWalk(dirs, playerPos)",
+            "        return true",
+            "    end",
+            "    if result == impCode then",
+            "        local adj = { { 0, -1 }, { 1, 0 }, { 0, 1 }, { -1, 0 } }",
+            "        for _, off in ipairs(adj) do",
+            "            local alt = { x = destPos.x + off[1], y = destPos.y + off[2], z = destPos.z }",
+            "            if alt.x == playerPos.x and alt.y == playerPos.y then return true end",
+            "            local aDirs, aRes = g_map.findPath(playerPos, alt, 1200, flags)",
+            "            if aRes == okCode and aDirs and #aDirs > 0 then",
+            "                g_game.autoWalk(aDirs, playerPos)",
+            "                return true",
+            "            end",
+            "        end",
+            "    end",
+            "    if modules.game_textmessage then",
+            "        modules.game_textmessage.displayFailureMessage(tr('There is no way.'))",
+            "    end",
+            "    return false",
+            "end"
+          ].join("\n");
+          gi = giWalkPatch + "\n" + gi.replace(
+            "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        player:autoWalk(autoWalkPos)",
+            "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        _giStartAutoWalk(player, autoWalkPos)"
+          );
+          FS.writeFile("/modules/game_interface/gameinterface.lua", gi);
+        }
+      } catch (err) {
+        console.warn("Failed to patch gameinterface.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_battle/battle.lua").exists) {
+          var bat = FS.readFile("/modules/game_battle/battle.lua", { encoding: "utf8" });
+          bat = "local _otBattleRebuildEvent = nil\nlocal function _otScheduleBattleRebuild()\n    if _otBattleRebuildEvent then return end\n    _otBattleRebuildEvent = scheduleEvent(function()\n        _otBattleRebuildEvent = nil\n        if g_game.isOnline() and checkCreatures then checkCreatures() end\n    end, 250)\nend\n" + bat;
+          bat = bat.replace(
+            "                    local mob = battleButton.creature or g_map.getCreatureById(v.id)\n                    local newDistance = getDistanceBetween(newPos, mob:getPosition())\n                    if oldDistance ~= newDistance then\n                        v.distance = newDistance\n                        battleButton.data.distance = newDistance\n                    end",
+            "                    local mob = battleButton and (battleButton.creature or g_map.getCreatureById(v.id))\n                    local mobPos = mob and mob:getPosition()\n                    if mobPos then\n                        local newDistance = getDistanceBetween(newPos, mobPos)\n                        if oldDistance ~= newDistance then\n                            v.distance = newDistance\n                            battleButton.data.distance = newDistance\n                        end\n                    end"
+          );
+          bat = bat.replace(
+            "                        else\n                            assert(index ~= nil,\n                                'Not able to update Position Change. Creature: ' .. creature:getName() .. ' id ' ..\n                                    creatureId .. ' not found in binary search using ' .. sortType .. ' to find value ' ..\n                                    oldDistance .. '.\\n')\n                        end",
+            "                        else\n                            _otScheduleBattleRebuild()\n                        end"
+          );
+          bat = bat.replace(
+            "            else\n                assert(index ~= nil,\n                    'Not able to update HealthPercent Change. Creature: id ' .. creatureId ..\n                        ' not found in binary search using ' .. sortType .. ' to find value ' .. oldHealthPercent .. '.')\n            end",
+            "            else\n                _otScheduleBattleRebuild()\n            end"
+          );
+          FS.writeFile("/modules/game_battle/battle.lua", bat);
+        }
+      } catch (err) {
+        console.warn("Failed to patch battle.lua:", err);
+      }
+      try {
+        if (autoLootAssets["autoloot.otmod"] && autoLootAssets["autoloot.otui"] && autoLootAssets["autoloot.lua"]) {
+          FS.mkdirTree("/modules/game_autoloot");
+          autoLootFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_autoloot/" + name, autoLootAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_features/features.lua").exists) {
+            var feat = FS.readFile("/modules/game_features/features.lua", { encoding: "utf8" });
+            if (feat.indexOf("if GameExtendedOpcode then") === -1) {
+              feat = feat.replace(/--\s*g_game\.enableFeature\(GameExtendedOpcode\)/g, "if GameExtendedOpcode then g_game.enableFeature(GameExtendedOpcode) end");
+              if (feat.indexOf("g_game.enableFeature(GameExtendedOpcode)") === -1) {
+                if (feat.indexOf("g_game.resetFeatures()") !== -1) {
+                  feat = feat.replace("g_game.resetFeatures()", "g_game.resetFeatures()\n    if GameExtendedOpcode then g_game.enableFeature(GameExtendedOpcode) end");
+                } else {
+                  feat = feat.replace("g_game.enableFeature(GameFormatCreatureName)", "g_game.enableFeature(GameFormatCreatureName)\n        if GameExtendedOpcode then g_game.enableFeature(GameExtendedOpcode) end");
+                }
+              }
+              FS.writeFile("/modules/game_features/features.lua", feat);
+            }
+          }
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod.indexOf("game_autoloot") === -1) {
+              imod = imod.replace("- game_imbuing", "- game_imbuing\n    - game_autoloot");
+              FS.writeFile("/modules/game_interface/interface.otmod", imod);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_autoloot module:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_buttons/buttons.lua").exists) {
+          var bl = FS.readFile("/modules/game_buttons/buttons.lua", { encoding: "utf8" });
+          bl = bl.replace(
+            "function updateOrder()",
+            "function updateOrder()\n  if not contentsPanel or not contentsPanel.buttons then return end"
+          );
+          bl = bl.replace(
+            "if visibleCount > 6 and buttonsWindow:getHeight() < 30 then\n    buttonsWindow:setHeight(buttonsWindow:getHeight() + 22)\n   end",
+            "local rows = math.max(1, math.ceil(visibleCount / 6))\n   local desiredHeight = 4 + (rows * 22)\n   if buttonsWindow:getHeight() < desiredHeight then\n    buttonsWindow:setHeight(desiredHeight)\n   end"
+          );
+          FS.writeFile("/modules/game_buttons/buttons.lua", bl);
+        }
+      } catch (err) {
+        console.warn("Failed to patch game_buttons/buttons.lua:", err);
+      }
+
+      try {
+        if (huntAnalyserIconBytes) {
+          FS.mkdirTree("/data/images/topbuttons");
+          FS.writeFile("/data/images/topbuttons/analyzers.png", huntAnalyserIconBytes);
+        }
+        if (huntAnalyserAssets["huntanalyser.otmod"] && huntAnalyserAssets["huntanalyser.otui"] && huntAnalyserAssets["huntanalyser.lua"]) {
+          FS.mkdirTree("/modules/game_huntanalyser");
+          huntAnalyserFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_huntanalyser/" + name, huntAnalyserAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod2 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod2.indexOf("game_huntanalyser") === -1) {
+              imod2 = imod2.replace("- game_autoloot", "- game_autoloot\n    - game_huntanalyser");
+              FS.writeFile("/modules/game_interface/interface.otmod", imod2);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_huntanalyser module:", err);
+      }
+
+      try {
+        var spImgKeys = Object.keys(superPromoImages);
+        if (spImgKeys.length > 0) {
+          FS.mkdirTree("/data/images/superpromotion");
+          spImgKeys.forEach(function(name) {
+            if (superPromoImages[name]) {
+              FS.writeFile("/data/images/superpromotion/" + name, superPromoImages[name]);
+            }
+          });
+        }
+        if (superPromoAssets["superpromotion.otmod"] && superPromoAssets["superpromotion.otui"] && superPromoAssets["superpromotion.lua"]) {
+          FS.mkdirTree("/modules/game_superpromotion");
+          superPromoFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_superpromotion/" + name, superPromoAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod3 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod3.indexOf("game_superpromotion") === -1) {
+              if (imod3.indexOf("game_huntanalyser") !== -1) {
+                imod3 = imod3.replace("- game_huntanalyser", "- game_huntanalyser\n    - game_superpromotion");
+              } else {
+                imod3 = imod3.replace("- game_imbuing", "- game_imbuing\n    - game_superpromotion");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imod3);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_superpromotion module:", err);
+      }
+
+      try {
+        if (hiddenPowersIconBytes) {
+          FS.mkdirTree("/data/images/topbuttons");
+          FS.writeFile("/data/images/topbuttons/hiddenpowers.png", hiddenPowersIconBytes);
+        }
+        if (hiddenPowersAssets["hiddenpowers.otmod"] && hiddenPowersAssets["hiddenpowers.otui"] && hiddenPowersAssets["hiddenpowers.lua"]) {
+          FS.mkdirTree("/modules/game_hiddenpowers");
+          hiddenPowersFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_hiddenpowers/" + name, hiddenPowersAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod4 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod4.indexOf("game_hiddenpowers") === -1) {
+              if (imod4.indexOf("game_cyclopedia") !== -1) {
+                imod4 = imod4.replace("- game_cyclopedia", "- game_cyclopedia\n    - game_hiddenpowers");
+              } else if (imod4.indexOf("game_shaders") !== -1) {
+                imod4 = imod4.replace("- game_shaders", "- game_shaders\n    - game_hiddenpowers");
+              } else if (imod4.indexOf("game_superpromotion") !== -1) {
+                imod4 = imod4.replace("- game_superpromotion", "- game_superpromotion\n    - game_hiddenpowers");
+              } else if (imod4.indexOf("game_huntanalyser") !== -1) {
+                imod4 = imod4.replace("- game_huntanalyser", "- game_huntanalyser\n    - game_hiddenpowers");
+              } else {
+                imod4 = imod4.replace("- game_imbuing", "- game_imbuing\n    - game_hiddenpowers");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imod4);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_hiddenpowers module:", err);
+      }
+    }
+
+    function startGame() {
+      if (gameStarted) return;
+      gameStarted = true;
+      document.getElementById("title-text").textContent = "";
+      patchVirtualFiles();
+      callMain();
+      canvas.focus();
+
+      document.addEventListener("touchstart", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchmove", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchend", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("keydown", function(e) {
+        if (e.code === "NumpadEnter") {
+          e.preventDefault();
+          if (e.repeat) return;
+          var downEv = new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true });
+          window.dispatchEvent(downEv);
+          return;
+        }
+        if (e.key === "Enter" && e.repeat) {
+          e.preventDefault();
+          return;
+        }
+        if (/^F([1-9]|1[0-2])$/.test(e.key) || e.key === "Alt" || e.key === "Tab" || e.key === "Backspace" ||
+            e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+        }
+        if (e.ctrlKey && !e.altKey && !e.metaKey) {
+          var k = e.key.toLowerCase();
+          if ("kglhpsfmbodiuqe".indexOf(k) !== -1) {
+            e.preventDefault();
+          }
+        }
+      });
+      canvas.addEventListener("wheel", function(e) {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      document.addEventListener("keyup", function(e) {
+        if (e.code === "NumpadEnter") {
+          e.preventDefault();
+          var upEv = new KeyboardEvent("keyup", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true });
+          window.dispatchEvent(upEv);
+        }
+      });
+    }
+
+    var _idbfsSyncing = false;
+    function syncUserFsSafe() {
+      if (_idbfsSyncing || typeof FS === "undefined" || !FS.syncfs) return;
+      _idbfsSyncing = true;
+      try {
+        FS.syncfs(false, function(err) {
+          _idbfsSyncing = false;
+          if (err) console.warn("[WebClient] IDBFS sync error:", err);
+        });
+      } catch (e) {
+        _idbfsSyncing = false;
+      }
+    }
+
+    var _desyncHits = 0;
+    var _desyncLastAt = 0;
+    var _desyncHideTimer = null;
+    function checkProtocolDesyncMessage(text) {
+      if (!text) return;
+      if (text.indexOf("parseCreatureMove: no creature found") !== -1 ||
+          text.indexOf("invalid checksum") !== -1) {
+        var now = Date.now();
+        if (now - _desyncLastAt > 8000) _desyncHits = 0;
+        _desyncLastAt = now;
+        _desyncHits++;
+        if (_desyncHits >= 2) {
+          var statusEl = document.getElementById("title-text");
+          if (statusEl) {
+            statusEl.textContent = "Dessincronização detectada. Use Ctrl+L para relogar rapidamente se a câmera travar.";
+            if (_desyncHideTimer) clearTimeout(_desyncHideTimer);
+            _desyncHideTimer = setTimeout(function() {
+              if (statusEl.textContent.indexOf("Dessincronização") === 0) {
+                statusEl.textContent = "";
+              }
+            }, 8000);
+          }
+        }
+      }
+    }
+
+    var _crashShown = false;
+    function handleWasmCrash(text) {
+      if (_crashShown || !text) return;
+      if (!/memory access out of bounds|unreachable|pthread exception|worker sent an error/i.test(text)) return;
+      _crashShown = true;
+      try { syncUserFsSafe(); } catch (e) {}
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "O cliente travou inesperadamente. Recarregando em 5s...";
+      }
+      setTimeout(function() { window.location.reload(); }, 5000);
+    }
+
+    var Module = {
+      locateFile: function(path) {
+        var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
+        return window.location.origin + base + "/" + path;
+      },
+      websocket: {
+        url: function(addr, port) {
+          var wsProto = window.location.protocol === "https:" ? "wss://" : "ws://";
+          return wsProto + window.location.host + "/ws/" + port;
+        },
+        subprotocol: "binary"
+      },
+      preRun: [
+        function() {
+          addRunDependency("syncfs");
+          if (!FS.analyzePath("/user").exists) {
+            FS.mkdir("/user");
+          }
+          FS.mount(IDBFS, {}, "/user");
+          FS.syncfs(true, function(err) {
+            if (err) Module.printErr(err);
+            try {
+              var umm = FS.analyzePath("/user/minimap.otmm");
+              if (umm.exists) {
+                var head = FS.readFile("/user/minimap.otmm", { encoding: "binary" });
+                if (!head || head.length < 22 || head[0] !== 79 || head[1] !== 84 || head[2] !== 77 || head[3] !== 77) {
+                  FS.unlink("/user/minimap.otmm");
+                }
+              }
+            } catch (e) {}
+            removeRunDependency("syncfs");
+          });
+          setInterval(syncUserFsSafe, 30000);
+          document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "hidden") syncUserFsSafe();
+          });
+          window.addEventListener("pagehide", syncUserFsSafe);
+        },
+        function() {
+          addRunDependency("custom_bg");
+          fetch("background.png?v=" + WEB_ASSET_VER)
+            .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+            .then(function(buf) {
+              if (buf) customBgBytes = new Uint8Array(buf);
+              removeRunDependency("custom_bg");
+            })
+            .catch(function() { removeRunDependency("custom_bg"); });
+        },
+        function() {
+          addRunDependency("default_spells_png");
+          fetch("images/game/spells/defaultspells.png?v=" + WEB_ASSET_VER)
+            .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+            .then(function(buf) {
+              if (buf) defaultSpellsPngBytes = new Uint8Array(buf);
+              removeRunDependency("default_spells_png");
+            })
+            .catch(function() { removeRunDependency("default_spells_png"); });
+        },
+        function() {
+          addRunDependency("custom_font");
+          fetch("verdana-11px-rounded_cp1252.png?v=" + WEB_ASSET_VER)
+            .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+            .then(function(buf) {
+              if (buf) customFontBytes = new Uint8Array(buf);
+              removeRunDependency("custom_font");
+            })
+            .catch(function() { removeRunDependency("custom_font"); });
+        },
+        function() {
+          addRunDependency("retro_ui");
+          Promise.all(retroUiFiles.map(function(name) {
+            return fetch("retro/images/ui/" + name + "?v=" + WEB_ASSET_VER)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) retroUiAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("retro_ui");
+          });
+        },
+        function() {
+          addRunDependency("autoloot_mod");
+          Promise.all(autoLootFiles.map(function(name) {
+            return fetch("modules/game_autoloot/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) autoLootAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("autoloot_mod");
+          });
+        },
+        function() {
+          addRunDependency("huntanalyser_mod");
+          Promise.all(huntAnalyserFiles.map(function(name) {
+            return fetch("modules/game_huntanalyser/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) huntAnalyserAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }).concat([
+            fetch("analyzers.png?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) huntAnalyserIconBytes = new Uint8Array(buf);
+              })
+              .catch(function() {})
+          ])).then(function() {
+            removeRunDependency("huntanalyser_mod");
+          });
+        },
+        function() {
+          addRunDependency("superpromotion_mod");
+          Promise.all(superPromoFiles.map(function(name) {
+            return fetch("modules/game_superpromotion/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) superPromoAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }).concat(superPromoImageFiles.map(function(name) {
+            return fetch("images/superpromotion/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) superPromoImages[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }))).then(function() {
+            removeRunDependency("superpromotion_mod");
+          });
+        },
+        function() {
+          addRunDependency("hiddenpowers_mod");
+          Promise.all(hiddenPowersFiles.map(function(name) {
+            return fetch("modules/game_hiddenpowers/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) hiddenPowersAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          }).concat([
+            fetch("hiddenpowers.png?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) hiddenPowersIconBytes = new Uint8Array(buf);
+              })
+              .catch(function() {})
+          ])).then(function() {
+            removeRunDependency("hiddenpowers_mod");
+          });
+        },
+        function() {
+          FS.mkdirTree("/data/things/" + (cfg.clientVersion || 1100));
+          var ver = cfg.clientVersion || 1100;
+          FS.createPreloadedFile("/data/things/" + ver, "Tibia.dat", "things/" + ver + "/Tibia.dat?v=" + WEB_ASSET_VER, true, false);
+          FS.createPreloadedFile("/data/things/" + ver, "Tibia.spr", "things/" + ver + "/Tibia.spr?v=" + WEB_ASSET_VER, true, false);
+          FS.createPreloadedFile("/", "minimap.otmm", "minimap.otmm?v=" + WEB_ASSET_VER, true, false);
+        }
+      ],
+      postRun: [
+        function() {
+          startGame();
+        }
+      ],
+      print: function() {
+        var msg = Array.prototype.slice.call(arguments).join(" ");
+        console.log(msg);
+        WebTelemetry.remember(msg);
+        if (/error|fatal|warning|traceback|exception|assert|abort|failed|invalid checksum|eof reached/i.test(msg)) {
+          WebTelemetry.log("WARN", "wasm_log", msg);
+        }
+      },
+      printErr: function() {
+        var msg = Array.prototype.slice.call(arguments).join(" ");
+        console.error(msg);
+        WebTelemetry.remember("ERR: " + msg);
+        WebTelemetry.log("ERROR", "wasm_err", msg);
+        checkProtocolDesyncMessage(msg);
+        handleWasmCrash(msg);
+      },
+      canvas: canvas,
+      setStatus: function(text) {
+        var statusEl = document.getElementById("title-text");
+        if (text.includes("Running...")) {
+          statusEl.textContent = "Iniciando cliente...";
+        } else if (text.includes("Downloading data...")) {
+          var m = text.match(/\((.*?)\)/);
+          if (m) {
+            var parts = m[1].split("/");
+            var pct = Math.floor((Number(parts[0]) / Number(parts[1])) * 100);
+            statusEl.textContent = "Baixando arquivos do cliente: " + pct + "%";
+          } else {
+            statusEl.textContent = "Baixando arquivos do cliente...";
+          }
+        } else if (text) {
+          statusEl.textContent = text;
+        }
+      },
+      monitorRunDependencies: function(left) {
+        var statusEl = document.getElementById("title-text");
+        if (left > 0) {
+          statusEl.textContent = "Inicializando recursos (" + left + ")...";
+        }
+      },
+      onAbort: function(what) {
+        console.error("WebClient abort:", what);
+        WebTelemetry.log("FATAL", "wasm_abort", String(what || "unknown abort"), {
+          mem: WebTelemetry.memInfo(),
+          recent: WebTelemetry.recent()
+        }, true);
+        var statusEl = document.getElementById("title-text");
+        if (statusEl) {
+          statusEl.textContent = "O cliente travou inesperadamente. Recarregue a página (F5).";
+        }
+      }
+    };
+
+    canvas.addEventListener("mousedown", function() {
+      canvas.focus();
+    });
+    canvas.addEventListener("webglcontextlost", function(ev) {
+      ev.preventDefault();
+      WebTelemetry.log("ERROR", "webgl_lost", "WebGL context lost", {
+        mem: WebTelemetry.memInfo(),
+        recent: WebTelemetry.recent()
+      }, true);
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "Contexto gráfico perdido. Restaurando...";
+      }
+    });
+    canvas.addEventListener("webglcontextrestored", function() {
+      WebTelemetry.log("INFO", "webgl_restored", "WebGL context restored");
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "";
+      }
+    });
+
+    window.onerror = function(msg, url, line, col, err) {
+      handleWasmCrash(String(msg || ""));
+      console.error("WebClient error:", msg, err && err.stack ? err.stack : "");
+      WebTelemetry.log("ERROR", "js_error", String(msg || "window.onerror"), {
+        url: String(url || ""),
+        line: line || 0,
+        col: col || 0,
+        stack: err && err.stack ? String(err.stack).slice(0, 500) : "",
+        recent: WebTelemetry.recent().slice(-6)
+      }, true);
+    };
+    window.addEventListener("unhandledrejection", function(ev) {
+      console.error("WebClient rejection:", ev.reason);
+      var reason = ev.reason;
+      WebTelemetry.log("ERROR", "promise_rejection", String(reason && reason.message ? reason.message : reason), {
+        stack: reason && reason.stack ? String(reason.stack).slice(0, 500) : ""
+      }, true);
+    });
+    if (!window.crossOriginIsolated) {
+      document.getElementById("title-text").textContent =
+        "Aviso: navegador sem SharedArrayBuffer (use HTTPS ou localhost/127.0.0.1).";
+    }
+  </script>
+  <script async src="otclient.js?v=4"></script>
+</body>
+</html>

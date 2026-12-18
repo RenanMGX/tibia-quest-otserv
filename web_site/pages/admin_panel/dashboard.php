@@ -11,17 +11,21 @@ $serverOnline = isset($config['status']['serverStatus_online']) && $config['stat
 $playersOnlineCount = $serverOnline ? (int)$config['status']['serverStatus_players'] : (int)(isset($stats['online_players']) ? $stats['online_players'] : 0);
 
 $moduleCards = array(
-	'accounts' => array('group' => 'Jogadores & Contas', 'icon' => 'images/menu/icon-account.gif', 'desc' => 'Criar, editar, banir e gerenciar VIP de contas.'),
-	'character_management' => array('group' => 'Jogadores & Contas', 'icon' => 'images/menu/icon-community.gif', 'desc' => 'Editar nível, vocação, skills e posição.'),
-	'staff_management' => array('group' => 'Equipe & Suporte', 'icon' => 'images/menu/icon-support.gif', 'desc' => 'Promover ou remover GMs, CMs e Gods.'),
-	'tutors' => array('group' => 'Equipe & Suporte', 'icon' => 'images/menu/icon-library.gif', 'desc' => 'Gerenciar tutores e histórico de ações.'),
+	'accounts' => array('group' => 'Jogadores & Contas', 'icon' => 'images/menu/icon-account.gif', 'desc' => 'Consultar, banir e gerenciar contas.'),
+	'character_management' => array('group' => 'Jogadores & Contas', 'icon' => 'images/menu/icon-community.gif', 'desc' => 'Moderação e gestão de personagens.'),
+	'tutors' => array('group' => 'Equipe & Suporte', 'icon' => 'images/menu/icon-library.gif', 'desc' => 'Gerenciar Tutores e Senior Tutors.'),
+	'staff_management' => array('group' => 'Equipe & Suporte', 'icon' => 'images/menu/icon-support.gif', 'desc' => 'Cargos: Tutor, Senior Tutor, GM, CM, GOD e GOD Owner.'),
 	'news' => array('group' => 'Conteúdo & Mundo', 'icon' => 'images/menu/icon-news.gif', 'desc' => 'Publicar notícias e comunicados no site.'),
 	'item_search' => array('group' => 'Conteúdo & Mundo', 'icon' => 'images/menu/icon-shops.gif', 'desc' => 'Consultar IDs e atributos de items.xml.'),
 	'seasonal_events' => array('group' => 'Servidor & Eventos', 'icon' => 'images/menu/bicon-events.gif', 'desc' => 'Controlar Natal, Ano Novo, XP bônus e tema.'),
 	'server_systems' => array('group' => 'Servidor & Eventos', 'icon' => 'images/menu/quests.png', 'desc' => 'Ativar/desativar sistemas e reiniciar Docker.'),
+	'server_commands' => array('group' => 'Servidor & Eventos', 'icon' => 'images/content/info.gif', 'desc' => 'Salvar, limpar mapa, reload, raids e broadcast.'),
 	'audit_logs' => array('group' => 'Segurança', 'icon' => 'images/content/scroll.gif', 'desc' => 'Auditoria completa das ações da equipe.'),
-	'permissions' => array('group' => 'Segurança', 'icon' => 'images/content/attentionsign.gif', 'desc' => 'Definir níveis de acesso administrativo.')
+	'permissions' => array('group' => 'Segurança', 'icon' => 'images/content/attentionsign.gif', 'desc' => 'Exclusivo Owner (9999): acesso das contas.')
 );
+
+$dashPermLevel = (int)$admin_panel->getPermissionLevel();
+$dashRoleName = AdminPanel::getAccountAccessLabel($dashPermLevel, $admin_panel->isOwner());
 
 $main_content .= '<div class="admin-dashboard-tibia">';
 
@@ -29,8 +33,8 @@ $main_content .= '<div class="admin-dashboard-tibia">';
 $main_content .= '<div class="admin-tibia-welcome">
 	<img src="' . $layout_name . '/images/content/headline-bracer-left.gif" alt="">
 	<div class="admin-tibia-welcome-text">
-		<strong>Visão Geral do Servidor</strong>
-		<span>Bem-vindo, ' . htmlspecialchars($account_logged->getName()) . '. Acompanhe os indicadores e acesse rapidamente qualquer módulo.</span>
+		<strong>Visão Geral do Servidor &bull; Perfil: ' . htmlspecialchars($dashRoleName) . ' (' . $dashPermLevel . ')</strong>
+		<span>Bem-vindo, ' . htmlspecialchars($account_logged->getName()) . '. Você tem acesso aos módulos liberados para o nível ' . htmlspecialchars($dashRoleName) . '.</span>
 	</div>
 	<img src="' . $layout_name . '/images/content/headline-bracer-right.gif" alt="">
 </div>';

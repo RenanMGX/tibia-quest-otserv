@@ -1,10 +1,12 @@
+name: otserver-1171
+
 services:
   # MySQL Database Service
   otserver-db:
     env_file:
       - .env
     image: mysql:8.0
-    container_name: otserver-db
+    container_name: otserver-1171-db
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_USER: ${MYSQL_USER}
@@ -16,9 +18,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      # ⚠️ BIND MOUNT: Dados salvos em pasta do HOST (C:\OTServer\OtServer\data\mysql)
-      # Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
-      - ./data/mysql:/var/lib/mysql
+      # ⚠️ BIND MOUNT: Dados salvos em pasta do HOST (C:\OTServer\OtServer\data\mysql_1171)
+      # Isolado da branch 10.98! Mesmo com 'docker-compose down -v', dados PERMANECEM na pasta!
+      - ./data/mysql_1171:/var/lib/mysql
       - ./sources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sources/schema_website.sql:/docker-entrypoint-initdb.d/02-schema-website.sql:ro
       - ./sources/sample_characters.sql:/docker-entrypoint-initdb.d/03-sample-characters.sql:ro
@@ -44,7 +46,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.game
-    container_name: otserver-game
+    container_name: otserver-1171-game
     depends_on:
       otserver-db:
         condition: service_healthy
@@ -62,9 +64,10 @@ services:
       GAME_PROTOCOL_PORT: ${GAME_PROTOCOL_PORT}
       GAME_STATUS_PORT: ${GAME_STATUS_PORT}
       GAME_CAST_PORT: ${GAME_CAST_PORT}
-      GAME_CLIENT_VERSION_MIN: ${GAME_CLIENT_VERSION_MIN:-1097}
-      GAME_CLIENT_VERSION_MAX: ${GAME_CLIENT_VERSION_MAX:-1098}
-      GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-10.98}
+      GAME_CLIENT_VERSION_MIN: ${GAME_CLIENT_VERSION_MIN:-1100}
+      GAME_CLIENT_VERSION_MAX: ${GAME_CLIENT_VERSION_MAX:-1171}
+      GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
+      GAME_CLIENT_APP_VERSION_MIN: ${GAME_CLIENT_APP_VERSION_MIN:-}
       GAME_BIND_ONLY_GLOBAL_ADDRESS: ${GAME_BIND_ONLY_GLOBAL_ADDRESS:-false}
       GAME_PASSWORD_TYPE: ${GAME_PASSWORD_TYPE:-sha1}
       GAME_MYSQL_SOCKET: ${GAME_MYSQL_SOCKET:-}
@@ -109,7 +112,7 @@ services:
       GAME_ALLOW_CHANGE_OUTFIT: ${GAME_ALLOW_CHANGE_OUTFIT}
       GAME_FREE_PREMIUM: ${GAME_FREE_PREMIUM}
       GAME_KICK_IDLE_PLAYER_AFTER_MINUTES: ${GAME_KICK_IDLE_PLAYER_AFTER_MINUTES}
-      GAME_FREE_BLESS_LEVEL: ${GAME_FREE_BLESS_LEVEL:-120}
+      GAME_FREE_BLESS_LEVEL: ${GAME_FREE_BLESS_LEVEL:-150}
       GAME_LEVEL_TO_BUY_HOUSE: ${GAME_LEVEL_TO_BUY_HOUSE:-150}
       GAME_LEVEL_TO_CREATE_GUILD: ${GAME_LEVEL_TO_CREATE_GUILD:-1}
       GAME_MAX_MESSAGE_BUFFER: ${GAME_MAX_MESSAGE_BUFFER}
@@ -139,12 +142,15 @@ services:
       GAME_OWNER_EMAIL: ${GAME_OWNER_EMAIL}
       GAME_URL: ${GAME_URL}
       GAME_LOCATION: ${GAME_LOCATION}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      GOOGLE_ANALYTICS_ID: ${GOOGLE_ANALYTICS_ID:-}
     # Portas do game server sao publicadas automaticamente conforme SECURITY_ENABLED:
     # - false: docker-compose.override.yml / docker/compose/docker-compose.game-ports.yml (direto no otserver-game)
     # - true:  docker/compose/docker-compose.security.yml (protegido pelo shield L4 em otserver-security)
     volumes:
       - ./server/data:/opt/otserver/data
       - ./.env:/opt/otserver/.env:ro
+      - ./client/otclientv8/VERSION:/opt/otserver/client_version.txt:ro
       - otserver-game-logs:/opt/otserver/logs
     networks:
       - otserver-net
@@ -167,8 +173,14 @@ services:
         GAME_PUBLIC_HOST: ${GAME_PUBLIC_HOST:-127.0.0.1}
         GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
-    container_name: otserver-client
-    cpu_shares: 256
+        GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
+        GAME_URL: ${GAME_URL:-}
+    container_name: otserver-1171-client
+    environment:
+      GAME_TCP_HOST: otserver-game
+      GAME_LOGIN_PORT: ${GAME_LOGIN_PORT:-7171}
+      GAME_WORLD_PORT: ${GAME_WORLD_PORT:-7172}
+    cpu_shares: 1024
     networks:
       - otserver-net
     restart: unless-stopped
@@ -180,7 +192,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.web
-    container_name: otserver-web
+    container_name: otserver-1171-web
     cpu_shares: 512
     depends_on:
       otserver-db:
@@ -205,6 +217,8 @@ services:
       GAME_OWNER_EMAIL: ${GAME_OWNER_EMAIL}
       GAME_URL: ${GAME_URL}
       GAME_LOCATION: ${GAME_LOCATION}
+      GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
+      GOOGLE_ANALYTICS_ID: ${GOOGLE_ANALYTICS_ID:-}
       MAIL_ADDRESS: ${MAIL_ADDRESS:-no-reply@example.com}
       SMTP_ENABLED: ${SMTP_ENABLED:-false}
       SMTP_HOST: ${SMTP_HOST:-smtp.example.com}
@@ -217,12 +231,12 @@ services:
       LOST_ACCOUNT_ENABLED: ${LOST_ACCOUNT_ENABLED:-true}
       EMAIL_DAYS_TO_CHANGE: ${EMAIL_DAYS_TO_CHANGE:-3}
       VERIFY_ACCOUNT_CODE: ${VERIFY_ACCOUNT_CODE:-true}
-      ADMIN_TYPE: ${ADMIN_TYPE:-100}
+      ADMIN_TYPE: ${ADMIN_TYPE:-50}
       ADMIN_OWNER_ACCOUNT_NAME: ${ADMIN_OWNER_ACCOUNT_NAME:-admin}
-      ADMIN_OWNER_DISPLAY_NAME: ${ADMIN_OWNER_DISPLAY_NAME:-Administrador}
+      ADMIN_OWNER_DISPLAY_NAME: ${ADMIN_OWNER_DISPLAY_NAME:-Owner}
       ADMIN_MAX_LOGIN_ATTEMPTS: ${ADMIN_MAX_LOGIN_ATTEMPTS:-5}
       ADMIN_LOCKOUT_DURATION_SECONDS: ${ADMIN_LOCKOUT_DURATION_SECONDS:-300}
-      GAME_FREE_BLESS_LEVEL: ${GAME_FREE_BLESS_LEVEL:-120}
+      GAME_FREE_BLESS_LEVEL: ${GAME_FREE_BLESS_LEVEL:-150}
       GAME_LEVEL_TO_BUY_HOUSE: ${GAME_LEVEL_TO_BUY_HOUSE:-150}
       GAME_LEVEL_TO_CREATE_GUILD: ${GAME_LEVEL_TO_CREATE_GUILD:-1}
       PAGSEGURO_EMAIL: ${PAGSEGURO_EMAIL:-}
@@ -265,6 +279,7 @@ services:
       - otserver-web-logs:/var/log/nginx
       - ./server/config.lua:/opt/otserver/config.lua:ro
       - ./server/data:/opt/otserver/data:ro
+      - ./client/otclientv8/VERSION:/opt/otserver/client_version.txt:ro
     networks:
       - otserver-net
     restart: unless-stopped
@@ -279,7 +294,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile.payment-worker
-    container_name: otserver-payment-worker
+    container_name: otserver-1171-payment-worker
     cpu_shares: 256
     env_file:
       - .env
@@ -298,6 +313,28 @@ services:
       MERCADOPAGO_WORKER_INTERVAL: ${MERCADOPAGO_WORKER_INTERVAL:-15}
     networks:
       - otserver-net
+    restart: unless-stopped
+
+  # phpMyAdmin Service (Database Web UI)
+  otserver-phpmyadmin:
+    env_file:
+      - .env
+    image: phpmyadmin:5-apache
+    container_name: otserver-1171-phpmyadmin
+    depends_on:
+      otserver-db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: ${MYSQL_HOST:-otserver-db}
+      PMA_PORT: ${MYSQL_PORT:-3306}
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8080}:80"
+    volumes:
+      - ./docker/phpmyadmin/pma-user.sh:/usr/local/bin/pma-user:ro
+    networks:
+      - otserver-net
+    cpu_shares: 256
     restart: unless-stopped
 
 networks:

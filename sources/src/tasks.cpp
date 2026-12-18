@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,14 +20,22 @@
 #include "otpch.h"
 
 #include "tasks.h"
-#include "outputmessage.h"
 #include "game.h"
 
 extern Game g_game;
 
+Task* createTask(std::function<void (void)> f)
+{
+	return new Task(std::move(f));
+}
+
+Task* createTask(uint32_t expiration, std::function<void (void)> f)
+{
+	return new Task(expiration, std::move(f));
+}
+
 void Dispatcher::threadMain()
 {
-	std::list<Task*> tmpTaskList;
 	// NOTE: second argument defer_lock is to prevent from immediate locking
 	std::unique_lock<std::mutex> taskLockUnique(taskLock, std::defer_lock);
 
@@ -40,10 +48,12 @@ void Dispatcher::threadMain()
 			taskSignal.wait(taskLockUnique);
 		}
 
-		tmpTaskList.swap(taskList);
-		taskLockUnique.unlock();
+		if (!taskList.empty()) {
+			// take the first task
+			Task* task = taskList.front();
+			taskList.pop_front();
+			taskLockUnique.unlock();
 
-		for (Task* task : tmpTaskList) {
 			if (!task->hasExpired()) {
 				++dispatcherCycle;
 				// execute it
@@ -52,9 +62,9 @@ void Dispatcher::threadMain()
 				g_game.map.clearSpectatorCache();
 			}
 			delete task;
+		} else {
+			taskLockUnique.unlock();
 		}
-		tmpTaskList.clear();
-		OutputMessagePool::getInstance().sendAll();
 	}
 }
 

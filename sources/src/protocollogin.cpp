@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -44,7 +44,7 @@ void ProtocolLogin::disconnectClient(const std::string& message, uint16_t versio
 	disconnect();
 }
 
-void ProtocolLogin::addWorldInfo(OutputMessage_ptr& output, const std::string& accountName, const std::string& password, uint16_t version, bool isLiveCastLogin /*=false*/)
+void ProtocolLogin::addWorldInfo(OutputMessage_ptr& output, const std::string& accountName, const std::string& password, uint16_t, bool isLiveCastLogin /*=false*/)
 {
 	const std::string& motd = g_config.getString(ConfigManager::MOTD);
 	if (!motd.empty()) {
@@ -80,10 +80,15 @@ void ProtocolLogin::addWorldInfo(OutputMessage_ptr& output, const std::string& a
 void ProtocolLogin::getCastingStreamsList(const std::string& password, uint16_t version)
 {
 	//dispatcher thread
+	const auto& casts = ProtocolGame::getLiveCasts();
+	if (casts.empty()) {
+		disconnectClient("Account name and password are required.", version);
+		return;
+	}
+
 	auto output = OutputMessagePool::getOutputMessage();
 	addWorldInfo(output, "", password, version, true);
 
-	const auto& casts = ProtocolGame::getLiveCasts();
 	output->addByte(casts.size());
 	std::ostringstream entry;
 	for (const auto& cast : casts) {
@@ -101,7 +106,7 @@ void ProtocolLogin::getCastingStreamsList(const std::string& password, uint16_t 
 	disconnect();
 }
 
-void ProtocolLogin::getCharacterList(const std::string& accountName, const std::string& password, uint16_t version)
+void ProtocolLogin::getCharacterList(const std::string& accountName, const std::string& password, uint16_t version, uint32_t clientBuild)
 {
 	//dispatcher thread
 	Account account;
@@ -109,6 +114,8 @@ void ProtocolLogin::getCharacterList(const std::string& accountName, const std::
 		disconnectClient("Account name or password is not correct.", version);
 		return;
 	}
+
+	g_game.recordVerifiedClientBuild(account.id, clientBuild);
 
 	auto output = OutputMessagePool::getOutputMessage();
 	//Update premium days
@@ -146,13 +153,14 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 	}
 
 	msg.skipBytes(2); // client OS
+	// OperatingSystem_t operatingSystem = static_cast<OperatingSystem_t>(msg.get<uint16_t>());
 
 	uint16_t version = msg.get<uint16_t>();
-	if (version >= 971) {
-		msg.skipBytes(17);
-	} else {
-		msg.skipBytes(12);
+	if (version >= 1111) {
+		enableCompact();
 	}
+
+	msg.skipBytes(17);
 	/*
 	 * Skipped bytes:
 	 * 4 bytes: protocolVersion
@@ -216,6 +224,27 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 
 	std::string accountName = msg.getString();
 	std::string password = msg.getString();
+
+	uint32_t clientBuild = 0;
+	uint32_t requiredClientBuild = static_cast<uint32_t>(g_config.getNumber(ConfigManager::CLIENT_APP_VERSION_MIN));
+	if (requiredClientBuild > 0) {
+		std::string clientTag = msg.getString();
+		if (clientTag == "OTCv8") {
+			msg.skipBytes(2); // OTCv8 engine version
+			std::string magicTag = msg.getString();
+			if (magicTag == "OTSV") {
+				clientBuild = msg.get<uint32_t>();
+			}
+		} else if (clientTag == "OTSV") {
+			clientBuild = msg.get<uint32_t>();
+		}
+
+		if (clientBuild < requiredClientBuild) {
+			disconnectClient(Game::getOutdatedClientMessage(false), version);
+			return;
+		}
+	}
+
 	auto thisPtr = std::static_pointer_cast<ProtocolLogin>(shared_from_this());
 	if (accountName.empty()) {
 		if (g_config.getBoolean(ConfigManager::ENABLE_LIVE_CASTING)) {
@@ -226,5 +255,5 @@ void ProtocolLogin::onRecvFirstMessage(NetworkMessage& msg)
 		return;
 	}
 
-	g_dispatcher.addTask(createTask(std::bind(&ProtocolLogin::getCharacterList, thisPtr, accountName, password, version)));
+	g_dispatcher.addTask(createTask(std::bind(&ProtocolLogin::getCharacterList, thisPtr, accountName, password, version, clientBuild)));
 }

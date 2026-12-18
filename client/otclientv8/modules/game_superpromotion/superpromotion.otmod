@@ -1,0 +1,8 @@
+Module
+  name: game_superpromotion
+  description: Visual Super Promotion class comparison and permanent selection window
+  author: OTServer
+  sandboxed: true
+  scripts: [ superpromotion ]
+  @onLoad: init()
+  @onUnload: terminate()

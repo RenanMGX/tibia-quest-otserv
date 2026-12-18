@@ -14,7 +14,7 @@ local config = {
 	[9068] = 14,
 	[9240] = 28,
 	[9500] = 29,
-	[9501] = 33
+	[9510] = 33
 }
 
 function onStepIn(creature, item, position, fromPosition)
@@ -24,6 +24,7 @@ function onStepIn(creature, item, position, fromPosition)
 	end
 
 	local townId = config[item.uid]
+	local townId = config[item.uid] or config[item.actionid]
 	if not townId then
 		return true
 	end

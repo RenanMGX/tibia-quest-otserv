@@ -31,6 +31,8 @@ statusProtocolPort = tonumber("${GAME_STATUS_PORT}")
 maxPlayers = tonumber("${GAME_MAX_PLAYERS}")
 clientVersionMin = tonumber("${GAME_CLIENT_VERSION_MIN}")
 clientVersionMax = tonumber("${GAME_CLIENT_VERSION_MAX}")
+clientAppVersion = "${GAME_CLIENT_APP_VERSION}"
+clientAppVersionMin = "${GAME_CLIENT_APP_VERSION_MIN}"
 motd = "${GAME_MOTD}"
 onePlayerOnlinePerAccount = "${GAME_ONE_PLAYER_ONLINE_PER_ACCOUNT}" == "true"
 allowClones = "${GAME_ALLOW_CLONES}" == "true"

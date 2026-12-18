@@ -2,107 +2,96 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(class_exists('AdminPanel'))
+	AdminPanel::ensureRoleAlignment();
+
+$required_labels = array(
+	1 => 'Player',
+	2 => 'Tutor',
+	3 => 'Senior Tutor',
+	4 => 'Game Master',
+	5 => 'Community Manager',
+	6 => 'GOD',
+	7 => 'GOD Owner'
+);
+
 $role_level = 1;
-$role_name = 'Jogador';
 if($logged)
 {
-	$role = $SQL->query('SELECT type, page_access FROM accounts WHERE id=' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
-	if($role)
+	$accId = (int)$account_logged->getId();
+	$accRow = $SQL->query('SELECT id, name, type, page_access FROM accounts WHERE id=' . $accId . ' LIMIT 1')->fetch();
+	$maxCharRow = $SQL->query('SELECT COALESCE(MAX(group_id), 1) AS max_group FROM players WHERE account_id=' . $accId . ' AND deletion=0')->fetch();
+	$maxCharGroup = $maxCharRow ? max(1, min(7, (int)$maxCharRow['max_group'])) : 1;
+
+	$role_level = $maxCharGroup;
+	if($accRow)
 	{
-		$type = (int)$role['type'];
-		$page_access = (int)$role['page_access'];
-		if($page_access >= 9999 || $type >= 5)
-		{
-			$role_level = 5;
-			$role_name = 'Administrador Dono';
-		}
-		elseif($type >= 4 || $page_access >= 100)
-		{
+		$page_access = (int)$accRow['page_access'];
+		$is_owner = class_exists('AdminPanel') && AdminPanel::isOwnerAccount($accId, (string)$accRow['name']);
+		if($is_owner || $page_access >= 9999)
+			$role_level = 7;
+		elseif($page_access >= 100 && $role_level < 6)
+			$role_level = 6;
+		elseif($page_access >= 50 && $role_level < 4)
 			$role_level = 4;
-			$role_name = 'Staff / Gamemaster';
-		}
-		elseif($type === 2)
-		{
-			$role_level = 2;
-			$role_name = 'Tutor';
-		}
 	}
 }
+$role_name = isset($required_labels[$role_level]) ? $required_labels[$role_level] : 'Player';
 
 $templeCooldownMinutes = max(0, (int)(getenv('GAME_TEMPLE_COOLDOWN_MINUTES') ?: 10));
 
-$descriptions = array(
-	'/hidewebsite' => 'Oculta ou mostra a conta apenas na página pública da equipe. Não afeta a invisibilidade dentro do jogo.',
-	'/ghost' => 'Ativa ou desativa o modo invisível dentro do jogo.',
-	'/ghost1' => 'Ativa ou desativa o modo invisível avançado dentro do jogo.',
-	'/mute' => 'Silencia um jogador no canal Help por uso inadequado.',
-	'/unmute' => 'Remove o silêncio de um jogador no canal Help.',
-	'/mute2' => 'Silencia um jogador usando o sistema alternativo de mute.',
-	'/unmute2' => 'Remove o silêncio usando o sistema alternativo.',
-	'/addtutor' => 'Promove um jogador normal ao cargo Tutor.',
-	'/removetutor' => 'Remove o cargo Tutor de uma conta.',
-	'/ban' => 'Aplica um banimento em uma conta ou personagem.',
-	'/ipban' => 'Banimento por endereco IP.',
-	'/unban' => 'Remove um banimento existente.',
-	'/kick' => 'Expulsa um personagem conectado.',
-	'/goto' => 'Teleporta ate um personagem.',
-	'/c' => 'Teleporta um personagem até sua posição.',
-	'/gotopos' => 'Teleporta para uma coordenada.',
-	'/up' => 'Sobe um andar.',
-	'/down' => 'Desce um andar.',
-	'/t' => 'Teleporta para a posição inicial.',
-	'/town' => 'Teleporta um personagem para uma cidade.',
-	'/a' => 'Teleporta vários tiles em uma direção.',
-	'/pos' => 'Mostra sua posição atual.',
-	'/info' => 'Mostra informações administrativas de um personagem.',
-	'/B' => 'Envia uma mensagem global.',
-	'/looktype' => 'Altera temporariamente o looktype.',
-	'/i' => 'Cria um item.',
-	'/m' => 'Cria um monstro.',
-	'/s' => 'Cria um NPC.',
-	'/summon' => 'Invoca uma criatura.',
-	'/clean' => 'Remove criaturas não naturais da área.',
-	'/save' => 'Força o salvamento do servidor.',
-	'/closeserver' => 'Fecha o servidor para novas conexões.',
-	'/openserver' => 'Reabre o servidor.',
-	'/owner' => 'Define o dono de uma house.',
-	'/mccheck' => 'Verifica contas com múltiplos clientes.',
-	'/chameleon' => 'Altera temporariamente a aparência para a de outra criatura.',
-	'/addskill' => 'Adiciona skill a um personagem.',
-	'/r' => 'Remove o objeto ou a criatura indicada.',
-	'/addach' => 'Adiciona uma conquista.',
-	'/removeach' => 'Remove uma conquista.',
-	'/citywar' => 'Gerencia um City War.',
-	'!buyhouse' => 'Compra uma house disponível.',
-	'!leavehouse' => 'Sai da house atual.',
-	'!uptime' => 'Mostra há quanto tempo o servidor está online.',
-	'!spectators' => 'Mostra espectadores de uma transmissão.',
-	'!cast' => 'Inicia uma transmissão.',
-	'!stopcast' => 'Para uma transmissão.',
-	'!outfit' => 'Gerencia outfit de guilda.',
-	'!frags' => 'Mostra frags do personagem.',
-	'!kills' => 'Mostra kills do personagem.',
-	'!online' => 'Lista jogadores online.',
-	'!guildpoints' => 'Mostra ou altera pontos de guilda conforme permissão.',
-	'!serverinfo' => 'Mostra informações do servidor.',
-	'!aol' => 'Compra ou verifica o Amuleto da Perda conforme as regras.',
-	'!bless' => 'Consulta ou adiciona bênçãos conforme as regras.',
-	'!exp' => 'Mostra experiência ou informações relacionadas.',
-	'!points' => 'Abre o painel Character Mastery para distribuir pontos de maestria ganhos ao subir de nível (Vida, Mana, Cap, ML e Skills).',
-	'!temple' => 'Teleporta o personagem ao templo da sua cidade uma vez a cada ' . $templeCooldownMinutes . ' minuto(s). Não pode ser usado em combate ou com caveira vermelha/preta.',
-	'!autoloot' => 'Configura o sistema de AutoLoot (on/off, add, remove, list, clear, gold e msg). Veja o guia completo na página AutoLoot.',
-	'!daily' => 'Abre a janela de Recompensa Diária / Streak (ou use !daily claim, !daily status e !daily list).',
-	'!task' => 'Abre a janela do Task System com contador na tela (ou use !task status, !task claim, !task boss e !task cancel).',
-	'!lfg' => 'Abre o painel do Party Finder / LFG para anunciar ou encontrar grupos por vocação, nível e Shared XP.',
-	'!party' => 'Atalho para o painel do Party Finder / LFG (!lfg).',
-	'!forge' => 'Abre o sistema de Forge / Tier (+1 a +5) para aprimorar ou fundir equipamentos com bônus de Fatal e Esquiva.',
-	'!eventshop' => 'Abre o Event Shop para trocar Golden Raid Tokens ganhos nos eventos por recompensas exclusivas.'
-);
+if(!function_exists('help_commands_to_utf8'))
+{
+	function help_commands_to_utf8($text)
+	{
+		$text = (string)$text;
+		if($text === '')
+			return '';
+		if(function_exists('mb_check_encoding') && mb_check_encoding($text, 'UTF-8'))
+			return $text;
+		if(function_exists('mb_convert_encoding'))
+			return mb_convert_encoding($text, 'UTF-8', 'ISO-8859-1');
+		if(function_exists('utf8_encode'))
+			return utf8_encode($text);
+		return $text;
+	}
+}
 
-$god_scripts = array('add_skill.lua','removething.lua','chameleon.lua','clean.lua','closeserver.lua','save.lua','create_item.lua','ghost.lua','hide.lua','mccheck.lua','openserver.lua','owner.lua','place_monster.lua','place_npc.lua','place_summon.lua','portal.lua','achievements.lua','add_skill.lua');
-$gm_scripts = array('ban.lua','ipban.lua','unban.lua','up.lua','down.lua','teleport_creature_here.lua','teleport_to_creature.lua','teleport_to_pos.lua','teleport_home.lua','teleport_to_town.lua','teleport_ntiles.lua','position.lua','info.lua','kick.lua','broadcast.lua','looktype.lua','ghost1.lua','mute.lua','mute2.lua','hidewebsite.lua','add_tutor.lua','remove_tutor.lua','wardarashia.lua','waredron.lua','warlb.lua');
-$tutor_scripts = array('mute.lua','mute2.lua');
-$player_scripts = array('buyhouse.lua','leavehouse.lua','uptime.lua','spectators.lua','start_cast.lua','stop_cast.lua','guild_outfit.lua','kills.lua','online.lua','guildpoints.lua','serverinfo.lua','aol.lua','bless.lua','exp.lua','sp.lua','temple.lua','autoloot.lua','dailyreward.lua','tasksystem.lua','partyfinder.lua','forge.lua','eventshop.lua');
+if(!function_exists('help_commands_infer_from_script'))
+{
+	function help_commands_infer_from_script($script_path)
+	{
+		$info = array('required' => null, 'description' => '');
+		if(!is_file($script_path) || !is_readable($script_path))
+			return $info;
+
+		$content = @file_get_contents($script_path);
+		if($content === false || $content === '')
+			return $info;
+
+		if(preg_match('/^\s*--\s*@description\s+(.+)$/mi', $content, $m))
+			$info['description'] = trim(help_commands_to_utf8($m[1]));
+
+		if(strpos($content, 'StaffRoles.GOD_OWNER') !== false)
+			$info['required'] = 7;
+		elseif(strpos($content, 'StaffRoles.GOD') !== false || strpos($content, 'ACCOUNT_TYPE_GOD') !== false)
+			$info['required'] = 6;
+		elseif(strpos($content, 'StaffRoles.COMMUNITY_MANAGER') !== false)
+			$info['required'] = 5;
+		elseif(strpos($content, 'StaffRoles.GAMEMASTER') !== false || strpos($content, 'ACCOUNT_TYPE_GAMEMASTER') !== false)
+			$info['required'] = 4;
+		elseif(strpos($content, 'StaffRoles.SENIOR_TUTOR') !== false || strpos($content, 'ACCOUNT_TYPE_SENIORTUTOR') !== false)
+			$info['required'] = 3;
+		elseif(strpos($content, 'StaffRoles.TUTOR') !== false || strpos($content, 'ACCOUNT_TYPE_TUTOR') !== false)
+			$info['required'] = 2;
+		elseif(strpos($content, 'getAccess()') !== false || strpos($content, 'PlayerFlag_CanBroadcast') !== false)
+			$info['required'] = 4;
+		else
+			$info['required'] = 1;
+
+		return $info;
+	}
+}
 
 $xml_paths = array(
 	'/opt/otserver/data/talkactions/talkactions.xml',
@@ -119,9 +108,24 @@ foreach($xml_paths as $candidate)
 	}
 }
 
+$level_map = array(
+	'player' => 1,
+	'tutor' => 2,
+	'seniortutor' => 3,
+	'senior_tutor' => 3,
+	'gm' => 4,
+	'gamemaster' => 4,
+	'cm' => 5,
+	'community_manager' => 5,
+	'god' => 6,
+	'owner' => 7,
+	'god_owner' => 7
+);
+
 $commands = array();
-if(file_exists($xml_path))
+if($xml_path !== '' && file_exists($xml_path))
 {
+	$scripts_dir = dirname($xml_path) . '/scripts/';
 	$dom = new DOMDocument();
 	if($dom->load($xml_path))
 	{
@@ -132,56 +136,75 @@ if(file_exists($xml_path))
 			if($word === '' || $script === '')
 				continue;
 
-			$level = $node->hasAttribute('level') ? strtolower((string)$node->getAttribute('level')) : '';
-			if($level === 'player') $required = 1;
-			elseif($level === 'tutor') $required = 2;
-			elseif($level === 'gm') $required = 4;
-			elseif($level === 'god') $required = 5;
-			elseif(in_array($script, $god_scripts, true)) $required = 5;
-			elseif(in_array($script, $tutor_scripts, true)) $required = 2;
-			elseif(in_array($script, $gm_scripts, true)) $required = 4;
-			elseif(in_array($script, $player_scripts, true)) $required = 1;
-			else $required = 4;
+			$script_meta = help_commands_infer_from_script($scripts_dir . $script);
 
-			if($node->hasAttribute('level') && strtolower((string)$node->getAttribute('level')) === 'gm')
+			$level = $node->hasAttribute('level') ? strtolower(trim((string)$node->getAttribute('level'))) : '';
+			if(isset($level_map[$level]))
+				$required = $level_map[$level];
+			elseif($script_meta['required'] !== null)
+				$required = $script_meta['required'];
+			else
 				$required = 4;
-			if($node->hasAttribute('level') && strtolower((string)$node->getAttribute('level')) === 'god')
-				$required = 5;
+
+			$description = $node->hasAttribute('description') ? trim((string)$node->getAttribute('description')) : '';
+			if($description === '' && $script_meta['description'] !== '')
+				$description = $script_meta['description'];
+			if($description === '')
+				$description = 'Sem descrição cadastrada (' . $script . ').';
+			else
+				$description = str_replace('{temple_cooldown}', (string)$templeCooldownMinutes, $description);
 
 			$key = strtolower($word);
 			if(isset($commands[$key]))
+			{
+				if($required < $commands[$key]['required'])
+					$commands[$key]['required'] = $required;
+				if($commands[$key]['description'] === '' && $description !== '')
+					$commands[$key]['description'] = $description;
 				continue;
+			}
+
 			$commands[$key] = array(
 				'word' => $word,
 				'required' => $required,
 				'script' => $script,
-				'description' => isset($descriptions[$word]) ? $descriptions[$word] : 'Comando administrativo disponível no servidor: ' . $script
+				'description' => $description
 			);
 		}
 	}
 }
 
-$required_labels = array(1 => 'Jogador', 2 => 'Tutor', 4 => 'Gamemaster', 5 => 'Administrador');
-ksort($commands);
+uasort($commands, function($a, $b) {
+	if($a['required'] !== $b['required'])
+		return ($a['required'] < $b['required']) ? -1 : 1;
+	return strcasecmp($a['word'], $b['word']);
+});
 
 $main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%">
 	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white"><b>Help - Comandos disponíveis</b></td></tr>
-	<tr bgcolor="' . $config['site']['darkborder'] . '"><td>Seu cargo atual: <b>' . htmlspecialchars($role_name) . '</b>. Esta lista é gerada a partir do talkactions.xml do servidor.</td></tr>
+	<tr bgcolor="' . $config['site']['darkborder'] . '"><td>Seu cargo atual: <b>' . htmlspecialchars($role_name) . '</b>. Esta lista é gerada automaticamente a partir do <code>talkactions.xml</code> do servidor e organizada conforme a hierarquia oficial (Player &rarr; Tutor &rarr; Senior Tutor &rarr; Game Master &rarr; Community Manager &rarr; GOD &rarr; GOD Owner).</td></tr>
 </table><br>';
 
 $main_content .= '<table border="0" cellspacing="1" cellpadding="4" width="100%">
-	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white"><b>Comando</b></td><td class="white"><b>Para qual cargo</b></td><td class="white"><b>O que faz</b></td></tr>';
+	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white"><b>Comando</b></td><td class="white"><b>Cargo mínimo</b></td><td class="white"><b>O que faz</b></td></tr>';
 
 $visible_count = 0;
+$current_group = null;
 foreach($commands as $command)
 {
 	if($command['required'] > $role_level)
 		continue;
+	$groupLabel = isset($required_labels[$command['required']]) ? $required_labels[$command['required']] : 'Player';
+	if($current_group !== $command['required'])
+	{
+		$current_group = $command['required'];
+		$main_content .= '<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td colspan="3" class="white"><b>' . htmlspecialchars($groupLabel) . '</b></td></tr>';
+	}
 	$visible_count++;
 	$bgcolor = ($visible_count % 2 == 0) ? $config['site']['darkborder'] : $config['site']['lightborder'];
 	$main_content .= '<tr bgcolor="' . $bgcolor . '">
 		<td><b>' . htmlspecialchars($command['word']) . '</b></td>
-		<td>' . htmlspecialchars($required_labels[$command['required']]) . '</td>
+		<td>' . htmlspecialchars($groupLabel) . '</td>
 		<td>' . htmlspecialchars($command['description']) . '</td>
 	</tr>';
 }

@@ -8,7 +8,7 @@ local action_id = {
 	[13404] = {x = 33678, y = 32461, z = 7},	
 	[13405] = {x = 32942, y = 31594, z = 8},
 	[13406] = {x = 33143, y = 31528, z = 2},
-	[13407] = {x = 33626, y = 31894, z = 6},
+	[13407] = {x = 33626, y = 31897, z = 6},
 	[13408] = {x = 33651, y = 31943, z = 7},
 	[13409] = {x = 33662, y = 31936, z = 9},
 	[13410] = {x = 33612, y = 31640, z = 14},
@@ -26,6 +26,12 @@ function onStepIn(creature, item, position, fromPosition)
 			return false
 		end
 		
+		local tile = Tile(action)
+		if not tile or not tile:getGround() then
+			player:sendCancelMessage("This teleport destination is currently unavailable.")
+			return true
+		end
+
 		player:teleportTo(action)
 		player:say("Slrrp!", TALKTYPE_MONSTER_SAY)
 	end

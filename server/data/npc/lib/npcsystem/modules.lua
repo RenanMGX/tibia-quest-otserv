@@ -86,32 +86,32 @@ if Modules == nil then
 		return true
 	end
 
-	--Usage:
-		-- local node1 = keywordHandler:addKeyword({"promot"}, StdModule.say, {npcHandler = npcHandler, text = "I can promote you for 20000 gold coins. Do you want me to promote you?"})
-		-- 		node1:addChildKeyword({"yes"}, StdModule.promotePlayer, {npcHandler = npcHandler, cost = 20000, level = 20}, text = "Congratulations! You are now promoted.")
-		-- 		node1:addChildKeyword({"no"}, StdModule.say, {npcHandler = npcHandler, text = "Allright then. Come back when you are ready."}, reset = true)
+	-- local node1 = keywordHandler:addKeyword({"promot"}, StdModule.say, {npcHandler = npcHandler, text = "I can promote you for 20000 gold coins. Do you want me to promote you?"})
+		-- node1:addChildKeyword({"yes"}, StdModule.promotePlayer, {npcHandler = npcHandler, cost = 20000, level = 20}, text = "Congratulations! You are now promoted.")
+		-- node1:addChildKeyword({"no"}, StdModule.say, {npcHandler = npcHandler, text = "Allright then. Come back when you are ready."}, reset = true)
 	function StdModule.promotePlayer(cid, message, keywords, parameters, node)
 		local npcHandler = parameters.npcHandler
 		if npcHandler == nil then
 			error("StdModule.promotePlayer called without any npcHandler instance.")
 		end
+
 		if not npcHandler:isFocused(cid) then
 			return false
 		end
 
 		local player = Player(cid)
-		if player:isPremium() then
-			if player:getStorageValue(Storage.Promotion) == 1 then
+		if not player:isPremium(cid) or player:isPremium(cid) then
+			local promotion = player:getVocation():getPromotion()
+			if player:getStorageValue(STORAGEVALUE_PROMOTION) == 1 or not promotion then
 				npcHandler:say("You are already promoted!", cid)
 			elseif player:getLevel() < parameters.level then
 				npcHandler:say("I am sorry, but I can only promote you once you have reached level " .. parameters.level .. ".", cid)
-			elseif not player:removeMoney(parameters.cost) then
+			elseif not player:removeMoneyNpc(parameters.cost) then
 				npcHandler:say("You do not have enough money!", cid)
 			else
-				player:setStorageValue(Storage.Promotion, 1)
-				player:setVocation(player:getVocation():getPromotion())
-				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
-				npcHandler:say(parameters.text or "Congratulations! You are now promoted.", cid)
+				npcHandler:say(parameters.text, cid)
+				player:setVocation(promotion)
+				player:setStorageValue(STORAGEVALUE_PROMOTION, 1)
 			end
 		else
 			npcHandler:say("You need a premium account in order to get promoted.", cid)
@@ -135,7 +135,7 @@ if Modules == nil then
 			npcHandler:say("You already know how to cast this spell.", cid)
 		elseif player:getLevel() < parameters.level then
 			npcHandler:say("You have to be level " .. parameters.level .. " to learn this spell.", cid)
-		elseif not player:removeMoney(parameters.price) then
+		elseif not player:removeMoneyNpc(parameters.price) then
 			npcHandler:say("Return when you have enough gold.", cid)
 		else
 			npcHandler:say("Here you are. Look in your spellbook for the pronunciation of this spell.", cid)
@@ -161,18 +161,18 @@ if Modules == nil then
 		local parseInfo = {[TAG_BLESSCOST] = getBlessingsCost(player:getLevel()), [TAG_PVPBLESSCOST] = getPvpBlessingCost(player:getLevel())}
 		if player:hasBlessing(parameters.bless) then
 			npcHandler:say("You already possess this blessing.", cid)
-		elseif parameters.bless == 4 and player:getStorageValue(Storage.KawillBlessing) ~= 1 then
+		elseif parameters.bless == 3 and player:getStorageValue(Storage.KawillBlessing) ~= 1 then
 			npcHandler:say("You need the blessing of the great geomancer first.", cid)
-		elseif parameters.bless == 6 and player:getBlessings() == 0 and not player:getItemById(2173, true) then
+		elseif parameters.bless == 1 and player:getBlessings() == 0 and not player:getItemById(2173, true) then
 			npcHandler:say("You don't have any of the other blessings nor an amulet of loss, so it wouldn't make sense to bestow this protection on you now. Remember that it can only protect you from the loss of those!", cid)
-		elseif not player:removeMoney(type(parameters.cost) == "string" and npcHandler:parseMessage(parameters.cost, parseInfo) or parameters.cost) then
+		elseif not player:removeMoneyNpc(type(parameters.cost) == "string" and tonumber(npcHandler:parseMessage(parameters.cost, parseInfo)) or parameters.cost) then
 			npcHandler:say("Oh. You do not have enough money.", cid)
 		else
-			npcHandler:say(parameters.text or "You have been blessed by one of the five gods!", cid)
-			if parameters.bless == 4 then
+			npcHandler:say(parameters.text or "You have been blessed by one of the seven gods!", cid)
+			if parameters.bless == 3 then
 				player:setStorageValue(Storage.KawillBlessing, 0)
 			end
-			player:addBlessing(parameters.bless)
+			player:addBlessing(parameters.bless, 1)
 			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 		end
 
@@ -212,7 +212,7 @@ if Modules == nil then
 			npcHandler:say("You must reach level " .. parameters.level .. " before I can let you go there.", cid)
 		elseif player:isPzLocked() then
 			npcHandler:say("First get rid of those blood stains! You are not going to ruin my vehicle!", cid)
-		elseif not player:removeMoney(cost) then
+		elseif not player:removeMoneyNpc(cost) then
 			npcHandler:say("You don't have enough money.", cid)
 		elseif os.time() < getPlayerStorageValue(cid, exhausts) then
 			npcHandler:say('Sorry, but you need to wait three seconds before travel again.', cid)
@@ -563,7 +563,7 @@ if Modules == nil then
 
 		local player = Player(cid)
 		if not isPlayerPremiumCallback or isPlayerPremiumCallback(player) or shop_premium[cid] ~= true then
-			if not player:removeMoney(cost) then
+			if not player:removeMoneyNpc(cost) then
 				npcHandler:say("You do not have enough money!", cid)
 			elseif player:isPzLocked() then
 				npcHandler:say("Get out of there with this blood.", cid)
@@ -608,7 +608,7 @@ if Modules == nil then
 
 		if(not isPlayerPremiumCallback or isPlayerPremiumCallback(cid) or parameters.premium ~= true) then
 			local player = Player(cid)
-			if player:removeMoney(cost) then
+			if player:removeMoneyNpc(cost) then
 				player:teleportTo(destination)
 				Position(destination):sendMagicEffect(CONST_ME_TELEPORT)
 			end
@@ -720,8 +720,12 @@ if Modules == nil then
 				end
 			else
 				if name ~= nil and itemid ~= nil and cost ~= nil then
+				local VIAL = 2006
 					if subType == nil and ItemType(itemid):isFluidContainer() then
 						print("[Warning : " .. Npc():getName() .. "] NpcSystem:", "SubType missing for parameter item:", item)
+					elseif itemid == VIAL then
+						local vials = {"vial of water","vial of blood", nil, "vial of slime", nil, nil, nil, nil, nil, nil, "vial of oil", nil, "vial of urine", nil, "vial of oil"}
+						self:addBuyableItem(nil, itemid, cost, subType, vials[subType])
 					else
 						local names = {}
 						names[#names + 1] = name
@@ -1023,13 +1027,7 @@ if Modules == nil then
 	-- Callback onBuy() function. If you wish, you can change certain Npc to use your onBuy().
 	function ShopModule:callbackOnBuy(cid, itemid, subType, amount, ignoreCap, inBackpacks)
 		local shopItem = self:getShopItem(itemid, subType)
-		if shopItem == nil then
-			error("[ShopModule.onBuy] shopItem == nil")
-			return false
-		end
-
-		if shopItem.buy == -1 then
-			error("[ShopModule.onSell] attempt to buy a non-buyable item")
+		if shopItem == nil or shopItem.buy == nil or shopItem.buy <= 0 then
 			return false
 		end
 
@@ -1069,7 +1067,7 @@ if Modules == nil then
 			self.npcHandler.talkStart[cid] = os.time()
 
 			if a > 0 then
-				player:removeMoney((a * shopItem.buy) + (b * 20))
+				player:removeMoneyNpc((a * shopItem.buy) + (b * 20))
 				return true
 			end
 
@@ -1078,7 +1076,7 @@ if Modules == nil then
 			local msg = self.npcHandler:getMessage(MESSAGE_BOUGHT)
 			msg = self.npcHandler:parseMessage(msg, parseInfo)
 			player:sendTextMessage(MESSAGE_INFO_DESCR, msg)
-			player:removeMoney(totalCost)
+			player:removeMoneyNpc(totalCost)
 			self.npcHandler.talkStart[cid] = os.time()
 			return true
 		end
@@ -1087,13 +1085,17 @@ if Modules == nil then
 	-- Callback onSell() function. If you wish, you can change certain Npc to use your onSell().
 	function ShopModule:callbackOnSell(cid, itemid, subType, amount, ignoreEquipped, _)
 		local shopItem = self:getShopItem(itemid, subType)
-		if shopItem == nil then
-			error("[ShopModule.onSell] items[itemid] == nil")
-			return false
+		if (shopItem == nil or shopItem.sell == nil or shopItem.sell <= 0) and ItemType(itemid):isFluidContainer() then
+			for i = 1, #self.npcHandler.shopItems do
+				local candidate = self.npcHandler.shopItems[i]
+				if candidate.id == itemid and candidate.sell and candidate.sell > 0 then
+					shopItem = candidate
+					break
+				end
+			end
 		end
 
-		if shopItem.sell == -1 then
-			error("[ShopModule.onSell] attempt to sell a non-sellable item")
+		if shopItem == nil or shopItem.sell == nil or shopItem.sell <= 0 then
 			return false
 		end
 
@@ -1204,7 +1206,7 @@ if Modules == nil then
 				msg = module.npcHandler:parseMessage(msg, parseInfo)
 				module.npcHandler:say(msg, cid)
 				if a > 0 then
-					Player(cid):removeMoney(a * shop_cost[cid])
+					Player(cid):removeMoneyNpc(a * shop_cost[cid])
 					if shop_itemid[cid] == ITEM_PARCEL then
 						doNpcSellItem(cid, ITEM_LABEL, shop_amount[cid], shop_subtype[cid], true, false, 1988)
 					end
@@ -1215,7 +1217,7 @@ if Modules == nil then
 				local msg = module.npcHandler:getMessage(MESSAGE_ONBUY)
 				msg = module.npcHandler:parseMessage(msg, parseInfo)
 				module.npcHandler:say(msg, cid)
-				Player(cid):removeMoney(cost)
+				Player(cid):removeMoneyNpc(cost)
 				if shop_itemid[cid] == ITEM_PARCEL then
 					doNpcSellItem(cid, ITEM_LABEL, shop_amount[cid], shop_subtype[cid], true, false, 1988)
 				end

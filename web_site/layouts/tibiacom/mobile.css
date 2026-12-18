@@ -127,6 +127,28 @@
     margin: 0 auto 30px auto !important;
   }
 
+  #WebClientBox {
+    left: 0 !important;
+    width: 170px !important;
+    margin: 0 auto 28px auto !important;
+  }
+
+  .webclient-hero-row {
+    flex-direction: column;
+    text-align: center;
+    padding: 10px;
+  }
+
+  .webclient-hero-info {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tibia-play-btn--hero {
+    width: 100%;
+    max-width: 240px;
+  }
+
   #SocialLinkup {
     left: 0 !important;
     top: 0 !important;

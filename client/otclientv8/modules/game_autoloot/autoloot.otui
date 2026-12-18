@@ -1,0 +1,585 @@
+AutoLootRow < Panel
+  height: 40
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 4
+  padding: 4
+
+  UIItem
+    id: itemIcon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 32 32
+    virtual: true
+
+  Label
+    id: itemName
+    anchors.left: itemIcon.right
+    anchors.top: parent.top
+    anchors.right: actionPanel.left
+    margin-left: 8
+    margin-top: 2
+    margin-right: 6
+    color: #e6e8eb
+    font: verdana-11px-rounded
+
+  Label
+    id: itemSub
+    anchors.left: itemIcon.right
+    anchors.top: itemName.bottom
+    anchors.right: actionPanel.left
+    margin-left: 8
+    margin-top: 2
+    margin-right: 6
+    color: #9aa4b2
+    font: verdana-11px-rounded
+
+  Panel
+    id: actionPanel
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 150
+    height: 24
+
+    Button
+      id: limitBtn
+      !text: tr('Limite')
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 68
+      height: 22
+
+    Button
+      id: actionBtn
+      !text: tr('Remover')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 74
+      height: 22
+
+AutoLootCategoryButton < Button
+  height: 24
+  margin-bottom: 4
+  $on:
+    color: #fbbf24
+
+AutoLootTabButton < Button
+  width: 106
+  height: 24
+  margin-right: 5
+  $on:
+    color: #fbbf24
+
+AutoLootWindow < MainWindow
+  id: autoLootWindow
+  !text: tr('Sistema de AutoLoot')
+  size: 590 470
+  @onEscape: modules.game_autoloot.hide()
+
+  Panel
+    id: topInfoBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 4
+
+    Label
+      id: statusLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: AutoLoot: ATIVO
+      color: #6ee7b7
+      font: verdana-11px-rounded
+
+    Label
+      id: slotsLabel
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      text: Slots: 0/30
+      color: #cbd5e1
+      font: verdana-11px-rounded
+
+  Label
+    id: feedbackLabel
+    anchors.top: topInfoBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 18
+    text: Arraste itens ou use as abas abaixo para configurar o AutoLoot.
+    color: #93c5fd
+    text-align: center
+    font: verdana-11px-rounded
+
+  Panel
+    id: tabBar
+    anchors.top: feedbackLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 26
+    layout:
+      type: horizontalBox
+
+    AutoLootTabButton
+      id: tabListBtn
+      !text: tr('Minha Lista')
+      @onClick: modules.game_autoloot.selectTab('list')
+
+    AutoLootTabButton
+      id: tabSearchBtn
+      !text: tr('Buscar')
+      @onClick: modules.game_autoloot.selectTab('search')
+
+    AutoLootTabButton
+      id: tabBackpackBtn
+      !text: tr('Backpack')
+      @onClick: modules.game_autoloot.selectTab('backpack')
+
+    AutoLootTabButton
+      id: tabCategoriesBtn
+      !text: tr('Categorias')
+      @onClick: modules.game_autoloot.selectTab('categories')
+
+    AutoLootTabButton
+      id: tabSettingsBtn
+      !text: tr('Configuracoes')
+      @onClick: modules.game_autoloot.selectTab('settings')
+
+  HorizontalSeparator
+    id: tabSep
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  Panel
+    id: tabContent
+    anchors.top: tabSep.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-top: 6
+    margin-bottom: 8
+
+    Panel
+      id: panelList
+      anchors.fill: parent
+
+      Panel
+        id: dropZone
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 44
+        background-color: #142230
+        border: 1 #3b82f6
+
+        Label
+          id: dropZoneLabel
+          anchors.centerIn: parent
+          text: Arraste um item da sua Backpack aqui para registrar no AutoLoot
+          color: #bfdbfe
+          font: verdana-11px-rounded
+
+      ScrollablePanel
+        id: listScroll
+        anchors.top: dropZone.bottom
+        anchors.left: parent.left
+        anchors.right: listScrollBar.left
+        anchors.bottom: listActions.top
+        margin-top: 6
+        margin-bottom: 6
+        vertical-scrollbar: listScrollBar
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: listScrollBar
+        anchors.top: dropZone.bottom
+        anchors.bottom: listActions.top
+        anchors.right: parent.right
+        margin-top: 6
+        margin-bottom: 6
+        step: 24
+        pixels-scroll: true
+
+      Panel
+        id: listActions
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 24
+
+        Button
+          id: clearAllBtn
+          !text: tr('Limpar Lista')
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          width: 110
+          height: 22
+          @onClick: modules.game_autoloot.clearAll()
+
+        Button
+          id: refreshBtn
+          !text: tr('Atualizar')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 90
+          height: 22
+          @onClick: modules.game_autoloot.refresh()
+
+    Panel
+      id: panelSearch
+      anchors.fill: parent
+      visible: false
+
+      Panel
+        id: searchBar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 26
+
+        TextEdit
+          id: searchInput
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: searchBtn.left
+          anchors.bottom: parent.bottom
+          margin-right: 6
+
+        Button
+          id: searchBtn
+          !text: tr('Pesquisar')
+          anchors.right: quickAddBtn.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-right: 6
+          width: 86
+          height: 24
+          @onClick: modules.game_autoloot.performSearch()
+
+        Button
+          id: quickAddBtn
+          !text: tr('+ Adicionar')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 96
+          height: 24
+          @onClick: modules.game_autoloot.addBySearchInput()
+
+      ScrollablePanel
+        id: searchScroll
+        anchors.top: searchBar.bottom
+        anchors.left: parent.left
+        anchors.right: searchScrollBar.left
+        anchors.bottom: searchHintLabel.top
+        margin-top: 6
+        margin-bottom: 6
+        vertical-scrollbar: searchScrollBar
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: searchScrollBar
+        anchors.top: searchBar.bottom
+        anchors.bottom: searchHintLabel.top
+        anchors.right: parent.right
+        margin-top: 6
+        margin-bottom: 6
+        step: 24
+        pixels-scroll: true
+
+      Label
+        id: searchHintLabel
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 18
+        text: Digite o nome ou ID do item e clique em Pesquisar (ou + Adicionar direto).
+        color: #9aa4b2
+        font: verdana-11px-rounded
+
+    Panel
+      id: panelBackpack
+      anchors.fill: parent
+      visible: false
+
+      ScrollablePanel
+        id: bpScroll
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: bpScrollBar.left
+        anchors.bottom: bpActions.top
+        margin-bottom: 6
+        vertical-scrollbar: bpScrollBar
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: bpScrollBar
+        anchors.top: parent.top
+        anchors.bottom: bpActions.top
+        anchors.right: parent.right
+        margin-bottom: 6
+        step: 24
+        pixels-scroll: true
+
+      Panel
+        id: bpActions
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 24
+
+        Label
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Itens da sua backpack que podem ser adicionados:
+          color: #9aa4b2
+          font: verdana-11px-rounded
+
+        Button
+          id: bpRefreshBtn
+          !text: tr('Atualizar Backpack')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 130
+          height: 22
+          @onClick: modules.game_autoloot.refresh()
+
+    Panel
+      id: panelCategories
+      anchors.fill: parent
+      visible: false
+
+      Panel
+        id: catSidebar
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        width: 155
+        layout:
+          type: verticalBox
+
+      ScrollablePanel
+        id: catScroll
+        anchors.top: parent.top
+        anchors.left: catSidebar.right
+        anchors.right: catScrollBar.left
+        anchors.bottom: catActions.top
+        margin-left: 8
+        margin-bottom: 6
+        vertical-scrollbar: catScrollBar
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: catScrollBar
+        anchors.top: parent.top
+        anchors.bottom: catActions.top
+        anchors.right: parent.right
+        margin-bottom: 6
+        step: 24
+        pixels-scroll: true
+
+      Panel
+        id: catActions
+        anchors.left: catSidebar.right
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-left: 8
+        height: 24
+
+        Button
+          id: addAllCatBtn
+          !text: tr('Adicionar Todos da Categoria')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 190
+          height: 22
+          @onClick: modules.game_autoloot.addCurrentCategory()
+
+    Panel
+      id: panelSettings
+      anchors.fill: parent
+      visible: false
+      layout:
+        type: verticalBox
+
+      Panel
+        height: 44
+        background-color: #1c1e22
+        border: 1 #2d3138
+        margin-bottom: 6
+        padding: 8
+
+        Label
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Sistema AutoLoot (Ligar / Desligar)
+          color: #e6e8eb
+
+        Button
+          id: toggleEnabledBtn
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 110
+          height: 24
+          @onClick: modules.game_autoloot.toggleSetting('enabled')
+
+      Panel
+        height: 54
+        background-color: #1c1e22
+        border: 1 #2d3138
+        margin-bottom: 6
+        padding: 8
+
+        Label
+          anchors.left: parent.left
+          anchors.top: parent.top
+          text: Coletar Moedas Automaticamente (Gold / Platinum / Crystal)
+          color: #e6e8eb
+
+        Label
+          anchors.left: parent.left
+          anchors.bottom: parent.bottom
+          text: Moedas nao possuem opcao de limite de quantidade.
+          color: #9aa4b2
+          font: verdana-11px-rounded
+
+        Button
+          id: toggleGoldBtn
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 110
+          height: 24
+          @onClick: modules.game_autoloot.toggleSetting('gold')
+
+      Panel
+        height: 44
+        background-color: #1c1e22
+        border: 1 #2d3138
+        margin-bottom: 6
+        padding: 8
+
+        Label
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Exibir avisos de coleta no Chat
+          color: #e6e8eb
+
+        Button
+          id: toggleMsgBtn
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 110
+          height: 24
+          @onClick: modules.game_autoloot.toggleSetting('messages')
+
+      Panel
+        height: 44
+        background-color: #1c1e22
+        border: 1 #2d3138
+        margin-bottom: 6
+        padding: 8
+
+        Label
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: Efeito visual verde no corpo ao coletar
+          color: #e6e8eb
+
+        Button
+          id: toggleEffectBtn
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 110
+          height: 24
+          @onClick: modules.game_autoloot.toggleSetting('effect')
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+
+    Button
+      id: closeBtn
+      !text: tr('Fechar')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 90
+      height: 24
+      @onClick: modules.game_autoloot.hide()
+
+AutoLootLimitWindow < MainWindow
+  id: autoLootLimitWindow
+  !text: tr('Definir Limite no Inventario')
+  size: 320 165
+  visible: false
+  @onEscape: modules.game_autoloot.closeLimitWindow()
+
+  Label
+    id: limitItemLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text: Item: -
+    color: #e6e8eb
+
+  Label
+    anchors.top: limitItemLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    text: Quantidade maxima no inventario (0 = sem limite):
+    color: #9aa4b2
+    font: verdana-11px-rounded
+
+  TextEdit
+    id: limitInput
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 22
+
+  Panel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+
+    Button
+      id: saveLimitBtn
+      !text: tr('Salvar')
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 90
+      height: 22
+      @onClick: modules.game_autoloot.saveLimitFromDialog()
+
+    Button
+      id: clearLimitBtn
+      !text: tr('Sem Limite')
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.verticalCenter: parent.verticalCenter
+      width: 95
+      height: 22
+      @onClick: modules.game_autoloot.clearLimitFromDialog()
+
+    Button
+      id: cancelLimitBtn
+      !text: tr('Cancelar')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 80
+      height: 22
+      @onClick: modules.game_autoloot.closeLimitWindow()

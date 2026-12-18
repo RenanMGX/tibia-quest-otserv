@@ -77,10 +77,10 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
    
    if item.actionid == 41357 then
        
-        if not lionrock.checkPlayerDoneQuest(player) then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have not completed all missions.")
-            return false
-        end
+        --if not lionrock.checkPlayerDoneQuest(player) then
+		--    player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have not completed all missions.")
+        --    return false
+        --end
        
         if player:getStorageValue(lionrock.storages.playerCanDoTasks) - os.time() > 0 then
            player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Come back after the server save.")
@@ -88,9 +88,8 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
         end
         -- Player reward
         player:setStorageValue(lionrock.storages.playerCanDoTasks, os.time() + 1 * 24 * 60 * 60 )
-        local reward = lionrock.rewards[math.random(0, #lionrock.rewards - 1)]
-        count = reward.count and reward.count or 1
-        player:addItem(reward.id, count)
+        local reward = lionrock.rewards[math.random(#lionrock.rewards)]
+        player:addItem(reward.id, 1)
         player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Here is your reward.")
 	   
         -- Reseting tasks

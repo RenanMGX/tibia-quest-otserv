@@ -1,39 +1,20 @@
 import argparse
+import json
+import re
 import shutil
 import zipfile
-import re
+import zlib
 from pathlib import Path
 
-
-OFFICIAL_RSA = (
-    b"132127743205872284062295099082293384952776326496165507967876361843343953435544"
-    b"496682053323833394351797728954155097012103928360786959821132214473291575712138"
-    b"800495033169914814069637740318278150290733684032524174782740134357629699062987"
-    b"023311132821016569775488792221429527047321331896351555606801473202394175817"
+REQUIRED_FILES = (
+    "init.lua",
+    "otclient_dx.exe",
+    "otclient_gl.exe",
+    "data/things/1100/Tibia.dat",
+    "data/things/1100/Tibia.spr",
 )
-OTSERVER_RSA = (
-    b"109120132967399429278860960508995541528237502902798129123468757937266291492576"
-    b"446330739696001110603907230888610072655818825358503429057592827629436413108566"
-    b"029093628212635953836686562675849720620786279431090218017681061521755056710823"
-    b"876476444260558147179707119674283982419152118103759076030616683978566631413"
-)
-
-LOGIN_HOSTS = (
-    b"login01.tibia.com",
-    b"login02.tibia.com",
-    b"login03.tibia.com",
-    b"login04.tibia.com",
-    b"tibia01.cipsoft.com",
-    b"tibia02.cipsoft.com",
-    b"tibia03.cipsoft.com",
-    b"tibia04.cipsoft.com",
-)
-LOGIN_RECORDS_OFFSET = 0x469940
-LOGIN_RECORD_SIZE = 8
-UPDATE_WARNING_CALL_OFFSET = 0x9FF55
-UPDATE_WARNING_CALL = bytes.fromhex("E8D6A20300")
-UPDATE_WARNING_DISABLED = bytes.fromhex("B800000000")
-SOURCE_FILES = ("Tibia.exe", "Tibia.dat", "Tibia.spr", "Tibia.pic")
+ARCHIVE_TOP_LEVEL_DIRS = ("data", "layouts", "mods", "modules")
+ARCHIVE_TOP_LEVEL_FILES = ("init.lua",)
 WINDOWS_RESERVED_NAMES = {
     "CON", "PRN", "AUX", "NUL",
     *(f"COM{i}" for i in range(1, 10)),
@@ -41,30 +22,17 @@ WINDOWS_RESERVED_NAMES = {
 }
 
 
-def replace_once(data: bytearray, original: bytes, replacement: bytes) -> None:
-    if data.count(original) != 1:
-        raise RuntimeError(
-            f"expected exactly one occurrence of {original[:24]!r}, found {data.count(original)}"
-        )
-    offset = data.find(original)
-    data[offset : offset + len(original)] = replacement
-
-
-def validate_host(host: str) -> bytes:
+def validate_host(host: str) -> str:
+    host = host.strip()
     if not host:
         raise RuntimeError("GAME_PUBLIC_HOST cannot be empty")
     try:
-        encoded = host.encode("ascii")
+        host.encode("ascii")
     except UnicodeEncodeError as exc:
         raise RuntimeError("GAME_PUBLIC_HOST must contain ASCII characters only") from exc
-    if len(encoded) > min(map(len, LOGIN_HOSTS)):
-        raise RuntimeError(
-            f"GAME_PUBLIC_HOST is {len(encoded)} characters; the client supports at most "
-            f"{min(map(len, LOGIN_HOSTS))}"
-        )
-    if any(char.isspace() for char in host) or "\0" in host:
-        raise RuntimeError("GAME_PUBLIC_HOST cannot contain whitespace or NUL")
-    return encoded
+    if any(char.isspace() for char in host) or any(ch in host for ch in ('"', "'", "\\", "\0")):
+        raise RuntimeError("GAME_PUBLIC_HOST contains invalid characters")
+    return host
 
 
 def validate_server_name(name: str) -> str:
@@ -83,80 +51,314 @@ def validate_server_name(name: str) -> str:
     return name
 
 
-def patch_executable(executable: bytes, host: str, port: int) -> bytes:
-    encoded_host = validate_host(host)
+def validate_version_str(version: str, label: str) -> str:
+    version = version.strip().lstrip("vV")
+    if not version:
+        raise RuntimeError(f"{label} cannot be empty")
+    if len(version) > 32:
+        raise RuntimeError(f"{label} is too long")
+    if re.search(r'[<>:"/\\|?*\x00-\x1f]', version):
+        raise RuntimeError(f"{label} contains invalid Windows filename characters")
+    if version.endswith("."):
+        raise RuntimeError(f"{label} cannot end with a dot")
+    return version
+
+
+def parse_app_version_code(version: str) -> int:
+    clean = version.strip().lstrip("vV")
+    if not clean:
+        return 10000
+    if "." not in clean:
+        try:
+            val = int(clean)
+            return val if val > 0 else 10000
+        except ValueError:
+            return 10000
+    parts = [0, 0, 0]
+    for idx, token in enumerate(clean.split(".")[:3]):
+        try:
+            parts[idx] = int(token)
+        except ValueError:
+            parts[idx] = 0
+    code = parts[0] * 10000 + parts[1] * 100 + parts[2]
+    return code if code > 0 else 10000
+
+
+def resolve_website_url(website_url: str, host: str) -> str:
+    url = (website_url or "").strip().rstrip("/")
+    if not url or "example.com" in url.lower():
+        return f"http://{host}"
+    if not re.match(r"^https?://", url, flags=re.IGNORECASE):
+        url = f"http://{url}"
+    return url
+
+
+def crc32_hex(file_path: Path) -> str:
+    crc = 0
+    with file_path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            crc = zlib.crc32(chunk, crc)
+    return f"{crc & 0xffffffff:08x}"
+
+
+def lua_escape(value: str) -> str:
+    return value.replace("\\", "\\\\").replace('"', '\\"')
+
+
+def patch_init_lua(
+    content: str,
+    host: str,
+    port: int,
+    server_name: str,
+    game_version: str,
+    app_version: str,
+    app_version_code: int,
+    website_url: str,
+) -> str:
     if not 1 <= port <= 65535:
         raise RuntimeError("GAME_LOGIN_PORT must be between 1 and 65535")
 
-    data = bytearray(executable)
-    for original in LOGIN_HOSTS:
-        replace_once(data, original, encoded_host.ljust(len(original), b"\0"))
+    app_id = re.sub(r"[^A-Za-z0-9_-]", "", server_name).lower() or "otclientv8"
+    escaped_name = lua_escape(server_name)
+    escaped_host = lua_escape(host)
+    escaped_game_ver = lua_escape(game_version)
+    escaped_app_ver = lua_escape(app_version)
+    downloads_url = lua_escape(f"{website_url}/?subtopic=downloads")
+    updater_url = lua_escape(f"{website_url}/updater/api")
 
-    for index in range(len(LOGIN_HOSTS)):
-        port_offset = LOGIN_RECORDS_OFFSET + index * LOGIN_RECORD_SIZE + 4
-        current_port = int.from_bytes(data[port_offset : port_offset + 2], "little")
-        if current_port != 7171:
-            raise RuntimeError(
-                f"unexpected login port at record {index}: {current_port}, expected 7171"
-            )
-        data[port_offset : port_offset + 2] = port.to_bytes(2, "little")
-
-    replace_once(data, OFFICIAL_RSA, OTSERVER_RSA)
-
-    warning_call = data[
-        UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET + len(UPDATE_WARNING_CALL)
-    ]
-    if warning_call != UPDATE_WARNING_CALL:
-        raise RuntimeError(
-            f"unexpected update warning signature: {warning_call.hex()}, "
-            f"expected {UPDATE_WARNING_CALL.hex()}"
+    content = re.sub(
+        r'^APP_NAME\s*=\s*"[^"]*"',
+        f'APP_NAME = "{app_id}"',
+        content,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    content = re.sub(
+        r'^APP_VERSION\s*=\s*\d+',
+        f'APP_VERSION = {app_version_code}',
+        content,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if re.search(r'^APP_VERSION_STR\s*=', content, flags=re.MULTILINE):
+        content = re.sub(
+            r'^APP_VERSION_STR\s*=\s*"[^"]*"',
+            f'APP_VERSION_STR = "{escaped_app_ver}"',
+            content,
+            count=1,
+            flags=re.MULTILINE,
         )
-    data[
-        UPDATE_WARNING_CALL_OFFSET : UPDATE_WARNING_CALL_OFFSET
-        + len(UPDATE_WARNING_DISABLED)
-    ] = UPDATE_WARNING_DISABLED
+    else:
+        content = re.sub(
+            r'^(APP_VERSION\s*=\s*\d+.*)$',
+            rf'\1\nAPP_VERSION_STR = "{escaped_app_ver}"',
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+    if re.search(r'^GAME_VERSION_STR\s*=', content, flags=re.MULTILINE):
+        content = re.sub(
+            r'^GAME_VERSION_STR\s*=\s*"[^"]*"',
+            f'GAME_VERSION_STR = "{escaped_game_ver}"',
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+    else:
+        content = re.sub(
+            r'^(APP_VERSION_STR\s*=\s*"[^"]*".*)$',
+            rf'\1\nGAME_VERSION_STR = "{escaped_game_ver}"',
+            content,
+            count=1,
+            flags=re.MULTILINE,
+        )
+    content = re.sub(
+        r"^Services\s*=\s*\{.*?\n\}",
+        (
+            "Services = {\n"
+            f'  website = "{downloads_url}",\n'
+            f'  updater = "{updater_url}",\n'
+            '  stats = "",\n'
+            '  crash = "",\n'
+            '  feedback = "",\n'
+            '  status = ""\n'
+            "}"
+        ),
+        content,
+        count=1,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    content = re.sub(
+        r"^Servers\s*=\s*\{.*?\n\}",
+        (
+            "Servers = {\n"
+            f'  ["{escaped_name}"] = "{escaped_host}:{port}:1100"\n'
+            "}"
+        ),
+        content,
+        count=1,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    content = re.sub(
+        r'^g_app\.setName\("[^"]*"\)',
+        f'g_app.setName("{escaped_name}")',
+        content,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    return content
 
-    return bytes(data)
+
+def collect_archive_files(stage_dir: Path) -> list[Path]:
+    files: list[Path] = []
+    for name in ARCHIVE_TOP_LEVEL_FILES:
+        path = stage_dir / name
+        if path.is_file():
+            files.append(path)
+    for dirname in ARCHIVE_TOP_LEVEL_DIRS:
+        dir_path = stage_dir / dirname
+        if dir_path.is_dir():
+            for path in sorted(dir_path.rglob("*")):
+                if path.is_file():
+                    files.append(path)
+    return files
 
 
-def create_zip(source_dir: Path, executable_name: str, output_file: Path) -> None:
+def create_zip_from_files(root_dir: Path, files: list[Path], output_file: Path, compresslevel: int = 1) -> None:
     output_file.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_file, "w", compression=zipfile.ZIP_STORED) as archive:
-        for name in SOURCE_FILES:
-            path = source_dir / name
-            archive_name = f"{executable_name}.exe" if name == "Tibia.exe" else name
-            info = zipfile.ZipInfo(archive_name, date_time=(1980, 1, 1, 0, 0, 0))
-            info.compress_type = zipfile.ZIP_STORED
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, path.read_bytes())
+    with zipfile.ZipFile(output_file, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=compresslevel) as archive:
+        for path in files:
+            rel_path = path.relative_to(root_dir).as_posix()
+            archive.write(path, arcname=rel_path)
+
+
+def create_zip(source_dir: Path, output_file: Path) -> None:
+    files = [path for path in sorted(source_dir.rglob("*")) if path.is_file()]
+    create_zip_from_files(source_dir, files, output_file, compresslevel=1)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--updater-output", type=Path, default=None)
     parser.add_argument("--host", required=True)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--server-name", required=True)
+    parser.add_argument("--client-version", default="11.71")
+    parser.add_argument("--client-app-version", default="")
+    parser.add_argument("--website-url", default="")
     args = parser.parse_args()
+
+    host = validate_host(args.host)
     server_name = validate_server_name(args.server_name)
+    game_version = validate_version_str(args.client_version, "GAME_CLIENT_VERSION_STR")
+    raw_app_version = (args.client_app_version or "").strip()
+    if not raw_app_version:
+        version_file = args.source / "VERSION"
+        if version_file.is_file():
+            raw_app_version = version_file.read_text(encoding="utf-8").strip()
+        else:
+            raw_app_version = "1.0.0"
+    app_version = validate_version_str(raw_app_version, "GAME_CLIENT_APP_VERSION")
+    app_version_code = parse_app_version_code(app_version)
+    website_url = resolve_website_url(args.website_url, host)
 
-    for name in SOURCE_FILES:
-        if not (args.source / name).is_file():
-            raise RuntimeError(f"missing source client file: {name}")
+    for rel in REQUIRED_FILES:
+        if not (args.source / rel).is_file():
+            raise RuntimeError(f"missing source client file: {rel}")
 
+    stage_dir = args.output.parent / "_stage_client"
+    if stage_dir.exists():
+        shutil.rmtree(stage_dir)
+    shutil.copytree(args.source, stage_dir)
+
+    init_path = stage_dir / "init.lua"
+    patched_init = patch_init_lua(
+        init_path.read_text(encoding="utf-8"),
+        host=host,
+        port=args.port,
+        server_name=server_name,
+        game_version=game_version,
+        app_version=app_version,
+        app_version_code=app_version_code,
+        website_url=website_url,
+    )
+    init_path.write_text(patched_init, encoding="utf-8")
+
+    # Collect files that belong inside data.zip (for OTClientV8 native updater)
+    archive_files = collect_archive_files(stage_dir)
+
+    # Prepare clean distribution folder containing exe + dlls + data.zip
+    if args.output.exists():
+        shutil.rmtree(args.output)
     args.output.mkdir(parents=True, exist_ok=True)
-    for name in SOURCE_FILES:
-        shutil.copy2(args.source / name, args.output / name)
 
-    executable_path = args.output / "Tibia.exe"
-    executable_path.write_bytes(patch_executable(executable_path.read_bytes(), args.host, args.port))
-    create_zip(args.output, server_name, args.output.parent / "client.zip")
+    exe_base = f"{server_name}-{game_version}"
+    dx_src = stage_dir / "otclient_dx.exe"
+    gl_src = stage_dir / "otclient_gl.exe"
+    shutil.copy2(dx_src, args.output / f"{exe_base}.exe")
+    shutil.copy2(gl_src, args.output / f"{exe_base}-opengl.exe")
+
+    for dll_path in sorted(stage_dir.glob("*.dll")):
+        shutil.copy2(dll_path, args.output / dll_path.name)
+
+    data_zip_path = args.output / "data.zip"
+    create_zip_from_files(stage_dir, archive_files, data_zip_path, compresslevel=1)
+
+    # Build updater repository & manifest.json
+    if args.updater_output is not None:
+        if args.updater_output.exists():
+            shutil.rmtree(args.updater_output)
+        files_out = args.updater_output / "files"
+        files_out.mkdir(parents=True, exist_ok=True)
+
+        files_manifest: dict[str, str] = {}
+        for src_path in archive_files:
+            rel_posix = src_path.relative_to(stage_dir).as_posix()
+            dst_path = files_out / rel_posix
+            dst_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_path, dst_path)
+            files_manifest["/" + rel_posix] = crc32_hex(src_path)
+
+        bin_dir = files_out / "binaries"
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(dx_src, bin_dir / "dx.exe")
+        shutil.copy2(gl_src, bin_dir / "gl.exe")
+
+        manifest = {
+            "appVersion": app_version,
+            "appVersionCode": app_version_code,
+            "gameVersion": game_version,
+            "serverName": server_name,
+            "exeName": f"{exe_base}.exe",
+            "files": files_manifest,
+            "binaries": {
+                "dx": {
+                    "file": "/binaries/dx.exe",
+                    "checksum": crc32_hex(dx_src),
+                },
+                "gl": {
+                    "file": "/binaries/gl.exe",
+                    "checksum": crc32_hex(gl_src),
+                },
+            },
+        }
+        (args.updater_output / "manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True),
+            encoding="utf-8",
+        )
+
+    shutil.rmtree(stage_dir)
+
+    client_zip = args.output.parent / "client.zip"
+    create_zip(args.output, client_zip)
     named_zip = args.output.parent / f"{server_name}.zip"
-    named_zip.write_bytes((args.output.parent / "client.zip").read_bytes())
-    named_executable = args.output / f"{server_name}.exe"
-    executable_path.rename(named_executable)
-    print(f"Client created as {server_name}.exe for {args.host}:{args.port}")
+    shutil.copy2(client_zip, named_zip)
+    print(
+        f"OTClientV8 package created for {exe_base}.exe "
+        f"(v{app_version} / code {app_version_code}, {host}:{args.port}, protocol 1100, updater={website_url}/updater/api)"
+    )
 
 
 if __name__ == "__main__":

@@ -38,13 +38,17 @@ if ($logged) {
 
     function getShopOfferImage($offer) {
         $type = isset($offer['type']) ? $offer['type'] : 'item';
+        $id = (int) $offer['item_id'];
         if ($type === 'mount') {
-            return './images/mounts/' . (int) $offer['item_id'] . '.gif';
+            $rel = './images/mounts/' . $id . '.gif';
+            return file_exists(__DIR__ . '/../images/mounts/' . $id . '.gif') ? $rel : './images/mounts/1.gif';
         }
         if ($type === 'addon' || $type === 'outfit') {
-            return './images/addons/' . (int) $offer['item_id'] . '.gif';
+            $rel = './images/addons/' . $id . '.gif';
+            return file_exists(__DIR__ . '/../images/addons/' . $id . '.gif') ? $rel : './images/addons/130.gif';
         }
-        return './images/items/' . (int) $offer['item_id'] . '.gif';
+        $rel = './images/items/' . $id . '.gif';
+        return file_exists(__DIR__ . '/../images/items/' . $id . '.gif') ? $rel : './images/items/2160.gif';
     }
 
     function getOfferArray() {

@@ -29,6 +29,8 @@ Makefile
 *.exe
 *.out
 !client/source/Tibia.exe
+!client/otclientv8/otclient_dx.exe
+!client/otclientv8/otclient_gl.exe
 
 # Database and backups
 backups/
@@ -72,6 +74,8 @@ secrets/
 # Data folder (apenas ignore os dados do MySQL, não a pasta em si)
 data/mysql/**
 !data/mysql/.gitkeep
+data/mysql_1171/**
+!data/mysql_1171/.gitkeep
 
 
 scripts/seasonal/*.pkl

@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -108,11 +108,22 @@ enum MagicEffectClasses : uint8_t {
 	CONST_ME_YELLOWSMOKE = 168,
 	CONST_ME_GREENSMOKE = 169,
 	CONST_ME_PURPLESMOKE = 170,
-	CONST_ME_LIGHTNING = 171,
-	CONST_ME_RAGIAZ_BONE_CAPSULE = 172,
-	CONST_ME_CRITICAL_HIT = 173,
+	CONST_ME_EARLY_THUNDER = 171,
+	CONST_ME_RAGIAZ_BONECAPSULE = 172,
+	CONST_ME_CRITICAL_DAMAGE = 173,
+	// 174 is empty
+	CONST_ME_PLUNGING_FISH = 175,
+	// 176-195 are client 11.x effects; 196-203 are Super Promotion custom effects
+	CONST_ME_SOLAR_SUPERNOVA = 196,
+	CONST_ME_EMBER_VORTEX = 197,
+	CONST_ME_VOID_SINGULARITY = 198,
+	CONST_ME_GAIA_BLOOM = 199,
+	CONST_ME_CRYSTAL_SHATTER = 200,
+	CONST_ME_SERAPH_DECREE = 201,
+	CONST_ME_IRON_AEGIS = 202,
+	CONST_ME_CRIMSON_REND = 203,
 
-	CONST_ME_LAST = CONST_ME_CRITICAL_HIT,
+	CONST_ME_LAST = CONST_ME_CRIMSON_REND,
 };
 
 enum ShootType_t : uint8_t {
@@ -171,8 +182,12 @@ enum ShootType_t : uint8_t {
 
 	CONST_ANI_GLOOTHSPEAR = 53,
 	CONST_ANI_SIMPLEARROW = 54,
+	// 55-59 are client 11.x missiles; 60-62 are Super Promotion custom missiles
+	CONST_ANI_SOLAR_LANCE = 60,
+	CONST_ANI_VOID_ORB = 61,
+	CONST_ANI_SERAPH_BOLT = 62,
 
-	CONST_ANI_LAST = CONST_ANI_SIMPLEARROW,
+	CONST_ANI_LAST = CONST_ANI_SERAPH_BOLT,
 
 	// for internal use, don't send to client
 	CONST_ANI_WEAPONTYPE = 0xFE, // 254
@@ -199,8 +214,6 @@ enum SpeakClasses : uint8_t {
 };
 
 enum MessageClasses : uint8_t {
-	MESSAGE_STATUS_CONSOLE_BLUE = 4, /*FIXME Blue message in the console*/
-
 	MESSAGE_STATUS_CONSOLE_RED = 13, /*Red message in the console*/
 
 	MESSAGE_STATUS_DEFAULT = 17, /*White message at the bottom of the game window and in the console*/
@@ -219,8 +232,13 @@ enum MessageClasses : uint8_t {
 	MESSAGE_EVENT_DEFAULT = 30, /*White message at the bottom of the game window and in the console*/
 	MESSAGE_LOOT = 31,
 
+	MESSAGE_GUILD = 33, /*White message in channel (+ channelId)*/
+	MESSAGE_PARTY_MANAGEMENT = 34, /*White message in channel (+ channelId)*/
+	MESSAGE_PARTY = 35, /*White message in channel (+ channelId)*/
 	MESSAGE_EVENT_ORANGE = 36, /*Orange message in the console*/
 	MESSAGE_STATUS_CONSOLE_ORANGE = 37,  /*Orange message in the console*/
+
+	MESSAGE_STATUS_CONSOLE_BLUE = MESSAGE_EVENT_ADVANCE,
 };
 
 enum FluidColors_t : uint8_t {
@@ -390,7 +408,6 @@ enum WeaponAction_t : uint8_t {
 };
 
 enum WieldInfo_t {
-	WIELDINFO_NONE = 0 << 0,
 	WIELDINFO_LEVEL = 1 << 0,
 	WIELDINFO_MAGLV = 1 << 1,
 	WIELDINFO_VOCREQ = 1 << 2,
@@ -435,6 +452,8 @@ enum item_t : uint16_t {
 	ITEM_BROWSEFIELD = 460, // for internal use
 
 	ITEM_DEPOT_NULL = 25452, // for internal use
+	ITEM_GOLD_POUCH = 26377,
+	TRANSFORM_BOX_ID = 26054, // for internal use
 
 	ITEM_DEPOT_I = 25453,
 	ITEM_DEPOT_II = 25454,
@@ -506,6 +525,21 @@ enum item_t : uint16_t {
 
 	ITEM_AMULETOFLOSS = 2173,
 
+	ITEM_TIBIA_COIN = 24774,
+
+	/** Casks and Kegs **/
+	ITEM_HEALTH_CASK_START = 28555,
+	ITEM_HEALTH_CASK_END = 28559,
+
+	ITEM_MANA_CASK_START = 28565,
+	ITEM_MANA_CASK_END = 28569,
+
+	ITEM_SPIRIT_CASK_START = 28575,
+	ITEM_SPIRIT_CASK_END = 28578,
+
+	ITEM_KEG_START = 28579, //kegs ids are contiguous in item.otb
+	ITEM_KEG_END = 28590,
+
 	ITEM_DOCUMENT_RO = 1968, //read-only
 };
 
@@ -550,6 +584,38 @@ enum PlayerFlags : uint64_t {
 	PlayerFlag_IsAlwaysPremium = static_cast<uint64_t>(1) << 37,
 };
 
+enum ReloadTypes_t : uint8_t  {
+	RELOAD_TYPE_ALL,
+	RELOAD_TYPE_ACTIONS,
+	RELOAD_TYPE_CHAT,
+	RELOAD_TYPE_COMMANDS,
+	RELOAD_TYPE_CONFIG,
+	RELOAD_TYPE_CREATURESCRIPTS,
+	RELOAD_TYPE_EVENTS,
+	RELOAD_TYPE_GLOBAL,
+	RELOAD_TYPE_GLOBALEVENTS,
+	RELOAD_TYPE_ITEMS,
+	RELOAD_TYPE_MONSTERS,
+	RELOAD_TYPE_MODULES,
+	RELOAD_TYPE_MOUNTS,
+	RELOAD_TYPE_MOVEMENTS,
+	RELOAD_TYPE_NPCS,
+	RELOAD_TYPE_QUESTS,
+	RELOAD_TYPE_RAIDS,
+	RELOAD_TYPE_SPELLS,
+	RELOAD_TYPE_TALKACTIONS,
+	RELOAD_TYPE_WEAPONS,
+};
+
+enum NameEval_t : uint8_t {
+	VALID,
+	INVALID,
+	INVALID_LENGTH,
+	INVALID_TOKEN_LENGTH,
+	INVALID_FORBIDDEN,
+	INVALID_CHARACTER
+};
+
 static constexpr int32_t CHANNEL_GUILD = 0x00;
 static constexpr int32_t CHANNEL_PARTY = 0x01;
 static constexpr int32_t CHANNEL_PRIVATE = 0xFFFF;
@@ -557,6 +623,7 @@ static constexpr int32_t CHANNEL_PRIVATE = 0xFFFF;
 static constexpr int32_t CHANNEL_CAST = 40;
 const std::string LIVE_CAST_CHAT_NAME = "Live Cast Chat";
 
+static constexpr int32_t STORAGEVALUE_PROMOTION = 30018;
 //Reserved player storage key ranges;
 //[10000000 - 20000000];
 static constexpr int32_t PSTRG_RESERVED_RANGE_START = 10000000;

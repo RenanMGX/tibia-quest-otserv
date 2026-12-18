@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ascension Juggernaut Ferronox" nameDescription="Ascension Juggernaut Ferronox" race="blood" experience="50000" speed="260" manacost="0">
+	<health now="34000" max="34000" />
+	<look type="244" corpse="6068" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="95" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-260" max="-520" />
+		<attack name="physical" interval="2200" chance="22" radius="3" target="0" min="-220" max="-420">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="physical" interval="2600" chance="18" radius="2" target="1" min="-190" max="-360">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+	</attacks>
+	<defenses armor="50" defense="50">
+		<defense name="healing" interval="3800" chance="12" min="160" max="280">
+			<attribute key="areaEffect" value="redshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-10" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element deathPercent="10" />
+		<element holyPercent="10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="Apenas aço contra aço decide quem merece a Ascensão!" />
+		<voice sentence="Aguente minha fúria se for digno, Elite Knight!" />
+	</voices>
+</monster>

@@ -31,6 +31,9 @@ $db_port = envValue('MYSQL_PORT', '3306');
 $config['site']['serverPath'] = envValue('WEB_SERVER_PATH', '/opt/otserver/');
 $config['site']['serverName'] = envValue('GAME_SERVER_NAME', 'OTServer');
 $config['site']['serverUrl'] = envValue('GAME_URL', 'http://www.example.com');
+$clientVersionFile = '/opt/otserver/client_version.txt';
+$defaultClientAppVersion = is_readable($clientVersionFile) ? trim((string)file_get_contents($clientVersionFile)) : '1.0.0';
+$config['site']['clientAppVersion'] = envValue('GAME_CLIENT_APP_VERSION', $defaultClientAppVersion !== '' ? $defaultClientAppVersion : '1.0.0');
 $config['site']['serverLocation'] = envValue('GAME_LOCATION', 'Your Location');
 $config['site']['ownerName'] = envValue('GAME_OWNER_NAME', '');
 $config['site']['ownerEmail'] = envValue('GAME_OWNER_EMAIL', '');
@@ -99,8 +102,9 @@ $config['site']['guild_description_chars_limit'] = 2000;
 $config['site']['guild_description_lines_limit'] = 6;
 $config['site']['guild_motd_chars_limit'] = 250;
 
-# PAGE: adminpanel.php
-$config['site']['access_admin_panel'] = envInt('ADMIN_TYPE', 9999);
+# PAGE: adminpanel.php (Moderador = 50, Administrador = 100, Owner = 9999)
+$config['site']['access_admin_panel'] = 50;
+$config['site']['access_shop_admin'] = 100;
 
 # PAGE: latestnews.php
 $config['site']['news_limit'] = 6;
@@ -109,10 +113,10 @@ $config['site']['news_limit'] = 6;
 $config['site']['last_deaths_limit'] = 40;
 
 # PAGE: team.php
-$config['site']['groups_support'] = array(2, 3, 4, 5, 6);
+$config['site']['groups_support'] = array(2, 3, 4, 5, 6, 7);
 
 # PAGE: highscores.php
-$config['site']['groups_hidden'] = array(2, 3, 4, 5, 6);
+$config['site']['groups_hidden'] = array(2, 3, 4, 5, 6, 7);
 $config['site']['accounts_hidden'] = array(1);
 
 # PAGE: shopsystem.php
@@ -157,6 +161,7 @@ $config['site']['shop_categories'] = array(
     "Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
     "Montarias" => array("id" => 4, "description" => "Montarias raras e exclusivas com +20 de velocidade e visual imponente.", "new" => 1, "enabled" => true),
     "Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
+    "Itens de Quest" => array("id" => 6, "description" => "Itens chave de quests (como Holy Icon, Frozen Starlight e outros) necessarios para iniciar ou liberar novas quests e acessos.", "new" => 1, "enabled" => true),
 );
 
 # Database Connection String (for reference)
@@ -166,4 +171,7 @@ $config['database']['user'] = $db_user;
 $config['database']['password'] = $db_pass;
 $config['database']['name'] = $db_name;
 $config['database']['port'] = $db_port;
+
+# Admin Panel Config
+include 'config/admin_panel_config.php';
 ?>

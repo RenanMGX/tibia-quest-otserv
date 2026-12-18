@@ -1,0 +1,61 @@
+StaticMainWindow
+  id: updaterWindow
+  !text: tr('Atualizador do Cliente')
+  width: 380
+
+  layout:
+    type: verticalBox
+    fit-children: true
+
+  Label
+    id: versionLabel
+    text-align: center
+    color: #b0b0b0
+    margin-bottom: 4
+
+  Label
+    id: status
+    !text: tr('Verificando atualizacoes...')
+    text-align: center
+    text-wrap: true
+    text-auto-resize: true
+
+  ProgressBar
+    id: mainProgress
+    height: 15
+    background-color: #4444ff
+    margin-bottom: 5
+    margin-top: 5
+
+  Label
+    id: downloadStatus
+    text-align: center
+    text-auto-resize: true
+    text-wrap: true
+    visible: false
+
+  ProgressBar
+    id: downloadProgress
+    height: 15
+    background-color: #4444ff
+    margin-bottom: 5
+    margin-top: 5
+    visible: false
+
+  Button
+    id: changeUrlButton
+    margin-left: 50
+    margin-right: 50
+    margin-top: 5
+    margin-bottom: 10
+    !text: tr('Alterar URL')
+    @onClick: Updater.changeUrl()
+    $!mobile:
+      visible: false
+
+  Button
+    id: cancelButton
+    margin-left: 90
+    margin-right: 90
+    !text: tr('Cancelar')
+    @onClick: Updater.onCancelClick()

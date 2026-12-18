@@ -1,6 +1,6 @@
-.PHONY: help env env-init env-update traefik-detect deploy-vps prune-docker prune-images build build-fast build-up up run down restart stop start \
-	stop-game start-game restart-game build-game build-client build-web build-security build-db build-web-fast build-web-fast-nocache \
-	logs logs-game logs-web logs-db logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db \
+.PHONY: help env env-init env-update traefik-detect lfs-pull deploy-vps prune-docker prune-images prune-cache prune-system prune-all build build-fast build-up up run down restart stop start \
+	stop-game start-game restart-game build-game build-client reload-webclient build-web build-security build-db build-web-fast build-web-fast-nocache \
+	logs logs-game logs-web logs-client logs-webclient logs-webclient-follow logs-db logs-pma logs-traefik logs-security security-status security-ban security-unban status ps ps-detailed shell-game shell-web shell-db shell-pma \
 	validate test init db-migrate db-backup db-restore db-reset clean clean-volumes destroy \
 	network-inspect network-create config version info quickstart dev-web dev-web-nocache dev-restart-web
 
@@ -25,7 +25,8 @@ help: ## Show this help message
 	@echo "$(YELLOW)Usage Examples:$(RESET)"
 	@echo "  make build        - Build all docker images"
 	@echo "  make build-up     - Build and start all services"
-	@echo "  make build-client - Build/restart only the client download image"
+	@echo "  make build-client     - Build/restart only the client download image"
+	@echo "  make reload-webclient - Fast rebuild/reload only the browser client (otserver-client)"
 	@echo "  make up           - Start all services"
 	@echo "  make run          - Start all services (live web updates)"
 	@echo "  make down         - Stop all services"
@@ -47,8 +48,8 @@ build-up: ## Build docker images using cache and start services
 	echo "$(GREEN)Building and starting OTServer services (TRAEFIK_MODE=$$TRAEFIK_MODE, SECURITY_ENABLED=$$SECURITY_ENABLED)...$(RESET)"; \
 	echo "$(BLUE)Using Docker cache for unchanged layers$(RESET)"; \
 	echo "$(GREEN)Starting OTServer services...$(RESET)"; \
-	$(COMPOSE) up -d otserver-db otserver-client; \
-	SERVICES="otserver-game otserver-payment-worker otserver-web"; \
+	$(COMPOSE) up -d otserver-db; \
+	SERVICES="otserver-client otserver-game otserver-payment-worker otserver-web otserver-phpmyadmin"; \
 	if [ "$$SECURITY_ENABLED" = "true" ]; then \
 		SERVICES="$$SERVICES otserver-security"; \
 	fi; \
@@ -125,6 +126,29 @@ prune-docker: ## Remove unused Docker resources and build cache (destructive cac
 	docker builder prune -a -f
 	@echo "$(GREEN)✓ Unused Docker resources removed; volumes preserved$(RESET)"
 
+prune-cache: ## Remove unused Docker build cache
+	@echo "$(YELLOW)Removing unused Docker build cache...$(RESET)"
+	docker builder prune -f
+	@echo "$(GREEN)✓ Unused build cache removed$(RESET)"
+
+prune-system: ## Remove stopped containers, unused networks, unused images (-a) and build cache
+	@echo "$(YELLOW)Running full Docker system prune (-a)...$(RESET)"
+	docker system prune -a -f
+	@echo "$(GREEN)✓ Unused containers, networks, images and build cache removed; volumes preserved$(RESET)"
+
+prune-all: ## Remove all unused Docker resources including volumes (asks for confirmation)
+	@echo "$(RED)WARNING: This will run 'docker system prune -a --volumes' and remove all unused volumes!$(RESET)"
+	@echo "$(RED)Volumes may contain persistent application data.$(RESET)"
+	@printf "Are you sure? [y/N] "; \
+	read -r REPLY; \
+	case "$$REPLY" in \
+		[yY]|[yY][eE][sS]) ;; \
+		*) echo "$(YELLOW)Cancelled$(RESET)"; exit 0 ;; \
+	esac
+	@echo "$(YELLOW)Running Docker system prune (-a --volumes)...$(RESET)"
+	docker system prune -a --volumes -f
+	@echo "$(GREEN)✓ All unused Docker resources and volumes removed$(RESET)"
+
 build: ## Build all docker images using cache
 	@echo "$(GREEN)Building docker images...$(RESET)"
 	$(COMPOSE) build
@@ -169,6 +193,11 @@ build-client: ## Build only client download image
 	$(COMPOSE) up -d otserver-client
 	@echo "$(GREEN)✓ Client download service rebuilt and restarted$(RESET)"
 
+reload-webclient: ## Fast rebuild and reload only the browser client (otserver-client)
+	@echo "$(GREEN)Rebuilding and reloading browser client (otserver-client)...$(RESET)"
+	$(COMPOSE) up -d --build --no-deps otserver-client
+	@echo "$(GREEN)✓ Browser client updated and reloaded$(RESET)"
+
 build-web: ## Build only website image
 	@echo "$(GREEN)Building website image...$(RESET)"
 	$(COMPOSE) build otserver-web
@@ -196,8 +225,20 @@ logs-game: ## Show game server logs
 logs-web: ## Show website logs
 	$(COMPOSE) logs -f otserver-web
 
+logs-client: ## Show client container logs (Nginx + WebSocket + WebClient)
+	$(COMPOSE) logs -f otserver-client
+
+logs-webclient: ## Show clean WebClient debug/freeze/WebSocket logs (optional: LINES=200)
+	$(COMPOSE) exec -T otserver-client sh -lc 'if [ -s /tmp/webclient-debug.log ]; then tail -n "$${LINES:-200}" /tmp/webclient-debug.log; else echo "Nenhum evento em /tmp/webclient-debug.log ainda."; fi'
+
+logs-webclient-follow: ## Follow clean WebClient debug/freeze/WebSocket logs in real time
+	$(COMPOSE) exec otserver-client sh -lc 'touch /tmp/webclient-debug.log && tail -n "$${LINES:-100}" -f /tmp/webclient-debug.log'
+
 logs-db: ## Show database logs
 	$(COMPOSE) logs -f otserver-db
+
+logs-pma: ## Show phpMyAdmin logs
+	$(COMPOSE) logs -f otserver-phpmyadmin
 
 logs-traefik: ## Show bundled Traefik logs (TRAEFIK_MODE=bundled)
 	$(COMPOSE) logs -f otserver-traefik
@@ -242,6 +283,9 @@ shell-web: ## Open bash shell in website container
 
 shell-db: ## Open MySQL shell in database container
 	$(COMPOSE) exec otserver-db sh -lc 'mysql -u root -p"$$MYSQL_ROOT_PASSWORD"'
+
+shell-pma: ## Open bash shell in phpMyAdmin container
+	$(COMPOSE) exec otserver-phpmyadmin bash
 
 # Validation & Testing
 validate: ## Validate docker-compose.yml
@@ -288,7 +332,7 @@ db-restore: ## Restore database from backup (use: make db-restore BACKUP=filenam
 	@echo "$(GREEN)✓ Restore completed$(RESET)"
 
 db-reset: ## Force delete all MySQL data (asks for confirmation)
-	@echo "$(RED)WARNING: This permanently deletes ./data/mysql and every database record!$(RESET)"
+	@echo "$(RED)WARNING: This permanently deletes ./data/mysql_1171 and every database record!$(RESET)"
 	@printf "Are you sure? [y/N] "; \
 	read -r REPLY; \
 	case "$$REPLY" in \
@@ -297,8 +341,8 @@ db-reset: ## Force delete all MySQL data (asks for confirmation)
 	esac
 	@echo "$(YELLOW)Stopping OTServer and deleting MySQL data...$(RESET)"
 	$(COMPOSE) down
-	@rm -rf ./data/mysql
-	@mkdir -p ./data/mysql
+	@rm -rf ./data/mysql_1171
+	@mkdir -p ./data/mysql_1171
 	@echo "$(GREEN)✓ All MySQL data was deleted$(RESET)"
 	@echo "$(BLUE)Run 'make up' to start OTServer with a fresh database$(RESET)"
 
@@ -318,8 +362,8 @@ clean-volumes: ## Remove all volumes (WARNING: deletes data!)
 		*) echo "$(YELLOW)Cancelled$(RESET)"; exit 0 ;; \
 	esac
 	@$(COMPOSE) down -v
-	@rm -rf ./data/mysql
-	@mkdir -p ./data/mysql
+	@rm -rf ./data/mysql_1171
+	@mkdir -p ./data/mysql_1171
 	@echo "$(GREEN)✓ Volumes and bind-mounted MySQL data removed$(RESET)"
 
 destroy: clean-volumes ## Completely remove all containers, networks, and volumes
@@ -341,7 +385,7 @@ env-init: ## Criar .env a partir de .env.example com senhas fortes aleatorias
 	@if [ -f ./scripts/init-env.sh ]; then \
 		if [ "$(FORCE)" = "1" ]; then sh ./scripts/init-env.sh --force; else sh ./scripts/init-env.sh; fi; \
 	elif command -v pwsh >/dev/null 2>&1; then \
-		if [ "$(FORCE)" = "1" ]; then pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1 -Force; else pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; fi; \
+		if [ "$(FORCE)" ; then pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1 -Force; else pwsh -NoProfile -ExecutionPolicy Bypass -File ./scripts/init-env.ps1; fi; \
 	elif command -v powershell.exe >/dev/null 2>&1; then \
 		if [ "$(FORCE)" = "1" ]; then powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1 -Force; else powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\init-env.ps1; fi; \
 	else \
@@ -373,6 +417,16 @@ traefik-detect: ## Detectar Traefik externo rodando na VPS e configurar automati
 env: ## Show environment variables from .env
 	@echo "$(BLUE)OTServer Environment Variables:$(RESET)"
 	@if [ -f .env ]; then cat .env | grep -v '^#' | grep -v '^$$'; else echo "$(RED)Erro: .env nao encontrado. Execute 'make env-init'$(RESET)"; exit 1; fi
+
+lfs-pull: ## Pull only Git LFS files (without deploying containers)
+	@if ! git lfs version >/dev/null 2>&1; then \
+		echo "$(RED)Erro: Git LFS nao encontrado. Instale o git-lfs primeiro.$(RESET)"; \
+		exit 1; \
+	fi
+	@echo "$(GREEN)Pulling Git LFS files...$(RESET)"
+	git lfs install
+	git lfs pull
+	@echo "$(GREEN)✓ Git LFS files updated$(RESET)"
 
 deploy-vps: ## Pull Git LFS data, validate the map and deploy the game containers
 	@sh ./scripts/deploy-vps.sh

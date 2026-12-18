@@ -22,6 +22,7 @@ local function sendHelp(player)
 		"  !autoloot add <nome ou id> - Adiciona um item na lista",
 		"  !autoloot remove <nome ou id> - Remove um item da lista",
 		"  !autoloot list - Mostra sua lista e configurações",
+		"  !autoloot limit <item>, <qtd> - Define limite máximo no inventário (0 = sem limite)",
 		"  !autoloot clear - Limpa todos os itens da sua lista",
 		"  !autoloot gold - Liga/desliga coleta automática de moedas",
 		"  !autoloot msg - Liga/desliga mensagens de coleta no chat",
@@ -55,12 +56,15 @@ local function sendList(player)
 		return
 	end
 
+	local limitsMap = AutoLoot.getLimitsMap(player)
 	local formatted = {}
 	for i = 1, #items do
 		local itemId = items[i]
 		local itemType = ItemType(itemId)
 		local name = (itemType and itemType:getName() ~= "") and itemType:getName() or ("ID " .. itemId)
-		formatted[#formatted + 1] = string.format("%s (%d)", name, itemId)
+		local lim = limitsMap[itemId]
+		local limStr = lim and ("Máx: " .. lim) or "Sem limite"
+		formatted[#formatted + 1] = string.format("%s (%d) [%s]", name, itemId, limStr)
 	end
 
 	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Itens: " .. table.concat(formatted, ", ") .. ".")
@@ -103,6 +107,11 @@ function onSay(player, words, param)
 	local action, arg = parseCommand(param)
 
 	if action == "" or action == "menu" or action == "gui" or action == "ui" or action == "janela" then
+		AutoLoot.openUI(player)
+		return false
+	end
+
+	if action == "modal" then
 		AutoLoot.openMainWindow(player)
 		return false
 	end
@@ -115,12 +124,14 @@ function onSay(player, words, param)
 	if action == "on" or action == "ativar" or action == "ligar" then
 		AutoLoot.setEnabled(player, true)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sistema ATIVADO.")
+		AutoLoot.syncClientIfActive(player, "AutoLoot ATIVADO.", true)
 		return false
 	end
 
 	if action == "off" or action == "desativar" or action == "desligar" then
 		AutoLoot.setEnabled(player, false)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Sistema DESATIVADO.")
+		AutoLoot.syncClientIfActive(player, "AutoLoot DESATIVADO.", true)
 		return false
 	end
 
@@ -135,6 +146,7 @@ function onSay(player, words, param)
 		else
 			player:sendCancelMessage(msg)
 		end
+		AutoLoot.syncClientIfActive(player, msg, ok)
 		return false
 	end
 
@@ -149,6 +161,7 @@ function onSay(player, words, param)
 		else
 			player:sendCancelMessage(msg)
 		end
+		AutoLoot.syncClientIfActive(player, msg, ok)
 		return false
 	end
 
@@ -157,9 +170,34 @@ function onSay(player, words, param)
 		return false
 	end
 
+	if action == "limit" or action == "limite" or action == "max" then
+		local parts = string.split(arg, ",")
+		local itemQuery = parts[1] and string.trim(parts[1]) or ""
+		local qtyRaw = parts[2] and string.trim(parts[2]):lower() or ""
+		if itemQuery == "" or qtyRaw == "" then
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Uso: !autoloot limit <nome ou ID>, <quantidade> (use 0 para sem limite). Ex: !autoloot limit meat, 10")
+			return false
+		end
+		local qty = (qtyRaw == "off" or qtyRaw == "none" or qtyRaw == "ilimitado") and 0 or tonumber(qtyRaw)
+		if qty == nil then
+			player:sendCancelMessage("Quantidade inválida. Informe um número (ou 0 para remover o limite).")
+			return false
+		end
+		local ok, msg = AutoLoot.setItemLimit(player, itemQuery, qty)
+		if ok then
+			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] " .. msg)
+		else
+			player:sendCancelMessage(msg)
+		end
+		AutoLoot.syncClientIfActive(player, msg, ok)
+		return false
+	end
+
 	if action == "clear" or action == "limpar" then
 		local removed = AutoLoot.clearList(player)
-		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, string.format("[AutoLoot] Lista limpa (%d item(ns) removido(s)).", removed))
+		local msg = string.format("Lista limpa (%d item(ns) removido(s)).", removed)
+		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] " .. msg)
+		AutoLoot.syncClientIfActive(player, msg, true)
 		return false
 	end
 
@@ -171,6 +209,7 @@ function onSay(player, words, param)
 		else
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Coleta automática de moedas DESATIVADA.")
 		end
+		AutoLoot.syncClientIfActive(player, "Coleta de moedas " .. formatStatus(newState) .. ".", true)
 		return false
 	end
 
@@ -178,6 +217,7 @@ function onSay(player, words, param)
 		local newState = not AutoLoot.isMessagesEnabled(player)
 		AutoLoot.setMessagesEnabled(player, newState)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Mensagens de coleta no chat: " .. formatStatus(newState) .. ".")
+		AutoLoot.syncClientIfActive(player, "Avisos no chat " .. formatStatus(newState) .. ".", true)
 		return false
 	end
 
@@ -185,6 +225,7 @@ function onSay(player, words, param)
 		local newState = not AutoLoot.isEffectEnabled(player)
 		AutoLoot.setEffectEnabled(player, newState)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[AutoLoot] Efeito visual no corpo: " .. formatStatus(newState) .. ".")
+		AutoLoot.syncClientIfActive(player, "Efeito visual " .. formatStatus(newState) .. ".", true)
 		return false
 	end
 

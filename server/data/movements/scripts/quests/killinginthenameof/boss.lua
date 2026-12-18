@@ -12,8 +12,13 @@ function clearBossRoom(playerId, bossId, centerPosition, rangeX, rangeY, exitPos
 	for i = 1, #spectators do
 		spectator = spectators[i]
 		if spectator:isPlayer() and spectator.uid == playerId then
-			spectator:teleportTo(exitPosition)
-			exitPosition:sendMagicEffect(CONST_ME_TELEPORT)
+			local dest = exitPosition
+			local exitTile = Tile(dest)
+			if not exitTile or not exitTile:getGround() then
+				dest = spectator:getTown():getTemplePosition()
+			end
+			spectator:teleportTo(dest)
+			dest:sendMagicEffect(CONST_ME_TELEPORT)
 		end
 
 		if spectator:isMonster() and spectator.uid == bossId then
@@ -55,10 +60,28 @@ local bosses = {
 	[3259] = {bossName = 'demodras', storage = Storage.KillingInTheNameOf.DemodrasTeleport, playerPosition = Position(32748, 32287, 10), bossPosition = Position(32747, 32294, 10), centerPosition = Position(32887, 32583, 4), rangeX = 6, rangeY = 5, flamePosition = Position(33076, 31029, 12)},
 	[17521] = {bossName = 'necropharus', storage = 17521, playerPosition = Position(33028, 32426, 12), bossPosition = Position(33026, 32422, 12), centerPosition = Position(33028, 32424, 12), rangeX = 6, rangeY = 5, flamePosition = Position(33070, 31035, 12)},
 	[17522] = {bossName = 'the horned fox', storage = 17522, playerPosition = Position(32458, 31994, 9), bossPosition = Position(32458, 32005, 9), centerPosition = Position(32450, 31400, 9), rangeX = 5, rangeY = 8, flamePosition = Position(33070, 31029, 12)},
-
 	[17523] = {bossName = 'lethal lissy', storage = 17523, playerPosition = Position(31976, 32896, 0), bossPosition = Position(31983, 32897, 0), centerPosition = Position(31982, 32897, 0), rangeX = 5, rangeY = 8, flamePosition = Position(31987, 32896, 0)}
+}
 
-	}
+local function getSafeBackPosition(position, fromPosition)
+	if fromPosition and (fromPosition.x ~= position.x or fromPosition.y ~= position.y or fromPosition.z ~= position.z) then
+		local fromTile = Tile(fromPosition)
+		if fromTile and fromTile:getGround() then
+			return fromPosition
+		end
+	end
+
+	local offsets = {{0, 1}, {0, -1}, {1, 0}, {-1, 0}}
+	for i = 1, #offsets do
+		local candidate = Position(position.x + offsets[i][1], position.y + offsets[i][2], position.z)
+		local tile = Tile(candidate)
+		if tile and tile:getGround() then
+			return candidate
+		end
+	end
+
+	return nil
+end
 
 function onStepIn(creature, item, position, fromPosition)
 	local player = creature:getPlayer()
@@ -66,13 +89,22 @@ function onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	local boss = bosses[item.uid]
+	local boss = bosses[item.uid] or bosses[item:getActionId()]
 	if not boss then
 		return true
 	end
 
-	if player:getStorageValue(boss.storage) ~= 1 or roomIsOccupied(boss.centerPosition, boss.rangeX, boss.rangeY) then
-		player:teleportTo(fromPosition)
+	local hasStorage = player:getStorageValue(boss.storage) == 1
+	local occupied = roomIsOccupied(boss.centerPosition, boss.rangeX, boss.rangeY)
+	if not hasStorage or occupied then
+		local backPos = getSafeBackPosition(position, fromPosition) or player:getTown():getTemplePosition()
+		player:teleportTo(backPos, true)
+		position:sendMagicEffect(CONST_ME_POFF)
+		if not hasStorage then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'You need to complete the task before facing ' .. boss.bossName .. '.')
+		else
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'The boss room is currently occupied. Please wait.')
+		end
 		return true
 	end
 

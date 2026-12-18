@@ -42,12 +42,33 @@ if(!defined('INITIALIZED'))
   <meta http-equiv="content-language" content="en" />
   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="index, follow" />
+<?php
+$seoBaseUrl = rtrim((string) ($config['site']['serverUrl'] ?? ''), '/');
+if ($seoBaseUrl !== '') {
+    $seoSubtopic = isset($_REQUEST['subtopic']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', (string) $_REQUEST['subtopic']) : '';
+    $seoCanonical = $seoSubtopic !== '' && $seoSubtopic !== 'latestnews'
+        ? $seoBaseUrl . '/?subtopic=' . $seoSubtopic
+        : $seoBaseUrl . '/';
+    echo '  <link rel="canonical" href="' . htmlspecialchars($seoCanonical, ENT_QUOTES, 'UTF-8') . '" />' . "\n";
+}
+$googleVerify = trim((string) ($config['site']['google_site_verification'] ?? ''));
+if ($googleVerify !== '' && substr($googleVerify, -5) !== '.html') {
+    echo '  <meta name="google-site-verification" content="' . htmlspecialchars($googleVerify, ENT_QUOTES, 'UTF-8') . '" />' . "\n";
+}
+$googleAnalyticsId = trim((string) ($config['site']['google_analytics_id'] ?? ''));
+if ($googleAnalyticsId !== '') {
+    $gaIdEscaped = htmlspecialchars($googleAnalyticsId, ENT_QUOTES, 'UTF-8');
+    echo '  <script async src="https://www.googletagmanager.com/gtag/js?id=' . $gaIdEscaped . '"></script>' . "\n";
+    echo '  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag(\'js\', new Date()); gtag(\'config\', \'' . $gaIdEscaped . '\');</script>' . "\n";
+}
+?>
   <meta name="keywords" content="Globalzera, Servidor de otserv,Servidor de tibia, jogo gratis, jogo legal, free online game, free multiplayer game, free online rpg, free mmorpg, mmorpg, mmog, online role playing game, online multiplayer game, internet game, online rpg, rpg,tibia, br, tibiabr, downloads, magias, magic, brasil, tibiabrasil, macetes, tibiarpgbrasil, dicas, tibiagg, mapas, rpg, graphical mud, rpg, game, fantasy, medieval, roleplaying game, mmorpg, massively multiplayer, online game, persistent online game, online world, persistent online world, massively multi-user, massively multi user, multi-user-dungeon, multiuser dungeon, internet game, online spiel, internet spiel, rollenspiel, multiplayer spiel, multiplayer game, free game, kostenloses spiel, free internet game, free online game, Página Inicial" />
   <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/server.ico" type="image/x-icon">
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <?PHP echo $layout_header; ?>
-  <link href="<?PHP echo $layout_name; ?>/basic.css" rel="stylesheet" type="text/css">
-  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261206" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
+  <link href="<?PHP echo $layout_name; ?>/basic.css?v=20261207" rel="stylesheet" type="text/css">
+  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261207" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
   <link href="<?PHP echo $layout_name; ?>/seasonal.css?v=20261206-2" rel="stylesheet" type="text/css">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
   <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261203"></script>
@@ -129,13 +150,15 @@ function showSpoiler(obj)
   }(document));
 </script>
 <script src="https://code.jquery.com/jquery-2.2.3.min.js" integrity="sha256-a23g1Nt4dtEYOj7bR+vTu7+T8VP13humZFBJNIYoEJo=" crossorigin="anonymous"></script>
-<script type="text/javascript" src="<?PHP echo $layout_name; ?>/shop.js"></script>
+<script type="text/javascript" src="<?PHP echo $layout_name; ?>/shop.js?v=20261207"></script>
 <a name="top"></a>
 <div id="HeaderArtworkDiv" style="background-image:url(<?PHP echo $layout_name; ?>/images/header/background-artwork.jpg);"></div>
 <div id="Bodycontainer">
 <div id="MobileHeader">
+  <?PHP $isWebClientServerOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1; ?>
   <button type="button" id="MobileMenuToggle" aria-expanded="false" aria-controls="MenuColumn" onclick="toggleMobileMenu()">&#9776; Menu</button>
   <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo htmlspecialchars($config['site']['serverName'], ENT_QUOTES, 'UTF-8'); ?></a>
+  <a <?PHP echo $isWebClientServerOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--mobile<?PHP echo $isWebClientServerOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar" data-offline-label="Offline" title="<?PHP echo $isWebClientServerOnline ? 'Jogar direto pelo navegador' : 'Servidor offline no momento'; ?>"><span class="tibia-play-btn-icon">&#9654;</span><span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar' : 'Offline'; ?></span></a>
   <?PHP
     $mobileOnlineHref = (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
   ?>
@@ -164,6 +187,19 @@ function showSpoiler(obj)
 </div>
 <div id="BorderRight" class="LoginBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif)" ></div>
 <div id="LoginBottom" class="Loginstatus" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif)" ></div>
+</div>
+<div id="WebClientBox">
+  <div id="WebClientTop" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-top.gif);"></div>
+  <div id="WebClientBorderLeft" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
+  <div id="WebClientInner" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/loginbox/loginbox-textfield-background.gif);">
+    <a <?PHP echo $isWebClientServerOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--sidebar<?PHP echo $isWebClientServerOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar Web" data-offline-label="Offline" title="<?PHP echo $isWebClientServerOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento'; ?>">
+      <span class="tibia-play-btn-icon">&#9654;</span>
+      <span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar Web' : 'Offline'; ?></span>
+    </a>
+    <div class="WebClientSubtext" data-webclient-note="1" data-online-text="Sem Download (Browser)" data-offline-text="Servidor Offline"><?PHP echo $isWebClientServerOnline ? 'Sem Download (Browser)' : 'Servidor Offline'; ?></div>
+  </div>
+  <div id="WebClientBorderRight" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
+  <div id="WebClientBottom" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif);"></div>
 </div>
 <div id="SocialLinkup" class="Submenu">
   <a href="https://tibiawiki.com.br/" target="_blank" rel="noopener">
@@ -499,6 +535,14 @@ echo "<a href='?subtopic=serverinfo'>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
+<a href='?subtopic=huntanalyser'>
+  <div id='submenu_huntanalyser' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_huntanalyser' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="yellow">Hunt Analyser</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
 <a href='?subtopic=dailyreward'>
   <div id='submenu_dailyreward' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
@@ -523,19 +567,27 @@ echo "<a href='?subtopic=serverinfo'>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
-<a href='?subtopic=forge'>
-  <div id='submenu_forge' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
-    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
-    <div id='ActiveSubmenuItemIcon_forge' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
-    <div class='SubmenuitemLabel'><font color="yellow">Forge System</font></div>
-    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
-  </div>
-</a>
 <a href='?subtopic=mastery'>
   <div id='submenu_mastery' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
     <div id='ActiveSubmenuItemIcon_mastery' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
     <div class='SubmenuitemLabel'><font color="yellow">Maestria (!points)</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
+<a href='?subtopic=super_promotions'>
+  <div id='submenu_super_promotions' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_super_promotions' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="#ffd56b">Super Promoções</font></div>
+    <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+  </div>
+</a>
+<a href='?subtopic=hidden_affinities'>
+  <div id='submenu_hidden_affinities' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
+    <div class='LeftChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
+    <div id='ActiveSubmenuItemIcon_hidden_affinities' class='ActiveSubmenuItemIcon' style='background-image:url(./layouts/tibiacom/images/menu/icon-activesubmenu.gif);'></div>
+    <div class='SubmenuitemLabel'><font color="#fde68a">Poderes Ocultos (Itens)</font></div>
     <div class='RightChain' style='background-image:url(./layouts/tibiacom/images/general/chain.gif);'></div>
   </div>
 </a>
@@ -670,12 +722,24 @@ echo "<a href='?subtopic=sellchar'>
     <div class='RightChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
   </div>
 </a>";
-if($group_id_of_acc_logged >= $config['site']['access_admin_panel'])
+$showShopAdminMenu = false;
+if($logged) {
+  $minShopAdmin = isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100;
+  if($group_id_of_acc_logged >= $minShopAdmin) {
+    $showShopAdminMenu = true;
+  } elseif(isset($account_logged) && isset($SQL)) {
+    $accTypeRow = $SQL->query('SELECT `type` FROM `accounts` WHERE `id` = ' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
+    if($accTypeRow && (int)$accTypeRow['type'] >= 4) {
+      $showShopAdminMenu = true;
+    }
+  }
+}
+if($showShopAdminMenu)
 echo "<a href='?subtopic=shopadmin'>
   <div id='submenu_shopadmin' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
     <div class='LeftChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
     <div id='ActiveSubmenuItemIcon_shopadmin' class='ActiveSubmenuItemIcon' style='background-image:url(".$layout_name."/images/menu/icon-activesubmenu.gif);'></div>
-    <div class='SubmenuitemLabel'><font color=red>! Edit/Remove/Add !</font></div>
+    <div class='SubmenuitemLabel'><span style='color:#ff6b6b;'>Shop Admin</span></div>
     <div class='RightChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
   </div>
 </a>";
@@ -862,6 +926,67 @@ function toggleMobileMenu() {
     toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   }
 }
+
+(function() {
+  function applyWebClientStatus(isOnline) {
+    var btns = document.querySelectorAll('.tibia-play-btn[data-webclient-btn="1"]');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var labelEl = btn.querySelector('.tibia-play-btn-label');
+      var onlineLabel = btn.getAttribute('data-online-label') || 'Jogar no Navegador';
+      var offlineLabel = btn.getAttribute('data-offline-label') || 'Servidor Offline';
+      var playHref = btn.getAttribute('data-play-href') || '/play/';
+
+      if (isOnline) {
+        btn.classList.remove('is-disabled');
+        btn.setAttribute('aria-disabled', 'false');
+        btn.setAttribute('href', playHref);
+        btn.setAttribute('target', '_blank');
+        btn.setAttribute('rel', 'noopener');
+        btn.setAttribute('title', 'Jogar direto pelo navegador sem download');
+        if (labelEl) labelEl.textContent = onlineLabel;
+      } else {
+        btn.classList.add('is-disabled');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.removeAttribute('href');
+        btn.removeAttribute('target');
+        btn.setAttribute('title', 'Servidor offline no momento');
+        if (labelEl) labelEl.textContent = offlineLabel;
+      }
+    }
+
+    var notes = document.querySelectorAll('[data-webclient-note="1"]');
+    for (var j = 0; j < notes.length; j++) {
+      var note = notes[j];
+      var text = isOnline ? note.getAttribute('data-online-text') : note.getAttribute('data-offline-text');
+      if (text !== null) note.textContent = text;
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest('.tibia-play-btn[data-webclient-btn="1"]') : null;
+    if (btn && btn.classList.contains('is-disabled')) {
+      e.preventDefault();
+    }
+  });
+
+  function pollServerStatus() {
+    if (typeof fetch !== 'function') return;
+    fetch('server_status.php?_=' + Date.now(), { cache: 'no-store' })
+      .then(function(res) { return res.ok ? res.json() : null; })
+      .then(function(data) {
+        if (data && typeof data.online === 'boolean') {
+          applyWebClientStatus(data.online);
+        }
+      })
+      .catch(function() {});
+  }
+
+  setInterval(pollServerStatus, 15000);
+  document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) pollServerStatus();
+  });
+})();
 </script>
 <script type="text/javascript" src="<?PHP echo $layout_name; ?>/seasonal.js?v=20261206"></script>
 </body>

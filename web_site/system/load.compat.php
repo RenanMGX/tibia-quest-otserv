@@ -10,6 +10,9 @@ if(!isset($_REQUEST['subtopic']) || empty($_REQUEST['subtopic']) || is_array($_R
 else
 	$_REQUEST['subtopic'] = (string) $_REQUEST['subtopic'];
 
+if($_REQUEST['subtopic'] === 'forge')
+	$_REQUEST['subtopic'] = 'latestnews';
+
 if(Functions::isValidFolderName($_REQUEST['subtopic']))
 {
 	if(Website::fileExists("pages/" . $_REQUEST['subtopic'] . ".php"))
@@ -34,6 +37,9 @@ $group_id_of_acc_logged = 0;
 // with ONLY_PAGE option we want disable useless SQL queries
 if(!ONLY_PAGE)
 {
+	if(class_exists('AdminPanel'))
+		AdminPanel::ensureRoleAlignment();
+
 	// logged boolean value: true/false
 	$logged = Visitor::isLogged();
 	// Account object with account of logged player or empty Account

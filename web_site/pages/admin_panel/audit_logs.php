@@ -2,6 +2,12 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('audit_logs') || !$admin_panel->hasPermission('view_audit'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem visualizar os logs de auditoria.</div>';
+	return;
+}
+
 // Admin Panel - Audit Logs
 // View and filter admin actions
 

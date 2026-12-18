@@ -1,5 +1,5 @@
 function onSay(player, words, param)
-	if player:getAccountType() <= ACCOUNT_TYPE_TUTOR then
+	if not StaffRoles.hasRole(player, StaffRoles.SENIOR_TUTOR) then
 		return true
 	end
 
@@ -9,13 +9,18 @@ function onSay(player, words, param)
 		return false
 	end
 
-	if target:getAccountType() ~= ACCOUNT_TYPE_NORMAL then
-		player:sendCancelMessage("You can only promote a normal player to a tutor.")
+	if StaffRoles.getRole(target) ~= StaffRoles.PLAYER then
+		player:sendCancelMessage("You can only promote a normal Player to Tutor.")
 		return false
 	end
 
-	target:setAccountType(ACCOUNT_TYPE_TUTOR)
-	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been promoted to a tutor by " .. player:getName() .. ".")
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have promoted " .. target:getName() .. " to a tutor.")
+	local ok, err = StaffRoles.setCharacterRoleByName(target:getName(), StaffRoles.TUTOR)
+	if not ok then
+		player:sendCancelMessage(err or "Could not promote player.")
+		return false
+	end
+
+	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have been promoted to Tutor by " .. player:getName() .. ".")
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have promoted " .. target:getName() .. " to Tutor.")
 	return false
 end

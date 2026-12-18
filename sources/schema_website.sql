@@ -91,7 +91,15 @@ CREATE TABLE IF NOT EXISTS `mercadopago_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 ALTER TABLE `accounts`
-  MODIFY COLUMN `flag` varchar(32) NOT NULL DEFAULT '';
+  MODIFY COLUMN `flag` varchar(32) NOT NULL DEFAULT '',
+  MODIFY COLUMN `vote` int(11) NOT NULL DEFAULT '0',
+  MODIFY COLUMN `vip_time` int(11) NOT NULL DEFAULT '0',
+  MODIFY COLUMN `birth_date` varchar(50) NOT NULL DEFAULT '',
+  MODIFY COLUMN `gender` varchar(20) NOT NULL DEFAULT '',
+  MODIFY COLUMN `authToken` varchar(100) NOT NULL DEFAULT '';
+
+ALTER TABLE `players`
+  MODIFY COLUMN `signature` varchar(255) NOT NULL DEFAULT '';
 
 CREATE TABLE IF NOT EXISTS `z_staff_web_visibility` (
   `account_id` int(11) NOT NULL,
@@ -204,3 +212,13 @@ CREATE TABLE IF NOT EXISTS `z_forum` (
   KEY `forum_section` (`section`),
   KEY `forum_first_post` (`first_post`)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS `super_promo_discoveries` (
+  `account_id` INT(11) NOT NULL,
+  `item_id` INT(11) UNSIGNED NOT NULL,
+  `vocation_id` TINYINT(3) UNSIGNED NOT NULL,
+  `discovered_at` INT(11) UNSIGNED NOT NULL,
+  PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
+  KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+  CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

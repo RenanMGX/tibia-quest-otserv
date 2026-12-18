@@ -38,14 +38,14 @@ function Get-SecurityEnabled {
         return $false
     }
     switch ($val.ToLowerInvariant()) {
-        "true"  { return $true }
-        "1"     { return $true }
-        "yes"   { return $true }
-        "on"    { return $true }
+        "true" { return $true }
+        "1" { return $true }
+        "yes" { return $true }
+        "on" { return $true }
         "false" { return $false }
-        "0"     { return $false }
-        "no"    { return $false }
-        "off"   { return $false }
+        "0" { return $false }
+        "no" { return $false }
+        "off" { return $false }
         default {
             Write-Host "[ERRO] SECURITY_ENABLED invalido no .env: '$val'. Valores aceitos: true, false." -ForegroundColor Red
             exit 1
@@ -66,14 +66,14 @@ function Get-SecurityProtectGame {
         return $false
     }
     switch ($val.ToLowerInvariant()) {
-        "true"  { return $true }
-        "1"     { return $true }
-        "yes"   { return $true }
-        "on"    { return $true }
+        "true" { return $true }
+        "1" { return $true }
+        "yes" { return $true }
+        "on" { return $true }
         "false" { return $false }
-        "0"     { return $false }
-        "no"    { return $false }
-        "off"   { return $false }
+        "0" { return $false }
+        "no" { return $false }
+        "off" { return $false }
         default {
             Write-Host "[ERRO] SECURITY_PROTECT_GAME invalido no .env: '$val'. Valores aceitos: true, false." -ForegroundColor Red
             exit 1
@@ -107,11 +107,12 @@ function Invoke-Compose {
         $fileArgs += @("-f", "docker/compose/docker-compose.security.yml")
         switch ($traefikMode) {
             "disabled" { $fileArgs += @("-f", "docker/compose/docker-compose.security.direct.yml") }
-            "bundled"  { $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.bundled.yml") }
+            "bundled" { $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.bundled.yml") }
             "external" {
                 if ($isHostExt) {
                     $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.external-host.yml")
-                } else {
+                }
+                else {
                     $fileArgs += @("-f", "docker/compose/docker-compose.security.traefik.external.yml")
                 }
             }
@@ -122,18 +123,21 @@ function Invoke-Compose {
         }
         if ($securityProtectGame) {
             $fileArgs += @("-f", "docker/compose/docker-compose.security.game.yml")
-        } else {
+        }
+        else {
             $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml")
         }
-    } else {
+    }
+    else {
         switch ($traefikMode) {
             "disabled" { $fileArgs += @("-f", "docker-compose.override.yml") }
-            "bundled"  { $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml", "-f", "docker/compose/docker-compose.traefik.bundled.yml") }
+            "bundled" { $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml", "-f", "docker/compose/docker-compose.traefik.bundled.yml") }
             "external" {
                 $fileArgs += @("-f", "docker/compose/docker-compose.game-ports.yml")
                 if ($isHostExt) {
                     $fileArgs += @("-f", "docker/compose/docker-compose.traefik.external-host.yml")
-                } else {
+                }
+                else {
                     $fileArgs += @("-f", "docker/compose/docker-compose.traefik.external.yml")
                 }
             }
@@ -192,6 +196,7 @@ function Show-Help {
     Write-Host "  make.ps1 logs-game       Ver logs do game server"
     Write-Host "  make.ps1 logs-web        Ver logs do website"
     Write-Host "  make.ps1 logs-db         Ver logs do banco"
+    Write-Host "  make.ps1 logs-pma        Ver logs do phpMyAdmin"
     Write-Host "  make.ps1 logs-traefik    Ver logs do Traefik proprio"
     Write-Host "  make.ps1 logs-security   Ver logs do container de seguranca"
     Write-Host "  make.ps1 security-status Ver IPs banidos e status do shield"
@@ -201,6 +206,7 @@ function Show-Help {
     Write-Host "  make.ps1 shell-game      Acessar bash do game server"
     Write-Host "  make.ps1 shell-web       Acessar shell do website"
     Write-Host "  make.ps1 shell-db        Acessar MySQL shell"
+    Write-Host "  make.ps1 shell-pma       Acessar shell do phpMyAdmin"
     Write-Host ""
     Write-Host "VALIDACAO E TESTES:" -ForegroundColor Yellow
     Write-Host "  make.ps1 validate        Validar docker-compose.yml"
@@ -214,7 +220,10 @@ function Show-Help {
     Write-Host ""
     Write-Host "LIMPEZA:" -ForegroundColor Yellow
     Write-Host "  make.ps1 prune-images    Remover apenas imagens soltas"
+    Write-Host "  make.ps1 prune-cache     Remover cache de build nao utilizado"
     Write-Host "  make.ps1 prune-docker    Remover recursos Docker nao usados e build cache"
+    Write-Host "  make.ps1 prune-system    Limpeza completa (docker system prune -a)"
+    Write-Host "  make.ps1 prune-all       Limpeza completa com volumes (docker system prune -a --volumes)"
     Write-Host "  make.ps1 clean           Remover containers nao usados"
     Write-Host "  make.ps1 clean-volumes   Remover volumes (DELETA DADOS)"
     Write-Host "  make.ps1 destroy         Remover tudo"
@@ -223,6 +232,7 @@ function Show-Help {
     Write-Host "  make.ps1 env-init        Criar .env a partir do template com senhas aleatorias"
     Write-Host "  make.ps1 env-update      Adicionar variaveis novas do .env.example sem sobrescrever .env"
     Write-Host "  make.ps1 traefik-detect  Detectar Traefik externo rodando e configurar no .env"
+    Write-Host "  make.ps1 lfs-pull        Baixar apenas os arquivos Git LFS"
     Write-Host "  make.ps1 quickstart      validate + build + up + init + status"
     Write-Host "  make.ps1 info            Mostrar informacoes do sistema e modo Traefik"
     Write-Host "  make.ps1 version         Mostrar versoes do Docker e Compose"
@@ -246,6 +256,32 @@ function Execute-PruneDocker {
     Write-Host "[OK] Unused Docker resources removed; volumes preserved" -ForegroundColor Green
 }
 
+function Execute-PruneCache {
+    Write-Host "Removing unused Docker build cache..." -ForegroundColor Yellow
+    docker builder prune -f
+    Write-Host "[OK] Unused build cache removed" -ForegroundColor Green
+}
+
+function Execute-PruneSystem {
+    Write-Host "Running full Docker system prune (-a)..." -ForegroundColor Yellow
+    docker system prune -a -f
+    Write-Host "[OK] Unused containers, networks, images and build cache removed; volumes preserved" -ForegroundColor Green
+}
+
+function Execute-PruneAll {
+    Write-Host "WARNING: This will run 'docker system prune -a --volumes' and remove all unused volumes!" -ForegroundColor Red
+    Write-Host "Volumes may contain persistent application data." -ForegroundColor Red
+    $response = Read-Host "Are you sure? [y/N]"
+    if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
+        Write-Host "Running Docker system prune (-a --volumes)..." -ForegroundColor Yellow
+        docker system prune -a --volumes -f
+        Write-Host "[OK] All unused Docker resources and volumes removed" -ForegroundColor Green
+    }
+    else {
+        Write-Host "Cancelled" -ForegroundColor Yellow
+    }
+}
+
 function Execute-Build {
     Write-Host "Building docker images..." -ForegroundColor Green
     Invoke-Compose build
@@ -264,9 +300,9 @@ function Execute-BuildUp {
     $traefikMode = Get-TraefikMode
     $securityEnabled = Get-SecurityEnabled
     Write-Host "Building and starting OTServer services (TRAEFIK_MODE=$traefikMode, SECURITY_ENABLED=$securityEnabled)..." -ForegroundColor Green
-    Invoke-Compose up -d otserver-db otserver-client
+    Invoke-Compose up -d otserver-db
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    $services = @("otserver-game", "otserver-payment-worker", "otserver-web")
+    $services = @("otserver-client", "otserver-game", "otserver-payment-worker", "otserver-web", "otserver-phpmyadmin")
     if ($securityEnabled) {
         $services += "otserver-security"
     }
@@ -373,8 +409,26 @@ function Execute-LogsWeb {
     Invoke-Compose logs -f otserver-web
 }
 
+function Execute-LogsClient {
+    Invoke-Compose logs -f otserver-client
+}
+
+function Execute-LogsWebClient {
+    $lines = if ($env:LINES) { $env:LINES } else { "200" }
+    Invoke-Compose exec -T otserver-client sh -lc "if [ -s /tmp/webclient-debug.log ]; then tail -n $lines /tmp/webclient-debug.log; else echo 'Nenhum evento em /tmp/webclient-debug.log ainda.'; fi"
+}
+
+function Execute-LogsWebClientFollow {
+    $lines = if ($env:LINES) { $env:LINES } else { "100" }
+    Invoke-Compose exec otserver-client sh -lc "touch /tmp/webclient-debug.log && tail -n $lines -f /tmp/webclient-debug.log"
+}
+
 function Execute-LogsDb {
     Invoke-Compose logs -f otserver-db
+}
+
+function Execute-LogsPma {
+    Invoke-Compose logs -f otserver-phpmyadmin
 }
 
 function Execute-LogsTraefik {
@@ -413,12 +467,17 @@ function Execute-ShellDb {
     Invoke-Compose exec otserver-db mysql -u root -p"$mysql_root_password"
 }
 
+function Execute-ShellPma {
+    Invoke-Compose exec otserver-phpmyadmin bash
+}
+
 function Execute-Validate {
     Write-Host "Validating docker-compose.yml..." -ForegroundColor Green
     $output = Invoke-Compose config 2>&1
     if ($LASTEXITCODE -eq 0) {
         Write-Host "[OK] Configuration is valid" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Host "[ERROR] Configuration has errors" -ForegroundColor Red
     }
 }
@@ -440,7 +499,8 @@ function Execute-Test {
     Invoke-Compose exec -T otserver-web curl -f http://localhost/index.php 2> $null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "[OK] Website is responding" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Host "Website not ready yet" -ForegroundColor Yellow
     }
 }
@@ -453,7 +513,8 @@ function Execute-Init {
         $mysql_root_password = $env_content | Select-String "MYSQL_ROOT_PASSWORD=" | ForEach-Object { $_.Line.Split('=')[1] }
         Get-Content "sources\schema.sql" | Invoke-Compose exec -T otserver-db mysql -u root -p"$mysql_root_password" otserv
         Write-Host "[OK] Database schema initialized" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Host "[ERROR] sources\schema.sql not found" -ForegroundColor Red
     }
 }
@@ -489,28 +550,30 @@ function Execute-CleanVolumes {
     $response = Read-Host "Are you sure? [y/N]"
     if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
         Invoke-Compose down -v --remove-orphans
-        if (Test-Path ".\data\mysql") {
-            Remove-Item ".\data\mysql" -Recurse -Force
+        if (Test-Path ".\data\mysql_1171") {
+            Remove-Item ".\data\mysql_1171" -Recurse -Force
         }
-        New-Item -ItemType Directory -Force ".\data\mysql" | Out-Null
+        New-Item -ItemType Directory -Force ".\data\mysql_1171" | Out-Null
         Write-Host "[OK] Volumes and bind-mounted MySQL data removed" -ForegroundColor Green
-    } else {
+    }
+    else {
         Write-Host "Cancelled" -ForegroundColor Yellow
     }
 }
 
 function Execute-DbReset {
-    Write-Host "WARNING: This permanently deletes .\data\mysql and every database record!" -ForegroundColor Red
+    Write-Host "WARNING: This permanently deletes .\data\mysql_1171 and every database record!" -ForegroundColor Red
     $response = Read-Host "Are you sure? [y/N]"
     if ($response -eq "y" -or $response -eq "Y" -or $response -eq "yes") {
         Invoke-Compose down --remove-orphans
-        if (Test-Path ".\data\mysql") {
-            Remove-Item ".\data\mysql" -Recurse -Force
+        if (Test-Path ".\data\mysql_1171") {
+            Remove-Item ".\data\mysql_1171" -Recurse -Force
         }
-        New-Item -ItemType Directory -Force ".\data\mysql" | Out-Null
+        New-Item -ItemType Directory -Force ".\data\mysql_1171" | Out-Null
         Write-Host "[OK] All MySQL data was deleted" -ForegroundColor Green
         Write-Host "Run 'make.ps1 up' to start OTServer with a fresh database" -ForegroundColor Blue
-    } else {
+    }
+    else {
         Write-Host "Cancelled" -ForegroundColor Yellow
     }
 }
@@ -540,9 +603,11 @@ function Execute-QuickStart {
 function Execute-EnvInit {
     if (Get-Command pwsh -ErrorAction SilentlyContinue) {
         & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-env.ps1"
-    } elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+    }
+    elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\init-env.ps1"
-    } else {
+    }
+    else {
         Write-Host "[ERRO] Nenhum PowerShell encontrado." -ForegroundColor Red
     }
 }
@@ -550,9 +615,11 @@ function Execute-EnvInit {
 function Execute-EnvUpdate {
     if (Get-Command pwsh -ErrorAction SilentlyContinue) {
         & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\update-env.ps1"
-    } elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+    }
+    elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\update-env.ps1"
-    } else {
+    }
+    else {
         Write-Host "[ERRO] Nenhum PowerShell encontrado." -ForegroundColor Red
     }
 }
@@ -560,11 +627,27 @@ function Execute-EnvUpdate {
 function Execute-TraefikDetect {
     if (Get-Command pwsh -ErrorAction SilentlyContinue) {
         & pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\detect-traefik.ps1"
-    } elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
+    }
+    elseif (Get-Command powershell.exe -ErrorAction SilentlyContinue) {
         & powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\detect-traefik.ps1"
-    } else {
+    }
+    else {
         Write-Host "[ERRO] Nenhum PowerShell encontrado." -ForegroundColor Red
     }
+}
+
+function Execute-LfsPull {
+    & git lfs version *> $null
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[ERRO] Git LFS nao encontrado. Instale o git-lfs primeiro." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "Pulling Git LFS files..." -ForegroundColor Green
+    & git lfs install
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    & git lfs pull
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host "[OK] Git LFS files updated" -ForegroundColor Green
 }
 
 function Execute-Version {
@@ -606,7 +689,11 @@ switch -CaseSensitive ($Command.ToLower()) {
     "logs" { Execute-Logs }
     "logs-game" { Execute-LogsGame }
     "logs-web" { Execute-LogsWeb }
+    "logs-client" { Execute-LogsClient }
+    "logs-webclient" { Execute-LogsWebClient }
+    "logs-webclient-follow" { Execute-LogsWebClientFollow }
     "logs-db" { Execute-LogsDb }
+    "logs-pma" { Execute-LogsPma }
     "logs-traefik" { Execute-LogsTraefik }
     "logs-security" { Execute-LogsSecurity }
     "security-status" { Execute-SecurityStatus }
@@ -615,6 +702,7 @@ switch -CaseSensitive ($Command.ToLower()) {
     "shell-game" { Execute-ShellGame }
     "shell-web" { Execute-ShellWeb }
     "shell-db" { Execute-ShellDb }
+    "shell-pma" { Execute-ShellPma }
     "validate" { Execute-Validate }
     "test" { Execute-Test }
     "init" { Execute-Init }
@@ -623,13 +711,17 @@ switch -CaseSensitive ($Command.ToLower()) {
     "db-reset" { Execute-DbReset }
     "clean" { Execute-Clean }
     "prune-images" { Execute-PruneImages }
+    "prune-cache" { Execute-PruneCache }
     "prune-docker" { Execute-PruneDocker }
+    "prune-system" { Execute-PruneSystem }
+    "prune-all" { Execute-PruneAll }
     "clean-volumes" { Execute-CleanVolumes }
     "destroy" { Execute-Destroy }
     "quickstart" { Execute-QuickStart }
     "env-init" { Execute-EnvInit }
     "env-update" { Execute-EnvUpdate }
     "traefik-detect" { Execute-TraefikDetect }
+    "lfs-pull" { Execute-LfsPull }
     "version" { Execute-Version }
     "info" { Execute-Info }
     default {

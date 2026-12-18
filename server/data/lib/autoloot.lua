@@ -6,8 +6,10 @@ AutoLoot.config = {
 		gold = 78001,      -- 1 = coleta gold/platinum/crystal automaticamente
 		messages = 78003,  -- -1 ou 1 = mostra avisos no chat, 0 = silencioso
 		effect = 78004,    -- -1 ou 1 = efeito visual no corpo ao coletar, 0 = desativado
-		slotStart = 78010  -- 78010 .. 78059 (ate 50 slots)
+		slotStart = 78010,  -- 78010 .. 78059 (ate 50 slots)
+		limitStart = 78910  -- 78910 .. 78959 (limite por slot; <= 0 = sem limite)
 	},
+	opcode = 52,
 	maxSlotsFree = 30,
 	maxSlotsPremium = 50,
 	scanDelayMs = 100,
@@ -23,7 +25,8 @@ AutoLoot.config = {
 		categories = 7873,
 		categoryItems = 7874,
 		confirmClear = 7875,
-		help = 7876
+		help = 7876,
+		limitSelect = 7877
 	},
 	buttons = {
 		primary = 1,
@@ -87,6 +90,7 @@ AutoLoot.categories = {
 }
 
 AutoLoot.sessionChoices = AutoLoot.sessionChoices or {}
+AutoLoot.clientUsers = AutoLoot.clientUsers or {}
 
 function AutoLoot.isEnabled(player)
 	return player:getStorageValue(AutoLoot.config.storages.enabled) ~= 0
@@ -129,12 +133,14 @@ end
 
 function AutoLoot.getList(player)
 	local items = {}
+	local seen = {}
 	local maxSlots = AutoLoot.getMaxSlots(player)
 	local startStorage = AutoLoot.config.storages.slotStart
 
 	for i = 0, maxSlots - 1 do
 		local itemId = player:getStorageValue(startStorage + i)
-		if itemId > 0 then
+		if itemId > 0 and not seen[itemId] then
+			seen[itemId] = true
 			items[#items + 1] = itemId
 		end
 	end
@@ -150,8 +156,75 @@ function AutoLoot.getListSet(player)
 	return set
 end
 
-function AutoLoot.findItemSlot(player, itemId)
-	local maxSlots = AutoLoot.config.maxSlotsPremium
+function AutoLoot.getItemLimit(player, itemId)
+	local slot = AutoLoot.findItemSlot(player, itemId)
+	if not slot then
+		return nil
+	end
+	local offset = slot - AutoLoot.config.storages.slotStart
+	local limit = player:getStorageValue(AutoLoot.config.storages.limitStart + offset)
+	if limit > 0 then
+		return limit
+	end
+	return nil
+end
+
+function AutoLoot.getLimitsMap(player)
+	local map = {}
+	local maxSlots = AutoLoot.getMaxSlots(player)
+	local slotStart = AutoLoot.config.storages.slotStart
+	local limitStart = AutoLoot.config.storages.limitStart
+
+	for i = 0, maxSlots - 1 do
+		local itemId = player:getStorageValue(slotStart + i)
+		if itemId > 0 then
+			local limit = player:getStorageValue(limitStart + i)
+			if limit > 0 then
+				map[itemId] = limit
+			end
+		end
+	end
+	return map
+end
+
+function AutoLoot.setItemLimit(player, query, limitValue)
+	local itemType = AutoLoot.resolveItemType(query)
+	local itemId = itemType and itemType:getId() or tonumber(string.trim(tostring(query or "")))
+	if not itemId or itemId <= 0 then
+		return false, "Item não encontrado. Informe o nome ou ID do item."
+	end
+
+	if AutoLoot.config.coins[itemId] then
+		return false, "Moedas não possuem opção de limite."
+	end
+
+	local slot = AutoLoot.findItemSlot(player, itemId)
+	if not slot then
+		local displayName = itemType and itemType:getName() or ("ID " .. itemId)
+		return false, string.format("O item '%s' não está na sua lista de AutoLoot.", displayName)
+	end
+
+	local offset = slot - AutoLoot.config.storages.slotStart
+	local limitStorage = AutoLoot.config.storages.limitStart + offset
+	local displayName = itemType and itemType:getName() or ("ID " .. itemId)
+
+	local num = tonumber(limitValue)
+	if not num or num <= 0 then
+		player:setStorageValue(limitStorage, -1)
+		return true, string.format("Limite removido para '%s' (coleta ilimitada).", displayName)
+	end
+
+	num = math.floor(num)
+	if num > 100000 then
+		num = 100000
+	end
+
+	player:setStorageValue(limitStorage, num)
+	return true, string.format("Limite de '%s' definido para %d unidade(s) no inventário.", displayName, num)
+end
+
+function AutoLoot.findItemSlot(player, itemId, includeAllSlots)
+	local maxSlots = includeAllSlots and AutoLoot.config.maxSlotsPremium or AutoLoot.getMaxSlots(player)
 	local startStorage = AutoLoot.config.storages.slotStart
 
 	for i = 0, maxSlots - 1 do
@@ -238,7 +311,9 @@ function AutoLoot.addItem(player, query)
 		return false, string.format("Sua lista está cheia (%d/%d itens). Remova algum item antes de adicionar outro.", AutoLoot.getMaxSlots(player), AutoLoot.getMaxSlots(player))
 	end
 
+	local offset = emptySlot - AutoLoot.config.storages.slotStart
 	player:setStorageValue(emptySlot, itemId)
+	player:setStorageValue(AutoLoot.config.storages.limitStart + offset, -1)
 	return true, string.format("Item '%s' (ID: %d) adicionado ao AutoLoot.", itemType:getName(), itemId)
 end
 
@@ -249,13 +324,22 @@ function AutoLoot.removeItem(player, query)
 		return false, "Item não encontrado. Informe o nome ou ID do item que deseja remover."
 	end
 
-	local slot = AutoLoot.findItemSlot(player, itemId)
-	if not slot then
+	local startStorage = AutoLoot.config.storages.slotStart
+	local limitStart = AutoLoot.config.storages.limitStart
+	local removedCount = 0
+	for i = 0, AutoLoot.config.maxSlotsPremium - 1 do
+		if player:getStorageValue(startStorage + i) == itemId then
+			player:setStorageValue(startStorage + i, -1)
+			player:setStorageValue(limitStart + i, -1)
+			removedCount = removedCount + 1
+		end
+	end
+
+	if removedCount == 0 then
 		local displayName = itemType and itemType:getName() or tostring(itemId)
 		return false, string.format("O item '%s' não está na sua lista de AutoLoot.", displayName)
 	end
 
-	player:setStorageValue(slot, -1)
 	local displayName = itemType and itemType:getName() or ("ID " .. itemId)
 	return true, string.format("Item '%s' (ID: %d) removido da sua lista de AutoLoot.", displayName, itemId)
 end
@@ -264,12 +348,14 @@ function AutoLoot.clearList(player)
 	local removed = 0
 	local startStorage = AutoLoot.config.storages.slotStart
 
+	local limitStart = AutoLoot.config.storages.limitStart
 	for i = 0, AutoLoot.config.maxSlotsPremium - 1 do
 		local storageKey = startStorage + i
 		if player:getStorageValue(storageKey) > 0 then
 			player:setStorageValue(storageKey, -1)
 			removed = removed + 1
 		end
+		player:setStorageValue(limitStart + i, -1)
 	end
 	return removed
 end
@@ -406,16 +492,58 @@ function AutoLoot.openListWindow(player, feedbackMsg)
 	end
 
 	lines[#lines + 1] = string.format("Itens na sua lista (%d/%d):", #items, maxSlots)
-	lines[#lines + 1] = "Selecione um item e clique em 'Remover' para tirá-lo da lista."
+	lines[#lines + 1] = "Selecione um item para remover ou definir limite máximo no inventário."
 
+	local limitsMap = AutoLoot.getLimitsMap(player)
 	local window = ModalWindow(AutoLoot.config.modals.list, "AutoLoot - Minha Lista", table.concat(lines, "\n"))
 	for i = 1, #items do
 		local itemId = items[i]
-		window:addChoice(i, string.format("%s (ID: %d)", getItemDisplayName(itemId), itemId))
+		local limit = limitsMap[itemId]
+		local limitText = limit and ("Máx: " .. limit) or "Sem limite"
+		window:addChoice(i, string.format("%s [%s]", getItemDisplayName(itemId), limitText))
 	end
 
+	window:addButton(AutoLoot.config.buttons.secondary, "Limite")
 	window:addButton(AutoLoot.config.buttons.primary, "Remover")
-	window:addButton(AutoLoot.config.buttons.secondary, "Limpar Tudo")
+	window:addButton(AutoLoot.config.buttons.back, "Voltar")
+	window:addButton(AutoLoot.config.buttons.close, "Fechar")
+	window:setDefaultEnterButton(AutoLoot.config.buttons.secondary)
+	window:setDefaultEscapeButton(AutoLoot.config.buttons.close)
+	window:sendToPlayer(player)
+	return true
+end
+
+local LIMIT_PRESETS = { 0, 5, 10, 20, 50, 100, 200, 500, 1000 }
+
+function AutoLoot.openLimitSelectWindow(player, itemId, feedbackMsg)
+	local currentLimit = AutoLoot.getItemLimit(player, itemId)
+	local limitLabel = currentLimit and tostring(currentLimit) or "Sem limite"
+	local lines = {}
+	if feedbackMsg and feedbackMsg ~= "" then
+		lines[#lines + 1] = ">> " .. feedbackMsg
+		lines[#lines + 1] = ""
+	end
+	lines[#lines + 1] = string.format("Item: %s (ID: %d)", getItemDisplayName(itemId), itemId)
+	lines[#lines + 1] = string.format("Limite atual: %s | Na bag: %d", limitLabel, player:getItemCount(itemId))
+	lines[#lines + 1] = "Escolha o limite máximo no inventário (ou use '!autoloot limit <item>, <qtd>'):"
+
+	AutoLoot.sessionChoices[player:getId()] = {
+		type = "limitSelect",
+		itemId = itemId,
+		presets = LIMIT_PRESETS
+	}
+
+	local window = ModalWindow(AutoLoot.config.modals.limitSelect, "AutoLoot - Limite do Item", table.concat(lines, "\n"))
+	for i = 1, #LIMIT_PRESETS do
+		local val = LIMIT_PRESETS[i]
+		if val == 0 then
+			window:addChoice(i, "Sem limite (coleta ilimitada)")
+		else
+			window:addChoice(i, string.format("Máximo de %d unidade(s)", val))
+		end
+	end
+
+	window:addButton(AutoLoot.config.buttons.primary, "Aplicar")
 	window:addButton(AutoLoot.config.buttons.back, "Voltar")
 	window:addButton(AutoLoot.config.buttons.close, "Fechar")
 	window:setDefaultEnterButton(AutoLoot.config.buttons.primary)
@@ -595,7 +723,8 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 		and modalWindowId ~= modals.categories
 		and modalWindowId ~= modals.categoryItems
 		and modalWindowId ~= modals.confirmClear
-		and modalWindowId ~= modals.help then
+		and modalWindowId ~= modals.help
+		and modalWindowId ~= modals.limitSelect then
 		return false
 	end
 
@@ -655,7 +784,13 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 		end
 
 		if buttonId == btns.secondary then
-			AutoLoot.openConfirmClearWindow(player)
+			local session = AutoLoot.sessionChoices[player:getId()]
+			local itemId = session and session.type == "list" and session.items and session.items[choiceId]
+			if itemId then
+				AutoLoot.openLimitSelectWindow(player, itemId)
+			else
+				AutoLoot.openListWindow(player, "Selecione um item válido.")
+			end
 			return true
 		end
 
@@ -668,6 +803,26 @@ function AutoLoot.handleModal(player, modalWindowId, buttonId, choiceId)
 			end
 			local _, msg = AutoLoot.removeItem(player, itemId)
 			AutoLoot.openListWindow(player, msg)
+		end
+		return true
+	end
+
+	if modalWindowId == modals.limitSelect then
+		if buttonId == btns.back then
+			AutoLoot.openListWindow(player)
+			return true
+		end
+		if buttonId == btns.primary then
+			local session = AutoLoot.sessionChoices[player:getId()]
+			local itemId = session and session.type == "limitSelect" and session.itemId
+			local presets = session and session.presets or {}
+			local val = presets[choiceId]
+			if itemId and val ~= nil then
+				local _, msg = AutoLoot.setItemLimit(player, itemId, val)
+				AutoLoot.openListWindow(player, msg)
+			else
+				AutoLoot.openListWindow(player)
+			end
 		end
 		return true
 	end
@@ -797,12 +952,27 @@ local function convertPlayerCoins(player)
 	end
 end
 
-local function lootContainerRecursive(player, container, listSet, goldEnabled, summary)
+local function recordLootSummary(summary, itemId, count, singular, plural, isCoin)
+	if not summary.entries[itemId] then
+		summary.entries[itemId] = {
+			count = 0,
+			singular = singular,
+			plural = plural
+		}
+		summary.order[#summary.order + 1] = itemId
+	end
+	summary.entries[itemId].count = summary.entries[itemId].count + count
+	if isCoin then
+		summary.lootedCoins = true
+	end
+end
+
+local function lootContainerRecursive(player, container, listSet, limitsMap, goldEnabled, summary)
 	for i = container:getSize() - 1, 0, -1 do
 		local item = container:getItem(i)
 		if item then
 			if item:isContainer() then
-				lootContainerRecursive(player, item, listSet, goldEnabled, summary)
+				lootContainerRecursive(player, item, listSet, limitsMap, goldEnabled, summary)
 			end
 
 			local itemId = item:getId()
@@ -813,21 +983,34 @@ local function lootContainerRecursive(player, container, listSet, goldEnabled, s
 				local singular = item:getName()
 				local plural = item:getPluralName()
 				local itemWeight = item:getWeight()
-				if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
-					if not summary.entries[itemId] then
-						summary.entries[itemId] = {
-							count = 0,
-							singular = singular,
-							plural = plural
-						}
-						summary.order[#summary.order + 1] = itemId
-					end
-					summary.entries[itemId].count = summary.entries[itemId].count + count
-					if coinValue then
-						summary.lootedCoins = true
+				local limit = (not coinValue) and limitsMap[itemId] or nil
+
+				if limit and limit > 0 then
+					local currentCount = player:getItemCount(itemId)
+					local canTake = limit - currentCount
+					if canTake <= 0 then
+						summary.limitReached = true
+					elseif count > canTake then
+						local partialWeight = math.ceil((itemWeight * canTake) / math.max(1, count))
+						if player:getFreeCapacity() >= partialWeight and player:addItem(itemId, canTake) then
+							item:remove(canTake)
+							recordLootSummary(summary, itemId, canTake, singular, plural, false)
+						else
+							summary.failedCount = summary.failedCount + 1
+						end
+					else
+						if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
+							recordLootSummary(summary, itemId, count, singular, plural, false)
+						else
+							summary.failedCount = summary.failedCount + 1
+						end
 					end
 				else
-					summary.failedCount = summary.failedCount + 1
+					if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
+						recordLootSummary(summary, itemId, count, singular, plural, coinValue ~= nil)
+					else
+						summary.failedCount = summary.failedCount + 1
+					end
 				end
 			end
 		end
@@ -874,15 +1057,17 @@ function AutoLoot.scanCorpse(playerId, pos, expectedCorpseId, monsterName)
 
 	local goldEnabled = AutoLoot.isGoldEnabled(player)
 	local listSet = AutoLoot.getListSet(player)
+	local limitsMap = AutoLoot.getLimitsMap(player)
 
 	local summary = {
 		entries = {},
 		order = {},
 		failedCount = 0,
-		lootedCoins = false
+		lootedCoins = false,
+		limitReached = false
 	}
 
-	lootContainerRecursive(player, corpse, listSet, goldEnabled, summary)
+	lootContainerRecursive(player, corpse, listSet, limitsMap, goldEnabled, summary)
 
 	if goldEnabled and summary.lootedCoins then
 		convertPlayerCoins(player)
@@ -917,4 +1102,475 @@ function AutoLoot.scanCorpse(playerId, pos, expectedCorpseId, monsterName)
 			"[AutoLoot] Backpack cheia ou sem capacidade livre para coletar parte do loot."
 		)
 	end
+end
+
+
+-- =========================================================================
+-- ExtendedOpcode (OTClientV8 / WebClient) - Interface Rica com Chunking
+-- =========================================================================
+
+AutoLoot.chunkSeq = AutoLoot.chunkSeq or 0
+local OPCODE_CHUNK_SIZE = 3800
+
+local LATIN1_TO_ASCII = {
+	[192] = "A", [193] = "A", [194] = "A", [195] = "A", [196] = "A", [197] = "A",
+	[199] = "C", [200] = "E", [201] = "E", [202] = "E", [203] = "E",
+	[204] = "I", [205] = "I", [206] = "I", [207] = "I",
+	[209] = "N", [210] = "O", [211] = "O", [212] = "O", [213] = "O", [214] = "O",
+	[217] = "U", [218] = "U", [219] = "U", [220] = "U", [221] = "Y",
+	[224] = "a", [225] = "a", [226] = "a", [227] = "a", [228] = "a", [229] = "a",
+	[231] = "c", [232] = "e", [233] = "e", [234] = "e", [235] = "e",
+	[236] = "i", [237] = "i", [238] = "i", [239] = "i",
+	[241] = "n", [242] = "o", [243] = "o", [244] = "o", [245] = "o", [246] = "o",
+	[249] = "u", [250] = "u", [251] = "u", [252] = "u", [253] = "y", [255] = "y"
+}
+
+local function toAsciiSafe(str)
+	str = tostring(str or "")
+	return (str:gsub("[\128-\255]", function(ch)
+		return LATIN1_TO_ASCII[ch:byte()] or ""
+	end))
+end
+
+local function jsonEscape(str)
+	str = toAsciiSafe(str)
+	str = str:gsub("\\", "\\\\")
+	str = str:gsub('"', '\\"')
+	str = str:gsub("\n", "\\n")
+	str = str:gsub("\r", "\\r")
+	str = str:gsub("\t", "\\t")
+	str = str:gsub("[%z\1-\31]", "")
+	return '"' .. str .. '"'
+end
+
+local function jsonEncodeValue(val)
+	local t = type(val)
+	if t == "nil" then
+		return "null"
+	elseif t == "boolean" then
+		return val and "true" or "false"
+	elseif t == "number" then
+		if val ~= val or val == math.huge or val == -math.huge then
+			return "0"
+		end
+		return tostring(val)
+	elseif t == "string" then
+		return jsonEscape(val)
+	elseif t == "table" then
+		local isArray = true
+		local maxIdx = 0
+		for k, _ in pairs(val) do
+			if type(k) ~= "number" or k < 1 or math.floor(k) ~= k then
+				isArray = false
+				break
+			end
+			if k > maxIdx then maxIdx = k end
+		end
+		if isArray and maxIdx == #val then
+			local parts = {}
+			for i = 1, #val do
+				parts[i] = jsonEncodeValue(val[i])
+			end
+			return "[" .. table.concat(parts, ",") .. "]"
+		else
+			local parts = {}
+			for k, v in pairs(val) do
+				parts[#parts + 1] = jsonEscape(tostring(k)) .. ":" .. jsonEncodeValue(v)
+			end
+			return "{" .. table.concat(parts, ",") .. "}"
+		end
+	end
+	return "null"
+end
+
+local function jsonDecodeFlatObject(str)
+	local obj = {}
+	if type(str) ~= "string" then
+		return obj
+	end
+	for k, v in str:gmatch('"([^"]+)"%s*:%s*"([^"]*)"') do
+		obj[k] = v
+	end
+	for k, v in str:gmatch('"([^"]+)"%s*:%s*(-?%d+%.?%d*)') do
+		if obj[k] == nil then
+			obj[k] = tonumber(v)
+		end
+	end
+	for k in str:gmatch('"([^"]+)"%s*:%s*true') do
+		obj[k] = true
+	end
+	for k in str:gmatch('"([^"]+)"%s*:%s*false') do
+		obj[k] = false
+	end
+	return obj
+end
+
+local function getClientIdSafe(itemId)
+	local it = ItemType(itemId)
+	if it and it:getId() > 0 then
+		local cid = it:getClientId()
+		if cid and cid > 0 then
+			return cid
+		end
+	end
+	return itemId
+end
+
+local function sendChunkedOpcode(player, payload)
+	if not player or not player.sendExtendedOpcode then
+		return false
+	end
+	if #payload <= OPCODE_CHUNK_SIZE then
+		return player:sendExtendedOpcode(AutoLoot.config.opcode, payload)
+	end
+
+	AutoLoot.chunkSeq = (AutoLoot.chunkSeq % 1000000) + 1
+	local seq = AutoLoot.chunkSeq
+	local total = math.ceil(#payload / OPCODE_CHUNK_SIZE)
+	for idx = 1, total do
+		local s = (idx - 1) * OPCODE_CHUNK_SIZE + 1
+		local e = math.min(idx * OPCODE_CHUNK_SIZE, #payload)
+		local frame = string.format("C|%d|%d|%d|%s", seq, idx, total, payload:sub(s, e))
+		if not player:sendExtendedOpcode(AutoLoot.config.opcode, frame) then
+			return false
+		end
+	end
+	return true
+end
+
+function AutoLoot.buildClientState(player, feedbackMsg, okFlag)
+	local items = AutoLoot.getList(player)
+	local limitsMap = AutoLoot.getLimitsMap(player)
+
+	local itemEntries = {}
+	for i = 1, #items do
+		local itemId = items[i]
+		itemEntries[#itemEntries + 1] = {
+			id = itemId,
+			clientId = getClientIdSafe(itemId),
+			name = getItemDisplayName(itemId),
+			limit = limitsMap[itemId] or 0,
+			count = player:getItemCount(itemId)
+		}
+	end
+
+	return {
+		action = "state",
+		ok = okFlag ~= false,
+		feedback = feedbackMsg or "",
+		enabled = AutoLoot.isEnabled(player),
+		gold = AutoLoot.isGoldEnabled(player),
+		messages = AutoLoot.isMessagesEnabled(player),
+		effect = AutoLoot.isEffectEnabled(player),
+		slots = #items,
+		maxSlots = AutoLoot.getMaxSlots(player),
+		isPremium = player:isPremium(),
+		items = itemEntries
+	}
+end
+
+function AutoLoot.buildBackpackPayload(player)
+	local bpRaw = AutoLoot.getBackpackLootableItems(player)
+	local bpEntries = {}
+	for i = 1, #bpRaw do
+		local entry = bpRaw[i]
+		bpEntries[#bpEntries + 1] = {
+			id = entry.id,
+			clientId = getClientIdSafe(entry.id),
+			name = entry.name
+		}
+	end
+	return {
+		action = "backpack",
+		backpack = bpEntries
+	}
+end
+
+function AutoLoot.buildCategoriesPayload()
+	local catEntries = {}
+	for c = 1, #AutoLoot.categories do
+		local cat = AutoLoot.categories[c]
+		local catItems = {}
+		for j = 1, #cat.items do
+			local it = AutoLoot.resolveItemType(cat.items[j])
+			if it then
+				local id = it:getId()
+				catItems[#catItems + 1] = {
+					id = id,
+					clientId = getClientIdSafe(id),
+					name = it:getName()
+				}
+			end
+		end
+		catEntries[#catEntries + 1] = {
+			index = c,
+			name = cat.name,
+			items = catItems
+		}
+	end
+	return {
+		action = "categories",
+		categories = catEntries
+	}
+end
+
+function AutoLoot.sendClientState(player, feedbackMsg, okFlag)
+	if not player or not player.sendExtendedOpcode then
+		return false
+	end
+	local payload = jsonEncodeValue(AutoLoot.buildClientState(player, feedbackMsg, okFlag))
+	return sendChunkedOpcode(player, payload)
+end
+
+function AutoLoot.sendBackpackState(player)
+	if not player or not player.sendExtendedOpcode then
+		return false
+	end
+	local payload = jsonEncodeValue(AutoLoot.buildBackpackPayload(player))
+	return sendChunkedOpcode(player, payload)
+end
+
+function AutoLoot.getSearchCatalog()
+	if AutoLoot.searchCatalog then
+		return AutoLoot.searchCatalog
+	end
+	local catalog = {}
+	for id = 100, 35000 do
+		local it = ItemType(id)
+		if it and it:getId() > 0 and AutoLoot.isLootableItemType(it) then
+			local name = it:getName()
+			if name and name ~= "" then
+				catalog[#catalog + 1] = {
+					id = id,
+					clientId = getClientIdSafe(id),
+					name = name,
+					lowerName = name:lower()
+				}
+			end
+		end
+	end
+	AutoLoot.searchCatalog = catalog
+	return catalog
+end
+
+function AutoLoot.searchItems(query, maxResults)
+	local cleaned = string.trim(tostring(query or ""))
+	if cleaned == "" then
+		return {}
+	end
+	local limit = maxResults or 40
+	local results = {}
+	local seen = {}
+
+	local numericId = tonumber(cleaned)
+	if numericId then
+		local it = ItemType(math.floor(numericId))
+		if it and it:getId() > 0 and AutoLoot.isLootableItemType(it) then
+			local name = it:getName()
+			if name and name ~= "" then
+				results[#results + 1] = {
+					id = it:getId(),
+					clientId = getClientIdSafe(it:getId()),
+					name = name
+				}
+			end
+		end
+		return results
+	end
+
+	local qLower = cleaned:lower()
+	local exact = ItemType(cleaned)
+	if exact and exact:getId() > 0 and AutoLoot.isLootableItemType(exact) then
+		local exactName = exact:getName()
+		if exactName and exactName ~= "" then
+			local eid = exact:getId()
+			seen[eid] = true
+			results[#results + 1] = {
+				id = eid,
+				clientId = getClientIdSafe(eid),
+				name = exactName
+			}
+		end
+	end
+
+	local catalog = AutoLoot.getSearchCatalog()
+	for i = 1, #catalog do
+		local entry = catalog[i]
+		if not seen[entry.id] and entry.lowerName:find(qLower, 1, true) then
+			seen[entry.id] = true
+			results[#results + 1] = {
+				id = entry.id,
+				clientId = entry.clientId,
+				name = entry.name
+			}
+			if #results >= limit then
+				break
+			end
+		end
+	end
+	return results
+end
+
+function AutoLoot.sendSearchState(player, query)
+	if not player or not player.sendExtendedOpcode then
+		return false
+	end
+	local payload = jsonEncodeValue({
+		action = "search",
+		query = tostring(query or ""),
+		results = AutoLoot.searchItems(query, 40)
+	})
+	return sendChunkedOpcode(player, payload)
+end
+
+function AutoLoot.sendCategoriesState(player)
+	if not player or not player.sendExtendedOpcode then
+		return false
+	end
+	local payload = jsonEncodeValue(AutoLoot.buildCategoriesPayload())
+	return sendChunkedOpcode(player, payload)
+end
+
+function AutoLoot.syncClientIfActive(player, feedbackMsg, okFlag)
+	if player and AutoLoot.clientUsers[player:getId()] and player.sendExtendedOpcode then
+		AutoLoot.sendClientState(player, feedbackMsg, okFlag)
+	end
+end
+
+function AutoLoot.openUI(player)
+	if not player then
+		return false
+	end
+	if AutoLoot.clientUsers[player:getId()] and player.sendExtendedOpcode then
+		local payload = jsonEncodeValue({
+			action = "open",
+			state = AutoLoot.buildClientState(player, "", true)
+		})
+		return sendChunkedOpcode(player, payload)
+	end
+	return AutoLoot.openMainWindow(player)
+end
+
+function AutoLoot.handleExtendedOpcode(player, opcode, buffer)
+	if opcode ~= AutoLoot.config.opcode then
+		return false
+	end
+
+	AutoLoot.clientUsers[player:getId()] = true
+	local req = jsonDecodeFlatObject(buffer)
+	local action = tostring(req.action or "")
+
+	if action == "hello" then
+		return true
+	end
+
+	if SystemToggles and not SystemToggles.isEnabled("autoloot") then
+		AutoLoot.sendClientState(player, "O sistema de AutoLoot esta temporariamente desativado pela administracao.", false)
+		return true
+	end
+
+	if action == "open" or action == "refresh" then
+		AutoLoot.sendClientState(player, "", true)
+		return true
+	end
+
+	if action == "getBackpack" then
+		AutoLoot.sendBackpackState(player)
+		return true
+	end
+
+	if action == "getCategories" then
+		AutoLoot.sendCategoriesState(player)
+		return true
+	end
+
+	if action == "search" then
+		AutoLoot.sendSearchState(player, req.query)
+		return true
+	end
+
+	if action == "toggle" then
+		local target = tostring(req.target or "")
+		local msg = ""
+		if target == "enabled" then
+			local v = not AutoLoot.isEnabled(player)
+			AutoLoot.setEnabled(player, v)
+			msg = "AutoLoot " .. formatFlag(v) .. "."
+		elseif target == "gold" then
+			local v = not AutoLoot.isGoldEnabled(player)
+			AutoLoot.setGoldEnabled(player, v)
+			msg = "Coleta de moedas " .. formatFlag(v) .. "."
+		elseif target == "messages" then
+			local v = not AutoLoot.isMessagesEnabled(player)
+			AutoLoot.setMessagesEnabled(player, v)
+			msg = "Avisos no chat " .. formatFlag(v) .. "."
+		elseif target == "effect" then
+			local v = not AutoLoot.isEffectEnabled(player)
+			AutoLoot.setEffectEnabled(player, v)
+			msg = "Efeito visual " .. formatFlag(v) .. "."
+		end
+		AutoLoot.sendClientState(player, msg, true)
+		return true
+	end
+
+	if action == "add" then
+		local query = req.itemId
+		if req.clientId and tonumber(req.clientId) then
+			local it = Game.getItemIdByClientId(tonumber(req.clientId))
+			if it and it:getId() > 0 then
+				query = it:getId()
+			end
+		elseif req.query and req.query ~= "" then
+			query = req.query
+		end
+		local ok, msg = AutoLoot.addItem(player, query)
+		AutoLoot.sendClientState(player, msg, ok)
+		return true
+	end
+
+	if action == "remove" then
+		local ok, msg = AutoLoot.removeItem(player, req.itemId)
+		AutoLoot.sendClientState(player, msg, ok)
+		return true
+	end
+
+	if action == "setLimit" then
+		local ok, msg = AutoLoot.setItemLimit(player, req.itemId, req.limit)
+		AutoLoot.sendClientState(player, msg, ok)
+		return true
+	end
+
+	if action == "clear" then
+		local removed = AutoLoot.clearList(player)
+		AutoLoot.sendClientState(player, string.format("Lista limpa (%d item(ns) removido(s)).", removed), true)
+		return true
+	end
+
+	if action == "addCategory" then
+		local catIdx = tonumber(req.categoryIndex) or 0
+		local cat = AutoLoot.categories[catIdx]
+		if not cat then
+			AutoLoot.sendClientState(player, "Categoria inválida.", false)
+			return true
+		end
+		local added = 0
+		local full = false
+		for i = 1, #cat.items do
+			local it = AutoLoot.resolveItemType(cat.items[i])
+			if it and not AutoLoot.findItemSlot(player, it:getId()) then
+				local ok = AutoLoot.addItem(player, it:getId())
+				if ok then
+					added = added + 1
+				else
+					full = true
+					break
+				end
+			end
+		end
+		local msg = added > 0 and string.format("%d item(ns) adicionado(s).", added) or (full and "Sua lista está cheia." or "Todos os itens já estão na lista.")
+		AutoLoot.sendClientState(player, msg, not full or added > 0)
+		return true
+	end
+
+	return true
 end

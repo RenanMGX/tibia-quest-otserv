@@ -1,11 +1,17 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
 		return true
 	end
 
 	local creature = Creature(param)
 	if not creature then
 		player:sendCancelMessage("A creature with that name could not be found.")
+		return false
+	end
+
+	local targetPlayer = creature:getPlayer()
+	if targetPlayer and not StaffRoles.canActOnTarget(player, targetPlayer, true) then
+		player:sendCancelMessage("You cannot pull a staff member of higher rank.")
 		return false
 	end
 

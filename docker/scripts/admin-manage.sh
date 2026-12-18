@@ -1,4 +1,4 @@
-#!/bin/bash
+make#!/bin/bash
 
 ##############################################################################
 # OTServer Admin Management Script
@@ -160,7 +160,6 @@ cmd_create() {
     
     # Cria conta
     local query="INSERT INTO accounts (name, password, type, email, creation, page_access) 
-                 VALUES ('$name', '$password_hash', $ADMIN_TYPE, '$safe_email', $timestamp, $ADMIN_TYPE);"
     
     if execute_mysql "$query"; then
         log_success "Admin '$name' criado com sucesso!"
@@ -188,8 +187,7 @@ cmd_delete() {
     fi
     
     # Verifica se conta existe
-    local account_id=$(execute_mysql "SELECT id FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
-    if [ -z "$account_id" ] || [ "$account_id" = "id" ]; then
+    local account_id=$(execute_mysql "SELECT id FROM accounts WHERE name='$name' AND (page_access >= 50 OR type >= 4);" | tail -1)
         log_error "Admin '$name' não encontrado!"
         return 1
     fi
@@ -208,12 +206,10 @@ cmd_delete() {
     echo -n "Deletar personagens associados também? (s/n): "
     read delete_chars
     
-    local query="DELETE FROM accounts WHERE id=$account_id AND type=$ADMIN_TYPE;"
+    local query="DELETE FROM accounts WHERE id=$account_id;"
     if [ "$delete_chars" = "s" ] || [ "$delete_chars" = "S" ]; then
-        query="DELETE FROM players WHERE account_id=$account_id; DELETE FROM accounts WHERE id=$account_id AND type=$ADMIN_TYPE;"
     fi
     
-    if execute_mysql "$query"; then
         log_success "Admin '$name' deletado com sucesso!"
         return 0
     else
@@ -243,23 +239,21 @@ cmd_change_password() {
     fi
     
     # Verifica se conta existe
-    local account_id=$(execute_mysql "SELECT id FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
+    local account_id=$(execute_mysql "SELECT id FROM accounts WHERE name='$name' AND (page_access >= 50 OR type >= 4);" | tail -1)
     if [ -z "$account_id" ] || [ "$account_id" = "id" ]; then
         log_error "Admin '$name' não encontrado!"
         return 1
-    fi
     
     # Calcula novo hash
     local password_hash=$(sha1_hash "$new_password")
     local timestamp=$(date +%s)
     
     # Atualiza senha
-    local query="UPDATE accounts SET password='$password_hash' WHERE id=$account_id AND type=$ADMIN_TYPE;"
+    local query="UPDATE accounts SET password='$password_hash' WHERE id=$account_id;"
     
     if execute_mysql "$query"; then
         log_success "Senha de '$name' alterada com sucesso!"
         log_warning "⚠️  Nova senha: Não esqueça de guardar em local seguro!"
-        return 0
     else
         log_error "Erro ao alterar senha!"
         return 1
@@ -276,13 +270,12 @@ cmd_list() {
     log_info "Admins registrados:"
     echo ""
     
-    execute_mysql "SELECT id, name, type, email, creation FROM accounts WHERE type=$ADMIN_TYPE ORDER BY id;" || return 1
+    execute_mysql "SELECT id, name, type, page_access, email, creation FROM accounts WHERE page_access >= 50 OR type >= 4 ORDER BY page_access DESC, id ASC;" || return 1
     
     echo ""
 }
 
 # INFO - Mostra informações de um admin
-cmd_info() {
     local name="$1"
     
     if [ -z "$name" ]; then
@@ -295,14 +288,13 @@ cmd_info() {
         return 1
     fi
     
-    local query="SELECT id, name, type, email, creation FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;"
+    local query="SELECT id, name, type, page_access, email, creation FROM accounts WHERE name='$name' AND (page_access >= 50 OR type >= 4);"
     local result=$(execute_mysql "$query" | tail -1)
     
     if [ -z "$result" ] || [ "$result" = "id" ]; then
         log_error "Admin '$name' não encontrado!"
         return 1
     fi
-    
     log_info "Informações de '$name':"
     execute_mysql "$query"
 }

@@ -2,14 +2,19 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('news') || !$admin_panel->hasPermission('manage_news'))
+{
+	$main_content .= '<div class="alert alert-error">Você não tem permissão para gerenciar notícias.</div>';
+	return;
+}
+
 $news_action = isset($_REQUEST['news_action']) ? (string)$_REQUEST['news_action'] : '';
 $csrf_token = AdminPanel::getCSRFToken();
-$notice = '';
+$notice = AdminPanel::consumeFlash();
 
 if($_SERVER['REQUEST_METHOD'] === 'POST' && !AdminPanel::validateCSRFToken())
 {
-	$notice = '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>';
-	$news_action = '';
+	AdminPanel::redirectWithFlash('?subtopic=adminpanel&admin_module=news', '<div class="alert alert-error">Token CSRF inválido. Operação cancelada.</div>');
 }
 
 if($news_action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST')
@@ -93,6 +98,11 @@ if($news_action === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST')
 		$notice = '<div class="alert alert-error">Não foi possível remover a notícia.</div>';
 	}
 	$news_action = '';
+}
+
+if($_SERVER['REQUEST_METHOD'] === 'POST')
+{
+	AdminPanel::redirectWithFlash('?subtopic=adminpanel&admin_module=news', $notice);
 }
 
 $main_content .= '<div class="admin-container"><div class="admin-header"><h1>Gerenciar Notícias</h1><p class="subtitle">Criar e manter notícias exibidas na página inicial</p></div><div class="admin-content">' . $notice;

@@ -1,4 +1,4 @@
-local mountIds = {22, 25, 26}
+local mountIds = { 22, 25, 26 }
 
 function onThink(interval)
 	local players = Game.getPlayers()
@@ -9,22 +9,22 @@ function onThink(interval)
 	local player, outfit
 	for i = 1, #players do
 		player = players[i]
-		if player:getStorageValue(Storage.RentedHorseTimer) < 1 or player:getStorageValue(Storage.RentedHorseTimer) >= os.time() then
-			break
-		end
+		local timer = player:getStorageValue(Storage.RentedHorseTimer)
+		if timer >= 1 and timer < os.time() then
+			outfit = player:getOutfit()
+			if isInArray(mountIds, outfit.lookMount) then
+				outfit.lookMount = nil
+				player:setOutfit(outfit)
+			end
 
-		outfit = player:getOutfit()
-		if isInArray(mountIds, outfit.lookMount) then
-			outfit.lookMount = nil
-			player:setOutfit(outfit)
-		end
+			for m = 1, #mountIds do
+				player:removeMount(mountIds[m])
+			end
 
-		for m = 1, #mountIds do
-			player:removeMount(mountIds[m])
+			player:setStorageValue(Storage.RentedHorseTimer, -1)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+			'Your contract with your horse expired and it returned back to the horse station.')
 		end
-
-		player:setStorageValue(Storage.RentedHorseTimer, -1)
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'Your contract with your horse expired and it returned back to the horse station.')
 	end
 	return true
 end

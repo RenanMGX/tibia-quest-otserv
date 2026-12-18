@@ -251,23 +251,43 @@ function BuildHelperDivLink(a_DivID, a_IndicatorDivContent, a_Title, a_Text, a_S
   return l_Qutput;
 }
 
-// displays a helper div at the current mause position
+// displays a helper div right below the hovered item
 function ActivateHelperDiv(a_Object, a_Title, a_Text, a_HelperDivPositionID)
 {
-  var l_Left = 0;
-  var l_Top = 0;
-  if (a_HelperDivPositionID.length > 0) {
-    l_Left = $('#' + a_HelperDivPositionID).offset().left;
-    l_Top = $('#' + a_HelperDivPositionID).offset().top;
-  } else {
-    l_Left = (a_Object.offset().left + a_Object.width());
-    l_Top = a_Object.offset().top;
+  var $helper = $('#HelperDivContainer');
+  if (!$helper.length) return;
+  if ($helper.parent()[0] !== document.body) {
+    $helper.appendTo(document.body);
   }
-  $('#HelperDivContainer').css('top', l_Top);
-  $('#HelperDivContainer').css('left', l_Left);
+
   $('#HelperDivHeadline').html(a_Title);
   $('#HelperDivText').html(a_Text);
-  $('#HelperDivContainer').show();
+  $helper.css({ display: 'block', visibility: 'hidden' });
+
+  var $target = (a_HelperDivPositionID && a_HelperDivPositionID.length > 0 && $('#' + a_HelperDivPositionID).length)
+    ? $('#' + a_HelperDivPositionID)
+    : a_Object;
+
+  var objOffset = $target.offset();
+  var objW = $target.outerWidth() || 0;
+  var objH = $target.outerHeight() || 0;
+  var boxW = $helper.outerWidth() || 245;
+
+  var l_Left = objOffset.left + (objW / 2) - (boxW / 2);
+  var maxLeft = $(window).width() - boxW - 12;
+  if (l_Left > maxLeft) l_Left = maxLeft;
+  if (l_Left < 8) l_Left = 8;
+
+  var l_Top = objOffset.top + objH + 6;
+
+  $helper.find('.HelperDivArrow').hide();
+  $helper.css({
+    top: l_Top + 'px',
+    left: l_Left + 'px',
+    marginTop: '0px',
+    marginRight: '0px',
+    visibility: 'visible'
+  }).show();
 }
 
 // toggle collapsable tables

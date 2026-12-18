@@ -5,18 +5,25 @@
 	<parameters>
 		<parameter key="module_shop" value="1" />
 		<parameter key="shop_buyable" value="
-			great health potion,7591,190;
-			ultimate mp,26029,350;
-			Supreme Health Potion,26031,500;
-			ultimate spirit potion,26030,350;
-			great mana potion,7590,120;
-			great spirit potion,8472,190;
-			health potion,7618,45;
+			ascended crimson elixir,36060,820;
+			ascended arcane phial,36061,620;
+			ascended spirit draught,36062,640;
+			sovereign rejuvenation elixir,36063,1650;
+			great health potion,7591,185;
+			ultimate mp,26029,345;
+			Supreme Health Potion,26031,495;
+			ultimate spirit potion,26030,345;
+			great mana potion,7590,115;
+			great spirit potion,8472,185;
+			health potion,7618,40;
 			jug of embalming fluid,9677,200;
-			mana potion,7620,50;
-			strong health potion,7588,100;
-			strong mana potion,7589,80;
-			ultimate health potion,8473,310;" />
+			mana potion,7620,45;
+			strong health potion,7588,95;
+			strong mana potion,7589,75;
+			ultimate health potion,8473,305;
+			empty potion flask,7636,5;
+			empty potion flask,7634,5;
+			empty potion flask,7635,5;" />
 		<parameter key="shop_sellable" value="
 			empty potion flask,7634,5;
 			empty potion flask,7635,5;

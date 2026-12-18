@@ -5,6 +5,7 @@
 # 
 # Commands:
 #   admin create <name> <password> [email]
+#   admin promote <name>
 #   admin delete <name>
 #   admin change-password <name> <new_password>
 #   admin list
@@ -25,7 +26,8 @@ MYSQL_PORT="${MYSQL_PORT:-3306}"
 MYSQL_USER="${MYSQL_USER:-otserver}"
 MYSQL_PASSWORD="${MYSQL_PASSWORD:-}"
 MYSQL_DATABASE="${MYSQL_DATABASE:-otserv}"
-ADMIN_TYPE="${ADMIN_TYPE:-9999}"
+ACCOUNT_ENGINE_GOD=5
+OWNER_PAGE_ACCESS=9999
 MIN_PASSWORD_LENGTH="${MIN_PASSWORD_LENGTH:-10}"
 
 log_info() {
@@ -126,13 +128,50 @@ cmd_create() {
     local ts=$(date +%s)
     local safe_email="${email//\'/\\\'}"
     
-    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access) VALUES ('$name', '$hash', $ADMIN_TYPE, '$safe_email', $ts, $ADMIN_TYPE);"; then
-        log_success "Admin '$name' created"
+    if execute_query "INSERT INTO accounts (name, password, type, email, creation, page_access, vote, vip_time, birth_date, gender, authToken) VALUES ('$name', '$hash', $ACCOUNT_ENGINE_GOD, '$safe_email', $ts, $OWNER_PAGE_ACCESS, 0, 0, '', '', '');"; then
+        log_success "Owner account '$name' created (type=$ACCOUNT_ENGINE_GOD, page_access=$OWNER_PAGE_ACCESS)"
         [ -n "$email" ] && log_info "Email: $email"
         log_warning "Guard password in a safe place!"
         return 0
     else
         log_error "Failed to create admin"
+        return 1
+    fi
+}
+
+# PROMOTE EXISTING ACCOUNT TO SUPER ADMIN (9999)
+cmd_promote() {
+    local name="$1"
+
+    if [ -z "$name" ]; then
+        log_error "Usage: admin promote <name>"
+        return 1
+    fi
+
+    validate_name "$name" || return 1
+    check_db || return 1
+
+    local row
+    row=$(execute_query "SELECT id, page_access FROM accounts WHERE name='$name' LIMIT 1;" | tail -1)
+    if [ -z "$row" ] || [ "$row" = "id	page_access" ]; then
+        log_error "Account '$name' not found"
+        return 1
+    fi
+
+    local id current_access
+    id=$(echo "$row" | awk '{print $1}')
+    current_access=$(echo "$row" | awk '{print $2}')
+
+    if [ "$current_access" = "9999" ]; then
+        log_info "Account '$name' (ID $id) is already Super Admin (page_access=9999)"
+        return 0
+    fi
+
+    if execute_query "UPDATE accounts SET type=$ACCOUNT_ENGINE_GOD, page_access=$OWNER_PAGE_ACCESS WHERE id=$id;"; then
+        log_success "Account '$name' (ID $id) promoted to Owner (type=$ACCOUNT_ENGINE_GOD, page_access: $current_access -> $OWNER_PAGE_ACCESS)"
+        return 0
+    else
+        log_error "Failed to promote account '$name'"
         return 1
     fi
 }
@@ -144,7 +183,7 @@ cmd_delete() {
     [ -z "$name" ] && { log_error "Usage: admin delete <name>"; return 1; }
     check_db || return 1
     
-    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
+    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND page_access >= 50;" | tail -1)
     if [ -z "$id" ] || [ "$id" = "id" ]; then
         log_error "Admin '$name' not found"
         return 1
@@ -158,7 +197,7 @@ cmd_delete() {
         return 0
     fi
     
-    if execute_query "DELETE FROM accounts WHERE id=$id AND type=$ADMIN_TYPE;"; then
+    if execute_query "DELETE FROM accounts WHERE id=$id;"; then
         log_success "Admin '$name' deleted"
         return 0
     else
@@ -177,14 +216,14 @@ cmd_change_password() {
     validate_password "$newpass" "$name" || return 1
     check_db || return 1
     
-    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
+    local id=$(execute_query "SELECT id FROM accounts WHERE name='$name' AND page_access >= 50;" | tail -1)
     if [ -z "$id" ] || [ "$id" = "id" ]; then
         log_error "Admin '$name' not found"
         return 1
     fi
     
     local hash=$(sha1_hash "$newpass")
-    execute_query "UPDATE accounts SET password='$hash' WHERE id=$id AND type=$ADMIN_TYPE;" > /dev/null || { log_error "Failed to change password"; return 1; }
+    execute_query "UPDATE accounts SET password='$hash' WHERE id=$id;" > /dev/null || { log_error "Failed to change password"; return 1; }
     
     log_success "Password for '$name' changed"
     log_warning "Guard new password in a safe place!"
@@ -197,7 +236,7 @@ cmd_list() {
     
     log_info "Admin accounts:"
     echo ""
-    execute_query "SELECT id, name, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE type=$ADMIN_TYPE ORDER BY id;" || return 1
+    execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE page_access >= 50 OR type >= 4 ORDER BY page_access DESC, id ASC;" || return 1
     echo ""
 }
 
@@ -208,7 +247,7 @@ cmd_info() {
     [ -z "$name" ] && { log_error "Usage: admin info <name>"; return 1; }
     check_db || return 1
     
-    local result=$(execute_query "SELECT id, name, type, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;" | tail -1)
+    local result=$(execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE name='$name' AND (page_access >= 50 OR type >= 4);" | tail -1)
     
     if [ -z "$result" ]; then
         log_error "Admin '$name' not found"
@@ -216,7 +255,7 @@ cmd_info() {
     fi
     
     log_info "Admin info for '$name':"
-    execute_query "SELECT id, name, type, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE name='$name' AND type=$ADMIN_TYPE;"
+    execute_query "SELECT id, name, type, page_access, email, FROM_UNIXTIME(creation) as created FROM accounts WHERE name='$name';"
 }
 
 # SHOW HELP
@@ -236,6 +275,10 @@ COMMANDS:
   create <name> <password> [email]
     Create new admin account
     Example: admin create godadmin MyPass123! admin@example.com
+
+  promote <name>  (alias: superadmin)
+    Promote an existing account to Super Admin (page_access = 9999)
+    Example: admin promote minhanovaconta
 
   delete <name>
     Delete admin account
@@ -281,6 +324,9 @@ EXAMPLES:
   # Create admin
   docker exec otserver-game admin create godadmin "P@ssw0rd123!" admin@example.com
 
+  # Promote existing account to Super Admin 9999
+  docker exec otserver-game admin promote minhanovaconta
+
   # List admins
   docker exec otserver-game admin list
 
@@ -305,6 +351,9 @@ command="${1:-help}"
 case "$command" in
     create)
         cmd_create "$2" "$3" "$4"
+        ;;
+    promote|superadmin)
+        cmd_promote "$2"
         ;;
     delete)
         cmd_delete "$2"

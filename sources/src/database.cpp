@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -201,29 +201,25 @@ DBResult_ptr Database::storeQuery(const std::string& query)
 
 std::string Database::escapeString(const std::string& s) const
 {
-	size_t maxLength = (s.length() * 2) + 1;
-	char* output = new char[maxLength];
-	unsigned long escapedLength = mysql_real_escape_string(handle, output, s.c_str(), s.length());
-	std::string escaped;
-	escaped.reserve(escapedLength + 2);
-	escaped.push_back('\'');
-	escaped.append(output, escapedLength);
-	escaped.push_back('\'');
-	delete[] output;
-	return escaped;
+	return escapeBlob(s.c_str(), s.length());
 }
 
 std::string Database::escapeBlob(const char* s, uint32_t length) const
 {
-	static const char hex[] = "0123456789abcdef";
+	// the worst case is 2n + 1
+	size_t maxLength = (length * 2) + 1;
+
 	std::string escaped;
-	escaped.reserve(length * 2 + 3);
-	escaped.append("X'");
-	for (uint32_t i = 0; i < length; ++i) {
-		const unsigned char byte = static_cast<unsigned char>(s[i]);
-		escaped.push_back(hex[byte >> 4]);
-		escaped.push_back(hex[byte & 0x0f]);
+	escaped.reserve(maxLength + 2);
+	escaped.push_back('\'');
+
+	if (length != 0) {
+		char* output = new char[maxLength];
+		mysql_real_escape_string(handle, output, s, length);
+		escaped.append(output);
+		delete[] output;
 	}
+
 	escaped.push_back('\'');
 	return escaped;
 }
@@ -302,7 +298,7 @@ bool DBInsert::addRow(const std::string& row)
 	// adds new row to buffer
 	const size_t rowLength = row.length();
 	length += rowLength;
-	if (length > Database::getInstance()->getMaxPacketSize() && !execute()) {
+	if (length > Database::getInstance().getMaxPacketSize() && !execute()) {
 		return false;
 	}
 
@@ -335,7 +331,7 @@ bool DBInsert::execute()
 	}
 
 	// executes buffer
-	bool res = Database::getInstance()->executeQuery(query + values);
+	bool res = Database::getInstance().executeQuery(query + values);
 	values.clear();
 	length = query.length();
 	return res;

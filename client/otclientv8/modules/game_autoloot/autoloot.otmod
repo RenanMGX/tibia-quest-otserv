@@ -1,0 +1,8 @@
+Module
+  name: game_autoloot
+  description: AutoLoot visual interface with tabs, item icons, drag-and-drop and item limits
+  author: OTServer
+  sandboxed: true
+  scripts: [ autoloot ]
+  @onLoad: init()
+  @onUnload: terminate()

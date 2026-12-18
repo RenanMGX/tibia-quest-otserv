@@ -1,5 +1,5 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return true
 	end
 
@@ -19,6 +19,11 @@ function onSay(player, words, param)
 	end
 
 	if thing:isCreature() then
+		local targetPlayer = thing:getPlayer()
+		if targetPlayer and not StaffRoles.canActOnTarget(player, targetPlayer, false) then
+			player:sendCancelMessage("You cannot remove this player.")
+			return false
+		end
 		thing:remove()
 	elseif thing:isItem() then
 		if thing == tile:getGround() then

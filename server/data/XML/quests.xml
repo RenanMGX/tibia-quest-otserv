@@ -1,5 +1,111 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <quests>
+	<quest name="The Explorer Society" startstorageid="90" startstoragevalue="1">
+		<mission name="Joining the Explorers" storageid="90" startvalue="1" endvalue="4">
+			<missionstate id="1" description="The mission should be simple to fulfil. You have to seek out Uzgod in Kazordoon and get the pickaxe for us. Or just find dwarven pickaxe on your own..." />
+			<missionstate id="2" description="Get into Dwacatra and bring family brooch back to Uzgod." />
+			<missionstate id="3" description="Bring the pickaxe back to the Explorer Society representative." />
+		</mission>
+		<mission name="The Ice Delivery" storageid="90" startvalue="5" endvalue="7">
+			<missionstate id="5" description="Take this ice pick and use it on a block of ice in the caves beneath Folda. Get some ice and bring it here as fast as you can. If the ice melt away, report on your ice delivery mission anyway." />
+			<missionstate id="6" description="You have 10 minutes before the icicle defrosts. Run back to the Explorer Society representative!" />
+		</mission>
+		<mission name="The Butterfly Hunt" storageid="90" startvalue="8" endvalue="16">
+			<missionstate id="8" description="This preparation kit will allow you to collect a PURPLE butterfly you have killed. Just use it on the fresh corpse of a PURPLE butterfly." />
+			<missionstate id="9" description="Return the prepared butterfly to Explorer Society representative." />
+			<missionstate id="10" description="Ask for another butterfly hunt." />
+			<missionstate id="11" description="This preparation kit will allow you to collect a BLUE butterfly you have killed. Just use it on the fresh corpse of a BLUE butterfly." />
+			<missionstate id="12" description="Return the prepared butterfly to Explorer Society representative." />
+			<missionstate id="13" description="Ask for another butterfly hunt." />			
+			<missionstate id="14" description="This preparation kit will allow you to collect a RED butterfly you have killed. Just use it on the fresh corpse of a RED butterfly." />	
+			<missionstate id="15" description="Return the prepared butterfly to Explorer Society representative." />		
+		</mission>
+		<mission name="The Plant Collection" storageid="90" startvalue="17" endvalue="26">
+			<missionstate id="17" description="Take botanist's container. Use it on a jungle bells plant to collect a sample." />
+			<missionstate id="18" description="Report about your plant collection to Explorer Society representative." />
+			<missionstate id="19" description="Ask for plant collection when you are ready to continue." />
+			<missionstate id="20" description="Use botanist's container on a witches cauldron to collect a sample." />			
+			<missionstate id="21" description="Report about your plant collection to Explorer Society representative." />
+			<missionstate id="22" description="Ask for plant collection when you are ready to continue." />			
+			<missionstate id="23" description="Use this botanist's container on a giant jungle rose to obtain a sample." />			
+			<missionstate id="24" description="Report about your plant collection to Explorer Society representative." />				
+		</mission>
+		<mission name="The Lizard Urn" storageid="90" startvalue="27" endvalue="29">
+			<missionstate id="27" description="In the south-east of Tiquanda is a small settlement of the lizard people. Beneath the newly constructed temple there, the lizards hide the urn. Acquire an ancient urn which is some sort of relic to the lizard people of Tiquanda." />
+			<missionstate id="28" description="Bring the Funeral Urn back to the Explorer Society." />
+		</mission>		
+		<mission name="The Bonelord Secret" storageid="90" startvalue="30" endvalue="32">
+			<missionstate id="30" description="Travel to the city of Darashia and then head north-east for the pyramid. If any documents are left, you probably find them in the catacombs beneath." />
+			<missionstate id="31" description="Bring the Wrinkled Parchment back to the Explorer Society representative." />
+		</mission>	
+		<mission name="The Orc Powder" storageid="90" startvalue="33" endvalue="35">
+			<missionstate id="33" description="As far as we can tell, the orcs maintain some sort of training facility in some hill in the north-east of their city. There you should find lots of their war wolves and hopefully also some of the orcish powder." />
+			<missionstate id="34" description="Bring the Strange Powder to the Explorer Society representative to complete your mission." />
+		</mission>
+		<mission name="The Elven Poetry" storageid="90" startvalue="36" endvalue="38">
+			<missionstate id="36" description="This mission is easy but nonetheless vital. Travel Hellgate beneath Ab'Dendriel and get the book." />
+			<missionstate id="37" description="Bring back an elven poetry book to the Explorer Society representative." />
+		</mission>
+		<mission name="The Memory Stone" storageid="90" startvalue="39" endvalue="41">
+			<missionstate id="39" description="In the ruins of north-western Edron you should be able to find a memory stone. " />
+			<missionstate id="40" description="Bring back a memory stone to the Explorer Society representative." />
+		</mission>
+		<mission name="The Rune Writings" storageid="90" startvalue="42" endvalue="47">
+			<missionstate id="42" description="Somewhere under the ape infested city of Banuta, one can find dungeons that were once inhabited by lizards. Look there for an atypical structure that would rather fit to Ankrahmun and its Ankrahmun Tombs. Copy the runes you will find on this structure." />
+			<missionstate id="43" description="Report back to the Explorer Society representative." />
+		</mission>	
+		<mission name="The Ectoplasm" storageid="90" startvalue="45" endvalue="47">
+			<missionstate id="45" description="Take ectoplasm container and use it on a ghost that was recently slain." />
+			<missionstate id="46" description="Return back to the Explorer Society representative with the collected ectoplasm." />
+		</mission>	
+		<mission name="The Spectral Dress" storageid="90" startvalue="48" endvalue="50">
+			<missionstate id="48" description="The queen of the banshees lives in the so called Ghostlands, south west of Carlin. Try to get a spectral dress from her." />
+			<missionstate id="49" description="Report to the Explorer Society with the spectral dress." />
+		</mission>	
+		<mission name="The Spectral Stone" storageid="90" startvalue="51" endvalue="55">
+			<missionstate id="51" description="Please travel to our second base and ask them to mail us their latest research reports. Then return here and ask about new missions." />
+			<missionstate id="52" description="Tell our fellow explorer that the papers are in the mail already." />
+			<missionstate id="53" description="Take the spectral essence and use it on the strange carving in this building as well as on the corresponding tile in our second base." />
+			<missionstate id="54" description="Good! Now use the spectral essence on the strange carving in our second base." />			
+		</mission>	
+		<mission name="The Astral Portals" storageid="90" startvalue="56" endvalue="56">
+			<missionstate id="56" description="Both carvings are now charged and harmonised. You are able to travel in zero time from one base to the other, but you need to have an orichalcum pearl in your possession to use it as power source." />
+		</mission>	
+		<mission name="The Island of Dragons" storageid="90" startvalue="57" endvalue="58">
+			<missionstate id="57" description="Travel to Okolnir and try to find a proof for the existence of dragon lords there in the old times. I think old Buddel might be able to bring you there." />
+			<missionstate id="58" description="Report back to Lurik with the dragon scale." />
+		</mission>	
+		<mission name="The Ice Music" storageid="90" startvalue="60" endvalue="61">
+			<missionstate id="60" description="There is a cave on Hrodmir, north of the southernmost barbarian camp Krimhorn. In this cave, there are a waterfall and a lot of stalagmites. Take the resonance crystal and use it on the stalagmites in the cave to record the sound of the wind." />
+			<missionstate id="61" description="Report back to Lurik." />
+			<missionstate id="62" description="Now you may use the Astral Bridge from Liberty Bay to Svargrond." />
+		</mission>		
+		<mission name="The Undersea Kingdom" storageid="93" startvalue="1" endvalue="2">
+			<missionstate id="1" description="Captain Max will bring you to Calassa whenever you are ready. Please try to retrieve the missing logbook which must be in one of the sunken shipwrecks." />
+			<missionstate id="2" description="Report about your Calassa mission to Berenice in Liberty Bay." />
+		</mission>		
+	</quest>
+	<quest name="Spirithunters Quest" startstorageid="165163" startstoragevalue="1">
+		<mission name="Method" storageid="165163" startvalue="1" endvalue="2">
+            <missionstate id="1" description="Use the item on the tombstones."/>
+			<missionstate id="2" description="You have used these item in the tombstones."/>
+        </mission>
+		<mission name="First Mission" storageid="165163" startvalue="2" endvalue="4">
+            <missionstate id="3" description="Talk to Sinclair and take the ghost residue."/>
+			<missionstate id="4" description="You got the ghost waste."/>
+        </mission>
+		<mission name="Second Mission" storageid="165163" startvalue="4" endvalue="6">
+            <missionstate id="5" description="You need to get more samples of ghosts."/>
+			<missionstate id="6" description="You got all the ghost scraps."/>
+        </mission>
+	</quest>
+	
+	<quest name="Spike Task" startstorageid="6874100" startstoragevalue="1">
+		<mission name="First Task" storageid="6874101" startvalue="0" endvalue="100" description="You have |STATE| points of task. You need 100 points to take Cave Explorer outfit." />		
+		<mission name="Second Task" storageid="6874102" startvalue="0" endvalue="100" description="You have |STATE| points of task. You need 100 points to take first addon." />			
+		<mission name="Third Task" storageid="6874107" startvalue="0" endvalue="100" description="You have |STATE| points of task. You need 100 points to take second addon." />		
+	</quest>
+	
 	<quest name="A Father's Burden" startstorageid="50203" startstoragevalue="1">
 		<mission name="The Birthday Presents" storageid="50205" startvalue="1" endvalue="2">
 			<missionstate id="1" description="Gather the material Tereban listed. Talk to him about your mission when you have given him everything he was looking for." />
@@ -242,9 +348,9 @@
 	<!-- killing in the name of rank -->
 		<mission name="Paw and Fur: Member" storageid="2500" startvalue="0" endvalue="10" description="You are member of the Paw and Fur hunting elite. You currently have |STATE| Paw &amp; Fur points." />
 		<mission name="Paw and Fur: Ranger" storageid="2500" startvalue="11" endvalue="20" description="You are Ranger of the Paw and Fur hunting elite. You currently have |STATE| Paw &amp; Fur points." />
-		<mission name="Paw and Fur: Big Game Hunter" storageid="2500" startvalue="21" endvalue="40" description="You are Big Game Hunter in the Paw and Fur hunting elite. You currently have |STATE| Paw &amp; Fur points." />
-		<mission name="Paw and Fur: Trophy Hunter" storageid="2500" startvalue="41" endvalue="70" description="You are Trophy Hunter in the Paw and Fur hunting elite. You currently have |STATE| Paw &amp; Fur points. Ask Grizzly Adams for 'special task' he might have something for you." />
-		<mission name="Paw and Fur: Elite Hunter" storageid="2500" startvalue="71" endvalue="100" description="You have obtained the highest possible rank in the Paw and Fur hunting elite, you are Elite Hunter. You currently have |STATE| Paw &amp; Fur points. Ask Grizzly Adams for 'special task' he might have something for you." />
+		<mission name="Paw and Fur: Big Game Hunter" storageid="2500" startvalue="40" endvalue="69" description="You are Big Game Hunter in the Paw and Fur hunting elite. You currently have |STATE| Paw &amp; Fur points." />
+		<mission name="Paw and Fur: Trophy Hunter" storageid="2500" startvalue="70" endvalue="99" description="You are Trophy Hunter in the Paw and Fur hunting elite. You currently have |STATE| Paw &amp; Fur points. Ask Grizzly Adams for 'special task' he might have something for you." />
+		<mission name="Paw and Fur: Elite Hunter" storageid="2500" startvalue="100" endvalue="9999" description="You have obtained the highest possible rank in the Paw and Fur hunting elite, you are Elite Hunter. You currently have |STATE| Paw &amp; Fur points. Ask Grizzly Adams for 'special task' he might have something for you." />
 
 	<!-- special tasks for killing in the name of -->
 		<mission name="Paw and Fur: Tiquandas Revenge" storageid="22555" startvalue="1" endvalue="2">
@@ -288,11 +394,11 @@
 
 
 
-		<!--s for level 6 to 49 -->
-		<!--<mission name="Edron City - Elite Hunting: Trolls" storageid="1501" startvalue="0" endvalue="4000" description="You already hunted |STATE|/4000 Necromancers and Priestess." />
-		<mission name="Edron City - Elite Hunting: Goblins" storageid="1502" startvalue="0" endvalue="5000" description="You already hunted |STATE|/5000 Minotaurs." />-->
-		<mission name="Paw and Fur: Necromancers and Priestess" storageid="65001" startvalue="0" endvalue="4000" description="You already hunted |STATE|/4000 Necromancers and Priestess." />
-		<mission name="Paw and Fur: Minotaurs" storageid="65002" startvalue="0" endvalue="5000" description="You already hunted |STATE|/5000 Minotaurs." />
+<!--s for level 6 to 49 -->
+		<mission name="Edron City - Elite Hunting: Trolls" storageid="65001" startvalue="0" endvalue="100" description="You already hunted |STATE|/100 Trolls" />
+		<mission name="Edron City - Elite Hunting: Goblins" storageid="65002" startvalue="0" endvalue="150" description="You already hunted |STATE|/150 Goblins." />-->
+		<mission name="Paw and Fur: Necromancers and Priestess" storageid="65050" startvalue="0" endvalue="4000" description="You already hunted |STATE|/4000 Necromancers and Priestess." />
+		<mission name="Paw and Fur: Minotaurs" storageid="65049" startvalue="0" endvalue="5000" description="You already hunted |STATE|/5000 Minotaurs." />
 		<mission name="Paw and Fur: Crocodiles" storageid="65003" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 crocodiles." />
 		<mission name="Paw and Fur: Badgers" storageid="65004" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 badgers." />
 		<mission name="Paw and Fur: Tarantulas" storageid="65005" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 tarantulas." />
@@ -312,7 +418,7 @@
 		<mission name="Paw and Fur: Ancient Scarabs" storageid="65017" startvalue="0" endvalue="250" description="You already hunted |STATE|/250 ancient scarabs." />
 		<mission name="Paw and Fur: Wyverns" storageid="65018" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 wyverns." />
 		<mission name="Paw and Fur: Lancer Beetles" storageid="65019" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 lancer beetles." />
-		<mission name="Paw and Fur: Wailing Widows" storageid="65020" startvalue="0" endvalue="400" description="You already hunted |STATE|/300 wailing widows." />
+		<mission name="Paw and Fur: Wailing Widows" storageid="65020" startvalue="0" endvalue="400" description="You already hunted |STATE|/400 wailing widows." />
 		<mission name="Paw and Fur: Killer Caimans" storageid="65021" startvalue="0" endvalue="250" description="You already hunted |STATE|/250 killer caimans." />
 		<mission name="Paw and Fur: Bonebeasts" storageid="65022" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 bonebeasts." />
 		<mission name="Paw and Fur: Crystal Spiders" storageid="65023" startvalue="0" endvalue="300" description="You already hunted |STATE|/300 crystal spiders." />
@@ -342,12 +448,12 @@
 		<mission name="Paw and Fur: Undead Dragons" storageid="65043" startvalue="0" endvalue="400" description="You already hunted |STATE|/400 undead dragons." />
 
 		<!-- Specials -->
-		<mission name="Paw and Fur: Demons" storageid="65044" startvalue="0" endvalue="200" description="You already hunted |STATE|/200 demons." />
+		<mission name="Paw and Fur: Demons" storageid="65044" startvalue="0" endvalue="6666" description="You already hunted |STATE|/6666 demons." />
 		<mission name="Paw and Fur: Green Djinns or Efreets" storageid="65045" startvalue="0" endvalue="500" description="You already hunted |STATE|/500 green djinns or efreets." />
 		<mission name="Paw and Fur: Blue Djinns or Marids" storageid="65046" startvalue="0" endvalue="500" description="You already hunted |STATE|/500 blue djinns or marids." />
 		<mission name="Paw and Fur: Pirates" storageid="65047" startvalue="0" endvalue="3000" description="You already hunted |STATE|/3000 pirates." />
 		<mission name="Paw and Fur: Pirates Second" storageid="65048" startvalue="0" endvalue="3000" description="You already hunted |STATE|/3000 pirates." />
-		<mission name="Paw and Fur: Minotaurs" storageid="65049" startvalue="0" endvalue="5000" description="You already hunted |STATE|/5000 minotaurs." />
+		<mission name="Turmoil of War" storageid="65049" startvalue="0" endvalue="5000" description="Budrik asked you to kill 5000 minotaurs for him. You already killed |STATE| minotaurs." />
 		<mission name="Paw and Fur: Necromancers and Priestess" storageid="65050" startvalue="0" endvalue="4000" description="You already hunted |STATE|/4000 necromancers and priestess." />
 		<!-- <mission name="Paw and Fur: Necromancers and Priestess Second" storageid="65050" startvalue="0" endvalue="1000" description="You already hunted |STATE|/1000 necromancers and priestess." />
 	--></quest>
@@ -1336,5 +1442,17 @@
 	</quest>
 	<quest name="Oramond" startstorageid="10060" startstoragevalue="1">
 		<mission name="To Take Roots" storageid="20061" startvalue="0" endvalue="1000" description="Five Juicy roots from the outskirts of Rathleton may already help feed the poor. Try to find a city official to deliver them to or go to the Rathleton poor house.\n\nRoots harvested: |STATE|/5" />
+	</quest>
+	<quest name="Prova da Ascensao (Super Promocao)" startstorageid="650000" startstoragevalue="1">
+		<mission name="Missao 1: Prova dos Ecos" storageid="650001" startvalue="0" endvalue="20" description="Archon Aurelius (terraco sul de Thais: 32342, 32269, 6) pediu para voce abater 20 criaturas primordiais (Demons, Hellhounds, Juggernauts, Grim Reapers, Furies, Vexclaws, Grimeleeches, Hellflayers, Frazzlemaws, Guzzlemaws ou Asuras).\n\nProgresso atual: |STATE|/20 abates." />
+		<mission name="Missao 2: Arena do Guardiao" storageid="650002" startvalue="0" endvalue="1">
+			<missionstate id="0" description="Ao completar 20/20 abates na Prova dos Ecos, peca o Cristal da Provacao (crystal) a Archon Aurelius e use-o fora de Protection Zone para enfrentar o Guardiao exclusivo da sua classe." />
+			<missionstate id="1" description="Voce derrotou o Guardiao na Arena Instanciada e conquistou o Selo da Ascensao!" />
+		</mission>
+		<mission name="Missao 3: Juramento Definitivo" storageid="650000" startvalue="1" endvalue="3">
+			<missionstate id="1" description="Conclua a Prova dos Ecos e derrote o Guardiao na Arena da Ascensao para forjar o Selo da Ascensao." />
+			<missionstate id="2" description="Voce possui o Selo da Ascensao! Fale {choose} ou {seal} com Archon Aurelius em Thais (32342, 32269, 6) - ou use o selo proximo a ele - para escolher sua Super Classe definitiva (decisao irreversivel)." />
+			<missionstate id="3" description="Ascensao concluida! Voce assumiu sua Super Classe definitiva, despertou suas 8 magias exclusivas (Nv. 400-620), pocoes de Super Classe e Afinidades Ocultas." />
+		</mission>
 	</quest>
 </quests>

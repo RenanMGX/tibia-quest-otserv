@@ -5,11 +5,15 @@
 	<parameters>
 		<parameter key="module_shop" value="1" />
 		<parameter key="shop_buyable" value="
+			ascended crimson elixir,36060,820;
+			ascended arcane phial,36061,620;
+			ascended spirit draught,36062,640;
+			sovereign rejuvenation elixir,36063,1650;
 			animate dead rune,2316,375;
 			arrow,2544,2;
-			ultimate mp,26029,350;
-			Supreme Health Potion,26031,500;
-			ultimate spirit potion,26030,350;
+			ultimate mp,26029,345;
+			Supreme Health Potion,26031,495;
+			ultimate spirit potion,26030,345;
 			bolt,2580,4;
 			bow,2456,350;
 			crossbow,2455,500;
@@ -22,16 +26,16 @@
 			fireball rune,2302,30;
 			flaming arrow,7840,5;
 			flash arrow,7838,5;
-			great health potion,7591,190;
-			great mana potion,7590,120;
-			great spirit potion,8472,190;
-			health potion,7618,45;
+			great health potion,7591,185;
+			great mana potion,7590,115;
+			great spirit potion,8472,185;
+			health potion,7618,40;
 			holy missile rune,2295,16;
 			icicle rune,2271,30;
-			magic wall rune,2293,116;
-			mana potion,7620,50;
+			magic wall rune,2293,55;
+			mana potion,7620,45;
 			onyx arrow,7365,7;
-			paralyze rune,2278,700;
+			paralyze rune,2278,500;
 			piercing bolt,7363,5;
 			poison bomb rune,2286,85;
 			power bolt,2547,7;
@@ -42,14 +46,17 @@
 			soulfire rune,2308,46;
 			spear,2389,9;
 			stone shower rune,2288,37;
-			strong health potion,7588,100;
-			strong mana potion,7589,80;
+			strong health potion,7588,95;
+			strong mana potion,7589,75;
 			tarsal arrow,15648,6;
 			throwing star,2399,42;
 			thunderstorm rune,2315,37;
-			ultimate health potion,8473,310;
+			ultimate health potion,8473,305;
 			vortex bolt,15649,6;
-			wild growth rune,2269,160" />
+			wild growth rune,2269,160;
+			empty potion flask,7636,5;
+			empty potion flask,7634,5;
+			empty potion flask,7635,5;" />
 		
 		<parameter key="shop_sellable" value="
 		

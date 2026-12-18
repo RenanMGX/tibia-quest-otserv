@@ -1,4 +1,7 @@
 function onStartup()
+	if StaffRoles then
+		StaffRoles.ensureAlignedDatabase()
+	end
 	if SystemToggles then
 		SystemToggles.ensureSchema()
 		SystemToggles.reload()
@@ -6,6 +9,12 @@ function onStartup()
 	if SeasonalEvents then
 		SeasonalEvents.ensureSchema()
 		SeasonalEvents.poll()
+	end
+	if TrainerPortals then
+		TrainerPortals.setup()
+	end
+	if MapTeleportFixes then
+		MapTeleportFixes.apply()
 	end
 	return true
 end

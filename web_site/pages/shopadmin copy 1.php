@@ -30,7 +30,7 @@ if(!defined('INITIALIZED'))
  */
 $SQL = $GLOBALS['SQL'];
 
-if($group_id_of_acc_logged >= $config['site']['access_admin_panel'])
+if($group_id_of_acc_logged >= (isset($config['site']['access_shop_admin']) ? (int)$config['site']['access_shop_admin'] : 100))
 {
 	
 	/**

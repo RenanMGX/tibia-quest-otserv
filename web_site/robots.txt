@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin_panel/
+Disallow: /cache/
+Disallow: /config/
+Disallow: /system/
+Sitemap: http://www.example.com/sitemap.xml

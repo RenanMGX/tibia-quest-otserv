@@ -1,6 +1,6 @@
 /**
  * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,6 +26,7 @@
 #include "tasks.h"
 #include "protocolgamebase.h"
 #include "protocolspectator.h"
+#include "gamestore.h"
 
 class NetworkMessage;
 class Player;
@@ -37,7 +38,7 @@ class Connection;
 class Quest;
 class ProtocolGame;
 class ProtocolSpectator;
-typedef std::shared_ptr<ProtocolGame> ProtocolGame_ptr;
+using ProtocolGame_ptr = std::shared_ptr<ProtocolGame>;
 
 extern Game g_game;
 
@@ -46,6 +47,7 @@ struct TextMessage
 	MessageClasses type = MESSAGE_STATUS_DEFAULT;
 	std::string text;
 	Position position;
+	uint16_t channelId;
 	struct {
 		int32_t value = 0;
 		TextColor_t color;
@@ -204,6 +206,7 @@ class ProtocolGame final : public ProtocolGameBase
 
 		void parseBugReport(NetworkMessage& msg);
 		void parseDebugAssert(NetworkMessage& msg);
+		void parseRuleViolationReport(NetworkMessage &msg);
 
 		void parseThrow(NetworkMessage& msg);
 		void parseUseItemEx(NetworkMessage& msg);
@@ -251,6 +254,7 @@ class ProtocolGame final : public ProtocolGameBase
 		void parseEditVip(NetworkMessage& msg);
 
 		void parseRotateItem(NetworkMessage& msg);
+		void parseWrapableItem(NetworkMessage& msg);
 
 		//Channel tabs
 		void parseChannelInvite(NetworkMessage& msg);
@@ -258,6 +262,12 @@ class ProtocolGame final : public ProtocolGameBase
 		void parseOpenChannel(NetworkMessage& msg);
 		void parseOpenPrivateChannel(NetworkMessage& msg);
 		void parseCloseChannel(NetworkMessage& msg);
+
+		//Store methods
+		void parseStoreOpen(NetworkMessage &message);
+		void parseStoreRequestOffers(NetworkMessage &message);
+		void parseStoreBuyOffer(NetworkMessage &message);
+		void parseCoinTransfer(NetworkMessage &msg);
 
 		//Send functions
 		void sendChannelEvent(uint16_t channelId, const std::string& playerName, ChannelEvent_t channelEvent);
@@ -276,6 +286,7 @@ class ProtocolGame final : public ProtocolGameBase
 		void sendCreatureSay(const Creature* creature, SpeakClasses type, const std::string& text, const Position* pos = nullptr);
 
 		void sendQuestLog();
+		void sendQuestTracker();
 		void sendQuestLine(const Quest* quest);
 
 		void sendChangeSpeed(const Creature* creature, uint32_t speed);
@@ -290,13 +301,18 @@ class ProtocolGame final : public ProtocolGameBase
 		void sendCreatureWalkthrough(const Creature* creature, bool walkthrough);
 		void sendCreatureShield(const Creature* creature);
 		void sendCreatureSkull(const Creature* creature);
-		void sendCreatureType(uint32_t creatureId, uint8_t creatureType);
+		void sendCreatureType(const Creature* creature, uint8_t creatureType);
 		void sendCreatureHelpers(uint32_t creatureId, uint16_t helpers);
 
 		void sendShop(Npc* npc, const ShopInfoList& itemList);
 		void sendCloseShop();
+		void sendClientCheck();
+		void sendGameNews();
+		void sendResourceBalance(uint64_t money, uint64_t bank);
 		void sendSaleItemList(const std::list<ShopInfo>& shop);
 		void sendMarketEnter(uint32_t depotId);
+		void updateCoinBalance();
+		void sendCoinBalance();
 		void sendMarketLeave();
 		void sendMarketBrowseItem(uint16_t itemId, const MarketOfferList& buyOffers, const MarketOfferList& sellOffers);
 		void sendMarketAcceptOffer(const MarketOfferEx& offer);
@@ -321,6 +337,18 @@ class ProtocolGame final : public ProtocolGameBase
 		void sendSpellCooldown(uint8_t spellId, uint32_t time);
 		void sendSpellGroupCooldown(SpellGroup_t groupId, uint32_t time);
 
+		void sendCoinBalanceUpdating(bool updating);
+		void sendUpdatedCoinBalance();
+
+		void sendOpenStore(uint8_t serviceType);
+		void sendStoreCategoryOffers(StoreCategory* category);
+		void sendStoreError(GameStoreError_t error, const std::string& message);
+		void sendStorePurchaseSuccessful(const std::string& message, const uint32_t coinBalance);
+		void sendStoreRequestAdditionalInfo(uint32_t offerId, ClientOffer_t clientOfferType);
+		void sendStoreTrasactionHistory(HistoryStoreOfferList& list, uint32_t page, uint8_t entriesPerPage);
+		void parseStoreOpenTransactionHistory(NetworkMessage &msg);
+		void parseStoreRequestTransactionHistory(NetworkMessage &msg);
+
 		//tiles
 
 		void sendAddTileItem(const Position& pos, uint32_t stackpos, const Item* item);
@@ -328,7 +356,7 @@ class ProtocolGame final : public ProtocolGameBase
 		void sendRemoveTileThing(const Position& pos, uint32_t stackpos);
 
 		void sendMoveCreature(const Creature* creature, const Position& newPos, int32_t newStackPos,
-		                      const Position& oldPos, int32_t oldStackPos, bool teleport);
+							  const Position& oldPos, int32_t oldStackPos, bool teleport);
 
 		//containers
 		void sendAddContainerItem(uint8_t cid, uint16_t slot, const Item* item);

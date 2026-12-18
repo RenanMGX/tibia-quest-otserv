@@ -2,6 +2,12 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+if(!$admin_panel->canAccessModule('server_systems') || !$admin_panel->hasPermission('manage_systems'))
+{
+	$main_content .= '<div class="alert alert-error">Acesso negado. Apenas Administradores (100) e Owner (9999) podem gerenciar sistemas do servidor.</div>';
+	return;
+}
+
 $featureCatalog = array(
 	'autoloot' => array(
 		'name' => 'AutoLoot System',
@@ -32,11 +38,6 @@ $featureCatalog = array(
 		'name' => 'Party Finder / LFG',
 		'cmd' => '!lfg / !party',
 		'desc' => 'Painel in-game para anunciar e procurar grupos por vocação, nível e Shared XP.'
-	),
-	'forge_system' => array(
-		'name' => 'Forge / Item Upgrade & Tier',
-		'cmd' => '!forge',
-		'desc' => 'Aprimoramento (+1 a +5) e fusão de itens iguais com bônus de Fatal e Esquiva.'
 	),
 	'online_lottery' => array(
 		'name' => 'Loteria Online (2h em 2h)',
@@ -87,6 +88,7 @@ catch(PDOException $e)
 
 $feedback = '';
 $feedbackType = 'success';
+$flashNotice = AdminPanel::consumeFlash();
 
 if($_SERVER['REQUEST_METHOD'] === 'POST')
 {
@@ -181,6 +183,11 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 			}
 		}
 	}
+
+	$bg = $feedbackType === 'success' ? '#e7f6ec' : '#fdecea';
+	$bd = $feedbackType === 'success' ? '#2e7d32' : '#c62828';
+	$flashHtml = '<div style="padding: 12px 14px; margin-bottom: 14px; border-radius: 6px; background: ' . $bg . '; border: 1px solid ' . $bd . '; color: #1f2937;"><b>' . htmlspecialchars($feedback) . '</b></div>';
+	AdminPanel::redirectWithFlash('?subtopic=adminpanel&admin_module=server_systems', $flashHtml);
 }
 
 // Carrega estado atual dos sistemas
@@ -203,7 +210,7 @@ catch(PDOException $e) {}
 
 $csrfToken = AdminPanel::getCSRFToken();
 
-$main_content .= '<div class="admin-container">';
+$main_content .= '<div class="admin-container">' . $flashNotice;
 
 if($feedback !== '')
 {

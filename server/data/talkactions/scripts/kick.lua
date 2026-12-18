@@ -1,5 +1,5 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
 		return true
 	end
 
@@ -9,7 +9,7 @@ function onSay(player, words, param)
 		return false
 	end
 
-	if target:getGroup():getAccess() then
+	if not StaffRoles.canActOnTarget(player, target, false) then
 		player:sendCancelMessage("You cannot kick this player.")
 		return false
 	end

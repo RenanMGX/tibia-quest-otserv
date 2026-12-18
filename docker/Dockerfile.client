@@ -5,27 +5,68 @@ FROM python:3.12-alpine AS builder
 ARG GAME_PUBLIC_HOST
 ARG GAME_LOGIN_PORT=7171
 ARG GAME_SERVER_NAME
+ARG GAME_CLIENT_VERSION_STR=11.71
+ARG GAME_URL=
 
 WORKDIR /build
-COPY client/source ./source
+COPY client/otclientv8 ./source
+COPY client/source/Tibia.spr ./source/data/things/1100/Tibia.spr
 COPY docker/client/patch_client.py ./patch_client.py
 
 RUN python ./patch_client.py \
     --source ./source \
     --output ./dist \
+    --updater-output ./updater \
     --host "${GAME_PUBLIC_HOST}" \
     --port "${GAME_LOGIN_PORT}" \
-    --server-name "${GAME_SERVER_NAME}"
+    --server-name "${GAME_SERVER_NAME}" \
+    --client-version "${GAME_CLIENT_VERSION_STR}" \
+    --website-url "${GAME_URL}"
 
 FROM nginx:1.27-alpine
 
+ARG GAME_PUBLIC_HOST=127.0.0.1
+ARG GAME_LOGIN_PORT=7171
 ARG GAME_SERVER_NAME=OTServer
+ARG GAME_CLIENT_VERSION_STR=11.71
+
+RUN apk add --no-cache python3
 
 COPY docker/client/nginx.conf /etc/nginx/conf.d/default.conf
-RUN sed -i "s|OTServer-Client.zip|${GAME_SERVER_NAME}-Client.zip|g" /etc/nginx/conf.d/default.conf
 COPY --from=builder /build/*.zip /usr/share/nginx/html/
+COPY --from=builder /build/updater /usr/share/nginx/html/updater
+
+RUN APP_VER=$(python3 -c 'import json; print(json.load(open("/usr/share/nginx/html/updater/manifest.json"))["appVersion"])') \
+    && sed -i "s|OTServer-Client.zip|${GAME_SERVER_NAME}-Client-${GAME_CLIENT_VERSION_STR}-v${APP_VER}.zip|g" /etc/nginx/conf.d/default.conf
+
+COPY client/otclient-web /usr/share/nginx/html/play
+COPY client/otclientv8/modules/game_autoloot /usr/share/nginx/html/play/modules/game_autoloot
+COPY client/otclientv8/modules/game_huntanalyser /usr/share/nginx/html/play/modules/game_huntanalyser
+COPY client/otclientv8/modules/game_superpromotion /usr/share/nginx/html/play/modules/game_superpromotion
+COPY client/otclientv8/modules/game_hiddenpowers /usr/share/nginx/html/play/modules/game_hiddenpowers
+COPY client/otclientv8/data/images/superpromotion /usr/share/nginx/html/play/images/superpromotion
+COPY client/otclientv8/data/images/topbuttons/analyzers.png /usr/share/nginx/html/play/analyzers.png
+COPY client/otclientv8/data/images/topbuttons/hiddenpowers.png /usr/share/nginx/html/play/hiddenpowers.png
+COPY client/otclientv8/data/images/background.png /usr/share/nginx/html/play/background.png
+COPY client/otclientv8/data/images/game/spells/defaultspells.png /usr/share/nginx/html/play/images/game/spells/defaultspells.png
+COPY client/otclientv8/data/things/1100/Tibia.dat /usr/share/nginx/html/play/things/1100/Tibia.dat
+COPY client/source/Tibia.spr /usr/share/nginx/html/play/things/1100/Tibia.spr
+COPY client/otclientv8/data/minimap.otmm /usr/share/nginx/html/play/minimap.otmm
+RUN python3 -c 'p="/usr/share/nginx/html/play/minimap.otmm"; d=open(p,"rb").read(); d.endswith(b"\xff\xff") or open(p,"ab").write(b"\xff\xff\xff\xff\xff")'
+COPY client/otclientv8/data/fonts/verdana-11px-rounded_cp1252.png /usr/share/nginx/html/play/verdana-11px-rounded_cp1252.png
+
+RUN python3 -c 'import json; m = json.load(open("/usr/share/nginx/html/updater/manifest.json")); cfg = {"serverName": m["serverName"], "host": "'"${GAME_PUBLIC_HOST}"'", "loginPort": int("'"${GAME_LOGIN_PORT}"'"), "clientVersion": 1100, "clientAppVersion": m["appVersion"], "clientAppVersionCode": m["appVersionCode"]}; open("/usr/share/nginx/html/play/config.js", "w").write("window.OTSERVER_WEB_CONFIG = " + json.dumps(cfg, indent=2) + ";\n")'
+
+# Pre-compress heavy Web Client assets at build time so Nginx serves .gz with zero runtime CPU
+RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" -o -name "*.otmm" \) ! -name "config.js" -exec gzip -k -9 {} +
+
+COPY docker/client/ws_proxy.py /usr/local/bin/ws_proxy.py
+COPY docker/client/entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh /usr/local/bin/ws_proxy.py && chmod +x /entrypoint.sh
 
 EXPOSE 80
 
 HEALTHCHECK --interval=15s --timeout=5s --retries=5 \
-    CMD wget -q -O /dev/null http://127.0.0.1/health || exit 1
+    CMD pidof python3 >/dev/null && wget -q -O /dev/null http://127.0.0.1/health || exit 1
+
+ENTRYPOINT ["/entrypoint.sh"]

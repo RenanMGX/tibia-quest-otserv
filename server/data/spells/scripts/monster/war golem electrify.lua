@@ -7,6 +7,6 @@ condition:setParameter(CONDITION_PARAM_DELAYED, true)
 condition:addDamage(8, 10000, -25)
 combat:setCondition(condition)
 
-function onCastSpell(creature, variant)
-	return combat:execute(creature, variant)
+function onCastSpell(creature, var)
+  return combat:execute(creature, var)
 end

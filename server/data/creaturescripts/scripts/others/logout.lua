@@ -1,8 +1,10 @@
 function onLogout(player)
-     local playerId = player:getId()
+    local playerId = player:getId()
     if nextUseStaminaTime[playerId] ~= nil then
         nextUseStaminaTime[playerId] = nil
     end
+
+    player:saveSpecialStorage()
 	
  	local stats = player:inBossFight()
  	if stats then
@@ -16,8 +18,5 @@ function onLogout(player)
  			stats.stamina = player:getStamina()
  		end
  	end
- if captureTheFlag.getPlayerState(player) ~= CTF_STATE_NONE then
-		captureTheFlag.onLeave(player)
- end
-    return true
+     return true
 end

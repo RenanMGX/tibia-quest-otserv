@@ -37,6 +37,7 @@ WORKDIR ${OTSERVER_PATH}
 
 # Copy the config template and entrypoint script
 COPY docker/game/config.lua.template ${OTSERVER_PATH}/config.lua.template
+COPY client/otclientv8/VERSION ${OTSERVER_PATH}/client_version.txt
 COPY docker/game/entrypoint.sh /entrypoint.sh
 RUN sed -i 's/\r$//' /entrypoint.sh \
     && chmod +x /entrypoint.sh

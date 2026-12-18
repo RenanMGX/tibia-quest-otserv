@@ -1,6 +1,6 @@
 /**
 * The Forgotten Server - a free and open-source MMORPG server emulator
- * Copyright (C) 2016  Mark Samman <mark.samman@gmail.com>
+ * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
 *
 * This program is free software; you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -65,6 +65,9 @@ void ProtocolSpectator::onRecvFirstMessage(NetworkMessage& msg)
 
 	operatingSystem = (OperatingSystem_t)msg.get<uint16_t>();
 	version = msg.get<uint16_t>();
+	if (version >= 1111) {
+		enableCompact();
+	}
 
 	msg.skipBytes(7); // U32 clientVersion, U8 clientType
 
@@ -101,7 +104,9 @@ void ProtocolSpectator::onRecvFirstMessage(NetworkMessage& msg)
 	}
 
 	if (version < g_config.getNumber(ConfigManager::VERSION_MIN) || version > g_config.getNumber(ConfigManager::VERSION_MAX)) {
-		disconnectSpectator(g_config.getString(ConfigManager::VERSION_STR));
+		std::ostringstream ss;
+		ss << "Only clients with protocol " << g_config.getString(ConfigManager::VERSION_STR) << " allowed!";
+		disconnectSpectator(ss.str());
 		return;
 	}
 
@@ -372,7 +377,7 @@ void ProtocolSpectator::release()
 	OutputMessagePool::getInstance().removeProtocolFromAutosend(shared_from_this());
 }
 
-void ProtocolSpectator::writeToOutputBuffer(const NetworkMessage& msg, bool broadcast)
+void ProtocolSpectator::writeToOutputBuffer(const NetworkMessage& msg, bool)
 {
 	OutputMessage_ptr out = getOutputBuffer(msg.getLength());
 	out->append(msg);

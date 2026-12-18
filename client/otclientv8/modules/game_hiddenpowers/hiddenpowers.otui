@@ -1,0 +1,306 @@
+HiddenPowerTabButton < Button
+  height: 19
+  font: verdana-11px-rounded
+  color: #9aa4b2
+  $on:
+    color: #fbbf24
+
+HiddenPowerSectionTitle < Label
+  height: 15
+  margin-top: 3
+  margin-bottom: 2
+  font: verdana-11px-rounded
+  color: #fbbf24
+
+HiddenPowerBuffCard < Panel
+  height: 36
+  background-color: #1a1c20
+  border: 1 #2d3138
+  margin-bottom: 3
+  padding: 3
+  phantom: false
+
+  Label
+    id: buffTitle
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: buffTimer.left
+    margin-right: 4
+    height: 12
+    font: verdana-11px-rounded
+    color: #fde68a
+    phantom: true
+
+  Label
+    id: buffTimer
+    anchors.top: parent.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    height: 12
+    text-align: right
+    font: verdana-11px-rounded
+    color: #fbbf24
+    phantom: true
+
+  Label
+    id: buffInfo
+    anchors.top: buffTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 1
+    height: 11
+    font: verdana-11px-rounded
+    color: #cbd5e1
+    phantom: true
+
+  Panel
+    id: timerTrack
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 5
+    background-color: #111317
+    border: 1 #2a2e35
+    phantom: true
+
+    Panel
+      id: timerFill
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      width: 40
+      background-color: #fbbf24
+      phantom: true
+
+HiddenPowerCondRow < Panel
+  height: 17
+  background-color: #16181c
+  border: 1 #252930
+  margin-bottom: 2
+  padding-left: 4
+  padding-right: 4
+  phantom: false
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    font: verdana-11px-rounded
+    color: #cbd5e1
+    phantom: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    text-align: right
+    font: verdana-11px-rounded
+    color: #6b7280
+    phantom: true
+
+HiddenPowerStatRow < Panel
+  height: 15
+  margin-bottom: 1
+  padding-left: 2
+  padding-right: 2
+  phantom: false
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: value.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    font: verdana-11px-rounded
+    color: #9aa4b2
+    phantom: true
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    text-align: right
+    font: verdana-11px-rounded
+    color: #e6e8eb
+    phantom: true
+
+HiddenPowerItemRow < Panel
+  height: 28
+  background-color: #1a1c20
+  border: 1 #2a2e35
+  margin-bottom: 2
+  padding: 2
+  phantom: false
+
+  UIItem
+    id: itemIcon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 22 22
+    virtual: true
+    phantom: true
+
+  Label
+    id: itemPower
+    anchors.left: itemIcon.right
+    anchors.top: parent.top
+    anchors.right: parent.right
+    margin-left: 5
+    height: 12
+    font: verdana-11px-rounded
+    color: #fde68a
+    phantom: true
+
+  Label
+    id: itemName
+    anchors.left: itemIcon.right
+    anchors.top: itemPower.bottom
+    anchors.right: parent.right
+    margin-left: 5
+    height: 12
+    font: verdana-11px-rounded
+    color: #9aa4b2
+    phantom: true
+
+MiniWindow
+  id: hiddenPowersWindow
+  !text: tr('Poderes Ocultos')
+  height: 300
+  min-height: 170
+  icon: /images/topbuttons/hiddenpowers
+  @onClose: modules.game_hiddenpowers.onMiniWindowClose()
+  &save: true
+  &autoOpen: false
+
+  MiniWindowContents
+    padding: 4
+
+    Panel
+      id: statusBar
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 20
+      background-color: #16181c
+      border: 1 #2d3138
+      padding-left: 4
+      padding-right: 4
+
+      Label
+        id: classLabel
+        anchors.left: parent.left
+        anchors.right: itemCountLabel.left
+        anchors.verticalCenter: parent.verticalCenter
+        margin-right: 4
+        text: Super Classe
+        font: verdana-11px-rounded
+        color: #fde68a
+
+      Label
+        id: itemCountLabel
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        text-auto-resize: true
+        text: 0 itens
+        text-align: right
+        font: verdana-11px-rounded
+        color: #fbbf24
+
+    Panel
+      id: tabBar
+      anchors.top: statusBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 20
+      margin-top: 3
+
+      HiddenPowerTabButton
+        id: tabAllBtn
+        !text: tr('Tudo')
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: 44
+        @onClick: modules.game_hiddenpowers.selectTab('all')
+
+      HiddenPowerTabButton
+        id: tabActiveBtn
+        !text: tr('Ativos')
+        anchors.left: tabAllBtn.right
+        anchors.right: tabStatsBtn.left
+        anchors.top: parent.top
+        margin-left: 2
+        margin-right: 2
+        @onClick: modules.game_hiddenpowers.selectTab('active')
+
+      HiddenPowerTabButton
+        id: tabStatsBtn
+        text: Bonus
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: 48
+        @onClick: modules.game_hiddenpowers.selectTab('stats')
+
+    Panel
+      id: tabContent
+      anchors.top: tabBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 3
+
+      Panel
+        id: activePanel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 44
+        background-color: #121418
+        border: 1 #262a33
+        padding: 3
+
+        ScrollablePanel
+          id: activeScroll
+          anchors.fill: parent
+          anchors.right: activeScrollBar.left
+          vertical-scrollbar: activeScrollBar
+          layout:
+            type: verticalBox
+
+        VerticalScrollBar
+          id: activeScrollBar
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          step: 20
+          pixels-scroll: true
+
+      Panel
+        id: statsPanel
+        anchors.top: activePanel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-top: 4
+        background-color: #121418
+        border: 1 #262a33
+        padding: 3
+
+        ScrollablePanel
+          id: statsScroll
+          anchors.fill: parent
+          anchors.right: statsScrollBar.left
+          vertical-scrollbar: statsScrollBar
+          layout:
+            type: verticalBox
+
+        VerticalScrollBar
+          id: statsScrollBar
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          step: 20
+          pixels-scroll: true

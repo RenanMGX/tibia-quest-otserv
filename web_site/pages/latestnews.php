@@ -1,6 +1,49 @@
 <?php
 // News page & admin posting handlers
+$isWebClientOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1;
+$webClientHeroAttrs = $isWebClientOnline
+	? 'href="/play/" target="_blank" rel="noopener"'
+	: 'aria-disabled="true"';
+$webClientHeroClass = $isWebClientOnline ? '' : ' is-disabled';
+$webClientHeroLabel = $isWebClientOnline ? 'Jogar no Navegador' : 'Servidor Offline';
+$webClientHeroNote = $isWebClientOnline ? '100% Online &bull; Sem Download' : 'Servidor Offline';
+$webClientHeroTitle = $isWebClientOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento';
 $main_content .= '
+<div class="TableContainer" style="margin-bottom: 14px;">
+	<div class="Table1">
+		<div class="CaptionContainer">
+			<div class="CaptionInnerContainer">
+				<div class="CaptionEdgeLeftTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="Text">Jogar Direto pelo Navegador (Web Client)</div>
+				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+			</div>
+		</div>
+		<div class="InnerTableContainer">
+			<div class="webclient-hero-row">
+				<div class="webclient-hero-info">
+					<img class="webclient-hero-icon" src="' . $layout_name . '/images/content/play.png" alt="Jogar no Navegador" />
+					<div>
+						<div class="webclient-hero-title">Entre no mundo agora mesmo sem baixar nada!</div>
+						<p class="webclient-hero-desc">Jogue diretamente do seu navegador com o nosso Web Client integrado. Clique no bot&atilde;o ao lado para abrir o jogo instantaneamente.</p>
+					</div>
+				</div>
+				<div class="webclient-hero-cta">
+					<a ' . $webClientHeroAttrs . ' class="tibia-play-btn tibia-play-btn--hero' . $webClientHeroClass . '" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar no Navegador" data-offline-label="Servidor Offline" title="' . $webClientHeroTitle . '">
+						<span class="tibia-play-btn-icon">&#9654;</span>
+						<span class="tibia-play-btn-label">' . $webClientHeroLabel . '</span>
+					</a>
+					<div class="webclient-hero-note" data-webclient-note="1" data-online-text="100% Online • Sem Download" data-offline-text="Servidor Offline">' . $webClientHeroNote . '</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
 <div class="InnerTableContainer">
 	<table>
 		<tbody>
@@ -531,6 +574,189 @@ $news_content .= '
     </div>
 ';
 //Fim do featured Article
+
+$homeSuperClasses = array(
+	array('id' => 11, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#b83b1d', 'name' => 'Inferno Sorcerer'),
+	array('id' => 12, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#6b3fa0', 'name' => 'Void Sorcerer'),
+	array('id' => 13, 'lin' => 'druid',    'tag' => 'ED', 'color' => '#2e7d32', 'name' => 'Terra Druid'),
+	array('id' => 14, 'lin' => 'druid',    'tag' => 'ED', 'color' => '#0277bd', 'name' => 'Frost Druid'),
+	array('id' => 15, 'lin' => 'paladin',  'tag' => 'RP', 'color' => '#b78916', 'name' => 'Holy Paladin'),
+	array('id' => 16, 'lin' => 'paladin',  'tag' => 'RP', 'color' => '#795548', 'name' => 'Iron Paladin'),
+	array('id' => 17, 'lin' => 'knight',   'tag' => 'EK', 'color' => '#a92222', 'name' => 'Blood Knight'),
+	array('id' => 18, 'lin' => 'knight',   'tag' => 'EK', 'color' => '#455a64', 'name' => 'Templar Knight')
+);
+
+$homeCardsHtml = '';
+foreach($homeSuperClasses as $hsc)
+{
+	$hid = (int)$hsc['id'];
+	$hHref = 'index.php?subtopic=super_promotions&amp;lineage=' . htmlspecialchars($hsc['lin'], ENT_QUOTES, 'UTF-8') . '#class-' . $hid;
+	$homeCardsHtml .= '
+		<a class="home-sp-item" href="' . $hHref . '" style="border-top:3px solid ' . htmlspecialchars($hsc['color'], ENT_QUOTES, 'UTF-8') . ';" title="' . htmlspecialchars($hsc['name'], ENT_QUOTES, 'UTF-8') . '">
+			<div class="home-sp-thumb">
+				<img src="./images/super_promotions/class_art_' . $hid . '.jpg" alt="' . htmlspecialchars($hsc['name'], ENT_QUOTES, 'UTF-8') . '" loading="lazy">
+				<span class="home-sp-tag" style="background:' . htmlspecialchars($hsc['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($hsc['tag'], ENT_QUOTES, 'UTF-8') . '</span>
+			</div>
+			<div class="home-sp-name">' . htmlspecialchars($hsc['name'], ENT_QUOTES, 'UTF-8') . '</div>
+		</a>';
+}
+
+$news_content .= '
+<style>
+.home-sp-wrap {
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	color: #3b2613;
+}
+.home-sp-lead {
+	background: linear-gradient(135deg, #3b2514 0%, #52331a 60%, #2d1b0e 100%);
+	border: 1px solid #8c6239;
+	border-radius: 5px;
+	padding: 12px 14px;
+	color: #f3e4c8;
+	margin-bottom: 10px;
+}
+.home-sp-lead-title {
+	font-size: 13.5px;
+	font-weight: bold;
+	color: #ffe299;
+	margin: 0 0 4px 0;
+}
+.home-sp-lead-text {
+	margin: 0;
+	font-size: 11.5px;
+	line-height: 1.5;
+	color: #ead9b8;
+}
+.home-sp-grid {
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+	gap: 7px;
+	margin-bottom: 10px;
+}
+.home-sp-item {
+	display: flex;
+	flex-direction: column;
+	background: #fbf2e3;
+	border: 1px solid #a8865c;
+	border-radius: 4px;
+	overflow: hidden;
+	text-decoration: none !important;
+	color: #3b2514 !important;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.home-sp-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 10px rgba(45, 27, 14, 0.25);
+}
+.home-sp-thumb {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 3 / 4;
+	background: #1a120c;
+	overflow: hidden;
+}
+.home-sp-thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top center;
+	display: block;
+}
+.home-sp-tag {
+	position: absolute;
+	top: 4px;
+	left: 4px;
+	font-size: 9px;
+	font-weight: bold;
+	color: #fff;
+	padding: 1px 4px;
+	border-radius: 2px;
+	letter-spacing: 0.3px;
+}
+.home-sp-name {
+	padding: 5px 4px;
+	font-size: 10px;
+	font-weight: bold;
+	text-align: center;
+	line-height: 1.2;
+	color: #3b2009;
+}
+.home-sp-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 11px;
+	color: #54381e;
+}
+.home-sp-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+}
+.home-sp-btn {
+	display: inline-block;
+	padding: 6px 13px;
+	background: linear-gradient(180deg, #8c5a2b 0%, #5a381d 100%);
+	border: 1px solid #c89b54;
+	border-radius: 4px;
+	color: #fff6dc !important;
+	font-weight: bold;
+	font-size: 11px;
+	text-decoration: none !important;
+}
+.home-sp-btn:hover {
+	filter: brightness(1.12);
+}
+.home-sp-sublink {
+	color: #5a2800 !important;
+	font-weight: bold;
+	text-decoration: underline;
+	font-size: 11px;
+}
+@media screen and (max-width: 960px) {
+	.home-sp-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media screen and (max-width: 480px) {
+	.home-sp-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+<div class="TableContainer" style="margin-top: 12px; margin-bottom: 14px;">
+	<div class="Table1">
+		<div class="CaptionContainer">
+			<div class="CaptionInnerContainer">
+				<div class="CaptionEdgeLeftTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="Text">Al&eacute;m do N&iacute;vel 400 &mdash; Oito Caminhos da Ascens&atilde;o</div>
+				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+			</div>
+		</div>
+		<div class="InnerTableContainer">
+			<div class="home-sp-wrap">
+				<div class="home-sp-lead">
+					<div class="home-sp-lead-title">Forje seu legado: quando a maestria tradicional encontra um novo horizonte</div>
+					<p class="home-sp-lead-text">Ao atingir o <b>N&iacute;vel 400+</b>, guerreiros e arcanistas j&aacute; promovidos podem buscar <b>Archon Aurelius</b> sobre os muros de Thais para enfrentar sua prova&ccedil;&atilde;o individual e escolher <b>1 entre 2 evolu&ccedil;&otilde;es definitivas</b> &mdash; preservando o arsenal de sua linhagem enquanto despertam novas magias e afinidades ocultas em equipamentos.</p>
+				</div>
+				<div class="home-sp-grid">' . $homeCardsHtml . '</div>
+				<div class="home-sp-footer">
+					<span>Escolha permanente &bull; 8 Super Classes &bull; 48 Magias Exclusivas &bull; 4 Po&ccedil;&otilde;es</span>
+					<div class="home-sp-actions">
+						<a href="index.php?subtopic=hidden_affinities" class="home-sp-sublink">Cat&aacute;logo de Afinidade Oculta</a>
+						<a href="index.php?subtopic=super_promotions" class="home-sp-btn">Conhecer os Oito Caminhos &rarr;</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+';
 		
 function replaceSmile($text, $smile)
 {

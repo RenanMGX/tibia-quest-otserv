@@ -41,7 +41,15 @@ local VOCATION_MAP = {
 	[5] = { short = "MS",   group = "MS" },
 	[6] = { short = "ED",   group = "ED" },
 	[7] = { short = "RP",   group = "RP" },
-	[8] = { short = "EK",   group = "EK" }
+	[8] = { short = "EK",   group = "EK" },
+	[11] = { short = "AA",  group = "MS" },
+	[12] = { short = "VW",  group = "MS" },
+	[13] = { short = "SH",  group = "ED" },
+	[14] = { short = "GS",  group = "ED" },
+	[15] = { short = "SM",  group = "RP" },
+	[16] = { short = "VG",  group = "RP" },
+	[17] = { short = "WB",  group = "EK" },
+	[18] = { short = "BT",  group = "EK" }
 }
 
 function PartyFinder.getVocationInfo(player)

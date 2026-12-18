@@ -29,9 +29,11 @@ loginProtocolPort = tonumber(os.getenv("GAME_LOGIN_PORT")) or 7171
 gameProtocolPort = tonumber(os.getenv("GAME_PROTOCOL_PORT")) or 7172
 statusProtocolPort = tonumber(os.getenv("GAME_STATUS_PORT")) or 7171
 maxPlayers = tonumber(os.getenv("GAME_MAX_PLAYERS")) or 2100
-clientVersionMin = tonumber(os.getenv("GAME_CLIENT_VERSION_MIN")) or 1097
-clientVersionMax = tonumber(os.getenv("GAME_CLIENT_VERSION_MAX")) or 1098
-clientVersionStr = os.getenv("GAME_CLIENT_VERSION_STR") or "10.98"
+clientVersionMin = tonumber(os.getenv("GAME_CLIENT_VERSION_MIN")) or 1100
+clientVersionMax = tonumber(os.getenv("GAME_CLIENT_VERSION_MAX")) or 1171
+clientVersionStr = os.getenv("GAME_CLIENT_VERSION_STR") or "11.71"
+clientAppVersion = os.getenv("GAME_CLIENT_APP_VERSION") or "1.0.0"
+clientAppVersionMin = os.getenv("GAME_CLIENT_APP_VERSION_MIN") or ""
 motd = os.getenv("GAME_MOTD") or "Bem vindo ao OTServer!"
 onePlayerOnlinePerAccount = (os.getenv("GAME_ONE_PLAYER_ONLINE_PER_ACCOUNT") or "true") == "true"
 allowClones = (os.getenv("GAME_ALLOW_CLONES") or "false") == "true"
@@ -84,7 +86,7 @@ kickIdlePlayerAfterMinutes = tonumber(os.getenv("GAME_KICK_IDLE_PLAYER_AFTER_MIN
 maxMessageBuffer = tonumber(os.getenv("GAME_MAX_MESSAGE_BUFFER")) or 4
 emoteSpells = (os.getenv("GAME_EMOTE_SPELLS") or "true") == "true"
 classicEquipmentSlots = (os.getenv("GAME_CLASSIC_EQUIPMENT_SLOTS") or "false") == "true"
-freeBlessMaxLevel = tonumber(os.getenv("GAME_FREE_BLESS_LEVEL")) or 120
+freeBlessMaxLevel = tonumber(os.getenv("GAME_FREE_BLESS_LEVEL")) or 150
 buyHouseLevel = tonumber(os.getenv("GAME_LEVEL_TO_BUY_HOUSE")) or 150
 
 -- Rates
