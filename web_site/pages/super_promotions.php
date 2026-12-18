@@ -68,7 +68,7 @@ $lineages = array(
 					'Mobilidade' => 80
 				),
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1380ms &bull; Speed 240 &bull; Mana Regen +55/s &bull; Def 1.04x',
-				'passive' => 'Passiva & Mecânica: +7% Fire, +3% Energy e +6% dano bônus de Fogo em alvos incendiados. Acumula Calor Arcano (0–5) para ampliar Infernal Cataclysm e detonar queimaduras.',
+				'passive' => 'Passiva & Mecânica: +7% Fire, +3% Energy, +3% Crit Chance e +6% dano em DoTs (+6% bônus de Fogo em alvos incendiados). Acumula Calor Arcano (0–5) para ampliar Infernal Cataclysm e detonar queimaduras.',
 				'spells' => array(
 					array('words' => 'exevo ignis', 'title' => 'Ignis Lance', 'meta' => 'Lvl 400 | Mana 220 | CD 5s | Premium', 'desc' => 'Lança de fogo perfurante em linha de 3 tiles aplicando queimadura contínua e +1 Calor Arcano.'),
 					array('words' => 'exevo max flam', 'title' => 'Infernal Cataclysm', 'meta' => 'Lvl 430 | Mana 780 | CD 14s | Premium', 'desc' => 'Explosão solar 3x3 com queimadura que ganha +4% de dano por carga de Calor (máx. +20%).'),
@@ -95,7 +95,7 @@ $lineages = array(
 					'Mobilidade' => 78
 				),
 				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1400ms &bull; Speed 235 &bull; Def 1.10x &bull; Armor 1.08x',
-				'passive' => 'Passiva & Mecânica: +6% Death, +4% Energy, +3% Sifão de Mana e +12% eficiência de Mana Shield. Atrai monstros não-boss em singularidades e reduz em 10% o dano causado por alvos sob Entropia.',
+				'passive' => 'Passiva & Mecânica: +6% Death, +4% Energy, +3% Sifão de Mana e +9% eficiência de Mana Shield. Atrai monstros não-boss em singularidades e reduz em 10% o dano causado por alvos sob Entropia.',
 				'spells' => array(
 					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 400 | Mana 210 | CD 5s | Premium', 'desc' => 'Orbe sombrio que aplica Selo Entrópico (6s) e restaura mana ao atingir (bônus sob Mana Shield ou alvo selado).'),
 					array('words' => 'exevo max mort', 'title' => 'Abyssal Singularity', 'meta' => 'Lvl 430 | Mana 760 | CD 14s | Premium', 'desc' => 'Vórtice 3x3 no alvo que atrai monstros não-boss adjacentes ao centro, amaldiçoa e aplica Entropia.'),
@@ -134,7 +134,7 @@ $lineages = array(
 					'Mobilidade' => 78
 				),
 				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +13/lvl &bull; AtkSpeed 1420ms &bull; Speed 235 &bull; Regen 42 HP / 58 Mana &bull; Def 1.12x',
-				'passive' => 'Passiva & Mecânica: +12% potência em Curas, +8% Earth e +15% dano em DoTs. Venenos escalam por ML e o Broto de Gaia pulsa cura em aliados e dano Earth em monstros.',
+				'passive' => 'Passiva & Mecânica: +12% potência em Curas, +8% Earth e +10% dano em DoTs. Venenos escalam por ML e o Broto de Gaia pulsa cura em aliados e dano Earth em monstros.',
 				'spells' => array(
 					array('words' => 'exori silva', 'title' => 'Thorn Pierce', 'meta' => 'Lvl 400 | Mana 200 | CD 5s | Premium', 'desc' => 'Espinhos Earth com veneno escalado pelo Magic Level e cura própria ao acertar.'),
 					array('words' => 'exura max sio', 'title' => 'Sanctuary Bloom', 'meta' => 'Lvl 425 | Mana 600 | CD 12s | Premium', 'desc' => 'Cura 3x3 em grupo que limpa veneno, fogo, energia, sangramento, maldição e paralisia + HoT 5s.'),
@@ -162,7 +162,7 @@ $lineages = array(
 					'Mobilidade' => 94
 				),
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1360ms &bull; Speed 245 &bull; Mana Regen +54/s &bull; Def 1.05x',
-				'passive' => 'Passiva & Mecânica: +8% Ice, +10 Speed base e +7% dano contra alvos lentos. Habilidades iniciais aplicam Cristalização, que estilhaça em 2x2 ao receber Glacial Shatter ou Borealis.',
+				'passive' => 'Passiva & Mecânica: +10% Ice, +10 Speed base, +3% Crit Chance e +7% dano contra alvos lentos. Habilidades iniciais aplicam Cristalização, que estilhaça em 2x2 ao receber Glacial Shatter ou Borealis.',
 				'spells' => array(
 					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 195 | CD 4.5s | Premium', 'desc' => 'Lança rápida de gelo que aplica Cristalização (5s) e -30% lentidão em monstros.'),
 					array('words' => 'exevo glacies hur', 'title' => 'Glacial Cone', 'meta' => 'Lvl 440 | Mana 400 | CD 10s | Premium', 'desc' => 'Cone congelante amplo que cristaliza múltiplos alvos e aplica -45% slow.'),
@@ -228,7 +228,7 @@ $lineages = array(
 					'Mobilidade' => 76
 				),
 				'gains' => 'HP +14/lvl &bull; Mana +17/lvl &bull; Cap +26/lvl &bull; AtkSpeed 1380ms &bull; Speed 235 &bull; Dist 1.15x &bull; Def 1.18x &bull; Armor 1.12x',
-				'passive' => 'Passiva & Mecânica: -8% de todo dano recebido e +10% potência em curas próprias. Receber golpes de perto ou conjurar Aegis/Spearstorm gera Cargas de Bastião (0–3) para ampliar Bulwark Cannon.',
+				'passive' => 'Passiva & Mecânica: -6% de todo dano recebido e +10% potência em curas próprias (teto 24% por equipamento/passiva e 40% global com buffs). Receber golpes de perto ou conjurar Aegis/Spearstorm gera Cargas de Bastião (0–3) para ampliar Bulwark Cannon.',
 				'spells' => array(
 					array('words' => 'exura max san', 'title' => 'Aegis Benediction', 'meta' => 'Lvl 400 | Mana 310 | CD 8s | Premium', 'desc' => 'Cura intensa + 100 mana + remove sangramento/paralisia + Barreira rúnica (4.5s) e +1 Carga de Bastião.'),
 					array('words' => 'exori max con', 'title' => 'Sanctified Spearstorm', 'meta' => 'Lvl 435 | Mana 210 | CD 7s | Premium', 'desc' => 'Disparo híbrido Physical + Holy com cura instantânea no impacto e +1 Carga de Bastião.'),
@@ -293,7 +293,7 @@ $lineages = array(
 					'Mobilidade' => 70
 				),
 				'gains' => 'HP +21/lvl &bull; Mana +8/lvl &bull; Cap +30/lvl &bull; AtkSpeed 1380ms &bull; Speed 230 &bull; Def 1.25x &bull; Armor 1.14x',
-				'passive' => 'Passiva & Mecânica: -10% de todo dano sofrido e +5% Reflexão Sagrada corpo-a-corpo (teto global 34% redução / 18% reflect). Habilidades de Cidadela pulsam barreira em aliados 3x3.',
+				'passive' => 'Passiva & Mecânica: -8% de todo dano sofrido e +5% Reflexão Sagrada corpo-a-corpo (teto 24% por equipamento/passiva, 40% global com buffs / 18% reflect). Habilidades de Cidadela pulsam barreira em aliados 3x3.',
 				'spells' => array(
 					array('words' => 'exori aegis', 'title' => 'Aegis Bash', 'meta' => 'Lvl 400 | Mana 140 | CD 5s | Premium', 'desc' => 'Escudada Physical + Holy escalada por Shielding que força aggro 1x1.'),
 					array('words' => 'exeta max res', 'title' => 'Templar Decree', 'meta' => 'Lvl 435 | Mana 230 | CD 10s | Premium', 'desc' => 'Onda sagrada 3x3 (Shielding + Melee) que provoca todos os monstros e aplica -30% slow.'),
