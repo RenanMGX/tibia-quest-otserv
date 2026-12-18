@@ -306,5 +306,3 @@ Relatos e contribuicoes sao bem-vindos. Leia [CONTRIBUTING.md](docs/CONTRIBUTING
 Este projeto esta licenciado sob a licenca [MIT](LICENSE).
 
 O projeto incorpora ou depende de componentes de terceiros que podem possuir licencas diferentes. Consulte os respectivos autores e avisos antes da redistribuicao.
-
-teste do block
