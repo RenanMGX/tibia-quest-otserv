@@ -2,17 +2,31 @@ name: PR Checks
 
 on:
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "master", "otserv-*" ]
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   secret-scan:
-    name: Verificar Segredos (Gitleaks)
+    name: Verificar Segredos (Gitleaks & .env)
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Verificar se .env real não foi versionado
+        run: |
+          if git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -qE '(^|/)\.env$'; then
+            echo "ERRO: O arquivo .env real não deve ser commitado. Use apenas .env.example."
+            exit 1
+          fi
 
       - name: Rodar Gitleaks
         uses: gitleaks/gitleaks-action@v2
@@ -28,23 +42,32 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Instalar xmllint
-        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
-
-      - name: Validar arquivos XML alterados
+      - name: Verificar arquivos XML alterados
+        id: changed
         run: |
           FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.xml')
           if [ -n "$FILES" ]; then
-            echo "Validando os seguintes arquivos XML:"
-            echo "$FILES"
-            echo "$FILES" | tr '\n' '\0' | xargs -0 -r xmllint --noout
-            echo "Todos os arquivos XML estao validos!"
+            echo "any=true" >> "$GITHUB_OUTPUT"
           else
+            echo "any=false" >> "$GITHUB_OUTPUT"
             echo "Nenhum arquivo XML alterado neste PR."
           fi
 
+      - name: Instalar xmllint
+        if: steps.changed.outputs.any == 'true'
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+
+      - name: Validar arquivos XML alterados
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.xml')
+          echo "Validando os seguintes arquivos XML:"
+          echo "$FILES"
+          echo "$FILES" | tr '\n' '\0' | xargs -0 -r xmllint --noout
+          echo "Todos os arquivos XML estão válidos!"
+
   validate-lua:
-    name: Validar Sintaxe Lua
+    name: Validar Sintaxe Lua (5.1)
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
@@ -52,17 +75,152 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Instalar Lua
-        run: sudo apt-get update && sudo apt-get install -y lua5.4
-
-      - name: Validar arquivos Lua alterados
+      - name: Verificar arquivos Lua alterados
+        id: changed
         run: |
           FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.lua')
           if [ -n "$FILES" ]; then
-            echo "Validando os seguintes arquivos Lua:"
-            echo "$FILES"
-            echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 luac -p
-            echo "Todos os arquivos Lua estao validos!"
+            echo "any=true" >> "$GITHUB_OUTPUT"
           else
+            echo "any=false" >> "$GITHUB_OUTPUT"
             echo "Nenhum arquivo Lua alterado neste PR."
           fi
+
+      - name: Instalar Lua 5.1 (compatível com OTX 3.7)
+        if: steps.changed.outputs.any == 'true'
+        run: sudo apt-get update && sudo apt-get install -y lua5.1
+
+      - name: Validar arquivos Lua alterados
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.lua')
+          echo "Validando os seguintes arquivos Lua com luac5.1:"
+          echo "$FILES"
+          echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 luac5.1 -p
+          echo "Todos os arquivos Lua estão válidos!"
+
+  validate-encoding:
+    name: Validar Encoding ISO-8859-1 (server/data)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar encoding de .lua e .xml em server/data/
+        run: |
+          git diff -z --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- 'server/data/*.lua' 'server/data/*.xml' 'server/data/**/*.lua' 'server/data/**/*.xml' | python3 -c '
+          import sys
+
+          raw = sys.stdin.buffer.read()
+          files = [p.decode("utf-8") for p in raw.split(b"\x00") if p]
+          if not files:
+              print("Nenhum arquivo .lua ou .xml alterado em server/data/.")
+              sys.exit(0)
+
+          errors = []
+          for path in files:
+              with open(path, "rb") as fh:
+                  data = fh.read()
+              if b"\xef\xbf\xbd" in data:
+                  errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}")
+              if any(b >= 128 for b in data):
+                  try:
+                      text = data.decode("utf-8-sig")
+                      if any(ord(ch) >= 128 for ch in text):
+                          errors.append(f"UTF-8 DETECTADO (deve ser ISO-8859-1): {path}")
+                  except UnicodeDecodeError:
+                      pass
+
+          if errors:
+              print("\n".join(errors))
+              print("\nConsulte docs/ENCODING_PORTUGUES.md para corrigir o encoding.")
+              sys.exit(1)
+
+          print(f"Encoding ISO-8859-1 válido para {len(files)} arquivo(s) em server/data/.")
+          '
+
+  validate-php:
+    name: Validar Sintaxe PHP (7.4)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar arquivos PHP alterados
+        id: changed
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.php')
+          if [ -n "$FILES" ]; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhum arquivo PHP alterado neste PR."
+          fi
+
+      - name: Configurar PHP 7.4
+        if: steps.changed.outputs.any == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "7.4"
+          coverage: none
+
+      - name: Validar arquivos PHP alterados
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.php')
+          echo "Validando os seguintes arquivos PHP:"
+          echo "$FILES"
+          echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 php -l
+          echo "Todos os arquivos PHP estão válidos!"
+
+  validate-python:
+    name: Validar Sintaxe Python
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validar arquivos Python alterados
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.py')
+          if [ -n "$FILES" ]; then
+            echo "Validando os seguintes arquivos Python:"
+            echo "$FILES"
+            echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 python3 -m py_compile
+            echo "Todos os arquivos Python estão válidos!"
+          else
+            echo "Nenhum arquivo Python alterado neste PR."
+          fi
+
+  validate-docker:
+    name: Validar Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verificar alterações de Docker Compose
+        id: changed
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- 'docker-compose.yml' 'docker-compose.override.yml' 'docker/compose/**' 'scripts/docker-compose.sh' '.env.example')
+          if [ -n "$FILES" ]; then
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=false" >> "$GITHUB_OUTPUT"
+            echo "Nenhum arquivo de Docker Compose alterado neste PR."
+          fi
+
+      - name: Validar configuração Docker Compose
+        if: steps.changed.outputs.any == 'true'
+        run: |
+          cp .env.example .env
+          sh ./scripts/docker-compose.sh config > /dev/null
+          echo "Configuração do Docker Compose válida!"
