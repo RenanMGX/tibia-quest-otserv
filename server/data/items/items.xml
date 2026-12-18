@@ -19148,7 +19148,7 @@
 		<attribute key="weight" value="100" />
 	</item>
 	<item id="10613" name="plans for a strange device">
-		<attribute key="description" value="You should bring them to Spectulus in Edron. ESTOU TESTANDO" />
+		<attribute key="description" value="You should bring them to Spectulus in Edron. ESTOU TESTANDO />
 		<attribute key="weight" value="250" />
 	</item>
 	<item id="10614" article="a" name="rare crystal">
