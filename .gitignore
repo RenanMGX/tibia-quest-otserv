@@ -1,3 +1,5 @@
+mysql_1171
+
 # Environment variables and sensitive data
 .env
 .env.local
