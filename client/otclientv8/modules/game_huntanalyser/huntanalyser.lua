@@ -108,13 +108,20 @@ end
 local function setStatRow(rowId, labelText, valueText, valueColor)
   if not contentsPanel then return end
   local panelSummary = contentsPanel:getChildById('tabContent'):getChildById('panelSummary')
-  local row = panelSummary:getChildById(rowId)
+  if not panelSummary then return end
+  local summaryScroll = panelSummary:getChildById('summaryScroll') or panelSummary
+  local row = summaryScroll:getChildById(rowId)
   if not row then return end
-  row:getChildById('label'):setText(labelText)
+  local lbl = row:getChildById('label')
   local val = row:getChildById('value')
-  val:setText(valueText)
-  if valueColor then
-    val:setColor(valueColor)
+  if lbl then
+    lbl:setText(labelText)
+  end
+  if val then
+    val:setText(valueText)
+    if valueColor then
+      val:setColor(valueColor)
+    end
   end
 end
 

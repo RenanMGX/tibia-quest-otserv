@@ -10,19 +10,24 @@ HuntStatRow < Panel
   margin-top: 2
 
   Label
-    id: label
-    anchors.left: parent.left
-    anchors.verticalCenter: parent.verticalCenter
-    font: verdana-11px-rounded
-    color: #9aa4b2
-
-  Label
     id: value
     anchors.right: parent.right
     anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
     font: verdana-11px-rounded
     color: #e6e8eb
     text-align: right
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: prev.left
+    anchors.top: parent.top
+    anchors.bottom: parent.bottom
+    margin-right: 4
+    font: verdana-11px-rounded
+    color: #9aa4b2
+    text-align: left
 
 HuntItemRow < Panel
   height: 30
@@ -109,6 +114,7 @@ MiniWindow
         id: statusLabel
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
+        text-auto-resize: true
         !text: tr('Pausado')
         font: verdana-11px-rounded
         color: #fbbf24
@@ -117,6 +123,7 @@ MiniWindow
         id: timerLabel
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
+        text-auto-resize: true
         text: 00:00:00
         font: verdana-11px-rounded
         color: #e6e8eb
@@ -226,81 +233,61 @@ MiniWindow
         id: panelSummary
         anchors.fill: parent
 
-        HuntStatRow
-          id: rowXp
+        ScrollablePanel
+          id: summaryScroll
+          anchors.fill: parent
+          anchors.right: summaryScrollBar.left
+          vertical-scrollbar: summaryScrollBar
+          layout:
+            type: verticalBox
+
+          HuntStatRow
+            id: rowXp
+
+          HuntStatRow
+            id: rowXpHour
+
+          HuntStatRow
+            id: rowNextLvl
+
+          HorizontalSeparator
+            id: sep1
+            margin-top: 4
+            margin-bottom: 4
+
+          HuntStatRow
+            id: rowKills
+
+          HuntStatRow
+            id: rowKillsHour
+
+          HorizontalSeparator
+            id: sep2
+            margin-top: 4
+            margin-bottom: 4
+
+          HuntStatRow
+            id: rowLoot
+
+          HuntStatRow
+            id: rowLootHour
+
+          HuntStatRow
+            id: rowSupplies
+
+          HuntStatRow
+            id: rowProfit
+
+          HuntStatRow
+            id: rowProfitHour
+
+        VerticalScrollBar
+          id: summaryScrollBar
           anchors.top: parent.top
-          anchors.left: parent.left
+          anchors.bottom: parent.bottom
           anchors.right: parent.right
-
-        HuntStatRow
-          id: rowXpHour
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HuntStatRow
-          id: rowNextLvl
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HorizontalSeparator
-          id: sep1
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-          margin-top: 4
-          margin-bottom: 4
-
-        HuntStatRow
-          id: rowKills
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HuntStatRow
-          id: rowKillsHour
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HorizontalSeparator
-          id: sep2
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-          margin-top: 4
-          margin-bottom: 4
-
-        HuntStatRow
-          id: rowLoot
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HuntStatRow
-          id: rowLootHour
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HuntStatRow
-          id: rowSupplies
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HuntStatRow
-          id: rowProfit
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
-
-        HuntStatRow
-          id: rowProfitHour
-          anchors.top: prev.bottom
-          anchors.left: parent.left
-          anchors.right: parent.right
+          step: 18
+          pixels-scroll: true
 
       Panel
         id: panelDrops
