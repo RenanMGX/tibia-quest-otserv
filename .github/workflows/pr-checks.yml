@@ -1,0 +1,62 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  secret-scan:
+    name: Verificar Segredos (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rodar Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  validate-xml:
+    name: Validar Sintaxe XML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar xmllint
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+
+      - name: Validar arquivos XML alterados
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.xml')
+          if [ -n "$FILES" ]; then
+            echo "$FILES" | tr '\n' '\0' | xargs -0 -r xmllint --noout
+          else
+            echo "Nenhum arquivo XML alterado neste PR."
+          fi
+
+  validate-lua:
+    name: Validar Sintaxe Lua
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Instalar Lua
+        run: sudo apt-get update && sudo apt-get install -y lua5.4
+
+      - name: Validar arquivos Lua alterados
+        run: |
+          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.lua')
+          if [ -n "$FILES" ]; then
+            echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 luac -p
+          else
+            echo "Nenhum arquivo Lua alterado neste PR."
+          fi
