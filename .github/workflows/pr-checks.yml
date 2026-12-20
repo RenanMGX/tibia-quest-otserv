@@ -3,224 +3,907 @@ name: PR Checks
 on:
   pull_request:
     branches: [ "main", "master", "otserv-*" ]
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: "Branch base para comparar (ex: main, otserv-11.71)"
+        required: false
+        default: "main"
+        type: string
 
 concurrency:
-  group: pr-checks-${{ github.ref }}
+  group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   secret-scan:
-    name: Verificar Segredos (Gitleaks & .env)
+    name: Segredos e Arquivos Proibidos
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          lfs: false
 
-      - name: Verificar se .env real não foi versionado
+      - name: Verificar arquivos sensíveis e dados locais no diff
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
+          DISPATCH_BASE_REF: ${{ inputs.base_ref }}
         run: |
-          if git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" | grep -qE '(^|/)\.env$'; then
-            echo "ERRO: O arquivo .env real não deve ser commitado. Use apenas .env.example."
-            exit 1
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            TARGET_BRANCH="${PR_BASE_REF}"
+          else
+            TARGET_BRANCH="${DISPATCH_BASE_REF:-main}"
           fi
 
+          if ! git rev-parse --verify "origin/${TARGET_BRANCH}^{commit}" >/dev/null 2>&1; then
+            git fetch --no-tags --depth=0 origin "${TARGET_BRANCH}" 2>/dev/null || true
+          fi
+
+          if git rev-parse --verify "origin/${TARGET_BRANCH}^{commit}" >/dev/null 2>&1; then
+            BASE_SHA="$(git merge-base "origin/${TARGET_BRANCH}" HEAD || true)"
+            if [ -z "${BASE_SHA}" ] || [ "${BASE_SHA}" = "$(git rev-parse HEAD)" ]; then
+              if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+                BASE_SHA="$(git rev-parse HEAD~1)"
+              else
+                BASE_SHA="$(git hash-object -t tree /dev/null)"
+              fi
+            fi
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            BASE_SHA="$(git rev-parse HEAD~1)"
+          else
+            BASE_SHA="$(git hash-object -t tree /dev/null)"
+          fi
+
+          BASE_SHA="${BASE_SHA}" python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+
+          rules = [
+              (re.compile(r"(^|/)\.env$"), "Arquivo .env real nao deve ser versionado (use .env.example)."),
+              (re.compile(r"(^|/)\.env\.(?!example$).+"), "Arquivo .env.* local/producao nao deve ser versionado."),
+              (re.compile(r"\.(key|pem|p12|pfx|password)$", re.I), "Chave privada/certificado/senha nao deve ser commitado."),
+              (re.compile(r"(^|/)secrets/"), "Diretorio secrets/ nao deve ser commitado."),
+              (re.compile(r"^data/mysql[^/]*/(?!\.gitkeep$)"), "Dados runtime do MySQL (data/mysql*) nao devem ser commitados."),
+              (re.compile(r"^backups/"), "Arquivos de backups/ nao devem ser commitados."),
+              (re.compile(r"\.(sql\.gz|dump\.sql|backup\.sql)$", re.I), "Dumps/backups SQL nao devem ser commitados."),
+              (re.compile(r"(^|/)logs/(?!\.(gitignore|gitkeep)$)"), "Arquivos em logs/ nao devem ser commitados."),
+              (re.compile(r"\.log$", re.I), "Arquivos .log nao devem ser commitados."),
+          ]
+
+          violations = []
+          for path in files:
+              for rx, msg in rules:
+                  if rx.search(path):
+                      violations.append(f"- {path}: {msg}")
+                      break
+
+          if violations:
+              print("ERRO: Arquivos proibidos/sensiveis detectados no PR:")
+              print("\n".join(violations))
+              sys.exit(1)
+
+          print(f"Nenhum arquivo sensivel ou runtime proibido encontrado ({len(files)} arquivo(s) verificado(s)).")
+          PY
+
       - name: Rodar Gitleaks
+        if: github.event_name == 'pull_request'
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  validate-xml:
-    name: Validar Sintaxe XML
+  detect-changes:
+    name: Mapear Alterações do PR
     runs-on: ubuntu-latest
+    outputs:
+      base_sha: ${{ steps.scope.outputs.base_sha }}
+      server_xml: ${{ steps.scope.outputs.server_xml }}
+      server_lua: ${{ steps.scope.outputs.server_lua }}
+      server_encoding: ${{ steps.scope.outputs.server_encoding }}
+      server_refs: ${{ steps.scope.outputs.server_refs }}
+      run_server: ${{ steps.scope.outputs.run_server }}
+      client_lua: ${{ steps.scope.outputs.client_lua }}
+      client_integrity: ${{ steps.scope.outputs.client_integrity }}
+      run_client: ${{ steps.scope.outputs.run_client }}
+      php_web: ${{ steps.scope.outputs.php_web }}
+      php_worker: ${{ steps.scope.outputs.php_worker }}
+      web_js: ${{ steps.scope.outputs.web_js }}
+      web_xml: ${{ steps.scope.outputs.web_xml }}
+      run_web: ${{ steps.scope.outputs.run_web }}
+      python: ${{ steps.scope.outputs.python }}
+      shell: ${{ steps.scope.outputs.shell }}
+      yaml: ${{ steps.scope.outputs.yaml }}
+      json: ${{ steps.scope.outputs.json }}
+      docker: ${{ steps.scope.outputs.docker }}
+      run_infra: ${{ steps.scope.outputs.run_infra }}
+      cpp: ${{ steps.scope.outputs.cpp }}
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          lfs: false
 
-      - name: Verificar arquivos XML alterados
-        id: changed
+      - name: Classificar arquivos alterados
+        id: scope
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
+          DISPATCH_BASE_REF: ${{ inputs.base_ref }}
         run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.xml')
-          if [ -n "$FILES" ]; then
-            echo "any=true" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            TARGET_BRANCH="${PR_BASE_REF}"
           else
-            echo "any=false" >> "$GITHUB_OUTPUT"
-            echo "Nenhum arquivo XML alterado neste PR."
+            TARGET_BRANCH="${DISPATCH_BASE_REF:-main}"
           fi
 
-      - name: Instalar xmllint
-        if: steps.changed.outputs.any == 'true'
-        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
-
-      - name: Validar arquivos XML alterados
-        if: steps.changed.outputs.any == 'true'
-        run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.xml')
-          echo "Validando os seguintes arquivos XML:"
-          echo "$FILES"
-          echo "$FILES" | tr '\n' '\0' | xargs -0 -r xmllint --noout
-          echo "Todos os arquivos XML estão válidos!"
-
-  validate-lua:
-    name: Validar Sintaxe Lua (5.1)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Baixar código
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Verificar arquivos Lua alterados
-        id: changed
-        run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.lua')
-          if [ -n "$FILES" ]; then
-            echo "any=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "any=false" >> "$GITHUB_OUTPUT"
-            echo "Nenhum arquivo Lua alterado neste PR."
+          if ! git rev-parse --verify "origin/${TARGET_BRANCH}^{commit}" >/dev/null 2>&1; then
+            git fetch --no-tags --depth=0 origin "${TARGET_BRANCH}" 2>/dev/null || true
           fi
 
-      - name: Instalar Lua 5.1 (compatível com OTX 3.7)
-        if: steps.changed.outputs.any == 'true'
-        run: sudo apt-get update && sudo apt-get install -y lua5.1
+          if git rev-parse --verify "origin/${TARGET_BRANCH}^{commit}" >/dev/null 2>&1; then
+            BASE_SHA="$(git merge-base "origin/${TARGET_BRANCH}" HEAD || true)"
+            if [ -z "${BASE_SHA}" ] || [ "${BASE_SHA}" = "$(git rev-parse HEAD)" ]; then
+              if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+                BASE_SHA="$(git rev-parse HEAD~1)"
+              else
+                BASE_SHA="$(git hash-object -t tree /dev/null)"
+              fi
+            fi
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            BASE_SHA="$(git rev-parse HEAD~1)"
+          else
+            BASE_SHA="$(git hash-object -t tree /dev/null)"
+          fi
 
-      - name: Validar arquivos Lua alterados
-        if: steps.changed.outputs.any == 'true'
-        run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.lua')
-          echo "Validando os seguintes arquivos Lua com luac5.1:"
-          echo "$FILES"
-          echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 luac5.1 -p
-          echo "Todos os arquivos Lua estão válidos!"
+          BASE_SHA="${BASE_SHA}" python3 - <<'PY'
+          import os
+          import subprocess
 
-  validate-encoding:
-    name: Validar Encoding ISO-8859-1 (server/data)
+          base_sha = os.environ["BASE_SHA"]
+
+          def changed_files(diff_filter: str) -> list[str]:
+              raw = subprocess.check_output(
+                  ["git", "diff", "-z", "--name-only", f"--diff-filter={diff_filter}", f"{base_sha}..HEAD"]
+              )
+              return [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+
+          acmr = changed_files("ACMR")
+          acmrd = changed_files("ACMRD")
+
+          flags = {
+              "server_xml": any(p.startswith("server/") and p.endswith(".xml") for p in acmr),
+              "server_lua": any((not p.startswith("client/")) and p.endswith(".lua") for p in acmr),
+              "server_encoding": any(p.startswith("server/data/") and p.endswith((".lua", ".xml")) for p in acmr),
+              "server_refs": any(p.startswith("server/data/") for p in acmrd),
+              "client_lua": any(p.startswith("client/") and p.endswith(".lua") for p in acmr),
+              "client_integrity": any(
+                  p.startswith("client/") or p in ("docker/Dockerfile.client", "docker/client/patch_client.py")
+                  for p in acmrd
+              ),
+              "php_web": any((not p.startswith("docker/payment-worker/")) and p.endswith(".php") for p in acmr),
+              "php_worker": any(p.startswith("docker/payment-worker/") and p.endswith(".php") for p in acmr),
+              "web_js": any(
+                  (p.startswith("web_site/") or p.startswith("client/otclient-web/"))
+                  and p.endswith(".js")
+                  and p != "client/otclient-web/otclient.js"
+                  for p in acmr
+              ),
+              "web_xml": any((not p.startswith("server/")) and p.endswith(".xml") for p in acmr),
+              "python": any(p.endswith(".py") for p in acmr),
+              "shell": any(p.endswith(".sh") for p in acmr),
+              "yaml": any(p.endswith((".yml", ".yaml")) for p in acmr),
+              "json": any(p.endswith(".json") for p in acmr),
+              "docker": any(
+                  p in (
+                      "docker-compose.yml",
+                      "docker-compose.override.yml",
+                      "scripts/docker-compose.sh",
+                      ".env.example",
+                      "client/otclientv8/VERSION",
+                  )
+                  or p.startswith((
+                      "docker/compose/",
+                      "docker/Dockerfile.",
+                      "docker/web/",
+                      "docker/client/",
+                      "docker/security/",
+                      "docker/game/",
+                      "docker/mysql/",
+                      "docker/payment-worker/",
+                  ))
+                  for p in acmrd
+              ),
+              "cpp": any(
+                  p in ("sources/CMakeLists.txt", "docker/Dockerfile.game")
+                  or p.startswith(("sources/cmake/", "sources/src/"))
+                  for p in acmrd
+              ),
+          }
+
+          flags["run_server"] = any(
+              flags[k] for k in ("server_xml", "server_lua", "server_encoding", "server_refs")
+          )
+          flags["run_client"] = any(flags[k] for k in ("client_lua", "client_integrity"))
+          flags["run_web"] = any(flags[k] for k in ("php_web", "php_worker", "web_js", "web_xml"))
+          flags["run_infra"] = any(flags[k] for k in ("python", "shell", "yaml", "json", "docker"))
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"base_sha={base_sha}\n")
+              for k, v in flags.items():
+                  out.write(f"{k}={'true' if v else 'false'}\n")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              active = [k for k in ("run_server", "run_client", "run_web", "run_infra", "cpp") if flags[k]]
+              with open(summary_path, "a", encoding="utf-8") as sm:
+                  sm.write(f"### Escopo detectado (`{base_sha[:8]}..HEAD`)\n\n")
+                  sm.write(f"- Arquivos alterados (ACMRD): **{len(acmrd)}**\n")
+                  sm.write(f"- Pipelines ativos: **{', '.join(active) if active else 'apenas secret-scan (docs/assets)'}**\n")
+          PY
+
+  validate-server:
+    name: Servidor OTX 3.7 (Lua 5.1, XML, ISO-8859-1)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_server == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          lfs: false
 
-      - name: Verificar encoding de .lua e .xml em server/data/
+      - name: Instalar ferramentas do servidor (xmllint / luac5.1)
+        if: needs.detect-changes.outputs.server_xml == 'true' || needs.detect-changes.outputs.server_lua == 'true'
+        env:
+          NEED_XML: ${{ needs.detect-changes.outputs.server_xml }}
+          NEED_LUA: ${{ needs.detect-changes.outputs.server_lua }}
         run: |
-          git diff -z --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- 'server/data/*.lua' 'server/data/*.xml' 'server/data/**/*.lua' 'server/data/**/*.xml' | python3 -c '
-          import sys
+          set -euo pipefail
+          PKGS=""
+          [ "${NEED_XML}" = "true" ] && PKGS="${PKGS} libxml2-utils"
+          [ "${NEED_LUA}" = "true" ] && PKGS="${PKGS} lua5.1"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ${PKGS}
 
-          raw = sys.stdin.buffer.read()
-          files = [p.decode("utf-8") for p in raw.split(b"\x00") if p]
-          if not files:
-              print("Nenhum arquivo .lua ou .xml alterado em server/data/.")
-              sys.exit(0)
+      - name: Validar sintaxe XML (server/)
+        if: needs.detect-changes.outputs.server_xml == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
 
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "server/*.xml"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          failed = []
+          for path in files:
+              res = subprocess.run(["xmllint", "--noout", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"XML INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"XML valido para {len(files)} arquivo(s) em server/.")
+          PY
+
+      - name: Validar sintaxe Lua 5.1 (server/ e docker/game/)
+        if: needs.detect-changes.outputs.server_lua == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.lua"]
+          )
+          files = [
+              p.decode("utf-8", "surrogateescape")
+              for p in raw.split(b"\x00")
+              if p and not p.startswith(b"client/")
+          ]
+          failed = []
+          for path in files:
+              res = subprocess.run(["luac5.1", "-p", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"LUA 5.1 INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"Sintaxe Lua 5.1 valida para {len(files)} arquivo(s).")
+          PY
+
+      - name: Validar encoding ISO-8859-1 (server/data/)
+        if: needs.detect-changes.outputs.server_encoding == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              [
+                  "git", "diff", "-z", "--name-only", "--diff-filter=ACMR",
+                  f"{base_sha}..HEAD", "--", "server/data/*.lua", "server/data/*.xml",
+              ]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
           errors = []
           for path in files:
               with open(path, "rb") as fh:
                   data = fh.read()
               if b"\xef\xbf\xbd" in data:
                   errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}")
+              if data.startswith(b"\xef\xbb\xbf"):
+                  errors.append(f"UTF-8 BOM DETECTADO (remova BOM; use ISO-8859-1 sem BOM): {path}")
+                  continue
               if any(b >= 128 for b in data):
                   try:
-                      text = data.decode("utf-8-sig")
+                      text = data.decode("utf-8")
                       if any(ord(ch) >= 128 for ch in text):
                           errors.append(f"UTF-8 DETECTADO (deve ser ISO-8859-1): {path}")
+                          continue
                   except UnicodeDecodeError:
                       pass
+                  if any(0x80 <= b <= 0x9F for b in data):
+                      errors.append(
+                          f"BYTE CP1252/CONTROLE 0x80-0x9F (fora do ISO-8859-1; evite aspas curvas/travessao): {path}"
+                      )
+                  if path.endswith(".xml"):
+                      head = data[:200].decode("latin-1")
+                      if re.search(r'encoding\s*=\s*["\']utf-8["\']', head, re.I):
+                          errors.append(
+                              f"CABECALHO XML DIZ UTF-8 COM BYTES LATIN-1 (use encoding=\"iso-8859-1\"): {path}"
+                          )
 
           if errors:
-              print("\n".join(errors))
-              print("\nConsulte docs/ENCODING_PORTUGUES.md para corrigir o encoding.")
+              print("\n".join(errors), file=sys.stderr)
+              print("\nConsulte docs/ENCODING_PORTUGUES.md para corrigir o encoding.", file=sys.stderr)
               sys.exit(1)
 
-          print(f"Encoding ISO-8859-1 válido para {len(files)} arquivo(s) em server/data/.")
-          '
+          print(f"Encoding ISO-8859-1 valido para {len(files)} arquivo(s) em server/data/.")
+          PY
 
-  validate-php:
-    name: Validar Sintaxe PHP (7.4)
+      - name: Validar integridade dos registros XML e scripts (server/data/)
+        if: needs.detect-changes.outputs.server_refs == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys, xml.etree.ElementTree as ET
+
+          registries = [
+              ("server/data/actions/actions.xml", "server/data/actions/scripts"),
+              ("server/data/creaturescripts/creaturescripts.xml", "server/data/creaturescripts/scripts"),
+              ("server/data/globalevents/globalevents.xml", "server/data/globalevents/scripts"),
+              ("server/data/movements/movements.xml", "server/data/movements/scripts"),
+              ("server/data/talkactions/talkactions.xml", "server/data/talkactions/scripts"),
+              ("server/data/spells/spells.xml", "server/data/spells/scripts"),
+              ("server/data/modules/modules.xml", "server/data/modules/scripts"),
+              ("server/data/weapons/weapons.xml", "server/data/weapons/scripts"),
+          ]
+
+          errors = []
+          for xml_path, script_dir in registries:
+              tree = ET.parse(xml_path)
+              for elem in tree.getroot().iter():
+                  rel = elem.attrib.get("script")
+                  if not rel and elem.attrib.get("event") == "script":
+                      rel = elem.attrib.get("value")
+                  if rel:
+                      target = os.path.join(script_dir, rel)
+                      if not os.path.isfile(target):
+                          errors.append(f"{xml_path}: script ausente '{rel}' -> {target}")
+
+          raids_tree = ET.parse("server/data/raids/raids.xml")
+          for elem in raids_tree.getroot().iter():
+              rel = elem.attrib.get("file")
+              if rel:
+                  target = os.path.join("server/data/raids", rel)
+                  if not os.path.isfile(target):
+                      errors.append(f"server/data/raids/raids.xml: raid ausente '{rel}' -> {target}")
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "server/data/npc/*.xml"]
+          )
+          changed_npcs = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          for npc_xml in changed_npcs:
+              tree = ET.parse(npc_xml)
+              rel = tree.getroot().attrib.get("script")
+              if rel:
+                  target = os.path.join("server/data/npc/scripts", rel)
+                  if not os.path.isfile(target):
+                      errors.append(f"{npc_xml}: script de NPC ausente '{rel}' -> {target}")
+
+          if errors:
+              print("ERRO: Referencias quebradas nos registros XML do servidor:", file=sys.stderr)
+              print("\n".join(f"- {e}" for e in errors), file=sys.stderr)
+              sys.exit(1)
+
+          print("Todos os registros XML principais e NPCs alterados apontam para scripts existentes.")
+          PY
+
+  validate-client:
+    name: Client OTClientV8 & WebClient (LuaJIT, VERSION)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_client == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          lfs: false
 
-      - name: Verificar arquivos PHP alterados
-        id: changed
+      - name: Instalar LuaJIT (compatível com OTClientV8)
+        if: needs.detect-changes.outputs.client_lua == 'true'
         run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.php')
-          if [ -n "$FILES" ]; then
-            echo "any=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "any=false" >> "$GITHUB_OUTPUT"
-            echo "Nenhum arquivo PHP alterado neste PR."
-          fi
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends luajit
 
-      - name: Configurar PHP 7.4
-        if: steps.changed.outputs.any == 'true'
+      - name: Validar sintaxe LuaJIT (client/)
+        if: needs.detect-changes.outputs.client_lua == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "client/*.lua"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          lua_check = 'local p = os.getenv("LUA_FILE"); local ok, err = loadfile(p); if not ok then io.stderr:write(err .. "\\n"); os.exit(1) end'
+          failed = []
+          for path in files:
+              env = os.environ.copy()
+              env["LUA_FILE"] = path
+              res = subprocess.run(["luajit", "-e", lua_check], env=env, capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"LUAJIT INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"Sintaxe LuaJIT valida para {len(files)} arquivo(s) em client/.")
+          PY
+
+      - name: Validar VERSION e integridade do Dockerfile.client
+        if: needs.detect-changes.outputs.client_integrity == 'true'
+        run: |
+          python3 - <<'PY'
+          import glob, os, re, shlex, sys
+
+          errors = []
+          ver_path = "client/otclientv8/VERSION"
+          if not os.path.isfile(ver_path):
+              errors.append(f"Arquivo obrigatorio ausente: {ver_path}")
+          else:
+              ver = open(ver_path, encoding="utf-8").read().strip()
+              if not re.match(r"^\d+\.\d+\.\d+$", ver) or len(ver) > 32:
+                  errors.append(f"{ver_path} invalido ('{ver}'); esperado formato semver X.Y.Z (ex: 1.1.2).")
+
+          for required in ("client/otclientv8/init.lua", "client/otclient-web/index.html"):
+              if not os.path.isfile(required):
+                  errors.append(f"Arquivo obrigatorio do client ausente: {required}")
+
+          df_text = open("docker/Dockerfile.client", encoding="utf-8").read()
+          df_text = re.sub(r"\\\r?\n", " ", df_text)
+          for line in df_text.splitlines():
+              stripped = line.strip()
+              if not stripped.upper().startswith("COPY "):
+                  continue
+              tokens = shlex.split(stripped)[1:]
+              if any(t.startswith("--from=") for t in tokens):
+                  continue
+              args = [t for t in tokens if not t.startswith("--")]
+              if len(args) < 2:
+                  continue
+              for src in args[:-1]:
+                  if "$" in src:
+                      continue
+                  if glob.has_magic(src):
+                      if not glob.glob(src):
+                          errors.append(f"docker/Dockerfile.client COPY glob sem correspondencia: {src}")
+                  elif not os.path.exists(src):
+                      errors.append(f"docker/Dockerfile.client COPY aponta para caminho inexistente: {src}")
+
+          if errors:
+              print("ERRO na integridade do Client:", file=sys.stderr)
+              print("\n".join(f"- {e}" for e in errors), file=sys.stderr)
+              sys.exit(1)
+
+          print("VERSION e Dockerfile.client validados com sucesso.")
+          PY
+
+  validate-web:
+    name: Website & Worker (PHP 7.4/8.2, JS, XML)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Configurar PHP 7.4 (Website / docker-web)
+        if: needs.detect-changes.outputs.php_web == 'true'
         uses: shivammathur/setup-php@v2
         with:
           php-version: "7.4"
           coverage: none
 
-      - name: Validar arquivos PHP alterados
-        if: steps.changed.outputs.any == 'true'
+      - name: Validar sintaxe PHP 7.4 (web_site/ e docker/web/)
+        if: needs.detect-changes.outputs.php_web == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
         run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.php')
-          echo "Validando os seguintes arquivos PHP:"
-          echo "$FILES"
-          echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 php -l
-          echo "Todos os arquivos PHP estão válidos!"
+          python3 - <<'PY'
+          import os, subprocess, sys
 
-  validate-python:
-    name: Validar Sintaxe Python
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.php"]
+          )
+          files = [
+              p.decode("utf-8", "surrogateescape")
+              for p in raw.split(b"\x00")
+              if p and not p.startswith(b"docker/payment-worker/")
+          ]
+          failed = []
+          for path in files:
+              res = subprocess.run(["php", "-l", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"PHP 7.4 INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"Sintaxe PHP 7.4 valida para {len(files)} arquivo(s).")
+          PY
+
+      - name: Configurar PHP 8.2 (Payment Worker)
+        if: needs.detect-changes.outputs.php_worker == 'true'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - name: Validar sintaxe PHP 8.2 (docker/payment-worker/)
+        if: needs.detect-changes.outputs.php_worker == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "docker/payment-worker/*.php"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          failed = []
+          for path in files:
+              res = subprocess.run(["php", "-l", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"PHP 8.2 INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"Sintaxe PHP 8.2 valida para {len(files)} arquivo(s).")
+          PY
+
+      - name: Validar sintaxe JavaScript (web_site/ e client/otclient-web/)
+        if: needs.detect-changes.outputs.web_js == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "web_site/*.js", "client/otclient-web/*.js"]
+          )
+          files = [
+              p.decode("utf-8", "surrogateescape")
+              for p in raw.split(b"\x00")
+              if p and p != b"client/otclient-web/otclient.js"
+          ]
+          failed = []
+          for path in files:
+              res = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"JS INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"Sintaxe JS valida para {len(files)} arquivo(s).")
+          PY
+
+      - name: Validar XML fora do servidor (web_site/)
+        if: needs.detect-changes.outputs.web_xml == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+          python3 - <<'PY'
+          import os, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.xml"]
+          )
+          files = [
+              p.decode("utf-8", "surrogateescape")
+              for p in raw.split(b"\x00")
+              if p and not p.startswith(b"server/")
+          ]
+          failed = []
+          for path in files:
+              res = subprocess.run(["xmllint", "--noout", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  failed.append((path, res.stderr.strip() or res.stdout.strip()))
+          if failed:
+              for path, err in failed:
+                  print(f"XML INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"XML valido para {len(files)} arquivo(s).")
+          PY
+
+  validate-infra:
+    name: Infra & Automação (Python, Shell, YAML, JSON, Docker)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.run_infra == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          lfs: false
 
-      - name: Validar arquivos Python alterados
+      - name: Validar sintaxe Python (*.py)
+        if: needs.detect-changes.outputs.python == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
         run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.py')
-          if [ -n "$FILES" ]; then
-            echo "Validando os seguintes arquivos Python:"
-            echo "$FILES"
-            echo "$FILES" | tr '\n' '\0' | xargs -0 -r -n1 python3 -m py_compile
-            echo "Todos os arquivos Python estão válidos!"
-          else
-            echo "Nenhum arquivo Python alterado neste PR."
-          fi
+          python3 - <<'PY'
+          import os, py_compile, subprocess, sys
 
-  validate-docker:
-    name: Validar Docker Compose
-    runs-on: ubuntu-latest
-    steps:
-      - name: Baixar código
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.py"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          failed = []
+          for path in files:
+              try:
+                  py_compile.compile(path, doraise=True)
+              except Exception as exc:
+                  failed.append((path, str(exc)))
+          if failed:
+              for path, err in failed:
+                  print(f"PYTHON INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"Sintaxe Python valida para {len(files)} arquivo(s).")
+          PY
 
-      - name: Verificar alterações de Docker Compose
-        id: changed
+      - name: Validar scripts Shell (*.sh — LF e sintaxe)
+        if: needs.detect-changes.outputs.shell == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
         run: |
-          FILES=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- 'docker-compose.yml' 'docker-compose.override.yml' 'docker/compose/**' 'scripts/docker-compose.sh' '.env.example')
-          if [ -n "$FILES" ]; then
-            echo "any=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "any=false" >> "$GITHUB_OUTPUT"
-            echo "Nenhum arquivo de Docker Compose alterado neste PR."
-          fi
+          python3 - <<'PY'
+          import os, subprocess, sys
 
-      - name: Validar configuração Docker Compose
-        if: steps.changed.outputs.any == 'true'
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.sh"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          errors = []
+          for path in files:
+              data = open(path, "rb").read()
+              if b"\r" in data:
+                  errors.append(f"CRLF DETECTADO (use LF conforme .gitattributes): {path}")
+              first_line = data.splitlines()[0].decode("latin-1", "replace") if data.splitlines() else ""
+              shell_bin = "bash" if "bash" in first_line else "sh"
+              res = subprocess.run([shell_bin, "-n", path], capture_output=True, text=True)
+              if res.returncode != 0:
+                  errors.append(f"SINTAXE {shell_bin.upper()} INVALIDA em {path}:\n{res.stderr.strip()}")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Scripts Shell validados ({len(files)} arquivo(s)).")
+          PY
+
+      - name: Validar JSON (*.json)
+        if: needs.detect-changes.outputs.json == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
         run: |
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.json"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          failed = []
+          for path in files:
+              try:
+                  with open(path, "r", encoding="utf-8-sig") as fh:
+                      json.load(fh)
+              except Exception as exc:
+                  failed.append((path, str(exc)))
+          if failed:
+              for path, err in failed:
+                  print(f"JSON INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"JSON valido para {len(files)} arquivo(s).")
+          PY
+
+      - name: Validar YAML (*.yml / *.yaml)
+        if: needs.detect-changes.outputs.yaml == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml
+          python3 - <<'PY'
+          import os, subprocess, sys, yaml
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "*.yml", "*.yaml"]
+          )
+          files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          failed = []
+          for path in files:
+              try:
+                  with open(path, "r", encoding="utf-8") as fh:
+                      list(yaml.safe_load_all(fh))
+              except Exception as exc:
+                  failed.append((path, str(exc)))
+          if failed:
+              for path, err in failed:
+                  print(f"YAML INVALIDO: {path}\n{err}\n", file=sys.stderr)
+              sys.exit(1)
+          print(f"YAML valido para {len(files)} arquivo(s).")
+          PY
+
+      - name: Validar caminhos COPY nos Dockerfiles e Matriz Docker Compose
+        if: needs.detect-changes.outputs.docker == 'true'
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import glob, os, re, shlex, sys
+
+          errors = []
+          for df in sorted(glob.glob("docker/Dockerfile.*")):
+              text = open(df, encoding="utf-8").read()
+              text = re.sub(r"\\\r?\n", " ", text)
+              for line in text.splitlines():
+                  stripped = line.strip()
+                  if not stripped.upper().startswith(("COPY ", "ADD ")):
+                      continue
+                  tokens = shlex.split(stripped)[1:]
+                  if any(t.startswith("--from=") for t in tokens):
+                      continue
+                  args = [t for t in tokens if not t.startswith("--")]
+                  if len(args) < 2:
+                      continue
+                  for src in args[:-1]:
+                      if "$" in src or re.match(r"^https?://", src, re.I):
+                          continue
+                      if glob.has_magic(src):
+                          if not glob.glob(src):
+                              errors.append(f"{df}: COPY/ADD glob sem correspondencia: {src}")
+                      elif not os.path.exists(src):
+                          errors.append(f"{df}: COPY/ADD aponta para caminho inexistente: {src}")
+
+          if errors:
+              print("ERRO nos Dockerfiles:", file=sys.stderr)
+              print("\n".join(f"- {e}" for e in errors), file=sys.stderr)
+              sys.exit(1)
+          print("Todos os caminhos COPY/ADD dos Dockerfiles existem.")
+          PY
+
           cp .env.example .env
-          sh ./scripts/docker-compose.sh config > /dev/null
-          echo "Configuração do Docker Compose válida!"
+          trap 'rm -f .env' EXIT
+
+          check_mode() {
+            echo "Validando Compose: SECURITY_ENABLED=$1 SECURITY_PROTECT_GAME=$2 TRAEFIK_MODE=$3 TRAEFIK_EXTERNAL_NETWORK=${4:-traefik}"
+            SECURITY_ENABLED="$1" \
+            SECURITY_PROTECT_GAME="$2" \
+            TRAEFIK_MODE="$3" \
+            TRAEFIK_EXTERNAL_NETWORK="${4:-traefik}" \
+              sh ./scripts/docker-compose.sh config > /dev/null
+          }
+
+          check_mode false false disabled
+          check_mode false false bundled
+          check_mode false false external traefik
+          check_mode false false external host
+          check_mode true false disabled
+          check_mode true true disabled
+          check_mode true false bundled
+          check_mode true false external traefik
+          check_mode true false external host
+
+          echo "Validando Compose standalone DB (docker/compose/docker-compose.db.yml)"
+          docker compose --project-directory . --env-file .env -f docker/compose/docker-compose.db.yml config > /dev/null
+
+          echo "Todas as 10 configuracoes de Docker Compose estao validas!"
+
+  build-cpp:
+    name: Engine C++ OTX 3.7 (CMake + GCC -Werror)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.cpp == 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: false
+
+      - name: Cache ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-otx-u2204-${{ hashFiles('sources/CMakeLists.txt', 'sources/src/otpch.h', 'sources/src/*.h') }}
+          restore-keys: |
+            ccache-otx-u2204-
+
+      - name: Instalar dependências de compilação C++
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake libboost-all-dev libgmp-dev libxml2-dev \
+            libmysqlclient-dev libmysql++-dev lua5.1 liblua5.1-0-dev pkg-config \
+            libpugixml-dev ccache
+
+      - name: Compilar tfs com CMake (-Wall -Werror)
+        run: |
+          set -euo pipefail
+          ccache --max-size=500M
+          mkdir -p sources/build
+          cd sources/build
+          cmake -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache ..
+          cmake --build . --target tfs -j "$(nproc)"
+          ccache --show-stats

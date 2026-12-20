@@ -16,7 +16,7 @@
 - `scripts/` -> Automação `.env`, wrapper Compose, deploy VPS, extração sprites/preços e gerador sazonal.
 - `docs/` -> Guias arquiteturais (`SEASONAL_EVENTS.md`, `ENCODING_PORTUGUES.md`, `MERCADOPAGO_SETUP.md`, `SECURITY.md`, etc.).
 - `data/mysql_1171/` -> Dados persistentes MySQL 8.0 (bind mount local, ignorado no Git).
-- `.github/` -> CI PR checks (`.github/workflows/pr-checks.yml`: Gitleaks, XML, Lua 5.1, ISO-8859-1, PHP 7.4, Python, Compose).
+- `.github/` -> CI PR checks (`.github/workflows/pr-checks.yml`: Gitleaks/.env/segredos, `detect-changes`, Servidor Lua 5.1/XML/ISO-8859-1/refs, Client LuaJIT/`VERSION`, Web PHP 7.4/8.2/JS, Python/Shell/YAML/JSON/Compose matrix, Engine C++ CMake).
 
 ## 2. Servidor & Sistemas Customizados (`server/`)
 - **Core & Bootstrap:** `server/config.lua` | `server/data/global.lua` | `server/data/lib/libs.lua`
