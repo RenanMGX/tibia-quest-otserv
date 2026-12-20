@@ -144,7 +144,7 @@ local function handleTriggerPlayerEvent(payload, requestedBy)
 
 		if doBroadcast then
 			Game.broadcastMessage(
-				string.format('[LOTERIA ONLINE] %s foi sorteado(a) (%s) e tem 3 minutos para confirmar com !confirmar!', target:getName(), prizeName),
+				string.format('[LOTERIA ONLINE] %s foi sorteado(a) (%s) e tem 3 minutos para confirmar na tela!', target:getName(), prizeName),
 				MESSAGE_STATUS_WARNING
 			)
 		end

@@ -44,6 +44,7 @@ COPY client/otclientv8/modules/game_autoloot /usr/share/nginx/html/play/modules/
 COPY client/otclientv8/modules/game_huntanalyser /usr/share/nginx/html/play/modules/game_huntanalyser
 COPY client/otclientv8/modules/game_superpromotion /usr/share/nginx/html/play/modules/game_superpromotion
 COPY client/otclientv8/modules/game_hiddenpowers /usr/share/nginx/html/play/modules/game_hiddenpowers
+COPY client/otclientv8/modules/game_rewardconfirm /usr/share/nginx/html/play/modules/game_rewardconfirm
 COPY client/otclientv8/data/images/superpromotion /usr/share/nginx/html/play/images/superpromotion
 COPY client/otclientv8/data/images/topbuttons/analyzers.png /usr/share/nginx/html/play/analyzers.png
 COPY client/otclientv8/data/images/topbuttons/hiddenpowers.png /usr/share/nginx/html/play/hiddenpowers.png

@@ -20,7 +20,8 @@ COPY docker/security/waf.conf /etc/nginx/security/waf.conf
 COPY docker/security/guardian.py /usr/local/bin/otserver-guardian.py
 COPY docker/security/entrypoint.sh /usr/local/bin/otserver-security-entrypoint.sh
 
-RUN chmod +x /usr/local/bin/otserver-guardian.py /usr/local/bin/otserver-security-entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/otserver-guardian.py /usr/local/bin/otserver-security-entrypoint.sh \
+    && chmod +x /usr/local/bin/otserver-guardian.py /usr/local/bin/otserver-security-entrypoint.sh
 
 EXPOSE 80 443 7171 7172 7173
 

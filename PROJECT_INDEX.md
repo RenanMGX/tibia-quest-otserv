@@ -49,7 +49,8 @@
   - HuntAnalyser (`!hunt`, opcode `53`): `server/data/lib/hunt_analyser.lua` | `lib/hunt_analyser_prices.lua` | `creaturescripts/scripts/others/hunt_analyser.lua` | `talkactions/scripts/hunt_analyser.lua`.
   - Character Mastery (`!points`): `server/data/lib/sp.lua` | `creaturescripts/scripts/sp.lua` | `talkactions/scripts/sp.lua`.
   - Eventos Sazonais (`!natal`, `!anonovo`): `server/data/lib/seasonal_events.lua` | `lib/seasonal_layouts.lua` | `globalevents/scripts/others/seasonal_atmosphere.lua` | `talkactions/scripts/seasonal_events.lua`.
-  - Outros sistemas (`!daily`, `!task`, `!lfg`, `!eventshop`, `!confirmar`, `!tutorial`, `!comandos`): pares em `server/data/lib/<nome>.lua`, `creaturescripts/scripts/others/<nome>.lua` e `talkactions/scripts/<nome>.lua` (`dailyreward`, `tasksystem`, `partyfinder`, `eventshop`, `reward_confirm`, `rookgaard_tutorial`, `help_commands`).
+  - Confirmação Anti-AFK (`!confirmar`, opcode `56`): `server/data/lib/reward_confirm.lua` | `creaturescripts/scripts/others/reward_confirm.lua` | `talkactions/scripts/reward_confirm.lua`.
+  - Outros sistemas (`!daily`, `!task`, `!lfg`, `!eventshop`, `!tutorial`, `!comandos`): pares em `server/data/lib/<nome>.lua`, `creaturescripts/scripts/others/<nome>.lua` e `talkactions/scripts/<nome>.lua` (`dailyreward`, `tasksystem`, `partyfinder`, `eventshop`, `rookgaard_tutorial`, `help_commands`).
   - Auxiliares `lib/`: `exp_rate.lua`, `worldevents.lua` (+ `globalevents/scripts/others/{happyhour,lottery}.lua`), `trainer_portals.lua`, `map_teleport_fixes.lua`, `crafting.lua` (+ `actions/scripts/crafting.lua`), `rewardboss.lua`.
 - **Registros & Conteúdo Base (agrupados):**
   - `server/data/actions/actions.xml` | `creaturescripts/creaturescripts.xml` | `globalevents/globalevents.xml` | `movements/movements.xml` | `talkactions/talkactions.xml` | `events/events.xml` | `modules/modules.xml` (`gamestore`, `imbuement`, `prey system`, `blessings`, `inspection`, `expertpvp`).
@@ -65,15 +66,15 @@
 
 ## 4. Client Desktop & Web (`client/`)
 - **Desktop OTClientV8 (`client/otclientv8/`):**
-  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.1.0`), `init.lua` (`APP_VERSION`, `Services`, boot + updater).
+  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.1.1`), `init.lua` (`APP_VERSION`, `Services`, boot + updater).
   - Auto-Updater: `client/otclientv8/modules/updater/{updater.lua,updater.otmod,updater.otui}` <-> `web_site/updater_api.php` <-> `manifest.json` + `data.zip` gerados por `docker/client/patch_client.py`.
   - `!hotbar` / `!resethotbar`: interceptado no console client em `client/otclientv8/modules/game_actionbar/actionbar.lua` (+ `*.otui`).
-  - Módulos customizados (Extended Opcodes): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`).
+  - Módulos customizados (Extended Opcodes): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`).
   - Protocolo/Features/Hotkeys: `modules/game_features/features.lua` (`GameExtendedOpcode`), `modules/gamelib/{protocolgame,protocollogin,const,spells}.lua`, `modules/game_hotkeys/{hotkeys_manager,hotkeys_extra}.lua`.
   - `client/otclientv8/{data,layouts,mods,modules/*}/` -> Assets/UI/módulos padrão OTClientV8 agrupados.
 - **WebClient WASM (`client/otclient-web/`):**
   - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten.
-  - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`), `Tibia.dat`, `client/source/Tibia.spr`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
+  - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`), `Tibia.dat`, `client/source/Tibia.spr`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
   - Proxy WS->TCP & HTTP: `docker/client/{ws_proxy.py,nginx.conf,entrypoint.sh}`.
 
 ## 5. Website AAC & Painel Admin (`web_site/`)

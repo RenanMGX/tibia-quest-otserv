@@ -240,6 +240,8 @@
     var hiddenPowersAssets = {};
     var hiddenPowersFiles = ["hiddenpowers.otmod", "hiddenpowers.otui", "hiddenpowers.lua"];
     var hiddenPowersIconBytes = null;
+    var rewardConfirmAssets = {};
+    var rewardConfirmFiles = ["rewardconfirm.otmod", "rewardconfirm.otui", "rewardconfirm.lua"];
     var defaultSpellsPngBytes = null;
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
@@ -1593,6 +1595,30 @@
       } catch (err) {
         console.warn("Failed to inject game_hiddenpowers module:", err);
       }
+
+      try {
+        if (rewardConfirmAssets["rewardconfirm.otmod"] && rewardConfirmAssets["rewardconfirm.otui"] && rewardConfirmAssets["rewardconfirm.lua"]) {
+          FS.mkdirTree("/modules/game_rewardconfirm");
+          rewardConfirmFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_rewardconfirm/" + name, rewardConfirmAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod5 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod5.indexOf("game_rewardconfirm") === -1) {
+              if (imod5.indexOf("game_hiddenpowers") !== -1) {
+                imod5 = imod5.replace("- game_hiddenpowers", "- game_hiddenpowers\n    - game_rewardconfirm");
+              } else if (imod5.indexOf("game_superpromotion") !== -1) {
+                imod5 = imod5.replace("- game_superpromotion", "- game_superpromotion\n    - game_rewardconfirm");
+              } else {
+                imod5 = imod5.replace("- game_imbuing", "- game_imbuing\n    - game_rewardconfirm");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imod5);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_rewardconfirm module:", err);
+      }
     }
 
     function startGame() {
@@ -1848,6 +1874,19 @@
               .catch(function() {})
           ])).then(function() {
             removeRunDependency("hiddenpowers_mod");
+          });
+        },
+        function() {
+          addRunDependency("rewardconfirm_mod");
+          Promise.all(rewardConfirmFiles.map(function(name) {
+            return fetch("modules/game_rewardconfirm/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) rewardConfirmAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("rewardconfirm_mod");
           });
         },
         function() {

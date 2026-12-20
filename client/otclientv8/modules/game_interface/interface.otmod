@@ -45,6 +45,7 @@ Module
     - game_huntanalyser
     - game_superpromotion
     - game_hiddenpowers
+    - game_rewardconfirm
     - game_bot
   @onLoad: init()
   @onUnload: terminate()

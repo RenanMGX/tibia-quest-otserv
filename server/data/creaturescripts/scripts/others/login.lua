@@ -201,6 +201,8 @@ function onLogin(player)
 	end
  
 	player:registerEvent("RewardConfirmModal")
+	player:registerEvent("RewardConfirmOpcode")
+	player:registerEvent("RewardConfirmLogout")
 
 	if DailyReward and (not SystemToggles or SystemToggles.isEnabled("daily_reward")) then
 		local dailyStatus = DailyReward.getStatus(player)

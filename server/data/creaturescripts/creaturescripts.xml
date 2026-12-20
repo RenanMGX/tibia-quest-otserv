@@ -199,6 +199,8 @@
 	<event type="extendedopcode" name="AutoLootOpcode" script="others/autoloot_opcode.lua" />
 	<event type="modalwindow" name="DailyRewardModal" script="others/dailyreward.lua" />
 	<event type="modalwindow" name="RewardConfirmModal" script="others/reward_confirm.lua" />
+	<event type="extendedopcode" name="RewardConfirmOpcode" script="others/reward_confirm.lua" />
+	<event type="logout" name="RewardConfirmLogout" script="others/reward_confirm.lua" />
 	<event type="kill" name="TaskSystemKill" script="others/tasksystem.lua" />
 	<event type="modalwindow" name="TaskSystemModal" script="others/tasksystem.lua" />
 	<event type="modalwindow" name="PartyFinderModal" script="others/partyfinder.lua" />

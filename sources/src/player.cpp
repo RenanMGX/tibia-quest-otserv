@@ -1338,7 +1338,7 @@ void Player::onCreatureMove(Creature* creature, const Tile* newTile, const Posit
 		}
 	}
 
-	// close modal windows
+	// close modal windows (except anti-AFK reward confirmation, which must remain valid while moving/botting)
 	if (!modalWindows.empty()) {
 		// TODO: This shouldn't be hardcoded
 		for (uint32_t modalWindowId : modalWindows) {
@@ -1347,7 +1347,9 @@ void Player::onCreatureMove(Creature* creature, const Tile* newTile, const Posit
 				break;
 			}
 		}
-		modalWindows.clear();
+		modalWindows.remove_if([](uint32_t modalWindowId) {
+			return modalWindowId != 7900;
+		});
 	}
 
 	// leave market

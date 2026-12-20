@@ -4,4 +4,4 @@ Disallow: /admin_panel/
 Disallow: /cache/
 Disallow: /config/
 Disallow: /system/
-Sitemap: http://tibia-quest.tech/sitemap.xml
+Sitemap: http://www.example.com/sitemap.xml
