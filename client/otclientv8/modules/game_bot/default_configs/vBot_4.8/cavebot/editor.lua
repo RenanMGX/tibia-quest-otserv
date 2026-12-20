@@ -113,9 +113,9 @@ CaveBot.Editor.setup = function()
     multiline=false   
   }) 
   registerAction("usewith", "use with", {
-    value=function() return "itemId," .. posx() .. "," .. posy() .. "," .. posz() end,
+    value=function() return "clientId," .. posx() .. "," .. posy() .. "," .. posz() end,
     title="Use with",
-    description="Use item at position (itemid,x,y,z)",
+    description="Use item at position (clientItemId,x,y,z) - e.g. 3003 for Rope, 3457 for Shovel",
     multiline=false,
     validation="^\\s*([0-9]+)\\s*,\\s*([0-9]+)\\s*,\\s*([0-9]+)\\s*,\\s*([0-9]+)$"
   })

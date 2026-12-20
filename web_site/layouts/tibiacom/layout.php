@@ -2,31 +2,6 @@
 if(!defined('INITIALIZED'))
     exit;
 
-$orderby = 'name';
-if(isset($_REQUEST['order']))
-{
-    if($_REQUEST['order']== 'level')
-        $orderby = 'level';
-    elseif($_REQUEST['order'] == 'vocation')
-        $orderby = 'vocation';
-}
-$players_online_data = $SQL->query('SELECT ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('flag') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('vocation') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('level') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('skull') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('looktype') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookaddons') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookhead') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookbody') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('looklegs') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('lookfeet') . ' FROM ' . $SQL->tableName('accounts') . ', ' . $SQL->tableName('players') . ', ' . $SQL->tableName('players_online') . ' WHERE ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players_online') . '.' . $SQL->fieldName('player_id') . ' AND ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players') . '.' . $SQL->fieldName('account_id') . ' AND ' . $SQL->tableName('players') . '.' . $SQL->fieldName('hide_char') . ' = 0 ORDER BY ' . $SQL->fieldName($orderby))->fetchAll();
-$number_of_players_online = 0;
-$vocations_online_count = array(0,0,0,0,0); // change it if you got more then 5 vocations
-$players_rows = '';
-foreach($players_online_data as $player)
-{
-    $bgcolor = (($number_of_players_online++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
-}
-if($number_of_players_online == 0)
-{
-    //server status - server empty
-    $main_content .= '';
-}
-else
-{
-
-}
 $activeSeasonalEvent = class_exists('SeasonalEvents') ? SeasonalEvents::getActiveEvent($SQL) : null;
 $seasonalBodyClass = $activeSeasonalEvent ? 'seasonal-theme-' . htmlspecialchars($activeSeasonalEvent['info']['key'], ENT_QUOTES, 'UTF-8') : '';
 ?>
@@ -963,6 +938,22 @@ function toggleMobileMenu() {
     }
   }
 
+  function applyOnlineCounters(isOnline, playersCount) {
+    var count = (typeof playersCount === 'number' && playersCount >= 0) ? Math.floor(playersCount) : 0;
+    var desktopBox = document.getElementById('PlayersOnline');
+    if (desktopBox) {
+      desktopBox.innerHTML = isOnline
+        ? (count + '<br />Players Online')
+        : '<font color="red"><b>Server<br />OFFLINE</b></font>';
+    }
+    var mobileBadge = document.getElementById('MobileOnlineBadge');
+    if (mobileBadge) {
+      mobileBadge.innerHTML = isOnline
+        ? (count + ' Online')
+        : '<span style="color:#ff5555;">OFFLINE</span>';
+    }
+  }
+
   document.addEventListener('click', function(e) {
     var btn = e.target && e.target.closest ? e.target.closest('.tibia-play-btn[data-webclient-btn="1"]') : null;
     if (btn && btn.classList.contains('is-disabled')) {
@@ -977,6 +968,7 @@ function toggleMobileMenu() {
       .then(function(data) {
         if (data && typeof data.online === 'boolean') {
           applyWebClientStatus(data.online);
+          applyOnlineCounters(data.online, data.players);
         }
       })
       .catch(function() {});

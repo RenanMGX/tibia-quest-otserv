@@ -45,6 +45,12 @@ COPY client/otclientv8/modules/game_huntanalyser /usr/share/nginx/html/play/modu
 COPY client/otclientv8/modules/game_superpromotion /usr/share/nginx/html/play/modules/game_superpromotion
 COPY client/otclientv8/modules/game_hiddenpowers /usr/share/nginx/html/play/modules/game_hiddenpowers
 COPY client/otclientv8/modules/game_rewardconfirm /usr/share/nginx/html/play/modules/game_rewardconfirm
+COPY client/otclientv8/modules/game_itemselector /usr/share/nginx/html/play/mods/game_itemselector
+COPY client/otclientv8/modules/game_bot/functions/otserver_tools.lua /usr/share/nginx/html/play/mods/game_bot/functions/otserver_tools.lua
+COPY client/otclientv8/modules/game_bot/panels/waypoints.lua /usr/share/nginx/html/play/mods/game_bot/panels/waypoints.lua
+COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/extras.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/extras.lua
+COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/cavebot/editor.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/cavebot/editor.lua
+COPY client/otclientv8/modules/game_bot/default_configs/cavebot_1.3/cavebot/editor.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/cavebot_1.3/cavebot/editor.lua
 COPY client/otclientv8/data/images/superpromotion /usr/share/nginx/html/play/images/superpromotion
 COPY client/otclientv8/data/images/topbuttons/analyzers.png /usr/share/nginx/html/play/analyzers.png
 COPY client/otclientv8/data/images/topbuttons/hiddenpowers.png /usr/share/nginx/html/play/hiddenpowers.png
@@ -59,7 +65,7 @@ COPY client/otclientv8/data/fonts/verdana-11px-rounded_cp1252.png /usr/share/ngi
 RUN python3 -c 'import json; m = json.load(open("/usr/share/nginx/html/updater/manifest.json")); cfg = {"serverName": m["serverName"], "host": "'"${GAME_PUBLIC_HOST}"'", "loginPort": int("'"${GAME_LOGIN_PORT}"'"), "clientVersion": 1100, "clientAppVersion": m["appVersion"], "clientAppVersionCode": m["appVersionCode"]}; open("/usr/share/nginx/html/play/config.js", "w").write("window.OTSERVER_WEB_CONFIG = " + json.dumps(cfg, indent=2) + ";\n")'
 
 # Pre-compress heavy Web Client assets at build time so Nginx serves .gz with zero runtime CPU
-RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" -o -name "*.otmm" \) ! -name "config.js" -exec gzip -k -9 {} +
+RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" -o -name "*.otmm" -o -name "*.tsv" \) ! -name "config.js" -exec gzip -k -9 {} +
 
 COPY docker/client/ws_proxy.py /usr/local/bin/ws_proxy.py
 COPY docker/client/entrypoint.sh /entrypoint.sh

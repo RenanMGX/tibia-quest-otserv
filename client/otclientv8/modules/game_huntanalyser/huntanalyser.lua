@@ -4,8 +4,11 @@ local huntWindow = nil
 local contentsPanel = nil
 local topMenuButton = nil
 local tickEvent = nil
+local feedbackEvent = nil
 local currentTab = 'summary'
 local chunkBuffers = {}
+local pendingAutoLoot = {}
+local pendingAutoLootFeedback = false
 
 local state = {
   running = false,
@@ -199,6 +202,108 @@ local function renderSummary()
   setStatRow('rowProfitHour', 'Profit / hora:', profitPrefix .. formatCompact(profitPerHour) .. ' gp/h', profitColor)
 end
 
+local function hideDropsFeedback()
+  if feedbackEvent then
+    removeEvent(feedbackEvent)
+    feedbackEvent = nil
+  end
+  if not contentsPanel then return end
+  local panelDrops = contentsPanel:getChildById('tabContent'):getChildById('panelDrops')
+  local fb = panelDrops and panelDrops:getChildById('dropsFeedback')
+  if fb then
+    fb:setText('')
+    fb:setHeight(0)
+    fb:setMarginTop(0)
+    fb:setVisible(false)
+  end
+end
+
+local function showDropsFeedback(text, isOk)
+  if not contentsPanel or type(text) ~= 'string' or text == '' then return end
+  local panelDrops = contentsPanel:getChildById('tabContent'):getChildById('panelDrops')
+  local fb = panelDrops and panelDrops:getChildById('dropsFeedback')
+  if not fb then return end
+
+  if feedbackEvent then
+    removeEvent(feedbackEvent)
+    feedbackEvent = nil
+  end
+
+  fb:setText(text)
+  fb:setColor(isOk and '#4ade80' or '#fca5a5')
+  fb:setBorderColor(isOk and '#22c55e' or '#ef4444')
+  fb:setMarginTop(4)
+  fb:setHeight(18)
+  fb:setVisible(true)
+
+  feedbackEvent = scheduleEvent(function()
+    feedbackEvent = nil
+    hideDropsFeedback()
+  end, 4000)
+end
+
+local function triggerAutoLootAction(entry, actionMode)
+  local al = modules.game_autoloot
+  if not al or not g_game.isOnline() then return end
+
+  local itemId = tonumber(entry and entry.id)
+  if not itemId or itemId <= 0 then return end
+
+  pendingAutoLoot[itemId] = true
+  pendingAutoLootFeedback = true
+
+  if actionMode == 'add' and al.addItem then
+    al.addItem(itemId)
+  elseif actionMode == 'remove' and al.removeItem then
+    al.removeItem(itemId)
+  elseif al.toggleItem then
+    al.toggleItem(itemId)
+  end
+
+  scheduleEvent(function()
+    if pendingAutoLoot[itemId] then
+      pendingAutoLoot[itemId] = nil
+      if huntWindow and huntWindow:isVisible() and currentTab == 'drops' then
+        renderDropsTab()
+      end
+    end
+  end, 3000)
+
+  if currentTab == 'drops' then
+    renderDropsTab()
+  end
+end
+
+local function openDropContextMenu(entry, mousePos)
+  local al = modules.game_autoloot
+  local inAutoLoot = al and al.hasItem and al.hasItem(entry.id) or false
+  local isCoin = al and al.isCoinItem and al.isCoinItem(entry.id) or false
+
+  local menu = g_ui.createWidget('PopupMenu')
+  menu:setGameMenu(true)
+
+  if inAutoLoot then
+    local label = isCoin and tr('Desativar Moedas no AutoLoot') or tr('Remover do Autoloot')
+    menu:addOption(label, function()
+      triggerAutoLootAction(entry, 'remove')
+    end)
+  else
+    local label = isCoin and tr('Ativar Moedas no AutoLoot') or tr('Adicionar ao Autoloot')
+    menu:addOption(label, function()
+      triggerAutoLootAction(entry, 'add')
+    end)
+  end
+
+  if al and al.show then
+    menu:addSeparator()
+    menu:addOption(tr('Abrir janela do AutoLoot'), function()
+      al.show(false)
+    end)
+  end
+
+  menu:display(mousePos)
+end
+
 local function renderDropsTab()
   if not contentsPanel then return end
   local scroll = contentsPanel:getChildById('tabContent'):getChildById('panelDrops'):getChildById('dropsScroll')
@@ -212,10 +317,12 @@ local function renderDropsTab()
     return
   end
 
+  local al = modules.game_autoloot
   for _, entry in ipairs(state.lootItems) do
-    local row = g_ui.createWidget('HuntItemRow', scroll)
+    local row = g_ui.createWidget('HuntDropRow', scroll)
     row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
     row:getChildById('itemName'):setText(string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id))))
+
     local unit = tonumber(entry.unitPrice) or 0
     local total = tonumber(entry.totalValue) or 0
     local sub = row:getChildById('itemSub')
@@ -225,6 +332,59 @@ local function renderDropsTab()
     else
       sub:setText('Sem preco NPC')
       sub:setColor('#6b7280')
+    end
+
+    local inAutoLoot = al and al.hasItem and al.hasItem(entry.id) or false
+    local isCoin = al and al.isCoinItem and al.isCoinItem(entry.id) or false
+    local isPending = pendingAutoLoot[entry.id] == true
+
+    if inAutoLoot then
+      row:setBackgroundColor('#14261c')
+      row:setBorderColor('#22c55e')
+      row:setTooltip(isCoin and tr('Coleta de moedas ativa no AutoLoot (clique direito para opcoes)') or tr('Item ja esta no AutoLoot (clique direito para opcoes)'))
+    else
+      row:setBackgroundColor('#1a1c20')
+      row:setBorderColor('#2a2e35')
+      row:setTooltip(isCoin and tr('Coleta de moedas desativada (clique em + ou botao direito)') or tr('Clique em + ou botao direito para adicionar ao AutoLoot'))
+    end
+
+    local btn = row:getChildById('autolootBtn')
+    if btn then
+      if isPending then
+        btn:setText('...')
+        btn:setColor('#fbbf24')
+        btn:setEnabled(false)
+        btn:setTooltip(tr('Atualizando AutoLoot...'))
+      elseif inAutoLoot then
+        btn:setText('OK')
+        btn:setColor('#4ade80')
+        btn:setEnabled(true)
+        btn:setTooltip(isCoin and tr('Moedas ativas no AutoLoot (clique para desativar)') or tr('No AutoLoot (clique para remover)'))
+      else
+        btn:setText('+')
+        btn:setColor('#93c5fd')
+        btn:setEnabled(true)
+        btn:setTooltip(isCoin and tr('Ativar coleta de moedas no AutoLoot') or tr('Adicionar ao AutoLoot'))
+      end
+
+      btn.onClick = function()
+        triggerAutoLootAction(entry, inAutoLoot and 'remove' or 'add')
+      end
+      btn.onMouseRelease = function(self, mousePos, mouseButton)
+        if mouseButton == MouseRightButton and self:containsPoint(mousePos) then
+          openDropContextMenu(entry, mousePos)
+          return true
+        end
+        return false
+      end
+    end
+
+    row.onMouseRelease = function(self, mousePos, mouseButton)
+      if mouseButton == MouseRightButton and self:containsPoint(mousePos) then
+        openDropContextMenu(entry, mousePos)
+        return true
+      end
+      return false
     end
   end
 end
@@ -431,13 +591,51 @@ local function onTick()
   end
 end
 
+local function onAutoLootStateChanged(alState)
+  pendingAutoLoot = {}
+  if pendingAutoLootFeedback then
+    pendingAutoLootFeedback = false
+    if alState and type(alState.feedback) == 'string' and alState.feedback ~= '' then
+      local isOk = alState.ok ~= false
+      showDropsFeedback(alState.feedback, isOk)
+      if modules.game_textmessage then
+        if isOk then
+          modules.game_textmessage.displayStatusMessage(alState.feedback)
+        else
+          modules.game_textmessage.displayFailureMessage(alState.feedback)
+        end
+      end
+    end
+  end
+
+  if huntWindow and huntWindow:isVisible() and currentTab == 'drops' then
+    renderDropsTab()
+  end
+end
+
+local function ensureAutoLootListener()
+  if modules.game_autoloot and modules.game_autoloot.registerListener then
+    modules.game_autoloot.registerListener('game_huntanalyser', onAutoLootStateChanged)
+  end
+end
+
 local function onGameStart()
   chunkBuffers = {}
+  pendingAutoLoot = {}
+  pendingAutoLootFeedback = false
+  hideDropsFeedback()
+  ensureAutoLootListener()
   sendPayload({ action = 'hello' })
+  if modules.game_autoloot and modules.game_autoloot.isStateLoaded and not modules.game_autoloot.isStateLoaded() then
+    modules.game_autoloot.syncState()
+  end
 end
 
 local function onGameEnd()
   chunkBuffers = {}
+  pendingAutoLoot = {}
+  pendingAutoLootFeedback = false
+  hideDropsFeedback()
   state.running = false
   state.elapsed = 0
   state.lastSyncClock = 0
@@ -455,6 +653,7 @@ end
 function init()
   ProtocolGame.registerExtendedOpcode(OPCODE_HUNT_ANALYSER, onExtendedOpcode)
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
+  ensureAutoLootListener()
 
   topMenuButton = modules.client_topmenu.addRightGameToggleButton('huntAnalyserButton',
     tr('Hunt Analyser'), '/images/topbuttons/analyzers', toggle)
@@ -484,6 +683,13 @@ function terminate()
     removeEvent(tickEvent)
     tickEvent = nil
   end
+  if feedbackEvent then
+    removeEvent(feedbackEvent)
+    feedbackEvent = nil
+  end
+  if modules.game_autoloot and modules.game_autoloot.unregisterListener then
+    modules.game_autoloot.unregisterListener('game_huntanalyser')
+  end
   disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   ProtocolGame.unregisterExtendedOpcode(OPCODE_HUNT_ANALYSER)
 
@@ -511,13 +717,20 @@ function toggle()
   else
     huntWindow:open()
     topMenuButton:setOn(true)
+    ensureAutoLootListener()
     sendPayload({ action = 'sync' })
+    if modules.game_autoloot and modules.game_autoloot.isStateLoaded and not modules.game_autoloot.isStateLoaded() then
+      modules.game_autoloot.syncState()
+    end
     renderAll()
   end
 end
 
 function selectTab(tabName)
   currentTab = tabName or 'summary'
+  if currentTab == 'drops' and modules.game_autoloot and modules.game_autoloot.isStateLoaded and not modules.game_autoloot.isStateLoaded() then
+    modules.game_autoloot.syncState()
+  end
   renderAll()
 end
 

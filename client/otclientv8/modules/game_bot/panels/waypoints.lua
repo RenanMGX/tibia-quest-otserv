@@ -450,7 +450,7 @@ Panel
       return
     end
     local pos = context.player:getPosition()
-    modules.client_textedit.singlelineEditor("ITEMID," .. pos.x .. "," .. pos.y .. "," .. pos.z, function(newText)
+    modules.client_textedit.singlelineEditor("CLIENT_ID," .. pos.x .. "," .. pos.y .. "," .. pos.z, function(newText)
       context.storage.cavebot.configs[context.storage.cavebot.activeConfig] = context.storage.cavebot.configs[context.storage.cavebot.activeConfig] .. "\nusewith:" .. newText
       refreshConfig(true)
     end)
@@ -579,7 +579,10 @@ Panel
       return
     end
 
-    if modules.game_walking.lastManualWalk + 500 > context.now then
+    local lastManualWalk = (modules.game_walking and modules.game_walking.lastManualWalk)
+      or (modules.game_interface and modules.game_interface.lastManualWalk)
+      or 0
+    if lastManualWalk + 500 > context.now then
       return
     end
     

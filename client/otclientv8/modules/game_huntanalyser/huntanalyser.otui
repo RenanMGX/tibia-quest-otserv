@@ -61,6 +61,51 @@ HuntItemRow < Panel
     font: verdana-11px-rounded
     color: #9aa4b2
 
+HuntDropRow < Panel
+  height: 30
+  background-color: #1a1c20
+  border: 1 #2a2e35
+  margin-bottom: 2
+  padding: 2
+
+  UIItem
+    id: itemIcon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 24 24
+    virtual: true
+    phantom: true
+
+  Button
+    id: autolootBtn
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    size: 24 20
+    font: verdana-11px-rounded
+    text: +
+
+  Label
+    id: itemName
+    anchors.left: itemIcon.right
+    anchors.top: parent.top
+    anchors.right: autolootBtn.left
+    margin-left: 5
+    margin-right: 3
+    font: verdana-11px-rounded
+    color: #e6e8eb
+    phantom: true
+
+  Label
+    id: itemSub
+    anchors.left: itemIcon.right
+    anchors.top: itemName.bottom
+    anchors.right: autolootBtn.left
+    margin-left: 5
+    margin-right: 3
+    font: verdana-11px-rounded
+    color: #9aa4b2
+    phantom: true
+
 HuntMonsterRow < Panel
   height: 18
   background-color: #1a1c20
@@ -294,10 +339,24 @@ MiniWindow
         anchors.fill: parent
         visible: false
 
+        Label
+          id: dropsFeedback
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          height: 0
+          visible: false
+          font: verdana-11px-rounded
+          text-align: center
+          background-color: #16181c
+          border: 1 #2d3138
+
         ScrollablePanel
           id: dropsScroll
-          anchors.fill: parent
+          anchors.top: parent.top
+          anchors.left: parent.left
           anchors.right: dropsScrollBar.left
+          anchors.bottom: dropsFeedback.top
           vertical-scrollbar: dropsScrollBar
           layout:
             type: verticalBox
@@ -305,7 +364,7 @@ MiniWindow
         VerticalScrollBar
           id: dropsScrollBar
           anchors.top: parent.top
-          anchors.bottom: parent.bottom
+          anchors.bottom: dropsFeedback.top
           anchors.right: parent.right
           step: 24
           pixels-scroll: true

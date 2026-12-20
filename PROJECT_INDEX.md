@@ -66,15 +66,16 @@
 
 ## 4. Client Desktop & Web (`client/`)
 - **Desktop OTClientV8 (`client/otclientv8/`):**
-  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.1.1`), `init.lua` (`APP_VERSION`, `Services`, boot + updater).
+  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.1.2`), `init.lua` (`APP_VERSION`, `Services`, boot + updater).
   - Auto-Updater: `client/otclientv8/modules/updater/{updater.lua,updater.otmod,updater.otui}` <-> `web_site/updater_api.php` <-> `manifest.json` + `data.zip` gerados por `docker/client/patch_client.py`.
   - `!hotbar` / `!resethotbar`: interceptado no console client em `client/otclientv8/modules/game_actionbar/actionbar.lua` (+ `*.otui`).
-  - Módulos customizados (Extended Opcodes): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`).
+  - Módulos customizados (Extended Opcodes): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`, integrado ao AutoLoot), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`).
+  - Bot & Conversor IDs: `game_bot/` (`functions/otserver_tools.lua`, `panels/waypoints.lua`, `default_configs/{vBot_4.8,vBot_4.7,cavebot_1.3}`) + `game_itemselector/` (`itemselector.{lua,otui}`, `items_id_map.tsv` Server<->Client ID).
   - Protocolo/Features/Hotkeys: `modules/game_features/features.lua` (`GameExtendedOpcode`), `modules/gamelib/{protocolgame,protocollogin,const,spells}.lua`, `modules/game_hotkeys/{hotkeys_manager,hotkeys_extra}.lua`.
   - `client/otclientv8/{data,layouts,mods,modules/*}/` -> Assets/UI/módulos padrão OTClientV8 agrupados.
 - **WebClient WASM (`client/otclient-web/`):**
   - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten.
-  - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`), `Tibia.dat`, `client/source/Tibia.spr`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
+  - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`), `mods/{game_itemselector,game_bot overlays}`, `Tibia.dat`, `client/source/Tibia.spr`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
   - Proxy WS->TCP & HTTP: `docker/client/{ws_proxy.py,nginx.conf,entrypoint.sh}`.
 
 ## 5. Website AAC & Painel Admin (`web_site/`)
@@ -99,7 +100,7 @@
 ## 7. Docker, Segurança, Scripts & Comandos
 - **Compose & Dockerfiles:** `docker-compose.yml` (`otserver-db`, `otserver-game`, `otserver-client`, `otserver-web`, `otserver-payment-worker`, `otserver-phpmyadmin`) + `docker-compose.override.yml` + `docker/compose/*.yml` (overlays `traefik.*`, `security.*`, `db`, `game-ports`) + `docker/Dockerfile.{game,web,client,payment-worker,security}`.
 - **Serviços Docker:** `docker/game/{entrypoint.sh,config.lua.template,admin-cli.sh}` | `docker/web/{entrypoint.sh,nginx.conf,php.ini,config.php}` | `docker/client/{patch_client.py,ws_proxy.py,nginx.conf,entrypoint.sh}` | `docker/payment-worker/worker.php` | `docker/security/{guardian.py,waf.conf,entrypoint.sh}` | `docker/mysql/{entrypoint.sh,my.cnf}` | `docker/phpmyadmin/pma-user.sh`.
-- **Scripts (`scripts/`):** `docker-compose.sh` (seleciona overlays), `deploy-vps.sh` (pull + LFS + valida mapa + deploy), `init-env.{sh,ps1}`, `update-env.{sh,ps1}`, `detect-traefik.{sh,ps1}`, `generate_hunt_prices.py`, `extract_item_sprites.py`, `seasonal/{extract_tiles.py,generate_layouts.py,otb_meta.py}`.
+- **Scripts (`scripts/`):** `docker-compose.sh` (seleciona overlays), `deploy-vps.sh` (pull + LFS + valida mapa + deploy), `init-env.{sh,ps1}`, `update-env.{sh,ps1}`, `detect-traefik.{sh,ps1}`, `generate_hunt_prices.py`, `generate_item_id_map.py`, `extract_item_sprites.py`, `seasonal/{extract_tiles.py,generate_layouts.py,otb_meta.py}`.
 - **Comandos Essenciais:**
   - Init `.env`: `make env-init` | `.\scripts\init-env.ps1` | `.\make.ps1 env-init`
   - Validar Compose: `make validate` | `sh ./scripts/docker-compose.sh config > /dev/null`

@@ -221,7 +221,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = "20261217a";
+    var WEB_ASSET_VER = "20261220a";
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -242,6 +242,16 @@
     var hiddenPowersIconBytes = null;
     var rewardConfirmAssets = {};
     var rewardConfirmFiles = ["rewardconfirm.otmod", "rewardconfirm.otui", "rewardconfirm.lua"];
+    var itemSelectorAssets = {};
+    var itemSelectorFiles = ["itemselector.otmod", "itemselector.otui", "itemselector.lua", "items_id_map.tsv"];
+    var botOverlayAssets = {};
+    var botOverlayFiles = [
+      "functions/otserver_tools.lua",
+      "panels/waypoints.lua",
+      "default_configs/vBot_4.8/vBot/extras.lua",
+      "default_configs/vBot_4.8/cavebot/editor.lua",
+      "default_configs/cavebot_1.3/cavebot/editor.lua"
+    ];
     var defaultSpellsPngBytes = null;
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
@@ -1655,6 +1665,32 @@
       } catch (err) {
         console.warn("Failed to inject game_rewardconfirm module:", err);
       }
+
+      try {
+        if (itemSelectorAssets["itemselector.lua"] && itemSelectorAssets["itemselector.otui"]) {
+          FS.mkdirTree("/mods/game_itemselector");
+          itemSelectorFiles.forEach(function(name) {
+            if (itemSelectorAssets[name]) {
+              FS.writeFile("/mods/game_itemselector/" + name, itemSelectorAssets[name]);
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_itemselector module:", err);
+      }
+
+      try {
+        botOverlayFiles.forEach(function(rel) {
+          if (botOverlayAssets[rel]) {
+            var fullPath = "/mods/game_bot/" + rel;
+            var parentDir = fullPath.substring(0, fullPath.lastIndexOf("/"));
+            FS.mkdirTree(parentDir);
+            FS.writeFile(fullPath, botOverlayAssets[rel]);
+          }
+        });
+      } catch (err) {
+        console.warn("Failed to inject game_bot overlays:", err);
+      }
     }
 
     function startGame() {
@@ -1923,6 +1959,32 @@
               .catch(function() {});
           })).then(function() {
             removeRunDependency("rewardconfirm_mod");
+          });
+        },
+        function() {
+          addRunDependency("itemselector_mod");
+          Promise.all(itemSelectorFiles.map(function(name) {
+            return fetch("mods/game_itemselector/" + name + "?v=" + WEB_ASSET_VER)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) itemSelectorAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("itemselector_mod");
+          });
+        },
+        function() {
+          addRunDependency("bot_overlay_mod");
+          Promise.all(botOverlayFiles.map(function(rel) {
+            return fetch("mods/game_bot/" + rel + "?v=" + WEB_ASSET_VER)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) botOverlayAssets[rel] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("bot_overlay_mod");
           });
         },
         function() {

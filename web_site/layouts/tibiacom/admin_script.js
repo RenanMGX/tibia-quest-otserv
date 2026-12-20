@@ -195,18 +195,35 @@
 				title.className = 'item-search-card-title';
 				const name = document.createElement('h3');
 				name.textContent = (item.article ? item.article + ' ' : '') + item.name;
+				const idBadges = document.createElement('div');
+				idBadges.className = 'item-search-id-group';
 				const id = document.createElement('button');
 				id.type = 'button';
 				id.className = 'item-search-id';
-				id.textContent = 'ID ' + item.id;
-				id.title = 'Copiar ID ' + item.id;
+				id.textContent = 'Server ID ' + item.id;
+				id.title = 'Copiar Server ID ' + item.id;
 				id.addEventListener('click', () => {
 					if(navigator.clipboard)
 						navigator.clipboard.writeText(String(item.id));
-					setStatus('ID ' + item.id + ' copiado');
+					setStatus('Server ID ' + item.id + ' copiado');
 				});
+				idBadges.appendChild(id);
+				if(item.clientId)
+				{
+					const cid = document.createElement('button');
+					cid.type = 'button';
+					cid.className = 'item-search-id item-search-id--client';
+					cid.textContent = 'Bot/Client ' + item.clientId;
+					cid.title = 'Copiar Client ID (Bot) ' + item.clientId;
+					cid.addEventListener('click', () => {
+						if(navigator.clipboard)
+							navigator.clipboard.writeText(String(item.clientId));
+						setStatus('Client ID ' + item.clientId + ' copiado');
+					});
+					idBadges.appendChild(cid);
+				}
 				title.appendChild(name);
-				title.appendChild(id);
+				title.appendChild(idBadges);
 
 				const attributes = formatAttributes(item.attributes);
 				const description = attributes.find((attribute) => attribute.key.toLowerCase() === 'description');

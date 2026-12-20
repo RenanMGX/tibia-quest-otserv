@@ -280,6 +280,116 @@ function logo_monster()
 	new Error_Critic('', 'function <i>logo_monster</i> is deprecated. Do not use it!');
 }
 
+//################### ONLINE PLAYERS HELPERS #####################
+if(!function_exists('otserver_get_sample_account_name'))
+{
+	function otserver_get_sample_account_name()
+	{
+		$sampleAccountName = getenv('SAMPLE_ACCOUNT_NAME');
+		if($sampleAccountName === false || $sampleAccountName === '')
+			return 'otserver_templates';
+		return (string) $sampleAccountName;
+	}
+}
+
+if(!function_exists('otserver_can_view_sample_players'))
+{
+	function otserver_can_view_sample_players($SQL, $logged, $account_logged)
+	{
+		static $cached = null;
+		if($cached !== null)
+			return $cached;
+
+		$cached = false;
+		if(!$logged || !$SQL || !$account_logged)
+			return $cached;
+
+		try
+		{
+			$viewer = $SQL->query('SELECT type, page_access FROM accounts WHERE id=' . (int) $account_logged->getId() . ' LIMIT 1')->fetch();
+			if($viewer && ((int) $viewer['type'] >= 4 || (int) $viewer['page_access'] >= 100))
+				$cached = true;
+		}
+		catch(Exception $e)
+		{
+			$cached = false;
+		}
+		return $cached;
+	}
+}
+
+if(!function_exists('otserver_fetch_online_players'))
+{
+	function otserver_fetch_online_players($SQL, $orderby = 'name', $includeSamples = false)
+	{
+		if(!$SQL)
+			return array();
+
+		$allowedOrder = array('name', 'level', 'vocation');
+		if(!in_array($orderby, $allowedOrder, true))
+			$orderby = 'name';
+
+		$whereSample = '';
+		if(!$includeSamples)
+		{
+			$sampleLower = strtolower(otserver_get_sample_account_name());
+			$whereSample = ' AND LOWER(' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ') NOT LIKE \'%sample%\''
+				. ' AND LOWER(' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('name') . ') != ' . $SQL->quote($sampleLower);
+		}
+
+		$sql = 'SELECT '
+			. $SQL->tableName('accounts') . '.' . $SQL->fieldName('flag') . ', '
+			. $SQL->tableName('accounts') . '.' . $SQL->fieldName('name') . ' AS account_name, '
+			. $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', '
+			. $SQL->tableName('players') . '.' . $SQL->fieldName('vocation') . ', '
+			. $SQL->tableName('players') . '.' . $SQL->fieldName('level') . ', '
+			. $SQL->tableName('players') . '.' . $SQL->fieldName('skull')
+			. ' FROM ' . $SQL->tableName('accounts')
+			. ' INNER JOIN ' . $SQL->tableName('players')
+			. ' ON ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players') . '.' . $SQL->fieldName('account_id')
+			. ' INNER JOIN ' . $SQL->tableName('players_online')
+			. ' ON ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players_online') . '.' . $SQL->fieldName('player_id')
+			. ' WHERE 1=1' . $whereSample
+			. ' ORDER BY ' . $SQL->tableName('players') . '.' . $SQL->fieldName($orderby);
+
+		return $SQL->query($sql)->fetchAll();
+	}
+}
+
+if(!function_exists('otserver_count_online_players'))
+{
+	function otserver_count_online_players($SQL, $includeSamples = false)
+	{
+		if(!$SQL)
+			return null;
+
+		$whereSample = '';
+		if(!$includeSamples)
+		{
+			$sampleLower = strtolower(otserver_get_sample_account_name());
+			$whereSample = ' AND LOWER(' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ') NOT LIKE \'%sample%\''
+				. ' AND LOWER(' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('name') . ') != ' . $SQL->quote($sampleLower);
+		}
+
+		try
+		{
+			$sql = 'SELECT COUNT(*) AS total'
+				. ' FROM ' . $SQL->tableName('players_online')
+				. ' INNER JOIN ' . $SQL->tableName('players')
+				. ' ON ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players_online') . '.' . $SQL->fieldName('player_id')
+				. ' INNER JOIN ' . $SQL->tableName('accounts')
+				. ' ON ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players') . '.' . $SQL->fieldName('account_id')
+				. ' WHERE 1=1' . $whereSample;
+			$row = $SQL->query($sql)->fetch();
+			return $row ? (int) $row['total'] : 0;
+		}
+		catch(Exception $e)
+		{
+			return null;
+		}
+	}
+}
+
 // we don't want to count AJAX scripts/guild images as page views, we also don't need status
 if(!ONLY_PAGE)
 {
@@ -375,6 +485,21 @@ if(!ONLY_PAGE)
 			@fclose($lockHandle);
 		}
 	}
+
+	// Keep online player count synchronized in real time with players_online (same filter as whoisonline)
+	$isServerOnlineNow = isset($config['status']['serverStatus_online']) && (int) $config['status']['serverStatus_online'] === 1;
+	if($isServerOnlineNow)
+	{
+		$canViewSamples = otserver_can_view_sample_players($SQL, $logged, $account_logged);
+		$realOnlineCount = otserver_count_online_players($SQL, $canViewSamples);
+		if($realOnlineCount !== null)
+			$config['status']['serverStatus_players'] = $realOnlineCount;
+	}
+	else
+	{
+		$config['status']['serverStatus_players'] = 0;
+	}
+
 	//PAGE VIEWS COUNTER
 	$views_counter = "cache/DONT_EDIT_usercounter.txt";
 	if(!is_writable($views_counter))

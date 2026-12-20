@@ -110,10 +110,20 @@ UI.Separator()
 --- add callback (optional)
 --- optionals should be addionaly sandboxed (if true then end)
 
-addItem("rope", "Rope Item", 9596, leftPanel, "This item will be used in various bot related scripts as default rope item.")
-addItem("shovel", "Shovel Item", 9596, leftPanel, "This item will be used in various bot related scripts as default shovel item.")
-addItem("machete", "Machete Item", 9596, leftPanel, "This item will be used in various bot related scripts as default machete item.")
-addItem("scythe", "Scythe Item", 9596, leftPanel, "This item will be used in various bot related scripts as default scythe item.")
+local isWsadWalkingEnabled = function()
+  if modules.game_console and modules.game_console.isEnabledWASD then
+    return modules.game_console.isEnabledWASD()
+  end
+  if modules.game_walking and modules.game_walking.wsadWalking ~= nil then
+    return modules.game_walking.wsadWalking
+  end
+  return false
+end
+
+addItem("rope", "Rope Item", 3003, leftPanel, "Client ID for default rope item (3003 = Rope / Server ID 2120). Falls back automatically to other ropes/multi-tools.")
+addItem("shovel", "Shovel Item", 3457, leftPanel, "Client ID for default shovel item (3457 = Shovel / Server ID 2554). Falls back automatically to other shovels/multi-tools.")
+addItem("machete", "Machete Item", 3308, leftPanel, "Client ID for default machete item (3308 = Machete / Server ID 2420). Falls back automatically to other machetes/multi-tools.")
+addItem("scythe", "Scythe Item", 3453, leftPanel, "Client ID for default scythe item (3453 = Scythe / Server ID 2550). Falls back automatically to other scythes/multi-tools.")
 addCheckBox("pathfinding", "CaveBot Pathfinding", true, leftPanel, "Cavebot will automatically search for first reachable waypoint after missing 10 goto's.")
 addScrollBar("talkDelay", "Global NPC Talk Delay", 0, 2000, 1000, leftPanel, "Breaks between each talk action in cavebot (time in miliseconds).")
 addScrollBar("looting", "Max Loot Distance", 0, 50, 40, leftPanel, "Every loot corpse futher than set distance (in sqm) will be ignored and forgotten.")
@@ -180,11 +190,33 @@ if true then
   local macheteId = { 2130, 3696 }
   local scytheId = { 3653 }
 
+  local shovelFallbacks = { 3457, 5710, 9596, 9594, 9598 }
+  local ropeFallbacks = { 3003, 646, 9596, 9594, 9598 }
+  local macheteFallbacks = { 3308, 3330, 9596, 9594, 9598 }
+  local scytheFallbacks = { 3453, 9596, 9594, 9598 }
+
+  local function useToolWithFallback(primaryId, fallbacks, target)
+    local chosen = tonumber(primaryId)
+    if chosen and chosen >= 100 and findItem(chosen) then
+      useWith(chosen, target)
+      return
+    end
+    for _, fallbackId in ipairs(fallbacks) do
+      if fallbackId ~= chosen and findItem(fallbackId) then
+        useWith(fallbackId, target)
+        return
+      end
+    end
+    if chosen and chosen >= 100 then
+      useWith(chosen, target)
+    end
+  end
+
   setDefaultTab("Tools")
   -- script
   if settings.useAll and settings.useAll:len() > 0 then
     hotkey(settings.useAll, function()
-        if not modules.game_walking.wsadWalking then return end
+        if not isWsadWalkingEnabled() then return end
         for _, tile in pairs(g_map.getTiles(posz())) do
             if distanceFromPlayer(tile:getPosition()) < 2 then
                 for _, item in pairs(tile:getItems()) do
@@ -193,16 +225,16 @@ if true then
                         use(item)
                         return
                     elseif table.find(shovelId, item:getId()) then
-                        useWith(settings.shovel, item)
+                        useToolWithFallback(settings.shovel, shovelFallbacks, item)
                         return
                     elseif table.find(ropeId, item:getId()) then
-                        useWith(settings.rope, item) 
+                        useToolWithFallback(settings.rope, ropeFallbacks, item)
                         return
                     elseif table.find(macheteId, item:getId()) then
-                        useWith(settings.machete, item)
+                        useToolWithFallback(settings.machete, macheteFallbacks, item)
                         return
                     elseif table.find(scytheId, item:getId()) then
-                        useWith(settings.scythe, item)
+                        useToolWithFallback(settings.scythe, scytheFallbacks, item)
                         return
                     end
                 end
@@ -223,7 +255,7 @@ if true then
       return
     end
     local timer = 0
-    if thing:getId() == 2129 then -- mwall id
+    if thing:getId() == 2129 or thing:getId() == 2128 then -- mwall id
       timer = 20000 -- mwall time
     elseif thing:getId() == 2130 then -- wg id
       timer = 45000 -- wg time
@@ -342,7 +374,7 @@ if true then
   end
 
   onKeyPress(function(keys)
-    local wsadWalking = modules.game_walking.wsadWalking
+    local wsadWalking = isWsadWalkingEnabled()
     if not settings.autoOpenDoors then return end
     local pos = player:getPosition()
     if keys == 'Up' or (wsadWalking and keys == 'W') then
@@ -482,7 +514,7 @@ if true then
   end)
 
   onKeyDown(function(keys)
-    local wsadWalking = modules.game_walking.wsadWalking
+    local wsadWalking = isWsadWalkingEnabled()
     if not wsadWalking then return end
     if not settings.holdMwall then return end
     if m.isOff() then return end
@@ -505,7 +537,7 @@ if true then
   end)
 
   onKeyPress(function(keys)
-    local wsadWalking = modules.game_walking.wsadWalking
+    local wsadWalking = isWsadWalkingEnabled()
     if not wsadWalking then return end
     if not settings.holdMwall then return end
     if m.isOff() then return end
