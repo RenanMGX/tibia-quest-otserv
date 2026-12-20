@@ -211,5 +211,13 @@ foreach($commands as $command)
 
 if($visible_count === 0)
 	$main_content .= '<tr bgcolor="' . $config['site']['lightborder'] . '"><td colspan="3">Nenhum comando disponível foi encontrado.</td></tr>';
-$main_content .= '</table>';
+$main_content .= '</table><br>
+<table border="0" cellspacing="1" cellpadding="4" width="100%">
+	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white" colspan="3"><b>House Spells (Magias Essenciais de Casa)</b></td></tr>
+	<tr bgcolor="' . $config['site']['vdarkborder'] . '"><td class="white" width="24%"><b>Magia / Atalho</b></td><td class="white" width="18%"><b>Uso</b></td><td class="white"><b>O que faz</b></td></tr>
+	<tr bgcolor="' . $config['site']['lightborder'] . '"><td><b>aleta sio</b> / <code>!aletasio</code></td><td>Dono / Sub-dono</td><td>Abre e edita a lista de convidados com permissão para entrar na house.</td></tr>
+	<tr bgcolor="' . $config['site']['darkborder'] . '"><td><b>aleta som</b> / <code>!aletasom</code></td><td>Dono</td><td>Abre e edita a lista de sub-donos da house.</td></tr>
+	<tr bgcolor="' . $config['site']['lightborder'] . '"><td><b>aleta grav</b> / <code>!aletagrav</code></td><td>Olhando p/ porta</td><td>Edita a lista de quem pode abrir a porta imediatamente à sua frente.</td></tr>
+	<tr bgcolor="' . $config['site']['darkborder'] . '"><td><b>alana sio [nome]</b> / <code>!alanasio</code></td><td>Convidado / Dono</td><td>Expulsa o jogador informado da house (aceita nomes compostos sem aspas) ou teleporta você para fora se usado sem nome.</td></tr>
+</table>';
 ?>

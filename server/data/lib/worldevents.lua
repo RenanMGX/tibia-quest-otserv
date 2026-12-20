@@ -77,7 +77,7 @@ function WorldEvents.runLottery()
 	end
 
 	Game.broadcastMessage(
-		string.format("[LOTERIA ONLINE] %s foi sorteado(a) entre %d jogadores (%s) e tem 3 minutos para confirmar com !confirmar!", winner:getName(), #candidates, prizeName),
+		string.format("[LOTERIA ONLINE] %s foi sorteado(a) entre %d jogadores (%s) e tem 3 minutos para confirmar na tela!", winner:getName(), #candidates, prizeName),
 		MESSAGE_STATUS_WARNING
 	)
 	return true

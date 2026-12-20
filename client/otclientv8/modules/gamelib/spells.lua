@@ -530,6 +530,7 @@ function Spells.getSpellProfileByWords(words)
 end
 
 function Spells.getSpellProfileByName(spellName)
+  if type(spellName) ~= 'string' then return nil end
   for profile,data in pairs(SpellInfo) do
     if table.findbykey(data, spellName:trim(), true) then
       return profile
@@ -710,6 +711,9 @@ function Spells.requestSuperPromoSync()
   if not g_game or not g_game.isOnline() then
     return
   end
+  if not g_game.getLocalPlayer() then
+    return
+  end
   local protocolGame = g_game.getProtocolGame()
   if protocolGame and protocolGame.sendExtendedOpcode then
     local mod = modules and modules.game_superpromotion
@@ -761,10 +765,7 @@ if g_game then
       superPromoState = { vocationId = 0, superId = 0, name = '' }
       scheduleEvent(function()
         Spells.requestSuperPromoSync()
-      end, 250)
-      scheduleEvent(function()
-        Spells.requestSuperPromoSync()
-      end, 1200)
+      end, 2500)
     end,
     onGameEnd = function()
       superPromoState = { vocationId = 0, superId = 0, name = '' }

@@ -1,4 +1,9 @@
 local OPCODE_AUTOLOOT = 52
+local COIN_ITEM_IDS = {
+  [2148] = true, -- gold coin
+  [2152] = true, -- platinum coin
+  [2160] = true  -- crystal coin
+}
 
 local autoLootWindow = nil
 local limitWindow = nil
@@ -15,6 +20,18 @@ local currentTab = 'list'
 local currentCategoryIndex = 1
 local editingLimitItemId = nil
 local chunkBuffers = {}
+local stateListeners = {}
+
+local function notifyStateListeners()
+  for _, cb in pairs(stateListeners) do
+    if type(cb) == 'function' then
+      local ok, err = pcall(cb, currentState)
+      if not ok and g_logger and g_logger.error then
+        g_logger.error('[AutoLoot] listener error: ' .. tostring(err))
+      end
+    end
+  end
+end
 
 local function sendPayload(tbl)
   if not g_game.isOnline() then
@@ -381,6 +398,7 @@ local function handleDecodedMessage(data)
     end
     show(true)
     renderAll()
+    notifyStateListeners()
     if currentTab == 'backpack' then
       requestBackpack()
     elseif currentTab == 'categories' and not cachedCategories then
@@ -397,6 +415,7 @@ local function handleDecodedMessage(data)
       loadingBackpack = false
     end
     renderAll()
+    notifyStateListeners()
   elseif data.action == 'backpack' then
     cachedBackpack = data.backpack or {}
     loadingBackpack = false
@@ -484,7 +503,7 @@ local function onGameStart()
   loadingBackpack = false
   loadingCategories = false
   loadingSearch = false
-  sendPayload({ action = 'hello' })
+  sendPayload({ action = 'refresh' })
 end
 
 local function onGameEnd()
@@ -499,6 +518,7 @@ local function onGameEnd()
   loadingCategories = false
   loadingSearch = false
   chunkBuffers = {}
+  notifyStateListeners()
 end
 
 function init()
@@ -562,7 +582,6 @@ function show(skipRequest)
   if not autoLootWindow then return end
   autoLootWindow:show()
   autoLootWindow:raise()
-  autoLootWindow:focus()
   if topMenuButton then
     topMenuButton:setOn(true)
   end
@@ -599,10 +618,6 @@ function selectTab(tabName)
   updateTabButtons()
   if currentTab == 'search' then
     renderSearchTab()
-    local searchInput = autoLootWindow and autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
-    if searchInput then
-      searchInput:focus()
-    end
   elseif currentTab == 'backpack' then
     requestBackpack()
     renderBackpackTab()
@@ -673,8 +688,6 @@ function openLimitWindow(entry)
   input:setText(lim > 0 and tostring(lim) or '')
   limitWindow:show()
   limitWindow:raise()
-  limitWindow:focus()
-  input:focus()
 end
 
 function closeLimitWindow()
@@ -695,4 +708,94 @@ function clearLimitFromDialog()
   if not editingLimitItemId then return end
   sendPayload({ action = 'setLimit', itemId = editingLimitItemId, limit = 0 })
   closeLimitWindow()
+end
+
+function isCoinItem(itemId)
+  local id = tonumber(itemId)
+  return id ~= nil and COIN_ITEM_IDS[id] == true
+end
+
+function isStateLoaded()
+  return currentState ~= nil
+end
+
+function isGoldEnabled()
+  return currentState ~= nil and currentState.gold == true
+end
+
+function hasItem(itemId)
+  local id = tonumber(itemId)
+  if not id or id <= 0 then
+    return false
+  end
+  if COIN_ITEM_IDS[id] then
+    return isGoldEnabled()
+  end
+  if currentState and currentState.items then
+    for _, entry in ipairs(currentState.items) do
+      if entry and tonumber(entry.id) == id then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+function addItem(itemId)
+  local id = tonumber(itemId)
+  if not id or id <= 0 or not g_game.isOnline() then
+    return false
+  end
+  if COIN_ITEM_IDS[id] then
+    if not isGoldEnabled() then
+      sendPayload({ action = 'toggle', target = 'gold' })
+    end
+    return true
+  end
+  sendPayload({ action = 'add', itemId = id })
+  return true
+end
+
+function removeItem(itemId)
+  local id = tonumber(itemId)
+  if not id or id <= 0 or not g_game.isOnline() then
+    return false
+  end
+  if COIN_ITEM_IDS[id] then
+    if isGoldEnabled() then
+      sendPayload({ action = 'toggle', target = 'gold' })
+    end
+    return true
+  end
+  sendPayload({ action = 'remove', itemId = id })
+  return true
+end
+
+function toggleItem(itemId)
+  local id = tonumber(itemId)
+  if not id or id <= 0 or not g_game.isOnline() then
+    return false
+  end
+  if hasItem(id) then
+    return removeItem(id)
+  end
+  return addItem(id)
+end
+
+function syncState()
+  if g_game.isOnline() then
+    sendPayload({ action = 'refresh' })
+  end
+end
+
+function registerListener(id, cb)
+  if id and type(cb) == 'function' then
+    stateListeners[id] = cb
+  end
+end
+
+function unregisterListener(id)
+  if id then
+    stateListeners[id] = nil
+  end
 end

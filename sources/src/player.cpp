@@ -1338,16 +1338,15 @@ void Player::onCreatureMove(Creature* creature, const Tile* newTile, const Posit
 		}
 	}
 
-	// close modal windows
+	// close offline training modal on move; keep script/anti-AFK modals valid while moving or botting
 	if (!modalWindows.empty()) {
-		// TODO: This shouldn't be hardcoded
 		for (uint32_t modalWindowId : modalWindows) {
 			if (modalWindowId == std::numeric_limits<uint32_t>::max()) {
 				sendTextMessage(MESSAGE_EVENT_ADVANCE, "Offline training aborted.");
 				break;
 			}
 		}
-		modalWindows.clear();
+		modalWindows.remove(std::numeric_limits<uint32_t>::max());
 	}
 
 	// leave market

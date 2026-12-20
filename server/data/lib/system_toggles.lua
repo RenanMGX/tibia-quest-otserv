@@ -5,6 +5,7 @@ SystemToggles.defaults = {
 	reward_chest = true,
 	daily_reward = true,
 	task_system = true,
+	progression_contracts = true,
 	party_finder = true,
 	coin_converter = true,
 	online_lottery = true,
@@ -144,7 +145,7 @@ local function handleTriggerPlayerEvent(payload, requestedBy)
 
 		if doBroadcast then
 			Game.broadcastMessage(
-				string.format('[LOTERIA ONLINE] %s foi sorteado(a) (%s) e tem 3 minutos para confirmar com !confirmar!', target:getName(), prizeName),
+				string.format('[LOTERIA ONLINE] %s foi sorteado(a) (%s) e tem 3 minutos para confirmar na tela!', target:getName(), prizeName),
 				MESSAGE_STATUS_WARNING
 			)
 		end

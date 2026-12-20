@@ -1,3 +1,4 @@
 client/source/Tibia.spr filter=lfs diff=lfs merge=lfs -text
 *.otbm filter=lfs diff=lfs merge=lfs -text
 *.spr filter=lfs diff=lfs merge=lfs -text
+*.sh text eol=lf

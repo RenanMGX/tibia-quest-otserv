@@ -294,6 +294,7 @@ function PartyFinder.requestJoin(viewer, targetGuid)
 end
 
 function PartyFinder.openMainWindow(player)
+	if ServerModals and ServerModals.isClient(player) then return ServerModals.openTab(player, "lfg") end
 	local guid = player:getGuid()
 	local filterMode = PartyFinder.viewerFilters[guid] or "ALL"
 	local listings = PartyFinder.getSortedListings(player, filterMode)

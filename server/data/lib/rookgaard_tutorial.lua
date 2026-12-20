@@ -150,6 +150,7 @@ RookgaardTutorial.topics = {
 }
 
 function RookgaardTutorial.openMenu(player)
+	if ServerModals and ServerModals.isClient(player) then return ServerModals.openTab(player, "tutorial") end
 	if not player then
 		return false
 	end

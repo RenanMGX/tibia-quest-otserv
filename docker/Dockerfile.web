@@ -34,7 +34,7 @@ RUN printf '[supervisord]\nnodaemon=true\nlogfile=/var/log/supervisor/supervisor
 
 COPY docker/web/entrypoint.sh /entrypoint.sh
 COPY docker/web/setup_sample_account.php /setup_sample_account.php
-RUN chmod +x /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 WORKDIR /var/www/html
 

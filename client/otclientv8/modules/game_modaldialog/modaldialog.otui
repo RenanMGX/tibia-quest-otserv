@@ -33,6 +33,7 @@ ModalButton < Button
   margin-top: 2
   margin-bottom: 2
   margin-left: 2
+  focusable: false
 
   $pressed:
     text-offset: 0 0
@@ -40,6 +41,9 @@ ModalButton < Button
 ModalDialog < MainWindow
   id: modalDialog
   size: 280 97
+  focusable: false
+  auto-focus: none
+  draggable: true
   &minimumWidth: 300
   &maximumWidth: 600
   &minimumChoices: 4

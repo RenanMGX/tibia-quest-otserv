@@ -1,0 +1,588 @@
+SmTabButton < Button
+  width: 118
+  height: 24
+  margin-right: 4
+  focusable: false
+  $on:
+    color: #fbbf24
+
+SmSummaryCard < Panel
+  height: 64
+  background-color: #16181c
+  border: 1 #334155
+  margin-bottom: 6
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: actionBtn.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: line1Label
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: actionBtn.left
+    margin-top: 2
+    margin-right: 8
+    height: 15
+    color: #6ee7b7
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: line2Label
+    anchors.top: line1Label.bottom
+    anchors.left: parent.left
+    anchors.right: actionBtn.left
+    margin-top: 2
+    margin-right: 8
+    height: 15
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+  Button
+    id: actionBtn
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 138
+    height: 26
+    focusable: false
+
+SmDayRow < Panel
+  height: 46
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 4
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: badgeLabel.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: descLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: badgeLabel.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: badgeLabel
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 108
+    height: 16
+    text-align: right
+    font: verdana-11px-rounded
+    focusable: false
+
+SmLfgControls < Panel
+  height: 108
+  background-color: #16181c
+  border: 1 #334155
+  margin-bottom: 6
+  padding: 6
+  focusable: false
+
+  Label
+    id: infoLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: removeBtn.left
+    margin-right: 6
+    height: 16
+    color: #6ee7b7
+    font: verdana-11px-rounded
+    focusable: false
+
+  Button
+    id: filterBtn
+    anchors.right: removeBtn.left
+    anchors.top: parent.top
+    margin-right: 5
+    width: 120
+    height: 20
+    focusable: false
+
+  Button
+    id: removeBtn
+    anchors.right: parent.right
+    anchors.top: parent.top
+    width: 118
+    height: 20
+    !text: tr('Remover Anúncio')
+    focusable: false
+
+  Panel
+    id: presetsRow
+    anchors.top: filterBtn.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 22
+    focusable: false
+    layout:
+      type: horizontalBox
+
+  Label
+    id: customLbl
+    anchors.top: presetsRow.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    width: 90
+    height: 20
+    text: Personalizar:
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+  TextEdit
+    id: activityInput
+    anchors.top: presetsRow.bottom
+    anchors.left: customLbl.right
+    margin-top: 6
+    margin-left: 4
+    width: 104
+    height: 20
+    text: Hunt
+
+  TextEdit
+    id: wantedInput
+    anchors.top: presetsRow.bottom
+    anchors.left: activityInput.right
+    margin-top: 6
+    margin-left: 4
+    width: 82
+    height: 20
+    text: ED/MS
+
+  TextEdit
+    id: noteInput
+    anchors.top: presetsRow.bottom
+    anchors.left: wantedInput.right
+    anchors.right: publishBtn.left
+    margin-top: 6
+    margin-left: 4
+    margin-right: 5
+    height: 20
+
+  Button
+    id: publishBtn
+    anchors.top: presetsRow.bottom
+    anchors.right: parent.right
+    margin-top: 6
+    width: 92
+    height: 20
+    !text: tr('Publicar')
+    focusable: false
+
+  CheckBox
+    id: shareXpCheck
+    anchors.top: activityInput.bottom
+    anchors.left: parent.left
+    margin-top: 5
+    width: 240
+    height: 16
+    !text: tr('Priorizar Shared Experience (+bônus party)')
+    checked: true
+    focusable: false
+
+SmLfgRow < Panel
+  height: 58
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 5
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: joinBtn.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: metaLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: joinBtn.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: noteLabel
+    anchors.top: metaLabel.bottom
+    anchors.left: parent.left
+    anchors.right: joinBtn.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+  Button
+    id: joinBtn
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 112
+    height: 24
+    focusable: false
+
+SmShopRow < Panel
+  height: 56
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 5
+  padding: 6
+  focusable: false
+
+  UIItem
+    id: itemPreview
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 34 34
+    virtual: true
+    focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: itemPreview.right
+    anchors.right: buyBtn.left
+    margin-left: 8
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: descLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: itemPreview.right
+    anchors.right: buyBtn.left
+    margin-top: 3
+    margin-left: 8
+    margin-right: 8
+    height: 15
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+  Button
+    id: buyBtn
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 114
+    height: 24
+    focusable: false
+
+SmCommandSearch < Panel
+  height: 36
+  background-color: #16181c
+  border: 1 #334155
+  margin-bottom: 6
+  padding: 6
+  focusable: false
+
+  Label
+    id: infoLabel
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    width: 240
+    height: 16
+    color: #6ee7b7
+    font: verdana-11px-rounded
+    focusable: false
+
+  TextEdit
+    id: searchInput
+    anchors.left: infoLabel.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    height: 22
+
+SmCommandRow < Panel
+  height: 46
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 4
+  padding: 6
+  focusable: false
+
+  Label
+    id: wordLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: roleLabel.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: roleLabel
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 120
+    height: 16
+    text-align: right
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: descLabel
+    anchors.top: wordLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+SmTopicBtn < Button
+  width: 142
+  height: 22
+  margin-right: 4
+  font: verdana-11px-rounded
+  focusable: false
+  $on:
+    color: #fbbf24
+
+SmGuideCard < Panel
+  height: 260
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-top: 5
+  padding: 8
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 18
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: bodyLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 6
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    text-wrap: true
+    focusable: false
+
+ServerModalsWindow < MainWindow
+  id: serverModalsWindow
+  visible: false
+  visible: false
+  !text: tr('Central do Servidor')
+  size: 660 510
+  focusable: false
+  auto-focus: none
+  draggable: true
+  @onEscape: modules.game_servermodals.hide()
+
+  Panel
+    id: topInfoBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 4
+    focusable: false
+
+    Label
+      id: sectionLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: Central Integrada: Daily, Party Finder, Event Shop, Comandos & Guia
+      color: #6ee7b7
+      font: verdana-11px-rounded
+      focusable: false
+
+    Label
+      id: hintRightLabel
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      text: Modo Bot-Safe Ativo
+      color: #93c5fd
+      font: verdana-11px-rounded
+      focusable: false
+
+  Label
+    id: feedbackLabel
+    anchors.top: topInfoBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 18
+    text: Use as abas abaixo ou digite !daily, !lfg, !eventshop, !comandos ou !tutorial.
+    color: #93c5fd
+    text-align: center
+    font: verdana-11px-rounded
+    focusable: false
+
+  Panel
+    id: tabBar
+    anchors.top: feedbackLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 26
+    focusable: false
+    layout:
+      type: horizontalBox
+
+    SmTabButton
+      id: tabDailyBtn
+      !text: tr('Daily Reward')
+      @onClick: modules.game_servermodals.selectTab('daily')
+
+    SmTabButton
+      id: tabLfgBtn
+      !text: tr('Party Finder')
+      @onClick: modules.game_servermodals.selectTab('lfg')
+
+    SmTabButton
+      id: tabShopBtn
+      !text: tr('Event Shop')
+      @onClick: modules.game_servermodals.selectTab('eventshop')
+
+    SmTabButton
+      id: tabCommandsBtn
+      !text: tr('Comandos')
+      @onClick: modules.game_servermodals.selectTab('commands')
+
+    SmTabButton
+      id: tabTutorialBtn
+      !text: tr('Guia Inicial')
+      @onClick: modules.game_servermodals.selectTab('tutorial')
+
+  HorizontalSeparator
+    id: tabSep
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+
+  ScrollablePanel
+    id: listScroll
+    anchors.top: tabSep.bottom
+    anchors.left: parent.left
+    anchors.right: listScrollBar.left
+    anchors.bottom: bottomSep.top
+    margin-top: 6
+    margin-right: 5
+    margin-bottom: 6
+    background-color: #111317
+    border: 1 #2d3138
+    padding: 6
+    focusable: false
+    vertical-scrollbar: listScrollBar
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: listScrollBar
+    anchors.top: listScroll.top
+    anchors.bottom: listScroll.bottom
+    anchors.right: parent.right
+    width: 12
+    step: 28
+    pixels-scroll: true
+    focusable: false
+
+  HorizontalSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-bottom: 6
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 28
+    focusable: false
+
+    Label
+      id: statusBottomLabel
+      anchors.left: parent.left
+      anchors.right: refreshBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 8
+      text: Comandos: !daily | !lfg | !eventshop | !comandos | !tutorial
+      color: #94a3b8
+      font: verdana-11px-rounded
+      focusable: false
+
+    Button
+      id: refreshBtn
+      anchors.right: closeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      width: 90
+      height: 24
+      !text: tr('Atualizar')
+      focusable: false
+      @onClick: modules.game_servermodals.refresh()
+
+    Button
+      id: closeBtn
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 90
+      height: 24
+      !text: tr('Fechar')
+      focusable: false
+      @onClick: modules.game_servermodals.hide()

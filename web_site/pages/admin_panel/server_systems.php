@@ -32,7 +32,12 @@ $featureCatalog = array(
 	'task_system' => array(
 		'name' => 'Task System com Contador',
 		'cmd' => '!task',
-		'desc' => 'Missões de caça com contador na tela, Task Points, Ranks e Boss Points.'
+		'desc' => '34 missões de caça até Lv 400+ com XP dinâmico pelo stage, bônus de 1ª conclusão, Ranks e Bosses.'
+	),
+	'progression_contracts' => array(
+		'name' => 'Contratos Dinâmicos & Expedição Semanal',
+		'cmd' => '!contratos',
+		'desc' => '3 contratos diários com 1 reroll/dia e Expedição Semanal de 4 biomas (XP dinâmico + 1 Golden Token semanal).'
 	),
 	'party_finder' => array(
 		'name' => 'Party Finder / LFG',

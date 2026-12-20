@@ -2,6 +2,7 @@ SuperPromoTabButton < Button
   width: 176
   height: 24
   margin-right: 6
+  focusable: false
   $on:
     color: #fbbf24
 
@@ -341,7 +342,7 @@ SuperPromoCard < Panel
       anchors.left: parent.left
       anchors.right: spellsHint.left
       height: 15
-      !text: tr('Arsenal da AscensÃ£o (8 Magias)')
+      !text: tr('Arsenal da Ascensão (8 Magias)')
       color: #fbbf24
       font: verdana-11px-rounded
       phantom: true
@@ -394,6 +395,7 @@ SuperPromoCard < Panel
       width: 146
       height: 24
       !text: tr('Ver Ficha Completa')
+      focusable: false
 
     Button
       id: selectBtn
@@ -403,13 +405,17 @@ SuperPromoCard < Panel
       margin-left: 6
       height: 24
       !text: tr('Selecionar Classe')
+      focusable: false
       $on:
         color: #fbbf24
 
 SuperPromotionWindow < MainWindow
   id: superPromotionWindow
-  !text: tr('Super PromoÃ§Ã£o - Conselho da AscensÃ£o')
+  !text: tr('Super Promoção - Conselho da Ascensão')
   size: 720 530
+  focusable: false
+  auto-focus: none
+  draggable: true
   @onEscape: modules.game_superpromotion.hide()
 
   Panel
@@ -427,7 +433,7 @@ SuperPromotionWindow < MainWindow
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 4
-      text: AscensÃ£o DisponÃ­vel (Nv. 400+)
+      text: Ascensão Disponível (Nv. 400+)
       color: #6ee7b7
       font: verdana-11px-rounded
 
@@ -436,7 +442,7 @@ SuperPromotionWindow < MainWindow
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       margin-right: 4
-      text: Selecione 1 caminho (IrreversÃ­vel)
+      text: Selecione 1 caminho (Irreversível)
       color: #cbd5e1
       font: verdana-11px-rounded
 
@@ -464,17 +470,17 @@ SuperPromotionWindow < MainWindow
 
     SuperPromoTabButton
       id: tabCompareBtn
-      !text: tr('Comparar (2 OpÃ§Ãµes)')
+      !text: tr('Comparar (2 Opções)')
       @onClick: modules.game_superpromotion.selectTab('compare')
 
     SuperPromoTabButton
       id: tabClassABtn
-      !text: tr('Ficha: OpÃ§Ã£o A')
+      !text: tr('Ficha: Opção A')
       @onClick: modules.game_superpromotion.selectTab('classA')
 
     SuperPromoTabButton
       id: tabClassBBtn
-      !text: tr('Ficha: OpÃ§Ã£o B')
+      !text: tr('Ficha: Opção B')
       @onClick: modules.game_superpromotion.selectTab('classB')
 
   HorizontalSeparator
@@ -695,6 +701,7 @@ SuperPromotionWindow < MainWindow
           width: 150
           height: 20
           !text: tr('Selecionar Classe')
+          focusable: false
           $on:
             color: #fbbf24
 
@@ -763,7 +770,7 @@ SuperPromotionWindow < MainWindow
             anchors.left: parent.left
             anchors.right: parent.right
             height: 16
-            !text: tr('JURAMENTO DE ASCENSÃƒO DEFINITIVA')
+            !text: tr('JURAMENTO DE ASCENSÃO DEFINITIVA')
             color: #93c5fd
             font: verdana-11px-rounded
 
@@ -848,7 +855,7 @@ SuperPromotionWindow < MainWindow
         Label
           id: confirmWarnText
           anchors.fill: parent
-          !text: tr('ATENÃ‡ÃƒO: Escolha IRREVERSÃVEL! Ao confirmar, vocÃª assume esta Super Classe, desbloqueia suas 8 magias, poÃ§Ãµes exclusivas e desperta Afinidades Ocultas.')
+          !text: tr('ATENÇÃO: Escolha IRREVERSÍVEL! Ao confirmar, você assume esta Super Classe, desbloqueia suas 8 magias, poções exclusivas e desperta Afinidades Ocultas.')
           color: #fca5a5
           font: verdana-11px-rounded
           text-wrap: true
@@ -868,6 +875,7 @@ SuperPromotionWindow < MainWindow
       width: 96
       height: 24
       !text: tr('Cancelar')
+      focusable: false
       @onClick: modules.game_superpromotion.hide()
 
     Button
@@ -878,6 +886,7 @@ SuperPromotionWindow < MainWindow
       height: 24
       visible: false
       !text: tr('Voltar e Comparar')
+      focusable: false
       @onClick: modules.game_superpromotion.backToSelection()
 
     Label
@@ -899,6 +908,7 @@ SuperPromotionWindow < MainWindow
       height: 24
       enabled: false
       !text: tr('Revisar e Confirmar')
+      focusable: false
       @onClick: modules.game_superpromotion.openConfirmStep()
 
     Button
@@ -909,5 +919,6 @@ SuperPromotionWindow < MainWindow
       height: 24
       visible: false
       color: #fde68a
-      !text: tr('Confirmar AscensÃ£o')
+      !text: tr('Confirmar Ascensão')
+      focusable: false
       @onClick: modules.game_superpromotion.confirmSelection()

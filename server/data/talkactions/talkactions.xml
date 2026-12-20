@@ -25,6 +25,12 @@
 	<talkaction words="/rmc" separator=" " level="god" script="remove_creature_by_id.lua" description="Remove uma criatura próxima pelo seu ID numérico." />
 	<talkaction words="/rmcn" separator=" " level="god" script="remove_creature_by_name.lua" description="Remove uma criatura próxima pelo nome exato." />
 
+	<talkaction words="/additem" separator=" " level="god" script="staff_tools.lua" description="Entrega um item pelo nome ou ID a um jogador online (/additem jogador, item, qtd)." />
+	<talkaction words="/addmoney" separator=" " level="god" script="staff_tools.lua" description="Adiciona ou ajusta gold no banco de um jogador online (/addmoney jogador, valor)." />
+	<talkaction words="/addpoints" separator=" " level="god" script="staff_tools.lua" description="Concede Mastery Points (!points) a um jogador online (/addpoints jogador, qtd)." />
+	<talkaction words="/alladdons" separator=" " level="god" script="alladdons.lua" description="Libera todos os outfits e addons para um jogador online (ou você mesmo)." />
+	<talkaction words="/allmounts" separator=" " level="god" script="allmounts.lua" description="Libera todas as montarias para um jogador online (ou você mesmo)." />
+
 	<!-- Community Manager -->
 	<talkaction words="/clean" level="cm" script="clean.lua" description="Limpa itens soltos no chão de todo o mapa e informa a quantidade removida." />
 	<talkaction words="/save" level="cm" script="save.lua" description="Salva o estado atual do servidor imediatamente (ou agenda salvamentos periódicos em minutos)." />
@@ -33,6 +39,8 @@
 	<talkaction words="/hide" level="cm" script="hide.lua" description="Oculta ou exibe sua barra de vida/nome para outros jogadores." />
 	<talkaction words="/addsenior" separator=" " level="cm" script="add_senior.lua" description="Promove um Tutor online ao cargo de Senior Tutor." />
 	<talkaction words="/removesenior" separator=" " level="cm" script="remove_senior.lua" description="Rebaixa um Senior Tutor para Player." />
+
+	<talkaction words="/send" separator=" " level="cm" script="staff_tools.lua" description="Envia um jogador online ao templo de uma cidade (/send jogador, cidade)." />
 
 	<!-- Game Master -->
 	<talkaction words="/ban" separator=" " level="gm" script="ban.lua" description="Bane a conta de um jogador por motivo informado." />
@@ -56,6 +64,15 @@
 	<talkaction words="/raid" separator=" " level="gm" script="force_raid.lua" description="Inicia manualmente uma raid configurada pelo nome." />
 	<talkaction words="/hidewebsite" level="gm" script="hidewebsite.lua" description="Oculta ou exibe sua conta na página pública da equipe no site (não afeta o jogo)." />
 
+	<talkaction words="/check" separator=" " level="gm" script="staff_tools.lua" description="Exibe diagnóstico completo de um jogador online (banco, stamina, house, bless, IP)." />
+	<talkaction words="/baninfo" separator=" " level="gm" script="staff_tools.lua" description="Consulta se a conta de um jogador possui banimento ativo e o motivo." />
+	<talkaction words="/bc" separator=" " level="gm" script="broadcastcor.lua" description="Envia mensagem global colorida (/bc green|blue|orange|white|red, mensagem)." />
+	<talkaction words="/freeze" separator=" " level="gm" script="staff_tools.lua" description="Imobiliza temporariamente um jogador online para averiguação." />
+	<talkaction words="/unfreeze" separator=" " level="gm" script="staff_tools.lua" description="Libera o movimento de um jogador congelado por /freeze." />
+	<talkaction words="/heal" separator=" " level="gm" script="staff_tools.lua" description="Restaura HP/Mana e limpa condições negativas do alvo (ou de você mesmo)." />
+	<talkaction words="/speed" separator=" " level="gm" script="staff_tools.lua" description="Ajusta seu bônus temporário de velocidade para patrulha (/speed valor)." />
+	<talkaction words="/spy" separator=" " level="gm" script="staff_tools.lua" description="Inspeciona equipamentos e itens da mochila principal de um jogador online." />
+
 	<!-- Senior Tutor -->
 	<talkaction words="/addtutor" separator=" " level="seniortutor" script="add_tutor.lua" description="Promove um jogador normal online ao cargo de Tutor." />
 	<talkaction words="/removetutor" separator=" " level="seniortutor" script="remove_tutor.lua" description="Remove o cargo de Tutor de um personagem." />
@@ -65,6 +82,9 @@
 	<talkaction words="/unmute" separator=" " level="tutor" script="mute.lua" description="Remove o silenciamento de um jogador no canal Help (/unmute jogador)." />
 	<talkaction words="/mute2" separator=" " level="tutor" script="mute2.lua" description="Silencia um jogador no chat geral por tempo determinado (/mute2 jogador, minutos)." />
 	<talkaction words="/unmute2" separator=" " level="tutor" script="mute2.lua" description="Remove o silenciamento geral de um jogador (/unmute2 jogador)." />
+
+	<talkaction words="/mutelist" separator=" " level="tutor" script="staff_tools.lua" description="Lista jogadores online silenciados ou verifica o mute de um jogador específico." />
+	<talkaction words="/staff" level="tutor" script="staff_tools.lua" description="Lista os membros da equipe conectados no momento." />
 
 	<!-- Player -->
 	<talkaction words="!buyhouse" level="player" script="buyhouse.lua" description="Compra a house disponível à sua frente usando gold do banco/inventário." />
@@ -114,4 +134,23 @@
 	<talkaction words="!help" script="help_commands.lua" level="player" description="Atalho para abrir a janela de comandos disponíveis (!comandos)." />
 	<talkaction words="!players" script="online_list.lua" level="player" description="Abre uma janela com a lista de jogadores online para selecionar e copiar os nomes." />
 	<talkaction words="!onlinelist" script="online_list.lua" level="player" description="Atalho para abrir a lista selecionável de jogadores online (!players)." />
+	<talkaction words="!house" level="player" script="house_commands.lua" description="Mostra informações da sua house ou da house à sua frente e os comandos de gerenciamento." />
+	<talkaction words="!houseinfo" level="player" script="house_commands.lua" description="Atalho para consultar informações da house (!house)." />
+	<talkaction words="!aletasio" level="player" script="house_commands.lua" description="Abre a lista de convidados da house (atalho para aleta sio)." />
+	<talkaction words="!aletasom" level="player" script="house_commands.lua" description="Abre a lista de sub-donos da house (atalho para aleta som)." />
+	<talkaction words="!aletagrav" level="player" script="house_commands.lua" description="Abre a lista de acesso da porta à sua frente (atalho para aleta grav)." />
+	<talkaction words="!alanasio" separator=" " level="player" script="house_commands.lua" description="Expulsa um jogador da house ou a si mesmo (atalho para alana sio)." />
+	<talkaction words="!pz" level="player" script="pz.lua" description="Mostra quanto tempo falta para sair do bloqueio de combate (PZ Lock)." />
+	<talkaction words="!stamina" level="player" script="player_qol.lua" description="Exibe sua stamina atual, faixa de XP (1.5x/1.0x/0.5x) e limite máximo." />
+	<talkaction words="!share" level="player" script="player_qol.lua" description="Mostra sua faixa de nível para Shared XP e o status do bônus de vocações na party." />
+	<talkaction words="!guild" level="player" script="player_qol.lua" description="Mostra resumo da sua guilda (membros online, banco da guilda e rank)." />
+	<talkaction words="!guildinfo" level="player" script="player_qol.lua" description="Atalho para consultar o resumo da sua guilda (!guild)." />
+	<talkaction words="!vials" level="player" script="player_qol.lua" description="Recicla frascos vazios de poção da sua mochila enviando 5 gp por frasco ao banco." />
+	<talkaction words="!flask" level="player" script="player_qol.lua" description="Atalho para reciclar frascos vazios de poção (!vials)." />
+	<talkaction words="!bp" level="player" script="player_qol.lua" description="Compra uma backpack comum por 20 gp usando dinheiro da mochila ou do banco." />
+	<talkaction words="!backpack" level="player" script="player_qol.lua" description="Atalho para comprar uma backpack por 20 gp (!bp)." />
+	<talkaction words="!deathlist" separator=" " level="player" script="deathlist.lua" description="Exibe as últimas 10 mortes registradas de um personagem (!deathlist nome)." />
+	<talkaction words="!contratos" separator=" " level="player" script="progression.lua" description="Abre o painel de Contratos Diários e Expedição Semanal com XP dinâmica (!contratos, status, claim, reroll)." />
+	<talkaction words="!missoes" separator=" " level="player" script="progression.lua" description="Atalho para Contratos Diários e Expedição Semanal (!contratos)." />
+	<talkaction words="!expedicao" separator=" " level="player" script="progression.lua" description="Atalho para Contratos Diários e Expedição Semanal (!contratos)." />
 </talkactions>

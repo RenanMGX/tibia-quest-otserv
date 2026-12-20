@@ -199,6 +199,8 @@
 	<event type="extendedopcode" name="AutoLootOpcode" script="others/autoloot_opcode.lua" />
 	<event type="modalwindow" name="DailyRewardModal" script="others/dailyreward.lua" />
 	<event type="modalwindow" name="RewardConfirmModal" script="others/reward_confirm.lua" />
+	<event type="extendedopcode" name="RewardConfirmOpcode" script="others/reward_confirm.lua" />
+	<event type="logout" name="RewardConfirmLogout" script="others/reward_confirm.lua" />
 	<event type="kill" name="TaskSystemKill" script="others/tasksystem.lua" />
 	<event type="modalwindow" name="TaskSystemModal" script="others/tasksystem.lua" />
 	<event type="modalwindow" name="PartyFinderModal" script="others/partyfinder.lua" />
@@ -218,4 +220,14 @@
 	<event type="death" name="SuperPromoDeath" script="others/super_promotions.lua" />
 	<event type="extendedopcode" name="SuperPromoOpcode" script="others/super_promotions.lua" />
 	<event type="extendedopcode" name="HiddenPowersOpcode" script="others/hidden_powers_opcode.lua" />
+	<event type="extendedopcode" name="skillPoints_opcode" script="sp.lua" />
+	<event type="logout" name="skillPoints_logout" script="sp.lua" />
+	<event type="extendedopcode" name="TaskSystemOpcode" script="others/tasksystem.lua" />
+	<event type="logout" name="TaskSystemLogout" script="others/tasksystem.lua" />
+	<event type="kill" name="ProgressionKill" script="others/progression.lua" />
+	<event type="modalwindow" name="ProgressionModal" script="others/progression.lua" />
+	<event type="extendedopcode" name="ProgressionOpcode" script="others/progression.lua" />
+	<event type="logout" name="ProgressionLogout" script="others/progression.lua" />
+	<event type="extendedopcode" name="ServerModalsOpcode" script="others/server_modals.lua" />
+	<event type="logout" name="ServerModalsLogout" script="others/server_modals.lua" />
 </creaturescripts>

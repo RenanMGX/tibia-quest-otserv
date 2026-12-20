@@ -6,6 +6,9 @@ function onStartup()
 		SystemToggles.ensureSchema()
 		SystemToggles.reload()
 	end
+	if Progression then
+		Progression.ensureSchema()
+	end
 	if SeasonalEvents then
 		SeasonalEvents.ensureSchema()
 		SeasonalEvents.poll()

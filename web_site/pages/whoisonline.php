@@ -16,28 +16,8 @@ if(isset($_REQUEST['order']))
 		$orderby = 'vocation';
 }
 
-$players_online_data = $SQL->query('SELECT ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('flag') . ', ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('name') . ' AS account_name, ' . $SQL->tableName('players') . '.' . $SQL->fieldName('name') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('vocation') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('level') . ', ' . $SQL->tableName('players') . '.' . $SQL->fieldName('skull') . ' FROM ' . $SQL->tableName('accounts') . ', ' . $SQL->tableName('players') . ', ' . $SQL->tableName('players_online') . ' WHERE ' . $SQL->tableName('players') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players_online') . '.' . $SQL->fieldName('player_id') . ' AND ' . $SQL->tableName('accounts') . '.' . $SQL->fieldName('id') . ' = ' . $SQL->tableName('players') . '.' . $SQL->fieldName('account_id') . ' ORDER BY ' . $SQL->tableName('players') . '.' . $SQL->fieldName($orderby))->fetchAll();
-
-$sample_account_name = getenv('SAMPLE_ACCOUNT_NAME');
-if($sample_account_name === false || $sample_account_name === '')
-	$sample_account_name = 'otserver_templates';
-$can_view_samples = false;
-if($logged)
-{
-	$viewer = $SQL->query('SELECT type, page_access FROM accounts WHERE id=' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
-	if($viewer && ((int)$viewer['type'] >= 4 || (int)$viewer['page_access'] >= 100))
-		$can_view_samples = true;
-}
-if(!$can_view_samples)
-{
-	$filtered_online = array();
-	foreach($players_online_data as $online_player)
-	{
-		if(stripos($online_player['name'], 'Sample') === false && strcasecmp((string)$online_player['account_name'], $sample_account_name) !== 0)
-			$filtered_online[] = $online_player;
-	}
-	$players_online_data = $filtered_online;
-}
+$can_view_samples = otserver_can_view_sample_players($SQL, $logged, $account_logged);
+$players_online_data = otserver_fetch_online_players($SQL, $orderby, $can_view_samples);
 
 $number_of_players_online = 0;
 $vocations_online_count = array();

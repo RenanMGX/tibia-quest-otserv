@@ -1,6 +1,6 @@
 ItemSelectorWindow < MainWindow
   id: itemSelector
-  size: 260 120
+  size: 356 156
   !text: tr("Select item")
     
   Item
@@ -16,9 +16,9 @@ ItemSelectorWindow < MainWindow
     anchors.top: parent.top
     anchors.left: prev.right
     margin-top: 15
-    margin-left: 5
+    margin-left: 8
     padding-left: 5
-    width: 70
+    width: 84
     minimum: 0
     maximum: 999999
     focusable: true
@@ -28,16 +28,35 @@ ItemSelectorWindow < MainWindow
     anchors.left: prev.left
     anchors.right: prev.right
     text-align: center
-    !text: tr("Item ID")
+    !text: tr("Client ID (Bot)")
+
+  SpinBox
+    id: serverId
+    anchors.top: parent.top
+    anchors.left: itemId.right
+    margin-top: 15
+    margin-left: 8
+    padding-left: 5
+    width: 84
+    minimum: 0
+    maximum: 999999
+    focusable: true
+
+  Label
+    anchors.top: parent.top
+    anchors.left: prev.left
+    anchors.right: prev.right
+    text-align: center
+    !text: tr("Server ID (Site)")
 
   SpinBox
     id: itemCount
     anchors.top: parent.top
-    anchors.left: prev.right
+    anchors.left: serverId.right
     margin-top: 15
-    margin-left: 5
+    margin-left: 8
     padding-left: 5
-    width: 120
+    width: 90
     minimum: 1
     maximum: 100
     focusable: true
@@ -48,6 +67,18 @@ ItemSelectorWindow < MainWindow
     anchors.right: prev.right
     text-align: center
     !text: tr("Count / SubType")
+
+  Label
+    id: infoLabel
+    anchors.top: item.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 10
+    height: 18
+    text-align: center
+    font: verdana-11px-rounded
+    color: #93c5fd
+    text: Digite Client ID (Bot) ou Server ID (Site)
 
   Button
     id: clearButton

@@ -115,6 +115,7 @@ function HelpCommands.loadCommandsForRole(roleLevel)
 end
 
 function HelpCommands.openMenu(player)
+	if ServerModals and ServerModals.isClient(player) then return ServerModals.openTab(player, "commands") end
 	if not player then
 		return false
 	end

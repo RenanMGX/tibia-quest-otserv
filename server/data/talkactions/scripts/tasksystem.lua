@@ -34,7 +34,7 @@ function onSay(player, words, param)
 
 	local cleaned = string.trim(param or "")
 	if cleaned == "" then
-		TaskSystem.openWindow(player)
+		TaskSystem.openUI(player)
 		return false
 	end
 

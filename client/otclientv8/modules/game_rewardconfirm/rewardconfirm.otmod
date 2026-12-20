@@ -1,0 +1,8 @@
+Module
+  name: game_rewardconfirm
+  description: Janela dedicada de confirmacao Anti-AFK com contagem regressiva e envio direto por opcode
+  author: OTServer
+  sandboxed: true
+  scripts: [ rewardconfirm ]
+  @onLoad: init()
+  @onUnload: terminate()

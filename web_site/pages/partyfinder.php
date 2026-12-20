@@ -44,7 +44,7 @@ $main_content .= '
 	<tr bgcolor="' . $light . '">
 		<td><b>!lfg</b> ou <b>!party</b></td>
 		<td><code>!lfg</code></td>
-		<td>Abre o painel interativo do Party Finder com todos os anúncios ativos.</td>
+		<td>Abre o painel moderno (bot-safe) do Party Finder com todos os anúncios ativos, filtro por compatibilidade e criação rápida ou personalizada.</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
 		<td><b>!lfg add &lt;tipo&gt;, &lt;vocs&gt;, &lt;texto&gt;</b></td>

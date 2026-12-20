@@ -28,6 +28,7 @@ EventShop.config = {
 }
 
 function EventShop.openWindow(player)
+	if ServerModals and ServerModals.isClient(player) then return ServerModals.openTab(player, "eventshop") end
 	local tokens = player:getItemCount(EventShop.config.tokenId)
 	local header = string.format(
 		"Seus Golden Raid Tokens: %d\nSelecione o item que deseja trocar com seus tokens de evento:",

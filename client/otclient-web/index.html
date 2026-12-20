@@ -221,7 +221,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = "20261217a";
+    var WEB_ASSET_VER = "20261220d";
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -240,6 +240,24 @@
     var hiddenPowersAssets = {};
     var hiddenPowersFiles = ["hiddenpowers.otmod", "hiddenpowers.otui", "hiddenpowers.lua"];
     var hiddenPowersIconBytes = null;
+    var rewardConfirmAssets = {};
+    var rewardConfirmFiles = ["rewardconfirm.otmod", "rewardconfirm.otui", "rewardconfirm.lua"];
+    var dynamicUiModules = [
+      { id: "game_tasksystem", files: ["tasksystem.otmod", "tasksystem.otui", "tasksystem.lua"], assets: {} },
+      { id: "game_mastery", files: ["mastery.otmod", "mastery.otui", "mastery.lua"], assets: {} },
+      { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },
+      { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} }
+    ];
+    var itemSelectorAssets = {};
+    var itemSelectorFiles = ["itemselector.otmod", "itemselector.otui", "itemselector.lua", "items_id_map.tsv"];
+    var botOverlayAssets = {};
+    var botOverlayFiles = [
+      "functions/otserver_tools.lua",
+      "panels/waypoints.lua",
+      "default_configs/vBot_4.8/vBot/extras.lua",
+      "default_configs/vBot_4.8/cavebot/editor.lua",
+      "default_configs/cavebot_1.3/cavebot/editor.lua"
+    ];
     var defaultSpellsPngBytes = null;
     var retroUiFiles = [
       "window.png", "miniwindow.png", "button.png", "tabbutton_rounded.png",
@@ -605,6 +623,42 @@
               "    local hasUi = (mod and (not mod.isUiReady or mod.isUiReady())) and 'true' or 'false'",
               "    if pg and pg.sendExtendedOpcode then pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{\"action\":\"sync\",\"hasUi\":' .. hasUi .. '}') end",
               "end",
+              "function Spells.getSpellProfileByName(spellName)",
+              "    if type(spellName) ~= 'string' then return nil end",
+              "    local trimmed = spellName:trim()",
+              "    for profile, data in pairs(SpellInfo) do",
+              "        if data[trimmed] ~= nil then return profile end",
+              "    end",
+              "    return nil",
+              "end",
+              "function Spells.getClientId(spellName)",
+              "    local profile = Spells.getSpellProfileByName(spellName)",
+              "    local info = profile and SpellInfo[profile][spellName]",
+              "    if not info then return nil end",
+              "    local id = info.icon",
+              "    if not tonumber(id) and SpellIcons[id] then return SpellIcons[id][1] end",
+              "    return tonumber(id)",
+              "end",
+              "function Spells.getServerId(spellName)",
+              "    local profile = Spells.getSpellProfileByName(spellName)",
+              "    local info = profile and SpellInfo[profile][spellName]",
+              "    if not info then return nil end",
+              "    local id = info.icon",
+              "    if not tonumber(id) and SpellIcons[id] then return SpellIcons[id][2] end",
+              "    return tonumber(id)",
+              "end",
+              "function Spells.getSpellByName(name)",
+              "    local profile = Spells.getSpellProfileByName(name)",
+              "    if not profile then return nil end",
+              "    return SpellInfo[profile][name]",
+              "end",
+              "function Spells.requestSuperPromoSync()",
+              "    if not g_game or not g_game.isOnline() then return end",
+              "    if not g_game.getLocalPlayer or not g_game.getLocalPlayer() then return end",
+              "    local okPg, pg = pcall(g_game.getProtocolGame)",
+              "    if not okPg or not pg or not pg.sendExtendedOpcode then return end",
+              "    -- envio feito pelo modulo game_superpromotion (evita crash WASM)",
+              "end",
               "if Player then",
               "    function Player:getSuperVocationId() return (self == g_game.getLocalPlayer()) and (tonumber(_spState.superId) or 0) or 0 end",
               "    function Player:getSuperVocationName() return (self == g_game.getLocalPlayer() and _spState.name and #_spState.name > 0) and _spState.name or nil end",
@@ -635,7 +689,7 @@
               "end",
               "if g_game then",
               "    connect(g_game, {",
-              "        onGameStart = function() _spState = { vocationId = 0, superId = 0, name = '' }; scheduleEvent(function() Spells.requestSuperPromoSync() end, 250); scheduleEvent(function() Spells.requestSuperPromoSync() end, 1200) end,",
+              "        onGameStart = function() _spState = { vocationId = 0, superId = 0, name = '' }; end,",
               "        onGameEnd = function() _spState = { vocationId = 0, superId = 0, name = '' } end",
               "    })",
               "end"
@@ -1593,6 +1647,80 @@
       } catch (err) {
         console.warn("Failed to inject game_hiddenpowers module:", err);
       }
+
+      try {
+        if (rewardConfirmAssets["rewardconfirm.otmod"] && rewardConfirmAssets["rewardconfirm.otui"] && rewardConfirmAssets["rewardconfirm.lua"]) {
+          FS.mkdirTree("/modules/game_rewardconfirm");
+          rewardConfirmFiles.forEach(function(name) {
+            FS.writeFile("/modules/game_rewardconfirm/" + name, rewardConfirmAssets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imod5 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imod5.indexOf("game_rewardconfirm") === -1) {
+              if (imod5.indexOf("game_hiddenpowers") !== -1) {
+                imod5 = imod5.replace("- game_hiddenpowers", "- game_hiddenpowers\n    - game_rewardconfirm");
+              } else if (imod5.indexOf("game_superpromotion") !== -1) {
+                imod5 = imod5.replace("- game_superpromotion", "- game_superpromotion\n    - game_rewardconfirm");
+              } else {
+                imod5 = imod5.replace("- game_imbuing", "- game_imbuing\n    - game_rewardconfirm");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imod5);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_rewardconfirm module:", err);
+      }
+
+      dynamicUiModules.forEach(function(mod) {
+        try {
+          var allReady = mod.files.every(function(name) { return !!mod.assets[name]; });
+          if (!allReady) return;
+          FS.mkdirTree("/modules/" + mod.id);
+          mod.files.forEach(function(name) {
+            FS.writeFile("/modules/" + mod.id + "/" + name, mod.assets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imodDyn = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imodDyn.indexOf(mod.id) === -1) {
+              if (imodDyn.indexOf("- game_bot") !== -1) {
+                imodDyn = imodDyn.replace("- game_bot", "- " + mod.id + "\n    - game_bot");
+              } else {
+                imodDyn = imodDyn.replace("@onLoad:", "- " + mod.id + "\n  @onLoad:");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imodDyn);
+            }
+          }
+        } catch (err) {
+          console.warn("Failed to inject " + mod.id + " module:", err);
+        }
+      });
+
+      try {
+        if (itemSelectorAssets["itemselector.lua"] && itemSelectorAssets["itemselector.otui"]) {
+          FS.mkdirTree("/mods/game_itemselector");
+          itemSelectorFiles.forEach(function(name) {
+            if (itemSelectorAssets[name]) {
+              FS.writeFile("/mods/game_itemselector/" + name, itemSelectorAssets[name]);
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("Failed to inject game_itemselector module:", err);
+      }
+
+      try {
+        botOverlayFiles.forEach(function(rel) {
+          if (botOverlayAssets[rel]) {
+            var fullPath = "/mods/game_bot/" + rel;
+            var parentDir = fullPath.substring(0, fullPath.lastIndexOf("/"));
+            FS.mkdirTree(parentDir);
+            FS.writeFile(fullPath, botOverlayAssets[rel]);
+          }
+        });
+      } catch (err) {
+        console.warn("Failed to inject game_bot overlays:", err);
+      }
     }
 
     function startGame() {
@@ -1848,6 +1976,64 @@
               .catch(function() {})
           ])).then(function() {
             removeRunDependency("hiddenpowers_mod");
+          });
+        },
+        function() {
+          addRunDependency("rewardconfirm_mod");
+          Promise.all(rewardConfirmFiles.map(function(name) {
+            return fetch("modules/game_rewardconfirm/" + name + "?v=" + Date.now())
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) rewardConfirmAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("rewardconfirm_mod");
+          });
+        },
+        function() {
+          addRunDependency("dynamic_ui_mods");
+          var fetches = [];
+          dynamicUiModules.forEach(function(mod) {
+            mod.files.forEach(function(name) {
+              fetches.push(
+                fetch("modules/" + mod.id + "/" + name + "?v=" + WEB_ASSET_VER)
+                  .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+                  .then(function(buf) {
+                    if (buf) mod.assets[name] = new Uint8Array(buf);
+                  })
+                  .catch(function() {})
+              );
+            });
+          });
+          Promise.all(fetches).then(function() {
+            removeRunDependency("dynamic_ui_mods");
+          });
+        },
+        function() {
+          addRunDependency("itemselector_mod");
+          Promise.all(itemSelectorFiles.map(function(name) {
+            return fetch("mods/game_itemselector/" + name + "?v=" + WEB_ASSET_VER)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) itemSelectorAssets[name] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("itemselector_mod");
+          });
+        },
+        function() {
+          addRunDependency("bot_overlay_mod");
+          Promise.all(botOverlayFiles.map(function(rel) {
+            return fetch("mods/game_bot/" + rel + "?v=" + WEB_ASSET_VER)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) botOverlayAssets[rel] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("bot_overlay_mod");
           });
         },
         function() {
