@@ -221,7 +221,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = "20261220a";
+    var WEB_ASSET_VER = "20261220d";
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -242,6 +242,12 @@
     var hiddenPowersIconBytes = null;
     var rewardConfirmAssets = {};
     var rewardConfirmFiles = ["rewardconfirm.otmod", "rewardconfirm.otui", "rewardconfirm.lua"];
+    var dynamicUiModules = [
+      { id: "game_tasksystem", files: ["tasksystem.otmod", "tasksystem.otui", "tasksystem.lua"], assets: {} },
+      { id: "game_mastery", files: ["mastery.otmod", "mastery.otui", "mastery.lua"], assets: {} },
+      { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },
+      { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} }
+    ];
     var itemSelectorAssets = {};
     var itemSelectorFiles = ["itemselector.otmod", "itemselector.otui", "itemselector.lua", "items_id_map.tsv"];
     var botOverlayAssets = {};
@@ -1666,6 +1672,30 @@
         console.warn("Failed to inject game_rewardconfirm module:", err);
       }
 
+      dynamicUiModules.forEach(function(mod) {
+        try {
+          var allReady = mod.files.every(function(name) { return !!mod.assets[name]; });
+          if (!allReady) return;
+          FS.mkdirTree("/modules/" + mod.id);
+          mod.files.forEach(function(name) {
+            FS.writeFile("/modules/" + mod.id + "/" + name, mod.assets[name]);
+          });
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+            var imodDyn = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
+            if (imodDyn.indexOf(mod.id) === -1) {
+              if (imodDyn.indexOf("- game_bot") !== -1) {
+                imodDyn = imodDyn.replace("- game_bot", "- " + mod.id + "\n    - game_bot");
+              } else {
+                imodDyn = imodDyn.replace("@onLoad:", "- " + mod.id + "\n  @onLoad:");
+              }
+              FS.writeFile("/modules/game_interface/interface.otmod", imodDyn);
+            }
+          }
+        } catch (err) {
+          console.warn("Failed to inject " + mod.id + " module:", err);
+        }
+      });
+
       try {
         if (itemSelectorAssets["itemselector.lua"] && itemSelectorAssets["itemselector.otui"]) {
           FS.mkdirTree("/mods/game_itemselector");
@@ -1959,6 +1989,25 @@
               .catch(function() {});
           })).then(function() {
             removeRunDependency("rewardconfirm_mod");
+          });
+        },
+        function() {
+          addRunDependency("dynamic_ui_mods");
+          var fetches = [];
+          dynamicUiModules.forEach(function(mod) {
+            mod.files.forEach(function(name) {
+              fetches.push(
+                fetch("modules/" + mod.id + "/" + name + "?v=" + WEB_ASSET_VER)
+                  .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+                  .then(function(buf) {
+                    if (buf) mod.assets[name] = new Uint8Array(buf);
+                  })
+                  .catch(function() {})
+              );
+            });
+          });
+          Promise.all(fetches).then(function() {
+            removeRunDependency("dynamic_ui_mods");
           });
         },
         function() {

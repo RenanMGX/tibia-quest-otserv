@@ -67,73 +67,73 @@ local CLASS_CATALOG = {
     image = '/images/superpromotion/class_11',
     gains = 'HP +7 | Mana +35 | Cap +12/lvl\nAtkSpeed 1380ms | Speed 240 | Def 1.04x',
     summary = 'Acumula Calor Arcano (0-5) com magias de Fogo e explode queimaduras com Thermal Rupture.',
-    passive = 'Passiva Inata: +7% Fire, +3% Energy e +6% dano bÃ´nus contra alvos incendiados.',
-    potions = 'PoÃ§Ãµes: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    passive = 'Passiva Inata: +7% Fire, +3% Energy e +6% dano bônus contra alvos incendiados.',
+    potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
     bars = { offense = 95, defense = 50, mobility = 74, utility = 66 }
   },
   [12] = {
     id = 12,
     name = 'Void Sorcerer',
     parentName = 'Master Sorcerer',
-    archetype = 'TecelÃ£o do Vazio',
+    archetype = 'Tecelão do Vazio',
     accent = '#9e48e8',
     image = '/images/superpromotion/class_12',
     gains = 'HP +9 | Mana +34 | Cap +12/lvl\nAtkSpeed 1400ms | Speed 235 | Def 1.10x',
-    summary = 'Atrai monstros ao centro de singularidades, aplica Selos EntrÃ³picos e fortalece Mana Shield.',
-    passive = 'Passiva Inata: +6% Death, +4% Energy, +3% SifÃ£o de Mana e +12% efic. Mana Shield.',
-    potions = 'PoÃ§Ãµes: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    summary = 'Atrai monstros ao centro de singularidades, aplica Selos Entrópicos e fortalece Mana Shield.',
+    passive = 'Passiva Inata: +6% Death, +4% Energy, +3% Sifão de Mana e +12% efic. Mana Shield.',
+    potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
     bars = { offense = 84, defense = 78, mobility = 76, utility = 88 }
   },
   [13] = {
     id = 13,
     name = 'Terra Druid',
     parentName = 'Elder Druid',
-    archetype = 'GuardiÃ£o SimbiÃ³tico',
+    archetype = 'Guardião Simbiótico',
     accent = '#2eaf56',
     image = '/images/superpromotion/class_13',
     gains = 'HP +9 | Mana +34 | Cap +13/lvl\nAtkSpeed 1420ms | Speed 235 | Def 1.12x',
-    summary = 'Invoca Broto de Gaia pulsante em Ã¡rea, purifica debuffs e escala venenos naturais por ML.',
-    passive = 'Passiva Inata: +12% potÃªncia em Curas, +8% Earth e +15% dano em DoTs.',
-    potions = 'PoÃ§Ãµes: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    summary = 'Invoca Broto de Gaia pulsante em área, purifica debuffs e escala venenos naturais por ML.',
+    passive = 'Passiva Inata: +12% potência em Curas, +8% Earth e +15% dano em DoTs.',
+    potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
     bars = { offense = 74, defense = 78, mobility = 66, utility = 98 }
   },
   [14] = {
     id = 14,
     name = 'Frost Druid',
     parentName = 'Elder Druid',
-    archetype = 'Soberano CriogÃªnico',
+    archetype = 'Soberano Criogênico',
     accent = '#2db6e6',
     image = '/images/superpromotion/class_14',
     gains = 'HP +7 | Mana +35 | Cap +12/lvl\nAtkSpeed 1360ms | Speed 245 | Def 1.05x',
-    summary = 'Aplica CristalizaÃ§Ã£o glacial e estilhaÃ§a inimigos congelados em cadeia (sem cura de grupo).',
+    summary = 'Aplica Cristalização glacial e estilhaça inimigos congelados em cadeia (sem cura de grupo).',
     passive = 'Passiva Inata: +8% Dano Ice, +10 Speed base e +7% dano contra alvos lentos.',
-    potions = 'PoÃ§Ãµes: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
     bars = { offense = 92, defense = 56, mobility = 92, utility = 72 }
   },
   [15] = {
     id = 15,
     name = 'Holy Paladin',
     parentName = 'Royal Paladin',
-    archetype = 'Atirador SerÃ¡fico',
+    archetype = 'Atirador Seráfico',
     accent = '#ebc33a',
     image = '/images/superpromotion/class_15',
     gains = 'HP +12 | Mana +19 | Cap +24/lvl\nAtkSpeed 1320ms | Speed 245 | Dist 1.22x',
-    summary = 'Acumula atÃ© 3 Selos SerÃ¡ficos Ã  distÃ¢ncia e detona em dano Holy que ignora armadura.',
-    passive = 'Passiva Inata: +7% proc Holy em disparos fÃ­sicos e +5% dano em magias Holy.',
-    potions = 'PoÃ§Ãµes: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
+    summary = 'Acumula até 3 Selos Seráficos à distância e detona em dano Holy que ignora armadura.',
+    passive = 'Passiva Inata: +7% proc Holy em disparos físicos e +5% dano em magias Holy.',
+    potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
     bars = { offense = 92, defense = 60, mobility = 88, utility = 74 }
   },
   [16] = {
     id = 16,
     name = 'Iron Paladin',
     parentName = 'Royal Paladin',
-    archetype = 'Sentinela do BastiÃ£o',
+    archetype = 'Sentinela do Bastião',
     accent = '#ba7e4e',
     image = '/images/superpromotion/class_16',
     gains = 'HP +14 | Mana +17 | Cap +26/lvl\nAtkSpeed 1380ms | Dist 1.15x | Def 1.18x',
-    summary = 'Off-tank de box que gera Cargas de BastiÃ£o e Barreira RÃºnica para disparar o CanhÃ£o.',
-    passive = 'Passiva Inata: -8% de dano recebido e +10% potÃªncia em curas prÃ³prias.',
-    potions = 'PoÃ§Ãµes: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
+    summary = 'Off-tank de box que gera Cargas de Bastião e Barreira Rúnica para disparar o Canhão.',
+    passive = 'Passiva Inata: -8% de dano recebido e +10% potência em curas próprias.',
+    potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
     bars = { offense = 74, defense = 88, mobility = 66, utility = 84 }
   },
   [17] = {
@@ -145,8 +145,8 @@ local CLASS_CATALOG = {
     image = '/images/superpromotion/class_17',
     gains = 'HP +18 | Mana +8 | Cap +28/lvl\nAtkSpeed 1290ms | Speed 240 | Melee 1.25x',
     summary = 'Sacrifica % do HP atual em golpes de risco para estourar sangramentos e executar feridos.',
-    passive = 'Passiva Inata: +10% ExecuÃ§Ã£o (<40% HP) e +4% Life Leech fÃ­sico natural.',
-    potions = 'PoÃ§Ãµes: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
+    passive = 'Passiva Inata: +10% Execução (<40% HP) e +4% Life Leech físico natural.',
+    potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
     bars = { offense = 94, defense = 62, mobility = 82, utility = 58 }
   },
   [18] = {
@@ -157,9 +157,9 @@ local CLASS_CATALOG = {
     accent = '#d4a834',
     image = '/images/superpromotion/class_18',
     gains = 'HP +21 | Mana +8 | Cap +30/lvl\nAtkSpeed 1380ms | Def 1.25x | Armor 1.14x',
-    summary = 'Ã‚ncora de grupo com taunt 3x3, aura protetora de barreira para aliados e golpes de escudo.',
-    passive = 'Passiva Inata: -10% de todo dano sofrido e +5% ReflexÃ£o Sagrada corpo-a-corpo.',
-    potions = 'PoÃ§Ãµes: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
+    summary = 'Âncora de grupo com taunt 3x3, aura protetora de barreira para aliados e golpes de escudo.',
+    passive = 'Passiva Inata: -10% de todo dano sofrido e +5% Reflexão Sagrada corpo-a-corpo.',
+    potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
     bars = { offense = 66, defense = 96, mobility = 60, utility = 90 }
   }
 }
@@ -303,7 +303,7 @@ local function updateSelectionVisuals()
       footerHint:setColor('#fde68a')
     end
   else
-    choiceStatus:setText('Selecione 1 caminho (IrreversÃ­vel)')
+    choiceStatus:setText('Selecione 1 caminho (Irreversível)')
     choiceStatus:setColor('#cbd5e1')
     proceedBtn:setEnabled(false)
     proceedBtn:setColor('#dfdfdf88')
@@ -374,15 +374,15 @@ local function updateModeVisibility()
 
   local feedbackLabel = spWindow:getChildById('feedbackLabel')
   if isConfirmMode and selectedVocId and CLASS_CATALOG[selectedVocId] then
-    feedbackLabel:setText('RevisÃ£o final do Juramento: confirme abaixo para ascender em definitivo.')
+    feedbackLabel:setText('Revisão final do Juramento: confirme abaixo para ascender em definitivo.')
     feedbackLabel:setColor('#fbbf24')
-    bottomBar:getChildById('footerHint'):setText('Ao confirmar, a escolha nÃ£o poderÃ¡ ser revertida.')
+    bottomBar:getChildById('footerHint'):setText('Ao confirmar, a escolha não poderá ser revertida.')
     bottomBar:getChildById('footerHint'):setColor('#fca5a5')
   elseif activeTab == 'compare' then
     feedbackLabel:setText('Compare os atributos, passivas e as 8 magias exclusivas antes de firmar seu juramento.')
     feedbackLabel:setColor('#93c5fd')
   else
-    feedbackLabel:setText('Ficha detalhada: analise cada magia do Nv. 400 ao 620 e as poÃ§Ãµes exclusivas.')
+    feedbackLabel:setText('Ficha detalhada: analise cada magia do Nv. 400 ao 620 e as poções exclusivas.')
     feedbackLabel:setColor('#93c5fd')
   end
 
@@ -450,7 +450,7 @@ local function populateDetailTab(vocId)
 
   local meta = topCard:getChildById('detailMeta')
   meta:getChildById('detailName'):setText(info.name .. '  (' .. info.parentName .. ')')
-  meta:getChildById('detailArchetype'):setText('ArquÃ©tipo: ' .. info.archetype)
+  meta:getChildById('detailArchetype'):setText('Arquétipo: ' .. info.archetype)
   meta:getChildById('detailSummary'):setText(info.summary)
   meta:getChildById('detailGains'):setText('Escala/Lvl: ' .. info.gains:gsub('\n', ' | '))
 
@@ -501,7 +501,7 @@ function showConfirmStep(vocId)
 
   local meta = card:getChildById('confirmMeta')
   meta:getChildById('confirmName'):setText(info.name .. ' (' .. info.parentName .. ')')
-  meta:getChildById('confirmArchetype'):setText('ArquÃ©tipo: ' .. info.archetype)
+  meta:getChildById('confirmArchetype'):setText('Arquétipo: ' .. info.archetype)
   meta:getChildById('confirmSummary'):setText(info.summary)
 
   local spellLines = {}
@@ -636,14 +636,14 @@ function showSelection(branches)
   local okRender, renderErr = pcall(function()
     local infoA = CLASS_CATALOG[currentBranches[1]]
     local infoB = CLASS_CATALOG[currentBranches[2]]
-    local baseName = infoA and infoA.parentName or 'VocaÃ§Ã£o Base'
+    local baseName = infoA and infoA.parentName or 'Vocação Base'
 
     local topBar = spWindow:getChildById('topInfoBar')
-    topBar:getChildById('statusLabel'):setText('AscensÃ£o DisponÃ­vel: ' .. baseName .. ' (Nv. 400+)')
+    topBar:getChildById('statusLabel'):setText('Ascensão Disponível: ' .. baseName .. ' (Nv. 400+)')
 
     local tabBar = spWindow:getChildById('tabBar')
-    tabBar:getChildById('tabClassABtn'):setText('Ficha: ' .. (infoA and infoA.name or 'OpÃ§Ã£o A'))
-    tabBar:getChildById('tabClassBBtn'):setText('Ficha: ' .. (infoB and infoB.name or 'OpÃ§Ã£o B'))
+    tabBar:getChildById('tabClassABtn'):setText('Ficha: ' .. (infoA and infoA.name or 'Opção A'))
+    tabBar:getChildById('tabClassBBtn'):setText('Ficha: ' .. (infoB and infoB.name or 'Opção B'))
 
     local panelCompare = spWindow:getChildById('tabContent'):getChildById('panelCompare')
     populateCompareCard(panelCompare:getChildById('leftCard'), currentBranches[1], 'classA')
@@ -653,7 +653,6 @@ function showSelection(branches)
 
     spWindow:show()
     spWindow:raise()
-    spWindow:focus()
   end)
 
   if not okRender then

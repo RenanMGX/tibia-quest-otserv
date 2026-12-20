@@ -117,6 +117,7 @@ jobs:
       server_refs: ${{ steps.scope.outputs.server_refs }}
       run_server: ${{ steps.scope.outputs.run_server }}
       client_lua: ${{ steps.scope.outputs.client_lua }}
+      client_encoding: ${{ steps.scope.outputs.client_encoding }}
       client_integrity: ${{ steps.scope.outputs.client_integrity }}
       run_client: ${{ steps.scope.outputs.run_client }}
       php_web: ${{ steps.scope.outputs.php_web }}
@@ -191,6 +192,10 @@ jobs:
               "server_encoding": any(p.startswith("server/data/") and p.endswith((".lua", ".xml")) for p in acmr),
               "server_refs": any(p.startswith("server/data/") for p in acmrd),
               "client_lua": any(p.startswith("client/") and p.endswith(".lua") for p in acmr),
+              "client_encoding": any(
+                  p.startswith("client/otclientv8/") and p.endswith((".lua", ".otui", ".otmod"))
+                  for p in acmr
+              ),
               "client_integrity": any(
                   p.startswith("client/") or p in ("docker/Dockerfile.client", "docker/client/patch_client.py")
                   for p in acmrd
@@ -238,7 +243,7 @@ jobs:
           flags["run_server"] = any(
               flags[k] for k in ("server_xml", "server_lua", "server_encoding", "server_refs")
           )
-          flags["run_client"] = any(flags[k] for k in ("client_lua", "client_integrity"))
+          flags["run_client"] = any(flags[k] for k in ("client_lua", "client_encoding", "client_integrity"))
           flags["run_web"] = any(flags[k] for k in ("php_web", "php_worker", "web_js", "web_xml"))
           flags["run_infra"] = any(flags[k] for k in ("python", "shell", "yaml", "json", "docker"))
 
@@ -351,6 +356,16 @@ jobs:
               ]
           )
           files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
+          mojibake_re = re.compile(r"\xc3[\x80-\xbf]|\xc2[\xa0-\xbf]")
+          mutilated_pt_re = re.compile(
+              r"\b(?:Voc|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
+              r"Expedio|Expedies|Misses|Invlido|Invlida|Invlidos|Dinmico|Dinmica|"
+              r"Dinmicos|Nvel|Bnus|Ningum|Posio|Posies|Vocao|Vocaes|Anncio|"
+              r"Anncios|Permisso|Permisses|Informaes|Condies|Mximo|Mxima|Temporrio|"
+              r"Temporria|Disponvel|Indisponvel|Concludo|Concluda|Diagnstico|"
+              r"Averiguao|Poo|Poes|Espao|Especfico|Gro-Mestre|Prximo|Prxima|"
+              r"Prprio|Prpria|Contedo|Bancrio|Munio|Calas|Administrao)\b"
+          )
           errors = []
           for path in files:
               with open(path, "rb") as fh:
@@ -378,6 +393,13 @@ jobs:
                           errors.append(
                               f"CABECALHO XML DIZ UTF-8 COM BYTES LATIN-1 (use encoding=\"iso-8859-1\"): {path}"
                           )
+              latin_text = data.decode("latin-1", "replace")
+              if mojibake_re.search(latin_text):
+                  errors.append(f"MOJIBAKE DETECTADO (UTF-8 salvo como Latin-1): {path}")
+              m_bad = mutilated_pt_re.findall(latin_text)
+              if m_bad:
+                  uniq = ", ".join(sorted(set(m_bad))[:5])
+                  errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}")
 
           if errors:
               print("\n".join(errors), file=sys.stderr)
@@ -491,6 +513,112 @@ jobs:
                   print(f"LUAJIT INVALIDO: {path}\n{err}\n", file=sys.stderr)
               sys.exit(1)
           print(f"Sintaxe LuaJIT valida para {len(files)} arquivo(s) em client/.")
+          PY
+
+      - name: Validar encoding ISO-8859-1 / CP1252 e PT-BR (client/otclientv8/)
+        if: needs.detect-changes.outputs.client_encoding == 'true'
+        env:
+          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys
+
+          base_sha = os.environ["BASE_SHA"]
+          raw = subprocess.check_output(
+              [
+                  "git", "diff", "-z", "--name-only", "--diff-filter=ACMR",
+                  f"{base_sha}..HEAD", "--", "client/otclientv8/*.lua", "client/otclientv8/*.otui", "client/otclientv8/*.otmod",
+              ]
+          )
+          files = [
+              p.decode("utf-8", "surrogateescape")
+              for p in raw.split(b"\x00")
+              if p and "/default_configs/" not in p.decode("utf-8", "surrogateescape")
+          ]
+          mojibake_re = re.compile(r"\xc3[\x80-\xbf]|\xc2[\xa0-\xbf]")
+          mutilated_pt_re = re.compile(
+              r"\b(?:Voc|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
+              r"Expedio|Expedies|Misses|Invlido|Invlida|Invlidos|Dinmico|Dinmica|"
+              r"Dinmicos|Nvel|Bnus|Ningum|Posio|Posies|Vocao|Vocaes|Anncio|"
+              r"Anncios|Permisso|Permisses|Informaes|Condies|Mximo|Mxima|Temporrio|"
+              r"Temporria|Disponvel|Indisponvel|Concludo|Concluda|Diagnstico|"
+              r"Averiguao|Poo|Poes|Espao|Especfico|Gro-Mestre|Prximo|Prxima|"
+              r"Prprio|Prpria|Contedo|Bancrio|Munio|Calas|Administrao)\b"
+          )
+          ascii_json_mods = {
+              "client/otclientv8/modules/game_autoloot/autoloot.lua",
+              "client/otclientv8/modules/game_huntanalyser/huntanalyser.lua",
+              "client/otclientv8/modules/game_rewardconfirm/rewardconfirm.lua",
+          }
+          errors = []
+          for path in files:
+              if not os.path.isfile(path):
+                  continue
+              with open(path, "rb") as fh:
+                  data = fh.read()
+              if b"\xef\xbf\xbd" in data:
+                  errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}")
+              if data.startswith(b"\xef\xbb\xbf"):
+                  errors.append(f"UTF-8 BOM DETECTADO (use ISO-8859-1 sem BOM): {path}")
+                  continue
+              if any(b >= 128 for b in data):
+                  try:
+                      text = data.decode("utf-8")
+                      if any(ord(ch) >= 128 for ch in text):
+                          errors.append(f"UTF-8 DETECTADO NO CLIENT (fonte cp1252 exige ISO-8859-1): {path}")
+                          continue
+                  except UnicodeDecodeError:
+                      pass
+                  if any(0x80 <= b <= 0x9F for b in data):
+                      errors.append(f"BYTE CP1252/CONTROLE 0x80-0x9F (evite aspas curvas/travessao): {path}")
+              latin_text = data.decode("latin-1", "replace")
+              if mojibake_re.search(latin_text):
+                  errors.append(f"MOJIBAKE DETECTADO (UTF-8 salvo como Latin-1): {path}")
+              m_bad = mutilated_pt_re.findall(latin_text)
+              if m_bad:
+                  uniq = ", ".join(sorted(set(m_bad))[:5])
+                  errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}")
+              if (
+                  path.startswith("client/otclientv8/modules/game_")
+                  and path.endswith(".lua")
+                  and path not in ascii_json_mods
+                  and "registerExtendedOpcode" in latin_text
+                  and "json.decode" in latin_text
+                  and "utf8ToLatin1" not in latin_text
+              ):
+                  errors.append(
+                      f"MODULO USA json.decode EM ExtendedOpcode SEM utf8ToLatin1 (exibe Ã§/Ã£ no jogo): {path}"
+                  )
+              if path.endswith(".otui"):
+                  cb_indent = None
+                  for lno, otline in enumerate(latin_text.splitlines(), 1):
+                      stripped = otline.strip()
+                      if not stripped or stripped.startswith("//") or stripped.startswith("#"):
+                          continue
+                      lead = otline[:len(otline) - len(otline.lstrip(" \t"))]
+                      if "\t" in lead:
+                          errors.append(f"TAB NA INDENTACAO OTUI ({path}:{lno}): use apenas espacos")
+                          break
+                      indent = len(lead)
+                      if cb_indent is not None:
+                          if indent > cb_indent:
+                              continue
+                          cb_indent = None
+                      if stripped.startswith("@") and ":" in stripped:
+                          if stripped.split(":", 1)[1].strip() in ("", "|"):
+                              cb_indent = indent
+                          continue
+                      if stripped.startswith("$") or ":" in stripped or "<" in stripped or (" " not in stripped and stripped[0].isupper()):
+                          continue
+                      errors.append(f"SINTAXE OTUI INVALIDA ({path}:{lno}): {stripped[:80]}")
+                      break
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              print("\nConsulte docs/ENCODING_PORTUGUES.md para corrigir o encoding do client.", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Encoding ISO-8859-1 / CP1252 valido para {len(files)} arquivo(s) em client/otclientv8/.")
           PY
 
       - name: Validar VERSION e integridade do Dockerfile.client

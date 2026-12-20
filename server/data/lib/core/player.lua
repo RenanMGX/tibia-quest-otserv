@@ -258,6 +258,28 @@ function Player.withdrawMoney(self, amount)
 	return true
 end
 
+if not Player.removeMoneyNpc then
+	function Player.removeMoneyNpc(self, amount)
+		amount = math.floor(tonumber(amount) or 0)
+		if amount <= 0 then
+			return true
+		end
+		local moneyCount = self:getMoney()
+		local bankCount = self:getBankBalance()
+		if amount > moneyCount + bankCount then
+			return false
+		end
+
+		if moneyCount > 0 then
+			self:removeMoney(math.min(amount, moneyCount))
+		end
+		if amount > moneyCount then
+			self:setBankBalance(bankCount - (amount - moneyCount))
+		end
+		return true
+	end
+end
+
 APPLY_SKILL_MULTIPLIER = true
 local addSkillTriesFunc = Player.addSkillTries
 function Player.addSkillTries(...)

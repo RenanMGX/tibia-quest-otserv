@@ -14,6 +14,7 @@ $main_content .= '
 	<tr bgcolor="' . $dark . '">
 		<td>
 			Sempre que você sobe de nível até o <b>Nível 400</b>, ganha automaticamente <b>+3 Pontos de Maestria</b> por nível para distribuir em atributos permanentes do seu personagem usando o comando <b>!points</b> (aplicado a todas as vocações, incluindo promoções e Super Promoções).<br><br>
+			A interface moderna do <b>!points</b> abre em modo <b>bot-safe</b> (não interfere nos cliques nem rouba foco do jogo) e permite clicar em <b>+ Evoluir</b> várias vezes seguidas em tempo real sem fechar a janela.<br><br>
 			A partir do <b>nível 401</b> não são concedidos novos pontos. Além disso, os custos são <b>progressivos</b> e cada atributo possui um <b>limite máximo de melhorias</b> por vocação para manter o combate equilibrado.<br><br>
 			Ao atingir marcos importantes de nível, você também recebe <b>bônus automáticos em dinheiro ou itens úteis</b> para impulsionar sua jornada!
 		</td>

@@ -2,6 +2,7 @@ HiddenPowerTabButton < Button
   height: 19
   font: verdana-11px-rounded
   color: #9aa4b2
+  focusable: false
   $on:
     color: #fbbf24
 

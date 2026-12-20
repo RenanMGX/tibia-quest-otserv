@@ -75,7 +75,7 @@ TalkActionResult_t Spells::playerSaySpell(Player* player, std::string& words)
 			} else {
 				trimString(paramText);
 				loc1 = paramText.find(' ', 0);
-				if (loc1 == std::string::npos) {
+				if (loc1 == std::string::npos || strcasecmp(instantSpell->getWords().c_str(), "alana sio") == 0) {
 					param = paramText;
 				} else {
 					return TALKACTION_CONTINUE;

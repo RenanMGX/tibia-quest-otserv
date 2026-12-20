@@ -1,34 +1,28 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return true
 	end
 
-	local target
-	if param == '' then
-		target = player:getTarget()
-		if not target then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'Unlocks all mounts for certain player. Usage: /mounts <player name>')
-			return false
-		end
-	else
-		target = Player(param)
-	end
-
+	local targetName = string.trim(param or "")
+	local target = targetName ~= "" and Player(targetName) or player
 	if not target then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'Player ' .. param .. ' is not currently online.')
+		player:sendCancelMessage("Jogador '" .. targetName .. "' não encontrado ou offline.")
 		return false
 	end
 
-	if target:getAccountType() > player:getAccountType() then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'Cannot perform action.')
+	if not StaffRoles.canActOnTarget(player, target, true) then
+		player:sendCancelMessage("Você não tem permissão para alterar este jogador.")
 		return false
 	end
 
-	for i = 1, 47 do
+	logCommand(player, words, param)
+	for i = 1, 90 do
 		target:addMount(i)
 	end
 
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, 'All mounts unlocked for: ' .. target:getName())
-	target:sendTextMessage(MESSAGE_EVENT_ADVANCE, '[Server] All mounts unlocked.')
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Todas as montarias (1-90) foram liberadas para " .. target:getName() .. ".")
+	if target ~= player then
+		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Staff] Todas as montarias foram liberadas no seu personagem.")
+	end
 	return false
 end

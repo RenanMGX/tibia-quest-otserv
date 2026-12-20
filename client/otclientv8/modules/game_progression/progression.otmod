@@ -1,0 +1,9 @@
+Module
+  name: game_progression
+  description: Dynamic Daily Contracts and Weekly Biome Expeditions (Opcode 59)
+  author: OtServer
+  website: https://github.com/otclient/otclientv8
+  sandboxed: true
+  scripts: [ progression ]
+  @onLoad: init()
+  @onUnload: terminate()

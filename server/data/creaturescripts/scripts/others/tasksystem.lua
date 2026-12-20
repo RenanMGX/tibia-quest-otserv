@@ -5,6 +5,20 @@ function onKill(player, target)
 	return true
 end
 
+function onExtendedOpcode(player, opcode, buffer)
+	if TaskSystem and opcode == TaskSystem.config.opcode then
+		TaskSystem.handleExtendedOpcode(player, opcode, buffer)
+	end
+	return true
+end
+
+function onLogout(player)
+	if TaskSystem then
+		TaskSystem.onLogout(player)
+	end
+	return true
+end
+
 function onModalWindow(player, modalWindowId, buttonId, choiceId)
 	if not TaskSystem or modalWindowId ~= TaskSystem.config.modalId then
 		return true

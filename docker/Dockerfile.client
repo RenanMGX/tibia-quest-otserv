@@ -45,6 +45,10 @@ COPY client/otclientv8/modules/game_huntanalyser /usr/share/nginx/html/play/modu
 COPY client/otclientv8/modules/game_superpromotion /usr/share/nginx/html/play/modules/game_superpromotion
 COPY client/otclientv8/modules/game_hiddenpowers /usr/share/nginx/html/play/modules/game_hiddenpowers
 COPY client/otclientv8/modules/game_rewardconfirm /usr/share/nginx/html/play/modules/game_rewardconfirm
+COPY client/otclientv8/modules/game_tasksystem /usr/share/nginx/html/play/modules/game_tasksystem
+COPY client/otclientv8/modules/game_mastery /usr/share/nginx/html/play/modules/game_mastery
+COPY client/otclientv8/modules/game_progression /usr/share/nginx/html/play/modules/game_progression
+COPY client/otclientv8/modules/game_servermodals /usr/share/nginx/html/play/modules/game_servermodals
 COPY client/otclientv8/modules/game_itemselector /usr/share/nginx/html/play/mods/game_itemselector
 COPY client/otclientv8/modules/game_bot/functions/otserver_tools.lua /usr/share/nginx/html/play/mods/game_bot/functions/otserver_tools.lua
 COPY client/otclientv8/modules/game_bot/panels/waypoints.lua /usr/share/nginx/html/play/mods/game_bot/panels/waypoints.lua

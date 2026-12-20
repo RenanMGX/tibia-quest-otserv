@@ -298,6 +298,7 @@ function DailyReward.claim(player)
 end
 
 function DailyReward.openWindow(player)
+	if ServerModals and ServerModals.isClient(player) then return ServerModals.openTab(player, "daily") end
 	local status = DailyReward.getStatus(player)
 	local xpRem, xpPct = DailyReward.getXpBoostRemaining(player)
 	local skillRem, skillPct = DailyReward.getSkillBoostRemaining(player)

@@ -2,6 +2,7 @@ HuntTabButton < Button
   height: 20
   font: verdana-11px-rounded
   color: #9aa4b2
+  focusable: false
   $on:
     color: #fbbf24
 
@@ -83,6 +84,7 @@ HuntDropRow < Panel
     size: 24 20
     font: verdana-11px-rounded
     text: +
+    focusable: false
 
   Label
     id: itemName
@@ -189,6 +191,7 @@ MiniWindow
         width: 44
         height: 20
         font: verdana-11px-rounded
+        focusable: false
         @onClick: modules.game_huntanalyser.startSession()
 
       Button
@@ -200,6 +203,7 @@ MiniWindow
         width: 44
         height: 20
         font: verdana-11px-rounded
+        focusable: false
         @onClick: modules.game_huntanalyser.pauseSession()
 
       Button
@@ -211,6 +215,7 @@ MiniWindow
         width: 38
         height: 20
         font: verdana-11px-rounded
+        focusable: false
         @onClick: modules.game_huntanalyser.resetSession()
 
       Button
@@ -222,6 +227,7 @@ MiniWindow
         width: 32
         height: 20
         font: verdana-11px-rounded
+        focusable: false
         @onClick: modules.game_huntanalyser.copyReport()
 
     Panel

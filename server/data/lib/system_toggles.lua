@@ -5,6 +5,7 @@ SystemToggles.defaults = {
 	reward_chest = true,
 	daily_reward = true,
 	task_system = true,
+	progression_contracts = true,
 	party_finder = true,
 	coin_converter = true,
 	online_lottery = true,

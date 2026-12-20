@@ -135,3 +135,56 @@ function ExpRate.getDetails(player)
 		xpBoostTime = xpBoostTime
 	}
 end
+
+
+function ExpRate.getExpForLevel(level)
+	level = math.max(1, math.floor(tonumber(level) or 1))
+	local lv = level - 1
+	return math.floor(((50 * lv * lv * lv) - (150 * lv * lv) + (400 * lv)) / 3)
+end
+
+function ExpRate.getExpToNextLevel(level)
+	level = math.max(1, math.floor(tonumber(level) or 1))
+	return math.max(100, ExpRate.getExpForLevel(level + 1) - ExpRate.getExpForLevel(level))
+end
+
+function ExpRate.getStageMultiplierForLevel(level)
+	level = math.max(1, math.floor(tonumber(level) or 1))
+	if level <= 20 then
+		return tonumber(os.getenv('GAME_EXP_STAGE_9_20')) or 100
+	elseif level <= 50 then
+		return tonumber(os.getenv('GAME_EXP_STAGE_21_50')) or 80
+	elseif level <= 100 then
+		return tonumber(os.getenv('GAME_EXP_STAGE_51_100')) or 60
+	elseif level <= 180 then
+		return tonumber(os.getenv('GAME_EXP_STAGE_101_180')) or 40
+	elseif level <= 250 then
+		return tonumber(os.getenv('GAME_EXP_STAGE_181_250')) or 20
+	elseif level <= 350 then
+		return tonumber(os.getenv('GAME_EXP_STAGE_251_350')) or 10
+	end
+	return tonumber(os.getenv('GAME_EXP_STAGE_351_PLUS')) or 5
+end
+
+-- Calcula recompensa de XP 100% dinamica com teto estrito por fracao do nivel atual.
+-- Se os stages (GAME_EXP_STAGE_*) ou a XP XML das criaturas forem ajustados, o valor escala automaticamente.
+function ExpRate.getDynamicQuestExp(player, baseMonsterExp, killCount, bonusRatio, maxLevelFraction)
+	if not player then
+		return 0, 0, 0, 1
+	end
+	local stageMult, isLockedRook8 = ExpRate.getStageMultiplier(player)
+	if isLockedRook8 then
+		return 0, 0, 0, 1
+	end
+
+	local rawMonster = math.max(0, tonumber(baseMonsterExp) or 0)
+	local kills = math.max(0, tonumber(killCount) or 0)
+	local ratio = math.max(0.01, tonumber(bonusRatio) or 0.20)
+	local maxFrac = math.max(0.01, math.min(1.0, tonumber(maxLevelFraction) or 0.45))
+
+	local rawExp = math.floor(rawMonster * kills * ratio * stageMult)
+	local nextLvlExp = ExpRate.getExpToNextLevel(player:getLevel())
+	local capExp = math.floor(nextLvlExp * maxFrac)
+	local finalExp = math.max(0, math.min(rawExp, capExp))
+	return finalExp, rawExp, capExp, stageMult
+end

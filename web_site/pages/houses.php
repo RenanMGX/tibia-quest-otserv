@@ -223,6 +223,19 @@ if($action == '')
 
 		<p style="margin-top:0;">Here you can browse, search and bid on all houses, flats and guildhalls on <b>'.htmlspecialchars($config['server']['serverName']).'</b>. Use the filters below or click any column header to sort.</p>
 
+		<div style="background:'.$light.'; border:1px solid #8a7352; padding:8px 10px; margin-bottom:10px; border-radius:3px; font-size:12px;">
+			<b style="color:#5A2800;">Comandos de House no Jogo:</b>
+			<code>!house</code> (info e validade) &bull;
+			<code>!buyhouse</code> (usa mochila + banco) &bull;
+			<code>!sellhouse &lt;nome&gt;</code> &bull;
+			<code>!leavehouse</code><br>
+			<b>Gerenciamento:</b>
+			<code>aleta sio</code> / <code>!aletasio</code> (convidados) &bull;
+			<code>aleta som</code> / <code>!aletasom</code> (sub-donos) &bull;
+			<code>aleta grav</code> / <code>!aletagrav</code> (porta à frente) &bull;
+			<code>alana sio [nome]</code> / <code>!alanasio</code> (expulsar/sair)
+		</div>
+
 		<div class="houses-summary">
 			<div class="houses-stat" data-quick-state="all" title="Show all houses">
 				<span class="houses-stat-num">'.$totalCount.'</span>

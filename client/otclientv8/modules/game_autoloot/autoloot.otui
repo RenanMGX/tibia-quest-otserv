@@ -48,6 +48,7 @@ AutoLootRow < Panel
       anchors.verticalCenter: parent.verticalCenter
       width: 68
       height: 22
+      focusable: false
 
     Button
       id: actionBtn
@@ -56,10 +57,12 @@ AutoLootRow < Panel
       anchors.verticalCenter: parent.verticalCenter
       width: 74
       height: 22
+      focusable: false
 
 AutoLootCategoryButton < Button
   height: 24
   margin-bottom: 4
+  focusable: false
   $on:
     color: #fbbf24
 
@@ -67,6 +70,7 @@ AutoLootTabButton < Button
   width: 106
   height: 24
   margin-right: 5
+  focusable: false
   $on:
     color: #fbbf24
 
@@ -74,6 +78,9 @@ AutoLootWindow < MainWindow
   id: autoLootWindow
   !text: tr('Sistema de AutoLoot')
   size: 590 470
+  focusable: false
+  auto-focus: none
+  draggable: true
   @onEscape: modules.game_autoloot.hide()
 
   Panel
@@ -223,6 +230,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 110
           height: 22
+          focusable: false
           @onClick: modules.game_autoloot.clearAll()
 
         Button
@@ -232,6 +240,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 90
           height: 22
+          focusable: false
           @onClick: modules.game_autoloot.refresh()
 
     Panel
@@ -262,6 +271,7 @@ AutoLootWindow < MainWindow
           margin-right: 6
           width: 86
           height: 24
+          focusable: false
           @onClick: modules.game_autoloot.performSearch()
 
         Button
@@ -271,6 +281,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 96
           height: 24
+          focusable: false
           @onClick: modules.game_autoloot.addBySearchInput()
 
       ScrollablePanel
@@ -351,6 +362,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 130
           height: 22
+          focusable: false
           @onClick: modules.game_autoloot.refresh()
 
     Panel
@@ -403,6 +415,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 190
           height: 22
+          focusable: false
           @onClick: modules.game_autoloot.addCurrentCategory()
 
     Panel
@@ -431,6 +444,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 110
           height: 24
+          focusable: false
           @onClick: modules.game_autoloot.toggleSetting('enabled')
 
       Panel
@@ -459,6 +473,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 110
           height: 24
+          focusable: false
           @onClick: modules.game_autoloot.toggleSetting('gold')
 
       Panel
@@ -480,6 +495,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 110
           height: 24
+          focusable: false
           @onClick: modules.game_autoloot.toggleSetting('messages')
 
       Panel
@@ -501,6 +517,7 @@ AutoLootWindow < MainWindow
           anchors.verticalCenter: parent.verticalCenter
           width: 110
           height: 24
+          focusable: false
           @onClick: modules.game_autoloot.toggleSetting('effect')
 
   Panel
@@ -517,6 +534,7 @@ AutoLootWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       width: 90
       height: 24
+      focusable: false
       @onClick: modules.game_autoloot.hide()
 
 AutoLootLimitWindow < MainWindow
@@ -524,6 +542,9 @@ AutoLootLimitWindow < MainWindow
   !text: tr('Definir Limite no Inventario')
   size: 320 165
   visible: false
+  focusable: false
+  auto-focus: none
+  draggable: true
   @onEscape: modules.game_autoloot.closeLimitWindow()
 
   Label
@@ -564,6 +585,7 @@ AutoLootLimitWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       width: 90
       height: 22
+      focusable: false
       @onClick: modules.game_autoloot.saveLimitFromDialog()
 
     Button
@@ -573,6 +595,7 @@ AutoLootLimitWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       width: 95
       height: 22
+      focusable: false
       @onClick: modules.game_autoloot.clearLimitFromDialog()
 
     Button
@@ -582,4 +605,5 @@ AutoLootLimitWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       width: 80
       height: 22
+      focusable: false
       @onClick: modules.game_autoloot.closeLimitWindow()

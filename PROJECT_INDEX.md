@@ -3,7 +3,7 @@
 > **USO OBRIGATÓRIO (ECONOMIA DE TOKENS):**
 > 1. **Leia este índice antes** de rodar `grep`, `find` ou varreduras genéricas; abra direto os caminhos mapeados.
 > 2. **Auto-atualização contínua:** Ao criar, mover, renomear, remover arquivo relevante ou alterar módulo/sistema, atualize este arquivo ao fim da tarefa mantendo o formato telegráfico (sem changelog/prosa).
-> 3. **Encoding `server/data/`:** Todo `.lua`/`.xml` em `server/data/` **DEVE** ser salvo em **ISO-8859-1** (nunca UTF-8; ver `docs/ENCODING_PORTUGUES.md`).
+> 3. **Encoding PT-BR (`server/data/` & `client/otclientv8/`):** Todo `.lua`/`.xml` em `server/data/` e todo `.lua`/`.otui`/`.otmod` em `client/otclientv8/` com acentos **DEVE** ser salvo em **ISO-8859-1 (Latin-1)** (a fonte do client é `cp1252`, nunca salve em UTF-8 nem perca acentos!). payloads JSON recebidos no client via `json.decode` devem passar por `utf8ToLatin1`. Site (`web_site/`) segue em UTF-8. Ver `docs/ENCODING_PORTUGUES.md`.
 
 ## 1. Estrutura Top-Level
 - `server/` -> Runtime OTServer (`config.lua`, binários Win `forgottenserver.exe`, `server/data/`).
@@ -16,7 +16,7 @@
 - `scripts/` -> Automação `.env`, wrapper Compose, deploy VPS, extração sprites/preços e gerador sazonal.
 - `docs/` -> Guias arquiteturais (`SEASONAL_EVENTS.md`, `ENCODING_PORTUGUES.md`, `MERCADOPAGO_SETUP.md`, `SECURITY.md`, etc.).
 - `data/mysql_1171/` -> Dados persistentes MySQL 8.0 (bind mount local, ignorado no Git).
-- `.github/` -> CI PR checks (`.github/workflows/pr-checks.yml`: Gitleaks/.env/segredos, `detect-changes`, Servidor Lua 5.1/XML/ISO-8859-1/refs, Client LuaJIT/`VERSION`, Web PHP 7.4/8.2/JS, Python/Shell/YAML/JSON/Compose matrix, Engine C++ CMake).
+- `.github/` -> CI PR checks (`.github/workflows/pr-checks.yml`: Gitleaks/.env/segredos, `detect-changes`, Servidor Lua 5.1/XML/ISO-8859-1/PT-BR/refs, Client LuaJIT/ISO-8859-1/`utf8ToLatin1`/`VERSION`, Web PHP 7.4/8.2/JS, Python/Shell/YAML/JSON/Compose matrix, Engine C++ CMake).
 
 ## 2. Servidor & Sistemas Customizados (`server/`)
 - **Core & Bootstrap:** `server/config.lua` | `server/data/global.lua` | `server/data/lib/libs.lua`
@@ -47,11 +47,14 @@
   - Cargos unificados (Jogo <-> Site <-> DB): `server/data/lib/staff_roles.lua`.
   - AutoLoot (`!autoloot`, opcode `52`): `server/data/lib/autoloot.lua` | `creaturescripts/scripts/others/{autoloot,autoloot_opcode}.lua` | `talkactions/scripts/autoloot.lua`.
   - HuntAnalyser (`!hunt`, opcode `53`): `server/data/lib/hunt_analyser.lua` | `lib/hunt_analyser_prices.lua` | `creaturescripts/scripts/others/hunt_analyser.lua` | `talkactions/scripts/hunt_analyser.lua`.
-  - Character Mastery (`!points`): `server/data/lib/sp.lua` | `creaturescripts/scripts/sp.lua` | `talkactions/scripts/sp.lua`.
+  - Character Mastery (`!points`, opcode `58`): `server/data/lib/sp.lua` | `creaturescripts/scripts/sp.lua` | `talkactions/scripts/sp.lua`.
+  - Task System (`!task`, opcode `57`, 34 tasks Lv 8..400+): `server/data/lib/tasksystem.lua` | `creaturescripts/scripts/others/tasksystem.lua` | `talkactions/scripts/tasksystem.lua`.
+  - Progressão Dinâmica (`!contratos`, opcode `59`, Diários + Expedição Semanal): `server/data/lib/progression.lua` | `creaturescripts/scripts/others/progression.lua` | `talkactions/scripts/progression.lua`.
+  - Central de Modais (`!daily`, `!lfg`, `!eventshop`, `!tutorial`, `!comandos`, opcode `60`): `server/data/lib/server_modals.lua` | `creaturescripts/scripts/others/server_modals.lua` | libs (`dailyreward`, `partyfinder`, `eventshop`, `rookgaard_tutorial`, `help_commands`).
   - Eventos Sazonais (`!natal`, `!anonovo`): `server/data/lib/seasonal_events.lua` | `lib/seasonal_layouts.lua` | `globalevents/scripts/others/seasonal_atmosphere.lua` | `talkactions/scripts/seasonal_events.lua`.
   - Confirmação Anti-AFK (`!confirmar`, opcode `56`): `server/data/lib/reward_confirm.lua` | `creaturescripts/scripts/others/reward_confirm.lua` | `talkactions/scripts/reward_confirm.lua`.
-  - Outros sistemas (`!daily`, `!task`, `!lfg`, `!eventshop`, `!tutorial`, `!comandos`): pares em `server/data/lib/<nome>.lua`, `creaturescripts/scripts/others/<nome>.lua` e `talkactions/scripts/<nome>.lua` (`dailyreward`, `tasksystem`, `partyfinder`, `eventshop`, `rookgaard_tutorial`, `help_commands`).
-  - Auxiliares `lib/`: `exp_rate.lua`, `worldevents.lua` (+ `globalevents/scripts/others/{happyhour,lottery}.lua`), `trainer_portals.lua`, `map_teleport_fixes.lua`, `crafting.lua` (+ `actions/scripts/crafting.lua`), `rewardboss.lua`.
+  - Houses, QoL Players & Ferramentas Staff: `server/data/lib/house_helpers.lua` + `spells/scripts/house/{edit_guest_list,edit_subowner_list,edit_door_list,kick}.lua` + `talkactions/scripts/{buyhouse,sellhouse,leavehouse,house_commands,player_qol,staff_tools,broadcastcor,alladdons,allmounts,pz,deathlist}.lua`.
+  - Auxiliares `lib/`: `opcode_json.lua` (JSON ISO-8859-1<->UTF-8 + chunking), `exp_rate.lua` (`ExpRate.getDynamicQuestExp`), `worldevents.lua` (+ `globalevents/scripts/others/{happyhour,lottery}.lua`), `trainer_portals.lua`, `map_teleport_fixes.lua`, `crafting.lua` (+ `actions/scripts/crafting.lua`), `rewardboss.lua`.
 - **Registros & Conteúdo Base (agrupados):**
   - `server/data/actions/actions.xml` | `creaturescripts/creaturescripts.xml` | `globalevents/globalevents.xml` | `movements/movements.xml` | `talkactions/talkactions.xml` | `events/events.xml` | `modules/modules.xml` (`gamestore`, `imbuement`, `prey system`, `blessings`, `inspection`, `expertpvp`).
   - `server/data/XML/` -> `admin.xml`, `commands.xml`, `gamestore.xml`, `groups.xml`, `mounts.xml`, `outfits.xml`, `quests.xml`, `stages.xml`, `vocations.xml`.
@@ -62,20 +65,21 @@
 - `sources/CMakeLists.txt` + `sources/cmake/` + `sources/vc14/theforgottenserver.sln` -> Build Linux/Docker (CMake) e Windows (MSVC).
 - `sources/src/` -> Engine OTX 3.7 C++. Hooks críticos:
   - Extended Opcodes (`0x32`): envio Lua->Client em `server/data/lib/core/player.lua` (`Player.sendExtendedOpcode`); recepção Client->Server em `sources/src/protocolgame.cpp` (`parseExtendedOpcode`) -> `game.cpp` (`parsePlayerExtendedOpcode`) -> `creatureevent.cpp` (`executeExtendedOpcode` / `onExtendedOpcode`).
+  - Bot & Modal Safety + House Spells: `sources/src/player.cpp` (`onCreatureMove` preserva modals de script, aborta só offline training) | `sources/src/spells.cpp` (`alana sio` aceita nome composto sem aspas).
   - Version Gate (`clientAppVersion` / `CLIENT_APP_VERSION_MIN`): `sources/src/{configmanager,protocollogin,protocolgame}.cpp`.
 
 ## 4. Client Desktop & Web (`client/`)
 - **Desktop OTClientV8 (`client/otclientv8/`):**
-  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.1.2`), `init.lua` (`APP_VERSION`, `Services`, boot + updater).
+  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.1.5`), `init.lua` (`APP_VERSION`, `Services`, boot + updater).
   - Auto-Updater: `client/otclientv8/modules/updater/{updater.lua,updater.otmod,updater.otui}` <-> `web_site/updater_api.php` <-> `manifest.json` + `data.zip` gerados por `docker/client/patch_client.py`.
   - `!hotbar` / `!resethotbar`: interceptado no console client em `client/otclientv8/modules/game_actionbar/actionbar.lua` (+ `*.otui`).
-  - Módulos customizados (Extended Opcodes): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`, integrado ao AutoLoot), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`).
+  - Módulos customizados (Extended Opcodes, padrão visual AutoLoot + bot-safe): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`, integrado ao AutoLoot), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`), `game_tasksystem/` (`57`), `game_mastery/` (`58`), `game_progression/` (`59`), `game_servermodals/` (`60`).
   - Bot & Conversor IDs: `game_bot/` (`functions/otserver_tools.lua`, `panels/waypoints.lua`, `default_configs/{vBot_4.8,vBot_4.7,cavebot_1.3}`) + `game_itemselector/` (`itemselector.{lua,otui}`, `items_id_map.tsv` Server<->Client ID).
   - Protocolo/Features/Hotkeys: `modules/game_features/features.lua` (`GameExtendedOpcode`), `modules/gamelib/{protocolgame,protocollogin,const,spells}.lua`, `modules/game_hotkeys/{hotkeys_manager,hotkeys_extra}.lua`.
   - `client/otclientv8/{data,layouts,mods,modules/*}/` -> Assets/UI/módulos padrão OTClientV8 agrupados.
 - **WebClient WASM (`client/otclient-web/`):**
   - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten.
-  - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`), `mods/{game_itemselector,game_bot overlays}`, `Tibia.dat`, `client/source/Tibia.spr`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
+  - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`, `game_tasksystem`, `game_mastery`, `game_progression`, `game_servermodals`), `mods/{game_itemselector,game_bot overlays}`, `Tibia.dat`, `client/source/Tibia.spr`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
   - Proxy WS->TCP & HTTP: `docker/client/{ws_proxy.py,nginx.conf,entrypoint.sh}`.
 
 ## 5. Website AAC & Painel Admin (`web_site/`)
@@ -83,7 +87,7 @@
 - **Config & Catálogo:** `web_site/config/{config.php,admin_panel_config.php,shop_catalog.php}` (Docker monta `docker/web/config.php` sobre `config/config.php`).
 - **Classes Core (`web_site/classes/`):** `AdminPanel.php` (RBAC, audit, CSRF, migrações dinâmicas), `AdminAccount.php`, `AdminCharacter.php`, `AdminAudit.php`, `SeasonalEvents.php`, `database*.php`, `account.php`, `player.php`, `vocation.php`, `vocations.php`, `website.php`.
 - **Páginas Principais & Sistemas (`web_site/pages/`):**
-  - Guias/Sistemas: `super_promotions.php`, `hidden_affinities.php`, `huntanalyser.php`, `autoloot.php`, `mastery.php`, `tasks.php`, `dailyreward.php`, `eventshop.php`, `partyfinder.php`, `worldevents.php`, `warantientrosa.php`, `help_commands.php`, `rookgaard.php`, `preysystem.php`, `umbral.php`.
+  - Guias/Sistemas: `super_promotions.php`, `hidden_affinities.php`, `huntanalyser.php`, `autoloot.php`, `mastery.php`, `tasks.php`, `contracts.php`, `dailyreward.php`, `eventshop.php`, `partyfinder.php`, `worldevents.php`, `warantientrosa.php`, `help_commands.php`, `rookgaard.php`, `preysystem.php`, `umbral.php`.
   - AAC & Loja: `latestnews.php`, `accountmanagement.php`, `createaccount.php`, `characters.php`, `highscores.php`, `guilds.php`, `guildwar.php`, `houses.php`, `downloads.php`, `donate.php`, `buypoints.php`, `store*.php`, `shopsystem.php`, `mercadopago.php`.
   - Painel Admin (`web_site/pages/admin_panel.php` + `admin_panel/`): `dashboard.php`, `server_systems.php`, `seasonal_events.php`, `server_commands.php`, `accounts.php`, `character_management.php`, `player_inventory.php`, `item_search.php`, `staff_management.php`, `tutors.php`, `permissions.php`, `news.php`, `audit_logs.php`.
 - **Endpoints Standalone & Webhooks (`web_site/`):** `updater_api.php`, `server_status.php`, `login.php`, `mercadopago_webhook.php`, `paypal_report.php`, `retpagseguro.php`, `zaypay_report.php`, `contenidopago_report.php`, `custom_scripts/{mercadopago,paypal,zaypay,contenidopago}/`.
@@ -95,7 +99,7 @@
 - `sources/sample_characters.sql` -> Templates iniciais de personagens.
 - `server/data/migrations/0.lua` .. `30.lua` -> Migrações incrementais executadas pela engine TFS/OTX.
 - `docker/security-config.sql` -> Auditoria/login (`account_audit_log`, `failed_login_attempts`, `admin_sessions`, `security_config`).
-- **Tabelas auto-criadas em runtime:** `server_features` & `server_control_requests` (`system_toggles.lua`), `seasonal_events` (`seasonal_events.lua`), `super_promo_discoveries` (`super_promotions.lua`), `z_admin_audit_log` / `z_admin_tutor_history` / `z_schema_migrations` (`AdminPanel.php`).
+- **Tabelas auto-criadas em runtime:** `server_features` & `server_control_requests` (`system_toggles.lua`), `seasonal_events` (`seasonal_events.lua`), `super_promo_discoveries` (`super_promotions.lua`), `player_progression_claims` (`progression.lua`), `z_admin_audit_log` / `z_admin_tutor_history` / `z_schema_migrations` (`AdminPanel.php`).
 
 ## 7. Docker, Segurança, Scripts & Comandos
 - **Compose & Dockerfiles:** `docker-compose.yml` (`otserver-db`, `otserver-game`, `otserver-client`, `otserver-web`, `otserver-payment-worker`, `otserver-phpmyadmin`) + `docker-compose.override.yml` + `docker/compose/*.yml` (overlays `traefik.*`, `security.*`, `db`, `game-ports`) + `docker/Dockerfile.{game,web,client,payment-worker,security}`.

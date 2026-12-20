@@ -1,0 +1,192 @@
+MasteryTabButton < Button
+  width: 150
+  height: 24
+  margin-right: 6
+  focusable: false
+  $on:
+    color: #fbbf24
+
+MasteryAttrRow < Panel
+  height: 46
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 5
+  padding: 6
+  focusable: false
+
+  Label
+    id: attrName
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: upgradeBtn.left
+    margin-right: 8
+    height: 15
+    color: #e6e8eb
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: attrSub
+    anchors.top: attrName.bottom
+    anchors.left: parent.left
+    anchors.right: upgradeBtn.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #9aa4b2
+    font: verdana-11px-rounded
+    focusable: false
+
+  Button
+    id: upgradeBtn
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 124
+    height: 24
+    focusable: false
+
+MasteryWindow < MainWindow
+  id: masteryWindow
+  visible: false
+  visible: false
+  !text: tr('Character Mastery (!points)')
+  size: 560 470
+  focusable: false
+  auto-focus: none
+  draggable: true
+  @onEscape: modules.game_mastery.hide()
+
+  Panel
+    id: topInfoBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 4
+    focusable: false
+
+    Label
+      id: pointsLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: Pontos Disponíveis: 0
+      color: #fbbf24
+      font: verdana-11px-rounded
+      focusable: false
+
+    Label
+      id: vocLabel
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      text: Vocação | Lv 1 (Máx Lv 400)
+      color: #cbd5e1
+      font: verdana-11px-rounded
+      focusable: false
+
+  Label
+    id: feedbackLabel
+    anchors.top: topInfoBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 18
+    text: Clique em + Evoluir para aplicar pontos instantaneamente sem fechar a janela.
+    color: #93c5fd
+    text-align: center
+    font: verdana-11px-rounded
+    focusable: false
+
+  Panel
+    id: tabBar
+    anchors.top: feedbackLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 26
+    focusable: false
+    layout:
+      type: horizontalBox
+
+    MasteryTabButton
+      id: tabAttrsBtn
+      !text: tr('Atributos')
+      @onClick: modules.game_mastery.selectTab('attrs')
+
+    MasteryTabButton
+      id: tabSummaryBtn
+      !text: tr('Resumo & Bônus')
+      @onClick: modules.game_mastery.selectTab('summary')
+
+  HorizontalSeparator
+    id: tabSep
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+
+  ScrollablePanel
+    id: attrScroll
+    anchors.top: tabSep.bottom
+    anchors.left: parent.left
+    anchors.right: attrScrollBar.left
+    anchors.bottom: bottomBar.top
+    margin-top: 6
+    margin-bottom: 8
+    vertical-scrollbar: attrScrollBar
+    focusable: false
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: attrScrollBar
+    anchors.top: tabSep.bottom
+    anchors.bottom: bottomBar.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 24
+    pixels-scroll: true
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+    focusable: false
+
+    Button
+      id: refreshBtn
+      !text: tr('Atualizar')
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 96
+      height: 24
+      focusable: false
+      @onClick: modules.game_mastery.refresh()
+
+    Label
+      id: infoHint
+      anchors.left: refreshBtn.right
+      anchors.right: closeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      margin-right: 8
+      text: +3 pontos por nível até o Lv 400. Custos progressivos por atributo.
+      color: #9aa4b2
+      font: verdana-11px-rounded
+      focusable: false
+
+    Button
+      id: closeBtn
+      !text: tr('Fechar')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 90
+      height: 24
+      focusable: false
+      @onClick: modules.game_mastery.hide()

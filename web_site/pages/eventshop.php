@@ -35,7 +35,8 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $dark . '">
 		<td>
-			Você ganha <b>Golden Raid Tokens</b> (item ID 21399) vencendo os eventos automáticos do servidor:<br><br>
+			Você ganha <b>Golden Raid Tokens</b> (item ID 21399) vencendo os eventos automáticos ou concluindo a <b>Expedição Semanal</b>:<br><br>
+			&bull; <a href="?subtopic=contracts"><b>Expedição Semanal (!contratos)</b></a> (4 biomas na semana = +1 Token garantido, máx. 1/semana por conta)<br>
 			&bull; <a href="?subtopic=battlefield"><b>BattleField Event</b></a> (Sex, Sáb e Dom às 20:00)<br>
 			&bull; <a href="?subtopic=capturetheflag"><b>Capture The Flag</b></a> (Qua às 20:00 | Sáb e Dom às 16:00)<br>
 			&bull; <a href="?subtopic=zombie"><b>Zombie Event</b></a> (Todos os dias às 17:00)<br>
@@ -51,7 +52,7 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td>
-			Não é necessário procurar NPC! Basta clicar com <b>Use</b> em um <b>Golden Raid Token</b> na sua backpack ou digitar o comando <b>!eventshop</b> em qualquer lugar para abrir a loja de eventos e escolher sua recompensa.
+			Não é necessário procurar NPC! Basta clicar com <b>Use</b> em um <b>Golden Raid Token</b> na sua backpack ou digitar o comando <b>!eventshop</b> em qualquer lugar para abrir a loja moderna (com ícone e saldo ao vivo em modo bot-safe) e escolher sua recompensa.
 		</td>
 	</tr>
 </table>

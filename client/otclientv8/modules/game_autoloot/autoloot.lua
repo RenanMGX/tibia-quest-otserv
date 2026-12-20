@@ -582,7 +582,6 @@ function show(skipRequest)
   if not autoLootWindow then return end
   autoLootWindow:show()
   autoLootWindow:raise()
-  autoLootWindow:focus()
   if topMenuButton then
     topMenuButton:setOn(true)
   end
@@ -619,10 +618,6 @@ function selectTab(tabName)
   updateTabButtons()
   if currentTab == 'search' then
     renderSearchTab()
-    local searchInput = autoLootWindow and autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
-    if searchInput then
-      searchInput:focus()
-    end
   elseif currentTab == 'backpack' then
     requestBackpack()
     renderBackpackTab()
@@ -693,8 +688,6 @@ function openLimitWindow(entry)
   input:setText(lim > 0 and tostring(lim) or '')
   limitWindow:show()
   limitWindow:raise()
-  limitWindow:focus()
-  input:focus()
 end
 
 function closeLimitWindow()

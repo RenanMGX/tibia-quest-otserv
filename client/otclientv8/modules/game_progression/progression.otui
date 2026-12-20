@@ -1,0 +1,374 @@
+ProgTabButton < Button
+  width: 175
+  height: 24
+  margin-right: 5
+  focusable: false
+  $on:
+    color: #fbbf24
+
+ProgContractRow < Panel
+  height: 78
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 6
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: creaturesLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-top: 2
+    margin-right: 8
+    height: 15
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: rewardLabel
+    anchors.top: creaturesLabel.bottom
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-top: 2
+    margin-right: 8
+    height: 15
+    color: #6ee7b7
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: progressLabel
+    anchors.top: rewardLabel.bottom
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+  Panel
+    id: actionCol
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 178
+    height: 26
+    focusable: false
+
+    Button
+      id: rerollBtn
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 78
+      height: 24
+      !text: tr('Trocar')
+      focusable: false
+
+    Button
+      id: claimBtn
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 94
+      height: 24
+      !text: tr('Resgatar')
+      focusable: false
+
+ProgWeeklySummary < Panel
+  height: 76
+  background-color: #16181c
+  border: 1 #334155
+  margin-bottom: 6
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: claimWeeklyBtn.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: rewardLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: claimWeeklyBtn.left
+    margin-top: 3
+    margin-right: 8
+    height: 15
+    color: #6ee7b7
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: tokenLabel
+    anchors.top: rewardLabel.bottom
+    anchors.left: parent.left
+    anchors.right: claimWeeklyBtn.left
+    margin-top: 3
+    margin-right: 8
+    height: 15
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+  Button
+    id: claimWeeklyBtn
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 154
+    height: 28
+    !text: tr('Resgatar Expedição')
+    focusable: false
+
+ProgBiomeRow < Panel
+  height: 54
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 5
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: statusLabel.left
+    margin-right: 8
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: creaturesLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: statusLabel.left
+    margin-top: 3
+    margin-right: 8
+    height: 15
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: statusLabel
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 118
+    height: 18
+    text-align: right
+    color: #93c5fd
+    font: verdana-11px-rounded
+    focusable: false
+
+ProgRuleRow < Panel
+  height: 62
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 5
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 16
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: descLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: 2
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    text-wrap: true
+    focusable: false
+
+ProgressionWindow < MainWindow
+  id: progressionWindow
+  visible: false
+  visible: false
+  !text: tr('Contratos Dinâmicos & Expedições')
+  size: 660 510
+  focusable: false
+  auto-focus: none
+  draggable: true
+  @onEscape: modules.game_progression.hide()
+
+  Panel
+    id: topInfoBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 4
+    focusable: false
+
+    Label
+      id: levelLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: Lv 1 | Stage 1.0x | Rerolls: 0/1
+      color: #6ee7b7
+      font: verdana-11px-rounded
+      focusable: false
+
+    Label
+      id: statsLabel
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      text: Concluídos: 0 diários | 0 semanais
+      color: #cbd5e1
+      font: verdana-11px-rounded
+      focusable: false
+
+  Label
+    id: feedbackLabel
+    anchors.top: topInfoBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 18
+    text: Cace biomas variados para ganhar XP dinâmico, Gold e Stamina extra.
+    color: #93c5fd
+    text-align: center
+    font: verdana-11px-rounded
+    focusable: false
+
+  Panel
+    id: tabBar
+    anchors.top: feedbackLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 26
+    focusable: false
+    layout:
+      type: horizontalBox
+
+    ProgTabButton
+      id: tabDailyBtn
+      !text: tr('Contratos Diários (0/3)')
+      @onClick: modules.game_progression.selectTab('daily')
+
+    ProgTabButton
+      id: tabWeeklyBtn
+      !text: tr('Expedição Semanal (0/4)')
+      @onClick: modules.game_progression.selectTab('weekly')
+
+    ProgTabButton
+      id: tabRulesBtn
+      !text: tr('Balanceamento & Regras')
+      @onClick: modules.game_progression.selectTab('rules')
+
+  HorizontalSeparator
+    id: tabSep
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+
+  ScrollablePanel
+    id: listScroll
+    anchors.top: tabSep.bottom
+    anchors.left: parent.left
+    anchors.right: listScrollBar.left
+    anchors.bottom: bottomSep.top
+    margin-top: 6
+    margin-right: 5
+    margin-bottom: 6
+    background-color: #111317
+    border: 1 #2d3138
+    padding: 6
+    focusable: false
+    vertical-scrollbar: listScrollBar
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: listScrollBar
+    anchors.top: listScroll.top
+    anchors.bottom: listScroll.bottom
+    anchors.right: parent.right
+    width: 12
+    step: 28
+    pixels-scroll: true
+    focusable: false
+
+  HorizontalSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-bottom: 6
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 28
+    focusable: false
+
+    Label
+      id: hintLabel
+      anchors.left: parent.left
+      anchors.right: refreshBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 8
+      text: Comando: !contratos | XP adaptado dinamicamente ao stage do servidor
+      color: #94a3b8
+      font: verdana-11px-rounded
+      focusable: false
+
+    Button
+      id: refreshBtn
+      anchors.right: closeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      width: 90
+      height: 24
+      !text: tr('Atualizar')
+      focusable: false
+      @onClick: modules.game_progression.refresh()
+
+    Button
+      id: closeBtn
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 90
+      height: 24
+      !text: tr('Fechar')
+      focusable: false
+      @onClick: modules.game_progression.hide()

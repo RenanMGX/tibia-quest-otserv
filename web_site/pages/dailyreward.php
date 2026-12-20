@@ -27,7 +27,7 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td><b>!daily</b></td>
-		<td>Abre a janela interativa do Daily Reward mostrando seu progresso dos 7 dias, sequência atual e botão para resgatar.</td>
+		<td>Abre a interface moderna (bot-safe) do Daily Reward dentro da Central do Servidor, mostrando os 7 dias, seu streak atual e o botão de resgate imediato.</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
 		<td><b>!daily claim</b></td>
