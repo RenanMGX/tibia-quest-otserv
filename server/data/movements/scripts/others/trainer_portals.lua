@@ -10,7 +10,7 @@ function onStepIn(creature, item, position, fromPosition)
 	local actionId = item:getActionId()
 
 	if actionId == TrainerPortals.ROOK_ENTER_ACTION_ID then
-		if not TrainerPortals.isRookVocation(player) then
+		if not TrainerPortals.isRookVocation(player) and not TrainerPortals.isStaff(player) then
 			player:teleportTo(fromPosition)
 			fromPosition:sendMagicEffect(CONST_ME_POFF)
 			player:sendCancelMessage("Este portal de treino é exclusivo para personagens de Rookgaard.")
@@ -31,7 +31,7 @@ function onStepIn(creature, item, position, fromPosition)
 	end
 
 	if actionId == TrainerPortals.ENTER_ACTION_ID then
-		if TrainerPortals.isRookVocation(player) then
+		if TrainerPortals.isRookVocation(player) and not TrainerPortals.isStaff(player) then
 			player:teleportTo(fromPosition)
 			fromPosition:sendMagicEffect(CONST_ME_POFF)
 			player:sendCancelMessage("Personagens de Rookgaard devem usar o portal de treino exclusivo de Rookgaard.")

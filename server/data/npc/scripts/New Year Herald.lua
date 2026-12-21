@@ -17,7 +17,7 @@ function creatureSayCallback(cid, type, msg)
 		return false
 	end
 
-	local lowerMsg = string.lower(msg)
+	local lowerMsg = string.lower(msg):gsub("Ô", "ô")
 	if msgcontains(lowerMsg, "presente") or msgcontains(lowerMsg, "gift") or msgcontains(lowerMsg, "recompensa") then
 		if SeasonalEvents then
 			local ok, resultMsg = SeasonalEvents.claimDailyGift(player, "new_year")

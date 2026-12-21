@@ -8,7 +8,7 @@ function onCreatureSay(cid, type, msg)		npcHandler:onCreatureSay(cid, type, msg)
 function onThink()				npcHandler:onThink()					end
 
 keywordHandler:addKeyword({'meat'}, StdModule.say, {npcHandler = npcHandler, text = "I can offer you ham or meat. If you'd like to check the quality of my wares, ask me for a {trade}."})
-keywordHandler:addKeyword({'training'}, StdModule.say, {npcHandler = npcHandler, text = "I also sell basic training weapons (15,000 gold each) for all combat skills. Say {trade} to see them!"})
+keywordHandler:addKeyword({'training'}, StdModule.say, {npcHandler = npcHandler, text = "I also sell basic training equipment (25,000 gold each, 1h active use) for melee, distance, magic, fist, shielding and fishing. Say {trade} to see them!"})
 
 npcHandler:setMessage(MESSAGE_GREET, "Welcome to my humble {meat} shop, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Please come and buy again, |PLAYERNAME|.")

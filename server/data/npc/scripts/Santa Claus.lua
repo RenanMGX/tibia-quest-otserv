@@ -1,61 +1,64 @@
- local keywordHandler = KeywordHandler:new()
+local keywordHandler = KeywordHandler:new()
 local npcHandler = NpcHandler:new(keywordHandler)
 NpcSystem.parseParameters(npcHandler)
-local talkState = {}
- 
-function onCreatureAppear(cid)    npcHandler:onCreatureAppear(cid)   end
-function onCreatureDisappear(cid)   npcHandler:onCreatureDisappear(cid)   end
-function onCreatureSay(cid, type, msg)   npcHandler:onCreatureSay(cid, type, msg)  end
-function onThink()     npcHandler:onThink()     end
- 
-local items = {
-          item1 = {6527, 6508}, -- item1 item que será pedido e que será dado na primeira troca
-          item2 = {6527, 6509}, -- item2 item que será pedido e que será dado na segunda troca
-		  item3 = {6527, 6507} -- item3 item que será pedido e que será dado na segunda troca
+
+function onCreatureAppear(cid) npcHandler:onCreatureAppear(cid) end
+function onCreatureDisappear(cid) npcHandler:onCreatureDisappear(cid) end
+function onCreatureSay(cid, type, msg) npcHandler:onCreatureSay(cid, type, msg) end
+function onThink() npcHandler:onThink() end
+
+local bundles = {
+	["blue christmas bundle"] = { tokenId = 6527, tokenCount = 10, rewardId = 6508, rewardCount = 1 },
+	["green christmas bundle"] = { tokenId = 6527, tokenCount = 10, rewardId = 6509, rewardCount = 1 },
+	["red christmas bundle"] = { tokenId = 6527, tokenCount = 10, rewardId = 6507, rewardCount = 1 }
 }
-local counts = {
-          count1 = {10, 1}, -- count1 quantidade que será pedido e que será dado na primeira troca
-          count2 = {10, 1}, -- count2 quantidade que será pedido e que será dado na segunda troca
-		  count3 = {10, 1} -- count3 quantidade que será pedido e que será dado na segunda troca
-		 
-}
- 
+
 function creatureSayCallback(cid, type, msg)
-          if(not npcHandler:isFocused(cid)) then
-                    return false
-          end
-          local talkUser = NPCHANDLER_CONVBEHAVIOR == CONVERSATION_DEFAULT and 0 or cid
+	if not npcHandler:isFocused(cid) then
+		return false
+	end
 
-          if msgcontains(msg, 'blue christmas bundle') then
-                    if getPlayerItemCount(cid, items.item1[1]) >= counts.count1[1] then
-                              doPlayerRemoveItem(cid, items.item1[1], counts.count1[1])
-                              doPlayerAddItem(cid, items.item1[2], counts.count1[2])
-                              selfSay('You just swap '.. counts.count1[1] ..' '.. getItemName(items.item1[1]) ..' for '.. counts.count1[2] ..' '.. getItemName(items.item1[2]) ..'.', cid)
-                    else
-                              selfSay('You need '.. counts.count1[1] ..' '.. getItemName(items.item1[1]) ..'.', cid)
-                    end
+	local player = Player(cid)
+	if not player then
+		return false
+	end
 
-          elseif msgcontains(msg, 'green christmas bundle') then
-                    if getPlayerItemCount(cid, items.item2[1]) >= counts.count2[1] then
-                              doPlayerRemoveItem(cid, items.item2[1], counts.count2[1])
-                              doPlayerAddItem(cid, items.item2[2], counts.count2[2])
-                              selfSay('You just swap '.. counts.count2[1] ..' '.. getItemName(items.item2[1]) ..' for '.. counts.count2[2] ..' '.. getItemName(items.item2[2]) ..'.', cid)
-                    else
-                              selfSay('You need '.. counts.count2[1] ..' '.. getItemName(items.item2[1]) ..'.', cid)
-                    end
-					
-					elseif msgcontains(msg, 'red christmas bundle') then
-                    if getPlayerItemCount(cid, items.item3[1]) >= counts.count3[1] then
-                              doPlayerRemoveItem(cid, items.item3[1], counts.count3[1])
-                              doPlayerAddItem(cid, items.item3[2], counts.count3[2])
-                              selfSay('You just swap '.. counts.count3[1] ..' '.. getItemName(items.item3[1]) ..' for '.. counts.count3[2] ..' '.. getItemName(items.item3[2]) ..'.', cid)
-                    else
-                              selfSay('You need '.. counts.count3[1] ..' '.. getItemName(items.item3[1]) ..'.', cid)
-                    end
-					
-          end
-		  
-          return TRUE
+	local lowerMsg = string.lower(msg):gsub("Ô", "ô")
+	if msgcontains(lowerMsg, "presente") or msgcontains(lowerMsg, "gift") or msgcontains(lowerMsg, "recompensa") then
+		if SeasonalEvents then
+			local ok, resultMsg = SeasonalEvents.claimDailyGift(player, "christmas")
+			if ok then
+				npcHandler:say("Ho Ho Ho! Entreguei seu presente diário de Natal: " .. resultMsg .. "!", cid)
+			else
+				npcHandler:say(resultMsg, cid)
+			end
+		else
+			npcHandler:say("O sistema de eventos sazonais não está disponível no momento.", cid)
+		end
+		return true
+	elseif msgcontains(lowerMsg, "bonus") or msgcontains(lowerMsg, "bônus") or msgcontains(lowerMsg, "xp") then
+		npcHandler:say("Durante o Evento de Natal, todos os jogadores do servidor ganham +25% de Experiência extra!", cid)
+		return true
+	end
+
+	for keyword, info in pairs(bundles) do
+		if msgcontains(lowerMsg, keyword) then
+			if player:getItemCount(info.tokenId) >= info.tokenCount then
+				if player:removeItem(info.tokenId, info.tokenCount) then
+					player:addItem(info.rewardId, info.rewardCount)
+					local tokenName = ItemType(info.tokenId):getName()
+					local rewardName = ItemType(info.rewardId):getName()
+					npcHandler:say(string.format("Você trocou %dx %s por %dx %s!", info.tokenCount, tokenName, info.rewardCount, rewardName), cid)
+				end
+			else
+				local tokenName = ItemType(info.tokenId):getName()
+				npcHandler:say(string.format("Você precisa de %dx %s para fazer esta troca.", info.tokenCount, tokenName), cid)
+			end
+			return true
+		end
+	end
+
+	return true
 end
 
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

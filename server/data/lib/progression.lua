@@ -103,13 +103,15 @@ function Progression.ensureSchema()
 end
 
 function Progression.getTodayIndex()
-	local t = os.date("*t")
-	local midnight = os.time({ year = t.year, month = t.month, day = t.day, hour = 0, min = 0, sec = 0 })
-	return math.floor(midnight / 86400)
+	local t = (SeasonalEvents and SeasonalEvents.getNowTable) and SeasonalEvents.getNowTable() or os.date("*t")
+	local noon = os.time({ year = t.year, month = t.month, day = t.day, hour = 12, min = 0, sec = 0 })
+	return math.floor(noon / 86400)
 end
 
 function Progression.getWeekIndex()
-	return tonumber(os.date("%G%V")) or math.floor(Progression.getTodayIndex() / 7)
+	local t = (SeasonalEvents and SeasonalEvents.getNowTable) and SeasonalEvents.getNowTable() or os.date("*t")
+	local ref = os.time({ year = t.year, month = t.month, day = t.day, hour = 12, min = 0, sec = 0 })
+	return tonumber(os.date("%G%V", ref)) or math.floor(Progression.getTodayIndex() / 7)
 end
 
 function Progression.getBracketForLevel(level)

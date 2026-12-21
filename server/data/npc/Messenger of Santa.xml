@@ -1,19 +1,21 @@
-ï»¿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="iso-8859-1"?>
 <npc name="Messenger of Santa" script="Messenger of Santa.lua" walkinterval="2000" floorchange="0">
-  <health now="100" max="100" />
-  <look type="159" head="39" body="99" legs="60" feet="117" addons="0" />
-  
-  <parameters>
+	<health now="100" max="100" />
+	<look type="159" head="39" body="99" legs="60" feet="117" addons="0" />
+	<parameters>
 		<parameter key="module_shop" value="1" />
-		<parameter key="shop_buyable" value="arvore,3910,100;
-		card,6388,100;
-		parede,6503,100;
-		parede,6502,100;		
-		parede,6504,100;		
-		parede,6505,100;
-		parede,6501,100;
-		parede,22644,100;
-		candy,2688,100		
+		<parameter key="message_greet" value="Ho Ho Ho, |PLAYERNAME|! Trago decorações natalinas ({trade}), seu {presente} diário e informações sobre o {bonus} de XP!" />
+		<parameter key="message_farewell" value="Boas festas e um feliz Natal, |PLAYERNAME|!" />
+		<parameter key="shop_buyable" value="
+			christmas tree package,3910,100;
+			christmas card,6388,100;
+			christmas garland,6503,100;
+			christmas wreath,6502,100;
+			red christmas garland,6504,100;
+			blue christmas garland,6505,100;
+			gingerbreadman,6501,100;
+			christmas cookie tray,22644,100;
+			candy cane,2688,100
 		" />
 	</parameters>
 </npc>

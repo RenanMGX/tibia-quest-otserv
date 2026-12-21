@@ -39194,7 +39194,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="1200" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Basic training sword. Effective only against Training Monks." />
 	</item>
@@ -39204,7 +39204,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="1200" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Basic training axe. Effective only against Training Monks." />
 	</item>
@@ -39214,7 +39214,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="1200" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Basic training club. Effective only against Training Monks." />
 	</item>
@@ -39226,7 +39226,7 @@
 		<attribute key="hitChance" value="100" />
 		<attribute key="shootType" value="arrow" />
 		<attribute key="attack" value="0" />
-		<attribute key="charges" value="1200" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Basic training bow. Effective only against Training Monks." />
 	</item>
@@ -39241,7 +39241,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="range" value="4" />
 		<attribute key="shootType" value="energy" />
-		<attribute key="charges" value="1200" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Basic training wand for Magic Level. Effective only against Training Monks." />
 	</item>
@@ -39294,7 +39294,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="7200" />
+		<attribute key="charges" value="21600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Durable exercise sword. Effective only against Training Monks." />
 	</item>
@@ -39304,7 +39304,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="7200" />
+		<attribute key="charges" value="21600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Durable exercise axe. Effective only against Training Monks." />
 	</item>
@@ -39314,7 +39314,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="7200" />
+		<attribute key="charges" value="21600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Durable exercise club. Effective only against Training Monks." />
 	</item>
@@ -39326,7 +39326,7 @@
 		<attribute key="hitChance" value="100" />
 		<attribute key="shootType" value="arrow" />
 		<attribute key="attack" value="0" />
-		<attribute key="charges" value="7200" />
+		<attribute key="charges" value="21600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Durable exercise bow. Effective only against Training Monks." />
 	</item>
@@ -39341,7 +39341,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="range" value="4" />
 		<attribute key="shootType" value="energy" />
-		<attribute key="charges" value="7200" />
+		<attribute key="charges" value="21600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Durable exercise wand for Magic Level. Effective only against Training Monks." />
 	</item>
@@ -41069,7 +41069,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="1200" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Basic training knuckles for Fist Fighting. Effective only against Training Monks." />
 	</item>
@@ -41079,7 +41079,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="7200" />
+		<attribute key="charges" value="21600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Durable exercise knuckles for Fist Fighting. Effective only against Training Monks." />
 	</item>
@@ -41089,7 +41089,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="19200" />
+		<attribute key="charges" value="57600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Epic exercise sword. Effective only against Training Monks." />
 	</item>
@@ -41099,7 +41099,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="19200" />
+		<attribute key="charges" value="57600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Epic exercise axe. Effective only against Training Monks." />
 	</item>
@@ -41109,7 +41109,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="19200" />
+		<attribute key="charges" value="57600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Epic exercise club. Effective only against Training Monks." />
 	</item>
@@ -41121,7 +41121,7 @@
 		<attribute key="hitChance" value="100" />
 		<attribute key="shootType" value="arrow" />
 		<attribute key="attack" value="0" />
-		<attribute key="charges" value="19200" />
+		<attribute key="charges" value="57600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Epic exercise bow. Effective only against Training Monks." />
 	</item>
@@ -41131,7 +41131,7 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="range" value="4" />
 		<attribute key="shootType" value="energy" />
-		<attribute key="charges" value="19200" />
+		<attribute key="charges" value="57600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Epic exercise wand for Magic Level. Effective only against Training Monks." />
 	</item>
@@ -41141,9 +41141,63 @@
 		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="0" />
 		<attribute key="defense" value="0" />
-		<attribute key="charges" value="19200" />
+		<attribute key="charges" value="57600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="description" value="Epic exercise knuckles for Fist Fighting. Effective only against Training Monks." />
+	</item>
+	<item id="36072" article="a" name="training shield">
+		<attribute key="weight" value="1000" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="defense" value="0" />
+		<attribute key="charges" value="3600" />
+		<attribute key="showcharges" value="1" />
+		<attribute key="description" value="Basic training shield for Shielding. Effective only against Training Monks." />
+	</item>
+	<item id="36073" article="a" name="durable exercise shield">
+		<attribute key="weight" value="1000" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="defense" value="0" />
+		<attribute key="charges" value="21600" />
+		<attribute key="showcharges" value="1" />
+		<attribute key="description" value="Durable exercise shield for Shielding. Effective only against Training Monks." />
+	</item>
+	<item id="36074" article="an" name="epic exercise shield">
+		<attribute key="weight" value="1000" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="defense" value="0" />
+		<attribute key="charges" value="57600" />
+		<attribute key="showcharges" value="1" />
+		<attribute key="description" value="Epic exercise shield for Shielding. Effective only against Training Monks." />
+	</item>
+	<item id="36075" article="a" name="training fishing rod">
+		<attribute key="weight" value="1000" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="slotType" value="hand" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="smallice" />
+		<attribute key="charges" value="3600" />
+		<attribute key="showcharges" value="1" />
+		<attribute key="description" value="Basic training fishing rod for Fishing. Effective only against Training Monks." />
+	</item>
+	<item id="36076" article="a" name="durable exercise fishing rod">
+		<attribute key="weight" value="1000" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="slotType" value="hand" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="smallice" />
+		<attribute key="charges" value="21600" />
+		<attribute key="showcharges" value="1" />
+		<attribute key="description" value="Durable exercise fishing rod for Fishing. Effective only against Training Monks." />
+	</item>
+	<item id="36077" article="an" name="epic exercise fishing rod">
+		<attribute key="weight" value="1000" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="slotType" value="hand" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="smallice" />
+		<attribute key="charges" value="57600" />
+		<attribute key="showcharges" value="1" />
+		<attribute key="description" value="Epic exercise fishing rod for Fishing. Effective only against Training Monks." />
 	</item>
 	<item id="40001" name="water" />
 	<item id="40002" name="blood" />

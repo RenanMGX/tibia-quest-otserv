@@ -1156,4 +1156,5 @@
 	<action itemid="9074" script="other/mysterybox.lua" />
 	<action actionid="65001" script="super_promotion_crystal.lua" />
 	<action actionid="65002" script="super_promotion_crystal.lua" />
+	<action itemid="36075;36076;36077" script="tools/training_fishing.lua" allowfaruse="1" />
 </actions>

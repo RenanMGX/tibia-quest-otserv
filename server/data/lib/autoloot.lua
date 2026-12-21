@@ -938,6 +938,158 @@ local COIN_UPGRADES = {
 	{ fromId = 2152, toId = 2160, rate = 100 }, -- 100 platinum -> 1 crystal
 }
 
+local function collectPlayerContainersBFS(player)
+	local containers = {}
+	local mainBp = player:getSlotItem(CONST_SLOT_BACKPACK)
+	if not mainBp or not mainBp:isContainer() then
+		return containers
+	end
+
+	local visited = {}
+	local queue = { mainBp }
+	local head = 1
+	while head <= #queue do
+		local cur = queue[head]
+		head = head + 1
+		if cur and cur:isContainer() then
+			local uid = cur:getUniqueId()
+			local cid = cur:getId()
+			if not visited[uid] and cid ~= ITEM_STORE_INBOX and cid ~= GOLD_POUNCH and cur:getCapacity() > 0 then
+				visited[uid] = true
+				containers[#containers + 1] = cur
+				local sz = cur:getSize()
+				for i = 0, sz - 1 do
+					local sub = cur:getItem(i)
+					if sub and sub:isContainer() then
+						queue[#queue + 1] = sub
+					end
+				end
+			end
+		end
+	end
+	return containers
+end
+
+local function computeAffordableCount(player, itemType, wantCount)
+	local unitWeight = itemType:getWeight(1)
+	if unitWeight <= 0 then
+		return wantCount
+	end
+	local freeCap = player:getFreeCapacity()
+	local maxByCap = math.min(wantCount, math.floor(freeCap / unitWeight))
+	while maxByCap > 0 and freeCap < itemType:getWeight(maxByCap) do
+		maxByCap = maxByCap - 1
+	end
+	return math.max(0, maxByCap)
+end
+
+local function transferStackUnits(container, itemId, qty, sourceItem)
+	if sourceItem and not sourceItem:isRemoved() and qty == sourceItem:getCount() then
+		return sourceItem:moveTo(container, 0) == true
+	end
+	local added = container:addItem(itemId, qty, INDEX_WHEREEVER, 0)
+	if not added then
+		return false
+	end
+	if sourceItem and not sourceItem:isRemoved() then
+		sourceItem:remove(qty)
+	end
+	return true
+end
+
+local function fillStackableIntoContainers(player, itemId, wantCount, containers, sourceItem)
+	local itemType = ItemType(itemId)
+	if not itemType or itemType:getId() == 0 or not itemType:isStackable() then
+		return 0
+	end
+
+	local remaining = computeAffordableCount(player, itemType, wantCount)
+	if remaining <= 0 then
+		return 0
+	end
+
+	local movedTotal = 0
+
+	-- 1) Prioriza completar stacks incompletos (< 100) na backpack e em todas as sub-bags
+	for ci = 1, #containers do
+		if remaining <= 0 or (sourceItem and sourceItem:isRemoved()) then break end
+		local c = containers[ci]
+		local sz = c:getSize()
+		for idx = 0, sz - 1 do
+			if remaining <= 0 or (sourceItem and sourceItem:isRemoved()) then break end
+			local existing = c:getItem(idx)
+			if existing and existing:getId() == itemId and existing:getCount() < 100 then
+				local space = 100 - existing:getCount()
+				local take = math.min(remaining, space)
+				if take > 0 and player:getFreeCapacity() >= itemType:getWeight(take) then
+					if transferStackUnits(c, itemId, take, sourceItem) then
+						movedTotal = movedTotal + take
+						remaining = remaining - take
+					end
+				end
+			end
+		end
+	end
+
+	-- 2) Se ainda restar quantidade, busca slots vazios na backpack e em sub-bags recursivamente
+	for ci = 1, #containers do
+		if remaining <= 0 or (sourceItem and sourceItem:isRemoved()) then break end
+		local c = containers[ci]
+		while remaining > 0 and (not sourceItem or not sourceItem:isRemoved()) and c:getSize() < c:getCapacity() do
+			local put = math.min(remaining, 100)
+			if player:getFreeCapacity() < itemType:getWeight(put) then
+				remaining = 0
+				break
+			end
+			if transferStackUnits(c, itemId, put, sourceItem) then
+				movedTotal = movedTotal + put
+				remaining = remaining - put
+			else
+				break
+			end
+		end
+	end
+
+	return movedTotal
+end
+
+local function lootCorpseItemRecursive(player, corpseItem, maxTake)
+	if not player or not corpseItem or corpseItem:isRemoved() then
+		return 0, true
+	end
+
+	local containers = collectPlayerContainersBFS(player)
+	if #containers == 0 then
+		return 0, true
+	end
+
+	local itemId = corpseItem:getId()
+	local itemType = ItemType(itemId)
+	local count = corpseItem:getCount()
+	local wantTake = math.min(count, maxTake or count)
+	if wantTake <= 0 then
+		return 0, false
+	end
+
+	if not itemType:isStackable() then
+		if player:getFreeCapacity() < corpseItem:getWeight() then
+			return 0, true
+		end
+		for ci = 1, #containers do
+			local c = containers[ci]
+			if c ~= corpseItem and c:getSize() < c:getCapacity() then
+				if corpseItem:moveTo(c, 0) then
+					return count, false
+				end
+			end
+		end
+		return 0, true
+	end
+
+	local movedTotal = fillStackableIntoContainers(player, itemId, wantTake, containers, corpseItem)
+	return movedTotal, (movedTotal < wantTake)
+end
+
 local function convertPlayerCoins(player)
 	for i = 1, #COIN_UPGRADES do
 		local rule = COIN_UPGRADES[i]
@@ -946,7 +1098,11 @@ local function convertPlayerCoins(player)
 		if upgraded > 0 then
 			local toRemove = upgraded * rule.rate
 			if player:removeItem(rule.fromId, toRemove) then
-				player:addItem(rule.toId, upgraded)
+				local containers = collectPlayerContainersBFS(player)
+				local added = fillStackableIntoContainers(player, rule.toId, upgraded, containers, nil)
+				if added < upgraded then
+					player:addItem(rule.toId, upgraded - added, false)
+				end
 			end
 		end
 	end
@@ -982,7 +1138,6 @@ local function lootContainerRecursive(player, container, listSet, limitsMap, gol
 			if (goldEnabled and coinValue) or listSet[itemId] then
 				local singular = item:getName()
 				local plural = item:getPluralName()
-				local itemWeight = item:getWeight()
 				local limit = (not coinValue) and limitsMap[itemId] or nil
 
 				if limit and limit > 0 then
@@ -990,25 +1145,21 @@ local function lootContainerRecursive(player, container, listSet, limitsMap, gol
 					local canTake = limit - currentCount
 					if canTake <= 0 then
 						summary.limitReached = true
-					elseif count > canTake then
-						local partialWeight = math.ceil((itemWeight * canTake) / math.max(1, count))
-						if player:getFreeCapacity() >= partialWeight and player:addItem(itemId, canTake) then
-							item:remove(canTake)
-							recordLootSummary(summary, itemId, canTake, singular, plural, false)
-						else
-							summary.failedCount = summary.failedCount + 1
-						end
 					else
-						if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
-							recordLootSummary(summary, itemId, count, singular, plural, false)
-						else
+						local moved, hadPartialFail = lootCorpseItemRecursive(player, item, canTake)
+						if moved > 0 then
+							recordLootSummary(summary, itemId, moved, singular, plural, false)
+						end
+						if hadPartialFail then
 							summary.failedCount = summary.failedCount + 1
 						end
 					end
 				else
-					if player:getFreeCapacity() >= itemWeight and item:moveToSlot(player, CONST_SLOT_BACKPACK) then
-						recordLootSummary(summary, itemId, count, singular, plural, coinValue ~= nil)
-					else
+					local moved, hadPartialFail = lootCorpseItemRecursive(player, item, count)
+					if moved > 0 then
+						recordLootSummary(summary, itemId, moved, singular, plural, coinValue ~= nil)
+					end
+					if hadPartialFail then
 						summary.failedCount = summary.failedCount + 1
 					end
 				end

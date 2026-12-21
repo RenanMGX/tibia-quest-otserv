@@ -15,6 +15,7 @@ services:
       SAMPLE_ACCOUNT_NAME: ${SAMPLE_ACCOUNT_NAME:-otserver_templates}
       SAMPLE_ACCOUNT_PASSWORD: ${SAMPLE_ACCOUNT_PASSWORD:-}
       MYSQL_INITDB_SKIP_TZINFO: "yes"
+      TZ: ${PHP_TIMEZONE:-America/Sao_Paulo}
     ports:
       - "3306:3306"
     volumes:
@@ -58,6 +59,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       SAMPLE_ACCOUNT_NAME: ${SAMPLE_ACCOUNT_NAME:-otserver_templates}
       SAMPLE_ACCOUNT_PASSWORD: ${SAMPLE_ACCOUNT_PASSWORD:-}
+      TZ: ${PHP_TIMEZONE:-America/Sao_Paulo}
       GAME_IP: ${GAME_IP}
       GAME_PUBLIC_HOST: ${GAME_PUBLIC_HOST:-127.0.0.1}
       GAME_LOGIN_PORT: ${GAME_LOGIN_PORT}
@@ -311,6 +313,7 @@ services:
       MERCADOPAGO_ENABLED: ${MERCADOPAGO_ENABLED:-false}
       MERCADOPAGO_ENVIRONMENT: ${MERCADOPAGO_ENVIRONMENT:-test}
       MERCADOPAGO_WORKER_INTERVAL: ${MERCADOPAGO_WORKER_INTERVAL:-15}
+      TZ: ${PHP_TIMEZONE:-America/Sao_Paulo}
     networks:
       - otserver-net
     restart: unless-stopped

@@ -3,7 +3,7 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v10_training_weapons';
+	return 'v11_training_shield_fishing';
 }
 
 function getDefaultShopCatalogOffers() {
@@ -344,19 +344,23 @@ function getDefaultShopCatalogOffers() {
 		array(900, 6500, 20, 'item', 'Kit com 20 Demonic Essences exigidas para Nightmare/Brotherhood e quests demoniacas.', 'Kit 20x Demonic Essence', 6, 1),
 		array(650, 5944, 10, 'item', 'Kit com 10 Soul Orbs usados para forjar Infernal Bolts e entregas.', 'Kit 10x Soul Orb', 6, 0),
 
-		// === CATEGORIA 7: TREINAMENTO (Armas Duraveis e Epicas exclusivas do Site) ===
-		array(250, 32384, 1, 'item', 'Arma de treinamento Duravel para Sword Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Sword', 7, 1),
-		array(250, 32385, 1, 'item', 'Arma de treinamento Duravel para Axe Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Axe', 7, 1),
-		array(250, 32386, 1, 'item', 'Arma de treinamento Duravel para Club Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Club', 7, 1),
-		array(250, 32387, 1, 'item', 'Arma de treinamento Duravel para Distance Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Bow', 7, 1),
-		array(250, 32388, 1, 'item', 'Arma de treinamento Duravel para Magic Level (7.200 cargas, ~3h, +85 mana/hit ~2.4x c/ regen). Uso exclusivo em Training Monks.', 'Durable Exercise Wand', 7, 1),
-		array(250, 36065, 1, 'item', 'Arma de treinamento Duravel para Fist Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Knuckles', 7, 1),
-		array(550, 36066, 1, 'item', 'Arma de treinamento Epica para Sword Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Sword', 7, 1),
-		array(550, 36067, 1, 'item', 'Arma de treinamento Epica para Axe Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Axe', 7, 1),
-		array(550, 36068, 1, 'item', 'Arma de treinamento Epica para Club Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Club', 7, 1),
-		array(550, 36069, 1, 'item', 'Arma de treinamento Epica para Distance Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Bow', 7, 1),
-		array(550, 36070, 1, 'item', 'Arma de treinamento Epica para Magic Level (19.200 cargas, ~8h, +130 mana/hit ~3.1x c/ regen). Uso exclusivo em Training Monks.', 'Epic Exercise Wand', 7, 1),
-		array(550, 36071, 1, 'item', 'Arma de treinamento Epica para Fist Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Knuckles', 7, 1),
+		// === CATEGORIA 7: TREINAMENTO (Armas, Escudos e Varas Duraveis e Epicas exclusivas do Site) ===
+		array(350, 32384, 1, 'item', 'Arma de treinamento Duravel para Sword Fighting (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Sword', 7, 1),
+		array(350, 32385, 1, 'item', 'Arma de treinamento Duravel para Axe Fighting (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Axe', 7, 1),
+		array(350, 32386, 1, 'item', 'Arma de treinamento Duravel para Club Fighting (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Club', 7, 1),
+		array(350, 32387, 1, 'item', 'Arma de treinamento Duravel para Distance Fighting (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Bow', 7, 1),
+		array(350, 32388, 1, 'item', 'Arma de treinamento Duravel para Magic Level (21.600 cargas, ~6h ativas, +85 mana/hit ~2.4x c/ regen, 0 mana gasta). Uso exclusivo em Training Monks.', 'Durable Exercise Wand', 7, 1),
+		array(350, 36065, 1, 'item', 'Arma de treinamento Duravel para Fist Fighting (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Knuckles', 7, 1),
+		array(350, 36073, 1, 'item', 'Escudo de treinamento Duravel para Shielding (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Shield', 7, 1),
+		array(350, 36076, 1, 'item', 'Vara de treinamento Duravel para Fishing (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Fishing Rod', 7, 1),
+		array(750, 36066, 1, 'item', 'Arma de treinamento Epica para Sword Fighting (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Sword', 7, 1),
+		array(750, 36067, 1, 'item', 'Arma de treinamento Epica para Axe Fighting (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Axe', 7, 1),
+		array(750, 36068, 1, 'item', 'Arma de treinamento Epica para Club Fighting (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Club', 7, 1),
+		array(750, 36069, 1, 'item', 'Arma de treinamento Epica para Distance Fighting (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Bow', 7, 1),
+		array(750, 36070, 1, 'item', 'Arma de treinamento Epica para Magic Level (57.600 cargas, ~16h ativas, +130 mana/hit ~3.1x c/ regen, 0 mana gasta). Uso exclusivo em Training Monks.', 'Epic Exercise Wand', 7, 1),
+		array(750, 36071, 1, 'item', 'Arma de treinamento Epica para Fist Fighting (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Knuckles', 7, 1),
+		array(750, 36074, 1, 'item', 'Escudo de treinamento Epico para Shielding (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Shield', 7, 1),
+		array(750, 36077, 1, 'item', 'Vara de treinamento Epica para Fishing (57.600 cargas, ~16h ativas, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Fishing Rod', 7, 1),
 	);
 }
 
@@ -407,7 +411,21 @@ function ensureShopCatalogSeeded($SQL) {
 						. ' AND `itemid1` = ' . (int) $offer[1] . ' LIMIT 1'
 					);
 					$existsRow = $existsStmt ? $existsStmt->fetch() : false;
-					if (!$existsRow) {
+					if ($existsRow) {
+						$res = $SQL->query(
+							'UPDATE `z_shop_offer` SET '
+							. '`points` = ' . (int) $offer[0] . ', '
+							. '`count1` = ' . (int) $offer[2] . ', '
+							. '`offer_description` = ' . $SQL->quote($offer[4]) . ', '
+							. '`offer_name` = ' . $SQL->quote($offer[5]) . ', '
+							. '`offer_new` = ' . (int) $offer[7]
+							. ' WHERE `id` = ' . (int) $existsRow['id']
+						);
+						if ($res === false) {
+							$updatedOk = false;
+							break;
+						}
+					} else {
 						$res = $SQL->query(
 							'INSERT INTO `z_shop_offer` (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`) VALUES ('
 							. (int) $offer[0] . ', '

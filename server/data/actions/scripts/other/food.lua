@@ -111,6 +111,10 @@ local foods = {
 }
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	if SeasonalEvents and item:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+		player:sendCancelMessage("Esta decoração do evento não pode ser consumida.")
+		return true
+	end
 	local food = foods[item.itemid]
 	if not food then
 		return false
