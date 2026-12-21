@@ -1,4 +1,4 @@
-	<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <monster name="Feroxa" nameDescription="a feroxa" race="blood" experience="10000" speed="480" manacost="0">
 	<health now="90000" max="90000" />
 	<look type="731" corpse="24745" />

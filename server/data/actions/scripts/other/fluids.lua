@@ -35,6 +35,10 @@ local function graveStoneTeleport(cid, fromPosition, toPosition)
 end
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	if item.itemid == 2005 and target and target.actionid == FalconBastion.AID.EDRON_CHALK then
+		return FalconBastion.handleChalkBucket(player, item, toPosition)
+	end
+
 	local targetType = ItemType(target.itemid)
 	if targetType:isFluidContainer() then
 		if target.type == 0 and item.type ~= 0 then

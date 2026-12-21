@@ -1,5 +1,5 @@
 local config = {
-	position = {x = 33393, y = 31485, z = 14}, -- PosiÃ§Ã£o dos teleports.
+	position = {x = 33393, y = 31485, z = 14}, -- Posição dos teleports.
 	position_to_tp_green = {x = 33388, y = 31411, z = 14},
 	position_to_tp_blue = {x = 33319, y = 32317, z = 13},
 	id_tp_blue = 1387,
@@ -32,6 +32,6 @@ function onKill(player, target)
 		return true
 	end
 	removeAndCreateTp()
-	addEvent(removeAndCreateTp, config.time * 6000)
+	addEvent(removeAndCreateTp, config.time * 60 * 1000)
     return true
 end

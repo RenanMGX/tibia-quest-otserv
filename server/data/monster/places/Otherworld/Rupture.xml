@@ -14,6 +14,7 @@
 		<flag canpushcreatures="1" />
 		<flag targetdistance="1" />
 		<flag runonhealth="0" />
+		<flag rewardboss="1" />
 	</flags>
 	<script>
    <event name="Rupture"/>
@@ -122,8 +123,8 @@
 		<item id="26162" chance="3000" /><!-- Plasma Pearls -->
 		<item id="2155" chance="1200" /><!-- Green Gem -->
 		<item id="26166" chance="3000" /><!-- Odd Organ -->
-		<item id="25377" chance="3000" /><!-- Gold Token -->
-		<item id="26165" chance="8000" /><!-- Mysterious Remains -->
+		<item id="25377" countmax="4" chance="100000" /><!-- Gold Token -->
+		<item id="26165" chance="100000" /><!-- Mysterious Remains -->
 	</loot>
 	
 	

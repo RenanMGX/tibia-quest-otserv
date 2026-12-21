@@ -983,16 +983,41 @@ local function computeAffordableCount(player, itemType, wantCount)
 	return math.max(0, maxByCap)
 end
 
-local function transferStackUnits(container, itemId, qty, sourceItem)
-	if sourceItem and not sourceItem:isRemoved() and qty == sourceItem:getCount() then
-		return sourceItem:moveTo(container, 0) == true
+local function isSourceAvailable(sourceItem, expectedParent, sourceState)
+	if not sourceItem then
+		return true
+	end
+	if sourceState and sourceState.depleted then
+		return false
+	end
+	local parent = sourceItem:getParent()
+	if not parent then
+		return false
+	end
+	if expectedParent and parent ~= expectedParent then
+		return false
+	end
+	return true
+end
+
+local function transferStackUnits(container, itemId, qty, sourceItem, expectedParent, sourceState)
+	if sourceItem and isSourceAvailable(sourceItem, expectedParent, sourceState) and qty == sourceItem:getCount() then
+		if sourceItem:moveTo(container, 0) then
+			if sourceState then sourceState.depleted = true end
+			return true
+		end
+		return false
 	end
 	local added = container:addItem(itemId, qty, INDEX_WHEREEVER, 0)
 	if not added then
 		return false
 	end
-	if sourceItem and not sourceItem:isRemoved() then
+	if sourceItem and isSourceAvailable(sourceItem, expectedParent, sourceState) then
+		local curCount = sourceItem:getCount()
 		sourceItem:remove(qty)
+		if qty >= curCount and sourceState then
+			sourceState.depleted = true
+		end
 	end
 	return true
 end
@@ -1008,21 +1033,23 @@ local function fillStackableIntoContainers(player, itemId, wantCount, containers
 		return 0
 	end
 
+	local expectedParent = sourceItem and sourceItem:getParent() or nil
+	local sourceState = { depleted = false }
 	local movedTotal = 0
 
 	-- 1) Prioriza completar stacks incompletos (< 100) na backpack e em todas as sub-bags
 	for ci = 1, #containers do
-		if remaining <= 0 or (sourceItem and sourceItem:isRemoved()) then break end
+		if remaining <= 0 or not isSourceAvailable(sourceItem, expectedParent, sourceState) then break end
 		local c = containers[ci]
 		local sz = c:getSize()
 		for idx = 0, sz - 1 do
-			if remaining <= 0 or (sourceItem and sourceItem:isRemoved()) then break end
+			if remaining <= 0 or not isSourceAvailable(sourceItem, expectedParent, sourceState) then break end
 			local existing = c:getItem(idx)
 			if existing and existing:getId() == itemId and existing:getCount() < 100 then
 				local space = 100 - existing:getCount()
 				local take = math.min(remaining, space)
 				if take > 0 and player:getFreeCapacity() >= itemType:getWeight(take) then
-					if transferStackUnits(c, itemId, take, sourceItem) then
+					if transferStackUnits(c, itemId, take, sourceItem, expectedParent, sourceState) then
 						movedTotal = movedTotal + take
 						remaining = remaining - take
 					end
@@ -1033,15 +1060,15 @@ local function fillStackableIntoContainers(player, itemId, wantCount, containers
 
 	-- 2) Se ainda restar quantidade, busca slots vazios na backpack e em sub-bags recursivamente
 	for ci = 1, #containers do
-		if remaining <= 0 or (sourceItem and sourceItem:isRemoved()) then break end
+		if remaining <= 0 or not isSourceAvailable(sourceItem, expectedParent, sourceState) then break end
 		local c = containers[ci]
-		while remaining > 0 and (not sourceItem or not sourceItem:isRemoved()) and c:getSize() < c:getCapacity() do
+		while remaining > 0 and isSourceAvailable(sourceItem, expectedParent, sourceState) and c:getSize() < c:getCapacity() do
 			local put = math.min(remaining, 100)
 			if player:getFreeCapacity() < itemType:getWeight(put) then
 				remaining = 0
 				break
 			end
-			if transferStackUnits(c, itemId, put, sourceItem) then
+			if transferStackUnits(c, itemId, put, sourceItem, expectedParent, sourceState) then
 				movedTotal = movedTotal + put
 				remaining = remaining - put
 			else
@@ -1054,7 +1081,7 @@ local function fillStackableIntoContainers(player, itemId, wantCount, containers
 end
 
 local function lootCorpseItemRecursive(player, corpseItem, maxTake)
-	if not player or not corpseItem or corpseItem:isRemoved() then
+	if not player or not corpseItem or not corpseItem:getParent() then
 		return 0, true
 	end
 

@@ -70,7 +70,7 @@
 		<offer name="Flying Divan" type="mount" mountid="65" description="Buying this mount will help our server survive!" price="900" icons="o682.png" />
 		<offer name="Magic Carpet" type="mount" mountid="66" description="Buying this mount will help our server survive!" price="900" icons="o685.png" />
 	</category>
-	<category name="Potions & Kegs" description="Buy potions and kegs" state="new" icons="Category_Potions.png">
+	<category name="Potions &amp; Kegs" description="Buy potions and kegs" state="new" icons="Category_Potions.png">
 		<offer name="Health Potion" description="" price="4" type="stackableitem" productid="7618" count="125" icons="7618.png" />
 		<offer name="Health Potion" description="" price="10" type="stackableitem" productid="7618" count="300" icons="7618.png" />
 		<offer name="Strong Health Potion" description="" price="7" type="stackableitem" productid="7588" count="100" icons="7588.png" />

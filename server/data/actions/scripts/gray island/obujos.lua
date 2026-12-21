@@ -22,13 +22,13 @@ function onUse(cid, item, fromPosition, itemEx, toPosition)
 
 		if randomitem == 1 then
 		doPlayerAddItem(cid, 15436, 1) -- obujos shell
-		setPlayerStorageValue(cid, config.storage, 2)
+		setPlayerStorageValue(cid, config.storage, 0)
 		setPlayerStorageValue(cid, config.exaust, os.time()+config.hours*3600)
 		return doPlayerSendTextMessage(cid,19,"You have found 1 trophy of obujos, 30 platinum coins, 1 deepling staff, 1 guardian axe and 1 obujos shell.")
 
 		elseif randomitem == 2 then
 		doPlayerAddItem(cid, 7632, 1) -- giant shimmering pearl
-		setPlayerStorageValue(cid, config.storage, 2)
+		setPlayerStorageValue(cid, config.storage, 0)
 		setPlayerStorageValue(cid, config.exaust, os.time()+config.hours*3600)
 		return doPlayerSendTextMessage(cid,19,"You have found 1 trophy of obujos, 30 platinum coins, 1 deepling staff, 1 guardian axe and 1 giant shimmering pearl.")
 	end

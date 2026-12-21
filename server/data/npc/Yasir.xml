@@ -402,6 +402,9 @@
 			yielowax, 13881, 600; 
 			
 			zaogun flag, 11330, 600; 
-			zaogun shoulderplates, 11331, 150 " />
+			zaogun shoulderplates, 11331, 150;
+			damaged armor plates, 32519, 280;
+			falcon crest, 32520, 650;
+			patch of fine cloth, 32518, 1350 " />
 	</parameters>
 </npc>

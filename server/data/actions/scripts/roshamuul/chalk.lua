@@ -6,6 +6,10 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
         return fromPosition:sendMagicEffect(3)
     end
 
+    if FalconBastion and item.actionid == FalconBastion.AID.EDRON_CHALK then
+        return FalconBastion.handleChalkBucket(player, bucket, fromPosition)
+    end
+
     if not data[player:getId()] then
         data[player:getId()] = 0
     end

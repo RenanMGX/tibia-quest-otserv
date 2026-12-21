@@ -733,7 +733,7 @@ local function meetsEquipRequirements(player, item, targetSlot, otherItem, rules
 end
 
 local function tryEquipCandidate(player, candItem, targetSlot)
-	if not player or not candItem or candItem:isRemoved() then
+	if not player or not candItem or (not candItem:getParent()) then
 		return false
 	end
 	if player:getSlotItem(targetSlot) ~= nil then
@@ -770,7 +770,7 @@ function TrainingWeapons.autoEquipReplacement(player, brokenId, cfg, brokenName,
 	-- Prioridade 1a: Outro item de treinamento exatamente igual (mesmo ID)
 	for i = 1, #allItems do
 		local cand = allItems[i]
-		if not cand:isRemoved() and cand:getId() == brokenId then
+		if not (not cand:getParent()) and cand:getId() == brokenId then
 			if meetsEquipRequirements(player, cand, targetSlot, otherItem, rules) then
 				if tryEquipCandidate(player, cand, targetSlot) then
 					local equippedCfg = TrainingWeapons.ITEMS[brokenId]
@@ -789,7 +789,7 @@ function TrainingWeapons.autoEquipReplacement(player, brokenId, cfg, brokenName,
 	local sameSkillTrain = {}
 	for i = 1, #allItems do
 		local cand = allItems[i]
-		local cCfg = not cand:isRemoved() and TrainingWeapons.ITEMS[cand:getId()] or nil
+		local cCfg = not (not cand:getParent()) and TrainingWeapons.ITEMS[cand:getId()] or nil
 		if cCfg and cCfg.skill == cfg.skill and cand:getId() ~= brokenId then
 			if meetsEquipRequirements(player, cand, targetSlot, otherItem, rules) then
 				sameSkillTrain[#sameSkillTrain + 1] = { item = cand, tier = cCfg.tier or 1 }
@@ -817,7 +817,7 @@ function TrainingWeapons.autoEquipReplacement(player, brokenId, cfg, brokenName,
 		local candidates = {}
 		for i = 1, #allItems do
 			local cand = allItems[i]
-			if not cand:isRemoved() and not TrainingWeapons.ITEMS[cand:getId()] then
+			if not (not cand:getParent()) and not TrainingWeapons.ITEMS[cand:getId()] then
 				local it = ItemType(cand:getId())
 				if it and it:getWeaponType() == cfg.fallbackWeaponType then
 					if meetsEquipRequirements(player, cand, targetSlot, otherItem, rules) then
@@ -848,7 +848,7 @@ function TrainingWeapons.autoEquipReplacement(player, brokenId, cfg, brokenName,
 end
 
 function TrainingWeapons.consumeChargesExact(player, weaponItem, cfg, amount, slotHint)
-	if not player or not weaponItem or weaponItem:isRemoved() then
+	if not player or not weaponItem or (not weaponItem:getParent()) then
 		return
 	end
 	local deduct = math.max(0, math.floor(amount or 0))

@@ -367,7 +367,10 @@ achievements =
 	[330] = {name = "Rathleton Inhabitant", grade = 1, points = 1, description = "By having rendered numerous services to the city of Rathleton you have been promoted to the rank of Inhabitant."},
 	-- Super Promotions
 	[331] = {name = "Ascension Challenger", grade = 2, points = 2, description = "Completed the Trial of Echoes, defeated your class Guardian in the Ascension Arena and forged the Ascension Seal."},
-	[332] = {name = "Ascended Sovereign", grade = 3, points = 3, description = "Completed the Oath of Ascension at level 400+ and awakened one of the eight Super Promotions and their Hidden Affinities."}
+	[332] = {name = "Ascended Sovereign", grade = 3, points = 3, description = "Completed the Oath of Ascension at level 400+ and awakened one of the eight Super Promotions and their Hidden Affinities."},
+	-- 11.80 (The Secret Library / Order of the Falcon)
+	[333] = {name = "Millennial Falcon", grade = 1, points = 3, secret = true, description = "You defeated Grand Master Oberon and the remnants of the Order of the Falcon, no matter the odds."},
+	[334] = {name = "Master Debater", grade = 1, points = 1, secret = true, description = "You truly are the grand master of verbal debate! Now going forth and putting this wisdom to good use in everyday life... is probably debatable."}
 
 }
 

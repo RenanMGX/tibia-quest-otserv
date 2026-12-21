@@ -1455,4 +1455,25 @@
 			<missionstate id="3" description="Ascensao concluida! Voce assumiu sua Super Classe definitiva, despertou suas 8 magias exclusivas (Nv. 400-620), pocoes de Super Classe e Afinidades Ocultas." />
 		</mission>
 	</quest>
+	<quest name="The Secret Library" startstorageid="63100" startstoragevalue="1">
+		<mission name="The Order of the Falcon: Bastion Access" storageid="63102" startvalue="1" endvalue="2">
+			<missionstate id="1" description="You performed the nocturnal ritual in Edron with the mystic page and chalk bucket, unlocking access to the Falcon Bastion." />
+			<missionstate id="2" description="You explored the Falcon Bastion and faced Grand Master Oberon." />
+		</mission>
+		<mission name="The Order of the Falcon: Lower Bastion Access" storageid="63170" startvalue="1" endvalue="1">
+			<missionstate id="1" description="Having defeated both Grand Commander Soeren and Preceptor Lazare, the quest doors to the lower bastion now open for you." />
+		</mission>
+		<mission name="The Order of the Falcon: Underground Bastion Access" storageid="63172" startvalue="1" endvalue="1">
+			<missionstate id="1" description="Having slain both Grand Chaplain Gaunder and Grand Canon Dominus, you gained access to the underground bastion and the northern boat shortcut." />
+		</mission>
+		<mission name="The Order of the Falcon: Boat Shortcut" storageid="63104" startvalue="1" endvalue="1">
+			<missionstate id="1" description="Having slain Grand Canon Dominus, you unlocked the boat shortcut between the Falcon Bastion and the Zao Steppe." />
+		</mission>
+		<mission name="The Order of the Falcon: Sanctum Barrier" storageid="63105" startvalue="1" endvalue="1">
+			<missionstate id="1" description="By defeating the Dazed Leaf Golem, the fiery barrier guarding the ascent to Grand Master Oberon's sanctum yields to you." />
+		</mission>
+		<mission name="The Order of the Falcon: Grand Master Oberon" storageid="63106" startvalue="1" endvalue="1">
+			<missionstate id="1" description="You outdebated and defeated Grand Master Oberon in the upper sanctum of the Falcon Bastion." />
+		</mission>
+	</quest>
 </quests>

@@ -14,6 +14,7 @@
 		<flag canpushcreatures="1" />
 		<flag targetdistance="1" />
 		<flag runonhealth="0" />
+		<flag rewardboss="1" />
 	</flags>
 	<script>
    <event name="World Devourer"/>
@@ -101,5 +102,40 @@
 	<voices interval="2000" chance="7">
 		<voice sentence="I AM DEVOURER!" yell="1" />
 	</voices>
+	<loot>
+		<item id="25377" chance="100000" /> <!-- gold token -->
+		<item id="25377" countmax="15" chance="75000" /> <!-- gold token -->
+		<item id="25377" countmax="15" chance="40000" /> <!-- gold token -->
+		<item id="26165" chance="100000" /> <!-- mysterious remains -->
+		<item id="2148" countmax="100" chance="95000" /> <!-- gold coin -->
+		<item id="2148" countmax="100" chance="95000" /> <!-- gold coin -->
+		<item id="2152" countmax="26" chance="85000" /> <!-- platinum coin -->
+		<item id="7590" countmax="5" chance="50000" /> <!-- great mana potion -->
+		<item id="8472" countmax="5" chance="50000" /> <!-- great spirit potion -->
+		<item id="8473" countmax="5" chance="50000" /> <!-- ultimate health potion -->
+		<item id="26191" countmax="5" chance="35000" /> <!-- energy bar -->
+		<item id="26201" countmax="5" chance="35000" /> <!-- energy drink -->
+		<item id="18413" countmax="3" chance="25000" /> <!-- blue crystal shard -->
+		<item id="18415" countmax="3" chance="25000" /> <!-- green crystal shard -->
+		<item id="18414" countmax="3" chance="25000" /> <!-- violet crystal shard -->
+		<item id="2158" chance="15000" /> <!-- blue gem -->
+		<item id="2156" chance="15000" /> <!-- red gem -->
+		<item id="2155" chance="15000" /> <!-- green gem -->
+		<item id="2154" chance="15000" /> <!-- yellow gem -->
+		<item id="26185" chance="6000" /> <!-- ring of blue plasma -->
+		<item id="26187" chance="6000" /> <!-- ring of green plasma -->
+		<item id="26189" chance="6000" /> <!-- ring of red plasma -->
+		<item id="26198" chance="5000" /> <!-- collar of blue plasma -->
+		<item id="26199" chance="5000" /> <!-- collar of green plasma -->
+		<item id="26200" chance="5000" /> <!-- collar of red plasma -->
+		<item id="26132" chance="7000" /> <!-- void boots -->
+		<item id="26130" chance="5000" /> <!-- tiara of power -->
+		<item id="7426" chance="6000" /> <!-- amber staff -->
+		<item id="2470" chance="4000" /> <!-- golden legs -->
+		<item id="7453" chance="4000" /> <!-- executioner -->
+		<item id="26342" chance="1000" /> <!-- devourer core -->
+		<item id="26340" chance="1000" /> <!-- crackling egg -->
+		<item id="26341" chance="1000" /> <!-- menacing egg -->
+	</loot>
 	
 </monster>

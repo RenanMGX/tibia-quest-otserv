@@ -22,13 +22,13 @@ function onUse(cid, item, fromPosition, itemEx, toPosition)
 
 		if randomitem == 1 then
 		doPlayerAddItem(cid, 15434, 1) -- jaul pearl
-		setPlayerStorageValue(cid, config.storage, 2)
+		setPlayerStorageValue(cid, config.storage, 0)
 		setPlayerStorageValue(cid, config.exaust, os.time()+config.hours*3600)
 		return doPlayerSendTextMessage(cid,19,"You have found 1 trophy of jaul, 50 platinum coins, 1 warrior shield, 1 guardian axe and 1 jaul pearl.")
 
 		elseif randomitem == 2 then
 		doPlayerAddItem(cid, 15403, 1) -- necklace of the deep	
-		setPlayerStorageValue(cid, config.storage, 2)
+		setPlayerStorageValue(cid, config.storage, 0)
 		setPlayerStorageValue(cid, config.exaust, os.time()+config.hours*3600)
 		return doPlayerSendTextMessage(cid,19,"You have found 1 trophy of jaul, 50 platinum coins, 1 warrior shield, 1 guardian axe and 1 necklace of the deep.")
 	end
