@@ -40104,7 +40104,7 @@
 	</item>
 	<item id="33311" article="a" name="ritual stone tablet">
 		<attribute key="weight" value="850" />
-		<attribute key="description" value="Â¨With courage and foresight every challenge can be mastered!Â¨." />
+		<attribute key="description" value="''With courage and foresight every challenge can be mastered!''." />
 	</item>
 	<item id="33313" article="a" name="silken bookmark">
 		<attribute key="weight" value="100" />
