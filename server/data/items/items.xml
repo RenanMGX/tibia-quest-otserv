@@ -36218,12 +36218,24 @@
 		<attribute key="floorchange" value="south" />
 	</item>
 	<item id="27705" article="a" name="dragon lair wall" />
-	<item fromid="27715" toid="27716" article="a" name="Portal of Black Energy" />
-	<item fromid="27717" toid="27718" article="a" name="Portal of Green Energy" />
-	<item fromid="27719" toid="27720" article="a" name="Portal of Violet Energy" />
-	<item fromid="27721" toid="27722" article="a" name="Portal of Orange Energy" />
-	<item fromid="27723" toid="27724" article="a" name="Portal of Golden Energy" />
-	<item fromid="27725" toid="27726" article="a" name="Portal of Blue Energy" />
+	<item fromid="27715" toid="27716" article="a" name="Portal of Black Energy">
+		<attribute key="type" value="teleport" />
+	</item>
+	<item fromid="27717" toid="27718" article="a" name="Portal of Green Energy">
+		<attribute key="type" value="teleport" />
+	</item>
+	<item fromid="27719" toid="27720" article="a" name="Portal of Violet Energy">
+		<attribute key="type" value="teleport" />
+	</item>
+	<item fromid="27721" toid="27722" article="a" name="Portal of Orange Energy">
+		<attribute key="type" value="teleport" />
+	</item>
+	<item fromid="27723" toid="27724" article="a" name="Portal of Golden Energy">
+		<attribute key="type" value="teleport" />
+	</item>
+	<item fromid="27725" toid="27726" article="a" name="Portal of Blue Energy">
+		<attribute key="type" value="teleport" />
+	</item>
 	<item id="27727" article="an" name="inert astral shaper rune">
 		<attribute key="weight" value="850" />
 		<attribute key="description" value="The rune has become inert and will need some hours to regain full strength." />
@@ -43584,7 +43596,7 @@
 	</item>
 	<item id="37050" article="a" name="magic forcefield">
 		<attribute key="description" value="You can see the other side through it." />
-		<attribute key="effect" value="teleport" />
+		<attribute key="type" value="teleport" />
 	</item>
 	<item id="37051" article="a" name="dead capricious phantom">
 		<attribute key="duration" value="600" />

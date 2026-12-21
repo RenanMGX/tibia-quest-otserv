@@ -120,6 +120,35 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return true
 	end
 
+	-- Cobra Bastion passage doors (36495-36496 horizontal, 36497-36498 vertical)
+	if iid == 36495 or iid == 36496 then
+		local doorPos = item:getPosition()
+		local ppos = player:getPosition()
+		if ppos.y == doorPos.y then
+			return false
+		end
+		local dest = Position(doorPos.x, ppos.y < doorPos.y and doorPos.y + 1 or doorPos.y - 1, doorPos.z)
+		local tile = Tile(dest)
+		if tile and tile:queryAdd(player, bit.bor(FLAG_IGNOREBLOCKCREATURE, FLAG_PATHFINDING)) == RETURNVALUE_NOERROR then
+			player:teleportTo(dest)
+			dest:sendMagicEffect(CONST_ME_POFF)
+		end
+		return true
+	elseif iid == 36497 or iid == 36498 then
+		local doorPos = item:getPosition()
+		local ppos = player:getPosition()
+		if ppos.x == doorPos.x then
+			return false
+		end
+		local dest = Position(ppos.x < doorPos.x and doorPos.x + 1 or doorPos.x - 1, doorPos.y, doorPos.z)
+		local tile = Tile(dest)
+		if tile and tile:queryAdd(player, bit.bor(FLAG_IGNOREBLOCKCREATURE, FLAG_PATHFINDING)) == RETURNVALUE_NOERROR then
+			player:teleportTo(dest)
+			dest:sendMagicEffect(CONST_ME_POFF)
+		end
+		return true
+	end
+
 	-- Scarlett room: mirrors, Galthen's chestplate, metal wall (aid 40003)
 	if aid == 40003 then
 		if player:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
