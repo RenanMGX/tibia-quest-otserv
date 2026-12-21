@@ -163,3 +163,9 @@ function Creature:addDamageCondition(target, type, list, damage, period, rounds)
 	target:addCondition(condition)
 	return true
 end
+function Creature.hasCondition(self, conditionType, subId)
+	if not self or self:isRemoved() then
+		return false
+	end
+	return getCreatureCondition(self, conditionType, subId or 0)
+end
