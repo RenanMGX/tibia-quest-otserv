@@ -80,5 +80,44 @@
 	<voices interval="2000" chance="7">
 		<voice sentence="I OUTBURST!" yell="1" />
 	</voices>
+	<loot>
+		<item id="25377" countmax="4" chance="100000" /> <!-- gold token -->
+		<item id="26165" chance="100000" /> <!-- mysterious remains -->
+		<item id="2148" countmax="100" chance="95000" /> <!-- gold coin -->
+		<item id="2148" countmax="100" chance="95000" /> <!-- gold coin -->
+		<item id="2152" countmax="35" chance="85000" /> <!-- platinum coin -->
+		<item id="18413" countmax="3" chance="25000" /> <!-- blue crystal shard -->
+		<item id="18415" countmax="5" chance="25000" /> <!-- green crystal shard -->
+		<item id="18414" countmax="3" chance="25000" /> <!-- violet crystal shard -->
+		<item id="26191" countmax="5" chance="30000" /> <!-- energy bar -->
+		<item id="26201" countmax="5" chance="30000" /> <!-- energy drink -->
+		<item id="7590" countmax="5" chance="45000" /> <!-- great mana potion -->
+		<item id="8472" countmax="5" chance="45000" /> <!-- great spirit potion -->
+		<item id="8473" countmax="10" chance="45000" /> <!-- ultimate health potion -->
+		<item id="2150" countmax="10" chance="20000" /> <!-- small amethyst -->
+		<item id="2147" countmax="10" chance="20000" /> <!-- small ruby -->
+		<item id="2146" countmax="10" chance="20000" /> <!-- small sapphire -->
+		<item id="9970" countmax="10" chance="20000" /> <!-- small topaz -->
+		<item id="2158" chance="8000" /> <!-- blue gem -->
+		<item id="2155" chance="8000" /> <!-- green gem -->
+		<item id="2156" chance="8000" /> <!-- red gem -->
+		<item id="2154" chance="8000" /> <!-- yellow gem -->
+		<item id="26185" chance="5000" /> <!-- ring of blue plasma -->
+		<item id="26187" chance="5000" /> <!-- ring of green plasma -->
+		<item id="26189" chance="5000" /> <!-- ring of red plasma -->
+		<item id="26199" chance="4000" /> <!-- collar of green plasma -->
+		<item id="26200" chance="4000" /> <!-- collar of red plasma -->
+		<item id="7426" chance="3500" /> <!-- amber staff -->
+		<item id="7428" chance="3500" /> <!-- bonebreaker -->
+		<item id="7427" chance="3500" /> <!-- chaos mace -->
+		<item id="18450" chance="3500" /> <!-- crystalline sword -->
+		<item id="7901" chance="3500" /> <!-- lightning headband -->
+		<item id="7895" chance="3500" /> <!-- lightning legs -->
+		<item id="7898" chance="3500" /> <!-- lightning robe -->
+		<item id="2454" chance="3500" /> <!-- war axe -->
+		<item id="8855" chance="3500" /> <!-- composite hornbow -->
+		<item id="26130" chance="2500" /> <!-- tiara of power -->
+		<item id="26132" chance="3000" /> <!-- void boots -->
+	</loot>
 	
 </monster>

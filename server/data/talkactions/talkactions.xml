@@ -153,4 +153,16 @@
 	<talkaction words="!contratos" separator=" " level="player" script="progression.lua" description="Abre o painel de Contratos Diários e Expedição Semanal com XP dinâmica (!contratos, status, claim, reroll)." />
 	<talkaction words="!missoes" separator=" " level="player" script="progression.lua" description="Atalho para Contratos Diários e Expedição Semanal (!contratos)." />
 	<talkaction words="!expedicao" separator=" " level="player" script="progression.lua" description="Atalho para Contratos Diários e Expedição Semanal (!contratos)." />
+	<!-- Grand Master Oberon Debate -->
+	<talkaction words="Are you ever going to fight or do you prefer talking?" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Are you ever going to fight or do you prefer talking!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="How appropriate, you look like something worms already got the better of!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Even before they smell your breath?" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Then let me show you the concept of mortality before it!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Too bad you barely exist at all!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Too bad you barely exist at all?" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Excuse me but I still do not get the message!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Dare strike up a Minnesang and you will receive your last accolade!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="Then why are we fighting alone right now?" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="SEHWO ASIMO, TOLIDO ESD!" separator=" " level="player" script="oberon_debate.lua" />
 </talkactions>

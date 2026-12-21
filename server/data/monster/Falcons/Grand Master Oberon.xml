@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Grand Master Oberon" nameDescription="Grand Master Oberon" race="blood" experience="20000" speed="260" manacost="0">
+	<health now="30000" max="30000" />
+	<look type="1072" head="21" body="96" legs="21" feet="105" addons="1" corpse="33369" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="70" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="OberonThink" />
+		<event name="OberonImmunity" />
+		<event name="OberonDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1375" />
+		<attack name="earth" interval="2000" chance="20" radius="4" target="0" min="-570" max="-870">
+			<attribute key="areaEffect" value="stones" />
+		</attack>
+		<attack name="death" interval="2000" chance="20" range="7" target="1" min="-450" max="-525">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="holy" interval="2000" chance="20" length="7" spread="0" min="-575" max="-625">
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="82" defense="60" />
+	<elements>
+		<element physicalPercent="10" />
+		<element energyPercent="5" />
+		<element earthPercent="20" />
+		<element firePercent="10" />
+		<element deathPercent="50" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+		<immunity lifedrain="1" />
+	</immunities>
+	<loot>
+		<item id="32550" chance="100000" /> <!-- Spatial Warp Almanac -->
+		<item id="2230" chance="35000" /> <!-- bone -->
+		<item id="12437" chance="30000" /> <!-- pelvis bone -->
+		<item id="2511" chance="28000" /> <!-- brass shield -->
+		<item id="2473" chance="25000" /> <!-- viking helmet -->
+		<item id="26654" chance="14000" /> <!-- heavy old tome -->
+		<item id="32521" chance="6500" /> <!-- grant of arms -->
+		<item id="32424" chance="1600" /> <!-- falcon battleaxe -->
+		<item id="32423" chance="1600" /> <!-- falcon longsword -->
+		<item id="32425" chance="1600" /> <!-- falcon mace -->
+		<item id="32418" chance="1100" /> <!-- falcon bow -->
+		<item id="32414" chance="1100" /> <!-- falcon circlet -->
+		<item id="32415" chance="1100" /> <!-- falcon coif -->
+		<item id="32416" chance="1100" /> <!-- falcon rod -->
+		<item id="32417" chance="1100" /> <!-- falcon wand -->
+		<item id="32420" chance="650" /> <!-- falcon greaves -->
+		<item id="32419" chance="650" /> <!-- falcon plate -->
+		<item id="32421" chance="650" /> <!-- falcon shield -->
+	</loot>
+</monster>

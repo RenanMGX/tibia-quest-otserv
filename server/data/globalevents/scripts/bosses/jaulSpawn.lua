@@ -5,7 +5,8 @@ local BOSShh = "Jaul" -- boss name
 local BOSS_POShh = {x = 33547, y = 31272, z = 11} -- spawn coord
 
     if getGlobalStorageValue(BOSS_GLOBAL_STORAGEhh) == -1 then
-        Game.createMonster(BOSShh, BOSS_POShh)
+        local boss = Game.createMonster(BOSShh, BOSS_POShh)
+        if boss then boss:setReward(true) end
             setGlobalStorageValue(BOSS_GLOBAL_STORAGEhh, 1)
         end
 return TRUE

@@ -66,12 +66,9 @@
 
 
 	<!-- hallsofhope -->
-    <action actionid="17391" script="hallsofhope/BAU1.lua"/>	
-	<action actionid="17392" script="hallsofhope/BAU2.lua"/>    
-	<action actionid="17393" script="hallsofhope/BAU3.lua"/>
-	<action actionid="17394" script="hallsofhope/BAU4.lua"/>
-	<action actionid="17395" script="hallsofhope/BAU5.lua"/>
-	<action actionid="17396" script="hallsofhope/BAU6.lua"/>
+	<action fromaid="17391" toaid="17396" script="hallsofhope/BAU1.lua"/>
+	<action actionid="23670" script="hallsofhope/fk_levers.lua"/>
+	<action fromaid="63150" toaid="63154" script="hallsofhope/fk_levers.lua"/>
 	
 	<!-- Casks and Kegs -->
 	<action fromid="7634" toid="7636" script="other/caskkegs.lua"/>	
@@ -242,6 +239,7 @@
 	<action uniqueid="9531" script="Novos/novo3.lua"/>
 	<action uniqueid="9532" script="Novos/novo4.lua"/>
 	<action uniqueid="9533" script="Novos/novo5.lua"/>
+	<action itemid="26342" script="Novos/devourer_core.lua"/>
 	
 	<action uniqueid="9520" script="Novos/alavanca.lua"/> <!-- Mazoran -->
 	<action uniqueid="9521" script="Novos/alavanca1.lua"/> <!-- Razzagorn -->
@@ -1156,5 +1154,30 @@
 	<action itemid="9074" script="other/mysterybox.lua" />
 	<action actionid="65001" script="super_promotion_crystal.lua" />
 	<action actionid="65002" script="super_promotion_crystal.lua" />
-	<action itemid="36075;36076;36077" script="tools/training_fishing.lua" allowfaruse="1" />
+	<action itemid="36075" script="tools/training_fishing.lua" allowfaruse="1" />
+	<action itemid="36076" script="tools/training_fishing.lua" allowfaruse="1" />
+	<action itemid="36077" script="tools/training_fishing.lua" allowfaruse="1" />
+
+	<!-- The Order of the Falcon -->
+	<action actionid="63100" script="quests/falcon/edron_ritual.lua" />
+	<action actionid="63101" script="quests/falcon/edron_ritual.lua" />
+	<action actionid="63102" script="quests/falcon/edron_ritual.lua" />
+	<action itemid="33256" script="quests/falcon/edron_ritual.lua" />
+	<action actionid="63103" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63104" allowfaruse="1" blockwalls="0" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63105" allowfaruse="1" blockwalls="0" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63106" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63107" script="quests/falcon/bastion_actions.lua" />
+	<action itemid="32518" script="quests/falcon/bastion_actions.lua" />
+	<action itemid="32521" script="quests/falcon/bastion_actions.lua" />
+	<action fromaid="63111" toaid="63119" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63120" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63162" allowfaruse="1" blockwalls="0" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63163" allowfaruse="1" blockwalls="0" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="63164" script="quests/falcon/bastion_actions.lua" />
+	<action itemid="12692" script="quests/falcon/bastion_actions.lua" />
+	<action itemid="12695" script="quests/falcon/bastion_actions.lua" />
+	<action itemid="12701" script="quests/falcon/bastion_actions.lua" />
+	<action itemid="12703" script="quests/falcon/bastion_actions.lua" />
+	<action actionid="57605" script="quests/falcon/oberon_lever.lua" />
 </actions>

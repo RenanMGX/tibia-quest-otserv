@@ -39510,11 +39510,32 @@
 		<attribute key="duration" value="300" />
 		<attribute key="corpseType" value="blood" />
 	</item>
-		<item id="32429" article="a" name="dead grand commander soeren">
+	<item id="32429" article="a" name="dead grand commander soeren">
 		<attribute key="weight" value="30000" />
 		<attribute key="decayTo" value="0" />
 		<attribute key="duration" value="600" />
 		<attribute key="corpseType" value="blood" />
+	</item>
+	<item id="32431" article="a" name="dead grand chaplain gaunder">
+		<attribute key="weight" value="30000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="600" />
+		<attribute key="corpseType" value="blood" />
+	</item>
+	<item id="32432" article="a" name="dead grand chaplain gaunder">
+		<attribute key="weight" value="50000" />
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="32431" />
+		<attribute key="duration" value="300" />
+		<attribute key="corpseType" value="blood" />
+	</item>
+	<item id="32433" article="a" name="dead grand chaplain gaunder">
+		<attribute key="weight" value="60000" />
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="32432" />
+		<attribute key="duration" value="300" />
+		<attribute key="corpseType" value="blood" />
+		<attribute key="fluidSource" value="blood" />
 	</item>
 		<item id="32434" article="a" name="dead grand canon dominus">
 		<attribute key="weight" value="30000" />
@@ -40369,6 +40390,25 @@
 		<attribute key="decayTo" value="33364" />
 		<attribute key="duration" value="300" />
 		<attribute key="corpseType" value="blood" />
+	</item>
+	<item id="33366" article="a" name="dead grand master oberon">
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="corpseType" value="blood" />
+	</item>
+	<item id="33367" article="a" name="dead grand master oberon">
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="33366" />
+		<attribute key="duration" value="300" />
+		<attribute key="corpseType" value="blood" />
+	</item>
+	<item id="33369" article="a" name="dead grand master oberon">
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="33367" />
+		<attribute key="duration" value="300" />
+		<attribute key="corpseType" value="blood" />
+		<attribute key="fluidSource" value="blood" />
 	</item>
 	<item id="33374" article="a" name="dead brokul">
 		<attribute key="containerSize" value="20" />

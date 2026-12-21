@@ -99,7 +99,9 @@ function onStepIn(creature, item, pos, fromPosition)
     local spectators = Game.getSpectators(info.center, false, false, 0, info.rangeX, 0, info.rangeY)
     if not filter(spectators, function(c) return c:isMonster() end, 1) then
         local boss = Game.createMonster(info.boss, info.center)
-        boss:registerEvent('WarzoneBossDeath')
+        if boss then
+            boss:registerEvent('WarzoneBossDeath')
+        end
     end
  
     return true

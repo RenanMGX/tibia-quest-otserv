@@ -6,6 +6,7 @@
 	<!-- Forgotten Knowledge -->
 	<event type="kill" name="thornknight" script="hallsofhope/thornknight.lua" />
 	<event type="kill" name="timeguardian" script="hallsofhope/timeguardian.lua" />
+	<event type="kill" name="dragonking" script="hallsofhope/dragonking.lua" />
 	<event type="kill" name="TreeKill" script="hallsofhope/treeKill.lua" />
   <event type="kill" name="LadyTenebrisKilled" script="quests/forgotten knowledge/LadyTenebrisKilled.lua" />
   <event type="kill" name="LloydKilled" script="quests/forgotten knowledge/LloydKilled.lua" />
@@ -230,4 +231,13 @@
 	<event type="logout" name="ProgressionLogout" script="others/progression.lua" />
 	<event type="extendedopcode" name="ServerModalsOpcode" script="others/server_modals.lua" />
 	<event type="logout" name="ServerModalsLogout" script="others/server_modals.lua" />
+
+	<!-- Gray Island Bosses -->
+	<event type="kill" name="GrayIslandBosses" script="bosses/gray_island_bosses.lua" />
+
+	<!-- The Order of the Falcon -->
+	<event type="death" name="FalconBossDeath" script="falcon/falcon_events.lua" />
+	<event type="death" name="OberonDeath" script="falcon/falcon_events.lua" />
+	<event type="think" name="OberonThink" script="falcon/falcon_events.lua" />
+	<event type="healthchange" name="OberonImmunity" script="falcon/falcon_events.lua" />
 </creaturescripts>

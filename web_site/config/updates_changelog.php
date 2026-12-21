@@ -40,6 +40,55 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-21-ordem-do-falcao-bosses-endgame',
+			'date' => '2026-12-21',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Ordem do Falcão (Falcon Bastion & Grand Master Oberon) e Recompensas Oficiais de Bosses',
+			'summary' => 'Novo acesso ao Falcon Bastion por Edron e Zao, desafio completo com debate contra Grand Master Oberon e drops do Set Falcon (nível 300), além de correções em Heart of Destruction, Ferumbras\' Ascendant, Forgotten Knowledge, Gray Island, Warzones 1–3 e Eruaran.',
+			'images' => array(
+				array(
+					'src' => './images/updates/falcon_bastion_showcase.jpg',
+					'alt' => 'Falcon Bastion sobre os penhascos costeiros de Zao',
+					'caption' => 'Falcon Bastion — novo acesso por Edron, docas de Zao, mini-bosses e sala de Grand Master Oberon'
+				),
+				array(
+					'src' => './images/Reward.png',
+					'alt' => 'Recompensas Oficiais em Reward Chests e Bosses',
+					'caption' => 'Reward Chests, Tokens e baús oficiais restaurados em bosses end-game'
+				),
+			),
+			'sprites' => array(
+				array('id' => 32414, 'label' => 'Falcon Circlet (Lv 300)'),
+				array('id' => 32415, 'label' => 'Falcon Coif (Lv 300)'),
+				array('id' => 32416, 'label' => 'Falcon Rod (Lv 300)'),
+				array('id' => 32417, 'label' => 'Falcon Wand (Lv 300)'),
+				array('id' => 32418, 'label' => 'Falcon Bow (Lv 300)'),
+				array('id' => 32419, 'label' => 'Falcon Plate (Lv 300)'),
+				array('id' => 32420, 'label' => 'Falcon Greaves (Lv 300)'),
+				array('id' => 32421, 'label' => 'Falcon Shield (Lv 300)'),
+				array('id' => 32422, 'label' => 'Falcon Escutcheon (Lv 300)'),
+				array('id' => 32423, 'label' => 'Falcon Longsword (Lv 300)'),
+				array('id' => 32424, 'label' => 'Falcon Battleaxe (Lv 300)'),
+				array('id' => 32425, 'label' => 'Falcon Mace (Lv 300)'),
+				array('id' => 25377, 'label' => 'Gold Token (HoD)'),
+				array('id' => 26342, 'label' => 'Devourer Core'),
+				array('id' => 25172, 'label' => 'Silver Token (Ferumbras)'),
+			),
+			'highlights' => array(
+				'Order of the Falcon (The Secret Library): pegue a página secreta no altar ao sul de Edron, ative o ritual com velas acesas e balde de água para cruzar às docas de Zao, libere o atalho de barco após derrotar Grand Canon Dominus e negocie com a Crowned Tree.',
+				'Grand Master Oberon & Mini-Bosses: debata usando as frases oficiais durante as fases de imunidade do Oberon (cooldown de 20h, alavanca 1–5 jogadores e Reward Chest com drops Falcon, Spatial Warp Almanac e Grant of Arms), além de Falcon Knights/Paladins, Preceptor Lazare, Grand Chaplain Gaunder e Grand Commander Soeren.',
+				'Heart of Destruction & Gold Tokens: World Devourer (20h mini-bosses / 13d 20h final), Eradicator, Rupture e Outburst agora entregam Gold Tokens, Mysterious Remains, itens de plasma/dimensionais e Devourer Core funcional (zera cooldown do World Devourer ao usar).',
+				'Ferumbras\' Ascendant, Cledwyn & Addons: todos os 7 bosses de selos (44h), The Shatterer e Ferumbras (13d 20h) geram Reward Chest, o Baú Final de Ferumbras foi desbloqueado (5 Silver Tokens + Rift Warrior outfit) e Cledwyn vende os Addons 1 e 2 de Rift Warrior por 100 Silver Tokens cada.',
+				'Forgotten Knowledge, Warzones 1–3, Gray Island & Eruaran: alavancas dos 6 bosses elementais e Baús de Tomes corrigidos com liberação do portal final com Albinius; Jaul/Tanjis/Obujos e Warzones 1–3 desbloqueiam os baús para todos os participantes; Eruaran corrigido para criação Umbral (20 Clusters) e Addons Dream Warden (Mask/Claw).'
+			),
+			'links' => array(
+				array('label' => 'Guia Umbral (Eruaran)', 'href' => '?subtopic=umbral'),
+				array('label' => 'Tasks Diárias & Bosses', 'href' => '?subtopic=tasks'),
+				array('label' => 'Comandos do Servidor', 'href' => '?subtopic=help_commands'),
+			),
+		),
+		array(
 			'id' => '2026-12-20-treino-shield-fishing-autoloot-loja',
 			'date' => '2026-12-20',
 			'category' => 'balanceamento',

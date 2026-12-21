@@ -33,7 +33,7 @@
 		<summon name="Time Waster" interval="3000" chance="12" />
 	</summons>
 	<voices interval="2000" chance="7">
-		<voice sentence="<grunt>" />
+		<voice sentence="&lt;grunt&gt;" />
 		<voice sentence="Raar!!" />
 	</voices>
 	<loot>

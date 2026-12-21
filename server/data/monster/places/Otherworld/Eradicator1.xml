@@ -14,6 +14,7 @@
 		<flag canpushcreatures="1" />
 		<flag targetdistance="1" />
 		<flag runonhealth="0" />
+		<flag rewardboss="1" />
 	</flags>
 	<script>
    <event name="Eradicator"/>
@@ -94,5 +95,36 @@
 	<voices interval="2000" chance="7">
 		<voice sentence="I AM ERADICATOR!" yell="1" />
 	</voices>
+	<loot>
+		<item id="25377" countmax="4" chance="100000" /> <!-- gold token -->
+		<item id="26165" chance="100000" /> <!-- mysterious remains -->
+		<item id="2148" countmax="100" chance="95000" /> <!-- gold coin -->
+		<item id="2148" countmax="100" chance="95000" /> <!-- gold coin -->
+		<item id="2152" countmax="30" chance="85000" /> <!-- platinum coin -->
+		<item id="18413" countmax="3" chance="25000" /> <!-- blue crystal shard -->
+		<item id="18415" countmax="3" chance="25000" /> <!-- green crystal shard -->
+		<item id="7590" countmax="5" chance="45000" /> <!-- great mana potion -->
+		<item id="8472" countmax="5" chance="45000" /> <!-- great spirit potion -->
+		<item id="8473" countmax="10" chance="45000" /> <!-- ultimate health potion -->
+		<item id="2150" countmax="10" chance="20000" /> <!-- small amethyst -->
+		<item id="2145" countmax="10" chance="20000" /> <!-- small diamond -->
+		<item id="2149" countmax="10" chance="20000" /> <!-- small emerald -->
+		<item id="2147" countmax="10" chance="20000" /> <!-- small ruby -->
+		<item id="9970" countmax="10" chance="20000" /> <!-- small topaz -->
+		<item id="2158" chance="8000" /> <!-- blue gem -->
+		<item id="2155" chance="8000" /> <!-- green gem -->
+		<item id="2153" chance="8000" /> <!-- violet gem -->
+		<item id="26162" chance="15000" /> <!-- plasma pearls -->
+		<item id="26166" chance="12000" /> <!-- odd organ -->
+		<item id="26185" chance="5000" /> <!-- ring of blue plasma -->
+		<item id="26187" chance="5000" /> <!-- ring of green plasma -->
+		<item id="26189" chance="5000" /> <!-- ring of red plasma -->
+		<item id="26198" chance="4000" /> <!-- collar of blue plasma -->
+		<item id="26199" chance="4000" /> <!-- collar of green plasma -->
+		<item id="26200" chance="4000" /> <!-- collar of red plasma -->
+		<item id="8878" chance="3500" /> <!-- crystalline armor -->
+		<item id="8903" chance="3000" /> <!-- spellbook of lost souls -->
+		<item id="26132" chance="3000" /> <!-- void boots -->
+	</loot>
 	
 </monster>

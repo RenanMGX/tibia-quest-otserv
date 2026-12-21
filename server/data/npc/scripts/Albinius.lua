@@ -101,13 +101,27 @@ local function creatureSayCallback(cid, type, msg)
 		end
 		elseif msgcontains(msg, 'last portal') then
 			if player:getStorageValue(50730) == 1 then
-				if player:getStorageValue(Storage.BossHoH.Progresso) >= 7 then
+				local reqBosses = {
+					Storage.ForgottenKnowledge.LadyTenebrisKilled,
+					Storage.ForgottenKnowledge.LloydKilled,
+					Storage.ForgottenKnowledge.ThornKnightKilled,
+					Storage.ForgottenKnowledge.DragonkingKilled,
+					Storage.ForgottenKnowledge.HorrorKilled,
+					Storage.ForgottenKnowledge.TimeGuardianKilled
+				}
+				local defeated = 0
+				for i = 1, #reqBosses do
+					if player:getStorageValue(reqBosses[i]) >= 1 then
+						defeated = defeated + 1
+					end
+				end
+				if player:getStorageValue(50737) >= 1 then
+					selfSay('You can already visit the new shapers ruins. Be careful.', cid)
+				elseif defeated >= #reqBosses then
 					selfSay('Be careful child, great dangers are ahead of you.', cid)
 					player:setStorageValue(50737, 1)
-				elseif player:getStorageValue(50737) >= 1 then
-					selfSay('You can already visit the new shapers ruins. Be careful.', cid) 
 				else
-					selfSay("You don't have enough knowledge to enter the dimensional portal.", cid)
+					selfSay("You don't have enough knowledge to enter the dimensional portal (" .. defeated .. "/" .. #reqBosses .. " bosses defeated).", cid)
 				end
 			else
 					selfSay('Sorry, first you need to bring my Heavy Old Tomes.', cid)

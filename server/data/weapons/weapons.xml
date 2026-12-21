@@ -111,6 +111,18 @@
 		<vocation name="Terra Druid" showInDescription="0" />
 		<vocation name="Frost Druid" showInDescription="0" />
 	</wand>
+	<wand id="32416" level="300" mana="20" min="80" max="100" type="earth"> <!-- Falcon Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="30693" level="200" mana="20" min="78" max="98" type="ice"> <!-- Rod of Destruction -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
 	<!-- Wands -->
 	<wand id="23719" level="1" mana="1" min="3" max="7" type="fire"> <!-- The Scorcher -->
 		<vocation name="Sorcerer" />
@@ -223,6 +235,18 @@
 		<vocation name="Void Sorcerer" showInDescription="0" />
 	</wand>
 	<wand id="25951" level="100" mana="18" min="80" max="115" type="energy"> <!-- Wand of Remedy -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="32417" level="300" mana="21" min="86" max="114" type="energy"> <!-- Falcon Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="30692" level="200" mana="20" min="78" max="98" type="energy"> <!-- Wand of Destruction -->
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
@@ -509,6 +533,24 @@
 		<vocation name="Templar Knight" showInDescription="0" />
 	</melee>
 	<melee id="23548" level="25" unproperly="1" />
+	<melee id="32423" level="300" unproperly="1"> <!-- Falcon Longsword -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30684" level="200" unproperly="1"> <!-- Blade of Destruction -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30685" level="200" unproperly="1"> <!-- Slayer of Destruction -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
 
 	<!-- Axes -->
 	<melee id="2378" unproperly="1">
@@ -677,6 +719,24 @@
 	</melee>
 	<melee id="23547" level="55" unproperly="1" />
 	<melee id="23545" level="45" unproperly="1" />
+	<melee id="32424" level="300" unproperly="1"> <!-- Falcon Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30686" level="200" unproperly="1"> <!-- Axe of Destruction -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30687" level="200" unproperly="1"> <!-- Chopper of Destruction -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
 
 	<!--Clubs -->
 	<melee id="2423" level="20" unproperly="1" />
@@ -827,6 +887,24 @@
 	<melee id="23544" level="60" unproperly="1" />
 	<melee id="23543" level="25" unproperly="1" />
 	<melee id="23542" level="55" unproperly="1" />
+	<melee id="32425" level="300" unproperly="1"> <!-- Falcon Mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30688" level="200" unproperly="1"> <!-- Mace of Destruction -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30689" level="200" unproperly="1"> <!-- Hammer of Destruction -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
 
 	<!-- Bows and Crossbows -->
 	<distance id="5803" level="75" unproperly="1"> <!-- Arbalest -->
@@ -1017,6 +1095,24 @@
 		<vocation name="Iron Paladin" showInDescription="0" />
 	</distance>
 	<distance id="22421" level="250" unproperly="1"> <!-- Umbral Master Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="32418" level="300" unproperly="1"> <!-- Falcon Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="30690" level="200" unproperly="1"> <!-- Bow of Destruction -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="30691" level="200" unproperly="1"> <!-- Crossbow of Destruction -->
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" showInDescription="0" />
 		<vocation name="Holy Paladin" showInDescription="0" />

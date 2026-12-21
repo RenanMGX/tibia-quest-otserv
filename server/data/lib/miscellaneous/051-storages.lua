@@ -10,7 +10,7 @@ Storage = {
 
     -- Task Tazhadur
     Tazhadur = 34000,
-    DragonCount = 34001,	-- Conta os drag√µes para liberar o boss
+    DragonCount = 34001,	-- Conta os dragıes para liberar o boss
 
     -- Task Kalyassa
     Kalyassa = 34002,
@@ -1110,7 +1110,48 @@ Storage = {
 	MaryzaCookbook = 50721,
 	combatProtectionStorage = 50722,
 	blockMovementStorage = 100000,
-	PetSummon = 60045
+	PetSummon = 60045,
+	NaginataStone = 50058,
+	ExpBoost = 51052,
+	SwordOfFury = 5635,
+	TheOrderOfTheFalcon = {
+		Questline = 63100,
+		PageTaken = 63101,
+		BastionAccess = 63102,
+		DominusKilled = 63103,
+		BoatShortcut = 63104,
+		DazedLeafGolemKilled = 63105,
+		OberonKilled = 63106,
+		OberonTimer = 63107,
+		BookMask = 63108,
+		BookBitBase = 63110,
+		ChestBase = 63160,
+		SoerenKilled = 63168,
+		LazareKilled = 63169,
+		LowerBastionAccess = 63170,
+		GaunderKilled = 63171,
+		UndergroundBastionAccess = 63172,
+		CrownedTreeWarmth = 63173,
+		WallCracked = 63174,
+		ThawingTimer = 63175
+	},
+	HeartOfDestruction = {
+		TheHungerTimer = 63125,
+		TheRageTimer = 63126,
+		EradicatorTimer = 63127,
+		RuptureTimer = 63128,
+		WorldDevourerTimer = 63130
+	},
+	FerumbrasAscendant = {
+		MazoranTimer = 63131,
+		RazzagornTimer = 63132,
+		PlagirathTimer = 63133,
+		RagiazTimer = 63134,
+		ZamuloshTimer = 63135,
+		TarbazTimer = 63136,
+		ShulgraxTimer = 63137,
+		FerumbrasFinalTimer = 63140
+	}
 
 }
 
@@ -1199,9 +1240,5 @@ GlobalStorage = {
 		ThalasSwitchesGlobalStorage = 200,
 		DiprathSwitchesGlobalStorage = 201,
 		AshmunrahSwitchesGlobalStorage = 202
-	},
-	NaginataStone = 50058,
-	ExpBoost = 51052,
-	SwordOfFury = 5635
-
+	}
 }

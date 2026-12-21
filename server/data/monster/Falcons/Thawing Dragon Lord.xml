@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Thawing Dragon Lord" nameDescription="a thawing dragon lord" race="fire" experience="2100" speed="230" manacost="0">
+	<health now="25000" max="25000" />
+	<look type="1077" corpse="33381" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="0" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="80" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-300" />
+		<attack name="ice" interval="2000" chance="30" range="7" radius="3" target="1" min="-600" max="-700">
+			<attribute key="shootEffect" value="snowball" />
+			<attribute key="areaEffect" value="giantice" />
+		</attack>
+		<attack name="fire" interval="2000" chance="30" length="7" spread="3" min="-800" max="-1200">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="firefield" interval="1000" chance="10" range="7" radius="4" target="1">
+			<attribute key="shootEffect" value="fire" />
+		</attack>
+	</attacks>
+	<defenses armor="80" defense="40">
+		<defense name="healing" interval="2000" chance="15" min="80" max="150">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element icePercent="40" />
+		<element holyPercent="50" />
+		<element deathPercent="50" />
+	</elements>
+	<immunities>
+		<immunity fire="1" />
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="9971" countmax="5" chance="25000" /> <!-- gold ingot -->
+		<item id="15515" chance="5000" /> <!-- bar of gold -->
+		<item id="7372" chance="8000" /> <!-- ice cream cone -->
+		<item id="7441" chance="15000" /> <!-- ice cube -->
+	</loot>
+</monster>

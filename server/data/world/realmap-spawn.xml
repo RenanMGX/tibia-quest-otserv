@@ -151574,4 +151574,462 @@
 		<monster name="Mahrdis" x="1" y="4" z="15" spawntime="90" />
 		<monster name="Flamethrower" x="4" y="4" z="15" spawntime="90" />
 	</spawn>
+	<!-- The Order of the Falcon (Authentic OTServBR Spawns & NPCs) -->
+	<spawn centerx="33378" centery="31319" centerz="2" radius="2">
+		<monster name="Grand Commander Soeren" x="-1" y="0" z="2" spawntime="300" />
+	</spawn>
+	<spawn centerx="33366" centery="31322" centerz="2" radius="3">
+		<monster name="Falcon Knight" x="2" y="-2" z="2" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="2" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33373" centery="31328" centerz="2" radius="3">
+		<monster name="Falcon Knight" x="-2" y="-2" z="2" spawntime="60" />
+		<monster name="Falcon Knight" x="3" y="2" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33367" centery="31335" centerz="2" radius="3">
+		<monster name="Falcon Paladin" x="1" y="-2" z="2" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="2" z="2" spawntime="60" />
+		<monster name="Falcon Paladin" x="3" y="3" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33375" centery="31341" centerz="2" radius="3">
+		<monster name="Falcon Paladin" x="0" y="-2" z="2" spawntime="60" />
+		<monster name="Falcon Knight" x="0" y="1" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33362" centery="31346" centerz="2" radius="1">
+		<monster name="Falcon Knight" x="0" y="-1" z="2" spawntime="60" />
+		<monster name="Falcon Paladin" x="-1" y="1" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33370" centery="31349" centerz="2" radius="3">
+		<monster name="Falcon Paladin" x="1" y="-2" z="2" spawntime="60" />
+		<monster name="Falcon Knight" x="0" y="2" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33356" centery="31356" centerz="2" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="-2" z="2" spawntime="60" />
+		<monster name="Falcon Knight" x="3" y="-1" z="2" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="3" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33375" centery="31320" centerz="3" radius="3">
+		<monster name="Falcon Knight" x="1" y="-2" z="3" spawntime="60" />
+		<monster name="Falcon Paladin" x="3" y="1" z="3" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="2" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33365" centery="31321" centerz="3" radius="3">
+		<monster name="Falcon Paladin" x="-1" y="-3" z="3" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33369" centery="31321" centerz="3" radius="1">
+		<monster name="Falcon Paladin" x="0" y="1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33364" centery="31327" centerz="3" radius="1">
+		<monster name="Falcon Knight" x="-1" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33376" centery="31327" centerz="3" radius="1">
+		<monster name="Falcon Paladin" x="-1" y="-1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33366" centery="31333" centerz="3" radius="1">
+		<monster name="Falcon Knight" x="-1" y="-1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33372" centery="31335" centerz="3" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33364" centery="31337" centerz="3" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33377" centery="31339" centerz="3" radius="1">
+		<monster name="Preceptor Lazare" x="1" y="0" z="3" spawntime="300" />
+	</spawn>
+	<spawn centerx="33372" centery="31342" centerz="3" radius="3">
+		<monster name="Falcon Paladin" x="-3" y="-2" z="3" spawntime="60" />
+		<monster name="Monk" x="1" y="1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33361" centery="31346" centerz="3" radius="3">
+		<monster name="Falcon Knight" x="3" y="-2" z="3" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="1" z="3" spawntime="60" />
+		<monster name="Falcon Paladin" x="1" y="1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33373" centery="31348" centerz="3" radius="5">
+		<monster name="Monk" x="-4" y="-1" z="3" spawntime="60" />
+		<monster name="Monk" x="-2" y="-1" z="3" spawntime="60" />
+		<monster name="Monk" x="2" y="-1" z="3" spawntime="60" />
+		<monster name="Monk" x="4" y="-1" z="3" spawntime="60" />
+		<monster name="Monk" x="-4" y="1" z="3" spawntime="60" />
+		<monster name="Monk" x="-2" y="1" z="3" spawntime="60" />
+		<monster name="Monk" x="2" y="1" z="3" spawntime="60" />
+		<monster name="Monk" x="4" y="1" z="3" spawntime="60" />
+		<monster name="Monk" x="-4" y="3" z="3" spawntime="60" />
+		<monster name="Monk" x="-2" y="3" z="3" spawntime="60" />
+		<monster name="Monk" x="2" y="3" z="3" spawntime="60" />
+		<monster name="Monk" x="4" y="3" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33353" centery="31354" centerz="3" radius="1">
+		<monster name="Falcon Knight" x="-1" y="1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33361" centery="31355" centerz="3" radius="5">
+		<monster name="Falcon Paladin" x="-1" y="-3" z="3" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="1" z="3" spawntime="60" />
+		<monster name="Falcon Paladin" x="4" y="1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33353" centery="31360" centerz="3" radius="1">
+		<monster name="Falcon Paladin" x="-1" y="-1" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33375" centery="31331" centerz="4" radius="2">
+		<monster name="Falcon Paladin" x="1" y="-1" z="4" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="2" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33374" centery="31339" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="1" y="-1" z="4" spawntime="60" />
+		<monster name="Falcon Paladin" x="-1" y="2" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33365" centery="31345" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="1" y="-1" z="4" spawntime="60" />
+		<monster name="Falcon Paladin" x="-1" y="1" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33371" centery="31345" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="2" y="-1" z="4" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="1" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33358" centery="31346" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="1" y="-1" z="4" spawntime="60" />
+		<monster name="Falcon Paladin" x="-1" y="1" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33358" centery="31351" centerz="4" radius="2">
+		<monster name="Falcon Paladin" x="2" y="0" z="4" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="1" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33365" centery="31351" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33374" centery="31351" centerz="4" radius="2">
+		<monster name="Falcon Paladin" x="2" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33353" centery="31356" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="-1" y="1" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33362" centery="31357" centerz="4" radius="2">
+		<monster name="Falcon Knight" x="-2" y="-1" z="4" spawntime="60" />
+		<monster name="Falcon Paladin" x="2" y="-1" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33217" centery="31767" centerz="4" radius="1">
+		<monster name="Werebadger" x="0" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="33372" centery="31321" centerz="5" radius="3">
+		<monster name="Grand Chaplain Gaunder" x="-3" y="2" z="5" spawntime="300" />
+		<monster name="Falcon Paladin" x="0" y="3" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33365" centery="31328" centerz="5" radius="3">
+		<monster name="Falcon Knight" x="-1" y="-2" z="5" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="2" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33374" centery="31328" centerz="5" radius="3">
+		<monster name="Falcon Paladin" x="3" y="-1" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33370" centery="31337" centerz="5" radius="5">
+		<monster name="Falcon Knight" x="-4" y="-5" z="5" spawntime="60" />
+		<monster name="Falcon Paladin" x="2" y="-5" z="5" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="-2" z="5" spawntime="60" />
+		<monster name="Falcon Paladin" x="0" y="5" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33364" centery="31344" centerz="5" radius="2">
+		<monster name="Falcon Knight" x="-1" y="-1" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33375" centery="31344" centerz="5" radius="2">
+		<monster name="Falcon Knight" x="-1" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33370" centery="31347" centerz="5" radius="2">
+		<monster name="Falcon Knight" x="-2" y="-1" z="5" spawntime="60" />
+		<monster name="Falcon Paladin" x="-1" y="2" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33362" centery="31354" centerz="5" radius="3">
+		<monster name="Falcon Paladin" x="2" y="-3" z="5" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="0" z="5" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="3" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33384" centery="31281" centerz="6" radius="3">
+		<monster name="Grand Canon Dominus" x="0" y="1" z="6" spawntime="300" />
+	</spawn>
+	<spawn centerx="33375" centery="31332" centerz="6" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33376" centery="31338" centerz="6" radius="3">
+		<monster name="Falcon Knight" x="1" y="-2" z="6" spawntime="60" />
+		<monster name="Falcon Paladin" x="2" y="1" z="6" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="3" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33375" centery="31347" centerz="6" radius="3">
+		<monster name="Falcon Paladin" x="2" y="0" z="6" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="2" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33363" centery="31348" centerz="6" radius="3">
+		<monster name="Falcon Knight" x="-1" y="2" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33370" centery="31349" centerz="6" radius="3">
+		<monster name="Falcon Paladin" x="0" y="2" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33361" centery="31310" centerz="7" radius="2">
+		<monster name="Falcon Knight" x="-1" y="-1" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33354" centery="31311" centerz="7" radius="2">
+		<monster name="Falcon Knight" x="1" y="-1" z="7" spawntime="60" />
+		<monster name="Falcon Paladin" x="-2" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33367" centery="31312" centerz="7" radius="2">
+		<monster name="Falcon Paladin" x="0" y="-1" z="7" spawntime="60" />
+		<monster name="Falcon Paladin" x="1" y="2" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33374" centery="31313" centerz="7" radius="2">
+		<monster name="Falcon Knight" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33367" centery="31325" centerz="7" radius="5">
+		<monster name="Falcon Knight" x="3" y="-5" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="-2" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="0" y="2" z="7" spawntime="60" />
+		<monster name="Falcon Paladin" x="5" y="2" z="7" spawntime="60" />
+		<monster name="Falcon Paladin" x="-4" y="4" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33368" centery="31335" centerz="7" radius="4">
+		<monster name="Falcon Paladin" x="2" y="-2" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="-3" y="0" z="7" spawntime="60" />
+		<monster name="Falcon Paladin" x="3" y="1" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="2" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33374" centery="31344" centerz="7" radius="3">
+		<monster name="Falcon Knight" x="3" y="-2" z="7" spawntime="60" />
+		<monster name="Falcon Paladin" x="3" y="3" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33356" centery="31345" centerz="7" radius="1">
+		<monster name="Falcon Knight" x="0" y="-1" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33368" centery="31346" centerz="7" radius="3">
+		<monster name="Falcon Knight" x="0" y="-2" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="2" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33355" centery="31350" centerz="7" radius="1">
+		<monster name="Jailer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="1" y="1" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33364" centery="31355" centerz="7" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="0" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="2" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33355" centery="31356" centerz="7" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="-1" z="7" spawntime="60" />
+		<monster name="Falcon Knight" x="3" y="1" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33330" centery="31272" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="2" y="0" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="0" y="2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33328" centery="31282" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="2" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="1" y="1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33306" centery="31288" centerz="8" radius="3">
+		<monster name="Dazed Leaf Golem" x="1" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33321" centery="31290" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="2" y="1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="3" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33324" centery="31297" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="2" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="-3" y="3" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33329" centery="31305" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="0" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="1" y="-2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33316" centery="31307" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="-1" y="-3" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="-3" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33299" centery="31308" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="-2" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="1" y="1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33325" centery="31310" centerz="8" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33332" centery="31315" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="2" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33304" centery="31319" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="-2" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="0" y="1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="0" y="3" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33323" centery="31320" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="1" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31328" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="-3" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-3" y="3" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33321" centery="31330" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="-2" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="1" y="2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33340" centery="31333" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="-1" y="1" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="0" y="2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31335" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="0" y="2" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33302" centery="31342" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="3" y="1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31342" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="1" y="1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="-1" y="3" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33328" centery="31342" centerz="8" radius="3">
+		<monster name="Falcon Knight" x="-2" y="-2" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="1" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="1" y="1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33348" centery="31345" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="3" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="1" y="1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31349" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="0" y="-1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33337" centery="31350" centerz="8" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Paladin" x="3" y="-1" z="8" spawntime="60" />
+		<monster name="Falcon Knight" x="1" y="1" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="33316" centery="31272" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33323" centery="31272" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="1" y="1" z="9" spawntime="60" />
+		<monster name="Falcon Knight" x="3" y="1" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33326" centery="31277" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33302" centery="31279" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="1" y="2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31279" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="0" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33325" centery="31284" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33295" centery="31286" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="-3" y="-2" z="9" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33302" centery="31286" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="-3" y="-2" z="9" spawntime="60" />
+		<monster name="Falcon Knight" x="-3" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33313" centery="31290" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33326" centery="31290" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33322" centery="31292" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33288" centery="31293" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="3" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31293" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="-3" y="1" z="9" spawntime="60" />
+		<monster name="Falcon Paladin" x="2" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33326" centery="31299" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33302" centery="31300" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="1" y="-2" z="9" spawntime="60" />
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+		<monster name="Falcon Knight" x="-2" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33332" centery="31302" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33318" centery="31304" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33295" centery="31307" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="0" y="-1" z="9" spawntime="60" />
+		<monster name="Falcon Paladin" x="-1" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33302" centery="31307" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="-1" y="2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31307" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="2" y="0" z="9" spawntime="60" />
+		<monster name="Falcon Paladin" x="0" y="3" z="9" spawntime="60" />
+		<monster name="Falcon Knight" x="3" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33333" centery="31307" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33332" centery="31312" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33288" centery="31314" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="3" y="-3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33295" centery="31314" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33333" centery="31317" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="-3" y="-1" z="9" spawntime="60" />
+		<monster name="Falcon Knight" x="2" y="3" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33315" centery="31318" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33288" centery="31321" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="-1" y="-2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33295" centery="31321" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+		<monster name="Falcon Paladin" x="3" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33309" centery="31321" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="-2" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33317" centery="31323" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33314" centery="31324" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33310" centery="31325" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33315" centery="31327" centerz="9" radius="1">
+		<monster name="Falcon Knight" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33288" centery="31328" centerz="9" radius="3">
+		<monster name="Falcon Paladin" x="2" y="-2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33296" centery="31328" centerz="9" radius="1">
+		<monster name="Falcon Paladin" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33330" centery="31328" centerz="9" radius="3">
+		<monster name="Falcon Knight" x="3" y="2" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="33362" centery="31342" centerz="8" radius="1">
+		<npc name="Crowned Tree" x="0" y="0" z="8" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="33364" centery="31318" centerz="9" radius="4">
+		<npc name="Oberon's Bile" x="-3" y="-2" z="9" spawntime="60" direction="2" />
+		<npc name="Oberon's Hate" x="3" y="-2" z="9" spawntime="60" direction="2" />
+		<npc name="Oberon's Spite" x="-3" y="2" z="9" spawntime="60" direction="0" />
+		<npc name="Oberon's Ire" x="3" y="2" z="9" spawntime="60" direction="0" />
+	</spawn>
 </spawns>
