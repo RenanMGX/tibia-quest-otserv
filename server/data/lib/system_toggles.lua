@@ -47,6 +47,23 @@ function SystemToggles.ensureSchema()
 		result.free(colCheck)
 	end
 
+	-- Garante que a coluna count suporte cargas > 32767 (ex.: itens de treinamento 16h com 57.600 cargas)
+	for _, tbl in ipairs({ "player_items", "player_depotitems", "player_inboxitems", "player_rewards" }) do
+		local colInfo = db.storeQuery(string.format(
+			"SELECT `DATA_TYPE`, `COLUMN_TYPE` FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = '%s' AND `COLUMN_NAME` = 'count' LIMIT 1;",
+			tbl
+		))
+		if colInfo ~= false then
+			local dType = result.getDataString(colInfo, "DATA_TYPE"):lower()
+			local cType = result.getDataString(colInfo, "COLUMN_TYPE"):lower()
+			result.free(colInfo)
+			if dType == "smallint" or dType == "tinyint" or not cType:find("unsigned", 1, true) then
+				db.query(string.format("ALTER TABLE `%s` MODIFY COLUMN `count` INT UNSIGNED NOT NULL DEFAULT 0;", tbl))
+				print(string.format("[SystemToggles] Migrated `%s`.`count` to INT UNSIGNED (supports >32767 charges).", tbl))
+			end
+		end
+	end
+
 	for key, defaultVal in pairs(SystemToggles.defaults) do
 		db.query(string.format(
 			"INSERT IGNORE INTO `server_features` (`feature_key`, `enabled`, `updated_by`) VALUES (%s, %d, 'system');",
@@ -363,7 +380,7 @@ local function executeInventorySqlOp(op, guid, playerName, origPid, origSid, old
 		print(string.format("[AdminInventory] Removido item sid=%d (%d registro(s)) do GUID %d (%s) por '%s'.", targetSid, #sids, guid, playerName, tostring(requestedBy or "Admin")))
 	elseif op == "edit" then
 		local safeNewType = math.max(100, tonumber(newType) or oldType)
-		local safeCount = math.max(1, math.min(100, tonumber(newCount) or 1))
+		local safeCount = math.max(1, math.min(65535, tonumber(newCount) or 1))
 		if clearAttrs == 1 or safeNewType ~= oldType then
 			db.query(string.format(
 				"UPDATE `player_items` SET `itemtype` = %d, `count` = %d, `attributes` = '' WHERE `player_id` = %d AND `sid` = %d;",

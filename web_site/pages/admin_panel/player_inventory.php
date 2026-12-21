@@ -245,7 +245,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				$sid = isset($_POST['item_sid']) ? (int)$_POST['item_sid'] : 0;
 				$oldType = isset($_POST['old_itemtype']) ? (int)$_POST['old_itemtype'] : 0;
 				$newType = isset($_POST['new_itemtype']) ? (int)$_POST['new_itemtype'] : $oldType;
-				$newCount = isset($_POST['new_count']) ? max(1, min(100, (int)$_POST['new_count'])) : 1;
+				$newCount = isset($_POST['new_count']) ? max(1, min(65535, (int)$_POST['new_count'])) : 1;
 				$clearAttrs = !empty($_POST['clear_attrs']) ? 1 : 0;
 
 				// Recheca online_status no exato momento do POST para evitar race condition
@@ -562,7 +562,7 @@ if($selectedPlayerId > 0)
 						<input type="hidden" name="item_sid" value="' . $sid . '">
 						<input type="hidden" name="old_itemtype" value="' . $itemId . '">
 						<input type="number" name="new_itemtype" value="' . $itemId . '" min="100" class="form-control-small" style="width:76px;" title="Novo Item ID">
-						<input type="number" name="new_count" value="' . $count . '" min="1" max="100" class="form-control-small" style="width:54px;" title="Quantidade">
+						<input type="number" name="new_count" value="' . $count . '" min="1" max="65535" class="form-control-small" style="width:68px;" title="Quantidade ou Cargas">
 						<label style="font-size:11px;display:inline-flex;align-items:center;gap:3px;" title="Remove travas, actionID, vínculo soulbound e descrição customizada"><input type="checkbox" name="clear_attrs" value="1"> Limpar travas</label>
 						<button type="submit" class="btn btn-primary" style="padding:3px 8px;font-size:11px;" onclick="return confirm(' . $confirmEditJs . ');">' . $btnEditLabel . '</button>
 					</form>

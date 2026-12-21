@@ -228,8 +228,13 @@ local function deliverEntry(player, entry)
 		for i = 1, #entry.items do
 			local it = entry.items[i]
 			local itemId, count = it[1], it[2] or 1
-			player:addItem(itemId, count)
 			local itemType = ItemType(itemId)
+			local defaultCharges = itemType and itemType:getCharges() or 0
+			if itemType and not itemType:isStackable() and not itemType:isFluidContainer() and defaultCharges > 0 then
+				player:addItem(itemId, count, true, defaultCharges)
+			else
+				player:addItem(itemId, count)
+			end
 			local itemName = itemType and itemType:getName() or ("Item #" .. tostring(itemId))
 			parts[#parts + 1] = string.format("%dx %s", count, itemName)
 		end
