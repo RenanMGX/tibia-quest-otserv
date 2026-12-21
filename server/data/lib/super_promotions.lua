@@ -5459,9 +5459,13 @@ local function getCombatState(pid)
 			capBonusActive = false,
 			capDodgeBonus = 0,
 			lastActiveCombatMs = 0,
-			lastSoulTickAt = 0
+			lastSoulTickAt = 0,
+			lastSigCheckMs = 0
 		}
 		SuperPromotions.combatState[pid] = st
+	end
+	if not st.lastSigCheckMs then
+		st.lastSigCheckMs = 0
 	end
 	if not st.classRes then
 		st.classRes = {}
@@ -6375,7 +6379,7 @@ local function ensureSynced(player, nowMs)
 	local pid = player:getId()
 	local st = getCombatState(pid)
 	local stats = SuperPromotions.playerStats[pid]
-	if not stats or (nowMs - st.lastSigCheckMs) >= 250 then
+	if not stats or (nowMs - (st.lastSigCheckMs or 0)) >= 250 then
 		st.lastSigCheckMs = nowMs
 		SuperPromotions.syncAffinity(player)
 		stats = SuperPromotions.playerStats[pid]
@@ -6425,7 +6429,7 @@ function SuperPromotions.onAffinityTick()
 					end
 				end
 				if stats.soulRegen > 0 and isOutsidePz(p) and p:getSoul() < p:getMaxSoul() then
-					if (now - st.lastSoulTickAt) >= 12 then
+					if (now - (st.lastSoulTickAt or 0)) >= 12 then
 						st.lastSoulTickAt = now
 						p:addSoul(math.min(stats.soulRegen, p:getMaxSoul() - p:getSoul()))
 					end

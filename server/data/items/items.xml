@@ -41327,6 +41327,7 @@
 		<attribute key="fluidsource" value="blood" />
 		<attribute key="duration" value="10" />
 		<attribute key="decayTo" value="36099" />
+		<attribute key="containersize" value="32" />
 	</item>
 	<item id="36099" article="a" name="dead gaffir">
 		<attribute key="fluidsource" value="blood" />
