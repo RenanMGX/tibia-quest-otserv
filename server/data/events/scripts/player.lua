@@ -932,6 +932,12 @@ function Player:onCombatSpell(normalDamage, elementDamage, elementType, changeDa
 end
 
 function Player:onMove()
+	if TrainingWeapons and TrainingWeapons.ensureShieldTicker and TrainingWeapons.getEquippedShield then
+		local sItem = TrainingWeapons.getEquippedShield(self)
+		if sItem and TrainingWeapons.isTrainingMonk(self:getTarget()) then
+			TrainingWeapons.ensureShieldTicker(self)
+		end
+	end
 	local haveImbuingBoots = self:getSlotItem(CONST_SLOT_FEET) and self:getSlotItem(CONST_SLOT_FEET):getType():getImbuingSlots() or 0
 	if haveImbuingBoots > 0 then
 		local bootsItem = self:getSlotItem(CONST_SLOT_FEET)

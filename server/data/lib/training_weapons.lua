@@ -376,6 +376,51 @@ local function loadEquipRestrictions()
 		end
 	end
 
+	local function applyRuleAttrs(r, attrs, body)
+		local lvl = tonumber(parseXmlAttr(attrs, "level") or "")
+		if lvl and lvl > r.level then r.level = lvl end
+		local ml = tonumber(parseXmlAttr(attrs, "maglv") or parseXmlAttr(attrs, "maglevel") or "")
+		if ml and ml > r.magLevel then r.magLevel = ml end
+		local prem = parseXmlAttr(attrs, "prem")
+		if prem == "1" or prem == "true" then r.premium = true end
+		if body and body ~= "" then
+			for vAttrs in body:gmatch("<vocation%s+([^>]-)/?>") do
+				local vName = parseXmlAttr(vAttrs, "name")
+				if vName then
+					r.vocations = r.vocations or {}
+					addVocationName(r.vocations, vName)
+				end
+			end
+		end
+	end
+
+	local function iterXmlTags(content, tagSet, callback)
+		local clean = content:gsub("<!%-%-.-%-%->", "")
+		local pos = 1
+		while true do
+			local s, e, tag, attrs = clean:find("<([%a_][%w_]*)%s+([^>]*)>", pos)
+			if not s then
+				break
+			end
+			if tagSet[tag] then
+				local selfClosing = attrs:match("/%s*$") ~= nil
+				local cleanAttrs = selfClosing and attrs:gsub("/%s*$", "") or attrs
+				local body = ""
+				pos = e + 1
+				if not selfClosing then
+					local closeS, closeE = clean:find("</" .. tag .. ">", pos, true)
+					if closeS then
+						body = clean:sub(pos, closeS - 1)
+						pos = closeE + 1
+					end
+				end
+				callback(tag, cleanAttrs, body)
+			else
+				pos = e + 1
+			end
+		end
+	end
+
 	local function parseWeaponsXml(path)
 		local f = io.open(path, "r")
 		if not f then
@@ -384,38 +429,12 @@ local function loadEquipRestrictions()
 		local content = f:read("*a")
 		f:close()
 
-		for tag, attrs, body in content:gmatch("<(melee|distance|wand)%s+([^>]-)>(.-)</%1>") do
+		iterXmlTags(content, { melee = true, distance = true, wand = true }, function(_, attrs, body)
 			local id = tonumber(parseXmlAttr(attrs, "id") or "")
 			if id then
-				local r = ensureRule(id)
-				local lvl = tonumber(parseXmlAttr(attrs, "level") or "")
-				if lvl and lvl > r.level then r.level = lvl end
-				local ml = tonumber(parseXmlAttr(attrs, "maglv") or parseXmlAttr(attrs, "maglevel") or "")
-				if ml and ml > r.magLevel then r.magLevel = ml end
-				local prem = parseXmlAttr(attrs, "prem")
-				if prem == "1" or prem == "true" then r.premium = true end
-				for vAttrs in body:gmatch("<vocation%s+([^>]-)/?>") do
-					local vName = parseXmlAttr(vAttrs, "name")
-					if vName then
-						r.vocations = r.vocations or {}
-						addVocationName(r.vocations, vName)
-					end
-				end
+				applyRuleAttrs(ensureRule(id), attrs, body)
 			end
-		end
-
-		for tag, attrs in content:gmatch("<(melee|distance|wand)%s+([^>]-)/>") do
-			local id = tonumber(parseXmlAttr(attrs, "id") or "")
-			if id then
-				local r = ensureRule(id)
-				local lvl = tonumber(parseXmlAttr(attrs, "level") or "")
-				if lvl and lvl > r.level then r.level = lvl end
-				local ml = tonumber(parseXmlAttr(attrs, "maglv") or parseXmlAttr(attrs, "maglevel") or "")
-				if ml and ml > r.magLevel then r.magLevel = ml end
-				local prem = parseXmlAttr(attrs, "prem")
-				if prem == "1" or prem == "true" then r.premium = true end
-			end
-		end
+		end)
 	end
 
 	local function parseMovementsXml(path)
@@ -426,54 +445,29 @@ local function loadEquipRestrictions()
 		local content = f:read("*a")
 		f:close()
 
-		for attrs, body in content:gmatch('<movevent%s+([^>]-event%s*=%s*"Equip"[^>]*)>(.-)</movevent>') do
-			local id = tonumber(parseXmlAttr(attrs, "itemid") or "")
-			local fromId = tonumber(parseXmlAttr(attrs, "fromid") or "")
-			local toId = tonumber(parseXmlAttr(attrs, "toid") or "")
-			local idList = {}
-			if id then
-				idList[1] = id
-			elseif fromId and toId then
-				for x = fromId, toId do idList[#idList + 1] = x end
+		iterXmlTags(content, { movevent = true }, function(_, attrs, body)
+			if parseXmlAttr(attrs, "event") ~= "Equip" then
+				return
 			end
-			for _, curId in ipairs(idList) do
-				local r = ensureRule(curId)
-				local lvl = tonumber(parseXmlAttr(attrs, "level") or "")
-				if lvl and lvl > r.level then r.level = lvl end
-				local ml = tonumber(parseXmlAttr(attrs, "maglv") or parseXmlAttr(attrs, "maglevel") or "")
-				if ml and ml > r.magLevel then r.magLevel = ml end
-				local prem = parseXmlAttr(attrs, "prem")
-				if prem == "1" or prem == "true" then r.premium = true end
-				for vAttrs in body:gmatch("<vocation%s+([^>]-)/?>") do
-					local vName = parseXmlAttr(vAttrs, "name")
-					if vName then
-						r.vocations = r.vocations or {}
-						addVocationName(r.vocations, vName)
+			local idList = {}
+			local itemIdAttr = parseXmlAttr(attrs, "itemid")
+			if itemIdAttr then
+				for numStr in itemIdAttr:gmatch("%d+") do
+					idList[#idList + 1] = tonumber(numStr)
+				end
+			else
+				local fromId = tonumber(parseXmlAttr(attrs, "fromid") or "")
+				local toId = tonumber(parseXmlAttr(attrs, "toid") or "")
+				if fromId and toId then
+					for x = fromId, toId do
+						idList[#idList + 1] = x
 					end
 				end
 			end
-		end
-
-		for attrs in content:gmatch('<movevent%s+([^>]-event%s*=%s*"Equip"[^>]*)/>') do
-			local id = tonumber(parseXmlAttr(attrs, "itemid") or "")
-			local fromId = tonumber(parseXmlAttr(attrs, "fromid") or "")
-			local toId = tonumber(parseXmlAttr(attrs, "toid") or "")
-			local idList = {}
-			if id then
-				idList[1] = id
-			elseif fromId and toId then
-				for x = fromId, toId do idList[#idList + 1] = x end
-			end
 			for _, curId in ipairs(idList) do
-				local r = ensureRule(curId)
-				local lvl = tonumber(parseXmlAttr(attrs, "level") or "")
-				if lvl and lvl > r.level then r.level = lvl end
-				local ml = tonumber(parseXmlAttr(attrs, "maglv") or parseXmlAttr(attrs, "maglevel") or "")
-				if ml and ml > r.magLevel then r.magLevel = ml end
-				local prem = parseXmlAttr(attrs, "prem")
-				if prem == "1" or prem == "true" then r.premium = true end
+				applyRuleAttrs(ensureRule(curId), attrs, body)
 			end
-		end
+		end)
 	end
 
 	parseWeaponsXml("data/weapons/weapons.xml")
@@ -703,6 +697,28 @@ local function meetsEquipRequirements(player, item, targetSlot, otherItem, rules
 
 	if not it:usesSlot(targetSlot) then
 		return false
+	end
+
+	local classicSlots = configManager and configKeys and configKeys.CLASSIC_EQUIPMENT_SLOTS
+		and configManager.getBoolean(configKeys.CLASSIC_EQUIPMENT_SLOTS) or false
+	local wType = it:getWeaponType()
+	if not classicSlots then
+		if targetSlot == CONST_SLOT_RIGHT and wType ~= WEAPON_SHIELD then
+			return false
+		end
+		if targetSlot == CONST_SLOT_LEFT and (wType == WEAPON_NONE or wType == WEAPON_SHIELD) then
+			return false
+		end
+	elseif otherItem then
+		local otherWType = ItemType(otherItem:getId()):getWeaponType()
+		if wType == WEAPON_SHIELD and otherWType == WEAPON_SHIELD then
+			return false
+		end
+		local isWeapon = (wType ~= WEAPON_NONE and wType ~= WEAPON_SHIELD and wType ~= WEAPON_AMMO)
+		local otherIsWeapon = (otherWType ~= WEAPON_NONE and otherWType ~= WEAPON_SHIELD and otherWType ~= WEAPON_AMMO)
+		if isWeapon and otherIsWeapon then
+			return false
+		end
 	end
 
 	local reqLevel = it:getRequiredLevel() or 0
@@ -954,6 +970,12 @@ local function isShieldTrainingActive(player)
 	if pPos.z ~= tPos.z or pPos:getDistance(tPos) > 1 then
 		return false, nil, nil, nil
 	end
+	if player:hasCondition(CONDITION_PACIFIED) then
+		return false, nil, nil, nil
+	end
+	if not pPos:isSightClear(tPos, true) then
+		return false, nil, nil, nil
+	end
 	local tile = Tile(pPos)
 	if tile and tile:hasFlag(TILESTATE_PROTECTIONZONE) then
 		return false, nil, nil, nil
@@ -1109,17 +1131,8 @@ function TrainingWeapons.onUseItem(player, item, target)
 		return false
 	end
 
-	if cfg.combatKind == "fishing" and not TrainingWeapons.isTrainingMonk(target) and item:getParent() ~= player then
-		-- Se usou a vara da mochila fora de um Training Monk, tenta equipar na mão; se usou em tile de água estando equipada, bloqueia pesca
-		local targetSlot = CONST_SLOT_LEFT
-		if player:getSlotItem(targetSlot) == nil then
-			if item:moveToSlot(player, targetSlot) then
-				player:sendTextMessage(MESSAGE_STATUS_SMALL,
-					"Vara de treinamento equipada! Ataque um Training Monk para treinar Fishing.")
-				return true
-			end
-		end
-		player:sendCancelMessage("Esta vara de treinamento só funciona equipada contra Training Monks (não pesca peixes).")
+	if item:getTopParent() ~= player then
+		player:sendCancelMessage("Coloque este item de treinamento na sua mochila antes de equipá-lo.")
 		player:getPosition():sendMagicEffect(CONST_ME_POFF)
 		return true
 	end
@@ -1140,6 +1153,12 @@ function TrainingWeapons.onUseItem(player, item, target)
 		return true
 	end
 
+	if cfg.combatKind == "fishing" and target and target ~= item and target ~= player and not TrainingWeapons.isTrainingMonk(target) then
+		player:sendCancelMessage("Esta vara de treinamento só funciona equipada contra Training Monks (não pesca peixes).")
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
+	end
+
 	local targetSlot = (cfg.combatKind == "shield") and CONST_SLOT_RIGHT or CONST_SLOT_LEFT
 	local otherSlot = (targetSlot == CONST_SLOT_LEFT) and CONST_SLOT_RIGHT or CONST_SLOT_LEFT
 	local rules = loadEquipRestrictions()
@@ -1153,6 +1172,12 @@ function TrainingWeapons.onUseItem(player, item, target)
 				string.format("%s equipado(a)! Ataque um Training Monk para treinar %s.", item:getName(), cfg.skillName))
 			return true
 		end
+	end
+
+	if cfg.combatKind == "fishing" then
+		player:sendCancelMessage("Esta vara de treinamento só funciona equipada contra Training Monks (não pesca peixes).")
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
 	end
 
 	player:sendTextMessage(MESSAGE_STATUS_SMALL,

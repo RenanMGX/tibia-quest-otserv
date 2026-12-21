@@ -26,24 +26,37 @@ function onSay(player, words, param)
 		return false
 	end
 
-	local count = tonumber(split[2])
-	if count then
-		if itemType:isStackable() then
-			count = math.min(10000, math.max(1, count))
-		elseif not itemType:isFluidContainer() then
-			count = math.min(100, math.max(1, count))
+	local rawCount = tonumber(split[2])
+	local defaultCharges = itemType:getCharges()
+	local isChargedItem = (not itemType:isStackable()) and (not itemType:isFluidContainer()) and defaultCharges and defaultCharges > 0
+	local count = rawCount
+	local result
+	if isChargedItem then
+		if rawCount then
+			-- Se o GM informou exatamente as cargas padrao (ex.: /i 36066, 57600), cria 1 unidade com carga cheia
+			count = (rawCount == defaultCharges) and 1 or math.min(100, math.max(1, rawCount))
 		else
-			count = math.max(0, count)
-		end
-	else
-		if not itemType:isFluidContainer() then
 			count = 1
-		else
-			count = 0
 		end
+		result = player:addItem(itemType:getId(), count, true, defaultCharges)
+	else
+		if count then
+			if itemType:isStackable() then
+				count = math.min(10000, math.max(1, count))
+			elseif not itemType:isFluidContainer() then
+				count = math.min(100, math.max(1, count))
+			else
+				count = math.max(0, count)
+			end
+		else
+			if not itemType:isFluidContainer() then
+				count = 1
+			else
+				count = 0
+			end
+		end
+		result = player:addItem(itemType:getId(), count)
 	end
-
-	local result = player:addItem(itemType:getId(), count)
 	if result then
 		if not itemType:isStackable() then
 			if type(result) == "table" then
