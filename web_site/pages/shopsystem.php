@@ -5,12 +5,40 @@ require_once __DIR__ . '/../config/shop_catalog.php';
 ensureShopCatalogSeeded($SQL);
 
 if ($logged) {
-    $user_premium_points = $account_logged->getCustomField('premium_points');
+    $user_premium_points = (int) $account_logged->getCustomField('premium_points');
     $staff_account = $SQL->query('SELECT type, page_access FROM accounts WHERE id = ' . (int)$account_logged->getId() . ' LIMIT 1')->fetch();
     $staff_free_shop = $staff_account && ((int)$staff_account['type'] >= 4 || (int)$staff_account['page_access'] >= 100);
 
+    if (!defined('SHOP_MAX_QUANTITY')) {
+        define('SHOP_MAX_QUANTITY', 50);
+    }
+
     function isInteger($input) {
         return(ctype_digit(strval($input)));
+    }
+
+    function shopOfferAllowsQuantity($offer) {
+        if (!is_array($offer) || empty($offer['type'])) {
+            return false;
+        }
+        return ($offer['type'] === 'item' || $offer['type'] === 'itemvip');
+    }
+
+    function validateShopQuantity($rawQty, $offer, &$errMsg) {
+        if (!shopOfferAllowsQuantity($offer)) {
+            return 1;
+        }
+        $rawStr = trim((string) $rawQty);
+        if ($rawStr === '' || !ctype_digit($rawStr)) {
+            $errMsg = 'Por favor, informe uma quantidade inteira valida (entre 1 e ' . SHOP_MAX_QUANTITY . ').';
+            return 0;
+        }
+        $qty = (int) $rawStr;
+        if ($qty < 1 || $qty > SHOP_MAX_QUANTITY) {
+            $errMsg = 'A quantidade deve estar entre 1 e ' . SHOP_MAX_QUANTITY . ' unidades por compra.';
+            return 0;
+        }
+        return $qty;
     }
 
     function getItemByID($id) {
@@ -94,12 +122,71 @@ if ($logged) {
 	var g_Prices = {"120":{"11":"30.00 BRL","21":"30.00 BRL","22":"30.00 BRL","31":"30.00 BRL","32":"30.00 BRL","33":"30.00 BRL","40":"30.00 BRL"},"121":{"11":"79.00 BRL","21":"79.00 BRL","22":"79.00 BRL","31":"79.00 BRL","32":"79.00 BRL","33":"79.00 BRL","40":"79.00 BRL"},"122":{"11":"141.00 BRL","21":"141.00 BRL","22":"141.00 BRL","31":"141.00 BRL","32":"141.00 BRL","33":"141.00 BRL","40":"141.00 BRL"},"123":{"11":"246.00 BRL","21":"246.00 BRL","22":"246.00 BRL","31":"246.00 BRL","32":"246.00 BRL","33":"246.00 BRL","40":"246.00 BRL"}};
 	var g_QF_Mounts_ServiceCategoryID = 15;
 	var g_QF_Outfits_ServiceCategoryID = 17;
-	
+	var g_ShopMaxQty = ' . SHOP_MAX_QUANTITY . ';
+	var g_ShopUserPoints = ' . (int) $user_premium_points . ';
+	var g_ShopStaffFree = ' . ($staff_free_shop ? 'true' : 'false') . ';
+	var g_SelectedUnitPoints = 0;
+	var g_SelectedAllowQty = false;
+
+	function ShopUpdateStep1Summary()
+	{
+		var qtyInput = document.getElementById("ShopStep1Qty");
+		var totalEl = document.getElementById("ShopStep1TotalPoints");
+		var unitEl = document.getElementById("ShopStep1UnitPoints");
+		var nameEl = document.getElementById("ShopStep1SelectedName");
+		var warnEl = document.getElementById("ShopStep1BalanceWarn");
+		var minusBtn = document.getElementById("ShopStep1QtyMinus");
+		var plusBtn = document.getElementById("ShopStep1QtyPlus");
+		var fixedNote = document.getElementById("ShopStep1FixedNote");
+		if (!qtyInput || !totalEl) return;
+
+		var qty = parseInt(qtyInput.value, 10);
+		if (isNaN(qty) || qty < 1) qty = 1;
+		if (qty > g_ShopMaxQty) qty = g_ShopMaxQty;
+		if (!g_SelectedAllowQty) {
+			qty = 1;
+		}
+		qtyInput.value = qty;
+		qtyInput.readOnly = !g_SelectedAllowQty;
+		if (minusBtn) minusBtn.disabled = !g_SelectedAllowQty || qty <= 1;
+		if (plusBtn) plusBtn.disabled = !g_SelectedAllowQty || qty >= g_ShopMaxQty;
+		if (fixedNote) fixedNote.style.display = g_SelectedAllowQty ? "none" : "inline";
+
+		var total = g_SelectedUnitPoints * qty;
+		if (unitEl) unitEl.textContent = g_SelectedUnitPoints;
+		totalEl.textContent = total;
+		if (warnEl) {
+			if (!g_ShopStaffFree && g_SelectedUnitPoints > 0 && total > g_ShopUserPoints) {
+				warnEl.style.display = "inline";
+				warnEl.textContent = " (Saldo insuficiente: faltam " + (total - g_ShopUserPoints) + " TP$)";
+			} else {
+				warnEl.style.display = "none";
+				warnEl.textContent = "";
+			}
+		}
+		if (nameEl && nameEl.dataset && !nameEl.dataset.selected) {
+			nameEl.textContent = "Selecione um item acima";
+		}
+	}
+
+	function ShopStep1AdjustQty(delta)
+	{
+		if (!g_SelectedAllowQty) return;
+		var qtyInput = document.getElementById("ShopStep1Qty");
+		if (!qtyInput) return;
+		var cur = parseInt(qtyInput.value, 10);
+		if (isNaN(cur)) cur = 1;
+		var next = Math.max(1, Math.min(g_ShopMaxQty, cur + delta));
+		qtyInput.value = next;
+		ShopUpdateStep1Summary();
+	}
+
 	function ChangeService(a_ServiceID, a_ServiceCategoryID)
 	{
 		$(\'#CC_ServiceID\').val(a_ServiceID);
 		$(\'#CC_ServiceID\').attr(\'name\', \'InitialServiceID\');
-		$(\'#ServiceID_\' + a_ServiceID).attr(\'checked\', \'checked\');
+		$(\'.ServiceIDLabel input[type="radio"]\').prop(\'checked\', false);
+		$(\'#ServiceID_\' + a_ServiceID).prop(\'checked\', true);
 		$(\'.ServiceID_Icon_Container\').css(\'background-color\', \'\');
 		if (a_ServiceCategoryID == g_QF_Mounts_ServiceCategoryID || a_ServiceCategoryID == g_QF_Outfits_ServiceCategoryID) {
 			$(\'.ServiceID_Icon_Animation_1\').hide();
@@ -111,17 +198,26 @@ if ($logged) {
 		for (var i = 0; i < g_PaymentMethodCategories.length; i++) {
 			if (typeof g_Prices[a_ServiceID] !== \'undefined\') {
 				if (typeof g_Prices[a_ServiceID][g_PaymentMethodCategories[i]] === \'undefined\') {
-					// deactivate the payment method
-					// note: the radio button can not be disabled or we will receive the wrong error message
 					$(\'#PMCID_NotAllowed_\' + g_PaymentMethodCategories[i]).show();
-					} else {
-					// activate the payment method
+				} else {
 					$(\'#PMCID_NotAllowed_\' + g_PaymentMethodCategories[i]).hide();
 				}
 			}
 		}
 		$(\'.ServiceID_Icon_Selected\').css(\'background-image\', \'\');
 		$(\'#ServiceID_Icon_Selected_\' + a_ServiceID).css(\'background-image\', \'url(\' + IMAGES + \'payment/serviceid_icon_selected.png)\');
+
+		var card = document.getElementById("ServiceID_Icon_Container_" + a_ServiceID);
+		var nameEl = document.getElementById("ShopStep1SelectedName");
+		if (card) {
+			g_SelectedUnitPoints = parseInt(card.getAttribute("data-points") || "0", 10) || 0;
+			g_SelectedAllowQty = card.getAttribute("data-allow-qty") === "1";
+			if (nameEl) {
+				nameEl.textContent = card.getAttribute("data-name") || "";
+				nameEl.dataset.selected = "1";
+			}
+			ShopUpdateStep1Summary();
+		}
 		return;
 	}
 	
@@ -325,15 +421,20 @@ if ($logged) {
 																	<td style="text-align: center;" align="center">
 																		<div style="max-height: 500px; overflow-y: auto;">';
 
+        $firstOfferId = 0;
         if ($offer_list['item'])
             foreach ($offer_list['item'] as $item) {
+                if ($firstOfferId === 0) {
+                    $firstOfferId = (int) $item['id'];
+                }
+                $allowQtyAttr = shopOfferAllowsQuantity($item) ? '1' : '0';
 
                 $main_content .= '
-																			<div class="ServiceID_Icon_Container" id="ServiceID_Icon_Container_' . $item['id'] . '" onclick="ChangeService(' . $item['id'] . ', 2);" onmouseover="MouseOverServiceID(' . $item['id'] . ', 2);" onmouseout="MouseOutServiceID(' . $item['id'] . ', 2);">  
-																				<div class="ServiceID_Icon_Container_Background" id="" style="background-image:url(' . $layout_name . '/images/payment/serviceid_icon_normal.png);">    <div class="ServiceID_Icon" id="ServiceID_Icon_' . $item['id'] . '" style="background-image:url(' . getShopOfferImage($item) . ');" onclick="ChangeService(' . $item['id'] . ', 14);" onmouseover="MouseOverServiceID(' . $item['id'] . ', 14);" onmouseout="MouseOutServiceID(' . $item['id'] . ', 14);">
+																			<div class="ServiceID_Icon_Container" id="ServiceID_Icon_Container_' . $item['id'] . '" data-points="' . (int) $item['points'] . '" data-name="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '" data-allow-qty="' . $allowQtyAttr . '" onclick="ChangeService(' . $item['id'] . ', 2);" onmouseover="MouseOverServiceID(' . $item['id'] . ', 2);" onmouseout="MouseOutServiceID(' . $item['id'] . ', 2);">  
+																				<div class="ServiceID_Icon_Container_Background" id="" style="background-image:url(' . $layout_name . '/images/payment/serviceid_icon_normal.png);">    <div class="ServiceID_Icon" id="ServiceID_Icon_' . $item['id'] . '" style="background-image:url(' . getShopOfferImage($item) . ');">
 																				
 																					<div class="PermanentDeactivated">
-																						<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'' . htmlspecialchars($item['name']) . '\', \'' . htmlspecialchars($item['description']) . '<br/><br/>\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
+																						<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($item['description'], ENT_QUOTES, 'UTF-8') . '<br/><br/>\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
 																							<div class="ServiceID_HelperDiv"></div>
 																						</span>
 																					</div>
@@ -356,7 +457,7 @@ if ($logged) {
 																					<label for="ServiceID_' . $item['id'] . '">
 																						<div class="ServiceIDLabelContainer">  
 																							<div class="ServiceIDLabel">    
-																								<input type="radio" id="ServiceID_' . $item['id'] . '" name="ServiceID" value="' . $item['id'] . '" style="display: none;" required>' . htmlspecialchars($item['name']) . '  
+																								<input type="radio" id="ServiceID_' . $item['id'] . '" name="ServiceID" value="' . $item['id'] . '" style="display: none;" required>' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '  
 																							</div>
 																						</div>
 																						<div class="ServiceIDPriceContainer">
@@ -388,7 +489,23 @@ if ($logged) {
 												<div class="TableContentAndRightShadow" style="background-image:url(' . $layout_name . '/images/global/content/table-shadow-rm.gif);">  
 													<div class="TableContentContainer">   
 														<table class="TableContent" width="100%" style="border:1px solid #faf0d7;">
-														<form method="post" action="">
+															<tr>
+																<td bgcolor="#F1E0C6" style="padding: 6px 8px;">
+																	<b>Item selecionado:</b> <span id="ShopStep1SelectedName" style="color:#5A2800;">Selecione um item acima</span>
+																	<span style="margin-left:10px; color:#5A2800;">(Unitario: <b id="ShopStep1UnitPoints">0</b> TP$)</span>
+																</td>
+																<td bgcolor="#F1E0C6" style="padding: 6px 8px; text-align:right; white-space:nowrap;">
+																	<b>Quantidade:</b>
+																	<span style="display:inline-flex; align-items:center; gap:4px; margin:0 8px;">
+																		<button type="button" id="ShopStep1QtyMinus" onclick="ShopStep1AdjustQty(-1);" style="width:24px; height:24px; font-weight:bold; cursor:pointer;">-</button>
+																		<input type="number" name="quantity" id="ShopStep1Qty" value="1" min="1" max="' . SHOP_MAX_QUANTITY . '" onchange="ShopUpdateStep1Summary();" oninput="ShopUpdateStep1Summary();" style="width:52px; height:22px; text-align:center; font-weight:bold;">
+																		<button type="button" id="ShopStep1QtyPlus" onclick="ShopStep1AdjustQty(1);" style="width:24px; height:24px; font-weight:bold; cursor:pointer;">+</button>
+																	</span>
+																	<span id="ShopStep1FixedNote" style="display:none; font-size:11px; color:#777; margin-right:6px;">(Unico)</span>
+																	<b>Total: <span id="ShopStep1TotalPoints" style="color:#007000;">0</span> TP$</b>
+																	<span id="ShopStep1BalanceWarn" style="display:none; color:#c00000; font-weight:bold; font-size:11px;"></span>
+																</td>
+															</tr>
 															<tr>
 																<td bgcolor="#F1E0C6">																	
 																	&nbsp;Your Points: <b>																
@@ -404,9 +521,6 @@ if ($logged) {
 																	</div>
 																</td>
 															</tr> 										
-															
-															
-															
 														</table>  
 													</div>
 												</div>
@@ -414,10 +528,9 @@ if ($logged) {
 												<div class="TableContentAndRightShadow" style="background-image:url(' . $layout_name . '/images/global/content/table-shadow-rm.gif);">  
 													<div class="TableContentContainer">   
 														<table class="TableContent" width="100%" style="border:1px solid #faf0d7;">
-														<form method="post" action="">
 															<tr>
 																<td bgcolor="#F1E0C6">																	
-																	<font color="red"><b>Atencao: Todos items sao entregues automaticamento por nosso sistema!</b></font>
+																	<font color="red"><b>Atencao: Todos items sao entregues automaticamente no seu Depot (Inbox) por nosso sistema!</b></font>
 																</td>
 															</tr> 																									
 														</table>  
@@ -625,7 +738,7 @@ if ($logged) {
 								<div class="TableContentContainer">
 									<table class="TableContent" width="100%" style="border:1px solid #faf0d7;">';
 
-        $ServiceID = (int) $_POST['ServiceID'];
+        $ServiceID = isset($_POST['ServiceID']) ? (int) $_POST['ServiceID'] : 0;
 
         if (empty($ServiceID)) {
             $main_content .= '<tr><td>Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select item</a> first.</tr></td>';
@@ -633,7 +746,16 @@ if ($logged) {
             $ServiceOffer = getItemByID($ServiceID);
 
             if (isset($ServiceOffer['id'])) { //item exist in database
-                if ($staff_free_shop || $user_premium_points >= $ServiceOffer['points']) {
+                $allowQty = shopOfferAllowsQuantity($ServiceOffer);
+                $tmpErr = '';
+                $initialQty = isset($_POST['quantity']) ? validateShopQuantity($_POST['quantity'], $ServiceOffer, $tmpErr) : 1;
+                if ($initialQty <= 0) {
+                    $initialQty = 1;
+                }
+                $unitPrice = (int) $ServiceOffer['points'];
+                $initialTotal = $unitPrice * $initialQty;
+
+                if ($staff_free_shop || $user_premium_points >= $unitPrice) {
                     $main_content .= '
 													<tr class="Odd">
 														<td style="font-weight:bold; width: 1%;">';
@@ -653,12 +775,12 @@ if ($logged) {
 																		<label for="ServiceID_' . $ServiceOffer['id'] . '">
 																			<div class="ServiceIDLabelContainer">  
 																				<div class="ServiceIDLabel" style="cursor: auto;">    
-																					' . htmlspecialchars($ServiceOffer['name']) . '  
+																					' . htmlspecialchars($ServiceOffer['name'], ENT_QUOTES, 'UTF-8') . '  
 																				</div>
 																			</div>
 																			
 																			<div class="PermanentDeactivated">
-																				<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'' . htmlspecialchars($ServiceOffer['name']) . '\', \'' . htmlspecialchars($ServiceOffer['description']) . '<br/><br/>\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
+																				<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'' . htmlspecialchars($ServiceOffer['name'], ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($ServiceOffer['description'], ENT_QUOTES, 'UTF-8') . '<br/><br/>\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
 																					<div class="ServiceID_HelperDiv"></div>
 																				</span>
 																			</div>
@@ -670,7 +792,7 @@ if ($logged) {
 																			</div>
 																			
 																			<div class="ServiceIDPriceContainer" style="cursor: auto;">
-																				<span class="ServiceIDPrice" id="PD_' . $ServiceOffer['id'] . '">' . $ServiceOffer['points'] . ' TP$</span>
+																				<span class="ServiceIDPrice" id="PD_' . $ServiceOffer['id'] . '">' . $unitPrice . ' TP$</span>
 																			</div>
 																		</label> 
 																		
@@ -691,15 +813,44 @@ if ($logged) {
                     $players_from_logged_acc = $account_logged->getPlayersList();
                     if (count($players_from_logged_acc) > 0) {
                         foreach ($players_from_logged_acc as $player) {
-                            $main_content .= '<option>' . htmlspecialchars($player->getName()) . '</option>';
+                            $main_content .= '<option>' . htmlspecialchars($player->getName(), ENT_QUOTES, 'UTF-8') . '</option>';
                         }
                     } else {
                         $main_content .= 'You don\'t have any character on your account.';
                     }
                     $main_content .= '</select></td></tr>';
 
-                    if ($ServiceOffer['type'] == 'itemvip') {
-                        $main_content .= '<tr bgcolor="' . $config['site']['lightborder'] . '"><td width="130"><b>Quantity:</b></td><td><input type="text" name="quantity" value="1" style="width: 100%;  height: 25px;  line-height: 25px;" placeholder=" Quantity"></td></tr>';
+                    if ($allowQty) {
+                        $main_content .= '
+																	<tr bgcolor="' . $config['site']['darkborder'] . '">
+																		<td width="130"><b>Quantity:</b></td>
+																		<td>
+																			<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+																				<button type="button" onclick="ShopStep2AdjustQty(-1);" style="width:26px; height:26px; font-weight:bold; cursor:pointer;">-</button>
+																				<input type="number" id="ShopStep2Qty" name="quantity" value="' . (int) $initialQty . '" min="1" max="' . SHOP_MAX_QUANTITY . '" onchange="ShopUpdateStep2Total();" oninput="ShopUpdateStep2Total();" style="width:64px; height:24px; text-align:center; font-weight:bold;">
+																				<button type="button" onclick="ShopStep2AdjustQty(1);" style="width:26px; height:26px; font-weight:bold; cursor:pointer;">+</button>
+																				<span style="font-size:11px; color:#5A2800;">(Max: ' . SHOP_MAX_QUANTITY . ' por pedido)</span>
+																			</div>
+																		</td>
+																	</tr>
+																	<tr bgcolor="' . $config['site']['lightborder'] . '">
+																		<td><b>Total a pagar:</b></td>
+																		<td>
+																			<b><span id="ShopStep2TotalPoints" style="color:#007000;">' . $initialTotal . '</span> TP$</b>
+																			<span style="color:#5A2800; font-size:11px;">(Unitario: ' . $unitPrice . ' TP$ | Seu saldo: ' . $user_premium_points . ' TP$)</span>
+																			<span id="ShopStep2BalanceWarn" style="display:none; color:#c00000; font-weight:bold; margin-left:6px;">Saldo insuficiente!</span>
+																		</td>
+																	</tr>';
+                    } else {
+                        $main_content .= '
+																	<tr bgcolor="' . $config['site']['darkborder'] . '">
+																		<td width="130"><b>Quantity:</b></td>
+																		<td>1 (item unico)<input type="hidden" name="quantity" value="1"></td>
+																	</tr>
+																	<tr bgcolor="' . $config['site']['lightborder'] . '">
+																		<td><b>Total a pagar:</b></td>
+																		<td><b>' . $unitPrice . ' TP$</b> <span style="color:#5A2800; font-size:11px;">(Seu saldo: ' . $user_premium_points . ' TP$)</span></td>
+																	</tr>';
                     }
 
                     $main_content .= '																
@@ -712,8 +863,32 @@ if ($logged) {
 
                     $main_content .= '	
 																</table>
-																
-																
+																<script type="text/javascript">
+																	function ShopUpdateStep2Total() {
+																		var inp = document.getElementById("ShopStep2Qty");
+																		var totalEl = document.getElementById("ShopStep2TotalPoints");
+																		var warnEl = document.getElementById("ShopStep2BalanceWarn");
+																		if (!inp || !totalEl) return;
+																		var q = parseInt(inp.value, 10);
+																		if (isNaN(q) || q < 1) q = 1;
+																		if (q > ' . SHOP_MAX_QUANTITY . ') q = ' . SHOP_MAX_QUANTITY . ';
+																		inp.value = q;
+																		var total = q * ' . $unitPrice . ';
+																		totalEl.textContent = total;
+																		var canPay = ' . ($staff_free_shop ? 'true' : 'false') . ' || total <= ' . (int) $user_premium_points . ';
+																		totalEl.style.color = canPay ? "#007000" : "#c00000";
+																		if (warnEl) warnEl.style.display = canPay ? "none" : "inline";
+																	}
+																	function ShopStep2AdjustQty(delta) {
+																		var inp = document.getElementById("ShopStep2Qty");
+																		if (!inp) return;
+																		var q = parseInt(inp.value, 10);
+																		if (isNaN(q)) q = 1;
+																		inp.value = Math.max(1, Math.min(' . SHOP_MAX_QUANTITY . ', q + delta));
+																		ShopUpdateStep2Total();
+																	}
+																	ShopUpdateStep2Total();
+																</script>
 															
 															
 															
@@ -722,7 +897,7 @@ if ($logged) {
 													
 													';
                 } else {
-                    $main_content .= '<tr><td>For this item you need <b>' . $ServiceOffer['points'] . '</b> TP$. You have only <b>' . $user_premium_points . '</b> TP$. Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select other item</a> or buy TP$.</tr></td>';
+                    $main_content .= '<tr><td>For this item you need <b>' . $unitPrice . '</b> TP$. You have only <b>' . $user_premium_points . '</b> TP$. Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select other item</a> or buy TP$.</tr></td>';
                 }
             } else {
                 $main_content .= '<tr><td>Offer ID doesn\'t exist. Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select item</a> again.</tr></td>';
@@ -756,8 +931,7 @@ if ($logged) {
 			<div class="BigButton" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_green.gif)">
 				<div onmouseover="MouseOverBigButton(this);" onmouseout="MouseOutBigButton(this);"><div class="BigButtonOver" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_green_over.gif);"></div>
                                     <input type="hidden" name="page" value="confirmorder">
-                                    '. $_POST['ServiceID'] .'
-                                    <input type="hidden" name="ServiceID" value="' . $_POST['ServiceID'] . '">
+                                    <input type="hidden" name="ServiceID" value="' . (int) $ServiceID . '">
                                     <input class="ButtonText" type="image" name="Next" alt="Next" src="' . $layout_name . '/images/global/buttons/_sbutton_next.gif">
 				</div>
 			</div>
@@ -768,7 +942,7 @@ if ($logged) {
 				<div class="BigButton" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton.gif)">
 					<div onmouseover="MouseOverBigButton(this);" onmouseout="MouseOutBigButton(this);"><div class="BigButtonOver" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_over.gif);"></div>
 						<input type="hidden" name="page" value="">
-                                                <input type="hidden" name="ServiceID" value="' . $_POST['ServiceID'] . '">
+                                                <input type="hidden" name="ServiceID" value="' . (int) $ServiceID . '">
                                                 <input class="ButtonText" type="image" name="Previous" alt="Previous" src="' . $layout_name . '/images/global/buttons/_sbutton_previous.gif">
 					</div>
 				</div>
@@ -867,7 +1041,9 @@ if ($logged) {
 								<div class="TableContentContainer">
 									<table class="TableContent" width="100%" style="border:1px solid #faf0d7;">';
 
-        $ServiceID = (int) $_POST['ServiceID'];
+        $ServiceID = isset($_POST['ServiceID']) ? (int) $_POST['ServiceID'] : 0;
+        $quantity = 1;
+        $confirmCanSubmit = false;
 
         if (empty($ServiceID)) {
             $main_content .= '<tr><td>Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select item</a> first.</tr></td>';
@@ -877,39 +1053,35 @@ if ($logged) {
                 $main_content .= '<tr><td>Oferta selecionada nao existe.</tr></td>';
                 $ServiceOffer = array();
             }
-            $quantity = (int) $_POST['quantity'];
-            $priece = isset($ServiceOffer['points']) ? (int) $ServiceOffer['points'] : 0;
-            $total = $quantity * $priece;
 
             if (isset($ServiceOffer['id'])) { //item exist in database
-                $errorcode = 0;
-                if ($ServiceOffer['type'] == 'itemvip') {
-                    if (!isInteger($_POST['quantity'])) {
-                        $main_content .= '<tr><td>Please, enter a valid quantity (only integer numbers)!</tr></td>';
-                        $errorcode = 1;
-                    } elseif ((int) $_POST['quantity'] <= 0) {
-                        $main_content .= '<tr><td>Please, quantity must be higher than 0!</tr></td>';
-                        $errorcode = 1;
-                    }
-                }
+                $qtyErr = '';
+                $rawQty = isset($_POST['quantity']) ? $_POST['quantity'] : 1;
+                $quantity = validateShopQuantity($rawQty, $ServiceOffer, $qtyErr);
+                $unitPrice = (int) $ServiceOffer['points'];
+                $total = $quantity * $unitPrice;
+                $totalUnits = $quantity * max(1, (int) $ServiceOffer['item_count']);
 
-                if ($errorcode == 0) {
-                    if ($staff_free_shop || $user_premium_points >= $ServiceOffer['points']) {
-                        $main_content .= '<tr><td style="padding: 5px; line-height: 20px;">
+                if ($quantity <= 0) {
+                    $main_content .= '<tr><td><font color="red"><b>' . htmlspecialchars($qtyErr, ENT_QUOTES, 'UTF-8') . '</b></font> <a href="?subtopic=shopsystem&ServiceCategoryID=' . (int) $ServiceOffer['category'] . '">Voltar para a loja</a>.</td></tr>';
+                } elseif ($staff_free_shop || $user_premium_points >= $total) {
+                    $confirmCanSubmit = true;
+                    $main_content .= '<tr><td style="padding: 5px; line-height: 20px;">
                         <form action="" method="POST" style="margin: 0px;">
-                        <b style="width: 150px; display: inline-block;">Item name:</b> ' . $ServiceOffer['name'] . '<br/>
-			<b style="width: 150px; display: inline-block;">Item price:</b> ' . $ServiceOffer['points'] . ' TP$ from your account<br/>
-			<!--<b style="width: 150px; display: inline-block;">Quantity:</b> ' . (int) $_POST['quantity'] . ' <br/>-->
-			<!--<b style="width: 150px; display: inline-block;">Total:</b> ' . $total . ' TP$<br/>-->';
-                        if ($_POST['gift_name']) {
-                            $main_content .= '<b style="width: 150px; display: inline-block;">From:</b> ' . $_POST['gift_from'] . '<br/><b style="width: 150px; display: inline-block;">To:</b> ' . $_POST['gift_name'] . '<br/>';
-                        } else {
-                            $main_content .= '<b style="width: 150px; display: inline-block;">Owner:</b> ' . $_POST['buy_name'] . ' <small>[<a href="index.php?subtopic=characters&amp;name=' . $_POST['buy_name'] . '" target="_blank">View Character</a>]</small><br/>';
-                        }
-                        $main_content .= '<b style="width: 150px; display: inline-block;">Payment Method:</b> Points<br/></td></tr>';
+                        <b style="width: 150px; display: inline-block;">Item name:</b> ' . htmlspecialchars($ServiceOffer['name'], ENT_QUOTES, 'UTF-8') . '<br/>
+                        <b style="width: 150px; display: inline-block;">Unit price:</b> ' . $unitPrice . ' TP$<br/>
+                        <b style="width: 150px; display: inline-block;">Quantity:</b> ' . (int) $quantity . 'x' . ((int) $ServiceOffer['item_count'] > 1 ? ' (' . (int) $totalUnits . ' unidades no total)' : '') . '<br/>
+                        <b style="width: 150px; display: inline-block;">Total:</b> <b>' . (int) $total . ' TP$</b>' . ($staff_free_shop ? ' <small>(Staff livre)</small>' : ' from your account') . '<br/>';
+                    if (!empty($_POST['gift_name'])) {
+                        $giftFromDisplay = !empty($_POST['gift_from']) ? $_POST['gift_from'] : 'Anonymous';
+                        $main_content .= '<b style="width: 150px; display: inline-block;">From:</b> ' . htmlspecialchars($giftFromDisplay, ENT_QUOTES, 'UTF-8') . '<br/><b style="width: 150px; display: inline-block;">To:</b> ' . htmlspecialchars($_POST['gift_name'], ENT_QUOTES, 'UTF-8') . '<br/>';
                     } else {
-                        $main_content .= '<tr><td>For this item you need <b>' . $ServiceOffer['points'] . '</b> TP$. You have only <b>' . $user_premium_points . '</b> TP$. Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select other item</a> or buy TP$.</tr></td>';
+                        $buyNameSafe = isset($_POST['buy_name']) ? $_POST['buy_name'] : '';
+                        $main_content .= '<b style="width: 150px; display: inline-block;">Owner:</b> ' . htmlspecialchars($buyNameSafe, ENT_QUOTES, 'UTF-8') . ' <small>[<a href="index.php?subtopic=characters&amp;name=' . urlencode($buyNameSafe) . '" target="_blank">View Character</a>]</small><br/>';
                     }
+                    $main_content .= '<b style="width: 150px; display: inline-block;">Payment Method:</b> Points<br/></td></tr>';
+                } else {
+                    $main_content .= '<tr><td>Para comprar <b>' . (int) $quantity . 'x ' . htmlspecialchars($ServiceOffer['name'], ENT_QUOTES, 'UTF-8') . '</b> voce precisa de <b>' . (int) $total . ' TP$</b>, mas possui apenas <b>' . (int) $user_premium_points . ' TP$</b>. <a href="?subtopic=shopsystem&ServiceCategoryID=' . (int) $ServiceOffer['category'] . '">Voltar para a loja</a> ou adquira mais TP$.</td></tr>';
                 }
             } else {
                 $main_content .= '<tr><td>Offer ID doesn\'t exist. Please <a href="?subtopic=shopsystem&ServiceCategoryID=1">select item</a> again.</tr></td>';
@@ -969,25 +1141,29 @@ if ($logged) {
 			<input type="hidden" name="page" value="summaryorder">
 			<input type="hidden" name="viewed_confirmation_page" value="1">
 			<input type="hidden" name="buy_confirmed" value="1">
-			<input type="hidden" name="quantity" value="' . $_POST['quantity'] . '">
-			<input type="hidden" name="buy_name" value="' . $_POST['buy_name'] . '">
-			<input type="hidden" name="gift_name" value="' . $_POST['gift_name'] . '">
-			<input type="hidden" name="gift_from" value="' . $_POST['gift_from'] . '">
-			<input type="hidden" name="ServiceID" value="' . $_POST['ServiceID'] . '">';
+			<input type="hidden" name="quantity" value="' . (int) max(1, $quantity) . '">
+			<input type="hidden" name="buy_name" value="' . htmlspecialchars(isset($_POST['buy_name']) ? $_POST['buy_name'] : '', ENT_QUOTES, 'UTF-8') . '">
+			<input type="hidden" name="gift_name" value="' . htmlspecialchars(isset($_POST['gift_name']) ? $_POST['gift_name'] : '', ENT_QUOTES, 'UTF-8') . '">
+			<input type="hidden" name="gift_from" value="' . htmlspecialchars(isset($_POST['gift_from']) ? $_POST['gift_from'] : '', ENT_QUOTES, 'UTF-8') . '">
+			<input type="hidden" name="ServiceID" value="' . (int) $ServiceID . '">';
 
-        $_SESSION['add_itens'] = TRUE;
+        $_SESSION['add_itens'] = $confirmCanSubmit;
 
-        $main_content .= '<div class="BigButton" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_green.gif)">
+        if ($confirmCanSubmit) {
+            $main_content .= '<div class="BigButton" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_green.gif)">
 				<div onmouseover="MouseOverBigButton(this);" onmouseout="MouseOutBigButton(this);"><div class="BigButtonOver" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_green_over.gif);"></div>
 					<input class="ButtonText" type="image" name="Buy now" alt="Buy now" src="' . $layout_name . '/images/global/buttons/_sbutton_buynow.gif">
 				</div>
-			</div>
+			</div>';
+        }
+        $main_content .= '
 		</div>
 		</form>
 		<div class="RightButton">
 			<form method="post" action="">
 				<input type="hidden" name="page" value="orderinfo">
-				<input type="hidden" name="ServiceID" value="' . $_POST['ServiceID'] . '">
+				<input type="hidden" name="ServiceID" value="' . (int) $ServiceID . '">
+				<input type="hidden" name="quantity" value="' . (int) max(1, $quantity) . '">
 				<div class="BigButton" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton.gif)">
 					<div onmouseover="MouseOverBigButton(this);" onmouseout="MouseOutBigButton(this);"><div class="BigButtonOver" style="background-image:url(' . $layout_name . '/images/global/buttons/sbutton_over.gif);"></div>
 						<input class="ButtonText" type="image" name="Previous" alt="Previous" src="' . $layout_name . '/images/global/buttons/_sbutton_previous.gif">
@@ -1089,22 +1265,24 @@ if ($logged) {
 								<div class="TableContentContainer">
 									<table class="TableContent" width="100%" style="border:1px solid #faf0d7;">';
 
+        $errormessage = '';
+        $buy_id = 0;
         $buy_offer = array();
         if (empty($_POST['ServiceID'])) {
             $errormessage .= 'Please <a href="?subtopic=shopsystem">select item</a> first.';
         } else {
             $buy_id = (int) $_POST['ServiceID'];
             $buy_offer = getItemByID($buy_id);
-            if (!is_array($buy_offer)) {
+            if (!is_array($buy_offer) || !isset($buy_offer['id'])) {
                 $buy_offer = array();
                 $errormessage .= 'Oferta selecionada nao existe.';
             }
         }
 
-        if ($_POST['gift_name']) {
+        if (!empty($_POST['gift_name'])) {
             $buy_name = trim($_POST['gift_name']);
         } else {
-            $buy_name = trim($_POST['buy_name']);
+            $buy_name = trim(isset($_POST['buy_name']) ? $_POST['buy_name'] : '');
         }
 
         if (empty($_POST['gift_from'])) {
@@ -1117,78 +1295,105 @@ if ($logged) {
             $errormessage .= 'You need accept terms.';
         }
 
-        if (isset($buy_offer['type']) && $buy_offer['type'] == 'itemvip') {
-            if (!isInteger($_POST['quantity'])) {
-                $errormessage .= 'Please, enter a valid quantity (only integer numbers)!';
-            }
-
-            if ((int) $_POST['quantity'] <= 0) {
-                $errormessage .= 'Please, quantity must be higher than 0!';
+        $selectedCount = 1;
+        if (isset($buy_offer['id'])) {
+            $qtyErr = '';
+            $rawQty = isset($_POST['quantity']) ? $_POST['quantity'] : 1;
+            $selectedCount = validateShopQuantity($rawQty, $buy_offer, $qtyErr);
+            if ($selectedCount <= 0) {
+                $errormessage .= $qtyErr;
             }
         }
 
         if (!check_name($buy_from)) {
             $errormessage .= 'Invalid nick ("from player") format. Please <a href="?subtopic=shopsystem&action=select_player&buy_id=' . $buy_id . '">select other name</a> or contact with administrator.';
         } else {
-            if ($_SESSION['add_itens'] and empty($errormessage)) {
+            if (!empty($_SESSION['add_itens']) and empty($errormessage)) {
 
                 $buy_offer = getItemByID($buy_id);
                 if (isset($buy_offer['id'])) { //item exist in database
-                    if ($staff_free_shop || $user_premium_points >= $buy_offer['points']) {
+                    $unitPoints = (int) $buy_offer['points'];
+                    $totalQ = max(1, (int) $buy_offer['item_count']) * (int) $selectedCount;
+                    $totalP = (int) $selectedCount * $unitPoints;
+
+                    if ($staff_free_shop || $user_premium_points >= $totalP) {
                         if (check_name($buy_name)) {
                             $buy_player = new Player();
                             $buy_player->find($buy_name);
                             if ($buy_player->isLoaded()) {
                                 $buy_player_account = $buy_player->getAccount();
-                                if ($_POST['viewed_confirmation_page'] && $_POST['buy_confirmed']) {
+                                if (!empty($_POST['viewed_confirmation_page']) && !empty($_POST['buy_confirmed'])) {
                                     $buy_type = 'give_item';
-                                    $selectedCount = 1;
-
                                     if ($buy_offer['type'] == 'vipdays') {
                                         $buy_type = 'vipdays';
                                     } elseif ($buy_offer['type'] == 'pacc') {
                                         $buy_type = 'pacc';
                                     }
 
-                                    if ($buy_offer['type'] == 'itemvip') {
-                                        $selectedCount = $_POST['quantity'];
-                                        $totalQ = (int) $buy_offer['item_count'] * (int) $selectedCount;
-                                        $totalP = $totalQ * (int) $buy_offer['points'];
-                                    } else {
-                                        $totalQ = (int) $buy_offer['item_count'];
-                                        $totalP = (int) $buy_offer['points'];
-                                    }
-
-
-
                                     $deliveryType = !empty($buy_offer['type']) ? $buy_offer['type'] : 'item';
                                     if ($deliveryType === 'itemvip') {
                                         $deliveryType = 'item';
                                     }
 
-                                    $sql = 'INSERT INTO ' . $SQL->tableName('z_ots_comunication') . ' (' . $SQL->fieldName('id') . ',' . $SQL->fieldName('name') . ',' . $SQL->fieldName('type') . ',' . $SQL->fieldName('action') . ',' . $SQL->fieldName('param1') . ',' . $SQL->fieldName('param2') . ',' . $SQL->fieldName('param3') . ',' . $SQL->fieldName('param4') . ',' . $SQL->fieldName('param5') . ',' . $SQL->fieldName('param6') . ',' . $SQL->fieldName('param7') . ',' . $SQL->fieldName('delete_it') . ') VALUES (NULL, ' . $SQL->quote($buy_player->getName()) . ', ' . $SQL->quote('login') . ', ' . $SQL->quote($buy_type) . ', ' . $SQL->quote($buy_offer['item_id']) . ', ' . $SQL->quote($totalQ) . ', ' . $SQL->quote('') . ', ' . $SQL->quote('') . ', ' . $SQL->quote($deliveryType) . ', ' . $SQL->quote($buy_offer['name']) . ', ' . $SQL->quote('') . ', ' . $SQL->quote(1) . ');';
-                                    $SQL->query($sql);
-                                    $save_transaction = 'INSERT INTO ' . $SQL->tableName('z_shop_history_item') . ' (' . $SQL->fieldName('id') . ',' . $SQL->fieldName('to_name') . ',' . $SQL->fieldName('to_account') . ',' . $SQL->fieldName('from_nick') . ',' . $SQL->fieldName('from_account') . ',' . $SQL->fieldName('price') . ',' . $SQL->fieldName('offer_id') . ',' . $SQL->fieldName('trans_state') . ',' . $SQL->fieldName('trans_start') . ',' . $SQL->fieldName('trans_real') . ') VALUES (' . $SQL->lastInsertId() . ', ' . $SQL->quote($buy_player->getName()) . ', ' . $SQL->quote($buy_player_account->getId()) . ', ' . $SQL->quote($buy_from) . ',  ' . $SQL->quote($account_logged->getId()) . ', ' . $SQL->quote($buy_offer['points']) . ', ' . $SQL->quote($buy_offer['name']) . ', ' . $SQL->quote('wait') . ', ' . $SQL->quote(time()) . ', ' . $SQL->quote(0) . ');';
-                                    $SQL->query($save_transaction);
-                                    if (!$staff_free_shop) {
-                                        $account_logged->setCustomField('premium_points', (int) $user_premium_points - (int) $totalP);
-                                        $user_premium_points = $user_premium_points - $totalP;
-                                    }
-                                    $main_content .= '<TR style="padding: 5px; line-height: 20px;">>
+                                    $displayOfferName = ($selectedCount > 1 ? ($selectedCount . 'x ') : '') . $buy_offer['name'];
+
+                                    $txStarted = false;
+                                    try {
+                                        if (!$SQL->inTransaction()) {
+                                            $SQL->beginTransaction();
+                                            $txStarted = true;
+                                        }
+
+                                        $paidOk = true;
+                                        if (!$staff_free_shop) {
+                                            $debitStmt = $SQL->prepare('UPDATE `accounts` SET `premium_points` = `premium_points` - :cost WHERE `id` = :acc_id AND `premium_points` >= :cost');
+                                            $debitStmt->execute(array(
+                                                ':cost' => (int) $totalP,
+                                                ':acc_id' => (int) $account_logged->getId(),
+                                            ));
+                                            if ($debitStmt->rowCount() !== 1) {
+                                                $paidOk = false;
+                                            }
+                                        }
+
+                                        if (!$paidOk) {
+                                            if ($txStarted && $SQL->inTransaction()) {
+                                                $SQL->rollBack();
+                                            }
+                                            $errormessage .= 'Saldo insuficiente para comprar ' . htmlspecialchars($displayOfferName, ENT_QUOTES, 'UTF-8') . ' (' . (int) $totalP . ' TP$).';
+                                        } else {
+                                            $sql = 'INSERT INTO ' . $SQL->tableName('z_ots_comunication') . ' (' . $SQL->fieldName('id') . ',' . $SQL->fieldName('name') . ',' . $SQL->fieldName('type') . ',' . $SQL->fieldName('action') . ',' . $SQL->fieldName('param1') . ',' . $SQL->fieldName('param2') . ',' . $SQL->fieldName('param3') . ',' . $SQL->fieldName('param4') . ',' . $SQL->fieldName('param5') . ',' . $SQL->fieldName('param6') . ',' . $SQL->fieldName('param7') . ',' . $SQL->fieldName('delete_it') . ') VALUES (NULL, ' . $SQL->quote($buy_player->getName()) . ', ' . $SQL->quote('login') . ', ' . $SQL->quote($buy_type) . ', ' . $SQL->quote($buy_offer['item_id']) . ', ' . $SQL->quote($totalQ) . ', ' . $SQL->quote('') . ', ' . $SQL->quote('') . ', ' . $SQL->quote($deliveryType) . ', ' . $SQL->quote($displayOfferName) . ', ' . $SQL->quote('') . ', ' . $SQL->quote(1) . ');';
+                                            $SQL->query($sql);
+                                            $lastCommId = (int) $SQL->lastInsertId();
+                                            $save_transaction = 'INSERT INTO ' . $SQL->tableName('z_shop_history_item') . ' (' . $SQL->fieldName('id') . ',' . $SQL->fieldName('to_name') . ',' . $SQL->fieldName('to_account') . ',' . $SQL->fieldName('from_nick') . ',' . $SQL->fieldName('from_account') . ',' . $SQL->fieldName('price') . ',' . $SQL->fieldName('offer_id') . ',' . $SQL->fieldName('trans_state') . ',' . $SQL->fieldName('trans_start') . ',' . $SQL->fieldName('trans_real') . ') VALUES (' . $lastCommId . ', ' . $SQL->quote($buy_player->getName()) . ', ' . $SQL->quote($buy_player_account->getId()) . ', ' . $SQL->quote($buy_from) . ', ' . $SQL->quote($account_logged->getId()) . ', ' . $SQL->quote($totalP) . ', ' . $SQL->quote($displayOfferName) . ', ' . $SQL->quote('wait') . ', ' . $SQL->quote(time()) . ', ' . $SQL->quote(0) . ');';
+                                            $SQL->query($save_transaction);
+
+                                            if ($txStarted && $SQL->inTransaction()) {
+                                                $SQL->commit();
+                                            }
+
+                                            if (!$staff_free_shop) {
+                                                $user_premium_points = max(0, (int) $user_premium_points - (int) $totalP);
+                                                if (isset($account_logged->data['premium_points'])) {
+                                                    $account_logged->data['premium_points'] = $user_premium_points;
+                                                }
+                                            }
+
+                                            $main_content .= '<TR style="padding: 5px; line-height: 20px;">
 						<TD BGCOLOR="' . $config['site']['darkborder'] . '" ALIGN=left>																		
-					<b>' . htmlspecialchars($buy_offer['name']) . '</b> foi enviado ao player <b>' . htmlspecialchars($buy_player->getName()) . '</b>.<br/>
+					<b>' . htmlspecialchars($displayOfferName, ENT_QUOTES, 'UTF-8') . '</b> foi enviado ao player <b>' . htmlspecialchars($buy_player->getName(), ENT_QUOTES, 'UTF-8') . '</b>' . ((int) $buy_offer['item_count'] > 1 ? ' (' . (int) $totalQ . ' unidades no Inbox)' : '') . '.<br/>
 							Aguarde alguns segundos para receber.<br/> 
-							' . ($staff_free_shop ? '<b>Compra gratuita - benefício ativo da Staff.</b><br/>' : 'Foram debitados <b>' . $totalP . ' TP$</b> da sua conta.<br/>Saldo disponível: <b>' . $user_premium_points . ' TP$</b>.') . '
-							Obrigado por colaborar! Lembramos que convertemos todo o dinheiro arrecadado em recursos para o próprio servidor. 
+							' . ($staff_free_shop ? '<b>Compra gratuita - beneficio ativo da Staff.</b><br/>' : 'Foram debitados <b>' . (int) $totalP . ' TP$</b> da sua conta.<br/>Saldo disponivel: <b>' . (int) $user_premium_points . ' TP$</b>.') . '
+							Obrigado por colaborar! Lembramos que convertemos todo o dinheiro arrecadado em recursos para o proprio servidor. 
 						</TD>
                                                         <td style="font-weight:bold; width: 1%;">
 							<div class="ServiceID_Icon_Container" id="ServiceID_Icon_Container_' . $buy_offer['id'] . '">  
 							<div class="ServiceID_Icon_Container_Background" style="background-image:url(' . $layout_name . '/images/payment/serviceid_icon_normal.png);">
 							<div class="ServiceID_Icon" id="ServiceID_Icon_' . $buy_offer['id'] . '" style="background-image:url(' . getShopOfferImage($buy_offer) . '); cursor: auto;"><label for="ServiceID_' . $buy_offer['id'] . '"><div class="ServiceIDLabelContainer">
-                                                <div class="ServiceIDLabel" style="cursor: auto;">' . htmlspecialchars($buy_offer['name']) . '</div>
+                                                <div class="ServiceIDLabel" style="cursor: auto;">' . htmlspecialchars($displayOfferName, ENT_QUOTES, 'UTF-8') . '</div>
                                                     </div>
                                                     <div class="PermanentDeactivated">
-																								<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'' . htmlspecialchars($buy_offer['name']) . '\', \'' . htmlspecialchars($buy_offer['description']) . '<br/><br/>\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
+																								<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'' . htmlspecialchars($buy_offer['name'], ENT_QUOTES, 'UTF-8') . '\', \'' . htmlspecialchars($buy_offer['description'], ENT_QUOTES, 'UTF-8') . '<br/><br/>\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
 																									<div class="ServiceID_HelperDiv"></div>
 																								</span>
 																							</div>
@@ -1200,7 +1405,7 @@ if ($logged) {
 																							</div>
 																							
 																							<div class="ServiceIDPriceContainer" style="cursor: auto;">
-																								<span class="ServiceIDPrice" id="PD_' . $buy_offer['id'] . '">' . $buy_offer['points'] . ' TP$</span>
+																								<span class="ServiceIDPrice" id="PD_' . $buy_offer['id'] . '">' . (int) $totalP . ' TP$</span>
 																							</div>
 																						</label> 
 																						
@@ -1209,21 +1414,28 @@ if ($logged) {
 																			</div>
 																		</td>
 																	</TR>';
+                                        }
+                                    } catch (Exception $e) {
+                                        if ($txStarted && $SQL->inTransaction()) {
+                                            $SQL->rollBack();
+                                        }
+                                        $errormessage .= 'Erro interno ao processar a compra. Tente novamente em instantes.';
+                                    }
                                 }
                             } else {
-                                $errormessage .= 'Player with name <b>' . htmlspecialchars($buy_name) . '</b> doesn\'t exist. Please <a href="?subtopic=shopsystem&action=select_player&buy_id=' . $buy_id . '">select other name</a>.';
+                                $errormessage .= 'Player with name <b>' . htmlspecialchars($buy_name, ENT_QUOTES, 'UTF-8') . '</b> doesn\'t exist. Please <a href="?subtopic=shopsystem&action=select_player&buy_id=' . $buy_id . '">select other name</a>.';
                             }
                         } else {
                             $errormessage .= 'Invalid name format. Please <a href="?subtopic=shopsystem&action=select_player&buy_id=' . $buy_id . '">select other name</a> or contact with administrator.';
                         }
                     } else {
-                        $errormessage .= 'For this item you need <b>' . $buy_offer['points'] . '</b> points. You have only <b>' . $user_premium_points . '</b> premium points. Please <a href="?subtopic=shopsystem">select other item</a> or buy premium points.';
+                        $errormessage .= 'Para comprar <b>' . (int) $selectedCount . 'x ' . htmlspecialchars($buy_offer['name'], ENT_QUOTES, 'UTF-8') . '</b> voce precisa de <b>' . (int) $totalP . '</b> TP$, mas possui apenas <b>' . (int) $user_premium_points . '</b> TP$. <a href="?subtopic=shopsystem">Selecione outro item</a> ou adquira mais TP$.';
                     }
                 } else {
                     $errormessage .= 'Offer with ID <b>' . $buy_id . '</b> doesn\'t exist. Please <a href="?subtopic=shopsystem">select item</a> again.';
                 }
 
-                if ($_SESSION['add_itens']) {
+                if (!empty($_SESSION['add_itens'])) {
                     $_SESSION['add_itens'] = FALSE;
                 }
             } else {
@@ -1231,7 +1443,7 @@ if ($logged) {
                     $main_content .= '
 														<TR>
 															<TD>
-																Seu pedido está sendo processado, por favor aguarde alguns segundos!
+																Seu pedido esta sendo processado ou ja foi enviado. Confira seu Depot (Inbox)!
 															</TR>
 														</TD>';
                 }
@@ -1319,20 +1531,13 @@ if ($logged) {
     }
 
 
+    $initSelectJs = (isset($firstOfferId) && $firstOfferId > 0) ? ('ChangeService(' . (int) $firstOfferId . ', 2);') : '';
     $main_content .= '
 <script type="text/javascript">
-
 $(\'#SelectCountrySubmitButton\').hide();
 $(\'.PMCID_CP_Label > input\').hide();
 $(\'.ServiceIDLabel > input\').hide();
-ChangeService(1, 11);
-</script>
-
-<script type="text/javascript">
-	$(\'#SelectCountrySubmitButton\').hide();
-	$(\'.PMCID_CP_Label > input\').hide();
-	$(\'.ServiceIDLabel > input\').hide();
-	ChangeService(1, 12); 
+' . $initSelectJs . '
 </script>
 
 

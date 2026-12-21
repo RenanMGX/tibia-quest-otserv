@@ -1,3 +1,5 @@
+## Regras do projeto (`AGENTS.md`) — Leitura Obrigatória
+
 # PROJECT_INDEX — OTServer (OTX 3.7 / Tibia 11.71)
 
 > **USO OBRIGATÓRIO (ECONOMIA DE TOKENS):**
@@ -55,7 +57,7 @@
   - Eventos Sazonais (`!natal`, `!anonovo`): `server/data/lib/seasonal_events.lua` | `lib/seasonal_layouts.lua` | `globalevents/scripts/others/seasonal_atmosphere.lua` | `talkactions/scripts/seasonal_events.lua`.
   - Confirmação Anti-AFK (`!confirmar`, opcode `56`): `server/data/lib/reward_confirm.lua` | `creaturescripts/scripts/others/reward_confirm.lua` | `talkactions/scripts/reward_confirm.lua`.
   - Houses, QoL Players & Ferramentas Staff: `server/data/lib/house_helpers.lua` + `spells/scripts/house/{edit_guest_list,edit_subowner_list,edit_door_list,kick}.lua` + `talkactions/scripts/{buyhouse,sellhouse,leavehouse,house_commands,player_qol,staff_tools,broadcastcor,alladdons,allmounts,pz,deathlist}.lua`.
-  - Armas de Treino Consumíveis (Gold NPCs + Loja Coins cat. 7): `server/data/lib/training_weapons.lua` | `weapons/scripts/training_weapons.lua` | `items.{xml,otb}` (`32124..32127, 32129, 32384..32388, 36064..36071`) | `npc/{Lector,Frodo,Rookgaard Trainer}.xml`.
+  - Armas de Treino Consumíveis (Gold NPCs base 1h + Loja Coins cat. 7; Auto-Equip recursivo): `server/data/lib/training_weapons.lua` | `weapons/scripts/training_weapons.lua` | `movements/scripts/others/training_shield.lua` | `actions/scripts/tools/training_fishing.lua` | `items.{xml,otb}` (`32124..32127, 32129, 32384..32388, 36064..36077`) | `npc/{Lector,Frodo,Rookgaard Trainer}.xml`.
   - Auxiliares `lib/`: `opcode_json.lua` (JSON ISO-8859-1<->UTF-8 + chunking), `exp_rate.lua` (`ExpRate.getDynamicQuestExp`), `worldevents.lua` (+ `globalevents/scripts/others/{happyhour,lottery}.lua`), `trainer_portals.lua` (`50450..50453` + sala isolada Rookgaard `(29500,29500,7)`), `map_teleport_fixes.lua`, `crafting.lua` (+ `actions/scripts/crafting.lua`), `rewardboss.lua`.
 - **Registros & Conteúdo Base (agrupados):**
   - `server/data/actions/actions.xml` | `creaturescripts/creaturescripts.xml` | `globalevents/globalevents.xml` | `movements/movements.xml` | `talkactions/talkactions.xml` | `events/events.xml` | `modules/modules.xml` (`gamestore`, `imbuement`, `prey system`, `blessings`, `inspection`, `expertpvp`).

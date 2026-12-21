@@ -106,30 +106,21 @@ local function deliverItemToInbox(player, itemId, itemCount)
         return true
     end
 
-    local container = targetInbox:addItem(11119, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
-    if not container then
-        return false, "Falha ao criar container no Inbox"
-    end
-
-    local shopContainer = Container(container:getUniqueId())
-    if not shopContainer then
-        return false, "Container criado nao e valido"
-    end
-
+    local shopContainer = nil
     for i = 1, count do
+        if not shopContainer or ((i - 1) % 20 == 0) then
+            local container = targetInbox:addItem(11119, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+            if not container then
+                return false, "Falha ao criar container no Inbox"
+            end
+            shopContainer = Container(container:getUniqueId())
+            if not shopContainer then
+                return false, "Container criado nao e valido"
+            end
+        end
         local added = shopContainer:addItem(itemId, subType, INDEX_WHEREEVER, FLAG_NOLIMIT)
         if not added then
             return false, "Falha ao adicionar item no container do Inbox"
-        end
-        if i % 19 == 0 and i < count then
-            local nextContainer = shopContainer:addItem(11119, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
-            if not nextContainer then
-                return false, "Falha ao criar subcontainer no Inbox"
-            end
-            shopContainer = Container(nextContainer:getUniqueId())
-            if not shopContainer then
-                return false, "Subcontainer criado nao e valido"
-            end
         end
     end
 

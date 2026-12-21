@@ -20,10 +20,17 @@ wandCombat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ENERGYHIT)
 wandCombat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_ENERGY)
 wandCombat:setFormula(COMBAT_FORMULA_DAMAGE, 0, -1, 0, -1)
 
+local fishingCombat = Combat()
+fishingCombat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
+fishingCombat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_WATERSPLASH)
+fishingCombat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_SMALLICE)
+fishingCombat:setFormula(COMBAT_FORMULA_DAMAGE, 0, -1, 0, -1)
+
 local COMBAT_BY_KIND = {
 	melee = meleeCombat,
 	distance = distanceCombat,
-	wand = wandCombat
+	wand = wandCombat,
+	fishing = fishingCombat
 }
 
 function onUseWeapon(player, variant)
@@ -31,7 +38,7 @@ function onUseWeapon(player, variant)
 		return false
 	end
 
-	local weaponItem, cfg = TrainingWeapons.getEquipped(player)
+	local weaponItem, cfg, slot = TrainingWeapons.getEquippedWeapon(player)
 	if not weaponItem or not cfg then
 		return false
 	end
@@ -49,7 +56,8 @@ function onUseWeapon(player, variant)
 		return false
 	end
 
+	TrainingWeapons.ensureShieldTicker(player)
 	TrainingWeapons.grantSkill(player, cfg)
-	TrainingWeapons.consumeCharge(player, weaponItem, cfg)
+	TrainingWeapons.consumeCharge(player, weaponItem, cfg, nil, slot)
 	return true
 end

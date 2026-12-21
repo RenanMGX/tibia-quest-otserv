@@ -1069,6 +1069,7 @@
 	<distance id="32127" unproperly="0" script="training_weapons.lua" /> <!-- training bow -->
 	<wand id="32129" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- training wand -->
 	<melee id="36064" unproperly="0" script="training_weapons.lua" /> <!-- training knuckles (fist) -->
+	<wand id="36075" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- training fishing rod -->
 
 	<!-- Tier 2: Durable (Premium Coins) -->
 	<melee id="32384" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise sword -->
@@ -1077,6 +1078,7 @@
 	<distance id="32387" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise bow -->
 	<wand id="32388" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise wand -->
 	<melee id="36065" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise knuckles (fist) -->
+	<wand id="36076" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise fishing rod -->
 
 	<!-- Tier 3: Epic (Premium Coins) -->
 	<melee id="36066" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise sword -->
@@ -1085,4 +1087,5 @@
 	<distance id="36069" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise bow -->
 	<wand id="36070" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise wand -->
 	<melee id="36071" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise knuckles (fist) -->
+	<wand id="36077" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise fishing rod -->
 </weapons>

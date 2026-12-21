@@ -40,6 +40,45 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-20-treino-shield-fishing-autoloot-loja',
+			'date' => '2026-12-20',
+			'category' => 'balanceamento',
+			'featured_home' => true,
+			'title' => 'Expansão do Treino (Shielding & Fishing, Base 1h, Auto-Equip), Autoloot Recursivo & Compra em Quantidade',
+			'summary' => 'Chegaram os novos Escudos e Varas de Pesca de Treinamento (Básico, Durável e Épico), duração base dobrada para 1 hora ativa com Auto-Equip inteligente ao quebrar, busca recursiva em sub-bags no AutoLoot e compra em múltiplas unidades na Loja do Site.',
+			'images' => array(
+				array(
+					'src' => './images/updates/training_weapons_showcase.jpg',
+					'alt' => 'Equipamentos de Treinamento incluindo Shield e Fishing Rod',
+					'caption' => 'Treino completo para todas as 8 skills com duração ativa base de 1h'
+				),
+				array(
+					'src' => './images/autoloot/autoloot-ui-config.svg',
+					'alt' => 'AutoLoot recursivo em sub-bags com validação de capacidade',
+					'caption' => 'AutoLoot agora preenche sub-mochilas internas recursivamente quando a bag principal enche'
+				),
+			),
+			'sprites' => array(
+				array('id' => 36072, 'label' => 'Básico Shield (25k | 1h | 1.6x)'),
+				array('id' => 36073, 'label' => 'Durável Shield (350 Coins | 6h | 2.2x)'),
+				array('id' => 36074, 'label' => 'Épico Shield (750 Coins | 16h | 2.8x)'),
+				array('id' => 36075, 'label' => 'Básico Fishing Rod (25k | 1h | 1.6x)'),
+				array('id' => 36076, 'label' => 'Durável Fishing Rod (350 Coins | 6h | 2.2x)'),
+				array('id' => 36077, 'label' => 'Épico Fishing Rod (750 Coins | 16h | 2.8x)'),
+			),
+			'highlights' => array(
+				'Novas Skills no Treino: Training Shield (Shielding) e Training Fishing Rod (Fishing) disponíveis na versão Básica (25.000 gp nos NPCs Lector, Frodo e Rookgaard Trainer) e nas versões Durável (350 TP$) e Épica (750 TP$) na Loja do Site.',
+				'Nova Duração Base (1h Ativa): Básica agora dura 1h ativa (3.600 cargas), Durável dura 6h (21.600 cargas, 2.2x) e Épica dura 16h (57.600 cargas, 2.8x). Cargas descontam somente durante o treino ativo em Training Monks — nunca paradas na mochila ou offline.',
+				'Zero Mana/Munição & Anti-Exploit: todas as armas treinam sem gastar mana nem munição e ficam totalmente bloqueadas fora dos Training Monks.',
+				'Auto-Equip Inteligente: quando um item de treino quebra, o sistema busca recursivamente nas bags por outro item de treino igual ou faz fallback para equipamento comum compatível (respeitando 1/2 mãos, level e vocação).',
+				'AutoLoot Recursivo & Loja em Quantidade: o AutoLoot agora completa stacks e ocupa slots livres em todas as sub-bags respeitando sua capacidade (cap), e a Loja do Site permite comprar até 50 unidades por pedido.'
+			),
+			'links' => array(
+				array('label' => 'Abrir Loja (Categoria Treinamento)', 'href' => '?subtopic=shopsystem&ServiceCategoryID=7'),
+				array('label' => 'Guia de AutoLoot (!autoloot)', 'href' => '?subtopic=autoloot'),
+			),
+		),
+		array(
 			'id' => '2026-12-20-armas-treino-rookgaard',
 			'date' => '2026-12-20',
 			'category' => 'sistema',

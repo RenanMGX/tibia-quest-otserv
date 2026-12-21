@@ -23,7 +23,7 @@ end
 
 keywordHandler:addKeyword({'training'}, StdModule.say, {
 	npcHandler = npcHandler,
-	text = "Vendo armas de treinamento básicas (15.000 gold cada, 1.200 cargas) e comida para seu treino. Diga {trade} para conferir."
+	text = "Vendo armas de treinamento básicas (25.000 gold cada, 3.600 cargas / 1h ativa) e comida para seu treino. Diga {trade} para conferir."
 })
 keywordHandler:addAliasKeyword({'treino'})
 keywordHandler:addAliasKeyword({'armas'})

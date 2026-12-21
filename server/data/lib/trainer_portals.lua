@@ -106,6 +106,20 @@ function TrainerPortals.getCityIdByPos(pos)
 	return TrainerPortals._posToCityId[posKey(pos)]
 end
 
+function TrainerPortals.isStaff(player)
+	if not player then
+		return false
+	end
+	if StaffRoles and StaffRoles.hasRole then
+		return StaffRoles.hasRole(player, StaffRoles.TUTOR)
+	end
+	local group = player:getGroup()
+	if not group then
+		return false
+	end
+	return group:getAccess() or group:getId() >= 2
+end
+
 function TrainerPortals.isRookVocation(player)
 	if not player then
 		return false
@@ -141,7 +155,7 @@ function TrainerPortals.isMainTrainerPos(pos)
 end
 
 function TrainerPortals.validatePlayerZone(player)
-	if not player or player:getGroup():getAccess() then
+	if not player or TrainerPortals.isStaff(player) then
 		return
 	end
 	local pos = player:getPosition()

@@ -4,6 +4,6 @@
 	<look type="128" head="79" body="38" legs="0" feet="68" addons="0" />
 	<parameters>
 		<parameter key="module_shop" value="1" />
-		<parameter key="shop_buyable" value="ham,2671,6;meat,2666,3;training sword,32124,15000,1200;training axe,32125,15000,1200;training club,32126,15000,1200;training bow,32127,15000,1200;training wand,32129,15000,1200;training knuckles,36064,15000,1200;" />
+		<parameter key="shop_buyable" value="ham,2671,6;meat,2666,3;training sword,32124,25000,3600;training axe,32125,25000,3600;training club,32126,25000,3600;training bow,32127,25000,3600;training wand,32129,25000,3600;training knuckles,36064,25000,3600;training shield,36072,25000,3600;training fishing rod,36075,25000,3600;" />
 	</parameters>
 </npc>

@@ -3840,4 +3840,6 @@
 	<movevent event="StepIn" pos="32526;32465;7" script="tiledice1.lua" />
 	<movevent event="StepIn" actionid="45000" script="bf_tp.lua" />
 	<movevent event="StepIn" actionid="45110" script="ZE_movements.lua" />
+	<movevent event="Equip" itemid="36072;36073;36074" slot="shield" script="others/training_shield.lua" />
+	<movevent event="DeEquip" itemid="36072;36073;36074" slot="shield" script="others/training_shield.lua" />
 </movements>
