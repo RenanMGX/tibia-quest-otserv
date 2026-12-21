@@ -4,6 +4,7 @@
 > 1. **Leia este índice antes** de rodar `grep`, `find` ou varreduras genéricas; abra direto os caminhos mapeados.
 > 2. **Auto-atualização contínua:** Ao criar, mover, renomear, remover arquivo relevante ou alterar módulo/sistema, atualize este arquivo ao fim da tarefa mantendo o formato telegráfico (sem changelog/prosa).
 > 3. **Encoding PT-BR (`server/data/` & `client/otclientv8/`):** Todo `.lua`/`.xml` em `server/data/` e todo `.lua`/`.otui`/`.otmod` em `client/otclientv8/` com acentos **DEVE** ser salvo em **ISO-8859-1 (Latin-1)** (a fonte do client é `cp1252`, nunca salve em UTF-8 nem perca acentos!). payloads JSON recebidos no client via `json.decode` devem passar por `utf8ToLatin1`. Site (`web_site/`) segue em UTF-8. Ver `docs/ENCODING_PORTUGUES.md`.
+> 4. **Novidades no Site (`Julgamento IA`):** Ao fim de alterações de gameplay/sistema/balanceamento, julgue com rigor se o impacto é significativo para players (proibido postar ajustes menores/internos); se for significativo, registre entrada datada + imagens em `web_site/config/updates_changelog.php` (ver critérios em `AGENTS.md`).
 
 ## 1. Estrutura Top-Level
 - `server/` -> Runtime OTServer (`config.lua`, binários Win `forgottenserver.exe`, `server/data/`).
@@ -54,7 +55,8 @@
   - Eventos Sazonais (`!natal`, `!anonovo`): `server/data/lib/seasonal_events.lua` | `lib/seasonal_layouts.lua` | `globalevents/scripts/others/seasonal_atmosphere.lua` | `talkactions/scripts/seasonal_events.lua`.
   - Confirmação Anti-AFK (`!confirmar`, opcode `56`): `server/data/lib/reward_confirm.lua` | `creaturescripts/scripts/others/reward_confirm.lua` | `talkactions/scripts/reward_confirm.lua`.
   - Houses, QoL Players & Ferramentas Staff: `server/data/lib/house_helpers.lua` + `spells/scripts/house/{edit_guest_list,edit_subowner_list,edit_door_list,kick}.lua` + `talkactions/scripts/{buyhouse,sellhouse,leavehouse,house_commands,player_qol,staff_tools,broadcastcor,alladdons,allmounts,pz,deathlist}.lua`.
-  - Auxiliares `lib/`: `opcode_json.lua` (JSON ISO-8859-1<->UTF-8 + chunking), `exp_rate.lua` (`ExpRate.getDynamicQuestExp`), `worldevents.lua` (+ `globalevents/scripts/others/{happyhour,lottery}.lua`), `trainer_portals.lua`, `map_teleport_fixes.lua`, `crafting.lua` (+ `actions/scripts/crafting.lua`), `rewardboss.lua`.
+  - Armas de Treino Consumíveis (Gold NPCs + Loja Coins cat. 7): `server/data/lib/training_weapons.lua` | `weapons/scripts/training_weapons.lua` | `items.{xml,otb}` (`32124..32127, 32129, 32384..32388, 36064..36071`) | `npc/{Lector,Frodo,Rookgaard Trainer}.xml`.
+  - Auxiliares `lib/`: `opcode_json.lua` (JSON ISO-8859-1<->UTF-8 + chunking), `exp_rate.lua` (`ExpRate.getDynamicQuestExp`), `worldevents.lua` (+ `globalevents/scripts/others/{happyhour,lottery}.lua`), `trainer_portals.lua` (`50450..50453` + sala isolada Rookgaard `(29500,29500,7)`), `map_teleport_fixes.lua`, `crafting.lua` (+ `actions/scripts/crafting.lua`), `rewardboss.lua`.
 - **Registros & Conteúdo Base (agrupados):**
   - `server/data/actions/actions.xml` | `creaturescripts/creaturescripts.xml` | `globalevents/globalevents.xml` | `movements/movements.xml` | `talkactions/talkactions.xml` | `events/events.xml` | `modules/modules.xml` (`gamestore`, `imbuement`, `prey system`, `blessings`, `inspection`, `expertpvp`).
   - `server/data/XML/` -> `admin.xml`, `commands.xml`, `gamestore.xml`, `groups.xml`, `mounts.xml`, `outfits.xml`, `quests.xml`, `stages.xml`, `vocations.xml`.
@@ -85,9 +87,11 @@
 ## 5. Website AAC & Painel Admin (`web_site/`)
 - **Core & Roteamento:** `web_site/index.php` -> `system/load.{loadCheck,init,database,login,compat,page,layout}.php` -> `pages/<subtopic>.php`.
 - **Config & Catálogo:** `web_site/config/{config.php,admin_panel_config.php,shop_catalog.php}` (Docker monta `docker/web/config.php` sobre `config/config.php`).
+- **Config & Catálogo:** `web_site/config/{config.php,admin_panel_config.php,shop_catalog.php,updates_changelog.php}` (Docker monta `docker/web/config.php` sobre `config/config.php`).
 - **Classes Core (`web_site/classes/`):** `AdminPanel.php` (RBAC, audit, CSRF, migrações dinâmicas), `AdminAccount.php`, `AdminCharacter.php`, `AdminAudit.php`, `SeasonalEvents.php`, `database*.php`, `account.php`, `player.php`, `vocation.php`, `vocations.php`, `website.php`.
 - **Páginas Principais & Sistemas (`web_site/pages/`):**
   - Guias/Sistemas: `super_promotions.php`, `hidden_affinities.php`, `huntanalyser.php`, `autoloot.php`, `mastery.php`, `tasks.php`, `contracts.php`, `dailyreward.php`, `eventshop.php`, `partyfinder.php`, `worldevents.php`, `warantientrosa.php`, `help_commands.php`, `rookgaard.php`, `preysystem.php`, `umbral.php`.
+  - Guias/Sistemas: `updates.php` (histórico datado com imagens), `super_promotions.php`, `hidden_affinities.php`, `huntanalyser.php`, `autoloot.php`, `mastery.php`, `tasks.php`, `contracts.php`, `dailyreward.php`, `eventshop.php`, `partyfinder.php`, `worldevents.php`, `warantientrosa.php`, `help_commands.php`, `rookgaard.php`, `preysystem.php`, `umbral.php`.
   - AAC & Loja: `latestnews.php`, `accountmanagement.php`, `createaccount.php`, `characters.php`, `highscores.php`, `guilds.php`, `guildwar.php`, `houses.php`, `downloads.php`, `donate.php`, `buypoints.php`, `store*.php`, `shopsystem.php`, `mercadopago.php`.
   - Painel Admin (`web_site/pages/admin_panel.php` + `admin_panel/`): `dashboard.php`, `server_systems.php`, `seasonal_events.php`, `server_commands.php`, `accounts.php`, `character_management.php`, `player_inventory.php`, `item_search.php`, `staff_management.php`, `tutors.php`, `permissions.php`, `news.php`, `audit_logs.php`.
 - **Endpoints Standalone & Webhooks (`web_site/`):** `updater_api.php`, `server_status.php`, `login.php`, `mercadopago_webhook.php`, `paypal_report.php`, `retpagseguro.php`, `zaypay_report.php`, `contenidopago_report.php`, `custom_scripts/{mercadopago,paypal,zaypay,contenidopago}/`.

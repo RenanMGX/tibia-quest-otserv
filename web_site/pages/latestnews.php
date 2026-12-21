@@ -575,6 +575,78 @@ $news_content .= '
 ';
 //Fim do featured Article
 
+include_once __DIR__ . '/../config/updates_changelog.php';
+$homeUpdatesCats = getServerUpdatesCategories();
+$homeUpdatesFeed = getServerUpdatesFeed();
+$homeFeaturedUpdates = array_slice($homeUpdatesFeed, 0, 2);
+$homeHistoryUpdates = array_slice($homeUpdatesFeed, 2, 5);
+
+$homeUpdatesHtml = '';
+foreach ($homeFeaturedUpdates as $homeUpd) {
+	$homeUpdatesHtml .= renderServerUpdateCard($homeUpd, $homeUpdatesCats, array(
+		'compact' => true,
+		'anchor_id' => false,
+	));
+}
+
+$homeHistoryLinksHtml = '';
+foreach ($homeHistoryUpdates as $histUpd) {
+	$hCat = isset($homeUpdatesCats[$histUpd['category']]) ? $homeUpdatesCats[$histUpd['category']] : $homeUpdatesCats['sistema'];
+	$hId = htmlspecialchars((string)$histUpd['id'], ENT_QUOTES, 'UTF-8');
+	$homeHistoryLinksHtml .= '<li>
+		<span class="su-date">' . formatServerUpdateDate($histUpd['date']) . '</span>
+		<span class="su-badge" style="background:' . htmlspecialchars($hCat['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($hCat['label'], ENT_QUOTES, 'UTF-8') . '</span>
+		<a href="?subtopic=updates#' . $hId . '">' . htmlspecialchars((string)$histUpd['title'], ENT_QUOTES, 'UTF-8') . '</a>
+	</li>';
+}
+
+$homeCatPillsHtml = '';
+foreach ($homeUpdatesCats as $cKey => $cMeta) {
+	$homeCatPillsHtml .= '<a class="su-pill" href="?subtopic=updates&amp;cat=' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($cMeta['label'], ENT_QUOTES, 'UTF-8') . '</a>';
+}
+
+$news_content .= getServerUpdatesCssOnce() . '
+<div class="TableContainer" style="margin-top: 12px; margin-bottom: 12px;">
+	<div class="Table1">
+		<div class="CaptionContainer">
+			<div class="CaptionInnerContainer">
+				<div class="CaptionEdgeLeftTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="Text">Novidades &amp; Atualiza&ccedil;&otilde;es do Servidor</div>
+				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+			</div>
+		</div>
+		<div class="InnerTableContainer">
+			<div class="su-wrap">
+				<div class="su-hero-bar">
+					<div>
+						<div class="su-hero-title">Fique por dentro de cada novidade importante do mundo!</div>
+						<p class="su-hero-sub">Sempre que lan&ccedil;amos um sistema novo, conte&uacute;do relevante ou mudan&ccedil;a importante de balanceamento, postamos aqui com imagens e data no hist&oacute;rico.</p>
+					</div>
+					<div class="su-pill-row">
+						' . $homeCatPillsHtml . '
+						<a class="su-btn" href="index.php?subtopic=updates">Ver Hist&oacute;rico Completo (' . count($homeUpdatesFeed) . ') &rarr;</a>
+					</div>
+				</div>
+				' . $homeUpdatesHtml . '
+				<div class="su-history-strip">
+					<div class="su-history-head">
+						<strong>Atualiza&ccedil;&otilde;es Anteriores por Data</strong>
+						<a href="index.php?subtopic=updates" style="font-size:11px; font-weight:bold; color:#5a2800;">Abrir Linha do Tempo Completa &rarr;</a>
+					</div>
+					<ul class="su-history-list">' . $homeHistoryLinksHtml . '</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+';
+
 $homeSuperClasses = array(
 	array('id' => 11, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#b83b1d', 'name' => 'Inferno Sorcerer'),
 	array('id' => 12, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#6b3fa0', 'name' => 'Void Sorcerer'),

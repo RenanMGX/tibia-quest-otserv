@@ -195,6 +195,12 @@ function Player:onLook(thing, position, distance)
 			description = description .. affText
 		end
 	end
+	if thing:isItem() and TrainingWeapons and TrainingWeapons.getLookText then
+		local trainText = TrainingWeapons.getLookText(thing)
+		if trainText then
+			description = description .. trainText
+		end
+	end
 	self:sendTextMessage(MESSAGE_INFO_DESCR, description)
 end
 
@@ -232,6 +238,12 @@ function Player:onLookInTrade(partner, item, distance)
 		local affText = SuperPromotions.getLookAffinityText(self, item)
 		if affText then
 			description = description .. affText
+		end
+	end
+	if TrainingWeapons and TrainingWeapons.getLookText then
+		local trainText = TrainingWeapons.getLookText(item)
+		if trainText then
+			description = description .. trainText
 		end
 	end
 	self:sendTextMessage(MESSAGE_INFO_DESCR, description)
@@ -295,7 +307,7 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 		SuperPromotions.scheduleSync(self:getId())
 	end
 	if item:getActionId() == 50726 then
-		self:sendCancelMessage("Este baÃº nÃ£o pode ser movido.")
+		self:sendCancelMessage("Este baú não pode ser movido.")
 		return false
 	end
 	if SuperPromotions and SuperPromotions.isSoulboundQuestItem and SuperPromotions.isSoulboundQuestItem(item) then
@@ -316,7 +328,7 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 			end
 		end
 		if not allowed then
-			self:sendCancelMessage("Este item Ã© pessoal e nÃ£o pode ser jogado fora.")
+			self:sendCancelMessage("Este item é pessoal e não pode ser jogado fora.")
 			return false
 		end
 	end
@@ -635,7 +647,7 @@ function Player:onTradeRequest(target, item)
 		return false
 	end
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
-		self:sendCancelMessage("Este item Ã© pessoal e nÃ£o pode ser trocado.")
+		self:sendCancelMessage("Este item é pessoal e não pode ser trocado.")
 		return false
 	end
 	return true
@@ -1113,6 +1125,9 @@ function Player:onLoseExperience(exp)
 end
 
 function Player:onGainSkillTries(skill, tries)
+	if TrainingWeapons and TrainingWeapons.shouldFilterSkillGain(self, skill) then
+		return 0
+	end
 	local vocId = self:getVocation():getId()
 	if vocId == VOCATION_NONE and self:getLevel() >= 8 then
 		return math.floor(tries)

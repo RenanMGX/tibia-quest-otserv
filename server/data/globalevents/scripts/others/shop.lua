@@ -95,8 +95,11 @@ local function deliverItemToInbox(player, itemId, itemCount)
         return true
     end
 
+    local defaultCharges = itemType:getCharges()
+    local subType = (defaultCharges and defaultCharges > 0) and defaultCharges or 1
+
     if count == 1 then
-        local added = targetInbox:addItem(itemId, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+        local added = targetInbox:addItem(itemId, subType, INDEX_WHEREEVER, FLAG_NOLIMIT)
         if not added then
             return false, "Falha ao adicionar item no Inbox"
         end
@@ -114,7 +117,7 @@ local function deliverItemToInbox(player, itemId, itemCount)
     end
 
     for i = 1, count do
-        local added = shopContainer:addItem(itemId, 1, INDEX_WHEREEVER, FLAG_NOLIMIT)
+        local added = shopContainer:addItem(itemId, subType, INDEX_WHEREEVER, FLAG_NOLIMIT)
         if not added then
             return false, "Falha ao adicionar item no container do Inbox"
         end

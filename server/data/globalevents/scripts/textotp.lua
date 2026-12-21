@@ -10,6 +10,13 @@ if TrainerPortals then
 			effect = CONST_ME_GROUNDSHAKER,
 		}
 	end
+	if TrainerPortals.ROOK_PORTAL then
+		effects[#effects + 1] = {
+			position = TrainerPortals.ROOK_PORTAL.portalPos,
+			text = 'TRAINERS',
+			effect = CONST_ME_GROUNDSHAKER,
+		}
+	end
 else
 	effects[#effects + 1] = {position = Position(32373, 32239, 7), text = 'TRAINERS', effect = CONST_ME_GROUNDSHAKER}
 end

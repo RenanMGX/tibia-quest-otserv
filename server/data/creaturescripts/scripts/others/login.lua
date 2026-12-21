@@ -231,6 +231,10 @@ function onLogin(player)
 		SeasonalEvents.onPlayerLogin(player)
 	end
 
+	if TrainerPortals and TrainerPortals.validatePlayerZone then
+		TrainerPortals.validatePlayerZone(player)
+	end
+
 	if RookgaardTutorial then
 		RookgaardTutorial.onPlayerLogin(player)
 	end
