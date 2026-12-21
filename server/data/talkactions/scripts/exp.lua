@@ -32,6 +32,28 @@ function onSay(player, words, param)
 		end
 	end
 
+	if SeasonalEvents then
+		local activeKey = SeasonalEvents.getActiveEventKey()
+		local ev = activeKey and SeasonalEvents.events[activeKey]
+		if ev and ev.xpBonusPercent and ev.xpBonusPercent > 0 then
+			hasAny = true
+			player:sendTextMessage(
+				MESSAGE_INFO_DESCR,
+				string.format("[Evento Sazonal] %s ativo: +%d%% XP global!", ev.name, ev.xpBonusPercent)
+			)
+		end
+	end
+
+	if WorldEvents and WorldEvents.isHappyHourActive() then
+		hasAny = true
+		local remaining = math.max(0, WorldEvents.happyHourUntil - os.time())
+		local mins = math.ceil(remaining / 60)
+		player:sendTextMessage(
+			MESSAGE_INFO_DESCR,
+			string.format("[Happy Hour] Bônus ativo: +%d%% XP global (%d min restantes).", WorldEvents.happyHourBonusPercent, mins)
+		)
+	end
+
 	if not hasAny then
 		player:sendTextMessage(MESSAGE_INFO_DESCR, "Você não possui nenhum bônus de experiência ou treino ativo no momento.")
 	end

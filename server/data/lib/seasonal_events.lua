@@ -64,6 +64,69 @@ SeasonalEvents.lastAmbientAt = SeasonalEvents.lastAmbientAt or 0
 SeasonalEvents.world = SeasonalEvents.world or { applied = nil, busy = false, token = 0, npcIds = {}, emitters = {}, tick = 0 }
 
 -- ============================================================
+-- Horário local consistente com o website (America/Sao_Paulo)
+-- Evita reset diário antecipado às 21:00 (-03:00) se o container estiver em UTC.
+-- ============================================================
+
+local BRT_ZONES = {
+	["america/sao_paulo"] = -3,
+	["america/fortaleza"] = -3,
+	["america/recife"] = -3,
+	["america/bahia"] = -3,
+	["america/belem"] = -3,
+	["america/maceio"] = -3,
+	["america/araguaina"] = -3,
+	["brazil/east"] = -3,
+	["brt3"] = -3
+}
+
+local function getSystemUtcOffsetSeconds(now)
+	local localT = os.date("*t", now)
+	local utcT = os.date("!*t", now)
+	local localCopy = {
+		year = localT.year, month = localT.month, day = localT.day,
+		hour = localT.hour, min = localT.min, sec = localT.sec, isdst = false
+	}
+	local utcCopy = {
+		year = utcT.year, month = utcT.month, day = utcT.day,
+		hour = utcT.hour, min = utcT.min, sec = utcT.sec, isdst = false
+	}
+	return os.time(localCopy) - os.time(utcCopy)
+end
+
+local function getConfiguredUtcFallbackOffset()
+	local tz = os.getenv("TZ") or os.getenv("PHP_TIMEZONE") or ""
+	local lowerTz = string.lower(tz)
+	if lowerTz == "utc" or lowerTz == "etc/utc" or lowerTz == "gmt" then
+		return 0
+	end
+	if lowerTz == "" then
+		return -3 * 3600
+	end
+	local hours = BRT_ZONES[lowerTz]
+	if hours then
+		return hours * 3600
+	end
+	return 0
+end
+
+function SeasonalEvents.getNowTable(now)
+	now = now or os.time()
+	if getSystemUtcOffsetSeconds(now) == 0 then
+		local fallbackOffset = getConfiguredUtcFallbackOffset()
+		if fallbackOffset ~= 0 then
+			return os.date("!*t", now + fallbackOffset)
+		end
+	end
+	return os.date("*t", now)
+end
+
+function SeasonalEvents.getTodayCode(now)
+	local t = SeasonalEvents.getNowTable(now)
+	return t.year * 10000 + t.month * 100 + t.day
+end
+
+-- ============================================================
 -- Banco de dados / modo (auto, forced_on, forced_off)
 -- ============================================================
 
@@ -89,14 +152,18 @@ end
 function SeasonalEvents.reload()
 	local resultId = db.storeQuery("SELECT `event_key`, `mode`, UNIX_TIMESTAMP(`updated_at`) AS `updated_ts` FROM `seasonal_events`;")
 	if resultId ~= false then
+		local newModes = {}
+		local newUpdated = {}
 		repeat
 			local key = result.getDataString(resultId, "event_key")
 			local mode = result.getDataString(resultId, "mode")
 			local updatedTs = result.getDataInt(resultId, "updated_ts")
-			SeasonalEvents.modes[key] = mode
-			SeasonalEvents.updatedAt[key] = updatedTs
+			newModes[key] = mode
+			newUpdated[key] = updatedTs
 		until not result.next(resultId)
 		result.free(resultId)
+		SeasonalEvents.modes = newModes
+		SeasonalEvents.updatedAt = newUpdated
 	end
 end
 
@@ -125,7 +192,7 @@ function SeasonalEvents.isEventEligible(key)
 		return false
 	end
 
-	return SeasonalEvents.isDateInWindow(ev, os.date("*t"))
+	return SeasonalEvents.isDateInWindow(ev, SeasonalEvents.getNowTable())
 end
 
 function SeasonalEvents.getActiveEventKey()
@@ -142,15 +209,18 @@ function SeasonalEvents.getActiveEventKey()
 		return activeKeys[1]
 	end
 
-	-- Regra de exclusividade: apenas 1 evento sazonal ativo por vez (vale o alterado por ultimo)
+	-- Regra de exclusividade: apenas 1 evento sazonal ativo por vez (forced_on > auto; desempate por updated_at)
 	table.sort(activeKeys)
 	local bestKey = activeKeys[1]
+	local bestPriority = (SeasonalEvents.modes[bestKey] == "forced_on") and 2 or 1
 	local bestTs = SeasonalEvents.updatedAt[bestKey] or 0
 	for i = 2, #activeKeys do
 		local k = activeKeys[i]
+		local priority = (SeasonalEvents.modes[k] == "forced_on") and 2 or 1
 		local ts = SeasonalEvents.updatedAt[k] or 0
-		if ts > bestTs then
+		if priority > bestPriority or (priority == bestPriority and ts > bestTs) then
 			bestKey = k
+			bestPriority = priority
 			bestTs = ts
 		end
 	end
@@ -203,7 +273,9 @@ local function runInBatches(fn, onDone)
 			return
 		end
 		if coroutine.status(co) == "dead" then
-			onDone()
+			if onDone then
+				onDone()
+			end
 		else
 			addEvent(resume, 120)
 		end
@@ -222,6 +294,20 @@ local function makeTicker()
 	end
 end
 
+local function hasDecorItem(tile, itemId)
+	local items = tile and tile:getItems()
+	if not items then
+		return false
+	end
+	for i = 1, #items do
+		local it = items[i]
+		if it:getId() == itemId and it:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+			return true
+		end
+	end
+	return false
+end
+
 local function removeDecorItem(pos, itemId)
 	local tile = Tile(pos)
 	if not tile then
@@ -231,11 +317,10 @@ local function removeDecorItem(pos, itemId)
 	if not items then
 		return
 	end
-	for i = 1, #items do
+	for i = #items, 1, -1 do
 		local it = items[i]
 		if it:getId() == itemId and it:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
 			it:remove()
-			return
 		end
 	end
 end
@@ -244,7 +329,10 @@ function SeasonalEvents.applyWorld(key, onDone)
 	local world = SeasonalEvents.world
 	local layout = SeasonalLayouts and SeasonalLayouts[key]
 	if not layout then
-		onDone()
+		world.busy = false
+		if onDone then
+			onDone()
+		end
 		return
 	end
 
@@ -275,7 +363,7 @@ function SeasonalEvents.applyWorld(key, onDone)
 			for _, it in ipairs(city.items) do
 				local pos = Position(it[1], it[2], it[3])
 				local tile = Tile(pos)
-				if tile and tile:getGround() then
+				if tile and tile:getGround() and not hasDecorItem(tile, it[4]) then
 					local item = Game.createItem(it[4], 1, pos)
 					if item then
 						item:setActionId(SeasonalEvents.DECOR_ACTION_ID)
@@ -305,6 +393,9 @@ function SeasonalEvents.applyWorld(key, onDone)
 		world.applied = key
 		world.busy = false
 		print(string.format("[SeasonalEvents] Decoração '%s' aplicada às cidades.", key))
+		if onDone then
+			onDone()
+		end
 	end)
 end
 
@@ -323,7 +414,9 @@ function SeasonalEvents.clearWorld(key, onDone)
 	world.npcIds = {}
 
 	if not layout then
-		onDone()
+		if onDone then
+			onDone()
+		end
 		return
 	end
 
@@ -352,7 +445,9 @@ function SeasonalEvents.clearWorld(key, onDone)
 		end
 	end, function()
 		print(string.format("[SeasonalEvents] Decoração '%s' removida das cidades.", key))
-		onDone()
+		if onDone then
+			onDone()
+		end
 	end)
 end
 
@@ -481,6 +576,41 @@ end
 -- Recompensas diárias / login
 -- ============================================================
 
+local SKIP_CONTAINER_IDS = {
+	[26377] = true, -- Gold Pouch
+	[26052] = true  -- Store Inbox
+}
+
+local function collectReachableContainers(container, out)
+	if not container or not container:isContainer() then
+		return
+	end
+	if SKIP_CONTAINER_IDS[container:getId()] then
+		return
+	end
+	out[#out + 1] = container
+	local size = container:getSize()
+	for i = 0, size - 1 do
+		local child = container:getItem(i)
+		if child and child:isContainer() then
+			collectReachableContainers(child, out)
+		end
+	end
+end
+
+local function addSingleItemToContainers(containers, itemId, count)
+	for i = 1, #containers do
+		local c = containers[i]
+		if c:getEmptySlots(false) > 0 then
+			local item = c:addItem(itemId, count)
+			if item then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function SeasonalEvents.claimDailyGift(player, key)
 	local ev = SeasonalEvents.events[key]
 	if not ev then
@@ -491,22 +621,128 @@ function SeasonalEvents.claimDailyGift(player, key)
 		return false, string.format("O %s não está ativo no momento.", ev.name)
 	end
 
-	local todayCode = tonumber(os.date("%Y%m%d"))
+	local todayCode = SeasonalEvents.getTodayCode()
 	local lastClaim = player:getStorageValue(ev.storageDaily)
-	if lastClaim == todayCode then
+	if lastClaim >= todayCode then
 		return false, string.format("Você já resgatou sua recompensa diária do %s hoje! Volte amanhã.", ev.name)
 	end
 
-	local deliveredNames = {}
+	local backpack = player:getSlotItem(CONST_SLOT_BACKPACK)
+	if not backpack or not backpack:isContainer() then
+		return false, string.format("Equipe uma mochila para receber sua recompensa do %s e digite %s.", ev.name, ev.command)
+	end
+
+	local containers = {}
+	collectReachableContainers(backpack, containers)
+
+	local emptySlots = 0
+	for i = 1, #containers do
+		emptySlots = emptySlots + containers[i]:getEmptySlots(false)
+	end
+
+	local totalWeight = 0
+	local neededSlots = 0
 	for i = 1, #ev.rewards do
 		local r = ev.rewards[i]
-		local item = player:addItem(r.id, r.count, true)
-		if item then
-			deliveredNames[#deliveredNames + 1] = string.format("%dx %s", r.count, r.name)
+		local itType = ItemType(r.id)
+		totalWeight = totalWeight + (itType and itType:getWeight(r.count) or 0)
+		if itType and itType:isStackable() then
+			neededSlots = neededSlots + math.max(1, math.ceil(r.count / 100))
+		else
+			neededSlots = neededSlots + r.count
 		end
 	end
 
+	local GIFT_BACKPACK_ID = 2000 -- Red Backpack (usado se houver 1 espaço livre, mas menos que neededSlots)
+	local giftBpType = ItemType(GIFT_BACKPACK_ID)
+	local giftBpWeight = giftBpType and giftBpType:getWeight(1) or 1800
+	local useGiftBackpack = (emptySlots >= 1 and emptySlots < neededSlots and neededSlots <= 20 and player:getFreeCapacity() >= (totalWeight + giftBpWeight))
+
+	if not useGiftBackpack then
+		if player:getFreeCapacity() < totalWeight then
+			return false, string.format(
+				"Capacidade insuficiente para receber a recompensa do %s (necessário: %.2f oz). Libere peso e digite %s.",
+				ev.name, totalWeight / 100, ev.command
+			)
+		end
+
+		if emptySlots < neededSlots then
+			return false, string.format(
+				"Sua mochila está cheia! Libere pelo menos %d espaços livres e digite %s para resgatar seu presente.",
+				neededSlots, ev.command
+			)
+		end
+	end
+
+	local targetContainers = containers
+	local giftBackpack = nil
+	if useGiftBackpack then
+		for i = 1, #containers do
+			local c = containers[i]
+			if c:getEmptySlots(false) > 0 then
+				giftBackpack = c:addItem(GIFT_BACKPACK_ID, 1)
+				if giftBackpack then
+					break
+				end
+			end
+		end
+		if not giftBackpack then
+			return false, string.format(
+				"Sua mochila está cheia! Libere pelo menos %d espaços livres e digite %s para resgatar seu presente.",
+				neededSlots, ev.command
+			)
+		end
+		targetContainers = { giftBackpack }
+	end
+
+	local deliveredEntries = {}
+	local deliveredNames = {}
+	for i = 1, #ev.rewards do
+		local r = ev.rewards[i]
+		local itType = ItemType(r.id)
+		local isStackable = itType and itType:isStackable()
+		local ok = true
+		if isStackable then
+			local remaining = r.count
+			while remaining > 0 do
+				local chunk = math.min(100, remaining)
+				if not addSingleItemToContainers(targetContainers, r.id, chunk) then
+					ok = false
+					break
+				end
+				deliveredEntries[#deliveredEntries + 1] = { id = r.id, count = chunk }
+				remaining = remaining - chunk
+			end
+		else
+			for _ = 1, r.count do
+				if not addSingleItemToContainers(targetContainers, r.id, 1) then
+					ok = false
+					break
+				end
+				deliveredEntries[#deliveredEntries + 1] = { id = r.id, count = 1 }
+			end
+		end
+
+		if not ok then
+			if giftBackpack then
+				giftBackpack:remove()
+			else
+				for j = #deliveredEntries, 1, -1 do
+					local d = deliveredEntries[j]
+					player:removeItem(d.id, d.count, -1, true)
+				end
+			end
+			return false, string.format(
+				"Não foi possível colocar toda a recompensa na sua mochila. Libere espaço e digite %s.",
+				ev.command
+			)
+		end
+
+		deliveredNames[#deliveredNames + 1] = string.format("%dx %s", r.count, r.name)
+	end
+
 	player:setStorageValue(ev.storageDaily, todayCode)
+	player:save()
 	player:getPosition():sendMagicEffect(ev.effect)
 	player:getPosition():sendMagicEffect(ev.secondaryEffect)
 
@@ -528,8 +764,21 @@ function SeasonalEvents.onPlayerLogin(player)
 	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, ev.loginMessage)
 	player:getPosition():sendMagicEffect(ev.effect)
 
-	local todayCode = tonumber(os.date("%Y%m%d"))
-	if player:getStorageValue(ev.storageDaily) ~= todayCode then
-		SeasonalEvents.claimDailyGift(player, activeKey)
+	local todayCode = SeasonalEvents.getTodayCode()
+	if player:getStorageValue(ev.storageDaily) < todayCode then
+		local playerId = player:getId()
+		-- Aguarda outros scripts de onLogin (ex.: FirstItems) entregarem a mochila inicial
+		addEvent(function()
+			local p = Player(playerId)
+			if not p or not SeasonalEvents.isEventActive(activeKey) then
+				return
+			end
+			if p:getStorageValue(ev.storageDaily) < SeasonalEvents.getTodayCode() then
+				local ok, msg = SeasonalEvents.claimDailyGift(p, activeKey)
+				if not ok and msg then
+					p:sendTextMessage(MESSAGE_STATUS_SMALL, msg)
+				end
+			end
+		end, 150)
 	end
 end

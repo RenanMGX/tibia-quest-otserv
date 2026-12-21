@@ -310,6 +310,21 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 		self:sendCancelMessage("Este baú não pode ser movido.")
 		return false
 	end
+	if SeasonalEvents and item:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+		self:sendCancelMessage("Esta decoração do evento não pode ser movida.")
+		return false
+	end
+	if SeasonalEvents and type(toCylinder) == "userdata" and toCylinder.isItem and toCylinder:isItem() and toCylinder:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+		self:sendCancelMessage("Não é possível colocar itens nesta decoração do evento.")
+		return false
+	end
+	if SeasonalEvents and toPosition.x == CONTAINER_POSITION and bit.band(toPosition.y, 0x40) ~= 0 then
+		local destDecor = self:getContainerById(toPosition.y - 64)
+		if destDecor and destDecor:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+			self:sendCancelMessage("Não é possível colocar itens nesta decoração do evento.")
+			return false
+		end
+	end
 	if SuperPromotions and SuperPromotions.isSoulboundQuestItem and SuperPromotions.isSoulboundQuestItem(item) then
 		if not SuperPromotions.canMoveQuestItem(self, item, fromPosition, toPosition) then
 			return false

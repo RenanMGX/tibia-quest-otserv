@@ -1,4 +1,8 @@
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	if SeasonalEvents and item:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
+		player:sendCancelMessage("Esta decoração do evento não pode ser usada ou removida.")
+		return true
+	end
 	if fromPosition.x ~= CONTAINER_POSITION then
 		fromPosition:sendMagicEffect(math.random(CONST_ME_FIREWORK_YELLOW, CONST_ME_FIREWORK_BLUE))
 	else

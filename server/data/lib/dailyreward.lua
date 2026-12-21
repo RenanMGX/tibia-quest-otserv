@@ -59,29 +59,22 @@ DailyReward.config = {
 }
 
 function DailyReward.getTodayIndex()
-	local t = os.date("*t")
-	local midnight = os.time({
+	local t = (SeasonalEvents and SeasonalEvents.getNowTable) and SeasonalEvents.getNowTable() or os.date("*t")
+	local noon = os.time({
 		year = t.year,
 		month = t.month,
 		day = t.day,
-		hour = 0,
+		hour = 12,
 		min = 0,
 		sec = 0
 	})
-	return math.floor(midnight / 86400)
+	return math.floor(noon / 86400)
 end
 
 function DailyReward.getSecondsUntilReset()
-	local t = os.date("*t")
-	local nextMidnight = os.time({
-		year = t.year,
-		month = t.month,
-		day = t.day + 1,
-		hour = 0,
-		min = 0,
-		sec = 0
-	})
-	return math.max(0, nextMidnight - os.time())
+	local t = (SeasonalEvents and SeasonalEvents.getNowTable) and SeasonalEvents.getNowTable() or os.date("*t")
+	local elapsed = (t.hour * 3600) + (t.min * 60) + t.sec
+	return math.max(0, 86400 - elapsed)
 end
 
 function DailyReward.formatDuration(seconds)
@@ -115,11 +108,11 @@ function DailyReward.getStatus(player)
 	local bestStreak = math.max(0, player:getStorageValue(s.bestStreak))
 	local totalClaims = math.max(0, player:getStorageValue(s.totalClaims))
 
-	local canClaim = (lastDay ~= today)
+	local canClaim = (lastDay < today)
 	local currentStreak = 0
 	local nextStreak = 1
 
-	if lastDay == today then
+	if lastDay >= today then
 		currentStreak = savedStreak
 		nextStreak = savedStreak
 	elseif lastDay == today - 1 then

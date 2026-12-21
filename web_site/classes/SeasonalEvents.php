@@ -108,7 +108,10 @@ class SeasonalEvents
 				$isEligible = $inWindow;
 
 			if($isEligible)
-				$eligible[$key] = (int)$row['updated_ts'];
+				$eligible[$key] = array(
+					'priority' => ($mode === 'forced_on') ? 2 : 1,
+					'ts' => (int)$row['updated_ts']
+				);
 
 			$states[$key] = array(
 				'info' => $info,
@@ -121,16 +124,20 @@ class SeasonalEvents
 			);
 		}
 
-		// Regra de exclusividade: apenas 1 evento sazonal ativo por vez
+		// Regra de exclusividade: apenas 1 evento sazonal ativo por vez (forced_on > auto; desempate por updated_at)
 		if(!empty($eligible))
 		{
 			$winnerKey = null;
+			$winnerPriority = -1;
 			$winnerTs = -1;
-			foreach($eligible as $k => $ts)
+			foreach($eligible as $k => $meta)
 			{
-				if($winnerKey === null || $ts > $winnerTs)
+				$prio = $meta['priority'];
+				$ts = $meta['ts'];
+				if($winnerKey === null || $prio > $winnerPriority || ($prio === $winnerPriority && $ts > $winnerTs))
 				{
 					$winnerKey = $k;
+					$winnerPriority = $prio;
 					$winnerTs = $ts;
 				}
 			}

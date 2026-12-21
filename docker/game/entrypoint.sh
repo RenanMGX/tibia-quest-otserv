@@ -26,6 +26,16 @@ if [ -f "${OTSERVER_PATH}/.env" ]; then
     done < "${OTSERVER_PATH}/.env"
 fi
 
+# Ensure container timezone matches PHP_TIMEZONE / TZ (with POSIX fallback if tzdata is absent)
+export TZ="${TZ:-${PHP_TIMEZONE:-America/Sao_Paulo}}"
+if [ ! -e "/usr/share/zoneinfo/${TZ}" ]; then
+    case "${TZ}" in
+        America/Sao_Paulo|America/Fortaleza|America/Recife|America/Bahia|America/Belem|America/Maceio|America/Araguaina|Brazil/East)
+            export TZ="BRT3"
+            ;;
+    esac
+fi
+
 # Load versioned client app version from repository file (unless explicitly overridden in .env)
 if [ -z "${GAME_CLIENT_APP_VERSION:-}" ] && [ -f "${OTSERVER_PATH}/client_version.txt" ]; then
     GAME_CLIENT_APP_VERSION="$(tr -d ' \t\r\n' < "${OTSERVER_PATH}/client_version.txt")"
