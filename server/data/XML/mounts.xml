@@ -136,4 +136,6 @@
 	<mount id="135" clientid="1167" name="Festive Snowman" speed="12" premium="yes" />
 	<mount id="136" clientid="1168" name="Muffled Snowman" speed="12" premium="yes" />
 	<mount id="137" clientid="1169" name="Caped Snowman" speed="14" premium="yes" />
+	<mount id="138" clientid="1153" name="Phantasmal Jade" speed="20" premium="yes" />
+	<mount id="139" clientid="1201" name="Noxious Ripptor" speed="20" premium="yes" />
 </mounts>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Oozing Corpus" nameDescription="an oozing corpus" race="undead" experience="20600" speed="440" manacost="0">
+	<health now="28700" max="28700" />
+	<look type="1207" corpse="39067" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="0" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1600" />
+		<attack name="physical" interval="2500" chance="20" radius="5" target="1" min="-1300" max="-1700">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="physical" interval="2000" chance="20" length="8" spread="3" target="0" min="-1400" max="-1550">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="earth" interval="2000" chance="15" length="8" spread="3" target="0" min="-1100" max="-1550">
+			<attribute key="areaEffect" value="greenbubble" />
+		</attack>
+		<attack name="death" interval="3000" chance="15" range="7" radius="3" min="-900" max="-1300">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="107" defense="100" />
+	<elements>
+		<element physicalPercent="30" />
+		<element energyPercent="-25" />
+		<element earthPercent="40" />
+		<element firePercent="25" />
+		<element icePercent="-10" />
+		<element holyPercent="-10" />
+	</elements>
+	<loot>
+		<item id="2160" chance="9000" /> <!-- crystal coin -->
+		<item id="7886" chance="12369" /> <!-- terra boots -->
+		<item id="2150" chance="12859" /> <!-- small amethyst -->
+		<item id="39138" chance="13133" /> <!-- rotten roots -->
+		<item id="2158" chance="9808" /> <!-- blue gem -->
+		<item id="7430" chance="6964" /> <!-- dragonbone staff -->
+		<item id="39137" chance="7270" /> <!-- worm sponge -->
+		<item id="2153" chance="5084" /> <!-- violet gem -->
+		<item id="7422" chance="3073" /> <!-- jade hammer -->
+	</loot>
+</monster>

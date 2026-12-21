@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Hazardous Phantom" nameDescription="a hazardous phantom" race="undead" experience="66000" speed="200" manacost="0">
+	<health now="70000" max="70000" />
+	<look type="1141" head="114" body="80" legs="94" feet="78" corpse="37058" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="HazardousPhantomDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1100" />
+		<attack name="earth" interval="3000" chance="20" range="7" radius="3" target="1" min="-1050" max="-1400">
+			<attribute key="shootEffect" value="poisonarrow" />
+			<attribute key="areaEffect" value="greenbubble" />
+		</attack>
+		<attack name="earth" interval="2000" chance="10" length="6" spread="4" target="0" min="-900" max="-1250">
+			<attribute key="areaEffect" value="greenbubble" />
+		</attack>
+		<attack name="ice" interval="3000" chance="20" radius="3" target="0" min="-1050" max="-1100">
+			<attribute key="areaEffect" value="icetornado" />
+		</attack>
+		<attack name="ice" interval="3000" chance="20" range="7" radius="4" target="1" min="-1050" max="-1300">
+			<attribute key="areaEffect" value="iceattack" />
+		</attack>
+		<attack name="ice" interval="2000" chance="15" range="7" radius="3" target="1" min="-1300" max="-1500">
+			<attribute key="shootEffect" value="smallice" />
+			<attribute key="areaEffect" value="icearea" />
+		</attack>
+		<attack name="speed" interval="2000" chance="2" range="7" speedchange="-400" duration="3000" target="1">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="100" defense="100" />
+	<loot>
+		<item id="2160" countmax="4" chance="97640" /> <!-- crystal coin -->
+		<item id="8473" countmax="5" chance="77950" /> <!-- ultimate health potion -->
+		<item id="9971" chance="23620" /> <!-- gold ingot -->
+		<item id="2183" chance="10240" /> <!-- hailstorm rod -->
+		<item id="2155" chance="7090" /> <!-- green gem -->
+		<item id="2153" chance="5510" /> <!-- violet gem -->
+		<item id="27060" chance="4720" /> <!-- gemmed figurine -->
+		<item id="37072" chance="4720" /> <!-- hazardous robe -->
+		<item id="37065" chance="3940" /> <!-- hazardous heart -->
+		<item id="2158" chance="3150" /> <!-- blue gem -->
+		<item id="8911" chance="2360" /> <!-- northwind rod -->
+		<item id="7897" chance="2360" /> <!-- glacier robe -->
+		<item id="7633" chance="1570" /> <!-- 282 -->
+		<item id="18409" chance="790" /> <!-- wand of everblazing -->
+		<item id="26198" chance="790" /> <!-- 23542 -->
+		<item id="37049" chance="15" /> <!-- bag you desire -->
+	</loot>
+</monster>

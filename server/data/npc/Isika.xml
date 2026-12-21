@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Isika" script="Isika.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1171" head="114" body="6" legs="67" feet="49" addons="1" />
+	<parameters>
+		<parameter key="message_greet" value="Welcome to Marapur, |PLAYERNAME|! Ask me for a {trade} if you wish to browse my wares." />
+	</parameters>
+</npc>

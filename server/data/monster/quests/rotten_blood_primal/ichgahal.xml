@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ichgahal" nameDescription="Ichgahal" race="undead" experience="3250000" speed="500" manacost="0" script="boss.lua">
+	<health now="350000" max="350000" />
+	<look type="1222" corpse="39181" />
+	<targetchange interval="10000" chance="20" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="98" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote4BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="3000" min="-1500" max="-2300" />
+		<attack name="physical" interval="1000" chance="10" length="12" spread="0" target="0" min="-700" max="-1000">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="manadrain" interval="2000" chance="20" length="12" spread="0" target="0" min="-2600" max="-2300" />
+		<attack name="fire" interval="2000" chance="20" length="6" spread="0" target="0" min="-900" max="-1500">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="physical" interval="2000" chance="35" radius="8" target="0">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="105" defense="105">
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="15" />
+		<element earthPercent="15" />
+		<element firePercent="15" />
+		<element icePercent="15" />
+		<element holyPercent="15" />
+		<element deathPercent="15" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Rott!!" />
+		<voice sentence="Putrefy!" />
+		<voice sentence="Decay!" />
+	</voices>
+	<loot>
+		<item id="2160" countmax="115" chance="14615" /> <!-- crystal coin -->
+		<item id="26030" countmax="153" chance="7169" /> <!-- ultimate spirit potion -->
+		<item id="7440" countmax="45" chance="14651" /> <!-- mastermind potion -->
+		<item id="2154" countmax="5" chance="9243" /> <!-- yellow gem -->
+		<item id="36211" countmax="2" chance="7224" /> <!-- amber with a bug -->
+		<item id="26029" countmax="179" chance="13137" /> <!-- ultimate mana potion -->
+		<item id="2153" countmax="4" chance="14447" /> <!-- violet gem -->
+		<item id="36328" countmax="2" chance="6788" /> <!-- raw watermelon tourmaline -->
+		<item id="2156" chance="9047" /> <!-- 3039 -->
+		<item id="26031" countmax="37" chance="14635" /> <!-- supreme health potion -->
+		<item id="7439" countmax="45" chance="14973" /> <!-- berserk potion -->
+		<item id="36212" chance="6470" /> <!-- amber with a dragonfly -->
+		<item id="9971" chance="11421" /> <!-- gold ingot -->
+		<item id="2158" chance="8394" /> <!-- blue gem -->
+		<item id="7443" countmax="36" chance="13783" /> <!-- bullseye potion -->
+		<item id="36214" countmax="3" chance="13559" /> <!-- white gem -->
+		<item id="39170" chance="360" /> <!-- 43895 -->
+		<item id="39143" chance="25000" /> <!-- darklight heart -->
+	</loot>
+</monster>

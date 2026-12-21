@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Gnomish Operative" script="Gnomish Operative (Catching).lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="493" head="120" body="104" legs="76" feet="38" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="Hello and welcome in the Gnomprona Gardens!" />
+	</parameters>
+</npc>

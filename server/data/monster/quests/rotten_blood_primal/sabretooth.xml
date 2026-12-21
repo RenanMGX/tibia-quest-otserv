@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Sabretooth" nameDescription="a sabretooth" race="blood" experience="11931" speed="450" manacost="0">
+	<health now="17300" max="17300" />
+	<look type="1183" head="85" body="1" legs="85" feet="105" addons="3" corpse="38670" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1100" />
+		<attack name="physical" interval="5000" chance="35" length="5" spread="2" min="-600" max="-1000">
+			<attribute key="areaEffect" value="redspark" />
+		</attack>
+		<attack name="physical" interval="3500" chance="30" range="1" target="1" min="-800" max="-1500" />
+		<attack name="fire" interval="2700" chance="35" range="1" target="1" min="-900" max="-1350" />
+	</attacks>
+	<defenses armor="63" defense="110" />
+	<elements>
+		<element physicalPercent="-10" />
+		<element energyPercent="10" />
+		<element earthPercent="-10" />
+		<element firePercent="-10" />
+		<element icePercent="-10" />
+	</elements>
+	<loot>
+		<item id="38733" chance="23640" /> <!-- Sabretooth Fur -->
+		<item id="2160" countmax="2" chance="23350" /> <!-- Crystal Coin -->
+		<item id="2198" chance="5010" /> <!-- Elven Amulet -->
+		<item id="2187" chance="4720" /> <!-- Wand of Inferno -->
+		<item id="2201" chance="3850" /> <!-- Dragon Necklace -->
+		<item id="7899" chance="3820" /> <!-- Magma Coat -->
+		<item id="10219" chance="2730" /> <!-- Sacred Tree Amulet -->
+		<item id="2392" chance="2650" /> <!-- Fire Sword -->
+		<item id="2191" chance="2330" /> <!-- Wand of Dragonbreath -->
+		<item id="23540" chance="2260" /> <!-- Metal Spats -->
+	</loot>
+</monster>

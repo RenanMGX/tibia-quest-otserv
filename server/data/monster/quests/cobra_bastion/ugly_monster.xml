@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ugly Monster" nameDescription="an ugly monster" race="blood" experience="1000" speed="680" manacost="0">
+	<health now="10000" max="10000" />
+	<look type="1131" corpse="36131" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+		<flag hidehealth="0" />
+		<flag hostile="1" />
+	</flags>
+	<script>
+		<event name="UglyMonsterDeath" />
+		<event name="UglyMonsterDrop" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-120" />
+		<attack name="outfit" interval="2000" chance="10" duration="10000" range="5" monster="Ugly Monster">
+			<attribute key="shootEffect" value="earth" />
+		</attack>
+		<attack name="drunk" interval="2000" chance="10" duration="5000" range="5" target="0">
+			<attribute key="shootEffect" value="earth" />
+		</attack>
+	</attacks>
+	<defenses armor="0" defense="48">
+		<defense name="invisible" interval="2000" chance="8" duration="3000">
+			<attribute key="areaEffect" value="blackspark" />
+		</defense>
+	</defenses>
+	<elements>
+		<element energyPercent="20" />
+		<element earthPercent="100" />
+		<element firePercent="20" />
+		<element icePercent="20" />
+		<element deathPercent="100" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="36450" chance="300" /> <!-- cobra crossbow -->
+		<item id="36454" chance="300" /> <!-- cobra hood -->
+		<item id="36453" chance="300" /> <!-- cobra axe -->
+		<item id="36451" chance="300" /> <!-- cobra boots -->
+		<item id="36455" chance="300" /> <!-- cobra sword -->
+		<item id="36456" chance="300" /> <!-- cobra wand -->
+		<item id="36457" chance="300" /> <!-- cobra rod -->
+		<item id="36452" chance="300" /> <!-- cobra club -->
+	</loot>
+</monster>

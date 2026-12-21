@@ -1476,4 +1476,42 @@
 			<missionstate id="1" description="You outdebated and defeated Grand Master Oberon in the upper sanctum of the Falcon Bastion." />
 		</mission>
 	</quest>
+	<!-- === LOTE 1: COBRA & LION === -->
+	<quest name="The Order of the Cobra" startstorageid="63200" startstoragevalue="1">
+		<mission name="Cobra Bastion Commanders" storageid="63201" startvalue="1" endvalue="1" description="Defeat Gaffir inside the Cobra Bastion." />
+		<mission name="The Dark Custodian" storageid="63202" startvalue="1" endvalue="1" description="Defeat Custodian in the underground halls of Cobra Bastion." />
+		<mission name="Guard Captain Quaid" storageid="63203" startvalue="1" endvalue="1" description="Defeat Guard Captain Quaid above the bastion." />
+		<mission name="A Study in Scarlett" storageid="63204" startvalue="1" endvalue="1" description="Defeat Scarlett Etzel inside the throne sanctum." />
+	</quest>
+	<quest name="The Order of the Lion" startstorageid="63220" startstoragevalue="1">
+		<mission name="Siege of Bounac" storageid="63222" startvalue="1" endvalue="1" description="Aid the Lion Commanders in Bounac and defeat Drume." />
+	</quest>
+	<!-- === END LOTE 1 === -->
+	<!-- === LOTE 2: SOUL WAR QUEST === -->
+	<quest name="The Soul War" startstorageid="63240" startstoragevalue="1">
+		<mission name="Goshnar's Malice" storageid="63244" startvalue="1" endvalue="1" description="Defeat Goshnar's Malice in Claustrophobic Inferno." />
+		<mission name="Goshnar's Hatred" storageid="63245" startvalue="1" endvalue="1" description="Activate all four shrines in Rotten Wasteland and defeat Goshnar's Hatred." />
+		<mission name="Goshnar's Spite" storageid="63246" startvalue="1" endvalue="1" description="Slay 20 Hazardous Phantoms in Ebb and Flow and defeat Goshnar's Spite." />
+		<mission name="Goshnar's Cruelty" storageid="63247" startvalue="1" endvalue="1" description="Gather Pulsating Energies in Furious Crater and defeat Goshnar's Cruelty." />
+		<mission name="Goshnar's Greed" storageid="63248" startvalue="1" endvalue="1" description="Defeat all Apparitions in Mirrored Nightmare and defeat Goshnar's Greed." />
+		<mission name="Goshnar's Megalomania" storageid="63249" startvalue="1" endvalue="1" description="Defeat Goshnar's Megalomania and claim your Soul War reward and Revenant outfit." />
+	</quest>
+	<!-- === END LOTE 2 === -->
+	<!-- === LOTE 3: ELDRITCH & NAGA QUESTS === -->
+	<quest name="Too Hot to Handle" startstorageid="63280" startstoragevalue="1">
+		<mission name="The Brainstealer" storageid="63281" startvalue="1" endvalue="1" description="Traverse Warzones 7-9 and defeat The Brainstealer." />
+	</quest>
+	<quest name="Within the Tides" startstorageid="63290" startstoragevalue="1">
+		<mission name="Timira the Many-Headed" storageid="63291" startvalue="1" endvalue="1" description="Enter the Naga Temple in Marapur and defeat Timira the Many-Headed." />
+	</quest>
+	<!-- === END LOTE 3 === -->
+	<!-- === LOTE 4: ROTTEN BLOOD & PRIMAL QUESTS === -->
+	<quest name="Rotten Blood" startstorageid="63300" startstoragevalue="1">
+		<mission name="Bakragore and the Four Taints" storageid="63311" startvalue="1" endvalue="1" description="Defeat Murcion, Chagorz, Ichgahal and Vemiath to gather four taints and slay Bakragore." />
+	</quest>
+	<quest name="Primal Ordeal" startstorageid="63320" startstoragevalue="1">
+		<mission name="Magma Bubble" storageid="63321" startvalue="1" endvalue="1" description="Venture into Gnomprona and defeat Magma Bubble." />
+		<mission name="The Primal Menace" storageid="63323" startvalue="1" endvalue="1" description="Defeat The Primal Menace and report back to Gnomadness." />
+	</quest>
+	<!-- === END LOTE 4 === -->
 </quests>

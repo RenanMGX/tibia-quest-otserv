@@ -52,10 +52,12 @@
       host: window.location.hostname || "127.0.0.1",
       loginPort: 7171,
       clientVersion: 1100,
+      gameVersion: "14.12",
       clientAppVersion: "1.0.0",
       clientAppVersionCode: 10000
     };
-    document.title = cfg.serverName + " - Web Client (v" + (cfg.clientAppVersion || "1.0.0") + ")";
+    var gameVerSuffix = cfg.gameVersion ? (" " + cfg.gameVersion) : "";
+    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.0.0") + ")";
 
     var WebTelemetry = (function() {
       var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
@@ -221,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = "20261220d";
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.2.1");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -300,6 +302,7 @@
         var safeName = String(cfg.serverName || "OTServer").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
         var port = Number(cfg.loginPort) || 7171;
         var version = Number(cfg.clientVersion) || 1100;
+        var gameVer = String(cfg.gameVersion || "").replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
         var serversBlock =
           "Servers_init = {\n" +
@@ -312,6 +315,13 @@
 
         content = content.replace(/--\[\[\s*Servers_init\s*=[\s\S]*?\]\]/, serversBlock);
         content = content.replace(/g_app\.setName\("[^"]*"\);?/, 'g_app.setName("' + safeName + '");');
+        if (gameVer) {
+          if (/^GAME_VERSION_STR\s*=/m.test(content)) {
+            content = content.replace(/^GAME_VERSION_STR\s*=\s*"[^"]*"/m, 'GAME_VERSION_STR = "' + gameVer + '"');
+          } else {
+            content = 'GAME_VERSION_STR = "' + gameVer + '"\n' + content;
+          }
+        }
         FS.writeFile("/init.lua", content);
       } catch (err) {
         console.warn("Failed to patch /init.lua:", err);
@@ -373,17 +383,14 @@
           var offlineTrainHook = [
             "local _offlineTrainUseAt = 0",
             "local _otSessionRefreshTried = false",
-            "if g_game and g_game.use and not g_game._origUseOfflineTrainHook then",
-            "    g_game._origUseOfflineTrainHook = g_game.use",
-            "    g_game.use = function(thing)",
-            "        if thing and thing.getId then",
-            "            local id = thing:getId()",
-            "            if id and id >= 18488 and id <= 18492 then",
+            "if g_game then",
+            "    connect(g_game, {",
+            "        onUse = function(pos, itemId)",
+            "            if itemId and itemId >= 18488 and itemId <= 18492 then",
             "                _offlineTrainUseAt = g_clock.millis()",
             "            end",
             "        end",
-            "        return g_game._origUseOfflineTrainHook(thing)",
-            "    end",
+            "    })",
             "end",
             "local function _otShowWebLoginError(message)",
             "    errorBox = displayErrorBox(tr('Login Error'), message)",
@@ -1249,7 +1256,7 @@
           var minimapWalkPatch = [
             "local _mmMaxDist = 250",
             "local _mmMaxComplexity = 12000",
-            "local _mmSegmentSteps = 80",
+            "local _mmSegmentSteps = 120",
             "local _mmRepathAt = 15",
             "local _mmLastPathAt = 0",
             "local _mmActiveWalk = nil",
@@ -1309,6 +1316,10 @@
             "end",
             "local function _mmOnPosChange(player, newPos, oldPos)",
             "    if not _mmActiveWalk or not newPos then return end",
+            "    if g_game and g_game.isEnabledBotProtection and g_game.isEnabledBotProtection() then",
+            "        _mmActiveWalk = nil",
+            "        return",
+            "    end",
             "    local now = _mmNow()",
             "    if _mmActiveWalk.lastStepAt > 0 and (now - _mmActiveWalk.lastStepAt) > 5000 then",
             "        _mmActiveWalk = nil",
@@ -1376,6 +1387,14 @@
             "    player:stopAutoWalk()",
             "    local dirs, result, actualDest = _mmFindPathSafe(playerPos, mapPos, _mmMaxComplexity)",
             "    if dirs and #dirs > 0 then",
+            "        if g_game and g_game.isEnabledBotProtection and g_game.isEnabledBotProtection() then",
+            "            if #dirs > _mmSegmentSteps and player.autoWalk and player:autoWalk(actualDest) then",
+            "                return true",
+            "            end",
+            "            local seg = _mmSliceDirs(dirs, _mmSegmentSteps)",
+            "            g_game.autoWalk(seg, playerPos)",
+            "            return true",
+            "        end",
             "        local seg = _mmSliceDirs(dirs, _mmSegmentSteps)",
             "        if #dirs > _mmSegmentSteps then",
             "            _mmActiveWalk = { dest = { x = actualDest.x, y = actualDest.y, z = actualDest.z }, dirs = seg, stepIdx = 1, lastStepAt = now }",
@@ -1721,6 +1740,15 @@
       } catch (err) {
         console.warn("Failed to inject game_bot overlays:", err);
       }
+
+      try {
+        if (FS.analyzePath("/minimap.otmm").exists) {
+          FS.mkdirTree("/data");
+          FS.writeFile("/data/minimap.otmm", FS.readFile("/minimap.otmm", { encoding: "binary" }));
+        }
+      } catch (err) {
+        console.warn("Failed to mirror /data/minimap.otmm:", err);
+      }
     }
 
     function startGame() {
@@ -1846,6 +1874,17 @@
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
             try {
+              var curVer = String(cfg.clientAppVersion || "1.0.0");
+              var storedVer = "";
+              if (FS.analyzePath("/user/.minimap_ver").exists) {
+                storedVer = FS.readFile("/user/.minimap_ver", { encoding: "utf8" }).trim();
+              }
+              if (storedVer !== curVer) {
+                ["/user/minimap.otmm", "/user/minimap1100.otmm", "/user/minimap1171.otmm"].forEach(function(mp) {
+                  if (FS.analyzePath(mp).exists) FS.unlink(mp);
+                });
+                FS.writeFile("/user/.minimap_ver", curVer);
+              }
               var umm = FS.analyzePath("/user/minimap.otmm");
               if (umm.exists) {
                 var head = FS.readFile("/user/minimap.otmm", { encoding: "binary" });

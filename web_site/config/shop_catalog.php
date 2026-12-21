@@ -3,7 +3,7 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v11_training_shield_fishing';
+	return 'v12_endgame_sets_2026_12_21';
 }
 
 function getDefaultShopCatalogOffers() {
@@ -45,6 +45,72 @@ function getDefaultShopCatalogOffers() {
 		array(3500, 2646, 1, 'item', 'Botas douradas rarissimas, simbolo maximo de poder, defesa e ostentacao.', 'Golden Boots', 1, 1),
 		array(2000, 6132, 1, 'item', 'Regeneracao acelerada de vida e mana. Indispensavel para todas as vocacoes.', 'Pair of Soft Boots', 1, 1),
 		array(1800, 9932, 1, 'item', 'Protecao contra fogo e visual marcante para hunts perigosas.', 'Firewalker Boots', 1, 0),
+
+		// --- Bags Lendarias End-Game (Abrem 1 equipamento aleatorio oficial da expansao) ---
+		array(3500, 37481, 1, 'item', 'Bau misterioso das Warzones 7-9. Ao usar, entrega 1 equipamento Eldritch oficial aleatorio.', 'Eldritch Casket', 1, 1),
+		array(5800, 37049, 1, 'item', 'Bag rara da Soul War. Ao usar, entrega 1 equipamento Soul oficial aleatorio (Lv 400).', 'Bag You Desire', 1, 1),
+		array(6200, 38768, 1, 'item', 'Bag rara de Gnomprona. Ao usar, entrega 1 equipamento Primal oficial aleatorio (Lv 400).', 'Primal Bag', 1, 1),
+		array(9500, 39170, 1, 'item', 'Bag maxima de Rotten Blood. Ao usar, entrega 1 equipamento Sanguine oficial aleatorio (Lv 500-600).', 'Bag You Covet', 1, 1),
+
+		// --- Set Soul War (Lv 400) ---
+		array(7600, 37031, 1, 'item', 'Espada 1 mao Lv 400 para Knights (Atk 7 +45 Death, Def 32 +3, +5 Sword, Life/Mana Leech, 2 imbuements).', 'Soulcutter', 1, 1),
+		array(8200, 37032, 1, 'item', 'Espada 2 maos Lv 400 para Knights (Atk 10 +47 Ice, Def 35, +5 Sword, Crit 10%/10%, 3 imbuements).', 'Soulshredder', 1, 1),
+		array(7600, 37033, 1, 'item', 'Machado 1 mao Lv 400 para Knights (Atk 7 +45 Death, Def 32 +3, +5 Axe, Life/Mana Leech, 2 imbuements).', 'Soulbiter', 1, 1),
+		array(8200, 37034, 1, 'item', 'Machado 2 maos Lv 400 para Knights (Atk 10 +47 Ice, Def 34, +5 Axe, Crit 10%/10%, 3 imbuements).', 'Souleater', 1, 1),
+		array(7600, 37035, 1, 'item', 'Clava 1 mao Lv 400 para Knights (Atk 6 +46 Ice, Def 33 +3, +5 Club, Life/Mana Leech, 2 imbuements).', 'Soulcrusher', 1, 1),
+		array(8200, 37036, 1, 'item', 'Clava 2 maos Lv 400 para Knights (Atk 10 +47 Energy, Def 35, +5 Club, Crit 10%/10%, 3 imbuements).', 'Soulmaimer', 1, 1),
+		array(8500, 37037, 1, 'item', 'Arco Lv 400 para Paladins (Atk +8, Hit +5%, Range 6, +4 Dist, +7% Holy, Crit 10%/10%, 3 imbuements).', 'Soulbleeder', 1, 1),
+		array(8200, 37038, 1, 'item', 'Besta Lv 400 para Paladins (Atk +9, Hit +6%, Range 6, +4 Dist, +7% Death, Crit 10%/10%, 3 imbuements).', 'Soulpiercer', 1, 1),
+		array(8000, 37039, 1, 'item', 'Wand Lv 400 para Sorcerers (ML +5, +12% Death, +10% Crit Dmg, 2 imbuements).', 'Soultainter', 1, 1),
+		array(8000, 37040, 1, 'item', 'Rod Lv 400 para Druids (ML +5, +12% Ice, Life/Mana Leech, 2 imbuements).', 'Soulhexer', 1, 1),
+		array(7600, 37041, 1, 'item', 'Calca Lv 400 para Sorcerers (Arm 10, +3 ML, +10% protecao Death).', 'Soulshanks', 1, 1),
+		array(7600, 37042, 1, 'item', 'Calca Lv 400 para Druids (Arm 10, +3 ML, +10% protecao Fire).', 'Soulstrider', 1, 1),
+		array(8000, 37043, 1, 'item', 'Armadura Lv 400 para Paladins (Arm 18, +4 Dist, +3% Phys, +15% Fire, 2 imbuements).', 'Soulshell', 1, 1),
+		array(7800, 37044, 1, 'item', 'Robe Lv 400 para Sorcerers (Arm 17, +4 ML, +4% protecao Phys, 2 imbuements).', 'Soulmantle', 1, 1),
+		array(7800, 37045, 1, 'item', 'Robe Lv 400 para Druids (Arm 17, +4 ML, +10% protecao Death, 2 imbuements).', 'Soulshroud', 1, 1),
+		array(7400, 37046, 1, 'item', 'Botas Lv 400 para Knights (Arm 4, +30 Speed, +1 Sword/Axe/Club, +7% Phys, +5% Fire, 1 imbuement).', 'Pair of Soulwalkers', 1, 1),
+		array(7400, 37047, 1, 'item', 'Botas Lv 400 para Paladins (Arm 3, +40 Speed, +1 Dist, +5% protecao Phys, 1 imbuement).', 'Pair of Soulstalkers', 1, 1),
+		array(7800, 37048, 1, 'item', 'Escudo Lv 400 para Knights (Def 55, +10% Phys, +10% Death, 1 imbuement).', 'Soulbastion', 1, 1),
+
+		// --- Set Primal Ordeal — Gnomprona (Lv 400) ---
+		array(9200, 38601, 1, 'item', 'Armadura Primal Lv 400 para Knights (Arm 20, +13% Phys, +4 Sword/Axe/Club, 2 imbuements).', 'Spiritthorn Armor', 1, 1),
+		array(8800, 38602, 1, 'item', 'Elmo Primal Lv 400 para Knights (Arm 12, +6% Phys, +10% Energy, +3 Melee, 2 imbuements).', 'Spiritthorn Helmet', 1, 1),
+		array(8800, 38603, 1, 'item', 'Elmo Primal Lv 400 para Paladins (Arm 11, +5% todas protecoes elementais/fisica, +3 Dist, 2 imbuements).', 'Alicorn Headguard', 1, 1),
+		array(7600, 38604, 1, 'item', 'Aljava Primal Lv 400 para Paladins (12 slots, +1 Magic Level).', 'Alicorn Quiver', 1, 1),
+		array(8500, 38605, 1, 'item', 'Coroa Primal Lv 400 para Sorcerers (Arm 9, +3% Phys, +7% Earth, +3 ML, 2 imbuements).', 'Arcanomancer Regalia', 1, 1),
+		array(8500, 38606, 1, 'item', 'Spellbook Primal Lv 400 para Sorcerers (Def 36, +3% Phys, +8% Fire, +5 ML, 1 imbuement).', 'Arcanomancer Folio', 1, 1),
+		array(8500, 38607, 1, 'item', 'Coroa Primal Lv 400 para Druids (Arm 9, +2% Phys, +9% Ice, +3 ML, 2 imbuements).', 'Arboreal Crown', 1, 1),
+		array(8500, 38608, 1, 'item', 'Spellbook Primal Lv 400 para Druids (Def 36, +4% Phys, +6% Energy, +5 ML, 1 imbuement).', 'Arboreal Tome', 1, 1),
+		array(5500, 38614, 1, 'item', 'Anel Primal carregado Lv 400 para Knights (Arm 2, +8% Phys, +4% Elem, +3 Melee; 3h de carga).', 'Charged Spiritthorn Ring', 1, 1),
+		array(5500, 38617, 1, 'item', 'Anel Primal carregado Lv 400 para Paladins (+4% Elem/Holy/Death, +1 ML, +3 Dist; 3h de carga).', 'Charged Alicorn Ring', 1, 1),
+		array(5500, 38620, 1, 'item', 'Anel Primal carregado Lv 400 para Sorcerers (+4% Elem, +2 ML, +1% Mana Leech; 3h de carga).', 'Charged Arcanomancer Sigil', 1, 1),
+		array(5500, 38623, 1, 'item', 'Anel Primal carregado Lv 400 para Druids (+4% Elem, +2 ML, +1% Mana Leech; 3h de carga).', 'Charged Arboreal Ring', 1, 1),
+
+		// --- Set Sanguine & Grand Sanguine — Rotten Blood (Lv 500-600) ---
+		array(10800, 39157, 1, 'item', 'Calca Sanguine Lv 500 para Knights (Arm 12, +9% Phys, +6% Death, +4 Sword/Club/Axe).', 'Sanguine Legs', 1, 1),
+		array(10800, 39162, 1, 'item', 'Calca Sanguine Lv 500 para Paladins (Arm 11, +7% Phys, +9% Energy, +4 Dist, +1 ML).', 'Sanguine Greaves', 1, 1),
+		array(9600, 39165, 1, 'item', 'Botas Sanguine Lv 500 para Sorcerers (Arm 3, +20 Speed, +2% Phys, +8% Ice, +2 ML, 1 imbuement).', 'Sanguine Boots', 1, 1),
+		array(9600, 39168, 1, 'item', 'Botas Sanguine Lv 500 para Druids (Arm 3, +20 Speed, +2% Phys, +8% Fire, +2 ML, 1 imbuement).', 'Sanguine Galoshes', 1, 1),
+		array(11500, 39145, 1, 'item', 'Espada 1 mao Sanguine Lv 600 para Knights (Atk 8 +46 Fire, Def 32 +3, +5 Sword, Leech, 2 imbuements).', 'Sanguine Blade', 1, 1),
+		array(14200, 39146, 1, 'item', 'Espada 1 mao Grand Sanguine Lv 600 para Knights (Sanguine Blade aprimorada com Crit 10%/12%).', 'Grand Sanguine Blade', 1, 1),
+		array(11500, 39147, 1, 'item', 'Clava 1 mao Sanguine Lv 600 para Knights (Atk 8 +46 Death, Def 32 +3, +5 Club, Leech, 2 imbuements).', 'Sanguine Cudgel', 1, 1),
+		array(14200, 39148, 1, 'item', 'Clava 1 mao Grand Sanguine Lv 600 para Knights (Sanguine Cudgel aprimorada com Crit 10%/12%).', 'Grand Sanguine Cudgel', 1, 1),
+		array(11500, 39149, 1, 'item', 'Machado 1 mao Sanguine Lv 600 para Knights (Atk 8 +46 Fire, Def 32 +3, +5 Axe, Leech, 2 imbuements).', 'Sanguine Hatchet', 1, 1),
+		array(14200, 39150, 1, 'item', 'Machado 1 mao Grand Sanguine Lv 600 para Knights (Sanguine Hatchet aprimorada com Crit 10%/12%).', 'Grand Sanguine Hatchet', 1, 1),
+		array(12200, 39151, 1, 'item', 'Espada 2 maos Sanguine Lv 600 para Knights (Atk 8 +50 Energy, Def 35, +5 Sword, Crit 10%/12%, 3 imbuements).', 'Sanguine Razor', 1, 1),
+		array(14800, 39152, 1, 'item', 'Espada 2 maos Grand Sanguine Lv 600 para Knights (+6 Sword, Crit 10%/15%, 3 imbuements).', 'Grand Sanguine Razor', 1, 1),
+		array(12200, 39153, 1, 'item', 'Clava 2 maos Sanguine Lv 600 para Knights (Atk 8 +50 Earth, Def 35, +5 Club, Crit 10%/12%, 3 imbuements).', 'Sanguine Bludgeon', 1, 1),
+		array(14800, 39154, 1, 'item', 'Clava 2 maos Grand Sanguine Lv 600 para Knights (+6 Club, Crit 10%/15%, 3 imbuements).', 'Grand Sanguine Bludgeon', 1, 1),
+		array(12200, 39155, 1, 'item', 'Machado 2 maos Sanguine Lv 600 para Knights (Atk 8 +50 Death, Def 35, +5 Axe, Crit 10%/12%, 3 imbuements).', 'Sanguine Battleaxe', 1, 1),
+		array(14800, 39156, 1, 'item', 'Machado 2 maos Grand Sanguine Lv 600 para Knights (+6 Axe, Crit 10%/15%, 3 imbuements).', 'Grand Sanguine Battleaxe', 1, 1),
+		array(12500, 39158, 1, 'item', 'Arco Sanguine Lv 600 para Paladins (Atk +9, Hit +6%, +4 Dist, +6% Earth, Crit 10%/12%, 3 imbuements).', 'Sanguine Bow', 1, 1),
+		array(15000, 39159, 1, 'item', 'Arco Grand Sanguine Lv 600 para Paladins (Atk +9, Hit +6%, +5 Dist, +6% Earth, Crit 10%/15%, 3 imbuements).', 'Grand Sanguine Bow', 1, 1),
+		array(12000, 39160, 1, 'item', 'Besta Sanguine Lv 600 para Paladins (Atk +10, Hit +7%, +4 Dist, +6% Fire, Crit 10%/12%, 3 imbuements).', 'Sanguine Crossbow', 1, 1),
+		array(14600, 39161, 1, 'item', 'Besta Grand Sanguine Lv 600 para Paladins (Atk +10, Hit +7%, +5 Dist, +6% Fire, Crit 10%/15%, 3 imbuements).', 'Grand Sanguine Crossbow', 1, 1),
+		array(12000, 39163, 1, 'item', 'Wand Sanguine Lv 600 para Sorcerers (ML +5, +7% Earth, Leech, Crit 10%/12%, 2 imbuements).', 'Sanguine Coil', 1, 1),
+		array(14600, 39164, 1, 'item', 'Wand Grand Sanguine Lv 600 para Sorcerers (ML +6, +7% Earth, Leech, Crit 10%/15%, 2 imbuements).', 'Grand Sanguine Coil', 1, 1),
+		array(12000, 39166, 1, 'item', 'Rod Sanguine Lv 600 para Druids (ML +5, +7% Death, Leech, Crit 10%/5%, 2 imbuements).', 'Sanguine Rod', 1, 1),
+		array(14600, 39167, 1, 'item', 'Rod Grand Sanguine Lv 600 para Druids (ML +6, +7% Death, Leech, Crit 10%/10%, 2 imbuements).', 'Grand Sanguine Rod', 1, 1),
 
 		// === CATEGORIA 2: ITENS (Sets Endgame e Armas Top-Tier para todas as 4 vocacoes) ===
 		array(2200, 15406, 1, 'item', 'Armadura top-tier para Knights com protecao fisica superior.', 'Ornate Chestplate', 2, 1),
@@ -92,6 +158,68 @@ function getDefaultShopCatalogOffers() {
 		array(1000, 8920, 1, 'item', 'Varinha classica de Energy para Sorcerers.', 'Wand of Starstorm', 2, 0),
 		array(1000, 8912, 1, 'item', 'Cajado classico de Earth para Druids.', 'Springsprout Rod', 2, 0),
 		array(1000, 8910, 1, 'item', 'Cajado classico de Death para Druids.', 'Underworld Rod', 2, 0),
+
+		// --- Set Cobra Bastion (Lv 220-270) ---
+		array(2600, 36136, 1, 'item', 'Amuleto Cobra Lv 250 para todas as vocacoes (Arm 4, +9% protecao Death).', 'Cobra Amulet', 2, 1),
+		array(3200, 36454, 1, 'item', 'Elmo Cobra Lv 270 para Knights (Arm 9, +1 Sword/Club/Axe, +5% Phys, 2 imbuements).', 'Cobra Hood', 2, 1),
+		array(2600, 36451, 1, 'item', 'Botas Cobra Lv 220 para Knights (Arm 3, +20 Speed, +6% Phys, 1 imbuement).', 'Cobra Boots', 2, 1),
+		array(3000, 36455, 1, 'item', 'Espada 1 mao Cobra Lv 220 para Knights (Atk 52, Def 31 +2, +3 Sword, 2 imbuements).', 'Cobra Sword', 2, 1),
+		array(3000, 36453, 1, 'item', 'Machado 1 mao Cobra Lv 220 para Knights (Atk 8 +44 Ice, Def 29 +2, +2 Axe, 2 imbuements).', 'Cobra Axe', 2, 1),
+		array(3000, 36452, 1, 'item', 'Clava 1 mao Cobra Lv 220 para Knights (Atk 8 +44 Fire, Def 29 +2, +2 Club, 2 imbuements).', 'Cobra Club', 2, 1),
+		array(3200, 36450, 1, 'item', 'Besta Cobra Lv 220 para Paladins (Atk +7, Hit +6%, Range 6, +1 Dist, 2 imbuements).', 'Cobra Crossbow', 2, 1),
+		array(3400, 36456, 1, 'item', 'Wand Cobra Lv 270 para Sorcerers (ML +2, Crit +5% / +25% Dmg, 2 imbuements).', 'Cobra Wand', 2, 1),
+		array(3100, 36457, 1, 'item', 'Rod Cobra Lv 220 para Druids (ML +2, Life Leech 18%, 2 imbuements).', 'Cobra Rod', 2, 1),
+
+		// --- Set Lion Sanctum (Lv 220-270) ---
+		array(2800, 36369, 1, 'item', 'Amuleto Lion Lv 230 para todas as vocacoes (Arm 3, +3% Phys, +7% Ice).', 'Lion Amulet', 2, 1),
+		array(3400, 36367, 1, 'item', 'Elmo Lion Lv 230 para Paladins (Arm 7, +2 Dist, +3% Phys, +5% Earth, 2 imbuements).', 'Lion Spangenhelm', 2, 1),
+		array(4200, 36368, 1, 'item', 'Armadura Lion Lv 270 para Knights (Arm 17, +3 Sword/Club/Axe, +6% Phys, 2 imbuements).', 'Lion Plate', 2, 1),
+		array(3800, 36365, 1, 'item', 'Escudo Lion Lv 250 para Knights (Def 51, +7% Phys, +10% Earth, 1 imbuement).', 'Lion Shield', 2, 1),
+		array(3600, 36364, 1, 'item', 'Spellbook Lion Lv 220 para Mages (Def 32, ML +4, +3% Phys, +7% Ice, 1 imbuement).', 'Lion Spellbook', 2, 1),
+		array(3600, 36366, 1, 'item', 'Espada 1 mao Lion Lv 270 para Knights (Atk 8 +44 Earth, Def 31 +2, +3 Sword, 2 imbuements).', 'Lion Longsword', 2, 1),
+		array(3600, 36390, 1, 'item', 'Machado 1 mao Lion Lv 270 para Knights (Atk 8 +44 Earth, Def 31 +2, +3 Axe, 2 imbuements).', 'Lion Axe', 2, 1),
+		array(3600, 36391, 1, 'item', 'Clava 1 mao Lion Lv 270 para Knights (Atk 8 +44 Earth, Def 31 +2, +3 Club, 2 imbuements).', 'Lion Hammer', 2, 1),
+		array(3900, 36361, 1, 'item', 'Arco Lion Lv 270 para Paladins (Atk +6, Hit +6%, +1 Dist, +5% Ice, 3 imbuements).', 'Lion Longbow', 2, 1),
+		array(3700, 36362, 1, 'item', 'Rod Lion Lv 270 para Druids (ML +2, Crit +5% / +25% Dmg, 2 imbuements).', 'Lion Rod', 2, 1),
+		array(3400, 36363, 1, 'item', 'Wand Lion Lv 220 para Sorcerers (ML +2, Life Leech 18%, 2 imbuements).', 'Lion Wand', 2, 1),
+
+		// --- Set Eldritch & Gilded Eldritch (Lv 250-300) ---
+		array(4600, 37403, 1, 'item', 'Armadura Eldritch Lv 250 para Knights (Arm 16, +10% Phys, 2 imbuements).', 'Eldritch Cuirass', 2, 1),
+		array(3800, 37396, 1, 'item', 'Escudo Eldritch Lv 270 para Knights (Def 39, +4% Phys, 1 imbuement).', 'Eldritch Shield', 2, 1),
+		array(4200, 37397, 1, 'item', 'Espada 2 maos Eldritch Lv 270 para Knights (Atk 6 +50 Fire, Def 33, +3 Sword, 2 imbuements).', 'Eldritch Claymore', 2, 1),
+		array(5400, 37398, 1, 'item', 'Versao dourada refinada por Gnomaurum da Eldritch Claymore (Lv 270, 2H Fire, 2 imbuements).', 'Gilded Eldritch Claymore', 2, 1),
+		array(4200, 37399, 1, 'item', 'Clava 2 maos Eldritch Lv 270 para Knights (Atk 6 +50 Fire, Def 33, +3 Club, 2 imbuements).', 'Eldritch Warmace', 2, 1),
+		array(5400, 37400, 1, 'item', 'Versao dourada refinada por Gnomaurum da Eldritch Warmace (Lv 270, 2H Fire, 2 imbuements).', 'Gilded Eldritch Warmace', 2, 1),
+		array(4200, 37401, 1, 'item', 'Machado 2 maos Eldritch Lv 270 para Knights (Atk 56, Def 33, +3 Axe, 2 imbuements).', 'Eldritch Greataxe', 2, 1),
+		array(5400, 37402, 1, 'item', 'Versao dourada refinada por Gnomaurum do Eldritch Greataxe (Lv 270, 2H, 2 imbuements).', 'Gilded Eldritch Greataxe', 2, 1),
+		array(4400, 37404, 1, 'item', 'Arco Eldritch Lv 250 para Paladins (Atk +6, Hit +6%, +2 Dist, +1 ML, 3 imbuements).', 'Eldritch Bow', 2, 1),
+		array(5600, 37405, 1, 'item', 'Versao dourada refinada por Gnomaurum do Eldritch Bow (Lv 250, 3 imbuements).', 'Gilded Eldritch Bow', 2, 1),
+		array(3400, 37406, 1, 'item', 'Aljava Eldritch Lv 250 para Paladins (8 slots de capacidade).', 'Eldritch Quiver', 2, 1),
+		array(4000, 37407, 1, 'item', 'Calca Eldritch Lv 250 para Paladins (Arm 9, +2 Dist, +2% Phys, +7% Holy).', 'Eldritch Breeches', 2, 1),
+		array(4100, 37410, 1, 'item', 'Elmo Eldritch Lv 250 para Sorcerers (Arm 7, +2 ML, +7% Ice, 2 imbuements).', 'Eldritch Cowl', 2, 1),
+		array(4100, 37411, 1, 'item', 'Capuz Eldritch Lv 250 para Druids (Arm 7, +2 ML, +7% Earth, 2 imbuements).', 'Eldritch Hood', 2, 1),
+		array(4600, 37412, 1, 'item', 'Spellbook Eldritch Lv 300 para Sorcerers (Def 21, +4 ML, +6% Earth, 1 imbuement).', 'Eldritch Folio', 2, 1),
+		array(4600, 37413, 1, 'item', 'Spellbook Eldritch Lv 300 para Druids (Def 21, +4 ML, +6% Fire, 1 imbuement).', 'Eldritch Tome', 2, 1),
+		array(4100, 37408, 1, 'item', 'Wand Eldritch Lv 250 para Sorcerers (ML +2, +4% Energy, 2 imbuements).', 'Eldritch Wand', 2, 1),
+		array(5300, 37409, 1, 'item', 'Versao dourada refinada por Gnomaurum da Eldritch Wand (Lv 250, 2 imbuements).', 'Gilded Eldritch Wand', 2, 1),
+		array(4100, 37414, 1, 'item', 'Rod Eldritch Lv 250 para Druids (ML +2, +4% Earth, 2 imbuements).', 'Eldritch Rod', 2, 1),
+		array(5300, 37415, 1, 'item', 'Versao dourada refinada por Gnomaurum da Eldritch Rod (Lv 250, 2 imbuements).', 'Gilded Eldritch Rod', 2, 1),
+
+		// --- Set Naga / Marapur (Lv 200-300) ---
+		array(3200, 38349, 1, 'item', 'Amuleto Naga Lv 200 para Knights (+3 Sword/Axe/Club, +7% Phys, +15% Ice, 2h carregado).', 'Enchanted Turtle Amulet', 2, 1),
+		array(4400, 38312, 1, 'item', 'Espada 1 mao Naga Lv 300 para Knights (Atk 8 +44 Ice, Def 31 +3, +3 Sword, 2 imbuements).', 'Naga Sword', 2, 1),
+		array(4400, 38313, 1, 'item', 'Machado 1 mao Naga Lv 300 para Knights (Atk 8 +44 Energy, Def 31 +3, +3 Axe, 2 imbuements).', 'Naga Axe', 2, 1),
+		array(4400, 38314, 1, 'item', 'Clava 1 mao Naga Lv 300 para Knights (Atk 52, Def 31 +3, +3 Club, 2 imbuements).', 'Naga Club', 2, 1),
+		array(3900, 38315, 1, 'item', 'Botas Naga Lv 270 para Knights (Arm 3, +5% Phys, +5% Ice, 1 imbuement).', 'Frostflower Boots', 2, 1),
+		array(4600, 38316, 1, 'item', 'Besta Naga Lv 300 para Paladins (Atk +8, Hit +6%, +2 Dist, +4% Earth, 3 imbuements).', 'Naga Crossbow', 2, 1),
+		array(3600, 38317, 1, 'item', 'Aljava Naga Lv 250 para Paladins (8 slots, +2% protecao Ice).', 'Naga Quiver', 2, 1),
+		array(4000, 38318, 1, 'item', 'Botas Naga Lv 270 para Paladins (Arm 2, +30 Speed, +1 Dist, +7% Ice, 1 imbuement).', 'Feverbloom Boots', 2, 1),
+		array(4200, 38319, 1, 'item', 'Wand Naga Lv 250 para Sorcerers (ML +2, +4% Ice, 2 imbuements).', 'Naga Wand', 2, 1),
+		array(4200, 38320, 1, 'item', 'Rod Naga Lv 250 para Druids (ML +2, +4% Fire, 2 imbuements).', 'Naga Rod', 2, 1),
+		array(4800, 38321, 1, 'item', 'Armadura Naga Lv 270 para Sorcerers (Arm 16, +4 ML, +10% Fire, -2% Earth, 1 imbuement).', 'Dawnfire Sherwani', 2, 1),
+		array(4900, 38322, 1, 'item', 'Tunica Naga Lv 300 para Druids (Arm 16, +4 ML, +3% Phys, 1 imbuement).', 'Midnight Tunic', 2, 1),
+		array(4500, 38323, 1, 'item', 'Calca Naga Lv 300 para Sorcerers (Arm 8, +2 ML, +3% Phys).', 'Dawnfire Pantaloons', 2, 1),
+		array(4400, 38324, 1, 'item', 'Calca Naga Lv 250 para Druids (Arm 8, +2 ML, +7% Ice).', 'Midnight Sarong', 2, 1),
 
 		// === CATEGORIA 3: UTILITARIOS (Boosts, Conforto, Rings, Runas, Municoes e Kits) ===
 		array(500, 8981, 1, 'item', 'Ativa +30% de Experiencia por 12 horas! Acumula com stamina verde e outros cards.', 'Experience Card (+30% XP / 12h)', 3, 1),
@@ -405,7 +533,7 @@ function ensureShopCatalogSeeded($SQL) {
 						$updatedOk = false;
 						break;
 					}
-				} elseif ((int) $offer[6] === 7) {
+				} elseif ((int) $offer[6] === 7 || (int) $offer[1] >= 36136) {
 					$existsStmt = $SQL->query(
 						'SELECT `id` FROM `z_shop_offer` WHERE `offer_type` = ' . $SQL->quote($offer[3])
 						. ' AND `itemid1` = ' . (int) $offer[1] . ' LIMIT 1'
@@ -418,6 +546,7 @@ function ensureShopCatalogSeeded($SQL) {
 							. '`count1` = ' . (int) $offer[2] . ', '
 							. '`offer_description` = ' . $SQL->quote($offer[4]) . ', '
 							. '`offer_name` = ' . $SQL->quote($offer[5]) . ', '
+							. '`offer_category` = ' . (int) $offer[6] . ', '
 							. '`offer_new` = ' . (int) $offer[7]
 							. ' WHERE `id` = ' . (int) $existsRow['id']
 						);

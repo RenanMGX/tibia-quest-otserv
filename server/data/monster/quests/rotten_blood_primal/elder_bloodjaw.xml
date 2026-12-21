@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Elder Bloodjaw" nameDescription="an elder bloodjaw" race="undead" experience="0" speed="420" manacost="0">
+	<health now="86000" max="86000" />
+	<look type="1210" corpse="39086" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-490" />
+		<attack name="earth" interval="2000" chance="20" range="7" radius="1" target="1" min="-220" max="-405" />
+		<attack name="lifedrain" interval="2000" chance="15" radius="4" target="0" min="-65" max="-135">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</attack>
+		<attack name="physical" interval="2000" chance="10" radius="3" target="0">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="earth" interval="2000" chance="15" range="7" radius="4" min="-300" max="-700">
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+		<attack name="physical" interval="2000" chance="15" range="7" target="1" />
+	</attacks>
+	<defenses armor="100" defense="100" />
+	<elements>
+		<element physicalPercent="-15" />
+		<element energyPercent="-10" />
+		<element earthPercent="5" />
+		<element firePercent="40" />
+		<element holyPercent="25" />
+		<element deathPercent="-20" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="SHWAARR!" />
+		<voice sentence="SHWAARP!" />
+	</voices>
+</monster>

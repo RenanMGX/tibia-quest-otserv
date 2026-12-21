@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Vemiath" nameDescription="Vemiath" race="undead" experience="3250000" speed="500" manacost="0" script="boss.lua">
+	<health now="350000" max="350000" />
+	<look type="1224" corpse="39184" />
+	<targetchange interval="10000" chance="20" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="98" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote4BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-1500" max="-2500" />
+		<attack name="fire" interval="3000" chance="20" length="10" spread="3" target="0" min="-500" max="-1000">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="physical" interval="2000" chance="25" radius="7" target="0">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+		<attack name="ice" interval="2000" chance="15" radius="5" target="0" min="-300" max="-700">
+			<attribute key="areaEffect" value="giantice" />
+		</attack>
+		<attack name="death" interval="2000" chance="20" length="10" spread="3" target="0" min="-500" max="-800">
+			<attribute key="areaEffect" value="explosion" />
+		</attack>
+		<attack name="fire" interval="2000" chance="20" length="8" spread="3" target="0" min="-500" max="-800">
+			<attribute key="areaEffect" value="fireattack" />
+		</attack>
+	</attacks>
+	<defenses armor="105" defense="105">
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="15" />
+		<element earthPercent="15" />
+		<element firePercent="15" />
+		<element icePercent="15" />
+		<element holyPercent="15" />
+		<element deathPercent="15" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="The light... that... drains!" />
+		<voice sentence="RAAAR!" />
+		<voice sentence="WILL ... PUNISH ... YOU!" />
+		<voice sentence="Darkness ... devours!" />
+	</voices>
+	<loot>
+		<item id="2160" countmax="125" chance="8852" /> <!-- crystal coin -->
+		<item id="26029" countmax="211" chance="11337" /> <!-- ultimate mana potion -->
+		<item id="34698" chance="6423" /> <!-- giant emerald -->
+		<item id="26031" countmax="179" chance="8385" /> <!-- supreme health potion -->
+		<item id="2154" countmax="5" chance="8604" /> <!-- yellow gem -->
+		<item id="7439" countmax="45" chance="9395" /> <!-- berserk potion -->
+		<item id="2158" countmax="5" chance="14144" /> <!-- blue gem -->
+		<item id="2155" countmax="4" chance="6221" /> <!-- green gem -->
+		<item id="7443" countmax="26" chance="6530" /> <!-- bullseye potion -->
+		<item id="7440" countmax="44" chance="5700" /> <!-- mastermind potion -->
+		<item id="26030" countmax="25" chance="9216" /> <!-- ultimate spirit potion -->
+		<item id="36210" chance="11191" /> <!-- giant topaz -->
+		<item id="34699" chance="8527" /> <!-- giant amethyst -->
+		<item id="9971" chance="10866" /> <!-- gold ingot -->
+		<item id="2156" chance="8945" /> <!-- 3039 -->
+		<item id="34691" chance="11502" /> <!-- dragon figurine -->
+		<item id="36328" chance="9302" /> <!-- raw watermelon tourmaline -->
+		<item id="2153" chance="7210" /> <!-- violet gem -->
+		<item id="39143" chance="25000" /> <!-- darklight heart -->
+	</loot>
+</monster>

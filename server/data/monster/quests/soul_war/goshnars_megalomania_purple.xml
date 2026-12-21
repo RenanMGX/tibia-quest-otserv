@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Goshnar's Megalomania Purple" nameDescription="Goshnar's Megalomania" race="undead" experience="0" speed="500" manacost="0" script="boss.lua">
+	<health now="620000" max="620000" />
+	<look type="1148" corpse="6028" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="80" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="GoshnarsHatredBuff" />
+		<event name="MegalomaniaDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-800" max="-2500" />
+		<attack name="death" interval="2000" chance="30" length="8" spread="0" target="0" min="-1550" max="-2620">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="death" interval="2000" chance="30" length="8" spread="0" target="0" min="-1550" max="-2620" />
+		<attack name="death" interval="2000" chance="30" length="8" spread="3" target="0" min="-1050" max="-2020" />
+		<attack name="death" interval="2000" chance="30" length="8" spread="3" target="0" min="-1050" max="-2020">
+			<attribute key="areaEffect" value="smallclouds" />
+		</attack>
+		<attack name="death" interval="2000" chance="30" radius="3" target="1" min="-950" max="-1400">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="speed" interval="35000" chance="100" range="7" speedchange="-400" duration="3000" target="1">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="megalomania transform elemental" interval="SoulWarQuest.goshnarsCrueltyWaveInterval" chance="50" />
+		<attack name="lifedrain" interval="30000" chance="100" length="8" spread="0" radius="5" target="1" min="-1000" max="-1500">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="25" defense="25" />
+	<elements>
+		<element physicalPercent="100" />
+		<element energyPercent="100" />
+		<element earthPercent="100" />
+		<element firePercent="100" />
+		<element lifedrainPercent="100" />
+		<element manadrainPercent="100" />
+		<element drownPercent="100" />
+		<element icePercent="100" />
+		<element holyPercent="100" />
+		<element deathPercent="100" />
+	</elements>
+</monster>

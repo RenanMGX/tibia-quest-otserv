@@ -13,9 +13,34 @@
   }
 
   #HeaderArtworkDiv {
+    top: 0 !important;
     height: 180px;
     background-size: cover;
     background-position: top center;
+  }
+
+  #TopBar1412 {
+    display: none !important;
+  }
+
+  .mobile-ver-pill {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: bold;
+    color: #1a1004;
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    vertical-align: middle;
+  }
+
+  .endgame-strip-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .home-quick-tiles {
+    grid-template-columns: repeat(2, 1fr) !important;
   }
 
   #Bodycontainer {

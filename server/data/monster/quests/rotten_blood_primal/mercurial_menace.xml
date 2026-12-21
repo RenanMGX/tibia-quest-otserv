@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Mercurial Menace" nameDescription="a mercurial menace" race="blood" experience="12095" speed="380" manacost="0">
+	<health now="18500" max="18500" />
+	<look type="1195" head="85" body="1" legs="85" feet="105" addons="3" corpse="38718" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="3" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-900" />
+		<attack name="physical" interval="2000" chance="75" range="4" target="1" min="0" max="-750">
+			<attribute key="shootEffect" value="smallstone" />
+		</attack>
+		<attack name="energy" interval="3000" chance="40" range="3" target="1" min="-800" max="-1500">
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="energy" interval="4500" chance="37" radius="3" min="-500" max="-700">
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+	</attacks>
+	<defenses armor="91" defense="110" />
+	<elements>
+		<element physicalPercent="5" />
+		<element energyPercent="-20" />
+		<element earthPercent="-10" />
+		<element firePercent="20" />
+		<element icePercent="10" />
+		<element holyPercent="100" />
+		<element deathPercent="-5" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Shwooo..." />
+	</voices>
+	<loot>
+		<item id="2160" countmax="2" chance="24890" /> <!-- Crystal Coin -->
+		<item id="38748" chance="21500" /> <!-- Mercurial Wing -->
+		<item id="7886" chance="4250" /> <!-- Terra Boots -->
+		<item id="2134" chance="2700" /> <!-- Silver Brooch -->
+		<item id="2181" chance="1660" /> <!-- Terra Rod -->
+		<item id="18390" chance="1230" /> <!-- Wand of Defiance -->
+		<item id="29005" chance="1090" /> <!-- Dream Blossom Staff -->
+		<item id="27059" chance="1030" /> <!-- Coral Brooch -->
+		<item id="7893" chance="1000" /> <!-- Lightning Boots -->
+		<item id="2189" chance="860" /> <!-- Wand of Cosmic Energy -->
+		<item id="27060" chance="830" /> <!-- Gemmed Figurine -->
+		<item id="29003" chance="800" /> <!-- Butterfly Ring -->
+	</loot>
+</monster>

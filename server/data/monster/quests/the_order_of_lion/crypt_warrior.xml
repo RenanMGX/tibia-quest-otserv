@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Crypt Warrior" nameDescription="a crypt warrior" race="undead" experience="6050" speed="310" manacost="0">
+	<health now="7800" max="7800" />
+	<look type="298" corpse="5972" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="0" />
+		<flag canwalkonfire="0" />
+		<flag canwalkonpoison="1" />
+		<flag hidehealth="0" />
+		<flag hostile="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-100" max="-700" />
+		<attack name="lifedrain" interval="2000" chance="15" range="1" target="0" min="-300" max="-480">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+		<attack name="physical" interval="1500" chance="20" range="7" target="0" min="-380" max="-520">
+			<attribute key="areaEffect" value="mortarea" />
+			<attribute key="shootEffect" value="suddendeath" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="15" />
+	<elements>
+		<element energyPercent="-5" />
+		<element earthPercent="5" />
+		<element firePercent="-5" />
+		<element holyPercent="-25" />
+		<element deathPercent="100" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="15" chance="43500" /> <!-- platinum coin -->
+		<item id="2230" chance="50000" /> <!-- 3115 -->
+		<item id="2787" countmax="3" chance="24000" /> <!-- white mushroom -->
+		<item id="5944" countmax="5" chance="43500" /> <!-- soul orb -->
+		<item id="2376" chance="2630" /> <!-- 3264 -->
+		<item id="12437" countmax="10" chance="2630" /> <!-- pelvis bone -->
+		<item id="11233" countmax="5" chance="2630" /> <!-- unholy bone -->
+		<item id="6553" chance="150" /> <!-- ruthless axe -->
+	</loot>
+</monster>

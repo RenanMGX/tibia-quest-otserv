@@ -1,22 +1,45 @@
 <?php
-	$text = $_GET['txt'];
-	$text = strtoupper($text[0]).substr($text,1,strlen($text));
-	$size = 18;
-	$sizex = 280;
-	$sizey = 28;
-	$x = 4;
-	$y = 20;
-	$color = 'efcfa4';
-		$red = (int)hexdec(substr($color,0,2));
-		$green = (int)hexdec(substr($color,2,2));
-		$blue = (int)hexdec(substr($color,4,2));
-	$img = imagecreatetruecolor($sizex,$sizey);
-	ImageColorTransparent($img, ImageColorAllocate($img,0,0,0));
-	
-	imagefttext($img, $size, 0, $x, $y, ImageColorAllocate($img,$red,$green,$blue), 'headline.ttf', $text);
-	
-	header('Content-type: image/png');
-	imagepng($img);
-	imagedestroy($img);
+$rawText = isset($_GET['txt']) ? (string) $_GET['txt'] : '';
+$text = trim(preg_replace('/[\x00-\x1F\x7F]+/', ' ', $rawText));
+if ($text === '') {
+	$text = 'OTServer';
+} else {
+	$text = strtoupper(substr($text, 0, 1)) . substr($text, 1);
+}
 
+$size = 18;
+$x = 4;
+$y = 20;
+$sizex = 280;
+$sizey = 28;
+$fontFile = __DIR__ . '/../images/head/martel.ttf';
+$hasFreeType = function_exists('imageftbbox') && function_exists('imagefttext') && is_file($fontFile);
+
+if ($hasFreeType) {
+	$bbox = @imageftbbox($size, 0, $fontFile, $text);
+	if (is_array($bbox)) {
+		$textWidth = (int) abs($bbox[2] - $bbox[0]) + 16;
+		if ($textWidth > $sizex) {
+			$sizex = min(760, $textWidth);
+		}
+	}
+}
+
+$img = imagecreatetruecolor($sizex, $sizey);
+imagealphablending($img, false);
+imagesavealpha($img, true);
+$transparent = imagecolorallocatealpha($img, 0, 0, 0, 127);
+imagefilledrectangle($img, 0, 0, $sizex, $sizey, $transparent);
+imagealphablending($img, true);
+
+$textColor = imagecolorallocate($img, 239, 207, 164);
+if ($hasFreeType) {
+	imagefttext($img, $size, 0, $x, $y, $textColor, $fontFile, $text);
+} else {
+	imagestring($img, 5, $x, 6, $text, $textColor);
+}
+
+header('Content-type: image/png');
+imagepng($img);
+imagedestroy($img);
 ?>

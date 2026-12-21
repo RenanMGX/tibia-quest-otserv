@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Black Cobra" nameDescription="a black cobra" race="blood" experience="0" speed="150" manacost="0">
+	<health now="10000" max="10000" />
+	<look type="81" corpse="0" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag illusionable="1" />
+		<flag convinceable="0" />
+		<flag pushable="1" />
+		<flag canpushitems="0" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+		<flag hidehealth="0" />
+		<flag hostile="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="4000" min="0" max="-150" />
+		<attack name="poisoncondition" interval="2000" chance="15" range="7" target="0" min="-20" max="-40">
+			<attribute key="shootEffect" value="poison" />
+		</attack>
+	</attacks>
+	<defenses armor="74" defense="74" />
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+</monster>

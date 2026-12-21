@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Blemished Spawn" nameDescription="a blemished spawn" race="blood" experience="5300" speed="280" manacost="0">
+	<health now="9000" max="9000" />
+	<look type="1162" corpse="37439" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="4" />
+		<flag staticattack="80" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="0" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="4000" min="0" max="-300" />
+		<attack name="earth" interval="2000" chance="30" range="7" radius="3" target="1" min="-510" max="-610">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="earth" interval="2000" chance="40" radius="4" target="0" min="-700" max="-750">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+	</attacks>
+	<defenses armor="61" defense="61">
+	</defenses>
+	<elements>
+		<element earthPercent="10" />
+		<element firePercent="-15" />
+		<element deathPercent="10" />
+	</elements>
+	<loot>
+		<item id="2152" countmax="25" chance="70000" /> <!-- platinum coin -->
+		<item id="2181" chance="26530" /> <!-- terra rod -->
+		<item id="37466" chance="9690" /> <!-- blemished spawn abdomen -->
+		<item id="18419" countmax="3" chance="8420" /> <!-- cyan crystal fragment -->
+		<item id="18414" countmax="3" chance="7380" /> <!-- violet crystal shard -->
+		<item id="2183" chance="5550" /> <!-- hailstorm rod -->
+		<item id="18413" countmax="3" chance="6300" /> <!-- blue crystal shard -->
+		<item id="2430" chance="4750" /> <!-- knight axe -->
+		<item id="7430" chance="3950" /> <!-- dragonbone staff -->
+		<item id="2153" chance="4660" /> <!-- violet gem -->
+		<item id="2154" chance="4560" /> <!-- yellow gem -->
+		<item id="8920" chance="4190" /> <!-- wand of starstorm -->
+		<item id="8911" chance="5320" /> <!-- northwind rod -->
+		<item id="37465" chance="4840" /> <!-- blemished spawn head -->
+		<item id="10219" chance="4000" /> <!-- sacred tree amulet -->
+		<item id="8912" chance="4610" /> <!-- springsprout rod -->
+		<item id="7387" chance="3950" /> <!-- diamond sceptre -->
+		<item id="7632" chance="3570" /> <!-- 281 -->
+		<item id="2396" chance="3950" /> <!-- ice rapier -->
+		<item id="2401" chance="3760" /> <!-- 3289 -->
+		<item id="2189" chance="3620" /> <!-- wand of cosmic energy -->
+		<item id="37467" chance="3530" /> <!-- blemished spawn tail -->
+		<item id="24741" chance="1360" /> <!-- fur armor -->
+	</loot>
+</monster>

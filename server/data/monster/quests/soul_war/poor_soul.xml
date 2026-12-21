@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Poor Soul" nameDescription="a poor soul" race="undead" experience="0" speed="280" manacost="0">
+	<health now="500" max="500" />
+	<look type="1139" corpse="36960" />
+	<targetchange interval="4000" chance="5" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-250" max="-450" />
+	</attacks>
+	<defenses armor="105" defense="90" />
+	<elements>
+		<element physicalPercent="100" />
+		<element energyPercent="100" />
+		<element earthPercent="100" />
+		<element firePercent="100" />
+		<element lifedrainPercent="100" />
+		<element manadrainPercent="100" />
+		<element drownPercent="-300" />
+		<element icePercent="100" />
+		<element holyPercent="100" />
+		<element deathPercent="100" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="I have a head start." />
+		<voice sentence="Look into my eyes! No, the other ones!" />
+		<voice sentence="The mirrors can't contain the night!" />
+	</voices>
+	<loot>
+		<item id="2160" chance="70540" /> <!-- crystal coin -->
+		<item id="8473" countmax="7" chance="12220" /> <!-- ultimate health potion -->
+		<item id="2153" chance="4560" /> <!-- violet gem -->
+		<item id="2155" chance="5760" /> <!-- green gem -->
+		<item id="2158" chance="4960" /> <!-- blue gem -->
+		<item id="8911" chance="5920" /> <!-- northwind rod -->
+		<item id="10219" chance="5520" /> <!-- sacred tree amulet -->
+		<item id="36988" chance="7920" /> <!-- 33933 -->
+		<item id="2183" chance="7220" /> <!-- 3067 -->
+		<item id="7892" chance="2520" /> <!-- glacier shoes -->
+		<item id="7897" chance="2220" /> <!-- glacier robe -->
+		<item id="2197" chance="5920" /> <!-- stone skin amulet -->
+		<item id="26189" chance="4892" /> <!-- 23533 -->
+		<item id="36987" chance="3520" /> <!-- 33932 -->
+		<item id="18412" chance="620" /> <!-- glacial rod -->
+		<item id="37024" chance="650" /> <!-- 34024 -->
+	</loot>
+</monster>

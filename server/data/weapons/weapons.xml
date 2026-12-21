@@ -1184,4 +1184,372 @@
 	<wand id="36070" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise wand -->
 	<melee id="36071" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise knuckles (fist) -->
 	<wand id="36077" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise fishing rod -->
+	<!-- === LOTE 1: COBRA & LION (CANARY MIGRATION) === -->
+	<distance id="36450" level="220" unproperly="1"> <!-- Cobra Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<melee id="36452" level="220" unproperly="1"> <!-- Cobra Club -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="36453" level="220" unproperly="1"> <!-- Cobra Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="36455" level="220" unproperly="1"> <!-- Cobra Sword -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<wand id="36456" level="270" mana="21" min="85" max="105" type="energy"> <!-- Cobra Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="36457" level="220" mana="20" min="80" max="100" type="earth"> <!-- Cobra Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<distance id="36361" level="270" unproperly="1"> <!-- Lion Longbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="36362" level="270" mana="21" min="85" max="105" type="ice"> <!-- Lion Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="36363" level="220" mana="20" min="89" max="109" type="ice"> <!-- Lion Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="36366" level="270" unproperly="1"> <!-- Lion Longsword -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="36390" level="270" unproperly="1"> <!-- Lion Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="36391" level="270" unproperly="1"> <!-- Lion Hammer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<!-- === END LOTE 1 === -->
+	<!-- === LOTE 2: SOUL WAR (CANARY MIGRATION) === -->
+	<melee id="37031" level="400" unproperly="1"> <!-- Soulcutter -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37032" level="400" unproperly="1"> <!-- Soulshredder -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37033" level="400" unproperly="1"> <!-- Soulbiter -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37034" level="400" unproperly="1"> <!-- Souleater -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37035" level="400" unproperly="1"> <!-- Soulcrusher -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37036" level="400" unproperly="1"> <!-- Soulmaimer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<distance id="37037" level="400" unproperly="1"> <!-- Soulbleeder -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="37038" level="400" unproperly="1"> <!-- Soulpiercer -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="37039" level="400" mana="22" min="100" max="120" type="death"> <!-- Soultainter -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="37040" level="400" mana="22" min="98" max="118" type="ice"> <!-- Soulhexer -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<!-- === END LOTE 2 === -->
+	<!-- === LOTE 3: ELDRITCH & NAGA (CANARY MIGRATION) === -->
+	<melee id="37397" level="270" unproperly="1"> <!-- Eldritch Claymore -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37398" level="270" unproperly="1"> <!-- Gilded Eldritch Claymore -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37399" level="270" unproperly="1"> <!-- Eldritch Warmace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37400" level="270" unproperly="1"> <!-- Gilded Eldritch Warmace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37401" level="270" unproperly="1"> <!-- Eldritch Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="37402" level="270" unproperly="1"> <!-- Gilded Eldritch Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<distance id="37404" level="250" unproperly="1"> <!-- Eldritch Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="37405" level="250" unproperly="1"> <!-- Gilded Eldritch Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="37408" level="250" mana="21" min="90" max="110" type="fire"> <!-- Eldritch Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="37409" level="250" mana="21" min="90" max="110" type="fire"> <!-- Gilded Eldritch Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="37414" level="250" mana="21" min="90" max="110" type="ice"> <!-- Eldritch Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="37415" level="250" mana="21" min="90" max="110" type="ice"> <!-- Gilded Eldritch Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<melee id="38312" level="300" unproperly="1"> <!-- Naga Sword -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="38313" level="300" unproperly="1"> <!-- Naga Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="38314" level="300" unproperly="1"> <!-- Naga Club -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<distance id="38316" level="300" unproperly="1"> <!-- Naga Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="38319" level="250" mana="21" min="88" max="108" type="energy"> <!-- Naga Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="38320" level="250" mana="21" min="88" max="108" type="ice"> <!-- Naga Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<!-- === END LOTE 3 === -->
+	<!-- === LOTE 4: SANGUINE & PRIMAL (CANARY MIGRATION) === -->
+	<melee id="39145" level="600" unproperly="1"> <!-- Sanguine Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39146" level="600" unproperly="1"> <!-- Grand Sanguine Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39147" level="600" unproperly="1"> <!-- Sanguine Cudgel -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39148" level="600" unproperly="1"> <!-- Grand Sanguine Cudgel -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39149" level="600" unproperly="1"> <!-- Sanguine Hatchet -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39150" level="600" unproperly="1"> <!-- Grand Sanguine Hatchet -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39151" level="600" unproperly="1"> <!-- Sanguine Razor -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39152" level="600" unproperly="1"> <!-- Grand Sanguine Razor -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39153" level="600" unproperly="1"> <!-- Sanguine Bludgeon -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39154" level="600" unproperly="1"> <!-- Grand Sanguine Bludgeon -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39155" level="600" unproperly="1"> <!-- Sanguine Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="39156" level="600" unproperly="1"> <!-- Grand Sanguine Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<distance id="39158" level="600" unproperly="1"> <!-- Sanguine Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="39159" level="600" unproperly="1"> <!-- Grand Sanguine Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="39160" level="600" unproperly="1"> <!-- Sanguine Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="39161" level="600" unproperly="1"> <!-- Grand Sanguine Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="39163" level="600" mana="25" min="110" max="130" type="energy"> <!-- Sanguine Coil -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="39164" level="600" mana="25" min="115" max="135" type="energy"> <!-- Grand Sanguine Coil -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="39166" level="600" mana="25" min="110" max="130" type="earth"> <!-- Sanguine Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="39167" level="600" mana="25" min="115" max="135" type="earth"> <!-- Grand Sanguine Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<!-- === END LOTE 4 === -->
 </weapons>

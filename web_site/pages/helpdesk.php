@@ -51,7 +51,7 @@ if($logged)
                 }
                 
                 $main_content .= '</td></tr>';
-                $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><b>Descrição:</b></td></tr>';
+                $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><b>DescriÃ§Ã£o:</b></td></tr>';
                 $main_content .= '<TR BGCOLOR="'.$dark.'"><td colspan=2>'.nl2br($bug[2]['text']).'</td></tr>';    
                 $main_content .= '</TABLE>';
                 
@@ -68,7 +68,7 @@ if($logged)
                         
                     $main_content .= '<br><TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGCOLOR='.$config['site']['vdarkborder'].'><TD COLSPAN=2 CLASS=white><B>Resposta #'.$answer['reply'].'</B></TD></TR>';                            
                     $main_content .= '<TR BGCOLOR="'.$dark.'"><td width=70%><img src=images/bug/tibia.png><i><b>Enviado por:</b></i></td><td>'.$who.'</td></tr>';
-                    $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><i><b>Descrição:</b></i></td></tr>';
+                    $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><i><b>DescriÃ§Ã£o:</b></i></td></tr>';
                     $main_content .= '<TR BGCOLOR="'.$dark.'"><td colspan=2>'.nl2br($answer['text']).'</td></tr>';    
                     $main_content .= '</TABLE>';
                 }
@@ -86,9 +86,9 @@ if($logged)
                     if(isset($_POST['finish']))
                     {
                         if(empty($_POST['text']))
-                            $error[] = "<font color=black><b>Por favor, preencha a descrição.</b></font>";
+                            $error[] = "<font color=black><b>Por favor, preencha a descriÃ§Ã£o.</b></font>";
                         //if($iswho['who'] == 1)
-                            //$error[] = "<font color=black><b>Você precisa aguardar a resposta do usuário.</b></font>";
+                            //$error[] = "<font color=black><b>VocÃª precisa aguardar a resposta do usuÃ¡rio.</b></font>";
                         if(empty($_POST['status']))
                             $error[] = "<font color=black><b>Status cannot be empty.</b></font>";
                             
@@ -198,7 +198,7 @@ if($logged)
                 $main_content .= '<img src=images/bug/t.png> You <br>';
             
                   
-                $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><b>Descrição:</b></td></tr>';
+                $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><b>DescriÃ§Ã£o:</b></td></tr>';
                 $main_content .= '<TR BGCOLOR="'.$dark.'"><td colspan=2>'.nl2br($bug[2]['text']).'</td></tr>';    
                 $main_content .= '</TABLE>';
                 
@@ -212,7 +212,7 @@ if($logged)
                         
                     $main_content .= '<br><TABLE BORDER=0 CELLSPACING=1 CELLPADDING=4 WIDTH=100%><TR BGCOLOR='.$config['site']['vdarkborder'].'><TD COLSPAN=2 CLASS=white><B>Answer #'.$answer['reply'].'</B></TD></TR>';                            
                     $main_content .= '<TR BGCOLOR="'.$dark.'"><td width=70%><img src=images/bug/tibia.png><i><b> Enviado por:</b></i></td><td>'.$who.'</td></tr>';
-                    $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><i><b>Descrição:</b></i></td></tr>';
+                    $main_content .= '<TR BGCOLOR="'.$light.'"><td colspan=2><img src=images/bug/des.png><i><b>DescriÃ§Ã£o:</b></i></td></tr>';
                     $main_content .= '<TR BGCOLOR="'.$dark.'"><td colspan=2>'.nl2br($answer['text']).'</td></tr>';    
                     $main_content .= '</TABLE>';
                 }
@@ -230,11 +230,11 @@ if($logged)
                     if(isset($_POST['finish']))
                     {
                         if(empty($_POST['text']))
-                            $error[] = "<font color=black><b>Descrição não pode ser vazia.</b></font>";
+                            $error[] = "<font color=black><b>DescriÃ§Ã£o nÃ£o pode ser vazia.</b></font>";
                         if($iswho['who'] == 0)
-                            $error[] = "<font color=black><b>Você precisa aguardar a resposta da staff.</b></font>";
+                            $error[] = "<font color=black><b>VocÃª precisa aguardar a resposta da staff.</b></font>";
                         if(!$allow)
-                            $error[] = "<font color=black><b>Você não possui nenhum char na conta.</b></font>";
+                            $error[] = "<font color=black><b>VocÃª nÃ£o possui nenhum char na conta.</b></font>";
                             
                         if(!empty($error))
                         {
@@ -341,7 +341,7 @@ if($logged)
                     }
                         
                 }
-                $main_content .= '<br><form method="post" action=""><font size=4><b>Atendimento</b></font><br><br><br><table><tr><td><img src=images/bug/report.png> <b>Assunto:</b></td><td><input type=text name="subject"/></td></tr><tr><td><img src=images/bug/des.png><b>Descrição:</b></td><td><textarea name="text" rows="4" cols="15"></textarea></td></tr><tr><td><img src=images/bug/tag.png> <b>TAG:</b></td><td><select name="tags"><option value="">SELECT</option>';
+                $main_content .= '<br><form method="post" action=""><font size=4><b>Atendimento</b></font><br><br><br><table><tr><td><img src=images/bug/report.png> <b>Assunto:</b></td><td><input type=text name="subject"/></td></tr><tr><td><img src=images/bug/des.png><b>DescriÃ§Ã£o:</b></td><td><textarea name="text" rows="4" cols="15"></textarea></td></tr><tr><td><img src=images/bug/tag.png> <b>TAG:</b></td><td><select name="tags"><option value="">SELECT</option>';
                 
                 for($i = 1; $i <= count($tags); $i++)
                 {

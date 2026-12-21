@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Plunder Patriarch" nameDescription="plunder patriarch" race="undead" experience="0" speed="80" manacost="0">
+	<health now="20000" max="20000" />
+	<look type="1197" corpse="38762" />
+	<targetchange interval="2000" chance="20" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="98" />
+		<flag runonhealth="5000" />
+		<flag canwalkonenergy="0" />
+		<flag canwalkonfire="0" />
+		<flag canwalkonpoison="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="200" min="0" max="-950" />
+		<attack name="fire" interval="2000" chance="30" target="1" min="-600" max="-1000" />
+		<attack name="fire" interval="2000" chance="25" length="5" spread="2" target="0" min="-500" max="-700">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+	</attacks>
+	<defenses armor="0" defense="65">
+	</defenses>
+	<loot>
+		<item id="38768" chance="100000" /> <!-- primal bag -->
+		<item id="2160" countmax="60" chance="100000" /> <!-- crystal coin -->
+		<item id="26029" countmax="14" chance="32653" /> <!-- ultimate mana potion -->
+		<item id="8473" countmax="14" chance="30612" /> <!-- ultimate health potion -->
+		<item id="7443" countmax="5" chance="24490" /> <!-- bullseye potion -->
+		<item id="7439" countmax="5" chance="22449" /> <!-- berserk potion -->
+		<item id="7440" countmax="5" chance="18367" /> <!-- mastermind potion -->
+		<item id="36413" chance="8322" /> <!-- royal almandine -->
+		<item id="36328" chance="7322" /> <!-- raw watermelon tourmaline -->
+		<item id="34699" chance="6122" /> <!-- giant amethyst -->
+		<item id="34697" chance="4082" /> <!-- giant ruby -->
+		<item id="34698" chance="4082" /> <!-- giant emerald -->
+		<item id="36446" chance="2041" /> <!-- giant sapphire -->
+		<item id="36210" chance="2041" /> <!-- giant topaz -->
+		<item id="36211" chance="2450" /> <!-- amber with a bug -->
+		<item id="36212" chance="2150" /> <!-- amber with a dragonfly -->
+		<item id="38608" chance="100" /> <!-- arboreal tome -->
+		<item id="38607" chance="100" /> <!-- arboreal crown -->
+		<item id="38601" chance="100" /> <!-- 39147 -->
+		<item id="38602" chance="100" /> <!-- 39148 -->
+		<item id="38603" chance="100" /> <!-- alicorn headguard -->
+		<item id="38604" chance="100" /> <!-- alicorn quiver -->
+		<item id="38605" chance="100" /> <!-- arcanomancer regalia -->
+		<item id="38606" chance="100" /> <!-- arcanomancer folio -->
+		<item id="38620" chance="100" /> <!-- 39183 -->
+		<item id="38623" chance="100" /> <!-- 39186 -->
+		<item id="38617" chance="100" /> <!-- 39180 -->
+		<item id="38614" chance="100" /> <!-- 39177 -->
+	</loot>
+</monster>

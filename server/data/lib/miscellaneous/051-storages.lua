@@ -1135,6 +1135,89 @@ Storage = {
 		WallCracked = 63174,
 		ThawingTimer = 63175
 	},
+	TheOrderOfTheCobra = {
+		Questline = 63200,
+		GaffirKilled = 63201,
+		CustodianKilled = 63202,
+		QuaidKilled = 63203,
+		ScarlettKilled = 63204,
+		ScarlettTimer = 63205,
+		FireWall = 63206
+	},
+	TheOrderOfTheLion = {
+		Questline = 63220,
+		DrumeTimer = 63221,
+		DrumeKilled = 63222,
+		AccessEastSide = 63223,
+		AccessSouthernSide = 63224,
+		AccessDoor = 63225
+	},
+	SoulWar = {
+		Questline = 63240,
+		TeleportAccess = 63241,
+		TaintCount = 63242,
+		FirstTaintTime = 63243,
+		MaliceKilled = 63244,
+		HatredKilled = 63245,
+		SpiteKilled = 63246,
+		CrueltyKilled = 63247,
+		GreedKilled = 63248,
+		MegalomaniaKilled = 63249,
+		MegalomaniaKills = 63250,
+		FinalReward = 63251,
+		RevenantOutfit = 63252,
+		HazardousPhantomKills = 63253,
+		CrueltyFloorAccess = 63254,
+		PulsatingEnergyCount = 63255,
+		ApparitionDruid = 63256,
+		ApparitionKnight = 63257,
+		ApparitionPaladin = 63258,
+		ApparitionSorcerer = 63259,
+		RottenShrinesMask = 63260,
+		CondRemorseCount = 63261,
+		SpiteFireCooldown = 63262,
+		GreedyMawCooldown = 63263,
+		CleansedSanityCooldown = 63264,
+		TimerMalice = 63265,
+		TimerHatred = 63266,
+		TimerSpite = 63267,
+		TimerCruelty = 63268,
+		TimerGreed = 63269,
+		TimerMegalomania = 63270
+	},
+	TooHotToHandle = {
+		Questline = 63280,
+		BrainstealerKilled = 63281,
+		BrainstealerTimer = 63282
+	},
+	Marapur = {
+		Questline = 63290,
+		TimiraKilled = 63291,
+		TimiraTimer = 63292
+	},
+	RottenBlood = {
+		Questline = 63300,
+		Access = 63301,
+		Taints = 63302,
+		MurcionKilled = 63303,
+		MurcionTimer = 63304,
+		ChagorzKilled = 63305,
+		ChagorzTimer = 63306,
+		IchgahalKilled = 63307,
+		IchgahalTimer = 63308,
+		VemiathKilled = 63309,
+		VemiathTimer = 63310,
+		BakragoreKilled = 63311,
+		BakragoreTimer = 63312
+	},
+	PrimalOrdeal = {
+		Questline = 63320,
+		MagmaBubbleKilled = 63321,
+		MagmaBubbleTimer = 63322,
+		PrimalMenaceKilled = 63323,
+		PrimalMenaceTimer = 63324,
+		PrimalRewardClaimed = 63325
+	},
 	HeartOfDestruction = {
 		TheHungerTimer = 63125,
 		TheRageTimer = 63126,
@@ -1156,6 +1239,23 @@ Storage = {
 }
 
 GlobalStorage = {
+  TheOrderOfTheCobra = {
+    UglyMonster = 566200,
+    CobraFlask = 566201
+  },
+  TheOrderOfTheLion = {
+    TotalLionCommanders = 566202,
+    TotalUsurperCommanders = 566203,
+    DrumeActive = 566204
+  },
+  SoulWar = {
+    CrueltyDefenseDrain = 566210,
+    BurningHatredTime = 566211,
+    MegalomaniaEmpowered = 566212,
+    Raid1Active = 566213,
+    Raid2Active = 566214,
+    Raid3Active = 566215
+  },
   FaunWorldChange = 48814,
   FuryGates = 100,
   TheirMastersVoice = {

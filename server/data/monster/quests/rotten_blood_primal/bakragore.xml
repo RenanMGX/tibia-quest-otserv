@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Bakragore" nameDescription="Bakragore" race="undead" experience="15000000" speed="500" manacost="0" script="boss.lua">
+	<health now="660000" max="660000" />
+	<look type="1227" corpse="39175" />
+	<targetchange interval="10000" chance="20" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="98" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote4BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-3000" />
+		<attack name="ice" interval="3000" chance="35" range="7" radius="7" target="1" min="-900" max="-1100">
+			<attribute key="shootEffect" value="ice" />
+			<attribute key="areaEffect" value="giantice" />
+		</attack>
+		<attack name="death" interval="2000" chance="13" length="8" spread="0" target="0" min="-100" max="-1000">
+			<attribute key="areaEffect" value="blacksmoke" />
+		</attack>
+		<attack name="fire" interval="3000" chance="30" length="8" spread="0" target="0" min="-1000" max="-2000">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="ice" interval="2000" chance="30" range="7" radius="3" target="1" min="-950" max="-2400">
+			<attribute key="shootEffect" value="ice" />
+			<attribute key="areaEffect" value="icearea" />
+		</attack>
+		<attack name="death" interval="2000" chance="10" length="8" spread="0" target="0" min="-1000" max="-2500">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="135" defense="135">
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="15" />
+		<element earthPercent="15" />
+		<element firePercent="15" />
+		<element icePercent="15" />
+		<element holyPercent="15" />
+		<element deathPercent="15" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Light ... darkens!" />
+		<voice sentence="Light .. the ... darkness!" />
+		<voice sentence="Darkness ... is ... light!" />
+		<voice sentence="WILL ... PUNISH ... YOU!" />
+		<voice sentence="RAAAR!" />
+	</voices>
+	<loot>
+		<item id="2160" countmax="165" chance="8938" /> <!-- crystal coin -->
+		<item id="26029" countmax="198" chance="11433" /> <!-- ultimate mana potion -->
+		<item id="34699" countmax="4" chance="10570" /> <!-- giant amethyst -->
+		<item id="36210" countmax="6" chance="10570" /> <!-- giant topaz -->
+		<item id="26030" countmax="45" chance="11433" /> <!-- ultimate spirit potion -->
+		<item id="34697" chance="10570" /> <!-- giant ruby -->
+		<item id="36446" chance="10570" /> <!-- giant sapphire -->
+		<item id="7440" countmax="23" chance="10938" /> <!-- mastermind potion -->
+		<item id="2156" countmax="3" chance="10570" /> <!-- 3039 -->
+		<item id="2153" countmax="8" chance="10970" /> <!-- violet gem -->
+		<item id="2154" countmax="9" chance="10970" /> <!-- yellow gem -->
+		<item id="39170" chance="360" /> <!-- 43895 -->
+		<item id="39143" chance="50000" /> <!-- darklight heart -->
+		<item id="39144" chance="50000" /> <!-- tainted heart -->
+		<item id="39170" chance="2000" /> <!-- bag you covet -->
+	</loot>
+</monster>

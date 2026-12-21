@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Altar" script="Altar.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look typeex="39134" />
+	<parameters>
+		<parameter key="message_greet" value="Kneel before the sacrificial altar. Say {kneel} to make an {offer}." />
+	</parameters>
+</npc>

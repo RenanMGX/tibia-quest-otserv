@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Corrupt Naga" nameDescription="a corrupt naga" race="blood" experience="4380" speed="364" manacost="0">
+	<health now="5990" max="5990" />
+	<look type="1172" head="86" body="57" legs="75" feet="94" addons="3" corpse="38340" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="physical" interval="2000" chance="100" target="1" min="-120" max="-340" />
+		<attack name="physical" interval="2500" chance="30" range="3" target="1" min="-320" max="-430">
+			<attribute key="areaEffect" value="yellowsmoke" />
+		</attack>
+		<attack name="death" interval="3000" chance="35" range="7" min="-360" max="-415">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="lifedrain" interval="3500" chance="35" radius="4" target="0" min="-360" max="-386">
+			<attribute key="areaEffect" value="redspark" />
+		</attack>
+	</attacks>
+	<defenses armor="0" defense="110" />
+	<elements>
+		<element energyPercent="10" />
+		<element firePercent="25" />
+	</elements>
+	<loot>
+		<item id="38390" chance="17720" /> <!-- corrupt naga scales -->
+	</loot>
+</monster>

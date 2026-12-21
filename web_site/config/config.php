@@ -178,9 +178,9 @@ MEIO DE PAGAMENTO DESATIVADO
 # Se��es Shop Gesior Premium
 $config['site']['shop_categories'] = array(
 	#ITEMS VIPS
-	"Items Vips" => array("id" => 1, "description" => "Armas Umbral Master, reliquias lendarias e equipamentos exclusivos de alto prestigio.", "new" => 1, "enabled" => true),
+	"Items Vips" => array("id" => 1, "description" => "Sets Soul War (Lv 400), Primal, Sanguine & Grand Sanguine (Lv 500-600), Bags lendarias e Umbral Master.", "new" => 1, "enabled" => true),
 	#ITEMS NORMAIS
-	"Itens" => array("id" => 2, "description" => "Sets Endgame e armas top-tier para dominar qualquer hunt.", "new" => 0, "enabled" => true),
+	"Itens" => array("id" => 2, "description" => "Sets Cobra, Lion, Eldritch & Gilded e Naga (Lv 220-300), alem de sets e armas top-tier para hunt.", "new" => 1, "enabled" => true),
 	#UTILITARIOS
 	"Utilitarios" => array("id" => 3, "description" => "Boost +30% XP, Stamina Full 42h, Removedor de Red/Black Skull, Blessings e kits de guerra.", "new" => 1, "enabled" => true),
 	#Montarias

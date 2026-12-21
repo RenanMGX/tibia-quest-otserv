@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Undertaker" nameDescription="an undertaker" race="venom" experience="13543" speed="410" manacost="0">
+	<health now="20100" max="20100" />
+	<look type="1185" head="85" body="1" legs="85" feet="105" addons="3" corpse="38678" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1200" />
+		<attack name="death" interval="4500" chance="47" radius="4" target="1" min="-800" max="-1150">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="earth" interval="3650" chance="30" radius="2" target="1" min="-600" max="-950">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="death" interval="3000" chance="25" range="4" radius="3" min="-775" max="-900">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="earth" interval="5000" chance="40" range="1" radius="1" target="1" min="-1500" max="-2000">
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+		<attack name="earth" interval="2000" chance="5" length="6" spread="3" min="-300" max="-700">
+			<attribute key="areaEffect" value="smallplants" />
+		</attack>
+	</attacks>
+	<defenses armor="77" defense="110" />
+	<elements>
+		<element physicalPercent="-15" />
+		<element energyPercent="-10" />
+		<element earthPercent="10" />
+		<element holyPercent="-5" />
+		<element deathPercent="40" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Hizzzzz!" />
+	</voices>
+	<loot>
+		<item id="8472" countmax="3" chance="30660" /> <!-- Great Spirit Potion -->
+		<item id="38735" chance="25740" /> <!-- Undertaker Fangs -->
+		<item id="2160" countmax="3" chance="15100" /> <!-- Crystal Coin -->
+		<item id="5879" chance="3520" /> <!-- Spider Silk -->
+		<item id="7886" chance="3390" /> <!-- Terra Boots -->
+		<item id="18413" chance="1840" /> <!-- Blue Crystal Shard -->
+		<item id="7383" chance="1650" /> <!-- Relic Sword -->
+		<item id="7885" chance="1640" /> <!-- Terra Legs -->
+		<item id="2185" chance="1400" /> <!-- Necrotic Rod -->
+		<item id="29003" chance="1240" /> <!-- Butterfly Ring -->
+		<item id="8922" chance="960" /> <!-- Wand of Voodoo -->
+		<item id="2153" chance="850" /> <!-- Violet Gem -->
+	</loot>
+</monster>

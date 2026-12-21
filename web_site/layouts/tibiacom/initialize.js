@@ -96,7 +96,7 @@ function LoadMenu()
     activeMenuIcon.style.visibility = "visible";
   }
   if(self.name.lastIndexOf("&") == -1) {
-    self.name = "news=1&account=0&community=0&library=0&forum=0&shops=0&";
+    self.name = "news=1&account=0&community=0&library=0&events=0&forum=0&shops=0&";
   }
   FillMenuArray();
   InitializeMenu();
@@ -125,17 +125,23 @@ function FillMenuArray()
 function InitializeMenu()
 {
   for(menuItemName in menu[0]) {
+    var sub = document.getElementById(menuItemName+"_Submenu");
+    var lights = document.getElementById(menuItemName+"_Lights");
+    var ext = document.getElementById(menuItemName+"_Extend");
+    if (!sub) {
+      continue;
+    }
     if(menu[0][menuItemName] == "0") {
-      document.getElementById(menuItemName+"_Submenu").style.visibility = "hidden";
-      document.getElementById(menuItemName+"_Submenu").style.display = "none";
-      document.getElementById(menuItemName+"_Lights").style.visibility = "visible";
-      document.getElementById(menuItemName+"_Extend").style.backgroundImage = "url(" + IMAGES + "/general/plus.gif)";
+      sub.style.visibility = "hidden";
+      sub.style.display = "none";
+      if (lights) lights.style.visibility = "visible";
+      if (ext) ext.style.backgroundImage = "url(" + IMAGES + "/general/plus.gif)";
     }
     else {
-      document.getElementById(menuItemName+"_Submenu").style.visibility = "visible";
-      document.getElementById(menuItemName+"_Submenu").style.display = "block";
-      document.getElementById(menuItemName+"_Lights").style.visibility = "hidden";
-      document.getElementById(menuItemName+"_Extend").style.backgroundImage = "url(" + IMAGES + "/general/minus.gif)";
+      sub.style.visibility = "visible";
+      sub.style.display = "block";
+      if (lights) lights.style.visibility = "hidden";
+      if (ext) ext.style.backgroundImage = "url(" + IMAGES + "/general/minus.gif)";
     }
   }
 }
@@ -190,10 +196,16 @@ function MouseOutMenuItem(source)
 }
 function MouseOverSubmenuItem(source)
 {
+  if (source && source.className && source.className.indexOf("quick-nav-1412") !== -1) {
+    return;
+  }
   source.style.backgroundColor = "#14433F";
 }
 function MouseOutSubmenuItem(source)
 {
+  if (source && source.className && source.className.indexOf("quick-nav-1412") !== -1) {
+    return;
+  }
   source.style.backgroundColor = "#0D2E2B";
 }
 

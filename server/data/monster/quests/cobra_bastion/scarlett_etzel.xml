@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Scarlett Etzel" nameDescription="Scarlett Etzel" race="blood" experience="20000" speed="240" manacost="0" script="boss.lua">
+	<health now="30000" max="30000" />
+	<look type="1129" corpse="36110" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+		<flag hidehealth="0" />
+		<flag hostile="1" />
+	</flags>
+	<script>
+		<event name="ScarlettThink" />
+		<event name="ScarlettHealth" />
+		<event name="ScarlettDeath" />
+		<event name="GraveDangerKill" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1200" />
+		<attack name="death" interval="2000" chance="16" range="7" target="1" min="-400" max="-600">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="holy" interval="2000" chance="13" length="7" spread="0" min="-450" max="-640">
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+		<attack name="earth" interval="2000" chance="15" radius="5" target="0" min="-480" max="-800">
+			<attribute key="areaEffect" value="explosion" />
+		</attack>
+	</attacks>
+	<defenses armor="88" defense="88" />
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Galthen... is that you? " />
+		<voice sentence=" Where... have you been all that time? " />
+		<voice sentence=" What...? How dare you? Give me that back! " />
+		<voice sentence=" Aaaaaaah!!!" />
+	</voices>
+	<loot>
+		<item id="26191" chance="100000" /> <!-- energy bar -->
+		<item id="2152" countmax="9" chance="87000" /> <!-- platinum coin -->
+		<item id="2155" chance="85000" /> <!-- green gem -->
+		<item id="26031" countmax="14" chance="53700" /> <!-- supreme health potion -->
+		<item id="26029" countmax="20" chance="48150" /> <!-- ultimate mana potion -->
+		<item id="2156" chance="42500" /> <!-- 3039 -->
+		<item id="26030" countmax="6" chance="34000" /> <!-- ultimate spirit potion -->
+		<item id="2154" countmax="2" chance="29600" /> <!-- yellow gem -->
+		<item id="29059" countmax="100" chance="26600" /> <!-- royal star -->
+		<item id="7632" chance="24000" /> <!-- 281 -->
+		<item id="7439" countmax="10" chance="20300" /> <!-- berserk potion -->
+		<item id="2158" countmax="2" chance="18500" /> <!-- blue gem -->
+		<item id="7443" countmax="10" chance="18500" /> <!-- bullseye potion -->
+		<item id="7899" chance="16600" /> <!-- magma coat -->
+		<item id="2181" chance="1100" /> <!-- terra rod -->
+		<item id="2160" chance="9200" /> <!-- crystal coin -->
+		<item id="2153" chance="9000" /> <!-- violet gem -->
+		<item id="7885" chance="8500" /> <!-- terra legs -->
+		<item id="7903" chance="7400" /> <!-- terra hood -->
+		<item id="7884" chance="7250" /> <!-- terra mantle -->
+		<item id="7890" chance="5500" /> <!-- magma amulet -->
+		<item id="25172" countmax="4" chance="6000" /> <!-- silver token -->
+		<item id="9971" chance="5000" /> <!-- gold ingot -->
+		<item id="7887" chance="4800" /> <!-- terra amulet -->
+		<item id="36446" chance="4800" /> <!-- giant sapphire -->
+		<item id="7900" chance="3700" /> <!-- magma monocle -->
+		<item id="36452" chance="700" /> <!-- cobra club -->
+		<item id="36453" chance="600" /> <!-- cobra axe -->
+		<item id="36450" chance="600" /> <!-- cobra crossbow -->
+		<item id="36454" chance="400" /> <!-- cobra hood -->
+		<item id="36457" chance="650" /> <!-- cobra rod -->
+		<item id="36455" chance="650" /> <!-- cobra sword -->
+		<item id="36456" chance="650" /> <!-- cobra wand -->
+		<item id="36136" chance="350" /> <!-- cobra amulet -->
+	</loot>
+</monster>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Shrieking Cry-Stal" nameDescription="a shrieking cry-stal" race="energy" experience="13560" speed="414" manacost="0">
+	<health now="20650" max="20650" />
+	<look type="1194" head="85" body="1" legs="85" feet="105" addons="3" corpse="38714" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="3" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-400" />
+		<attack name="energy" interval="5000" chance="47" range="6" min="-650" max="-900">
+			<attribute key="shootEffect" value="energyball" />
+		</attack>
+		<attack name="death" interval="3500" chance="30" radius="6" target="0" min="-500" max="-700">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="energy" interval="2000" chance="20" range="3" radius="3" min="-425" max="-550">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="energy" interval="3000" chance="30" length="5" spread="2" target="0" min="-700" max="-1000" />
+		<attack name="death" interval="2000" chance="1" range="7" radius="3" min="-300" max="-700">
+			<attribute key="areaEffect" value="blacksmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="95" defense="110" />
+	<elements>
+		<element physicalPercent="20" />
+		<element energyPercent="10" />
+		<element earthPercent="-5" />
+		<element firePercent="5" />
+		<element icePercent="5" />
+		<element holyPercent="100" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="La-la-la..AAAHHHH!!!" />
+		<voice sentence="SCREEECH..." yell="1" />
+	</voices>
+	<loot>
+		<item id="2160" countmax="2" chance="23440" /> <!-- Crystal Coin -->
+		<item id="8472" chance="20760" /> <!-- Great Spirit Potion -->
+		<item id="38747" countmax="2" chance="12560" /> <!-- Cry-Stal -->
+		<item id="2145" countmax="3" chance="6020" /> <!-- Small Diamond -->
+		<item id="18421" chance="4290" /> <!-- Green Crystal Fragment -->
+		<item id="7886" chance="4290" /> <!-- Terra Boots -->
+		<item id="2200" chance="2270" /> <!-- Protection Amulet -->
+		<item id="2153" chance="1250" /> <!-- Violet Gem -->
+		<item id="2179" chance="600" /> <!-- Gold Ring -->
+		<item id="2155" chance="420" /> <!-- Green Gem -->
+		<item id="2123" chance="210" /> <!-- Ring of the Sky -->
+	</loot>
+</monster>

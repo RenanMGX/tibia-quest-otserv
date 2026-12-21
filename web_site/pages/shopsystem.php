@@ -117,7 +117,7 @@ if ($logged) {
 
 <script type="text/javascript">
 	var g_Services = [3,4,5,6,7,8];
-	var IMAGES = "./layouts/tibiacom/images/";
+	var SHOP_IMAGES = (typeof IMAGES === "string" && IMAGES ? IMAGES.replace(/\/+$/, "") : "./layouts/tibiacom/images") + "/";
 	var g_PaymentMethodCategories = {"1":1};
 	var g_Prices = {"120":{"11":"30.00 BRL","21":"30.00 BRL","22":"30.00 BRL","31":"30.00 BRL","32":"30.00 BRL","33":"30.00 BRL","40":"30.00 BRL"},"121":{"11":"79.00 BRL","21":"79.00 BRL","22":"79.00 BRL","31":"79.00 BRL","32":"79.00 BRL","33":"79.00 BRL","40":"79.00 BRL"},"122":{"11":"141.00 BRL","21":"141.00 BRL","22":"141.00 BRL","31":"141.00 BRL","32":"141.00 BRL","33":"141.00 BRL","40":"141.00 BRL"},"123":{"11":"246.00 BRL","21":"246.00 BRL","22":"246.00 BRL","31":"246.00 BRL","32":"246.00 BRL","33":"246.00 BRL","40":"246.00 BRL"}};
 	var g_QF_Mounts_ServiceCategoryID = 15;
@@ -205,7 +205,7 @@ if ($logged) {
 			}
 		}
 		$(\'.ServiceID_Icon_Selected\').css(\'background-image\', \'\');
-		$(\'#ServiceID_Icon_Selected_\' + a_ServiceID).css(\'background-image\', \'url(\' + IMAGES + \'payment/serviceid_icon_selected.png)\');
+		$(\'#ServiceID_Icon_Selected_\' + a_ServiceID).css(\'background-image\', \'url(\' + SHOP_IMAGES + \'payment/serviceid_icon_selected.png)\');
 
 		var card = document.getElementById("ServiceID_Icon_Container_" + a_ServiceID);
 		var nameEl = document.getElementById("ShopStep1SelectedName");
@@ -249,14 +249,14 @@ if ($logged) {
 		}
 		// activate and mark the selected icon
 		$(\'.PMCID_Icon_Selected\').css(\'background-image\', \'\');
-		$(\'#PMCID_Icon_Selected_\' + a_PaymentMethodID).css(\'background-image\', url(\'https://cdn.awsli.com.br/307/307092/arquivos/serviceid_icon_selected.png\'));
+		$(\'#PMCID_Icon_Selected_\' + a_PaymentMethodID).css(\'background-image\', \'url(\' + SHOP_IMAGES + \'payment/pmcid_icon_selected.png)\');
 		return;
 	}
 	
 	// mouse over effect for payment methods
 	function MouseOverPMCID(a_PMCID)
 	{
-		$(\'#PMCID_Icon_Over_\' + a_PMCID).css(\'background-image\', \'url(\' + IMAGES + \'payment/pmcid_icon_over.png)\');
+		$(\'#PMCID_Icon_Over_\' + a_PMCID).css(\'background-image\', \'url(\' + SHOP_IMAGES + \'payment/pmcid_icon_over.png)\');
 	}
 	
 	// mouse out effect for payment methods
@@ -268,7 +268,7 @@ if ($logged) {
 	// mouse over effect for products
 	function MouseOverServiceID(a_ServiceID, a_ServiceCategoryID)
 	{
-		$(\'#ServiceID_Icon_Over_\' + a_ServiceID).css(\'background-image\', \'url(\' + IMAGES + \'payment/serviceid_icon_over.png)\');
+		$(\'#ServiceID_Icon_Over_\' + a_ServiceID).css(\'background-image\', \'url(\' + SHOP_IMAGES + \'payment/serviceid_icon_over.png)\');
 		if (a_ServiceCategoryID == g_QF_Mounts_ServiceCategoryID || a_ServiceCategoryID == g_QF_Outfits_ServiceCategoryID) {
 			$(\'#ServiceID_Icon_Animation_1_\' + a_ServiceID).show();
 			$(\'#ServiceID_Icon_New_\' + a_ServiceID).hide();
@@ -449,10 +449,12 @@ if ($logged) {
                     $main_content .= '<div class="RibbonNewProduct" style="background-image: url(' . $layout_name . '/images/payment/ribbon-new-product.png);"></div>';
                 }
 
+                $animRelPath = $layout_name . '/images/payment/serviceid' . $item['id'] . '_animation_1.gif';
+                $animStyle = is_file($animRelPath) ? ' style="background-image: url(' . $animRelPath . ');"' : '';
                 $main_content .= '
 																					<div class="ServiceID_Icon_Selected" id="ServiceID_Icon_Selected_' . $item['id'] . '"></div>     
 																					
-																					<div class="ServiceID_Icon_Over" id="ServiceID_Icon_Over_' . $item['id'] . '"></div><div class="ServiceID_Icon_Animation_1" id="ServiceID_Icon_Animation_1' . $item['id'] . '" style="background-image: url(' . $layout_name . '/images/payment/serviceid' . $item['id'] . '_animation_1.gif);"></div> 
+																					<div class="ServiceID_Icon_Over" id="ServiceID_Icon_Over_' . $item['id'] . '"></div><div class="ServiceID_Icon_Animation_1" id="ServiceID_Icon_Animation_1_' . $item['id'] . '"' . $animStyle . '></div> 
 																					
 																					<label for="ServiceID_' . $item['id'] . '">
 																						<div class="ServiceIDLabelContainer">  
@@ -461,7 +463,7 @@ if ($logged) {
 																							</div>
 																						</div>
 																						<div class="ServiceIDPriceContainer">
-																						<span class="ServiceIDPrice" id="PD_' . $item['id'] . '">' . $item['points'] . ' TP$</div>
+																						<span class="ServiceIDPrice" id="PD_' . $item['id'] . '">' . $item['points'] . ' TP$</span></div>
 																					</label>    
 																				</div>  
 																				</div>
@@ -579,14 +581,14 @@ if ($logged) {
 																				<div class="PMCID_Icon_Over" id="PMCID_Icon_Over_1"></div>
 																				<span style="position: absolute; left: 125px; top: 53px; z-index: 99;">
 																					<span style="margin-left: 5px; position: absolute; margin-top: 2px;">
-																						<a href="../common/help.php?subtopic=Field-PaymentMethodCategory-Option-1" target="_blank">
+																						<a href="javascript:void(0)" onclick="return false;">
 																							<span class="HelperDivIndicator" onmouseover="ActivateHelperDiv($(this), \'Information:\', \'Your Points, go to buy points to donate and get more if you need.\', \'\');" onmouseout="$(\'#HelperDivContainer\').hide();">
 																								<img style="border:0px;" src="' . $layout_name . '/images/global/content/info.gif">
 																							</span>
 																						</a>
 																					</span>
 																				</span>
-																				<img class="PMCID_CP_Icon" src="' . $layout_name . '/images/payment/paymentmethodcategory11.gif">
+																				<img class="PMCID_CP_Icon" src="images/items/24774.gif" alt="Tibia Points">
 																				<div class="PMCID_CP_Label">
 																					<input type="radio" id="PMCID_1" name="PMCID" value="1" style="display: none;" checked>
 																					<label for="PMCID_1">Your points <br/>  Balance: ' . $account_logged->getCustomField("premium_points") . ' TP$</label>
@@ -949,7 +951,6 @@ if ($logged) {
 			</form>
 		</div>
 	</div>
-	<!--script type="text/javascript" src="templates/js/utils.js"></script-->
 </div>';
     }
 
@@ -1110,7 +1111,7 @@ if ($logged) {
 											<td colspan="2">
 												<input type="checkbox" name="order_contract" value="1" id="AgreementsCheckbox" required> 
 												<span>
-													<label for="AgreementsCheckbox">I have read and I agree to the <a href="?subtopic=legaldocuments" target="_blank">Extended Tibia Service Agreement</a>.</label>
+													<label for="AgreementsCheckbox">I have read and I agree to the <a href="?subtopic=tibiarules" target="_blank">Server Rules &amp; Shop Terms</a>.</label>
 												</span>
 											</td>
 										</tr> 
@@ -1172,7 +1173,6 @@ if ($logged) {
 			</form>
 		</div>
 	</div>
-	<script type="text/javascript" src="templates/js/utils.js"></script>
 </div>';
     }
 
@@ -1526,7 +1526,6 @@ if ($logged) {
 			</form>
 		</div>
 	</div>
-	<script type="text/javascript" src="templates/js/utils.js"></script>
 </div>';
     }
 
@@ -1542,7 +1541,7 @@ $(\'.ServiceIDLabel > input\').hide();
 
 
 <div id="HelperDivContainer" style="background-image: url(./layouts/tibiacom/images/content/scroll.gif);">
-    <div class="HelperDivArrow" style="background-image: url(./layouts/tibiacom/images/content/helper-div-arrow.png);"></div>
+    <div class="HelperDivArrow" style="background-image: url(./layouts/tibiacom/images/global/content/helper-div-arrow.png);"></div>
     <div id="HelperDivHeadline"></div>
     <div id="HelperDivText"></div>
     <center>

@@ -40,6 +40,66 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-21-loja-sets-endgame',
+			'date' => '2026-12-21',
+			'category' => 'balanceamento',
+			'featured_home' => false,
+			'title' => 'Loja Premium Atualizada: Sets Cobra, Lion, Eldritch, Naga, Soul War, Primal & Sanguine',
+			'summary' => 'A Loja do Site (?subtopic=shopsystem) recebeu 112 novos itens oficiais das novas expansões nas categorias Itens (Lv 200–300) e Items Vips (Lv 400–600), incluindo armas Sanguine/Grand Sanguine e Bags lendárias com sprites exclusivos.',
+			'sprites' => array(
+				array('id' => 36454, 'label' => 'Cobra Hood'),
+				array('id' => 36368, 'label' => 'Lion Plate'),
+				array('id' => 37398, 'label' => 'Gilded Eldritch Claymore'),
+				array('id' => 38321, 'label' => 'Dawnfire Sherwani'),
+				array('id' => 37049, 'label' => 'Bag You Desire'),
+				array('id' => 38601, 'label' => 'Spiritthorn Armor'),
+				array('id' => 38768, 'label' => 'Primal Bag'),
+				array('id' => 39152, 'label' => 'Grand Sanguine Razor'),
+				array('id' => 39159, 'label' => 'Grand Sanguine Bow'),
+				array('id' => 39170, 'label' => 'Bag You Covet'),
+			),
+			'highlights' => array(
+				'Categoria Itens (Lv 200–300): Sets completos Cobra, Lion, Eldritch & Gilded Eldritch e Naga (incluindo Enchanted Turtle Amulet).',
+				'Categoria Items Vips (Lv 400–600): Sets Soul War, Primal Ordeal (Spiritthorn, Alicorn, Arcanomancer, Arboreal + Anéis Carregados) e Sanguine / Grand Sanguine.',
+				'Bags Lendárias na Vitrine: Eldritch Casket, Bag You Desire, Primal Bag e Bag You Covet disponíveis com entrega automática na Inbox.'
+			),
+			'links' => array(
+				array('label' => 'Abrir Loja Premium', 'href' => '?subtopic=shopsystem'),
+			),
+		),
+		array(
+			'id' => '2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood',
+			'date' => '2026-12-21',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Mega Expansão End-Game: Cobra, Lion, Soul War, Eldritch, Naga, Gnomprona (Primal) & Rotten Blood (Sanguine)',
+			'summary' => 'Chegaram 7 grandes expansões oficiais completas ao servidor com mapas, sprites, NPCs, monstros, bosses e equipamentos fiéis ao TibiaWiki: Cobra Bastion, Lion Sanctum, Soul War (Goshnar & Taints), Warzones 7–9 (Brainstealer), Marapur & Templo Naga (Timira), Gnomprona (Primal Ordeal) e Rotten Blood (Bakragore & Sanguine/Grand Sanguine). Client atualizado para v1.1.8.',
+			'images' => array(
+				array(
+					'src' => './images/updates/endgame_expansions_showcase.jpg',
+					'alt' => 'Expansões End-Game: Soul War, Gnomprona e Rotten Blood',
+					'caption' => 'Novas regiões, bosses e equipamentos end-game (Lv 250–600) integrados ao mapa e client v1.1.8'
+				),
+				array(
+					'src' => './images/Reward.png',
+					'alt' => 'Recompensas oficiais Bag You Desire, Eldritch Casket, Primal Bag e Bag You Covet',
+					'caption' => 'Bags de recompensa (Bag You Desire, Eldritch Casket, Primal Bag e Bag You Covet) com itens oficiais'
+				),
+			),
+			'highlights' => array(
+				'Cobra Bastion & Lion Sanctum (Lv 220–270): novos acessos e barco de Bounac (John), Scarlet Etzel e Drume com Reward Chest, além dos sets Cobra e Lion completos.',
+				'The Soul War (Lv 250+ / Set Lv 400): Flickering Soul em Zarganash, 5 zonas de caça e Goshnar bosses (Malice, Hatred, Spite, Cruelty, Greed e Megalomania), comando !checktaint, mount Phantasmal Jade, outfit Revenant e Bag You Desire com Soul Set completo.',
+				'Too Hot to Handle & Within the Tides (Lv 250–300): Warzones 7–9 com The Brainstealer e Eldritch Casket (Set Eldritch + versões Gilded), além de Marapur (acesso de tapete mágico e barco com Ziyad), Templo Naga e Timira the Many-Headed (Set Naga + Enchanted Turtle Amulet).',
+				'Primal Ordeal — Gnomprona (Set Lv 400): viagem de barco a vapor por Brodrosch (Kazordoon) ou Gurbasch (Cormaya), carrinhos pelos jardins vulcânicos, Magma Bubble (Fire-Fighter Outfit) e The Primal Menace (mount Noxious Ripptor + Primal Bag com Spiritthorn, Alicorn, Arcanomancer e Arboreal).',
+				'Rotten Blood — Bakragore (Set Lv 500–600): acesso com Bloodshade, os 4 santuários de bosses (Murcion, Chagorz, Ichgahal e Vemiath), sistema de 4 Taints para desafiar Bakragore (Decaying Defender Outfit), Altar de corações e Bag You Covet com itens Sanguine e Grand Sanguine.'
+			),
+			'links' => array(
+				array('label' => 'Tasks Diárias & Bosses', 'href' => '?subtopic=tasks'),
+				array('label' => 'Download & Client v1.1.8', 'href' => '?subtopic=downloads'),
+				array('label' => 'Comandos do Servidor', 'href' => '?subtopic=help_commands'),
+			),
+		),
+		array(
 			'id' => '2026-12-21-ordem-do-falcao-bosses-endgame',
 			'date' => '2026-12-21',
 			'category' => 'expansao',

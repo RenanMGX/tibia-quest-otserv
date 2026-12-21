@@ -240,4 +240,44 @@
 	<event type="death" name="OberonDeath" script="falcon/falcon_events.lua" />
 	<event type="think" name="OberonThink" script="falcon/falcon_events.lua" />
 	<event type="healthchange" name="OberonImmunity" script="falcon/falcon_events.lua" />
+	<!-- === LOTE 1: COBRA & LION === -->
+	<event type="think" name="ScarlettThink" script="lote1/lote1_events.lua" />
+	<event type="healthchange" name="ScarlettHealth" script="lote1/lote1_events.lua" />
+	<event type="death" name="ScarlettDeath" script="lote1/lote1_events.lua" />
+	<event type="death" name="GraveDangerKill" script="lote1/lote1_events.lua" />
+	<event type="healthchange" name="UglyMonsterSpawn" script="lote1/lote1_events.lua" />
+	<event type="death" name="UglyMonsterCleanup" script="lote1/lote1_events.lua" />
+	<event type="death" name="UglyMonsterDeath" script="lote1/lote1_events.lua" />
+	<event type="healthchange" name="UglyMonsterDrop" script="lote1/lote1_events.lua" />
+	<event type="healthchange" name="KesarImmortal" script="lote1/lote1_events.lua" />
+	<event type="preparedeath" name="LionCommanderDeath" script="lote1/lote1_events.lua" />
+	<event type="preparedeath" name="UsurperCommanderDeath" script="lote1/lote1_events.lua" />
+	<event type="death" name="DrumeDeath" script="lote1/lote1_events.lua" />
+	<!-- === END LOTE 1 === -->
+	<!-- === LOTE 2: SOUL WAR EVENTS === -->
+	<event type="login" name="SoulWarLogin" script="lote2/soul_war_events.lua" />
+	<event type="kill" name="SoulWarTaintKill" script="lote2/soul_war_events.lua" />
+	<event type="healthchange" name="SoulWarTaintHealth" script="lote2/soul_war_events.lua" />
+	<event type="think" name="BurningChangeForm" script="lote2/soul_war_events.lua" />
+	<event type="healthchange" name="CloakOfTerrorHealthLoss" script="lote2/soul_war_events.lua" />
+	<event type="preparedeath" name="FourthTaintBossesPrepareDeath" script="lote2/soul_war_events.lua" />
+	<event type="healthchange" name="GoshnarsMaliceReflection" script="lote2/soul_war_events.lua" />
+	<event type="healthchange" name="GoshnarsCrueltyBuff" script="lote2/soul_war_events.lua" />
+	<event type="healthchange" name="GoshnarsHatredBuff" script="lote2/soul_war_events.lua" />
+	<event type="death" name="GreedMonsterDeath" script="lote2/soul_war_events.lua" />
+	<event type="death" name="HazardousPhantomDeath" script="lote2/soul_war_events.lua" />
+	<event type="death" name="MegalomaniaDeath" script="lote2/soul_war_events.lua" />
+	<event type="death" name="MirroredNightmareBossAccess" script="lote2/soul_war_events.lua" />
+	<event type="death" name="NecromanticFocusDeath" script="lote2/soul_war_events.lua" />
+	<event type="death" name="SoulCageDeath" script="lote2/soul_war_events.lua" />
+	<event type="healthchange" name="SoulCageHealthChange" script="lote2/soul_war_events.lua" />
+	<event type="death" name="SoulWarAspectOfPowerDeath" script="lote2/soul_war_events.lua" />
+	<event type="death" name="SoulWarBossesDeath" script="lote2/soul_war_events.lua" />
+	<!-- === END LOTE 2 EVENTS === -->
+	<!-- === LOTE 3: ELDRITCH & NAGA EVENTS === -->
+	<event type="death" name="Lote3BossDeath" script="lote3/lote3_events.lua" />
+	<!-- === END LOTE 3 EVENTS === -->
+	<!-- === LOTE 4: ROTTEN BLOOD & PRIMAL EVENTS === -->
+	<event type="death" name="Lote4BossDeath" script="lote4/lote4_events.lua" />
+	<!-- === END LOTE 4 EVENTS === -->
 </creaturescripts>

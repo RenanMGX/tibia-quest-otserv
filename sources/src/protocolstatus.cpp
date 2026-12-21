@@ -108,9 +108,10 @@ void ProtocolStatus::sendStatusString()
 	serverinfo.append_attribute("port") = std::to_string(g_config.getNumber(ConfigManager::LOGIN_PORT)).c_str();
 	serverinfo.append_attribute("location") = g_config.getString(ConfigManager::LOCATION).c_str();
 	serverinfo.append_attribute("url") = g_config.getString(ConfigManager::URL).c_str();
+	const std::string& clientVerStr = g_config.getString(ConfigManager::VERSION_STR);
 	serverinfo.append_attribute("server") = STATUS_SERVER_NAME;
 	serverinfo.append_attribute("version") = STATUS_SERVER_VERSION;
-	serverinfo.append_attribute("client") = CLIENT_VERSION_STR;
+	serverinfo.append_attribute("client") = (clientVerStr.empty() ? CLIENT_VERSION_STR : clientVerStr.c_str());
 
 	pugi::xml_node owner = tsqp.append_child("owner");
 	owner.append_attribute("name") = g_config.getString(ConfigManager::OWNER_NAME).c_str();
@@ -218,10 +219,11 @@ void ProtocolStatus::sendInfo(uint16_t requestedInfo, const std::string& charact
 	}
 
 	if (requestedInfo & REQUEST_SERVER_SOFTWARE_INFO) {
+		const std::string& clientVerStr = g_config.getString(ConfigManager::VERSION_STR);
 		output->addByte(0x23); // server software info
 		output->addString(STATUS_SERVER_NAME);
 		output->addString(STATUS_SERVER_VERSION);
-		output->addString(CLIENT_VERSION_STR);
+		output->addString(clientVerStr.empty() ? CLIENT_VERSION_STR : clientVerStr);
 	}
 	send(output);
 	disconnect();
