@@ -1466,4 +1466,10 @@
 	<instant name="the ravager heal" words="###398" aggressive="0" blockwalls="1" needtarget="0" needlearn="1" script="monster/the ravager heal.lua" />
 	<instant name="canopic jar heal" words="###390" aggressive="0" blockwalls="1" needtarget="0" needlearn="1" script="monster/canopic jar heal.lua" />
 	<instant name="twisted shaper ice" words="###391" direction="1" aggressive="1" blockwalls="1" needtarget="0" range="3" needlearn="1" script="monster/twisted shaper ice.lua" />
+	<!-- === LOTE 2: SOUL WAR SPELLS === -->
+	<instant name="greedy eye beam" words="###491" direction="1" aggressive="1" blockwalls="1" needtarget="0" needlearn="1" script="monster/soul_war/greedy_eye_beam.lua" />
+	<instant name="cruelty transform elemental" words="###492" direction="1" aggressive="1" blockwalls="1" needtarget="0" needlearn="1" script="monster/soul_war/cruelty_transform_elemental.lua" />
+	<instant name="megalomania blue" words="###493" aggressive="1" blockwalls="0" needtarget="0" needlearn="1" script="monster/soul_war/megalomania_blue.lua" />
+	<instant name="megalomania transform elemental" words="###494" direction="1" aggressive="1" blockwalls="1" needtarget="0" needlearn="1" script="monster/soul_war/megalomania_transform_elemental.lua" />
+	<!-- === END LOTE 2 SPELLS === -->
 </spells>

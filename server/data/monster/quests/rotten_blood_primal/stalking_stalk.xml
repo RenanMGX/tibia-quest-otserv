@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Stalking Stalk" nameDescription="a stalking stalk" race="blood" experience="11569" speed="380" manacost="0">
+	<health now="17100" max="17100" />
+	<look type="1188" head="85" body="1" legs="85" feet="105" addons="3" corpse="38690" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="2" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-400" />
+		<attack name="fire" interval="4000" chance="40" range="7" target="1" min="-800" max="-1050">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="fire" />
+		</attack>
+		<attack name="earth" interval="2900" chance="25" radius="4" target="0" min="-850" max="-1130">
+			<attribute key="areaEffect" value="plantattack" />
+		</attack>
+	</attacks>
+	<defenses armor="76" defense="110" />
+	<elements>
+		<element physicalPercent="-25" />
+		<element earthPercent="25" />
+		<element firePercent="25" />
+		<element icePercent="-10" />
+		<element deathPercent="10" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Sizzzle..." />
+	</voices>
+	<loot>
+		<item id="38739" chance="21520" /> <!-- Stalking Seeds -->
+		<item id="2160" countmax="3" chance="16570" /> <!-- Crystal Coin -->
+		<item id="2145" countmax="3" chance="7140" /> <!-- Small Diamond -->
+		<item id="18421" chance="5030" /> <!-- Green Crystal Fragment -->
+		<item id="2201" chance="4540" /> <!-- Dragon Necklace -->
+		<item id="24850" countmax="2" chance="3960" /> <!-- Opal -->
+		<item id="7899" chance="2160" /> <!-- Magma Coat -->
+		<item id="2456" chance="2000" /> <!-- Bow -->
+		<item id="2155" chance="1780" /> <!-- Green Gem -->
+		<item id="15451" chance="1700" /> <!-- Warrior's Axe -->
+		<item id="18411" chance="1310" /> <!-- Muck Rod -->
+	</loot>
+</monster>

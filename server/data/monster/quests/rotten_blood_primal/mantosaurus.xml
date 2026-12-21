@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Mantosaurus" nameDescription="a mantosaurus" race="blood" experience="11569" speed="410" manacost="0">
+	<health now="19400" max="19400" />
+	<look type="1190" head="85" body="1" legs="85" feet="105" addons="3" corpse="38698" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1000" />
+		<attack name="physical" interval="3500" chance="47" radius="4" target="0" min="-750" max="-1100">
+			<attribute key="areaEffect" value="yellowsmoke" />
+		</attack>
+		<attack name="earth" interval="2500" chance="31" radius="4" target="1" min="-550" max="-800">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="earth" interval="4000" chance="25" range="4" radius="3" min="-500" max="-700">
+			<attribute key="areaEffect" value="smallplants" />
+		</attack>
+	</attacks>
+	<defenses armor="65" defense="110" />
+	<elements>
+		<element physicalPercent="-10" />
+		<element energyPercent="10" />
+		<element earthPercent="5" />
+		<element icePercent="-15" />
+		<element holyPercent="-15" />
+		<element deathPercent="5" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Klkkk... Klkkk..." />
+	</voices>
+	<loot>
+		<item id="2160" countmax="2" chance="25640" /> <!-- Crystal Coin -->
+		<item id="38740" chance="19120" /> <!-- Mantosaurus Jaw -->
+		<item id="26029" countmax="3" chance="9660" /> <!-- Ultimate Mana Potion -->
+		<item id="2134" chance="3920" /> <!-- Silver Brooch -->
+		<item id="18420" chance="3570" /> <!-- Red Crystal Fragment -->
+		<item id="18419" chance="3010" /> <!-- Cyan Crystal Fragment -->
+		<item id="18415" chance="3010" /> <!-- Green Crystal Shard -->
+		<item id="27059" chance="2420" /> <!-- Coral Brooch -->
+		<item id="2124" chance="1430" /> <!-- 3007 -->
+		<item id="2179" chance="1370" /> <!-- Gold Ring -->
+		<item id="2173" chance="170" /> <!-- Amulet of Loss -->
+	</loot>
+</monster>

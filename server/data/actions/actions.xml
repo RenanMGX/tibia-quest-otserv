@@ -1154,9 +1154,9 @@
 	<action itemid="9074" script="other/mysterybox.lua" />
 	<action actionid="65001" script="super_promotion_crystal.lua" />
 	<action actionid="65002" script="super_promotion_crystal.lua" />
-	<action itemid="36075" script="tools/training_fishing.lua" allowfaruse="1" />
-	<action itemid="36076" script="tools/training_fishing.lua" allowfaruse="1" />
-	<action itemid="36077" script="tools/training_fishing.lua" allowfaruse="1" />
+	<!-- Itens de treinamento (auto-equip ao usar e bloqueio de pesca fora de Training Monk) -->
+	<action itemid="32124;32125;32126;32127;32129;32384;32385;32386;32387;32388" script="tools/training_fishing.lua" allowfaruse="1" />
+	<action fromid="36064" toid="36077" script="tools/training_fishing.lua" allowfaruse="1" />
 
 	<!-- The Order of the Falcon -->
 	<action actionid="63100" script="quests/falcon/edron_ritual.lua" />
@@ -1180,4 +1180,48 @@
 	<action itemid="12701" script="quests/falcon/bastion_actions.lua" />
 	<action itemid="12703" script="quests/falcon/bastion_actions.lua" />
 	<action actionid="57605" script="quests/falcon/oberon_lever.lua" />
+	<!-- === LOTE 1: COBRA & LION === -->
+	<action actionid="30255" script="quests/lote1/cobra_actions.lua" />
+	<action actionid="30256" script="quests/lote1/cobra_actions.lua" />
+	<action actionid="36569" script="quests/lote1/cobra_actions.lua" />
+	<action actionid="46851" script="quests/lote1/cobra_actions.lua" />
+	<action actionid="40003" allowfaruse="1" blockwalls="0" script="quests/lote1/cobra_actions.lua" />
+	<action actionid="40004" script="quests/lote1/cobra_actions.lua" />
+	<action itemid="36096" script="quests/lote1/cobra_actions.lua" />
+	<action itemid="36097" script="quests/lote1/cobra_actions.lua" />
+	<action actionid="59601" script="quests/lote1/lion_actions.lua" />
+	<action actionid="59602" script="quests/lote1/lion_actions.lua" />
+	<action actionid="59603" script="quests/lote1/lion_actions.lua" />
+	<action actionid="59604" script="quests/lote1/lion_actions.lua" />
+	<action actionid="47402" script="quests/lote1/lion_actions.lua" />
+	<action actionid="47403" script="quests/lote1/lion_actions.lua" />
+	<action actionid="47601" script="quests/lote1/lion_actions.lua" />
+	<!-- === END LOTE 1 === -->
+	<!-- === LOTE 2: SOUL WAR ACTIONS === -->
+	<action actionid="59704" script="quests/lote2/soul_war_actions.lua" />
+	<action actionid="59708" script="quests/lote2/soul_war_actions.lua" />
+	<action actionid="59709" script="quests/lote2/soul_war_actions.lua" />
+	<action fromaid="59721" toaid="59726" script="quests/lote2/soul_war_actions.lua" />
+	<action fromid="36734" toid="36737" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="36878" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="36881" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="36887" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="36960" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="36995" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="37027" script="quests/lote2/soul_war_actions.lua" />
+	<action itemid="37049" script="quests/lote2/soul_war_actions.lua" />
+	<!-- === END LOTE 2 ACTIONS === -->
+	<!-- === LOTE 3: ELDRITCH & NAGA ACTIONS === -->
+	<action actionid="59821" script="quests/lote3/lote3_actions.lua" />
+	<action actionid="59822" script="quests/lote3/lote3_actions.lua" />
+	<action itemid="37481" script="quests/lote3/lote3_actions.lua" />
+	<!-- === END LOTE 3 ACTIONS === -->
+	<!-- === LOTE 4: ROTTEN BLOOD & PRIMAL ACTIONS === -->
+	<action actionid="59903" script="quests/lote4/lote4_actions.lua" />
+	<action actionid="59904" script="quests/lote4/lote4_actions.lua" />
+	<action actionid="59906" script="quests/lote4/lote4_actions.lua" />
+	<action fromaid="59911" toaid="59917" script="quests/lote4/lote4_actions.lua" />
+	<action itemid="39170" script="quests/lote4/lote4_actions.lua" />
+	<action itemid="38768" script="quests/lote4/lote4_actions.lua" />
+	<!-- === END LOTE 4 ACTIONS === -->
 </actions>

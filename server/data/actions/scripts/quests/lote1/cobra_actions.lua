@@ -1,0 +1,147 @@
+local mirrorCycle = {
+	[36111] = 36112,
+	[36112] = 36113,
+	[36113] = 36114,
+	[36114] = 36111,
+}
+
+local function isCask(id)
+	for i = 1, #CobraBastion.CASKS do
+		if CobraBastion.CASKS[i] == id then return true end
+	end
+	return false
+end
+
+function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	local aid = item:getActionId()
+	local iid = item:getId()
+
+	-- Ankrahmun shore <-> Cobra Bastion raft
+	if aid == 30255 then
+		local dest = Position(33384, 32627, 7)
+		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		player:teleportTo(dest)
+		dest:sendMagicEffect(CONST_ME_TELEPORT)
+		if player:getStorageValue(Storage.TheOrderOfTheCobra.Questline) < 1 then
+			player:setStorageValue(Storage.TheOrderOfTheCobra.Questline, 1)
+		end
+		return true
+	elseif aid == 30256 then
+		local dest = Position(33314, 32647, 6)
+		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		player:teleportTo(dest)
+		dest:sendMagicEffect(CONST_ME_TELEPORT)
+		return true
+	end
+
+	-- Custodian tunnel door (aid 46851 or 36569)
+	if aid == 46851 then
+		local pos = player:getPosition()
+		if pos.y <= 32798 then
+			player:teleportTo(Position(33376, 32799, 8))
+		else
+			player:teleportTo(Position(33376, 32797, 8))
+		end
+		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		return true
+	elseif aid == 36569 then
+		if player:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1 then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The power of Gaffir won't let you pass this door!")
+			return true
+		end
+		local pos = player:getPosition()
+		if pos.x <= 33366 then
+			player:teleportTo(Position(pos.x + 2, pos.y, pos.z))
+		else
+			player:teleportTo(Position(pos.x - 2, pos.y, pos.z))
+		end
+		return true
+	end
+
+	-- Cobra Flask (fill empty / pour poisoned flask on casks)
+	if iid == CobraBastion.FLASK_EMPTY_ID then
+		if target and target:isItem() and (target:getId() == 4188 or target:getId() == 4189 or target:getId() == 4190 or isCask(target:getId())) then
+			item:transform(CobraBastion.FLASK_FULL_ID)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You fill the cobra flask.")
+		end
+		return true
+	elseif iid == CobraBastion.FLASK_FULL_ID then
+		if target and target:isItem() and isCask(target:getId()) then
+			target:getPosition():sendMagicEffect(CONST_ME_GREEN_RINGS)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You pour the deadly toxin into the cobra bastion's supplies! Stand back!")
+			item:transform(CobraBastion.FLASK_EMPTY_ID)
+			Game.setStorageValue(GlobalStorage.TheOrderOfTheCobra.CobraFlask, os.time() + 30 * 60)
+		end
+		return true
+	end
+
+	-- Scarlett Etzel Boss Lever (aid 40004)
+	if aid == 40004 then
+		if player:getPosition() ~= Position(33395, 32661, 6) then
+			player:sendCancelMessage("Stand at the front tile to pull the lever.")
+			return true
+		end
+		local specs = Game.getSpectators(CobraBastion.ROOM_CENTER, false, true, 12, 12, 12, 12)
+		if #specs > 0 then
+			player:sendCancelMessage("There is already someone fighting Scarlett Etzel.")
+			fromPosition:sendMagicEffect(CONST_ME_POFF)
+			return true
+		end
+		local players = {}
+		for _, entry in ipairs(CobraBastion.PLAYER_POSITIONS) do
+			local tile = Tile(entry.pos)
+			local cr = tile and tile:getTopCreature()
+			if cr and cr:isPlayer() then
+				players[#players + 1] = cr
+			end
+		end
+		if #players == 0 then
+			return true
+		end
+		local now = os.time()
+		for _, p in ipairs(players) do
+			if p:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
+				or p:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1
+				or p:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1 then
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " must defeat Gaffir, Custodian, and Guard Captain Quaid first.")
+				fromPosition:sendMagicEffect(CONST_ME_POFF)
+				return true
+			end
+			local cd = p:getStorageValue(Storage.TheOrderOfTheCobra.ScarlettTimer)
+			if cd > now then
+				player:sendCancelMessage(p:getName() .. " must wait before challenging Scarlett Etzel again.")
+				fromPosition:sendMagicEffect(CONST_ME_POFF)
+				return true
+			end
+		end
+		if not CobraBastion.startScarlett(players) then
+			player:sendCancelMessage("Unable to start the Scarlett Etzel encounter right now.")
+		end
+		return true
+	end
+
+	-- Scarlett room: mirrors, Galthen's chestplate, metal wall (aid 40003)
+	if aid == 40003 then
+		if player:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
+			or player:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1
+			or player:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1 then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are not allowed to use this yet.")
+			return true
+		end
+		if mirrorCycle[iid] then
+			item:transform(mirrorCycle[iid])
+			item:getPosition():sendMagicEffect(CONST_ME_POFF)
+		elseif iid == CobraBastion.ARMOR_ID then
+			return CobraBastion.useArmor(player, item)
+		elseif iid == CobraBastion.METAL_WALL_ID then
+			if player:getPosition().y <= 32666 then
+				player:teleportTo(Position(33395, 32668, 6))
+			else
+				player:teleportTo(Position(33395, 32666, 6))
+			end
+		end
+		return true
+	end
+
+	return false
+end

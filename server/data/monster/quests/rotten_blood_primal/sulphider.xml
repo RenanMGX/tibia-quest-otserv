@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Sulphider" nameDescription="a sulphider" race="blood" experience="13328" speed="430" manacost="0">
+	<health now="21000" max="21000" />
+	<look type="1180" head="85" body="1" legs="85" feet="105" addons="3" corpse="38658" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1000" />
+		<attack name="fire" interval="3500" chance="40" range="7" radius="4" target="1" min="-650" max="-1060">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="physical" interval="4000" chance="35" radius="4" min="-600" max="-1100">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+	</attacks>
+	<defenses armor="83" defense="110" />
+	<elements>
+		<element firePercent="20" />
+		<element icePercent="-20" />
+		<element holyPercent="-10" />
+		<element deathPercent="20" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Tikkee...Takka..." />
+	</voices>
+	<loot>
+		<item id="38731" chance="29600" /> <!-- Sulphur Powder -->
+		<item id="38730" chance="24660" /> <!-- Sulphider Shell -->
+		<item id="26029" chance="14620" /> <!-- Ultimate Mana Potion -->
+		<item id="2160" countmax="3" chance="14430" /> <!-- Crystal Coin -->
+		<item id="2143" chance="5010" /> <!-- White Pearl -->
+		<item id="2432" chance="2450" /> <!-- Fire Axe -->
+		<item id="7891" chance="1600" /> <!-- Magma Boots -->
+		<item id="2519" chance="1230" /> <!-- Crown Shield -->
+		<item id="7426" chance="1150" /> <!-- Amber Staff -->
+		<item id="2173" chance="850" /> <!-- Amulet of Loss -->
+	</loot>
+</monster>

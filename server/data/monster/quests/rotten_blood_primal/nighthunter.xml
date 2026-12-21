@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Nighthunter" nameDescription="a nighthunter" race="blood" experience="12647" speed="410" manacost="0">
+	<health now="19200" max="19200" />
+	<look type="1186" head="85" body="1" legs="85" feet="105" addons="3" corpse="38682" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-700" />
+		<attack name="earth" interval="3500" chance="35" range="1" radius="1" target="1" min="-950" max="-1300">
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+		<attack name="death" interval="5000" chance="25" length="5" spread="2" min="-600" max="-775">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="81" defense="85" />
+	<elements>
+		<element physicalPercent="-10" />
+		<element earthPercent="15" />
+		<element holyPercent="-25" />
+		<element deathPercent="20" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Shriiiiek! Shriiiiek!" />
+	</voices>
+	<loot>
+		<item id="2160" chance="34190" /> <!-- Crystal Coin -->
+		<item id="38736" countmax="2" chance="24370" /> <!-- Nighthunter Wing -->
+		<item id="8473" countmax="3" chance="12640" /> <!-- Ultimate Health Potion -->
+		<item id="18420" chance="3980" /> <!-- Red Crystal Fragment -->
+		<item id="18415" chance="3670" /> <!-- Green Crystal Shard -->
+		<item id="18419" chance="3080" /> <!-- Cyan Crystal Fragment -->
+		<item id="2154" chance="2940" /> <!-- Yellow Gem -->
+		<item id="7449" chance="1590" /> <!-- Crystal Sword -->
+		<item id="15451" chance="1400" /> <!-- Warrior's Axe -->
+		<item id="8902" chance="960" /> <!-- Spellbook of Mind Control -->
+		<item id="2197" chance="850" /> <!-- Stone Skin Amulet -->
+	</loot>
+</monster>

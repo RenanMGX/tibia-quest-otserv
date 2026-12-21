@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Bony Sea Devil" nameDescription="a bony sea devil" race="undead" experience="19470" speed="440" manacost="0">
+	<health now="24000" max="24000" />
+	<look type="1137" corpse="36891" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="FourthTaintBossesPrepareDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-900" />
+		<attack name="earth" interval="2000" chance="15" length="5" spread="3" target="0" min="-900" max="-1350">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="energy" interval="2000" chance="10" radius="7" target="0" min="-700" max="-1000">
+			<attribute key="areaEffect" value="bigclouds" />
+		</attack>
+		<attack name="ice" interval="2000" chance="20" range="7" target="1" min="-950" max="-1260">
+			<attribute key="areaEffect" value="iceattack" />
+		</attack>
+		<attack name="ice" interval="2000" chance="25" range="7" radius="5" target="1" min="-950" max="-1100">
+			<attribute key="shootEffect" value="ice" />
+			<attribute key="areaEffect" value="icearea" />
+		</attack>
+		<attack name="ice" interval="2000" chance="15" range="7" radius="3" target="1" min="-1100" max="-1300">
+			<attribute key="shootEffect" value="smallice" />
+			<attribute key="areaEffect" value="icearea" />
+		</attack>
+		<attack name="speed" interval="2000" chance="1" range="7" speedchange="-400" duration="3000" target="1">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="100" defense="100" />
+	<elements>
+		<element earthPercent="40" />
+		<element firePercent="-5" />
+		<element icePercent="60" />
+		<element holyPercent="-10" />
+		<element deathPercent="5" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Bling." />
+		<voice sentence="Clank." />
+	</voices>
+	<loot>
+		<item id="2160" chance="59290" /> <!-- crystal coin -->
+		<item id="8473" countmax="6" chance="19470" /> <!-- ultimate health potion -->
+		<item id="9971" chance="15040" /> <!-- gold ingot -->
+		<item id="7633" chance="9730" /> <!-- 282 -->
+		<item id="2183" chance="7960" /> <!-- hailstorm rod -->
+		<item id="24849" chance="6190" /> <!-- onyx chip -->
+		<item id="18421" chance="5310" /> <!-- green crystal fragment -->
+		<item id="8922" chance="4420" /> <!-- wand of voodoo -->
+		<item id="2153" chance="4420" /> <!-- violet gem -->
+		<item id="37017" chance="3540" /> <!-- jaws -->
+		<item id="29038" countmax="3" chance="2650" /> <!-- rainbow quartz -->
+		<item id="8911" chance="1770" /> <!-- northwind rod -->
+		<item id="8910" chance="1770" /> <!-- underworld rod -->
+		<item id="8889" chance="1770" /> <!-- skullcracker armor -->
+		<item id="36986" chance="880" /> <!-- 33929 -->
+		<item id="37022" chance="880" /> <!-- goblet of gloom -->
+		<item id="7896" chance="880" /> <!-- glacier kilt -->
+		<item id="18412" chance="1210" /> <!-- glacial rod -->
+		<item id="37049" chance="15" /> <!-- bag you desire -->
+	</loot>
+</monster>

@@ -69,7 +69,7 @@ $response = [
     'keepFiles' => false,
     'appVersion' => (string)($manifest['appVersion'] ?? '1.0.0'),
     'appVersionCode' => (int)($manifest['appVersionCode'] ?? 10000),
-    'gameVersion' => (string)($manifest['gameVersion'] ?? '11.71'),
+    'gameVersion' => (string)($manifest['gameVersion'] ?? '14.12'),
     'downloadUrl' => $baseUrl . '/?subtopic=downloads',
 ];
 

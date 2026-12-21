@@ -91,6 +91,9 @@ if(!defined('INITIALIZED'))
 			<td>Public Host</td><td>'.htmlspecialchars($config['server']['publicHost']).'</td>
 		</tr>
 		<tr bgcolor="'.$config['site']['lightborder'].'">
+			<td>Client Version</td><td>'.htmlspecialchars($config['server']['clientVersionStr'] ?? '14.12').'</td>
+		</tr>
+		<tr bgcolor="'.$config['site']['darkborder'].'">
 			<td>World Type</td><td>'.htmlspecialchars($config['server']['worldType']).'</td>
 		</tr>
 		<tr bgcolor="'.$config['site']['lightborder'].'">

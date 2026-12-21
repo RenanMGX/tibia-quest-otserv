@@ -1156,7 +1156,7 @@ function Player:onGainSkillTries(skill, tries)
 		end
 	end
 
-	if APPLY_SKILL_MULTIPLIER == false then
+	if APPLY_SKILL_MULTIPLIER == false and not (TrainingWeapons and TrainingWeapons.isInLuaGrant and TrainingWeapons.isInLuaGrant(self)) then
 		return math.floor(tries * legacyMultiplier)
 	end
 

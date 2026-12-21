@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Rogue Naga" nameDescription="a rogue naga" race="blood" experience="4510" speed="364" manacost="0">
+	<health now="6200" max="6200" />
+	<look type="1175" head="75" body="13" legs="95" feet="109" addons="3" corpse="38344" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="physical" interval="2000" chance="50" range="6" target="1" min="-95" max="-390">
+			<attribute key="shootEffect" value="explosion" />
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+		<attack name="death" interval="2500" chance="20" range="6" min="-430" max="-505">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="death" interval="3000" chance="20" length="5" spread="0" min="-380" max="-470">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="death" interval="3500" chance="20" range="6" radius="3" min="-460" max="-520">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="physical" interval="4000" chance="20" range="6" target="1" min="-85" max="-190">
+			<attribute key="shootEffect" value="explosion" />
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="0" defense="110" />
+	<elements>
+		<element energyPercent="30" />
+		<element firePercent="10" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="The Moon Goddess has forsaken us!" />
+		<voice sentence="You underestimated us!" />
+		<voice sentence="Death is too good for them." />
+		<voice sentence="Die, you fools!" />
+	</voices>
+	<loot>
+		<item id="38391" chance="15450" /> <!-- rogue naga scales -->
+	</loot>
+</monster>

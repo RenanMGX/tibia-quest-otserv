@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Timira the Many-Headed" nameDescription="Timira the Many-Headed" race="blood" experience="45500" speed="240" manacost="0" script="boss.lua">
+	<health now="75000" max="75000" />
+	<look type="1174" addons="3" corpse="38423" />
+	<targetchange interval="2000" chance="25" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="70" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote3BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-600" />
+		<attack name="fire" interval="3500" chance="50" radius="5" min="-360" max="-425">
+			<attribute key="areaEffect" value="fire" />
+		</attack>
+		<attack name="death" interval="2500" chance="30" range="3" radius="3" min="-190" max="-225">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="manadrain" interval="2500" chance="20" range="7" radius="3" min="-100" max="-130">
+			<attribute key="areaEffect" value="bluebubble" />
+		</attack>
+		<attack name="fire" interval="4200" chance="40" radius="4" min="-350" max="-560">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="physical" interval="5500" chance="45" length="6" spread="2" target="0" min="-580" max="-620">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+		<attack name="energy" interval="5000" chance="60" range="1" radius="1" target="1" min="-230" max="-450">
+			<attribute key="shootEffect" value="energyball" />
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+	</attacks>
+	<defenses armor="82" defense="60" />
+	<elements>
+		<element energyPercent="10" />
+		<element firePercent="10" />
+		<element icePercent="10" />
+		<element deathPercent="10" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Harmony is just a vain illusion! " />
+		<voice sentence=" I'm ashamed of my former self! " />
+		<voice sentence=" You won't lead me astray!" />
+	</voices>
+	<loot>
+		<item id="2160" countmax="22" chance="100000" /> <!-- crystal coin -->
+		<item id="26029" countmax="14" chance="32653" /> <!-- ultimate mana potion -->
+		<item id="8473" countmax="14" chance="30612" /> <!-- ultimate health potion -->
+		<item id="7443" countmax="5" chance="24490" /> <!-- bullseye potion -->
+		<item id="7439" countmax="5" chance="22449" /> <!-- berserk potion -->
+		<item id="7440" countmax="5" chance="18367" /> <!-- mastermind potion -->
+		<item id="38434" chance="12245" /> <!-- naga basin -->
+		<item id="38375" chance="10204" /> <!-- piece of timira's sensors -->
+		<item id="34699" chance="6122" /> <!-- giant amethyst -->
+		<item id="34697" chance="4082" /> <!-- giant ruby -->
+		<item id="34698" chance="4082" /> <!-- giant emerald -->
+		<item id="38374" chance="2041" /> <!-- one of timira's many heads -->
+		<item id="36446" chance="2041" /> <!-- giant sapphire -->
+		<item id="36210" chance="2041" /> <!-- giant topaz -->
+		<item id="38321" chance="200" /> <!-- dawnfire sherwani -->
+		<item id="38323" chance="200" /> <!-- dawnfire pantaloons -->
+		<item id="38315" chance="200" /> <!-- frostflower boots -->
+		<item id="38318" chance="200" /> <!-- feverbloom boots -->
+		<item id="38349" chance="200" /> <!-- 39233 -->
+		<item id="38322" chance="200" /> <!-- midnight tunic -->
+		<item id="38324" chance="200" /> <!-- midnight sarong -->
+		<item id="38317" chance="200" /> <!-- naga quiver -->
+		<item id="38312" chance="200" /> <!-- naga sword -->
+		<item id="38313" chance="200" /> <!-- naga axe -->
+		<item id="38314" chance="200" /> <!-- naga club -->
+		<item id="38319" chance="200" /> <!-- naga wand -->
+		<item id="38320" chance="200" /> <!-- naga rod -->
+		<item id="38316" chance="200" /> <!-- naga crossbow -->
+	</loot>
+</monster>

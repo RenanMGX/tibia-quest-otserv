@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Magma Bubble" nameDescription="magma bubble" race="undead" experience="80000" speed="0" manacost="0" script="boss.lua">
+	<health now="450000" max="450000" />
+	<look type="1178" corpse="38453" />
+	<targetchange interval="2000" chance="20" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="98" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote4BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-275" max="-750" />
+		<attack name="fire" interval="2000" chance="75" range="8" radius="3" target="1" min="-725" max="-1000">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="fire" />
+		</attack>
+		<attack name="fire" interval="3700" chance="37" length="8" spread="3" target="0" min="-1700" max="-2750">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+		<attack name="fire" interval="3100" chance="27" range="8" target="1" min="-1000" max="-2000">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+	</attacks>
+	<defenses armor="0" defense="65">
+	</defenses>
+	<elements>
+		<element earthPercent="100" />
+	</elements>
+	<loot>
+		<item id="2160" countmax="60" chance="100000" /> <!-- crystal coin -->
+		<item id="26029" countmax="14" chance="32653" /> <!-- ultimate mana potion -->
+		<item id="8473" countmax="14" chance="30612" /> <!-- ultimate health potion -->
+		<item id="7443" countmax="5" chance="24490" /> <!-- bullseye potion -->
+		<item id="7439" countmax="5" chance="22449" /> <!-- berserk potion -->
+		<item id="7440" countmax="5" chance="18367" /> <!-- mastermind potion -->
+		<item id="34699" chance="6122" /> <!-- giant amethyst -->
+		<item id="34697" chance="4082" /> <!-- giant ruby -->
+		<item id="34698" chance="4082" /> <!-- giant emerald -->
+		<item id="36446" chance="2041" /> <!-- giant sapphire -->
+		<item id="36210" chance="2041" /> <!-- giant topaz -->
+		<item id="36414" chance="1000" /> <!-- fiery tear -->
+		<item id="38608" chance="250" /> <!-- arboreal tome -->
+		<item id="38607" chance="250" /> <!-- arboreal crown -->
+		<item id="38601" chance="250" /> <!-- 39147 -->
+		<item id="38602" chance="250" /> <!-- 39148 -->
+		<item id="38603" chance="250" /> <!-- alicorn headguard -->
+		<item id="38604" chance="250" /> <!-- alicorn quiver -->
+		<item id="38605" chance="250" /> <!-- arcanomancer regalia -->
+		<item id="38606" chance="250" /> <!-- arcanomancer folio -->
+		<item id="38620" chance="250" /> <!-- 39183 -->
+		<item id="38623" chance="250" /> <!-- 39186 -->
+		<item id="38617" chance="250" /> <!-- 39180 -->
+		<item id="38614" chance="250" /> <!-- 39177 -->
+		<item id="38767" chance="250" /> <!-- portable flame -->
+		<item id="38766" chance="250" /> <!-- firefighting axe -->
+		<item id="38768" chance="2000" /> <!-- primal bag -->
+	</loot>
+</monster>

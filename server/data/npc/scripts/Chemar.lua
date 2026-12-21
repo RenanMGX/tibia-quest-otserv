@@ -28,6 +28,7 @@ end
 addTravelKeyword('farmine', 60, Position(32983, 31539, 1))
 addTravelKeyword('edron', 40, Position(33193, 31784, 3))
 addTravelKeyword('svargrond', 60, Position(32253, 31097, 4))
+addTravelKeyword('marapur', 70, Position(33805, 32767, 2))
 addTravelKeyword('femor hills', 60, Position(32536, 31837, 4))
 addTravelKeyword('kazordoon', 80, Position(32588, 31941, 0))
 

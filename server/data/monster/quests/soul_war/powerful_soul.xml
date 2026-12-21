@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Powerful Soul" nameDescription="a powerful soul" race="undead" experience="0" speed="160" manacost="0">
+	<health now="30000" max="30000" />
+	<look type="568" corpse="0" />
+	<targetchange interval="1000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="GreedMonsterDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-2000" max="-3000" />
+		<attack name="lifedrain" interval="2000" chance="15" range="1" target="0" min="-2000" max="-3000">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="90" defense="80" />
+	<elements>
+		<element physicalPercent="100" />
+		<element earthPercent="100" />
+		<element lifedrainPercent="100" />
+		<element drownPercent="100" />
+		<element deathPercent="100" />
+	</elements>
+</monster>

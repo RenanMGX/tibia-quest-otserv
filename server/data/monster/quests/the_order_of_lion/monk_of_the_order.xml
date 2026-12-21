@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Monk of the Order" nameDescription="a monk of the order" race="blood" experience="200" speed="240" manacost="0">
+	<health now="240" max="240" />
+	<look type="57" corpse="20371" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag illusionable="1" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="0" />
+		<flag canwalkonfire="0" />
+		<flag canwalkonpoison="0" />
+		<flag hidehealth="0" />
+		<flag hostile="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-130" />
+	</attacks>
+	<defenses armor="0" defense="30">
+		<defense name="healing" interval="2000" chance="15" target="0" min="30" max="50">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+		<defense name="speed" interval="2000" chance="15" speedchange="300" duration="5000">
+			<attribute key="areaEffect" value="redshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-1" />
+		<element holyPercent="1" />
+		<element deathPercent="1" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+	</immunities>
+</monster>

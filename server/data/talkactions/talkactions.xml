@@ -165,4 +165,5 @@
 	<talkaction words="Dare strike up a Minnesang and you will receive your last accolade!" separator=" " level="player" script="oberon_debate.lua" />
 	<talkaction words="Then why are we fighting alone right now?" separator=" " level="player" script="oberon_debate.lua" />
 	<talkaction words="SEHWO ASIMO, TOLIDO ESD!" separator=" " level="player" script="oberon_debate.lua" />
+	<talkaction words="!checktaint" level="player" script="soul_war_taint.lua" description="Mostra suas Taints e chefes derrotados na Soul War Quest." />
 </talkactions>

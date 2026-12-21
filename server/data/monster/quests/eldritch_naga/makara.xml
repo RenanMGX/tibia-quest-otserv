@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Makara" nameDescription="a makara" race="blood" experience="5720" speed="350" manacost="0">
+	<health now="5050" max="5050" />
+	<look type="1177" corpse="38372" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="0" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="0" />
+	</flags>
+	<attacks>
+		<attack name="physical" interval="2000" chance="100" target="1" min="-145" max="-390" />
+		<attack name="earth" interval="2500" chance="25" radius="3" target="1" min="-305" max="-390">
+			<attribute key="shootEffect" value="earth" />
+			<attribute key="areaEffect" value="stones" />
+		</attack>
+		<attack name="earth" interval="3000" chance="20" radius="5" target="1" min="-305" max="-390">
+			<attribute key="shootEffect" value="earth" />
+			<attribute key="areaEffect" value="stones" />
+		</attack>
+		<attack name="ice" interval="3500" chance="20" range="7" target="1" min="-360" max="-390">
+			<attribute key="shootEffect" value="smallice" />
+			<attribute key="areaEffect" value="iceattack" />
+		</attack>
+		<attack name="ice" interval="4000" chance="25" radius="3" min="-380" max="-455">
+			<attribute key="areaEffect" value="watersplash" />
+		</attack>
+	</attacks>
+	<defenses armor="74" defense="74" />
+	<elements>
+		<element physicalPercent="-10" />
+		<element energyPercent="-15" />
+		<element earthPercent="-15" />
+		<element firePercent="5" />
+		<element icePercent="25" />
+		<element deathPercent="-5" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="waddle waddle" />
+		<voice sentence="Nihahaha!" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="18" chance="100000" /> <!-- platinum coin -->
+		<item id="38377" chance="10160" /> <!-- makara tongue -->
+		<item id="38376" countmax="2" chance="7420" /> <!-- makara fin -->
+		<item id="2666" countmax="2" chance="7030" /> <!-- meat -->
+		<item id="18419" chance="4300" /> <!-- cyan crystal fragment -->
+		<item id="2154" chance="4100" /> <!-- yellow gem -->
+		<item id="29038" countmax="2" chance="3320" /> <!-- rainbow quartz -->
+		<item id="2145" countmax="3" chance="2340" /> <!-- small diamond -->
+		<item id="2158" chance="2150" /> <!-- blue gem -->
+		<item id="18415" chance="1950" /> <!-- green crystal shard -->
+		<item id="18421" chance="1170" /> <!-- green crystal fragment -->
+	</loot>
+</monster>

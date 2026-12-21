@@ -66,7 +66,7 @@ COPY client/otclientv8/data/minimap.otmm /usr/share/nginx/html/play/minimap.otmm
 RUN python3 -c 'p="/usr/share/nginx/html/play/minimap.otmm"; d=open(p,"rb").read(); d.endswith(b"\xff\xff") or open(p,"ab").write(b"\xff\xff\xff\xff\xff")'
 COPY client/otclientv8/data/fonts/verdana-11px-rounded_cp1252.png /usr/share/nginx/html/play/verdana-11px-rounded_cp1252.png
 
-RUN python3 -c 'import json; m = json.load(open("/usr/share/nginx/html/updater/manifest.json")); cfg = {"serverName": m["serverName"], "host": "'"${GAME_PUBLIC_HOST}"'", "loginPort": int("'"${GAME_LOGIN_PORT}"'"), "clientVersion": 1100, "clientAppVersion": m["appVersion"], "clientAppVersionCode": m["appVersionCode"]}; open("/usr/share/nginx/html/play/config.js", "w").write("window.OTSERVER_WEB_CONFIG = " + json.dumps(cfg, indent=2) + ";\n")'
+RUN python3 -c 'import json; m = json.load(open("/usr/share/nginx/html/updater/manifest.json")); cfg = {"serverName": m["serverName"], "host": "'"${GAME_PUBLIC_HOST}"'", "loginPort": int("'"${GAME_LOGIN_PORT}"'"), "clientVersion": 1100, "gameVersion": m.get("gameVersion", "'"${GAME_CLIENT_VERSION_STR}"'"), "clientAppVersion": m["appVersion"], "clientAppVersionCode": m["appVersionCode"]}; open("/usr/share/nginx/html/play/config.js", "w").write("window.OTSERVER_WEB_CONFIG = " + json.dumps(cfg, indent=2) + ";\n")'
 
 # Pre-compress heavy Web Client assets at build time so Nginx serves .gz with zero runtime CPU
 RUN find /usr/share/nginx/html/play -type f \( -name "*.data" -o -name "*.wasm" -o -name "*.js" -o -name "*.spr" -o -name "*.dat" -o -name "*.otmm" -o -name "*.tsv" \) ! -name "config.js" -exec gzip -k -9 {} +

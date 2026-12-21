@@ -1161,4 +1161,170 @@
 	<monster name="Ascension Duelist Valkorath" file="customs/ascension_valkorath.xml" />
 	<monster name="Ascension Elder Sylvanor" file="customs/ascension_sylvanor.xml" />
 	<monster name="Ascension Archon Pyrovox" file="customs/ascension_pyrovox.xml" />
+	<!-- === LOTE 1: COBRA & LION === -->
+	<monster name="Scarlett Etzel" file="quests/cobra_bastion/scarlett_etzel.xml" />
+	<monster name="Black Cobra" file="quests/cobra_bastion/black_cobra.xml" />
+	<monster name="Ugly Monster" file="quests/cobra_bastion/ugly_monster.xml" />
+	<monster name="Gaffir" file="quests/cobra_bastion/gaffir.xml" />
+	<monster name="Custodian" file="quests/cobra_bastion/custodian.xml" />
+	<monster name="Guard Captain Quaid" file="quests/cobra_bastion/guard_captain_quaid.xml" />
+	<monster name="Cobra Assassin" file="quests/cobra_bastion/cobra_assassin.xml" />
+	<monster name="Cobra Scout" file="quests/cobra_bastion/cobra_scout.xml" />
+	<monster name="Cobra Vizier" file="quests/cobra_bastion/cobra_vizier.xml" />
+	<monster name="Drume" file="quests/the_order_of_lion/drume.xml" />
+	<monster name="Kesar" file="quests/the_order_of_lion/kesar.xml" />
+	<monster name="Ancient Lion Archer" file="quests/the_order_of_lion/ancient_lion_archer.xml" />
+	<monster name="Ancient Lion Knight" file="quests/the_order_of_lion/ancient_lion_knight.xml" />
+	<monster name="Ancient Lion Warlock" file="quests/the_order_of_lion/ancient_lion_warlock.xml" />
+	<monster name="Lion Commander" file="quests/the_order_of_lion/lion_commander.xml" />
+	<monster name="Usurper Commander" file="quests/the_order_of_lion/usurper_commander.xml" />
+	<monster name="Lion Archer" file="quests/the_order_of_lion/lion_archer.xml" />
+	<monster name="Lion Knight" file="quests/the_order_of_lion/lion_knight.xml" />
+	<monster name="Lion Warlock" file="quests/the_order_of_lion/lion_warlock.xml" />
+	<monster name="Monk of the Order" file="quests/the_order_of_lion/monk_of_the_order.xml" />
+	<monster name="Usurper Archer" file="quests/the_order_of_lion/usurper_archer.xml" />
+	<monster name="Usurper Knight" file="quests/the_order_of_lion/usurper_knight.xml" />
+	<monster name="Usurper Warlock" file="quests/the_order_of_lion/usurper_warlock.xml" />
+	<monster name="Hardened Usurper Archer" file="quests/the_order_of_lion/hardened_usurper_archer.xml" />
+	<monster name="Hardened Usurper Knight" file="quests/the_order_of_lion/hardened_usurper_knight.xml" />
+	<monster name="Hardened Usurper Warlock" file="quests/the_order_of_lion/hardened_usurper_warlock.xml" />
+	<monster name="Crypt Warrior" file="quests/the_order_of_lion/crypt_warrior.xml" />
+	<monster name="Agrestic Chicken" file="quests/the_order_of_lion/agrestic_chicken.xml" />
+	<!-- === END LOTE 1 === -->
+	<!-- === LOTE 2: SOUL WAR === -->
+	<monster name="A Greedy Eye" file="quests/soul_war/a_greedy_eye.xml" />
+	<monster name="Ashes of Burning Hatred" file="quests/soul_war/ashes_of_burning_hatred.xml" />
+	<monster name="Aspect of Power" file="quests/soul_war/aspect_of_power.xml" />
+	<monster name="Blaze of Burning Hatred" file="quests/soul_war/blaze_of_burning_hatred.xml" />
+	<monster name="Bony Sea Devil" file="quests/soul_war/bony_sea_devil.xml" />
+	<monster name="Brachiodemon" file="quests/soul_war/brachiodemon.xml" />
+	<monster name="Branchy Crawler" file="quests/soul_war/branchy_crawler.xml" />
+	<monster name="Capricious Phantom" file="quests/soul_war/capricious_phantom.xml" />
+	<monster name="Cloak of Terror" file="quests/soul_war/cloak_of_terror.xml" />
+	<monster name="Courage Leech" file="quests/soul_war/courage_leech.xml" />
+	<monster name="Distorted Phantom" file="quests/soul_war/distorted_phantom.xml" />
+	<monster name="Dreadful Disruptor" file="quests/soul_war/dreadful_disruptor.xml" />
+	<monster name="Dreadful Harvester" file="quests/soul_war/dreadful_harvester.xml" />
+	<monster name="Druid's Apparition" file="quests/soul_war/druids_apparition.xml" />
+	<monster name="Flame of Burning Hatred" file="quests/soul_war/flame_of_burning_hatred.xml" />
+	<monster name="Flimsy Lost Soul" file="quests/soul_war/flimsy_lost_soul.xml" />
+	<monster name="Freakish Lost Soul" file="quests/soul_war/freakish_lost_soul.xml" />
+	<monster name="Goshnar's Cruelty" file="quests/soul_war/goshnars_cruelty.xml" />
+	<monster name="Goshnar's Greed" file="quests/soul_war/goshnars_greed.xml" />
+	<monster name="Goshnar's Hatred" file="quests/soul_war/goshnars_hatred.xml" />
+	<monster name="Goshnar's Malice" file="quests/soul_war/goshnars_malice.xml" />
+	<monster name="Goshnar's Megalomania Blue" file="quests/soul_war/goshnars_megalomania_blue.xml" />
+	<monster name="Goshnar's Megalomania Green" file="quests/soul_war/goshnars_megalomania_green.xml" />
+	<monster name="Goshnar's Megalomania Purple" file="quests/soul_war/goshnars_megalomania_purple.xml" />
+	<monster name="Goshnar's Spite" file="quests/soul_war/goshnars_spite.xml" />
+	<monster name="Greater Splinter of Madness" file="quests/soul_war/greater_splinter_of_madness.xml" />
+	<monster name="Greedbeast" file="quests/soul_war/greedbeast.xml" />
+	<monster name="Hateful Soul" file="quests/soul_war/hateful_soul.xml" />
+	<monster name="Hazardous Phantom" file="quests/soul_war/hazardous_phantom.xml" />
+	<monster name="Infernal Demon" file="quests/soul_war/infernal_demon.xml" />
+	<monster name="Infernal Phantom" file="quests/soul_war/infernal_phantom.xml" />
+	<monster name="Knight's Apparition" file="quests/soul_war/knights_apparition.xml" />
+	<monster name="Lesser Splinter of Madness" file="quests/soul_war/lesser_splinter_of_madness.xml" />
+	<monster name="Malicious Soul" file="quests/soul_war/malicious_soul.xml" />
+	<monster name="Many Faces" file="quests/soul_war/many_faces.xml" />
+	<monster name="Mean Lost Soul" file="quests/soul_war/mean_lost_soul.xml" />
+	<monster name="Mean Maw" file="quests/soul_war/mean_maw.xml" />
+	<monster name="Mighty Splinter of Madness" file="quests/soul_war/mighty_splinter_of_madness.xml" />
+	<monster name="Mirror Image" file="quests/soul_war/mirror_image.xml" />
+	<monster name="Mould Phantom" file="quests/soul_war/mould_phantom.xml" />
+	<monster name="Necromantic Focus" file="quests/soul_war/necromantic_focus.xml" />
+	<monster name="Paladin's Apparition" file="quests/soul_war/paladins_apparition.xml" />
+	<monster name="Poor Soul" file="quests/soul_war/poor_soul.xml" />
+	<monster name="Powerful Soul" file="quests/soul_war/powerful_soul.xml" />
+	<monster name="Rotten Golem" file="quests/soul_war/rotten_golem.xml" />
+	<monster name="Sorcerer's Apparition" file="quests/soul_war/sorcerers_apparition.xml" />
+	<monster name="Soul Cage" file="quests/soul_war/soul_cage.xml" />
+	<monster name="Soul Sphere" file="quests/soul_war/soul_sphere.xml" />
+	<monster name="Soulsnatcher" file="quests/soul_war/soulsnatcher.xml" />
+	<monster name="Spark of Burning Hatred" file="quests/soul_war/spark_of_burning_hatred.xml" />
+	<monster name="Spiteful Spitter" file="quests/soul_war/spiteful_spitter.xml" />
+	<monster name="Strong Soul" file="quests/soul_war/strong_soul.xml" />
+	<monster name="Symbol of Hatred" file="quests/soul_war/symbol_of_hatred.xml" />
+	<monster name="Turbulent Elemental" file="quests/soul_war/turbulent_elemental.xml" />
+	<monster name="Vibrant Phantom" file="quests/soul_war/vibrant_phantom.xml" />
+	<monster name="Weak Soul" file="quests/soul_war/weak_soul.xml" />
+	<monster name="Weeping Soul" file="quests/soul_war/weeping_soul.xml" />
+	<!-- === END LOTE 2 === -->
+	<!-- === LOTE 3: ELDRITCH & NAGA === -->
+	<monster name="Afflicted Strider" file="quests/eldritch_naga/afflicted_strider.xml" />
+	<monster name="Blemished Spawn" file="quests/eldritch_naga/blemished_spawn.xml" />
+	<monster name="Brain Parasite" file="quests/eldritch_naga/brain_parasite.xml" />
+	<monster name="Cave Chimera" file="quests/eldritch_naga/cave_chimera.xml" />
+	<monster name="Corrupt Naga" file="quests/eldritch_naga/corrupt_naga.xml" />
+	<monster name="Eyeless Devourer" file="quests/eldritch_naga/eyeless_devourer.xml" />
+	<monster name="Foam Stalker" file="quests/eldritch_naga/foam_stalker.xml" />
+	<monster name="Giant Beaver" file="quests/eldritch_naga/giant_beaver.xml" />
+	<monster name="Jungle Moa" file="quests/eldritch_naga/jungle_moa.xml" />
+	<monster name="Lavafungus" file="quests/eldritch_naga/lavafungus.xml" />
+	<monster name="Lavaworm" file="quests/eldritch_naga/lavaworm.xml" />
+	<monster name="Makara" file="quests/eldritch_naga/makara.xml" />
+	<monster name="Naga Archer" file="quests/eldritch_naga/naga_archer.xml" />
+	<monster name="Naga Warrior" file="quests/eldritch_naga/naga_warrior.xml" />
+	<monster name="Parder" file="quests/eldritch_naga/parder.xml" />
+	<monster name="Rogue Naga" file="quests/eldritch_naga/rogue_naga.xml" />
+	<monster name="Streaked Devourer" file="quests/eldritch_naga/streaked_devourer.xml" />
+	<monster name="The Brainstealer" file="quests/eldritch_naga/the_brainstealer.xml" />
+	<monster name="Timira the Many-Headed" file="quests/eldritch_naga/timira_the_many_headed.xml" />
+	<monster name="Tremendous Tyrant" file="quests/eldritch_naga/tremendous_tyrant.xml" />
+	<monster name="Two-Headed Turtle" file="quests/eldritch_naga/two_headed_turtle.xml" />
+	<monster name="Varnished Diremaw" file="quests/eldritch_naga/varnished_diremaw.xml" />
+	<!-- === END LOTE 3 === -->
+	<!-- === LOTE 4: ROTTEN BLOOD & PRIMAL === -->
+	<monster name="Bakragore" file="quests/rotten_blood_primal/bakragore.xml" />
+	<monster name="Bloated Man-Maggot" file="quests/rotten_blood_primal/bloated_man_maggot.xml" />
+	<monster name="Chagorz" file="quests/rotten_blood_primal/chagorz.xml" />
+	<monster name="Converter" file="quests/rotten_blood_primal/converter.xml" />
+	<monster name="Darklight Construct" file="quests/rotten_blood_primal/darklight_construct.xml" />
+	<monster name="Darklight Emitter" file="quests/rotten_blood_primal/darklight_emitter.xml" />
+	<monster name="Darklight Matter" file="quests/rotten_blood_primal/darklight_matter.xml" />
+	<monster name="Darklight Source" file="quests/rotten_blood_primal/darklight_source.xml" />
+	<monster name="Darklight Striker" file="quests/rotten_blood_primal/darklight_striker.xml" />
+	<monster name="Echo Of Chagorz" file="quests/rotten_blood_primal/echo_of_chagorz.xml" />
+	<monster name="Echo Of Ichgahal" file="quests/rotten_blood_primal/echo_of_ichgahal.xml" />
+	<monster name="Echo Of Murcion" file="quests/rotten_blood_primal/echo_of_murcion.xml" />
+	<monster name="Echo Of Vemiath" file="quests/rotten_blood_primal/echo_of_vemiath.xml" />
+	<monster name="Elder Bloodjaw" file="quests/rotten_blood_primal/elder_bloodjaw.xml" />
+	<monster name="Emerald Tortoise" file="quests/rotten_blood_primal/emerald_tortoise.xml" />
+	<monster name="Fungosaurus" file="quests/rotten_blood_primal/fungosaurus.xml" />
+	<monster name="Gore Horn" file="quests/rotten_blood_primal/gore_horn.xml" />
+	<monster name="Gorerilla" file="quests/rotten_blood_primal/gorerilla.xml" />
+	<monster name="Headpecker" file="quests/rotten_blood_primal/headpecker.xml" />
+	<monster name="Hulking Prehemoth" file="quests/rotten_blood_primal/hulking_prehemoth.xml" />
+	<monster name="Ichgahal" file="quests/rotten_blood_primal/ichgahal.xml" />
+	<monster name="Lava Creature" file="quests/rotten_blood_primal/lava_creature.xml" />
+	<monster name="Lava Lurker" file="quests/rotten_blood_primal/lava_lurker.xml" />
+	<monster name="Magma Bubble" file="quests/rotten_blood_primal/magma_bubble.xml" />
+	<monster name="Magma Crystal" file="quests/rotten_blood_primal/magma_crystal.xml" />
+	<monster name="Mantosaurus" file="quests/rotten_blood_primal/mantosaurus.xml" />
+	<monster name="Meandering Mushroom" file="quests/rotten_blood_primal/meandering_mushroom.xml" />
+	<monster name="Mercurial Menace" file="quests/rotten_blood_primal/mercurial_menace.xml" />
+	<monster name="Murcion" file="quests/rotten_blood_primal/murcion.xml" />
+	<monster name="Mushroom" file="quests/rotten_blood_primal/mushroom.xml" />
+	<monster name="Mycobiontic Beetle" file="quests/rotten_blood_primal/mycobiontic_beetle.xml" />
+	<monster name="Nighthunter" file="quests/rotten_blood_primal/nighthunter.xml" />
+	<monster name="Noxious Ripptor" file="quests/rotten_blood_primal/noxious_ripptor.xml" />
+	<monster name="Oozing Carcass" file="quests/rotten_blood_primal/oozing_carcass.xml" />
+	<monster name="Oozing Corpus" file="quests/rotten_blood_primal/oozing_corpus.xml" />
+	<monster name="Plunder Patriarch" file="quests/rotten_blood_primal/plunder_patriarch.xml" />
+	<monster name="Rotten Man-Maggot" file="quests/rotten_blood_primal/rotten_man_maggot.xml" />
+	<monster name="Sabretooth" file="quests/rotten_blood_primal/sabretooth.xml" />
+	<monster name="Shrieking Cry-Stal" file="quests/rotten_blood_primal/shrieking_cry_stal.xml" />
+	<monster name="Sopping Carcass" file="quests/rotten_blood_primal/sopping_carcass.xml" />
+	<monster name="Sopping Corpus" file="quests/rotten_blood_primal/sopping_corpus.xml" />
+	<monster name="Stalking Stalk" file="quests/rotten_blood_primal/stalking_stalk.xml" />
+	<monster name="Sulphider" file="quests/rotten_blood_primal/sulphider.xml" />
+	<monster name="Sulphur Spouter" file="quests/rotten_blood_primal/sulphur_spouter.xml" />
+	<monster name="The End of Days" file="quests/rotten_blood_primal/the_end_of_days.xml" />
+	<monster name="The Primal Menace" file="quests/rotten_blood_primal/the_primal_menace.xml" />
+	<monster name="Unchained Fire" file="quests/rotten_blood_primal/unchained_fire.xml" />
+	<monster name="Undertaker" file="quests/rotten_blood_primal/undertaker.xml" />
+	<monster name="Vemiath" file="quests/rotten_blood_primal/vemiath.xml" />
+	<monster name="Walking Pillar" file="quests/rotten_blood_primal/walking_pillar.xml" />
+	<monster name="Wandering Pillar" file="quests/rotten_blood_primal/wandering_pillar.xml" />
+	<!-- === END LOTE 4 === -->
 </monsters>

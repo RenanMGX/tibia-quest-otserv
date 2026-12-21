@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Sulphur Spouter" nameDescription="a sulphur spouter" race="blood" experience="11517" speed="360" manacost="0">
+	<health now="19000" max="19000" />
+	<look type="1181" head="85" body="1" legs="85" feet="105" addons="3" corpse="38662" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="2" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-801" />
+		<attack name="physical" interval="3500" chance="35" range="4" target="1" min="-800" max="-1200">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="yellowbubble" />
+		</attack>
+		<attack name="fire" interval="4000" chance="20" radius="4" target="1" min="-800" max="-1200">
+			<attribute key="areaEffect" value="yellowsmoke" />
+		</attack>
+		<attack name="earth" interval="4500" chance="30" length="5" spread="2" min="-650" max="-900">
+			<attribute key="areaEffect" value="yellowsmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="84" defense="110" />
+	<elements>
+		<element firePercent="25" />
+		<element holyPercent="-20" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Gruugl..." />
+	</voices>
+	<loot>
+		<item id="38731" chance="39440" /> <!-- Sulphur Powder -->
+		<item id="2160" countmax="2" chance="22310" /> <!-- Crystal Coin -->
+		<item id="26029" countmax="2" chance="12890" /> <!-- Ultimate Mana Potion -->
+		<item id="2154" chance="2820" /> <!-- Yellow Gem -->
+		<item id="7633" chance="2450" /> <!-- 282 -->
+		<item id="2477" chance="2360" /> <!-- Knight Legs -->
+		<item id="2156" chance="2190" /> <!-- 3039 -->
+		<item id="15453" chance="1760" /> <!-- Warrior's Shield -->
+		<item id="26189" chance="1110" /> <!-- 23533 -->
+		<item id="2392" chance="770" /> <!-- Fire Sword -->
+		<item id="18453" chance="510" /> <!-- Crystal Crossbow -->
+	</loot>
+</monster>

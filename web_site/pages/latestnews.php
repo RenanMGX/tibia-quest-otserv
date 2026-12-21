@@ -515,7 +515,7 @@ $news_content .= '
       <table border=0 cellpadding=2 cellspacing=1 width=100%>
         <tr bgcolor='. $config['site']['lightborder'] .'>
           <td width="34%" align="center"><b>IP:</b> '.htmlspecialchars($config['server']['publicHost']).'</td>
-          <td width="33%" align="center"><b>Version:</b> '.htmlspecialchars($config['server']['clientVersionMin']).'/'.htmlspecialchars($config['server']['clientVersionMax']).'</td>
+          <td width="33%" align="center"><b>Version:</b> '.htmlspecialchars($config['server']['clientVersionStr'] ?? ($config['server']['clientVersionMin'].'/'.$config['server']['clientVersionMax'])).'</td>
           <td width="33%" align="center"><b>Porta:</b> '.(int) $config['server']['loginProtocolPort'].'</td>
         </tr>
         <tr bgcolor='. $config['site']['darkborder'] .'>

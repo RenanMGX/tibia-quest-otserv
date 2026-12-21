@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="John (Bounac)" script="John (Bounac).lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1132" head="40" body="0" legs="99" feet="28" addons="3" />
+	<parameters>
+		<parameter key="message_greet" value="Welcome to Bounac, |PLAYERNAME|! Ask me for a {trade} if you want to buy fine carpets." />
+	</parameters>
+</npc>

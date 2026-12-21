@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Guard Captain Quaid" nameDescription="Guard Captain Quaid" race="blood" experience="28000" speed="184" manacost="0" script="boss.lua">
+	<health now="55000" max="55000" />
+	<look type="1130" head="38" body="20" legs="21" feet="2" addons="2" corpse="36148" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+		<flag hidehealth="0" />
+		<flag hostile="1" />
+	</flags>
+	<script>
+		<event name="UglyMonsterSpawn" />
+		<event name="UglyMonsterCleanup" />
+		<event name="GraveDangerKill" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-580" />
+		<attack name="earth" interval="2000" chance="18" radius="4" target="1" min="-500" max="-620">
+			<attribute key="areaEffect" value="greenbubble" />
+			<attribute key="shootEffect" value="earth" />
+		</attack>
+		<attack name="physical" interval="2000" chance="22" target="1" min="-450" max="-700">
+			<attribute key="shootEffect" value="throwingknife" />
+		</attack>
+		<attack name="physical" interval="2000" chance="14" length="5" spread="0" min="-350" max="-550">
+			<attribute key="areaEffect" value="explosion" />
+		</attack>
+		<attack name="fire" interval="2000" chance="15" radius="1" target="1" min="-400" max="-550">
+			<attribute key="areaEffect" value="firearea" />
+			<attribute key="shootEffect" value="burstarrow" />
+		</attack>
+		<attack name="earth" interval="2000" chance="12" length="5" spread="0" min="-300" max="-480">
+			<attribute key="areaEffect" value="explosion" />
+		</attack>
+		<attack name="earth" interval="2000" chance="10" radius="3" target="0" min="-300" max="-450">
+			<attribute key="areaEffect" value="greenbubble" />
+		</attack>
+	</attacks>
+	<defenses armor="86" defense="86" />
+	<elements>
+		<element physicalPercent="15" />
+		<element earthPercent="40" />
+		<element holyPercent="-20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="20" chance="100000" /> <!-- platinum coin -->
+		<item id="29036" countmax="2" chance="73000" /> <!-- leaf star -->
+		<item id="2399" countmax="6" chance="65000" /> <!-- throwing star -->
+		<item id="3965" chance="62000" /> <!-- hunting spear -->
+		<item id="9971" chance="48000" /> <!-- gold ingot -->
+		<item id="2158" chance="31000" /> <!-- blue gem -->
+		<item id="2154" chance="31000" /> <!-- yellow gem -->
+		<item id="18415" chance="8600" /> <!-- green crystal shard -->
+		<item id="7632" chance="28000" /> <!-- 281 -->
+		<item id="5741" chance="7500" /> <!-- skull helmet -->
+		<item id="26198" chance="7200" /> <!-- 23542 -->
+		<item id="36152" chance="11000" /> <!-- cobra crest -->
+		<item id="36451" chance="115" /> <!-- cobra boots -->
+		<item id="36454" chance="120" /> <!-- cobra hood -->
+		<item id="36450" chance="50" /> <!-- cobra crossbow -->
+	</loot>
+</monster>

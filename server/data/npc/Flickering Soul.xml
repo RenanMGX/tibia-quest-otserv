@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Flickering Soul" script="Flickering Soul.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1135" head="6" body="26" legs="26" feet="6" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="Welcome to the Pale Worm's realm, |PLAYERNAME|. Are you here for the {task} of Zarganash, or do you wish to ask about your {taint} or {soul}?" />
+	</parameters>
+</npc>

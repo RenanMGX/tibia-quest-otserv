@@ -31547,11 +31547,11 @@
 32381	28797	
 32382	28798	
 32383	28799	
-32384	28552	exercise sword
-32385	28553	exercise axe
-32386	28554	exercise club
-32387	28555	exercise bow
-32388	28556	exercise wand
+32384	28552	durable exercise sword
+32385	28553	durable exercise axe
+32386	28554	durable exercise club
+32387	28555	durable exercise bow
+32388	28556	durable exercise wand
 32389	28557	exercise rod
 32390	28690	baby rotworm
 32391	28691	baby rotworm
@@ -31594,9 +31594,9 @@
 32428	28728	dead grand commander soeren
 32429	28729	dead grand commander soeren
 32430	28730	
-32431	28731	
-32432	28732	
-32433	28733	
+32431	28731	dead grand chaplain gaunder
+32432	28732	dead grand chaplain gaunder
+32433	28733	dead grand chaplain gaunder
 32434	28734	dead grand canon dominus
 32435	28735	dead grand canon dominus
 32436	28736	
@@ -32529,10 +32529,10 @@
 33363	28620	dead falcon knight
 33364	28621	dead falcon knight
 33365	28621	dead falcon knight
-33366	28623	
-33367	28624	
+33366	28623	dead grand master oberon
+33367	28624	dead grand master oberon
 33368	28625	
-33369	28625	
+33369	28625	dead grand master oberon
 33370	12687	
 33371	28628	
 33372	28629	
@@ -35227,3 +35227,3135 @@
 36061	31228	ascended arcane phial
 36062	31229	ascended spirit draught
 36063	31230	sovereign rejuvenation elixir
+36064	31231	training knuckles
+36065	31232	durable exercise knuckles
+36066	31233	epic exercise sword
+36067	31234	epic exercise axe
+36068	31235	epic exercise club
+36069	31236	epic exercise bow
+36070	31237	epic exercise wand
+36071	31238	epic exercise knuckles
+36072	31239	training shield
+36073	31240	durable exercise shield
+36074	31241	epic exercise shield
+36075	31242	training fishing rod
+36076	31243	durable exercise fishing rod
+36077	31244	epic exercise fishing rod
+36078	31245	ladder
+36079	31246	jade Zaoan king
+36080	31247	jade Zaoan bishop
+36081	31248	jade Zaoan knight
+36082	31249	jade Zaoan rook
+36083	31250	jade Zaoan pawn
+36084	31251	obsidian Zaoan queen
+36085	31252	obsidian Zaoan king
+36086	31253	obsidian Zaoan bishop
+36087	31254	obsidian Zaoan knight
+36088	31255	obsidian Zaoan rook
+36089	31256	obsidian Zaoan pawn
+36090	31257	Zaoan chess box
+36091	31258	fire bowl
+36092	31259	cask of poison
+36093	31260	cask of poison
+36094	31261	cask of poison
+36095	31262	cask of poison
+36096	31263	flask with snake poison
+36097	31264	empty ritual flask
+36098	31265	dead gaffir
+36099	31266	dead gaffir
+36100	31267	dead gaffir
+36101	31268	dead gaffir
+36102	31269	hand auger
+36103	31270	rope
+36104	31271	incomprehensible riches
+36105	31272	unknown
+36106	31273	iron wall
+36107	31274	dead scarlett etzel
+36108	31275	dead scarlett etzel
+36109	31276	dead scarlett etzel
+36110	31277	dead scarlett etzel
+36111	31278	mirror
+36112	31279	mirror
+36113	31280	mirror
+36114	31281	mirror
+36115	31282	throne of scarlett etzel
+36116	31283	throne of scarlett etzel
+36117	31284	throne of scarlett etzel
+36118	31285	throne of scarlett etzel
+36119	31286	galthen's chestplate
+36120	31287	throne of scarlett etzel
+36121	31288	unknown item
+36122	31289	unknown item
+36123	31290	unknown ground
+36124	31291	dead cobra assassin
+36125	31292	dead cobra assassin
+36126	31293	dead cobra assassin
+36127	31294	dead cobra assassin
+36128	31295	dead ugly monster
+36129	31296	dead ugly monster
+36130	31297	dead ugly monster
+36131	31298	dead ugly monster
+36132	31299	writings of Iniv III
+36133	31300	ancient liche bone
+36134	31301	rotten heart
+36135	31302	token of love
+36136	31303	cobra amulet
+36137	31304	dead cobra scout
+36138	31305	dead cobra scout
+36139	31306	dead cobra scout
+36140	31307	dead cobra scout
+36141	31308	dead cobra vizier
+36142	31309	dead cobra vizier
+36143	31310	dead cobra vizier
+36144	31311	dead cobra vizier
+36145	31312	dead Guard Captain Quaid
+36146	31313	dead Guard Captain Quaid
+36147	31314	dead Guard Captain Quaid
+36148	31315	dead Guard Captain Quaid
+36149	31316	closed door
+36150	31317	closed door
+36151	31318	unknown item
+36152	31319	cobra crest
+36153	31320	small pile of book
+36154	31321	unknown item
+36155	31322	swirling fog
+36156	31323	metal grate
+36157	31324	item 36157
+36158	31325	item 36158
+36159	31326	dead custodian
+36160	31327	dead custodian
+36161	31328	dead custodian
+36162	31329	dead custodian
+36163	31330	trapdoor
+36164	31331	burning wall
+36165	31332	item 36165
+36166	31333	item 36166
+36167	31334	unknow item
+36168	31335	unknow item
+36169	31336	item 36169
+36170	31337	item 36170
+36171	31338	item 36171
+36172	31339	item 36172
+36173	31340	item 36173
+36174	31341	item 36174
+36175	31342	item 36175
+36176	31343	item 36176
+36177	31344	item 36177
+36178	31345	item 36178
+36179	31346	item 36179
+36180	31347	item 36180
+36181	31348	item 36181
+36182	31349	item 36182
+36183	31350	item 36183
+36184	31351	item 36184
+36185	31352	item 36185
+36186	31353	item 36186
+36187	31354	item 36187
+36188	31355	item 36188
+36189	31356	item 36189
+36190	31357	item 36190
+36191	31358	item 36191
+36192	31359	item 36192
+36193	31360	item 36193
+36194	31361	item 36194
+36195	31362	item 36195
+36196	31363	item 36196
+36197	31364	item 36197
+36198	31365	item 36198
+36199	31366	item 36199
+36200	31367	item 36200
+36201	31368	item 36201
+36202	31369	item 36202
+36203	31370	item 36203
+36204	31371	item 36204
+36205	31372	item 36205
+36206	31373	skull coin
+36207	31374	angel figurine
+36208	31375	unknow item
+36209	31376	giant amethyst
+36210	31377	giant topaz
+36211	31378	amber with a bug
+36212	31379	amber with a dragonfly
+36213	31380	amber
+36214	31381	white gem
+36215	31382	diamond
+36216	31383	moonstone
+36217	31384	item 36217
+36218	31385	item 36218
+36219	31386	item 36219
+36220	31387	item 36220
+36221	31388	item 36221
+36222	31389	item 36222
+36223	31390	item 36223
+36224	31391	item 36224
+36225	31392	item 36225
+36226	31393	item 36226
+36227	31394	item 36227
+36228	31395	item 36228
+36229	31396	item 36229
+36230	31397	item 36230
+36231	31398	item 36231
+36232	31399	item 36232
+36233	31400	item 36233
+36234	31401	item 36234
+36235	31402	item 36235
+36236	31403	item 36236
+36237	31404	item 36237
+36238	31405	item 36238
+36239	31406	item 36239
+36240	31407	item 36240
+36241	31408	item 36241
+36242	31409	item 36242
+36243	31410	item 36243
+36244	31411	item 36244
+36245	31412	item 36245
+36246	31413	item 36246
+36247	31414	item 36247
+36248	31415	item 36248
+36249	31416	item 36249
+36250	31417	item 36250
+36251	31418	item 36251
+36252	31419	item 36252
+36253	31420	item 36253
+36254	31421	item 36254
+36255	31422	item 36255
+36256	31423	item 36256
+36257	31424	item 36257
+36258	31425	item 36258
+36259	31426	item 36259
+36260	31427	item 36260
+36261	31428	item 36261
+36262	31429	closed door
+36263	31430	closed door
+36264	31431	item 36264
+36265	31432	item 36265
+36266	31433	item 36266
+36267	31434	item 36267
+36268	31435	item 36268
+36269	31436	item 36269
+36270	31437	item 36270
+36271	31438	item 36271
+36272	31439	item 36272
+36273	31440	item 36273
+36274	31441	item 36274
+36275	31442	item 36275
+36276	31443	item 36276
+36277	31444	item 36277
+36278	31445	item 36278
+36279	31446	item 36279
+36280	31447	item 36280
+36281	31448	item 36281
+36282	31449	item 36282
+36283	31450	item 36283
+36284	31451	item 36284
+36285	31452	item 36285
+36286	31453	item 36286
+36287	31454	item 36287
+36288	31455	item 36288
+36289	31456	item 36289
+36290	31457	item 36290
+36291	31458	item 36291
+36292	31459	item 36292
+36293	31460	item 36293
+36294	31461	item 36294
+36295	31462	item 36295
+36296	31463	item 36296
+36297	31464	item 36297
+36298	31465	item 36298
+36299	31466	item 36299
+36300	31467	item 36300
+36301	31468	item 36301
+36302	31469	item 36302
+36303	31470	item 36303
+36304	31471	item 36304
+36305	31472	item 36305
+36306	31473	item 36306
+36307	31474	item 36307
+36308	31475	item 36308
+36309	31476	item 36309
+36310	31477	item 36310
+36311	31478	item 36311
+36312	31479	item 36312
+36313	31480	item 36313
+36314	31481	item 36314
+36315	31482	item 36315
+36316	31483	item 36316
+36317	31484	item 36317
+36318	31485	item 36318
+36319	31486	item 36319
+36320	31487	item 36320
+36321	31488	item 36321
+36322	31489	item 36322
+36323	31490	item 36323
+36324	31491	item 36324
+36325	31492	item 36325
+36326	31493	item 36326
+36327	31494	item 36327
+36328	31495	raw watermelon tourmaline
+36329	31496	watermelon tourmaline
+36330	31497	watermelon tourmaline
+36331	31498	lion figurine
+36332	31499	item 36332
+36333	31500	item 36333
+36334	31501	item 36334
+36335	31502	item 36335
+36336	31503	dead lion knight
+36337	31504	dead lion knight
+36338	31505	dead lion knight
+36339	31506	dead lion knight
+36340	31507	dead lion archer
+36341	31508	dead lion archer
+36342	31509	dead lion archer
+36343	31510	dead lion archer
+36344	31511	dead lion warlock
+36345	31512	dead lion warlock
+36346	31513	dead lion warlock
+36347	31514	dead lion warlock
+36348	31515	dead drume
+36349	31516	dead drume
+36350	31517	dead drume
+36351	31518	dead drume
+36352	31519	dead usurper knight
+36353	31520	dead usurper knight
+36354	31521	dead usurper knight
+36355	31522	dead usurper knight
+36356	31523	dead usurper archer
+36357	31524	dead usurper archer
+36358	31525	dead usurper archer
+36359	31526	dead usurper archer
+36360	31527	white silk flower
+36361	31528	lion longbow
+36362	31529	lion rod
+36363	31530	lion wand
+36364	31531	lion spellbook
+36365	31532	lion shield
+36366	31533	lion longsword
+36367	31534	lion spangenhelm
+36368	31535	lion plate
+36369	31536	lion amulet
+36370	31537	lion crest
+36371	31538	broken longbow
+36372	31539	lion cloak patch
+36373	31540	lion seal
+36374	31541	fur shred
+36375	31542	item 36375
+36376	31543	item 36376
+36377	31544	dead usurper warlock
+36378	31545	dead usurper warlock
+36379	31546	dead usurper warlock
+36380	31547	dead usurper warlock
+36381	31548	closed door
+36382	31549	open door
+36383	31550	closed door
+36384	31551	open door
+36385	31552	item 36385
+36386	31553	item 36386
+36387	31554	item 36387
+36388	31555	ladder
+36389	31556	item 36389
+36390	31557	lion axe
+36391	31558	lion hammer
+36392	31559	ventilation grille
+36393	31560	water bucket
+36394	31561	item 36394
+36395	31562	item 36395
+36396	31563	item 36396
+36397	31564	item 36397
+36398	31565	item 36398
+36399	31566	item 36399
+36400	31567	item 36400
+36401	31568	item 36401
+36402	31569	carnisylvan finger
+36403	31570	carnisylvan bark
+36404	31571	human teeth
+36405	31572	eldritch crystal
+36406	31573	folded artefact carpet I
+36407	31574	folded artefact carpet II
+36408	31575	folded artefact carpet III
+36409	31576	folded artefact carpet IV
+36410	31577	folded artefact carpet V
+36411	31578	folded artefact carpet VI
+36412	31579	item 36412
+36413	31580	royal almandine
+36414	31581	fiery tear
+36415	31582	item 36415
+36416	31583	RESERVED SPRITE
+36417	31584	item 36417
+36418	31585	item 36418
+36419	31586	item 36419
+36420	31587	item 36420
+36421	31588	item 36421
+36422	31589	item 36422
+36423	31590	item 36423
+36424	31591	item 36424
+36425	31592	item 36425
+36426	31593	item 36426
+36427	31594	item 36427
+36428	31595	item 36428
+36429	31596	item 36429
+36430	31597	item 36430
+36431	31598	item 36431
+36432	31599	item 36432
+36433	31600	item 36433
+36434	31601	item 36434
+36435	31602	Maxxenius head
+36436	31603	Alptramun's toothbrush
+36437	31604	Izcandar's snow globe
+36438	31605	Izcandar's sundial
+36439	31606	beast's nightmare-cushion
+36440	31607	dragon figurine
+36441	31608	unicorn figurine
+36442	31609	crunor idol
+36443	31610	ornate locket
+36444	31611	giant ruby
+36445	31612	giant emerald
+36446	31613	giant sapphire
+36447	31614	Plagueroot offshoot
+36448	31615	Malofur's lunchbox
+36449	31616	hexagonal ruby
+36450	31617	cobra crossbow
+36451	31618	cobra boots
+36452	31619	cobra club
+36453	31620	cobra axe
+36454	31621	cobra hood
+36455	31622	cobra sword
+36456	31623	cobra wand
+36457	31624	cobra rod
+36458	31625	veldt flowers
+36459	31626	wild desert roses
+36460	31627	potted palm tree
+36461	31628	item 36461
+36462	31629	item 36462
+36463	31630	item 36463
+36464	31631	item 36464
+36465	31632	item 36465
+36466	31633	item 36466
+36467	31634	item 36467
+36468	31635	item 36468
+36469	31636	item 36469
+36470	31637	item 36470
+36471	31638	item 36471
+36472	31639	item 36472
+36473	31640	item 36473
+36474	31641	item 36474
+36475	31642	item 36475
+36476	31643	item 36476
+36477	31644	item 36477
+36478	31645	item 36478
+36479	31646	item 36479
+36480	31647	item 36480
+36481	31648	ramp
+36482	31649	ramp
+36483	31650	ramp
+36484	31651	ramp
+36485	31652	ramp
+36486	31653	ramp
+36487	31654	ramp
+36488	31655	item 36488
+36489	31656	item 36489
+36490	31657	item 36490
+36491	31658	item 36491
+36492	31659	item 36492
+36493	31660	item 36493
+36494	31661	item 36494
+36495	31662	item 36495
+36496	31663	item 36496
+36497	31664	item 36497
+36498	31665	item 36498
+36499	31666	decorative amphora
+36500	31667	lit wall lamp
+36501	31668	lit hanging lamp
+36502	31669	fire bowl
+36503	31670	item 36503
+36504	31671	item 36504
+36505	31672	item 36505
+36506	31673	item 36506
+36507	31674	item 36507
+36508	31675	item 36508
+36509	31676	item 36509
+36510	31677	item 36510
+36511	31678	item 36511
+36512	31679	item 36512
+36513	31680	item 36513
+36514	31681	item 36514
+36515	31682	item 36515
+36516	31683	item 36516
+36517	31684	item 36517
+36518	31685	item 36518
+36519	31686	item 36519
+36520	31687	item 36520
+36521	31688	item 36521
+36522	31689	item 36522
+36523	31690	item 36523
+36524	31691	item 36524
+36525	31692	item 36525
+36526	31693	item 36526
+36527	31694	wooden planks
+36528	31695	wooden scaffolding
+36529	31696	item 36529
+36530	31697	item 36530
+36531	31698	wooden scaffolding
+36532	31699	item 36532
+36533	31700	item 36533
+36534	31701	item 36534
+36535	31702	item 36535
+36536	31703	item 36536
+36537	31704	item 36537
+36538	31705	item 36538
+36539	31706	item 36539
+36540	31707	item 36540
+36541	31708	item 36541
+36542	31709	item 36542
+36543	31710	item 36543
+36544	31711	item 36544
+36545	31712	item 36545
+36546	31713	item 36546
+36547	31714	item 36547
+36548	31715	item 36548
+36549	31716	item 36549
+36550	31717	item 36550
+36551	31718	item 36551
+36552	31719	item 36552
+36553	31720	item 36553
+36554	31721	item 36554
+36555	31722	item 36555
+36556	31723	item 36556
+36557	31724	item 36557
+36558	31725	item 36558
+36559	31726	item 36559
+36560	31727	item 36560
+36561	31728	item 36561
+36562	31729	item 36562
+36563	31730	broken amphora
+36564	31731	small amphora
+36565	31732	bucket
+36566	31733	wooden ladder
+36567	31734	wooden ladder
+36568	31735	item 36568
+36569	31736	item 36569
+36570	31737	item 36570
+36571	31738	blazing bonfire
+36572	31739	lit wall lamp
+36573	31740	golden idol of Tukh
+36574	31741	item 36574
+36575	31742	item 36575
+36576	31743	red ectoplasmic residue
+36577	31744	hanging lamp
+36578	31745	ancient stone coffin
+36579	31746	ancient stone coffin
+36580	31747	shallow water
+36581	31748	shallow water
+36582	31749	shallow water
+36583	31750	shallow water
+36584	31751	shallow water
+36585	31752	shallow water
+36586	31753	shallow water
+36587	31754	shallow water
+36588	31755	shallow water
+36589	31756	shallow water
+36590	31757	shallow water
+36591	31758	shallow water
+36592	31759	stone wall
+36593	31760	stone wall
+36594	31761	stone wall
+36595	31762	stone wall
+36596	31763	stone wall
+36597	31764	stone wall
+36598	31765	stone wall
+36599	31766	stone wall
+36600	31767	stone wall
+36601	31768	stone wall
+36602	31769	stone wall
+36603	31770	stone wall
+36604	31771	stone wall
+36605	31772	stone wall
+36606	31773	stone wall
+36607	31774	stone wall
+36608	31775	stone wall
+36609	31776	stone wall
+36610	31777	stone wall
+36611	31778	stone wall
+36612	31779	stone wall
+36613	31780	stone wall
+36614	31781	lost soul
+36615	31782	stone wall
+36616	31783	stone wall
+36617	31784	stone wall
+36618	31785	stone wall
+36619	31786	stone wall
+36620	31787	stone wall
+36621	31788	stone wall
+36622	31789	stone wall
+36623	31790	stone wall
+36624	31791	stone wall
+36625	31792	stone wall
+36626	31793	stone wall
+36627	31794	stone wall
+36628	31795	stone wall
+36629	31796	stone wall
+36630	31797	stone wall
+36631	31798	stone wall
+36632	31799	stone wall
+36633	31800	stone wall
+36634	31801	stone wall
+36635	31802	stone wall
+36636	31803	stone wall
+36637	31804	stone wall
+36638	31805	stone wall
+36639	31806	stone wall
+36640	31807	stone wall
+36641	31808	stone wall
+36642	31809	stone wall
+36643	31810	stone wall
+36644	31811	stone wall
+36645	31812	stone wall
+36646	31813	sand
+36647	31814	sand
+36648	31815	sand
+36649	31816	sand
+36650	31817	sand
+36651	31818	sand
+36652	31819	sand
+36653	31820	sand
+36654	31821	sand
+36655	31822	sand
+36656	31823	sand
+36657	31824	sand
+36658	31825	sand
+36659	31826	sand
+36660	31827	sand
+36661	31828	sand
+36662	31829	sand
+36663	31830	sand
+36664	31831	sand
+36665	31832	sand
+36666	31833	sand
+36667	31834	sand
+36668	31835	sand
+36669	31836	sand
+36670	31837	sand
+36671	31838	stone wall
+36672	31839	stone wall
+36673	31840	stone wall
+36674	31841	stone wall
+36675	31842	ornate wall
+36676	31843	ornate wall
+36677	31844	ornate wall
+36678	31845	ruined wall
+36679	31846	ruined wall
+36680	31847	ruined wall
+36681	31848	ruined wall
+36682	31849	ornate wall
+36683	31850	ruined wall
+36684	31851	ornate wall
+36685	31852	unknow
+36686	31853	dead lost soul
+36687	31854	dead lost soul
+36688	31855	dead lost soul
+36689	31856	dead lost soul
+36690	31857	slab with a skull
+36691	31858	unknow
+36692	31859	dead tree
+36693	31860	dead tree
+36694	31861	dead tree
+36695	31862	dead tree
+36696	31863	dead tree
+36697	31864	dead tree
+36698	31865	dead tree
+36699	31866	dead tree
+36700	31867	dead tree
+36701	31868	dead tree
+36702	31869	dead tree
+36703	31870	dead tree
+36704	31871	dead tree
+36705	31872	blood
+36706	31873	blood
+36707	31874	blood
+36708	31875	blood
+36709	31876	blood
+36710	31877	blood
+36711	31878	unknow
+36712	31879	ensouled essence
+36713	31880	death toll
+36714	31881	unknown
+36715	31882	unknown
+36716	31883	unknown
+36717	31884	unknown
+36718	31885	unknown
+36719	31886	unknown
+36720	31887	unknown
+36721	31888	unknown
+36722	31889	sandtimer
+36723	31890	silver hand mirror
+36724	31891	ivory comb
+36725	31892	cursed bone
+36726	31893	unknown
+36727	31894	item 36727
+36728	31895	item 36728
+36729	31896	fog portal
+36730	31897	fog portal
+36731	31898	fog portal
+36732	31899	fog portal
+36733	31900	fog portal
+36734	31901	shrine
+36735	31902	shrine
+36736	31903	shrine
+36737	31904	shrine
+36738	31905	item 36738
+36739	31906	item 36739
+36740	31907	item 36740
+36741	31908	item 36741
+36742	31909	item 36742
+36743	31910	item 36743
+36744	31911	item 36744
+36745	31912	item 36745
+36746	31913	item 36746
+36747	31914	item 36747
+36748	31915	item 36748
+36749	31916	item 36749
+36750	31917	item 36750
+36751	31918	wall
+36752	31919	wall
+36753	31920	wall
+36754	31921	wall
+36755	31922	wall
+36756	31923	wall
+36757	31924	wall
+36758	31925	wall
+36759	31926	wall
+36760	31927	wall
+36761	31928	wall
+36762	31929	wall
+36763	31930	wall
+36764	31931	wall
+36765	31932	wall
+36766	31933	buttress
+36767	31934	buttress
+36768	31935	buttress
+36769	31936	buttress
+36770	31937	buttress
+36771	31938	ramp
+36772	31939	ramp
+36773	31940	ramp
+36774	31941	ramp
+36775	31942	ramp
+36776	31943	ramp
+36777	31944	ramp
+36778	31945	ramp
+36779	31946	cornerstone
+36780	31947	wall
+36781	31948	wall
+36782	31949	wall
+36783	31950	wall
+36784	31951	wall
+36785	31952	wall
+36786	31953	wall
+36787	31954	wall
+36788	31955	wall
+36789	31956	wall
+36790	31957	wall
+36791	31958	buttress
+36792	31959	buttress
+36793	31960	cornerstone
+36794	31961	wall
+36795	31962	wall
+36796	31963	wall
+36797	31964	wall
+36798	31965	wall
+36799	31966	wall
+36800	31967	wall
+36801	31968	wall
+36802	31969	wall
+36803	31970	buttress
+36804	31971	ramp
+36805	31972	ramp
+36806	31973	cornerstone
+36807	31974	wall
+36808	31975	wall
+36809	31976	wall
+36810	31977	wall
+36811	31978	wall
+36812	31979	wall
+36813	31980	wall
+36814	31981	buttress
+36815	31982	buttress
+36816	31983	buttress
+36817	31984	buttress
+36818	31985	buttress
+36819	31986	ramp
+36820	31987	ramp
+36821	31988	ramp
+36822	31989	ramp
+36823	31990	ramp
+36824	31991	ramp
+36825	31992	ramp
+36826	31993	ramp
+36827	31994	cornerstone
+36828	31995	wall window
+36829	31996	wall window
+36830	31997	buttress
+36831	31998	closed door
+36832	31999	open door
+36833	32000	closed door
+36834	32001	open door
+36835	32002	item 36835
+36836	32003	item 36836
+36837	32004	hand
+36838	32005	hand
+36839	32006	wall
+36840	32007	wall
+36841	32008	wall
+36842	32009	wall
+36843	32010	wall
+36844	32011	wall
+36845	32012	wall
+36846	32013	wall
+36847	32014	wall
+36848	32015	wall
+36849	32016	wall
+36850	32017	wall
+36851	32018	open door
+36852	32019	open door
+36853	32020	ground
+36854	32021	ground
+36855	32022	ground
+36856	32023	ground
+36857	32024	ground
+36858	32025	ground
+36859	32026	ground
+36860	32027	ground
+36861	32028	ground
+36862	32029	ground
+36863	32030	ground
+36864	32031	ground
+36865	32032	item 36865
+36866	32033	item 36866
+36867	32034	item 36867
+36868	32035	item 36868
+36869	32036	item 36869
+36870	32037	item 36870
+36871	32038	item 36871
+36872	32039	item 36872
+36873	32040	item 36873
+36874	32041	item 36874
+36875	32042	item 36875
+36876	32043	item 36876
+36877	32044	item 36877
+36878	32045	closed door
+36879	32046	pool
+36880	32047	pool
+36881	32048	mirror
+36882	32049	broken mirror
+36883	32050	mirror
+36884	32051	inactive vortex
+36885	32052	active spirit vortex
+36886	32053	condensed remorse
+36887	32054	sorrow
+36888	32055	dead bony sea devil
+36889	32056	dead bony sea devil
+36890	32057	dead bony sea devil
+36891	32058	dead bony sea devil
+36892	32059	dead cloak of terror
+36893	32060	dead cloak of terror
+36894	32061	dead cloak of terror
+36895	32062	dead cloak of terror
+36896	32063	dead many faces
+36897	32064	dead many faces
+36898	32065	dead many faces
+36899	32066	dead many faces
+36900	32067	dead branchy crawler
+36901	32068	dead branchy crawler
+36902	32069	dead branchy crawler
+36903	32070	dead branchy crawler
+36904	32071	dead vibrant phantom
+36905	32072	dead vibrant phantom
+36906	32073	dead vibrant phantom
+36907	32074	dead vibrant phantom
+36908	32075	dead brachiodemon
+36909	32076	dead brachiodemon
+36910	32077	dead brachiodemon
+36911	32078	dead brachiodemon
+36912	32079	item 36912
+36913	32080	item 36913
+36914	32081	item 36914
+36915	32082	item 36915
+36916	32083	item 36916
+36917	32084	item 36917
+36918	32085	item 36918
+36919	32086	item 36919
+36920	32087	item 36920
+36921	32088	item 36921
+36922	32089	item 36922
+36923	32090	item 36923
+36924	32091	blood of cloak of Terror
+36925	32092	dead goshnar's cruelty
+36926	32093	dead goshnar's cruelty
+36927	32094	dead goshnar's cruelty
+36928	32095	dead goshnar's cruelty
+36929	32096	dead goshnar's greed
+36930	32097	dead goshnar's greed
+36931	32098	dead goshnar's greed
+36932	32099	dead goshnar's greed
+36933	32100	dead goshnar's spite
+36934	32101	dead goshnar's spite
+36935	32102	dead goshnar's spite
+36936	32103	dead goshnar's spite
+36937	32104	dead goshnar's malice
+36938	32105	dead goshnar's malice
+36939	32106	dead goshnar's malice
+36940	32107	dead goshnar's malice
+36941	32108	dead goshnar's hatred
+36942	32109	dead goshnar's hatred
+36943	32110	dead goshnar's hatred
+36944	32111	dead goshnar's hatred
+36945	32112	dead weeping soul
+36946	32113	searing fire
+36947	32114	item 36947
+36948	32115	item 36948
+36949	32116	item 36949
+36950	32117	item 36950
+36951	32118	item 36951
+36952	32119	item 36952
+36953	32120	item 36953
+36954	32121	item 36954
+36955	32122	dead goshnars megalomania
+36956	32123	dead goshnars megalomania
+36957	32124	dead goshnars megalomania
+36958	32125	dead goshnars megalomania
+36959	32126	greedy maw
+36960	32127	some mortal essence
+36961	32128	dead rottem golem
+36962	32129	dead rottem golem
+36963	32130	dead rottem golem
+36964	32131	dead rottem golem
+36965	32132	dead infernal demon
+36966	32133	dead infernal demon
+36967	32134	dead infernal demon
+36968	32135	dead infernal demon
+36969	32136	dead turbulent elemental
+36970	32137	dead turbulent elemental
+36971	32138	dead turbulent elemental
+36972	32139	dead turbulent elemental
+36973	32140	dead courage leech
+36974	32141	dead courage leech
+36975	32142	dead courage leech
+36976	32143	dead courage leech
+36977	32144	Malice's horn
+36978	32145	Malice's spine
+36979	32146	Cruelty's claw
+36980	32147	Cruelty's chest
+36981	32148	Greed's arm
+36982	32149	Megalomania's skull
+36983	32150	Spite's spirit
+36984	32151	vial of Hatred
+36985	32152	Megalomania's essence
+36986	32153	rod
+36987	32154	head
+36988	32155	apron
+36989	32156	telescope eye
+36990	32157	crown
+36991	32158	hand
+36992	32159	head
+36993	32160	roots
+36994	32161	dead aspect of power
+36995	32162	cleansed sanity
+36996	32163	figurine of spite
+36997	32164	figurine of megalomania
+36998	32165	crawler's essence
+36999	32166	necromantic remains
+37000	32167	item 37000
+37001	32168	item 37001
+37002	32169	item 37002
+37003	32170	item 37003
+37004	32171	item 37004
+37005	32172	item 37005
+37006	32173	item 37006
+37007	32174	item 37007
+37008	32175	item 37008
+37009	32176	item 37009
+37010	32177	item 37010
+37011	32178	item 37011
+37012	32179	item 37012
+37013	32180	pulsating energy
+37014	32181	blood of cloak of Terror
+37015	32182	blood of cloak of Terror
+37016	32183	item 37016
+37017	32184	jaws
+37018	32185	figurine of malice
+37019	32186	figurine of cruelty
+37020	32187	figurine of hatred
+37021	32188	figurine of Greed
+37022	32189	goblet of gloom
+37023	32190	brooch of embracement
+37024	32191	gruesome fan
+37025	32192	diabolic skull
+37026	32193	spectral horseshoe
+37027	32194	spectral saddle
+37028	32195	spectral horse tack
+37029	32196	the skull of a beast
+37030	32197	bracelet of strengthening
+37031	32198	soulcutter
+37032	32199	soulshredder
+37033	32200	soulbiter
+37034	32201	souleater
+37035	32202	soulcrusher
+37036	32203	soulmaimer
+37037	32204	soulbleeder
+37038	32205	soulpiercer
+37039	32206	soultainter
+37040	32207	soulhexer
+37041	32208	soulshanks
+37042	32209	soulstrider
+37043	32210	soulshell
+37044	32211	soulmantle
+37045	32212	soulshroud
+37046	32213	pair of soulwalkers
+37047	32214	pair of soulstalkers
+37048	32215	soulbastion
+37049	32216	bag you desire
+37050	32217	magic forcefield
+37051	32218	dead capricious phantom
+37052	32219	dead capricious phantom
+37053	32220	dead capricious phantom
+37054	32221	dead capricious phantom
+37055	32222	dead infernal phantom
+37056	32223	dead infernal phantom
+37057	32224	dead infernal phantom
+37058	32225	dead infernal phantom
+37059	32226	dead mould phantom
+37060	32227	dead mould phantom
+37061	32228	dead mould phantom
+37062	32229	dead mould phantom
+37063	32230	capricious heart
+37064	32231	infernal heart
+37065	32232	hazardous heart
+37066	32233	mould heart
+37067	32234	distorted heart
+37068	32235	vibrant heart
+37069	32236	vibrant robe
+37070	32237	capricious robe
+37071	32238	infernal robe
+37072	32239	hazardous robe
+37073	32240	mould robe
+37074	32241	distorted robe
+37075	32242	wooden trash
+37076	32243	item 37076
+37077	32244	item 37077
+37078	32245	wooden planks
+37079	32246	item 37079
+37080	32247	stone wall
+37081	32248	unknown
+37082	32249	unknown
+37083	32250	item 37083
+37084	32251	item 37084
+37085	32252	item 37085
+37086	32253	item 37086
+37087	32254	item 37087
+37088	32255	item 37088
+37089	32256	item 37089
+37090	32257	item 37090
+37091	32258	item 37091
+37092	32259	item 37092
+37093	32260	RESERVED SPRITE
+37094	32261	item 37094
+37095	32262	item 37095
+37096	32263	item 37096
+37097	32264	item 37097
+37098	32265	item 37098
+37099	32266	item 37099
+37100	32267	item 37100
+37101	32268	RESERVED SPRITE
+37102	32269	item 37102
+37103	32270	unknown item
+37104	32271	unknown item
+37105	32272	unknown item
+37106	32273	unknown item
+37107	32274	unknown item
+37108	32275	unknown item
+37109	32276	unknown item
+37110	32277	unknown item
+37111	32278	unknown item
+37112	32279	unknown item
+37113	32280	unknown item
+37114	32281	unknown item
+37115	32282	unknown item
+37116	32283	ornamented floor
+37117	32284	ornamented floor
+37118	32285	ornamented floor
+37119	32286	ornamented floor
+37120	32287	ornamented floor
+37121	32288	ornamented floor
+37122	32289	ornamented floor
+37123	32290	summer willow
+37124	32291	potted plant
+37125	32292	potted plant
+37126	32293	carpet
+37127	32294	carpet
+37128	32295	carpet
+37129	32296	carpet
+37130	32297	carpet
+37131	32298	carpet
+37132	32299	carpet
+37133	32300	carpet
+37134	32301	carpet
+37135	32302	carpet
+37136	32303	carpet
+37137	32304	carpet
+37138	32305	carpet
+37139	32306	carpet
+37140	32307	carpet
+37141	32308	carpet
+37142	32309	carpet
+37143	32310	carpet
+37144	32311	carpet
+37145	32312	carpet
+37146	32313	carpet
+37147	32314	carpet
+37148	32315	yalaharian carpet
+37149	32316	yalaharian carpet
+37150	32317	yalaharian carpet
+37151	32318	yalaharian carpet
+37152	32319	bundle of reed
+37153	32320	bunch of reed
+37154	32321	small amphora
+37155	32322	unknown
+37156	32323	unknow
+37157	32324	unknown
+37158	32325	unknown
+37159	32326	item 37159
+37160	32327	item 37160
+37161	32328	item 37161
+37162	32329	item 37162
+37163	32330	item 37163
+37164	32331	item 37164
+37165	32332	item 37165
+37166	32333	item 37166
+37167	32334	item 37167
+37168	32335	item 37168
+37169	32336	item 37169
+37170	32337	item 37170
+37171	32338	item 37171
+37172	32339	item 37172
+37173	32340	item 37173
+37174	32341	item 37174
+37175	32342	item 37175
+37176	32343	item 37176
+37177	32344	item 37177
+37178	32345	item 37178
+37179	32346	item 37179
+37180	32347	item 37180
+37181	32348	item 37181
+37182	32349	item 37182
+37183	32350	item 37183
+37184	32351	item 37184
+37185	32352	item 37185
+37186	32353	item 37186
+37187	32354	item 37187
+37188	32355	item 37188
+37189	32356	item 37189
+37190	32357	item 37190
+37191	32358	item 37191
+37192	32359	item 37192
+37193	32360	item 37193
+37194	32361	item 37194
+37195	32362	item 37195
+37196	32363	item 37196
+37197	32364	item 37197
+37198	32365	item 37198
+37199	32366	item 37199
+37200	32367	item 37200
+37201	32368	item 37201
+37202	32369	item 37202
+37203	32370	item 37203
+37204	32371	item 37204
+37205	32372	item 37205
+37206	32373	item 37206
+37207	32374	item 37207
+37208	32375	item 37208
+37209	32376	item 37209
+37210	32377	item 37210
+37211	32378	item 37211
+37212	32379	item 37212
+37213	32380	item 37213
+37214	32381	item 37214
+37215	32382	item 37215
+37216	32383	item 37216
+37217	32384	item 37217
+37218	32385	item 37218
+37219	32386	item 37219
+37220	32387	item 37220
+37221	32388	item 37221
+37222	32389	item 37222
+37223	32390	item 37223
+37224	32391	item 37224
+37225	32392	sarcophagus
+37226	32393	sarcophagus
+37227	32394	item 37227
+37228	32395	sarcophagus
+37229	32396	sarcophagus
+37230	32397	sarcophagus
+37231	32398	sarcophagus
+37232	32399	sarcophagus
+37233	32400	sarcophagus
+37234	32401	sarcophagus
+37235	32402	sarcophagus
+37236	32403	white marble floor
+37237	32404	white marble floor
+37238	32405	white marble floor
+37239	32406	white marble floor
+37240	32407	white marble floor
+37241	32408	white marble floor
+37242	32409	white marble floor
+37243	32410	white marble floor
+37244	32411	white marble floor
+37245	32412	white marble floor
+37246	32413	white marble floor
+37247	32414	white marble floor
+37248	32415	column
+37249	32416	column
+37250	32417	eldritch floor
+37251	32418	eldritch floor
+37252	32419	eldritch floor
+37253	32420	eldritch floor
+37254	32421	eldritch floor
+37255	32422	eldritch floor
+37256	32423	eldritch floor
+37257	32424	eldritch floor
+37258	32425	eldritch floor
+37259	32426	eldritch floor
+37260	32427	eldritch floor
+37261	32428	eldritch floor
+37262	32429	eldritch floor
+37263	32430	eldritch floor
+37264	32431	eldritch floor
+37265	32432	eldritch floor
+37266	32433	eldritch floor
+37267	32434	eldritch floor
+37268	32435	hardened eldritch floor
+37269	32436	hardened eldritch floor
+37270	32437	hardened eldritch floor
+37271	32438	hardened eldritch floor
+37272	32439	hardened eldritch floor
+37273	32440	hardened eldritch floor
+37274	32441	hardened eldritch floor
+37275	32442	hardened eldritch floor
+37276	32443	hardened eldritch floor
+37277	32444	hardened eldritch floor
+37278	32445	hardened eldritch floor
+37279	32446	hardened eldritch floor
+37280	32447	hardened eldritch floor
+37281	32448	hardened eldritch floor
+37282	32449	hardened eldritch floor
+37283	32450	hardened eldritch floor
+37284	32451	hardened eldritch floor
+37285	32452	hardened eldritch floor
+37286	32453	hardened eldritch floor
+37287	32454	eldritch floor
+37288	32455	wall
+37289	32456	wall
+37290	32457	wall
+37291	32458	wall
+37292	32459	wall
+37293	32460	wall
+37294	32461	wall
+37295	32462	wall
+37296	32463	wall
+37297	32464	wall
+37298	32465	wall
+37299	32466	wall
+37300	32467	buttress
+37301	32468	ramp
+37302	32469	ramp
+37303	32470	ramp
+37304	32471	ramp
+37305	32472	ramp
+37306	32473	ramp
+37307	32474	wall
+37308	32475	wall
+37309	32476	wall
+37310	32477	wall
+37311	32478	wall
+37312	32479	wall
+37313	32480	wall
+37314	32481	wall
+37315	32482	wall
+37316	32483	wall
+37317	32484	wall
+37318	32485	wall
+37319	32486	wall
+37320	32487	wall
+37321	32488	wall
+37322	32489	wall
+37323	32490	wall
+37324	32491	wall
+37325	32492	item 37325
+37326	32493	item 37326
+37327	32494	item 37327
+37328	32495	item 37328
+37329	32496	item 37329
+37330	32497	item 37330
+37331	32498	item 37331
+37332	32499	item 37332
+37333	32500	item 37333
+37334	32501	item 37334
+37335	32502	item 37335
+37336	32503	item 37336
+37337	32504	item 37337
+37338	32505	item 37338
+37339	32506	item 37339
+37340	32507	item 37340
+37341	32508	item 37341
+37342	32509	item 37342
+37343	32510	item 37343
+37344	32511	item 37344
+37345	32512	item 37345
+37346	32513	item 37346
+37347	32514	item 37347
+37348	32515	item 37348
+37349	32516	item 37349
+37350	32517	item 37350
+37351	32518	item 37351
+37352	32519	item 37352
+37353	32520	item 37353
+37354	32521	item 37354
+37355	32522	item 37355
+37356	32523	item 37356
+37357	32524	item 37357
+37358	32525	item 37358
+37359	32526	item 37359
+37360	32527	item 37360
+37361	32528	item 37361
+37362	32529	item 37362
+37363	32530	item 37363
+37364	32531	item 37364
+37365	32532	white marble floor
+37366	32533	item 37366
+37367	32534	item 37367
+37368	32535	item 37368
+37369	32536	item 37369
+37370	32537	item 37370
+37371	32538	item 37371
+37372	32539	item 37372
+37373	32540	item 37373
+37374	32541	column
+37375	32542	column
+37376	32543	wall
+37377	32544	wall
+37378	32545	eldritch floor
+37379	32546	eldritch floor
+37380	32547	eldritch floor
+37381	32548	eldritch floor
+37382	32549	eldritch floor
+37383	32550	eldritch floor
+37384	32551	eldritch floor
+37385	32552	eldritch floor
+37386	32553	eldritch floor
+37387	32554	eldritch floor
+37388	32555	eldritch floor
+37389	32556	eldritch floor
+37390	32557	eldritch floor
+37391	32558	eldritch floor
+37392	32559	eldritch floor
+37393	32560	old parchment
+37394	32561	item 37394
+37395	32562	item 37395
+37396	32563	eldritch shield
+37397	32564	eldritch claymore
+37398	32565	gilded eldritch claymore
+37399	32566	eldritch warmace
+37400	32567	gilded eldritch warmace
+37401	32568	eldritch greataxe
+37402	32569	gilded eldritch greataxe
+37403	32570	eldritch cuirass
+37404	32571	eldritch bow
+37405	32572	gilded eldritch bow
+37406	32573	eldritch quiver
+37407	32574	eldritch breeches
+37408	32575	eldritch wand
+37409	32576	gilded eldritch wand
+37410	32577	eldritch cowl
+37411	32578	eldritch hood
+37412	32579	eldritch folio
+37413	32580	eldritch tome
+37414	32581	eldritch rod
+37415	32582	gilded eldritch rod
+37416	32583	dead lavaworm
+37417	32584	dead lavaworm
+37418	32585	dead lavaworm
+37419	32586	dead lavaworm
+37420	32587	dead tremendous tyrant
+37421	32588	dead tremendous tyrant
+37422	32589	dead tremendous tyrant
+37423	32590	dead tremendous tyrant
+37424	32591	dead varnished diremaw
+37425	32592	dead varnished diremaw
+37426	32593	dead varnished diremaw
+37427	32594	dead varnished diremaw
+37428	32595	dead streaked devourer
+37429	32596	dead streaked devourer
+37430	32597	dead streaked devourer
+37431	32598	dead streaked devourer
+37432	32599	dead eyeless devourer
+37433	32600	dead eyeless devourer
+37434	32601	dead eyeless devourer
+37435	32602	dead eyeless devourer
+37436	32603	dead blemished spawn
+37437	32604	dead blemished spawn
+37438	32605	dead blemished spawn
+37439	32606	dead blemished spawn
+37440	32607	gnomish sanitizer
+37441	32608	gnomish sanitizer
+37442	32609	gnomish sanitizer
+37443	32610	lever
+37444	32611	dead afflicted strider
+37445	32612	dead afflicted strider
+37446	32613	dead afflicted strider
+37447	32614	dead afflicted strider
+37448	32615	dead lavafungus
+37449	32616	dead lavafungus
+37450	32617	dead lavafungus
+37451	32618	dead lavafungus
+37452	32619	dead cave chimera
+37453	32620	dead cave chimera
+37454	32621	dead cave chimera
+37455	32622	dead cave chimera
+37456	32623	lavaworm spike roots
+37457	32624	lavaworm spikes
+37458	32625	lavaworm jaws
+37459	32626	streaked devourer eyes
+37460	32627	streaked devourer maw
+37461	32628	streaked devourer legs
+37462	32629	eyeless devourer maw
+37463	32630	eyeless devourer legs
+37464	32631	eyeless devourer tongue
+37465	32632	blemished spawn head
+37466	32633	blemished spawn abdomen
+37467	32634	blemished spawn tail
+37468	32635	varnished diremaw brainpan
+37469	32636	varnished diremaw legs
+37470	32637	tremendous tyrant head
+37471	32638	tremendous tyrant shell
+37472	32639	lavafungus head
+37473	32640	lavafungus ring
+37474	32641	cave chimera head
+37475	32642	cave chimera leg
+37476	32643	afflicted strider head
+37477	32644	afflicted strider worms
+37478	32645	Brainstealer's tissue
+37479	32646	Brainstealer's brain
+37480	32647	Brainstealer's brainwave
+37481	32648	eldritch casket
+37482	32649	dead brainstealer
+37483	32650	dead brainstealer
+37484	32651	dead brainstealer
+37485	32652	dead brainstealer
+37486	32653	magic forcefield
+37487	32654	magic forcefield
+37488	32655	clinker wall
+37489	32656	clinker wall
+37490	32657	clinker wall
+37491	32658	clinker wall
+37492	32659	clinker wall
+37493	32660	clinker wall
+37494	32661	clinker wall
+37495	32662	clinker wall
+37496	32663	clinker wall
+37497	32664	clinker wall
+37498	32665	clinker wall
+37499	32666	clinker wall
+37500	32667	clinker wall
+37501	32668	clinker wall
+37502	32669	clinker wall
+37503	32670	clinker wall
+37504	32671	clinker wall
+37505	32672	clinker wall
+37506	32673	clinker wall
+37507	32674	clinker wall
+37508	32675	clinker wall
+37509	32676	clinker wall
+37510	32677	archway
+37511	32678	archway
+37512	32679	archway
+37513	32680	archway
+37514	32681	railing
+37515	32682	railing
+37516	32683	railing
+37517	32684	railing
+37518	32685	railing
+37519	32686	railing
+37520	32687	window
+37521	32688	window
+37522	32689	ramp
+37523	32690	ramp
+37524	32691	ramp
+37525	32692	ramp
+37526	32693	ramp
+37527	32694	ramp
+37528	32695	ramp
+37529	32696	ramp
+37530	32697	broken wall
+37531	32698	broken wall
+37532	32699	broken wall
+37533	32700	broken wall
+37534	32701	broken wall
+37535	32702	broken wall
+37536	32703	broken wall
+37537	32704	broken wall
+37538	32705	broken wall
+37539	32706	broken wall
+37540	32707	closed door
+37541	32708	closed door
+37542	32709	closed door
+37543	32710	open door
+37544	32711	open door
+37545	32712	clinker wall
+37546	32713	clinker wall
+37547	32714	clinker wall
+37548	32715	clinker wall
+37549	32716	clinker wall
+37550	32717	railing
+37551	32718	railing
+37552	32719	railing
+37553	32720	pillar
+37554	32721	pillar
+37555	32722	pillar
+37556	32723	pillar
+37557	32724	column
+37558	32725	column
+37559	32726	ruined column
+37560	32727	column
+37561	32728	column
+37562	32729	ruined column
+37563	32730	spire
+37564	32731	spire
+37565	32732	spire
+37566	32733	column
+37567	32734	column
+37568	32735	ruined column
+37569	32736	column
+37570	32737	column
+37571	32738	ruined column
+37572	32739	spire
+37573	32740	spire
+37574	32741	dry twigs
+37575	32742	dry twigs
+37576	32743	dry twigs
+37577	32744	dry twigs
+37578	32745	dry twigs
+37579	32746	dry twigs
+37580	32747	leaves
+37581	32748	leaves
+37582	32749	blue flowers
+37583	32750	blue flowers
+37584	32751	purple flowers
+37585	32752	purple flowers
+37586	32753	solid water
+37587	32754	solid water
+37588	32755	solid water
+37589	32756	solid water
+37590	32757	solid water
+37591	32758	item 37591
+37592	32759	item 37592
+37593	32760	item 37593
+37594	32761	item 37594
+37595	32762	item 37595
+37596	32763	item 37596
+37597	32764	item 37597
+37598	32765	item 37598
+37599	32766	item 37599
+37600	32767	item 37600
+37601	32768	item 37601
+37602	32769	item 37602
+37603	32770	item 37603
+37604	32771	item 37604
+37605	32772	item 37605
+37606	32773	item 37606
+37607	32774	water vortex
+37608	32775	lily pads
+37609	32776	lily pads
+37610	32777	lily pads
+37611	32778	lily pads
+37612	32779	lily pads
+37613	32780	lily pads
+37614	32781	stone floor
+37615	32782	stone floor
+37616	32783	stone floor
+37617	32784	stone floor
+37618	32785	stone floor
+37619	32786	stone floor
+37620	32787	stone floor
+37621	32788	stone floor
+37622	32789	stone floor
+37623	32790	stone floor
+37624	32791	stone floor
+37625	32792	stone floor
+37626	32793	stone floor
+37627	32794	stone floor
+37628	32795	stone floor
+37629	32796	stone floor
+37630	32797	stone floor
+37631	32798	stone floor
+37632	32799	stone floor
+37633	32800	stone floor
+37634	32801	stone floor
+37635	32802	stone floor
+37636	32803	stone floor
+37637	32804	stone floor
+37638	32805	stone floor
+37639	32806	stone floor
+37640	32807	stone floor
+37641	32808	stone floor
+37642	32809	stone floor
+37643	32810	stone floor
+37644	32811	stone floor
+37645	32812	stone floor
+37646	32813	stone floor
+37647	32814	stone floor
+37648	32815	stone floor
+37649	32816	stone floor
+37650	32817	stone floor
+37651	32818	stone floor
+37652	32819	stone floor
+37653	32820	item 37653
+37654	32821	item 37654
+37655	32822	item 37655
+37656	32823	item 37656
+37657	32824	lily pads
+37658	32825	lily pads
+37659	32826	lily pads
+37660	32827	lily pads
+37661	32828	shallow water
+37662	32829	shallow water
+37663	32830	shallow water
+37664	32831	shallow water
+37665	32832	shallow water
+37666	32833	shallow water
+37667	32834	shallow water
+37668	32835	shallow water
+37669	32836	shallow water
+37670	32837	shallow water
+37671	32838	shallow water
+37672	32839	shallow water
+37673	32840	shallow water
+37674	32841	shallow water
+37675	32842	shallow water
+37676	32843	shallow water
+37677	32844	shallow water
+37678	32845	shallow water
+37679	32846	shallow water
+37680	32847	shallow water
+37681	32848	shallow water
+37682	32849	shallow water
+37683	32850	shallow water
+37684	32851	shallow water
+37685	32852	shallow water
+37686	32853	shallow water
+37687	32854	shallow water
+37688	32855	shallow water
+37689	32856	water
+37690	32857	water
+37691	32858	water
+37692	32859	water
+37693	32860	water
+37694	32861	water
+37695	32862	water
+37696	32863	water
+37697	32864	water
+37698	32865	water
+37699	32866	water
+37700	32867	water
+37701	32868	flooded grass
+37702	32869	flooded grass
+37703	32870	flooded grass
+37704	32871	flooded grass
+37705	32872	flooded grass
+37706	32873	flooded grass
+37707	32874	flooded grass
+37708	32875	flooded grass
+37709	32876	flooded grass
+37710	32877	flooded grass
+37711	32878	flooded grass
+37712	32879	flooded grass
+37713	32880	flooded grass
+37714	32881	flooded grass
+37715	32882	flooded grass
+37716	32883	flooded grass
+37717	32884	flooded grass
+37718	32885	huge lily pad
+37719	32886	huge lily pad
+37720	32887	huge lily pad
+37721	32888	huge lily pad
+37722	32889	huge lily pad
+37723	32890	huge lily pad
+37724	32891	huge lily pad
+37725	32892	huge lily pad
+37726	32893	huge lily pad
+37727	32894	huge lily pad
+37728	32895	huge lily pad
+37729	32896	huge lily pad
+37730	32897	huge lily pad
+37731	32898	huge lily pad
+37732	32899	huge lily pad
+37733	32900	huge lily pad
+37734	32901	huge lily pad
+37735	32902	huge lily pad
+37736	32903	huge lily pad
+37737	32904	huge lily pad
+37738	32905	huge lily pad
+37739	32906	huge lily pad
+37740	32907	huge lily pad
+37741	32908	huge lily pad
+37742	32909	huge lily pad
+37743	32910	huge lily pad
+37744	32911	huge lily pad
+37745	32912	huge lily pad
+37746	32913	huge lily pad
+37747	32914	huge lily pad
+37748	32915	huge lily pad
+37749	32916	huge lily pad
+37750	32917	huge lily pad
+37751	32918	huge lily pad
+37752	32919	huge lily pad
+37753	32920	huge lily pad
+37754	32921	huge lily pad
+37755	32922	huge lily pad
+37756	32923	huge lily pad
+37757	32924	huge lily pad
+37758	32925	huge lily pad
+37759	32926	huge lily pad
+37760	32927	huge lily pad
+37761	32928	huge lily pad
+37762	32929	huge lily pad
+37763	32930	huge lily pad
+37764	32931	huge lily pad
+37765	32932	huge lily pad
+37766	32933	huge lily pad
+37767	32934	huge lily pad
+37768	32935	lily pads
+37769	32936	lily pads
+37770	32937	lily pads
+37771	32938	lily pads
+37772	32939	lily pads
+37773	32940	big naga statue
+37774	32941	big naga statue
+37775	32942	big naga statue
+37776	32943	big naga statue
+37777	32944	big naga statue
+37778	32945	big naga statue
+37779	32946	big naga statue
+37780	32947	big naga statue
+37781	32948	big naga statue
+37782	32949	big naga statue
+37783	32950	big naga statue
+37784	32951	big naga statue
+37785	32952	big naga statue
+37786	32953	big naga statue
+37787	32954	big naga statue
+37788	32955	big naga statue
+37789	32956	big naga statue
+37790	32957	big naga statue
+37791	32958	big naga statue
+37792	32959	big naga statue
+37793	32960	big naga statue
+37794	32961	big naga statue
+37795	32962	big naga statue
+37796	32963	big naga statue
+37797	32964	big naga statue
+37798	32965	big naga statue
+37799	32966	big naga statue
+37800	32967	big naga statue
+37801	32968	big naga statue
+37802	32969	big naga statue
+37803	32970	big naga statue
+37804	32971	big naga statue
+37805	32972	star leaves
+37806	32973	star leaves
+37807	32974	star leaves
+37808	32975	star leaves
+37809	32976	star leaves
+37810	32977	star leaves
+37811	32978	star leaves
+37812	32979	star leaves
+37813	32980	star leaves
+37814	32981	star leaves
+37815	32982	star leaves
+37816	32983	star leaves
+37817	32984	star leaves
+37818	32985	star leaves
+37819	32986	star leaves
+37820	32987	star leaves
+37821	32988	star leaves
+37822	32989	star leaves
+37823	32990	star leaves
+37824	32991	star leaves
+37825	32992	star leaves
+37826	32993	star leaves
+37827	32994	star leaves
+37828	32995	star blossom
+37829	32996	star blossom leaf
+37830	32997	star blossom leaf
+37831	32998	star blossom leaf
+37832	32999	star blossom leaf
+37833	33000	star leaves
+37834	33001	star leaves
+37835	33002	star leaves
+37836	33003	star leaves
+37837	33004	star leaves
+37838	33005	star leaves
+37839	33006	star leaves
+37840	33007	star leaves
+37841	33008	star leaves
+37842	33009	star leaves
+37843	33010	star leaves
+37844	33011	stone floor
+37845	33012	stone floor
+37846	33013	stone floor
+37847	33014	stone floor
+37848	33015	stone floor
+37849	33016	stone floor
+37850	33017	stone floor
+37851	33018	stone floor
+37852	33019	mangrove
+37853	33020	mangrove
+37854	33021	mangrove
+37855	33022	mangrove roots
+37856	33023	mangrove roots
+37857	33024	mangrove roots
+37858	33025	mangrove roots
+37859	33026	mangrove roots
+37860	33027	mangrove roots
+37861	33028	mangrove roots
+37862	33029	mangrove roots
+37863	33030	mangrove roots
+37864	33031	mangrove roots
+37865	33032	mangrove roots
+37866	33033	mangrove roots
+37867	33034	mangrove roots
+37868	33035	mangrove roots
+37869	33036	mangrove roots
+37870	33037	mangrove roots
+37871	33038	stepping stones
+37872	33039	stepping stones
+37873	33040	stepping stones
+37874	33041	stepping stones
+37875	33042	stepping stones
+37876	33043	stepping stones
+37877	33044	water
+37878	33045	water
+37879	33046	water
+37880	33047	water
+37881	33048	water
+37882	33049	water
+37883	33050	water
+37884	33051	water
+37885	33052	water
+37886	33053	stepping stones
+37887	33054	stepping stones
+37888	33055	stepping stones
+37889	33056	stepping stones
+37890	33057	stepping stones
+37891	33058	stepping stones
+37892	33059	stepping stones
+37893	33060	shallow water
+37894	33061	shallow water
+37895	33062	shallow water
+37896	33063	shallow water
+37897	33064	shallow water
+37898	33065	shallow water
+37899	33066	shallow water
+37900	33067	shallow water
+37901	33068	shallow water
+37902	33069	shallow water
+37903	33070	flooded stone floor
+37904	33071	flooded stone floor
+37905	33072	flooded stone floor
+37906	33073	flooded stone floor
+37907	33074	flooded stone floor
+37908	33075	flooded stone floor
+37909	33076	flooded stone floor
+37910	33077	flooded stone floor
+37911	33078	flooded stone floor
+37912	33079	flooded stone floor
+37913	33080	flooded stone floor
+37914	33081	flooded stone floor
+37915	33082	flooded stone floor
+37916	33083	flooded stone floor
+37917	33084	flooded stone floor
+37918	33085	flooded stone floor
+37919	33086	flooded stone floor
+37920	33087	railing
+37921	33088	railing
+37922	33089	railing
+37923	33090	railing
+37924	33091	railing
+37925	33092	railing
+37926	33093	railing
+37927	33094	railing
+37928	33095	railing
+37929	33096	railing
+37930	33097	railing
+37931	33098	railing
+37932	33099	railing
+37933	33100	railing
+37934	33101	railing
+37935	33102	railing
+37936	33103	railing
+37937	33104	railing
+37938	33105	railing
+37939	33106	railing
+37940	33107	railing
+37941	33108	railing
+37942	33109	water
+37943	33110	water
+37944	33111	water
+37945	33112	water
+37946	33113	mangrove
+37947	33114	mangrove
+37948	33115	mangrove
+37949	33116	mangrove roots
+37950	33117	mangrove roots
+37951	33118	mangrove roots
+37952	33119	mangrove roots
+37953	33120	mangrove roots
+37954	33121	mangrove roots
+37955	33122	mangrove roots
+37956	33123	mangrove roots
+37957	33124	mangrove roots
+37958	33125	mangrove roots
+37959	33126	mangrove roots
+37960	33127	mangrove roots
+37961	33128	mangrove branches
+37962	33129	mangrove branches
+37963	33130	mangrove branches
+37964	33131	mangrove branches
+37965	33132	mangrove branches
+37966	33133	mangrove branches
+37967	33134	mangrove branches
+37968	33135	mangrove branches
+37969	33136	mangrove branches
+37970	33137	stone floor
+37971	33138	stone floor
+37972	33139	stone floor
+37973	33140	stone floor
+37974	33141	stone floor
+37975	33142	stone floor
+37976	33143	stone floor
+37977	33144	stone floor
+37978	33145	stone floor
+37979	33146	stone floor
+37980	33147	stone floor
+37981	33148	stone floor
+37982	33149	snake statue
+37983	33150	water
+37984	33151	water
+37985	33152	small tree
+37986	33153	water
+37987	33154	lily pads
+37988	33155	lily pads
+37989	33156	lily pads
+37990	33157	lily pads
+37991	33158	lily pads
+37992	33159	lily pads
+37993	33160	lily pads
+37994	33161	lily pads
+37995	33162	lily pads
+37996	33163	lily pads
+37997	33164	lily pads
+37998	33165	lily pads
+37999	33166	lily pads
+38000	33167	lily pads
+38001	33168	lily pads
+38002	33169	lily pads
+38003	33170	lily pads
+38004	33171	naga lamp
+38005	33172	naga lamp
+38006	33173	naga lamp
+38007	33174	basin with a glowing flower
+38008	33175	basin with flower
+38009	33176	wall lamp
+38010	33177	lit wall lamp
+38011	33178	wall lamp
+38012	33179	lit wall lamp
+38013	33180	wall lamp
+38014	33181	lit wall lamp
+38015	33182	wall lamp
+38016	33183	lit wall lamp
+38017	33184	big naga statue
+38018	33185	big naga statue
+38019	33186	big naga statue
+38020	33187	big naga statue
+38021	33188	big naga statue
+38022	33189	big naga statue
+38023	33190	big naga statue
+38024	33191	big naga statue
+38025	33192	big naga statue
+38026	33193	big naga statue
+38027	33194	big naga statue
+38028	33195	big naga statue
+38029	33196	big naga statue
+38030	33197	big naga statue
+38031	33198	big naga statue
+38032	33199	big naga statue
+38033	33200	big naga statue
+38034	33201	big naga statue
+38035	33202	big naga statue
+38036	33203	big naga statue
+38037	33204	big naga statue
+38038	33205	big naga statue
+38039	33206	big naga statue
+38040	33207	big naga statue
+38041	33208	big naga statue
+38042	33209	big naga statue
+38043	33210	big naga statue
+38044	33211	big naga statue
+38045	33212	big naga statue
+38046	33213	big naga statue
+38047	33214	big naga statue
+38048	33215	big naga statue
+38049	33216	big naga statue
+38050	33217	big naga statue
+38051	33218	big naga statue
+38052	33219	big naga statue
+38053	33220	big naga statue
+38054	33221	big naga statue
+38055	33222	big naga statue
+38056	33223	big naga statue
+38057	33224	big naga statue
+38058	33225	big naga statue
+38059	33226	big naga statue
+38060	33227	big naga statue
+38061	33228	big naga statue
+38062	33229	big naga statue
+38063	33230	big naga statue
+38064	33231	big naga statue
+38065	33232	big naga statue
+38066	33233	big naga statue
+38067	33234	big naga statue
+38068	33235	big naga statue
+38069	33236	big naga statue
+38070	33237	big naga statue
+38071	33238	big naga statue
+38072	33239	big naga statue
+38073	33240	big naga statue
+38074	33241	big naga statue
+38075	33242	big naga statue
+38076	33243	big naga statue
+38077	33244	big naga statue
+38078	33245	big naga statue
+38079	33246	big naga statue
+38080	33247	big naga statue
+38081	33248	big naga statue
+38082	33249	big naga statue
+38083	33250	big naga statue
+38084	33251	big naga statue
+38085	33252	big naga statue
+38086	33253	big naga statue
+38087	33254	big naga statue
+38088	33255	big naga statue
+38089	33256	big naga statue
+38090	33257	big naga statue
+38091	33258	mangrove branches
+38092	33259	mangrove branches
+38093	33260	mangrove branches
+38094	33261	mangrove branches
+38095	33262	mangrove branches
+38096	33263	mangrove branches
+38097	33264	mangrove branches
+38098	33265	mangrove branches
+38099	33266	mangrove branches
+38100	33267	wall lamp
+38101	33268	lit wall lamp
+38102	33269	wall lamp
+38103	33270	lit wall lamp
+38104	33271	flooded sand
+38105	33272	flooded sand
+38106	33273	flooded sand
+38107	33274	flooded sand
+38108	33275	flooded sand
+38109	33276	flooded sand
+38110	33277	flooded sand
+38111	33278	flooded sand
+38112	33279	flooded sand
+38113	33280	flooded sand
+38114	33281	flooded sand
+38115	33282	flooded sand
+38116	33283	lianas
+38117	33284	lianas
+38118	33285	lianas
+38119	33286	lianas
+38120	33287	lianas
+38121	33288	lianas
+38122	33289	lianas
+38123	33290	lianas
+38124	33291	lianas
+38125	33292	lianas
+38126	33293	lianas
+38127	33294	lianas
+38128	33295	lianas
+38129	33296	lianas
+38130	33297	flooded stone floor
+38131	33298	flooded stone floor
+38132	33299	flooded stone floor
+38133	33300	flooded stone floor
+38134	33301	flooded stone floor
+38135	33302	flooded stone floor
+38136	33303	flooded stone floor
+38137	33304	flooded stone floor
+38138	33305	flooded stone floor
+38139	33306	flooded stone floor
+38140	33307	flooded stone floor
+38141	33308	flooded stone floor
+38142	33309	flooded grass
+38143	33310	flooded grass
+38144	33311	flooded grass
+38145	33312	flooded grass
+38146	33313	flooded grass
+38147	33314	flooded grass
+38148	33315	flooded grass
+38149	33316	flooded grass
+38150	33317	flooded grass
+38151	33318	flooded grass
+38152	33319	flooded grass
+38153	33320	flooded grass
+38154	33321	trapped water
+38155	33322	stone floor
+38156	33323	stone floor
+38157	33324	stone floor
+38158	33325	stone floor
+38159	33326	stone floor
+38160	33327	stone floor
+38161	33328	stone floor
+38162	33329	stone floor
+38163	33330	stone floor
+38164	33331	stone floor
+38165	33332	stone floor
+38166	33333	stone floor
+38167	33334	shallow water
+38168	33335	ramp
+38169	33336	ramp
+38170	33337	railing
+38171	33338	railing
+38172	33339	item 38172
+38173	33340	item 38173
+38174	33341	item 38174
+38175	33342	item 38175
+38176	33343	item 38176
+38177	33344	item 38177
+38178	33345	item 38178
+38179	33346	naga boat
+38180	33347	shallow water
+38181	33348	basket full of star leaves
+38182	33349	basket full of lily pads
+38183	33350	empty basket
+38184	33351	naga nest
+38185	33352	naga nest
+38186	33353	lily pads
+38187	33354	lily pads
+38188	33355	lily pads
+38189	33356	lily pads
+38190	33357	lily pads
+38191	33358	lily pads
+38192	33359	lily pads
+38193	33360	lily pads
+38194	33361	lily pads
+38195	33362	lily pads
+38196	33363	lily pads
+38197	33364	lily pads
+38198	33365	lily pads
+38199	33366	lily pads
+38200	33367	stone floor
+38201	33368	stone floor
+38202	33369	stone floor
+38203	33370	stone floor
+38204	33371	stone floor
+38205	33372	stone floor
+38206	33373	stone floor
+38207	33374	stone floor
+38208	33375	stone floor
+38209	33376	stone floor
+38210	33377	stone floor
+38211	33378	stone floor
+38212	33379	stone floor
+38213	33380	stone floor
+38214	33381	stone floor
+38215	33382	stone floor
+38216	33383	stone floor
+38217	33384	stone floor
+38218	33385	stone floor
+38219	33386	stone floor
+38220	33387	water trickle
+38221	33388	water trickle
+38222	33389	water trickle
+38223	33390	water trickle
+38224	33391	water trickle
+38225	33392	water trickle
+38226	33393	stone floor
+38227	33394	stone floor
+38228	33395	stone floor
+38229	33396	stone floor
+38230	33397	stone floor
+38231	33398	stone floor
+38232	33399	stone floor
+38233	33400	stone floor
+38234	33401	stone floor
+38235	33402	stone floor
+38236	33403	stone floor
+38237	33404	stone floor
+38238	33405	stone floor
+38239	33406	stone floor
+38240	33407	stone floor
+38241	33408	stone floor
+38242	33409	stone floor
+38243	33410	stone floor
+38244	33411	stone floor
+38245	33412	stone floor
+38246	33413	stone floor
+38247	33414	stone floor
+38248	33415	stone floor
+38249	33416	stone floor
+38250	33417	stone floor
+38251	33418	stone floor
+38252	33419	stone floor
+38253	33420	stone floor
+38254	33421	stone floor
+38255	33422	stone floor
+38256	33423	stone floor
+38257	33424	stone floor
+38258	33425	stone floor
+38259	33426	stone floor
+38260	33427	stone floor
+38261	33428	stone floor
+38262	33429	stone floor
+38263	33430	stone floor
+38264	33431	stone floor
+38265	33432	stone floor
+38266	33433	stone floor
+38267	33434	stone floor
+38268	33435	shallow water
+38269	33436	shallow water
+38270	33437	shallow water
+38271	33438	shallow water
+38272	33439	shallow water
+38273	33440	shallow water
+38274	33441	shallow water
+38275	33442	shallow water
+38276	33443	shallow water
+38277	33444	shallow water
+38278	33445	shallow water
+38279	33446	shallow water
+38280	33447	shallow water
+38281	33448	shallow water
+38282	33449	shallow water
+38283	33450	shallow water
+38284	33451	shallow water
+38285	33452	shallow water
+38286	33453	shallow water
+38287	33454	shallow water
+38288	33455	shallow water
+38289	33456	shallow water
+38290	33457	shallow water
+38291	33458	shallow water
+38292	33459	shallow water
+38293	33460	delicate vase
+38294	33461	small amphora
+38295	33462	small amphora
+38296	33463	small amphora
+38297	33464	shallow water
+38298	33465	naga sleeping basket
+38299	33466	naga sleeping basket
+38300	33467	naga sleeping basket
+38301	33468	naga sleeping basket
+38302	33469	frozen pound
+38303	33470	frozen pound
+38304	33471	frozen pound
+38305	33472	frozen pound
+38306	33473	large seashell
+38307	33474	large seashell
+38308	33475	moon mint
+38309	33476	jungle moa nest
+38310	33477	brightly burning flames
+38311	33478	item 38311
+38312	33479	naga sword
+38313	33480	naga axe
+38314	33481	naga club
+38315	33482	frostflower boots
+38316	33483	naga crossbow
+38317	33484	naga quiver
+38318	33485	feverbloom boots
+38319	33486	naga wand
+38320	33487	naga rod
+38321	33488	dawnfire sherwani
+38322	33489	midnight tunic
+38323	33490	dawnfire pantaloons
+38324	33491	midnight sarong
+38325	33492	dead parder
+38326	33493	dead parder
+38327	33494	dead parder
+38328	33495	dead parder
+38329	33496	dead jungle moa
+38330	33497	dead jungle moa
+38331	33498	dead jungle moa
+38332	33499	dead jungle moa
+38333	33500	dead two-headed turtle
+38334	33501	dead two-headed turtle
+38335	33502	dead two-headed turtle
+38336	33503	dead two-headed turtle
+38337	33504	dead corrupt naga
+38338	33505	dead corrupt naga
+38339	33506	dead corrupt naga
+38340	33507	dead corrupt naga
+38341	33508	dead rogue naga
+38342	33509	dead rogue naga
+38343	33510	dead rogue naga
+38344	33511	dead rogue naga
+38345	33512	dead naga archer
+38346	33513	dead naga archer
+38347	33514	dead naga archer
+38348	33515	dead naga archer
+38349	33516	enchanted turtle amulet
+38350	33517	enchanted turtle amulet
+38351	33518	turtle amulet
+38352	33519	portal without energy
+38353	33520	burnt coral vow flower
+38354	33521	empty bucket
+38355	33522	bucket full of water
+38356	33523	bucket full of sparkles
+38357	33524	trapped water
+38358	33525	trapped water
+38359	33526	trapped water
+38360	33527	trapped water
+38361	33528	damselfly wing
+38362	33529	damselfly eye
+38363	33530	dead foam stalker
+38364	33531	dead foam stalker
+38365	33532	dead foam stalker
+38366	33533	dead foam stalker
+38367	33534	closed door
+38368	33535	closed door
+38369	33536	dead makara
+38370	33537	dead makara
+38371	33538	dead makara
+38372	33539	dead makara
+38373	33540	ornamented chest
+38374	33541	one of Timira's many heads
+38375	33542	piece of Timira's sensors
+38376	33543	makara fin
+38377	33544	makara tongue
+38378	33545	jungle moa feather
+38379	33546	jungle moa claw
+38380	33547	jungle moa egg
+38381	33548	coral branch
+38382	33549	flotsam
+38383	33550	small tropical fish
+38384	33551	two-headed turtle heads
+38385	33552	hydrophytes
+38386	33553	naga armring
+38387	33554	naga earring
+38388	33555	naga archer scales
+38389	33556	naga warrior scales
+38390	33557	corrupt naga scales
+38391	33558	rogue naga scales
+38392	33559	parder tooth
+38393	33560	parder fur
+38394	33561	lever
+38395	33562	water wheel
+38396	33563	energy vein
+38397	33564	stony face
+38398	33565	alga
+38399	33566	seaweed
+38400	33567	small coral
+38401	33568	stone
+38402	33569	stone
+38403	33570	small coral
+38404	33571	palm lettuce coral
+38405	33572	bubbles
+38406	33573	sponge
+38407	33574	tree coral
+38408	33575	large coral
+38409	33576	underwater volcano
+38410	33577	underwater volcano
+38411	33578	lava hole
+38412	33579	item 38412
+38413	33580	lava hole
+38414	33581	item 38414
+38415	33582	birdcage
+38416	33583	clinker wall
+38417	33584	stone
+38418	33585	stone
+38419	33586	shallow water
+38420	33587	shallow water
+38421	33588	closed door
+38422	33589	closed door
+38423	33590	Timira's Skin
+38424	33591	parasol
+38425	33592	parasol
+38426	33593	parasol
+38427	33594	parasol
+38428	33595	parasol
+38429	33596	parasol
+38430	33597	ramp
+38431	33598	ramp
+38432	33599	water vortex
+38433	33600	spring board
+38434	33601	naga basin
+38435	33602	naga boat
+38436	33603	pillar
+38437	33604	pillar
+38438	33605	pillar
+38439	33606	veined stone
+38440	33607	veined stone
+38441	33608	pitfall
+38442	33609	item 38442
+38443	33610	item 38443
+38444	33611	item 38444
+38445	33612	item 38445
+38446	33613	item 38446
+38447	33614	item 38447
+38448	33615	item 38448
+38449	33616	item 38449
+38450	33617	dead magma bubble
+38451	33618	dead magma bubble
+38452	33619	dead magma bubble
+38453	33620	dead magma bubble
+38454	33621	magic forcefield
+38455	33622	exaltation forge
+38456	33623	exaltation forge
+38457	33624	exaltation forge
+38458	33625	exaltation forge
+38459	33626	exaltation forge
+38460	33627	exaltation forge
+38461	33628	exaltation forge
+38462	33629	exaltation forge
+38463	33630	exaltation forge
+38464	33631	exaltation forge
+38465	33632	exaltation forge
+38466	33633	exaltation forge
+38467	33634	exaltation forge
+38468	33635	lily pads
+38469	33636	crystal desk
+38470	33637	crystal stool
+38471	33638	crystal handcart
+38472	33639	quarry workplace
+38473	33640	crystal box
+38474	33641	fossile skull
+38475	33642	mushroom house
+38476	33643	mushroom house
+38477	33644	mushroom house
+38478	33645	mushroom house
+38479	33646	mushroom house
+38480	33647	mushroom house
+38481	33648	mushroom house
+38482	33649	mushroom house
+38483	33650	mushroom house
+38484	33651	mushroom house
+38485	33652	mushroom house
+38486	33653	mushroom house
+38487	33654	mushroom house
+38488	33655	mushroom house
+38489	33656	mushroom house
+38490	33657	mushroom house
+38491	33658	mushroom house
+38492	33659	mushroom house
+38493	33660	mushroom house
+38494	33661	mushroom house
+38495	33662	mushroom house
+38496	33663	mushroom house
+38497	33664	mushroom house
+38498	33665	mushroom house
+38499	33666	mushroom house
+38500	33667	mushroom house
+38501	33668	mushroom house
+38502	33669	mushroom house
+38503	33670	mushroom house
+38504	33671	mushroom house
+38505	33672	mushroom house
+38506	33673	mushroom house
+38507	33674	mushroom house
+38508	33675	mushroom house
+38509	33676	mushroom house
+38510	33677	mushroom house
+38511	33678	mushroom house
+38512	33679	mushroom house
+38513	33680	mushroom house
+38514	33681	mushroom house
+38515	33682	mushroom house
+38516	33683	mushroom house
+38517	33684	mushroom house
+38518	33685	mushroom house
+38519	33686	mushroom house
+38520	33687	mushroom house
+38521	33688	mushroom house
+38522	33689	mushroom house
+38523	33690	fossile skull
+38524	33691	pineapple fern
+38525	33692	limb tree
+38526	33693	spire palm
+38527	33694	volcano barbecue
+38528	33695	mushroom lamp
+38529	33696	mushroom lamp
+38530	33697	mushroom plant
+38531	33698	mushroom plant
+38532	33699	burnt soil
+38533	33700	burnt soil
+38534	33701	burnt soil
+38535	33702	burnt soil
+38536	33703	burnt soil
+38537	33704	burnt soil
+38538	33705	burnt soil
+38539	33706	burnt soil
+38540	33707	burnt soil
+38541	33708	burnt soil
+38542	33709	burnt soil
+38543	33710	burnt soil
+38544	33711	burnt soil
+38545	33712	burnt soil
+38546	33713	burnt soil
+38547	33714	burnt soil
+38548	33715	burnt soil
+38549	33716	burnt soil
+38550	33717	burnt soil
+38551	33718	burnt soil
+38552	33719	burnt soil
+38553	33720	burnt soil
+38554	33721	burnt soil
+38555	33722	burnt soil
+38556	33723	burnt soil
+38557	33724	burnt soil
+38558	33725	burnt soil
+38559	33726	burnt soil
+38560	33727	burnt soil
+38561	33728	burnt soil
+38562	33729	burnt soil
+38563	33730	burnt soil
+38564	33731	burnt soil
+38565	33732	burnt soil
+38566	33733	burnt soil
+38567	33734	burnt soil
+38568	33735	burnt soil
+38569	33736	burnt soil
+38570	33737	burnt soil
+38571	33738	burnt soil
+38572	33739	shallow water
+38573	33740	bridge
+38574	33741	bridge
+38575	33742	bridge
+38576	33743	bridge
+38577	33744	bridge
+38578	33745	bridge
+38579	33746	bridge
+38580	33747	bridge
+38581	33748	bridge
+38582	33749	bridge
+38583	33750	bridge
+38584	33751	bridge
+38585	33752	bridge
+38586	33753	bridge
+38587	33754	bridge
+38588	33755	bridge
+38589	33756	bridge
+38590	33757	bridge
+38591	33758	item 38591
+38592	33759	item 38592
+38593	33760	item 38593
+38594	33761	item 38594
+38595	33762	item 38595
+38596	33763	item 38596
+38597	33764	item 38597
+38598	33765	item 38598
+38599	33766	item 38599
+38600	33767	item 38600
+38601	33768	spiritthorn armor
+38602	33769	spiritthorn helmet
+38603	33770	alicorn headguard
+38604	33771	alicorn quiver
+38605	33772	arcanomancer regalia
+38606	33773	arcanomancer folio
+38607	33774	arboreal crown
+38608	33775	arboreal tome
+38609	33776	heated crystal
+38610	33777	cooled crystal
+38611	33778	item 38611
+38612	33779	item 38612
+38613	33780	item 38613
+38614	33781	charged spiritthorn ring
+38615	33782	charged spiritthorn ring
+38616	33783	spiritthorn ring
+38617	33784	charged alicorn ring
+38618	33785	charged alicorn ring
+38619	33786	alicorn ring
+38620	33787	charged arcanomancer sigil
+38621	33788	charged arcanomancer sigil
+38622	33789	arcanomancer sigil
+38623	33790	charged arboreal ring
+38624	33791	charged arboreal ring
+38625	33792	arboreal ring
+38626	33793	lava
+38627	33794	lava
+38628	33795	lava
+38629	33796	lava
+38630	33797	lava
+38631	33798	lava
+38632	33799	charged flame
+38633	33800	charged flame
+38634	33801	item 38634
+38635	33802	decorative turtle shell
+38636	33803	decorative turtle shell
+38637	33804	decorative turtle shell
+38638	33805	decorative turtle shell
+38639	33806	decorative turtle shell
+38640	33807	decorative turtle shell
+38641	33808	decorative turtle shell
+38642	33809	decorative turtle shell
+38643	33810	decorative turtle shell
+38644	33811	decorative turtle shell
+38645	33812	decorative turtle shell
+38646	33813	decorative turtle shell
+38647	33814	decorative turtle shell
+38648	33815	decorative turtle shell
+38649	33816	decorative turtle shell
+38650	33817	decorative turtle shell
+38651	33818	decorative turtle shell
+38652	33819	decorative turtle shell
+38653	33820	decorative turtle shell
+38654	33821	decorative turtle shell
+38655	33822	dead sulphider
+38656	33823	dead sulphider
+38657	33824	dead sulphider
+38658	33825	dead sulphider
+38659	33826	dead sulphur spouter
+38660	33827	dead sulphur spouter
+38661	33828	dead sulphur spouter
+38662	33829	dead sulphur spouter
+38663	33830	dead gore horn
+38664	33831	dead gore horn
+38665	33832	dead gore horn
+38666	33833	dead gore horn
+38667	33834	dead sabretooth
+38668	33835	dead sabretooth
+38669	33836	dead sabretooth
+38670	33837	dead sabretooth
+38671	33838	dead emerald tortoise
+38672	33839	dead emerald tortoise
+38673	33840	dead emerald tortoise
+38674	33841	dead emerald tortoise
+38675	33842	dead undertaker
+38676	33843	dead undertaker
+38677	33844	dead undertaker
+38678	33845	dead undertaker
+38679	33846	dead nighthunter
+38680	33847	dead nighthunter
+38681	33848	dead nighthunter
+38682	33849	dead nighthunter
+38683	33850	dead hulking prehemoth
+38684	33851	dead hulking prehemoth
+38685	33852	dead hulking prehemoth
+38686	33853	dead hulking prehemoth
+38687	33854	dead stalking stalk
+38688	33855	dead stalking stalk
+38689	33856	dead stalking stalk
+38690	33857	dead stalking stalk
+38691	33858	dead fungosaurus
+38692	33859	dead fungosaurus
+38693	33860	dead fungosaurus
+38694	33861	dead fungosaurus
+38695	33862	dead mantosaurus
+38696	33863	dead mantosaurus
+38697	33864	dead mantosaurus
+38698	33865	dead mantosaurus
+38699	33866	dead headpecker
+38700	33867	dead headpecker
+38701	33868	dead headpecker
+38702	33869	dead headpecker
+38703	33870	dead noxious ripptor
+38704	33871	dead noxious ripptor
+38705	33872	dead noxious ripptor
+38706	33873	dead noxious ripptor
+38707	33874	dead gorerilla
+38708	33875	dead gorerilla
+38709	33876	dead gorerilla
+38710	33877	dead gorerilla
+38711	33878	dead shrieking cry-stal
+38712	33879	dead shrieking cry-stal
+38713	33880	dead shrieking cry-stal
+38714	33881	dead shrieking cry-stal
+38715	33882	dead mercurial menace
+38716	33883	dead mercurial menace
+38717	33884	dead mercurial menace
+38718	33885	dead mercurial menace
+38719	33886	item 38719
+38720	33887	item 38720
+38721	33888	item 38721
+38722	33889	item 38722
+38723	33890	item 38723
+38724	33891	mossy floor
+38725	33892	mossy floor
+38726	33893	mossy floor
+38727	33894	item 38727
+38728	33895	item 38728
+38729	33896	item 38729
+38730	33897	sulphider shell
+38731	33898	sulphur powder
+38732	33899	gore horn
+38733	33900	sabretooth fur
+38734	33901	emerald tortoise shell
+38735	33902	undertaker fangs
+38736	33903	nighthunter wing
+38737	33904	prehemoth horns
+38738	33905	prehemoth claw
+38739	33906	stalking seeds
+38740	33907	mantosaurus jaw
+38741	33908	headpecker beak
+38742	33909	headpecker feather
+38743	33910	ripptor claw
+38744	33911	ripptor scales
+38745	33912	gorerilla mane
+38746	33913	gorerilla tail
+38747	33914	cry-stal
+38748	33915	mercurial wing
+38749	33916	some crystals
+38750	33917	some crystals
+38751	33918	some crystals
+38752	33919	some crystals
+38753	33920	some crystals
+38754	33921	some crystals
+38755	33922	dead the primal menace
+38756	33923	dead the primal menace
+38757	33924	dead the primal menace
+38758	33925	dead the primal menace
+38759	33926	omnious device
+38760	33927	large crystal plate
+38761	33928	lazyfairy
+38762	33929	dead plunder patriarch
+38763	33930	dead plunder patriarch
+38764	33931	dead plunder patriarch
+38765	33932	dead plunder patriarch
+38766	33933	firefighting axe
+38767	33934	portable flame
+38768	33935	primal bag
+38769	33936	item 38769
+38770	33937	item 38770
+38771	33938	item 38771
+38772	33939	item 38772
+38773	33940	item 38773
+38774	33941	item 38774
+38775	33942	item 38775
+38776	33943	item 38776
+38777	33944	item 38777
+38778	33945	item 38778
+38779	33946	item 38779
+38780	33947	item 38780
+38781	33948	item 38781
+38782	33949	item 38782
+38783	33950	item 38783
+38784	33951	item 38784
+38785	33952	item 38785
+38786	33953	item 38786
+38787	33954	item 38787
+38788	33955	item 38788
+38789	33956	item 38789
+38790	33957	item 38790
+38791	33958	item 38791
+38792	33959	item 38792
+38793	33960	item 38793
+38794	33961	item 38794
+38795	33962	item 38795
+38796	33963	item 38796
+38797	33964	item 38797
+38798	33965	item 38798
+38799	33966	item 38799
+38800	33967	item 38800
+38801	33968	item 38801
+38802	33969	item 38802
+38803	33970	item 38803
+38804	33971	item 38804
+38805	33972	item 38805
+38806	33973	item 38806
+38807	33974	item 38807
+38808	33975	item 38808
+38809	33976	item 38809
+38810	33977	item 38810
+38811	33978	item 38811
+38812	33979	item 38812
+38813	33980	item 38813
+38814	33981	stairs
+38815	33982	stairs
+38816	33983	stairs
+38817	33984	stairs
+38818	33985	stairs
+38819	33986	stairs
+38820	33987	item 38820
+38821	33988	item 38821
+38822	33989	item 38822
+38823	33990	item 38823
+38824	33991	item 38824
+38825	33992	item 38825
+38826	33993	item 38826
+38827	33994	item 38827
+38828	33995	item 38828
+38829	33996	item 38829
+38830	33997	item 38830
+38831	33998	item 38831
+38832	33999	item 38832
+38833	34000	item 38833
+38834	34001	item 38834
+38835	34002	item 38835
+38836	34003	item 38836
+38837	34004	item 38837
+38838	34005	item 38838
+38839	34006	item 38839
+38840	34007	item 38840
+38841	34008	item 38841
+38842	34009	item 38842
+38843	34010	item 38843
+38844	34011	item 38844
+38845	34012	item 38845
+38846	34013	item 38846
+38847	34014	item 38847
+38848	34015	item 38848
+38849	34016	item 38849
+38850	34017	item 38850
+38851	34018	item 38851
+38852	34019	item 38852
+38853	34020	item 38853
+38854	34021	closed door
+38855	34022	item 38855
+38856	34023	item 38856
+38857	34024	item 38857
+38858	34025	item 38858
+38859	34026	item 38859
+38860	34027	item 38860
+38861	34028	item 38861
+38862	34029	item 38862
+38863	34030	item 38863
+38864	34031	item 38864
+38865	34032	item 38865
+38866	34033	item 38866
+38867	34034	item 38867
+38868	34035	item 38868
+38869	34036	item 38869
+38870	34037	item 38870
+38871	34038	item 38871
+38872	34039	item 38872
+38873	34040	item 38873
+38874	34041	item 38874
+38875	34042	item 38875
+38876	34043	item 38876
+38877	34044	item 38877
+38878	34045	item 38878
+38879	34046	item 38879
+38880	34047	item 38880
+38881	34048	item 38881
+38882	34049	item 38882
+38883	34050	item 38883
+38884	34051	item 38884
+38885	34052	item 38885
+38886	34053	item 38886
+38887	34054	item 38887
+38888	34055	item 38888
+38889	34056	item 38889
+38890	34057	item 38890
+38891	34058	item 38891
+38892	34059	item 38892
+38893	34060	item 38893
+38894	34061	item 38894
+38895	34062	item 38895
+38896	34063	item 38896
+38897	34064	item 38897
+38898	34065	item 38898
+38899	34066	item 38899
+38900	34067	item 38900
+38901	34068	item 38901
+38902	34069	item 38902
+38903	34070	item 38903
+38904	34071	item 38904
+38905	34072	item 38905
+38906	34073	item 38906
+38907	34074	item 38907
+38908	34075	item 38908
+38909	34076	item 38909
+38910	34077	item 38910
+38911	34078	item 38911
+38912	34079	item 38912
+38913	34080	item 38913
+38914	34081	item 38914
+38915	34082	item 38915
+38916	34083	item 38916
+38917	34084	item 38917
+38918	34085	item 38918
+38919	34086	item 38919
+38920	34087	item 38920
+38921	34088	item 38921
+38922	34089	item 38922
+38923	34090	item 38923
+38924	34091	item 38924
+38925	34092	item 38925
+38926	34093	item 38926
+38927	34094	item 38927
+38928	34095	item 38928
+38929	34096	item 38929
+38930	34097	item 38930
+38931	34098	item 38931
+38932	34099	item 38932
+38933	34100	item 38933
+38934	34101	item 38934
+38935	34102	item 38935
+38936	34103	item 38936
+38937	34104	item 38937
+38938	34105	item 38938
+38939	34106	item 38939
+38940	34107	item 38940
+38941	34108	item 38941
+38942	34109	item 38942
+38943	34110	item 38943
+38944	34111	stairs
+38945	34112	stairs
+38946	34113	stairs
+38947	34114	stairs
+38948	34115	item 38948
+38949	34116	item 38949
+38950	34117	item 38950
+38951	34118	item 38951
+38952	34119	item 38952
+38953	34120	item 38953
+38954	34121	item 38954
+38955	34122	item 38955
+38956	34123	item 38956
+38957	34124	item 38957
+38958	34125	item 38958
+38959	34126	item 38959
+38960	34127	item 38960
+38961	34128	item 38961
+38962	34129	item 38962
+38963	34130	item 38963
+38964	34131	item 38964
+38965	34132	item 38965
+38966	34133	item 38966
+38967	34134	item 38967
+38968	34135	item 38968
+38969	34136	item 38969
+38970	34137	item 38970
+38971	34138	item 38971
+38972	34139	item 38972
+38973	34140	item 38973
+38974	34141	item 38974
+38975	34142	item 38975
+38976	34143	item 38976
+38977	34144	item 38977
+38978	34145	item 38978
+38979	34146	item 38979
+38980	34147	item 38980
+38981	34148	item 38981
+38982	34149	item 38982
+38983	34150	item 38983
+38984	34151	item 38984
+38985	34152	item 38985
+38986	34153	stairs
+38987	34154	stairs
+38988	34155	stairs
+38989	34156	stairs
+38990	34157	item 38990
+38991	34158	item 38991
+38992	34159	item 38992
+38993	34160	item 38993
+38994	34161	item 38994
+38995	34162	item 38995
+38996	34163	item 38996
+38997	34164	item 38997
+38998	34165	item 38998
+38999	34166	item 38999
+39000	34167	item 39000
+39001	34168	item 39001
+39002	34169	item 39002
+39003	34170	item 39003
+39004	34171	item 39004
+39005	34172	item 39005
+39006	34173	item 39006
+39007	34174	item 39007
+39008	34175	item 39008
+39009	34176	item 39009
+39010	34177	item 39010
+39011	34178	item 39011
+39012	34179	item 39012
+39013	34180	item 39013
+39014	34181	item 39014
+39015	34182	item 39015
+39016	34183	item 39016
+39017	34184	item 39017
+39018	34185	item 39018
+39019	34186	item 39019
+39020	34187	item 39020
+39021	34188	item 39021
+39022	34189	item 39022
+39023	34190	item 39023
+39024	34191	item 39024
+39025	34192	item 39025
+39026	34193	item 39026
+39027	34194	item 39027
+39028	34195	item 39028
+39029	34196	item 39029
+39030	34197	item 39030
+39031	34198	item 39031
+39032	34199	item 39032
+39033	34200	item 39033
+39034	34201	item 39034
+39035	34202	item 39035
+39036	34203	item 39036
+39037	34204	item 39037
+39038	34205	item 39038
+39039	34206	item 39039
+39040	34207	item 39040
+39041	34208	item 39041
+39042	34209	item 39042
+39043	34210	item 39043
+39044	34211	item 39044
+39045	34212	item 39045
+39046	34213	item 39046
+39047	34214	item 39047
+39048	34215	dead mycobiontic beetle
+39049	34216	dead mycobiontic beetle
+39050	34217	dead mycobiontic beetle
+39051	34218	dead mycobiontic beetle
+39052	34219	dead meandering mushroom
+39053	34220	dead meandering mushroom
+39054	34221	dead meandering mushroom
+39055	34222	dead meandering mushroom
+39056	34223	dead converter
+39057	34224	dead converter
+39058	34225	dead converter
+39059	34226	dead converter
+39060	34227	dead darklight matter
+39061	34228	dead darklight matter
+39062	34229	dead darklight matter
+39063	34230	dead darklight matter
+39064	34231	dead oozing corpus
+39065	34232	dead oozing corpus
+39066	34233	dead oozing corpus
+39067	34234	dead oozing corpus
+39068	34235	dead oozing carcass
+39069	34236	dead oozing carcass
+39070	34237	dead oozing carcass
+39071	34238	dead oozing carcass
+39072	34239	dead darklight emitter
+39073	34240	dead darklight emitter
+39074	34241	dead darklight emitter
+39075	34242	dead darklight emitter
+39076	34243	item 39076
+39077	34244	item 39077
+39078	34245	item 39078
+39079	34246	item 39079
+39080	34247	item 39080
+39081	34248	item 39081
+39082	34249	item 39082
+39083	34250	item 39083
+39084	34251	dead elder bloodjaw
+39085	34252	dead elder bloodjaw
+39086	34253	dead elder bloodjaw
+39087	34254	item 39087
+39088	34255	item 39088
+39089	34256	item 39089
+39090	34257	item 39090
+39091	34258	item 39091
+39092	34259	item 39092
+39093	34260	item 39093
+39094	34261	item 39094
+39095	34262	item 39095
+39096	34263	item 39096
+39097	34264	item 39097
+39098	34265	item 39098
+39099	34266	item 39099
+39100	34267	item 39100
+39101	34268	item 39101
+39102	34269	dead bloated man-maggot
+39103	34270	dead bloated man-maggot
+39104	34271	dead bloated man-maggot
+39105	34272	dead bloated man-maggot
+39106	34273	dead rotten man-maggots
+39107	34274	dead rotten man-maggots
+39108	34275	dead rotten man-maggots
+39109	34276	dead rotten man-maggots
+39110	34277	dead walking pillar
+39111	34278	dead walking pillar
+39112	34279	dead walking pillar
+39113	34280	dead walking pillar
+39114	34281	dead wandering pillar
+39115	34282	dead wandering pillar
+39116	34283	dead wandering pillar
+39117	34284	dead wandering pillar
+39118	34285	dead sopping carcass
+39119	34286	dead sopping carcass
+39120	34287	dead sopping carcass
+39121	34288	dead sopping carcass
+39122	34289	dead sopping corpus
+39123	34290	dead sopping corpus
+39124	34291	dead sopping corpus
+39125	34292	dead sopping corpus
+39126	34293	dead darklight source
+39127	34294	dead darklight source
+39128	34295	dead darklight source
+39129	34296	dead darklight source
+39130	34297	dead darklight striker
+39131	34298	dead darklight striker
+39132	34299	dead darklight striker
+39133	34300	dead darklight striker
+39134	34301	sacrificial altar
+39135	34302	decayed finger bone
+39136	34303	rotten vermin ichor
+39137	34304	worm sponge
+39138	34305	rotten roots
+39139	34306	dark obsidian splinter
+39140	34307	darklight matter
+39141	34308	darklight basalt chunk
+39142	34309	darklight core
+39143	34310	darklight heart
+39144	34311	tainted heart
+39145	34312	sanguine blade
+39146	34313	grand sanguine blade
+39147	34314	sanguine cudgel
+39148	34315	grand sanguine cudgel
+39149	34316	sanguine hatchet
+39150	34317	grand sanguine hatchet
+39151	34318	sanguine razor
+39152	34319	grand sanguine razor
+39153	34320	sanguine bludgeon
+39154	34321	grand sanguine bludgeon
+39155	34322	sanguine battleaxe
+39156	34323	grand sanguine battleaxe
+39157	34324	sanguine legs
+39158	34325	sanguine bow
+39159	34326	grand sanguine bow
+39160	34327	sanguine crossbow
+39161	34328	grand sanguine crossbow
+39162	34329	sanguine greaves
+39163	34330	sanguine coil
+39164	34331	grand sanguine coil
+39165	34332	sanguine boots
+39166	34333	sanguine rod
+39167	34334	grand sanguine rod
+39168	34335	sanguine galoshes
+39169	34336	sacrificial plate
+39170	34337	bag you covet
+39171	34338	item 39171
+39172	34339	item 39172
+39173	34340	item 39173
+39174	34341	item 39174
+39175	34342	remains of bakragore
+39176	34343	remains of bakragore
+39177	34344	remains of bakragore
+39178	34345	remains of murcion
+39179	34346	remains of murcion
+39180	34347	remains of murcion
+39181	34348	remains of ichgahal
+39182	34349	remains of ichgahal
+39183	34350	remains of ichgahal
+39184	34351	remains of vemiath
+39185	34352	remains of vemiath
+39186	34353	remains of vemiath
+39187	34354	remains of chagorz
+39188	34355	remains of chagorz
+39189	34356	remains of chagorz
+39190	34357	item 39190
+39191	34358	abyss void
+39192	34359	item 39192
+39193	34360	item 39193
+39194	34361	item 39194
+39195	34362	item 39195

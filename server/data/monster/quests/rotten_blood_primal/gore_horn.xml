@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Gore Horn" nameDescription="a gore horn" race="blood" experience="12595" speed="382" manacost="0">
+	<health now="20620" max="20620" />
+	<look type="1182" head="85" body="1" legs="85" feet="105" addons="3" corpse="38666" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1000" />
+		<attack name="energy" interval="3500" chance="20" length="7" spread="0" target="0" min="-450" max="-750">
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="physical" interval="4100" chance="15" radius="7" target="0" min="-500" max="-900">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+		<attack name="energy" interval="2700" chance="35" range="1" target="1" min="-500" max="-850">
+			<attribute key="shootEffect" value="energy" />
+		</attack>
+		<attack name="earth" interval="2000" chance="1" range="7" radius="1" min="-300" max="-700">
+			<attribute key="areaEffect" value="plantattack" />
+		</attack>
+	</attacks>
+	<defenses armor="78" defense="78" />
+	<elements>
+		<element physicalPercent="-10" />
+		<element energyPercent="30" />
+		<element earthPercent="50" />
+		<element firePercent="-10" />
+		<element icePercent="-10" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Rraaaaa!" />
+	</voices>
+	<loot>
+		<item id="38732" chance="36040" /> <!-- Gore Horn -->
+		<item id="2160" chance="30050" /> <!-- Crystal Coin -->
+		<item id="2231" chance="5270" /> <!-- Big Bone -->
+		<item id="2213" chance="3590" /> <!-- 3097 -->
+		<item id="23540" chance="3100" /> <!-- Metal Spats -->
+		<item id="2477" chance="2330" /> <!-- Knight Legs -->
+		<item id="7387" chance="2060" /> <!-- Diamond Sceptre -->
+		<item id="2485" chance="1390" /> <!-- Doublet -->
+		<item id="2444" chance="1070" /> <!-- Hammer of Wrath -->
+	</loot>
+</monster>

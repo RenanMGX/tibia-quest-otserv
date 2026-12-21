@@ -160,4 +160,10 @@
 	<outfit type="1" looktype="1161" name="Percht Raider" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="1" looktype="1173" name="Owl Keeper" premium="yes" unlocked="no" enabled="yes" />
 
+	<outfit type="0" looktype="1155" name="Revenant" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1154" name="Revenant" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1199" name="Fire-Fighter" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1220" name="Decaying Defender" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1198" name="Fire-Fighter" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1219" name="Decaying Defender" premium="yes" unlocked="no" enabled="yes" />
 </outfits>

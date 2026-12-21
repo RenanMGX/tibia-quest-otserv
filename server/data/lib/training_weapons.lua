@@ -773,7 +773,7 @@ function TrainingWeapons.autoEquipReplacement(player, brokenId, cfg, brokenName,
 		if not (not cand:getParent()) and cand:getId() == brokenId then
 			if meetsEquipRequirements(player, cand, targetSlot, otherItem, rules) then
 				if tryEquipCandidate(player, cand, targetSlot) then
-					local equippedCfg = TrainingWeapons.ITEMS[brokenId]
+					local equippedCfg = TrainingWeapons.ITEMS[cand:getId()]
 					if equippedCfg and equippedCfg.combatKind == "shield" then
 						TrainingWeapons.ensureShieldTicker(player)
 					end
@@ -1012,6 +1012,36 @@ function TrainingWeapons.ensureShieldTicker(player)
 	TrainingWeapons.shieldEvents[pid] = addEvent(shieldTick, TrainingWeapons.SHIELD_TICK_MS, pid, 1)
 end
 
+function TrainingWeapons.isInLuaGrant(player)
+	if not player then
+		return false
+	end
+	return TrainingWeapons.inLuaGrant[player:getId()] == true
+end
+
+local function retryShieldTicker(playerId, attemptsLeft)
+	local p = Player(playerId)
+	if not p then
+		return
+	end
+	local pid = p:getId()
+	if TrainingWeapons.shieldEvents[pid] then
+		return
+	end
+	local shieldItem = TrainingWeapons.getEquippedShield(p)
+	if not shieldItem then
+		return
+	end
+	local curTarget = p:getTarget()
+	if not TrainingWeapons.isTrainingMonk(curTarget) then
+		return
+	end
+	TrainingWeapons.ensureShieldTicker(p)
+	if not TrainingWeapons.shieldEvents[pid] and attemptsLeft > 0 then
+		addEvent(retryShieldTicker, 500, playerId, attemptsLeft - 1)
+	end
+end
+
 function TrainingWeapons.onTargetMonk(player, target)
 	if not player or not TrainingWeapons.isTrainingMonk(target) then
 		return
@@ -1020,12 +1050,7 @@ function TrainingWeapons.onTargetMonk(player, target)
 	if shieldItem then
 		local pid = player:getId()
 		if not TrainingWeapons.shieldEvents[pid] then
-			addEvent(function(playerId)
-				local p = Player(playerId)
-				if p then
-					TrainingWeapons.ensureShieldTicker(p)
-				end
-			end, 50, pid)
+			addEvent(retryShieldTicker, 50, pid, 10)
 		end
 	end
 end
@@ -1072,6 +1097,67 @@ function TrainingWeapons.getLookText(item)
 		"\n[Item de Treinamento] Skill: %s | Tier: %s (%s) | Cargas: %d/%d (~%s ativo)\nConsome cargas somente treinando em Training Monks (bloqueado em caça e PvP).",
 		cfg.skillName, cfg.tierName, cfg.multText, charges, cfg.maxCharges, TrainingWeapons.formatDuration(charges)
 	)
+end
+
+function TrainingWeapons.onUseItem(player, item, target)
+	if not player or not item then
+		return false
+	end
+	local itemId = item:getId()
+	local cfg = TrainingWeapons.ITEMS[itemId]
+	if not cfg then
+		return false
+	end
+
+	if cfg.combatKind == "fishing" and not TrainingWeapons.isTrainingMonk(target) and item:getParent() ~= player then
+		-- Se usou a vara da mochila fora de um Training Monk, tenta equipar na mão; se usou em tile de água estando equipada, bloqueia pesca
+		local targetSlot = CONST_SLOT_LEFT
+		if player:getSlotItem(targetSlot) == nil then
+			if item:moveToSlot(player, targetSlot) then
+				player:sendTextMessage(MESSAGE_STATUS_SMALL,
+					"Vara de treinamento equipada! Ataque um Training Monk para treinar Fishing.")
+				return true
+			end
+		end
+		player:sendCancelMessage("Esta vara de treinamento só funciona equipada contra Training Monks (não pesca peixes).")
+		player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return true
+	end
+
+	local leftItem = player:getSlotItem(CONST_SLOT_LEFT)
+	local rightItem = player:getSlotItem(CONST_SLOT_RIGHT)
+	if leftItem == item or rightItem == item then
+		if TrainingWeapons.isTrainingMonk(target) then
+			player:sendTextMessage(MESSAGE_STATUS_SMALL,
+				string.format("Item já equipado! Selecione Attack no Training Monk para treinar %s.", cfg.skillName))
+		elseif cfg.combatKind == "fishing" then
+			player:sendCancelMessage("Esta vara de treinamento só funciona equipada contra Training Monks (não pesca peixes).")
+			player:getPosition():sendMagicEffect(CONST_ME_POFF)
+		else
+			player:sendTextMessage(MESSAGE_STATUS_SMALL,
+				string.format("Equipe e ataque um Training Monk para treinar %s.", cfg.skillName))
+		end
+		return true
+	end
+
+	local targetSlot = (cfg.combatKind == "shield") and CONST_SLOT_RIGHT or CONST_SLOT_LEFT
+	local otherSlot = (targetSlot == CONST_SLOT_LEFT) and CONST_SLOT_RIGHT or CONST_SLOT_LEFT
+	local rules = loadEquipRestrictions()
+	local otherItem = player:getSlotItem(otherSlot)
+	if player:getSlotItem(targetSlot) == nil and meetsEquipRequirements(player, item, targetSlot, otherItem, rules) then
+		if tryEquipCandidate(player, item, targetSlot) then
+			if cfg.combatKind == "shield" then
+				TrainingWeapons.ensureShieldTicker(player)
+			end
+			player:sendTextMessage(MESSAGE_STATUS_SMALL,
+				string.format("%s equipado(a)! Ataque um Training Monk para treinar %s.", item:getName(), cfg.skillName))
+			return true
+		end
+	end
+
+	player:sendTextMessage(MESSAGE_STATUS_SMALL,
+		string.format("Equipe %s na mão apropriada e ataque um Training Monk para treinar %s.", item:getName(), cfg.skillName))
+	return true
 end
 
 function TrainingWeapons.onLogout(player)

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Greedbeast" nameDescription="a greedbeast" race="undead" experience="0" speed="400" manacost="0">
+	<health now="10000" max="10000" />
+	<look type="101" corpse="0" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="0" />
+		<flag canwalkonfire="0" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="GreedMonsterDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="4000" min="0" max="-500" />
+		<attack name="earth" interval="2000" chance="15" range="7" target="0" min="-50" max="-90">
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="10" radius="3" target="0" min="-25" max="-47">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+		<attack name="poisoncondition" interval="2000" chance="10" radius="3" min="-200" max="-400" target="0">
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+		<attack name="poisoncondition" interval="2000" chance="10" min="-200" max="-400" target="0">
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+		<attack name="speed" interval="2000" chance="15" speedchange="-600" duration="13000" target="1">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="80" defense="70">
+	</defenses>
+	<elements>
+		<element earthPercent="100" />
+		<element firePercent="-10" />
+		<element lifedrainPercent="100" />
+		<element drownPercent="100" />
+		<element holyPercent="-25" />
+		<element deathPercent="100" />
+	</elements>
+</monster>

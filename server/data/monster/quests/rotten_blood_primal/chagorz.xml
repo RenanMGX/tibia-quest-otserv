@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Chagorz" nameDescription="Chagorz" race="undead" experience="3250000" speed="500" manacost="0" script="boss.lua">
+	<health now="350000" max="350000" />
+	<look type="1223" corpse="39187" />
+	<targetchange interval="10000" chance="20" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="98" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote4BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-1300" max="-2250" />
+		<attack name="earth" interval="2000" chance="20" radius="4" target="0" min="-500" max="-900">
+			<attribute key="areaEffect" value="greenbubble" />
+		</attack>
+		<attack name="death" interval="2000" chance="20" range="4" radius="4" target="1" min="-500" max="-900" />
+		<attack name="earth" interval="2000" chance="20" length="10" spread="0" target="0" min="-1000" max="-1200">
+			<attribute key="areaEffect" value="poff" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="20" length="10" spread="0" target="0" min="-1500" max="-1900" />
+		<attack name="physical" interval="2000" chance="20" radius="7" target="0">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="105" defense="105">
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="15" />
+		<element earthPercent="15" />
+		<element firePercent="15" />
+		<element icePercent="15" />
+		<element holyPercent="15" />
+		<element deathPercent="15" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="The light... that... drains!" />
+		<voice sentence="RAAAR!" />
+		<voice sentence="WILL ... PUNISH ... YOU!" />
+		<voice sentence="Darkness ... devours!" />
+	</voices>
+	<loot>
+		<item id="2160" countmax="108" chance="5441" /> <!-- crystal coin -->
+		<item id="7440" countmax="28" chance="5530" /> <!-- mastermind potion -->
+		<item id="26031" countmax="154" chance="5044" /> <!-- supreme health potion -->
+		<item id="36446" chance="10546" /> <!-- giant sapphire -->
+		<item id="26029" countmax="107" chance="5752" /> <!-- ultimate mana potion -->
+		<item id="2153" countmax="4" chance="13217" /> <!-- violet gem -->
+		<item id="2156" chance="13465" /> <!-- 3039 -->
+		<item id="2154" chance="14071" /> <!-- yellow gem -->
+		<item id="2158" countmax="3" chance="11156" /> <!-- blue gem -->
+		<item id="7443" countmax="21" chance="6792" /> <!-- bullseye potion -->
+		<item id="34699" chance="11603" /> <!-- giant amethyst -->
+		<item id="36210" chance="12280" /> <!-- giant topaz -->
+		<item id="2155" chance="8348" /> <!-- green gem -->
+		<item id="26030" countmax="18" chance="10934" /> <!-- ultimate spirit potion -->
+		<item id="36214" countmax="3" chance="9600" /> <!-- white gem -->
+		<item id="39144" chance="25000" /> <!-- tainted heart -->
+	</loot>
+</monster>

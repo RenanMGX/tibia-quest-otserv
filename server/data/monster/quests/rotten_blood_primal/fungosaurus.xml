@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Fungosaurus" nameDescription="a fungosaurus" race="blood" experience="0" speed="364" manacost="0">
+	<health now="30000" max="30000" />
+	<look type="1189" head="85" body="1" legs="85" feet="105" addons="3" corpse="38694" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="300" max="-801" />
+		<attack name="physical" interval="3000" chance="47" target="1" min="-800" max="-1500">
+			<attribute key="areaEffect" value="yellowsmoke" />
+		</attack>
+		<attack name="lifedrain" interval="4000" chance="31" radius="4" target="0" min="-800" max="-1500">
+			<attribute key="areaEffect" value="redspark" />
+		</attack>
+		<attack name="earth" interval="2000" chance="3" range="7" radius="1" min="-300" max="-700">
+			<attribute key="areaEffect" value="plantattack" />
+		</attack>
+		<attack name="death" interval="2000" chance="3" range="7" radius="3" min="-300" max="-700">
+			<attribute key="areaEffect" value="blacksmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="0" defense="110" />
+	<elements>
+		<element energyPercent="10" />
+		<element firePercent="10" />
+		<element holyPercent="20" />
+	</elements>
+	<voices interval="5000" chance="10">
+		<voice sentence="Rraaaaa!" />
+		<voice sentence="CHEHEHE!!!" yell="1" />
+	</voices>
+</monster>

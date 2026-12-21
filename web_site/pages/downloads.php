@@ -1,6 +1,6 @@
 <img id="ContentBoxHeadline" class="Title" src="layouts/tibiacom/images/header/headline-downloadclient.gif" alt="Contentbox headline">
 <?php
-$clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '11.71');
+$clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '14.12');
 $clientAppVersion = $config['site']['clientAppVersion'] ?? ($config['server']['clientAppVersion'] ?? '1.0.0');
 $manifestCtx = stream_context_create(['http' => ['timeout' => 1, 'ignore_errors' => true]]);
 $manifestRaw = @file_get_contents('http://otserver-client/updater/manifest.json', false, $manifestCtx);

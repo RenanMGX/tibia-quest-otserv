@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Urks The Mute" script="Urks The Mute.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="66" />
+	<parameters>
+		<parameter key="message_greet" value="Welcome, |PLAYERNAME|! Lovely steamboat, ain't it? I can even offer you a {passage} if you like." />
+	</parameters>
+</npc>

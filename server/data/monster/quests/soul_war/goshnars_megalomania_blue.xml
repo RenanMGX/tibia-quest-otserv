@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Goshnar's Megalomania Blue" nameDescription="Goshnar's Megalomania" race="undead" experience="3000000" speed="0" manacost="0" script="boss.lua">
+	<health now="620000" max="620000" />
+	<look type="1156" corpse="36958" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="80" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="GoshnarsHatredBuff" />
+		<event name="MegalomaniaDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-400" max="-2225" />
+		<attack name="megalomania blue" interval="6000" chance="100" />
+		<attack name="lifedrain" interval="30000" chance="100" length="8" spread="0" radius="5" target="1" min="-1000" max="-1500">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="55" defense="55" />
+	<loot>
+		<item id="2160" countmax="75" chance="55000" /> <!-- crystal coin -->
+		<item id="7632" chance="1150" /> <!-- 281 -->
+		<item id="36446" chance="10000" /> <!-- giant sapphire -->
+		<item id="36210" chance="10000" /> <!-- giant topaz -->
+		<item id="2153" chance="6000" /> <!-- violet gem -->
+		<item id="2158" countmax="3" chance="10000" /> <!-- blue gem -->
+		<item id="2156" countmax="3" chance="10000" /> <!-- 3039 -->
+		<item id="2155" countmax="3" chance="10000" /> <!-- green gem -->
+		<item id="2154" countmax="3" chance="10000" /> <!-- yellow gem -->
+		<item id="36214" countmax="3" chance="6000" /> <!-- white gem -->
+		<item id="34691" chance="10000" /> <!-- dragon figurine -->
+		<item id="7443" countmax="25" chance="15000" /> <!-- bullseye potion -->
+		<item id="7440" countmax="25" chance="15000" /> <!-- mastermind potion -->
+		<item id="7439" countmax="25" chance="15000" /> <!-- berserk potion -->
+		<item id="26029" countmax="100" chance="18000" /> <!-- ultimate mana potion -->
+		<item id="26031" countmax="100" chance="18000" /> <!-- supreme health potion -->
+		<item id="26030" countmax="100" chance="18000" /> <!-- ultimate spirit potion -->
+		<item id="37018" chance="400" /> <!-- figurine of malice -->
+		<item id="37019" chance="400" /> <!-- figurine of cruelty -->
+		<item id="37020" chance="400" /> <!-- figurine of hatred -->
+		<item id="37021" chance="400" /> <!-- figurine of greed -->
+		<item id="36996" chance="400" /> <!-- figurine of spite -->
+		<item id="36997" chance="400" /> <!-- figurine of megalomania -->
+		<item id="36982" chance="400" /> <!-- megalomania's skull -->
+		<item id="36985" chance="400" /> <!-- megalomania's essence -->
+		<item id="37049" chance="100" /> <!-- bag you desire -->
+	</loot>
+</monster>

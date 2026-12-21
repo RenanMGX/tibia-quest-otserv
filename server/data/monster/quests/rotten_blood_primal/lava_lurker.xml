@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Lava Lurker" nameDescription="a lava lurker" race="fire" experience="4000" speed="116" manacost="0">
+	<health now="5900" max="5900" />
+	<look type="1041" corpse="31997" />
+	<targetchange interval="5000" chance="8" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="0" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-200" />
+		<attack name="fire" interval="1000" chance="15" range="7" length="3" spread="0" target="0" min="-70" max="-300">
+			<attribute key="areaEffect" value="fire" />
+		</attack>
+		<attack name="fire" interval="1000" chance="12" range="7" length="6" spread="0" target="0" min="0" max="-100">
+			<attribute key="areaEffect" value="fire" />
+		</attack>
+	</attacks>
+	<defenses armor="82" defense="33" />
+	<elements>
+		<element firePercent="100" />
+	</elements>
+	<loot>
+		<item id="7760" countmax="2" chance="14620" /> <!-- 676 -->
+	</loot>
+</monster>
