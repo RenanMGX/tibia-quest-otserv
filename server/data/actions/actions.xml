@@ -1048,6 +1048,7 @@
 	<action fromid="18208" toid="18209" script="other/doors.lua" />
 	<action fromid="13020" toid="13023" script="other/doors.lua" />
 	<action fromid="22814" toid="22831" script="other/doors.lua" />
+	<action fromid="36831" toid="36834" script="other/doors.lua" />
 	<action fromid="14755" toid="14760" script="other/hive_doors1.lua" />
 	<action fromid="14767" toid="14771" script="other/hive_doors2.lua" />
 
@@ -1189,6 +1190,7 @@
 	<action actionid="40004" script="quests/lote1/cobra_actions.lua" />
 	<action itemid="36096" script="quests/lote1/cobra_actions.lua" />
 	<action itemid="36097" script="quests/lote1/cobra_actions.lua" />
+	<action fromid="36495" toid="36498" script="quests/lote1/cobra_actions.lua" />
 	<action actionid="59601" script="quests/lote1/lion_actions.lua" />
 	<action actionid="59602" script="quests/lote1/lion_actions.lua" />
 	<action actionid="59603" script="quests/lote1/lion_actions.lua" />
