@@ -8,6 +8,7 @@ $webClientHeroClass = $isWebClientOnline ? '' : ' is-disabled';
 $webClientHeroLabel = $isWebClientOnline ? 'Jogar no Navegador' : 'Servidor Offline';
 $webClientHeroNote = $isWebClientOnline ? '100% Online &bull; Sem Download' : 'Servidor Offline';
 $webClientHeroTitle = $isWebClientOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento';
+$homeClientVer = htmlspecialchars((string) ($config['server']['clientVersionStr'] ?? '14.12'), ENT_QUOTES, 'UTF-8');
 $main_content .= '
 <div class="TableContainer" style="margin-bottom: 14px;">
 	<div class="Table1">
@@ -17,7 +18,7 @@ $main_content .= '
 				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
 				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
 				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
-				<div class="Text">Jogar Direto pelo Navegador (Web Client)</div>
+				<div class="Text">Jogar Direto pelo Navegador &mdash; Web Client ' . $homeClientVer . '</div>
 				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
 				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
 				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
@@ -29,8 +30,8 @@ $main_content .= '
 				<div class="webclient-hero-info">
 					<img class="webclient-hero-icon" src="' . $layout_name . '/images/content/play.png" alt="Jogar no Navegador" />
 					<div>
-						<div class="webclient-hero-title">Entre no mundo agora mesmo sem baixar nada!</div>
-						<p class="webclient-hero-desc">Jogue diretamente do seu navegador com o nosso Web Client integrado. Clique no bot&atilde;o ao lado para abrir o jogo instantaneamente.</p>
+						<div class="webclient-hero-title">Entre no mundo ' . $homeClientVer . ' agora mesmo sem baixar nada!</div>
+						<p class="webclient-hero-desc">Jogue diretamente do navegador com nosso Web Client integrado (ou baixe o Desktop Client ' . $homeClientVer . ' com auto-updater). Clique ao lado para abrir o jogo instantaneamente.</p>
 					</div>
 				</div>
 				<div class="webclient-hero-cta">
@@ -59,7 +60,7 @@ $main_content .= '
 										<tr style="background-color: #505050;">
 										</tr>
 											<tr class="Table" style="background-color: #d4c0a1;">
-												<td style="width: 800; border: 1px; border-style: solid; border-color: #FAF0D7;">
+												<td style="width: 100%; border: 1px; border-style: solid; border-color: #FAF0D7;">
 													<div class="NewsHeadline">
 														<div class="NewsHeadlineBackground" style="background-image:url(' . $layout_name . '/images/news/newsheadline_background.gif)">
 															<table border="0">
@@ -550,21 +551,57 @@ $news_content .= '
       </table>
     </td></tr>
 	</table>
-				</br></br>
-				<table border="0" align="center" width=100%">
-						<tr>
-							<td><p align="center"><a href="/index.php?subtopic=serverinfo"><img src="/images/home-serverinfo.jpg" alt="Informações do servidor" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
-							<td><p align="center"><a href="http://www.tibiawiki.com.br/wiki/Quests" target="_blank"><img src="/images/home-quests.jpg" alt="Quests e aventuras" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
-							<td><p align="center"><a href="/index.php?subtopic=battlefield"><img src="/images/home-events.jpg" alt="Eventos" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
-							<td><p align="center"><a href="/index.php?subtopic=downloads"><img src="/images/home-downloads.jpg" alt="Downloads do servidor" style="width:120px; max-width:100%; height:80px; object-fit:contain; border:0;"></a></p></td>
-						</tr>
-						<tr>
-							<td><p align="center"><a href="/index.php?subtopic=serverinfo">[CLIQUE AQUI]</a></p></td>
-							<td><p align="center"><a href="http://www.tibiawiki.com.br/wiki/Quests" target="_blank">[CLIQUE AQUI]</a></p></td>
-							<td><p align="center"><a href="/index.php?subtopic=battlefield">[CLIQUE AQUI]</a></p></td>
-							<td><p align="center"><a href="/index.php?subtopic=downloads">[CLIQUE AQUI]</a></p></td>
-						</tr>
-</table>
+				<div class="endgame-strip-1412">
+					<div class="endgame-strip-head">
+						<strong>Conte&uacute;do &amp; Expans&otilde;es '.htmlspecialchars($config['server']['clientVersionStr'] ?? '14.12', ENT_QUOTES, 'UTF-8').' End-Game Dispon&iacute;veis</strong>
+						<a href="?subtopic=updates">Ver Guia Completo &amp; Novidades &rarr;</a>
+					</div>
+					<div class="endgame-strip-grid">
+						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+							<img src="/images/items/39170.gif" alt="Rotten Blood" loading="lazy">
+							<strong>Rotten Blood</strong>
+							<span>Sanguine Lv 500-600</span>
+						</a>
+						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+							<img src="/images/items/38768.gif" alt="Primal Ordeal" loading="lazy">
+							<strong>Gnomprona</strong>
+							<span>Set Primal Lv 400</span>
+						</a>
+						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+							<img src="/images/items/37049.gif" alt="Soul War" loading="lazy">
+							<strong>Soul War</strong>
+							<span>Goshnar &amp; Taints</span>
+						</a>
+						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+							<img src="/images/items/37481.gif" alt="Eldritch e Naga" loading="lazy">
+							<strong>Eldritch &amp; Naga</strong>
+							<span>WZ 7-9 &amp; Marapur</span>
+						</a>
+						<a class="endgame-strip-card" href="?subtopic=shopsystem">
+							<img src="/images/items/39152.gif" alt="Loja 14.12" loading="lazy">
+							<strong>Loja 14.12</strong>
+							<span>112 Novos Itens</span>
+						</a>
+					</div>
+				</div>
+				<div class="home-quick-tiles">
+					<a class="home-quick-tile" href="/index.php?subtopic=serverinfo">
+						<img src="/images/home-serverinfo.jpg" alt="Informa&ccedil;&otilde;es do servidor">
+						<span>Informa&ccedil;&otilde;es &amp; Rates</span>
+					</a>
+					<a class="home-quick-tile" href="/index.php?subtopic=updates">
+						<img src="/images/home-quests.jpg" alt="Expans&otilde;es e Quests 14.12">
+						<span>Expans&otilde;es 14.12</span>
+					</a>
+					<a class="home-quick-tile" href="/index.php?subtopic=worldevents">
+						<img src="/images/home-events.jpg" alt="Eventos e Loteria">
+						<span>Eventos &amp; Loteria</span>
+					</a>
+					<a class="home-quick-tile" href="/index.php?subtopic=downloads">
+						<img src="/images/home-downloads.jpg" alt="Downloads Client 14.12">
+						<span>Downloads 14.12</span>
+					</a>
+				</div>
 				</div>
 				</div>
             </div>
@@ -832,26 +869,7 @@ $news_content .= '
 		
 function replaceSmile($text, $smile)
 {
-    $smileys = array(
-						':p' => 1, 
-						':eek:' => 2, 
-						':rolleyes:' => 3, 
-						';)' => 4, 
-						':o' => 5, 
-						':D' => 6,  
-						':(' => 7, 
-						':mad:' => 8,
-						':)' => 9,
-						':cool:' => 10
-					);
-    if($smile == 1)
-        return $text;
-    else
-    {
-        foreach($smileys as $search => $replace)
-            $text = str_replace($search, '<img src="layouts/tibiarl/images/forum/smile/'.$replace.'.gif" />', $text);
-        return $text;
-    }
+    return $text;
 }
 
 function replaceAll($text, $smile)
@@ -938,7 +956,7 @@ if($logged && $group_id_of_acc_logged >= $access_news && $action != 'newnews')
 				<div class="NewsHeadline">
 					<div class="NewsHeadlineBackground" style="background-image:url('.$layout_name.'/images/news/newsheadline_background.gif)">
 						<img src="'.$layout_name.'/images/news/icons/newsicon_'.$thread['icon_id'].'.gif" class="NewsHeadlineIcon" alt=\'\' />
-						<div class="NewsHeadlineDate">'.date('M m Y', $thread['post_date']).' -</div>
+						<div class="NewsHeadlineDate">'.date('d M Y', $thread['post_date']).' -</div>
     					<div class="NewsHeadlineText">'.htmlspecialchars($thread['post_topic']).'</div>
 					</div>
 				</div>
@@ -949,7 +967,7 @@ if($logged && $group_id_of_acc_logged >= $access_news && $action != 'newnews')
         
 			$main_content .= '
 				<td>
-					<img src="'.$layout_name.'/images/global/general/blank.gif" width=10 height=1 border=0 alt=\'\' />
+					<img src="'.$layout_name.'/images/general/blank.gif" width=10 height=1 border=0 alt=\'\' />
 				</td>
 			</tr>
 		</table><br />';

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $bonusPoints = $config['site']['bonusPoints'];
 if ($action == ""){
 $main_content .='
@@ -712,7 +712,7 @@ $main_content .='
 </div>
 </div>
 </div>
-Após confirmar esta etapa, você automaticamente aceitará os <a href="index.php?subtopic=termsdonate" target="_blank">Termos de Compra</a> do servidor <b>'.$config ['server']['serverName'].'</b>. <u>Leia e esteja de acordo com os termos.</u><br /><br />
+Após confirmar esta etapa, você automaticamente aceitará os <a href="index.php?subtopic=tibiarules" target="_blank">Termos de Compra</a> do servidor <b>'.$config ['server']['serverName'].'</b>. <u>Leia e esteja de acordo com os termos.</u><br /><br />
 <form target="pagseguro" method="post" action="https://pagseguro.uol.com.br/checkout/checkout.jhtml">
 <input type="hidden" name="email_cobranca" value="' . $config['pagseguro']['email']. '">
 <input type="hidden" name="tipo" value="CP">
@@ -901,7 +901,7 @@ $main_content .='
 <td>
 <table width="100%" border="0" cellspacing="0" cellpadding="3">
   <tr>
-    <td width="8%" valign="top"><img src="images/account/account-status_green.gif" width="52" height="52" /></td>
+    <td width="8%" valign="top"><span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:26px;font-weight:bold;box-shadow:0 2px 6px rgba(21,128,61,0.4);">&#10004;</span></td>
     <td width="86%" align="left"><div style="font-weight:bold;font-size:16px; margin-bottom: -10px;">Pedido realizado com sucesso!</div><br />Recebemos seu pagamento com sucesso, dentro de 5 minutos seus pontos serão creditados. Agradecemos por sua colaboração!<br /><small>Att, Yours Community</small></td>
   </tr>
 </table>
@@ -925,7 +925,7 @@ $main_content .='
 <td style="border: 0px none;">
 <div class="BigButton" style="background-image: url('.$layout_name.'/images/buttons/sbutton.gif);">
 <div onmouseover="MouseOverBigButton(this);" onmouseout="MouseOutBigButton(this);"><div class="BigButtonOver" style="background-image: url('.$layout_name.'/images/buttons/sbutton_over.gif);"></div>
-<form action="index.php?subtopic=history" method="post">
+<form action="index.php?subtopic=accountmanagement" method="post">
 <input class="ButtonText" name="Continue" alt="Continue" src="'.$layout_name.'/images/buttons/_sbutton_submit.gif" type="image">
 </form>
 </div>

@@ -6,7 +6,7 @@ if ($action == ""){
 $main_content .='
 
 <div id="ProgressBar">
-<div id="Headline">Regras da DoaÁ„o</div>
+<div id="Headline">Regras da Doa√ß√£o</div>
 <div id="MainContainer">
 <div id="BackgroundContainer">
 <img id="BackgroundContainerLeftEnd" src="'.$layout_name.'/images/vips/stonebar-left-end.gif">
@@ -73,7 +73,7 @@ $main_content .='
 <span class="CaptionEdgeRightTop" style="background-image: url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
 <span class="CaptionBorderTop" style="background-image: url('.$layout_name.'/images/content/table-headline-border.gif);"></span> 
 <span class="CaptionVerticalLeft" style="background-image: url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span> 
-<div class="Text">Regras da DoaÁ„o</div> 
+<div class="Text">Regras da Doa√ß√£o</div> 
 <span class="CaptionVerticalRight" style="background-image: url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span>
 <span class="CaptionBorderBottom" style="background-image: url('.$layout_name.'/images/content/table-headline-border.gif);"></span> 
 <span class="CaptionEdgeLeftBottom" style="background-image: url('.$layout_name.'/images/content/box-frame-edge.gif);"></span> 
@@ -138,7 +138,7 @@ else
 $buy_name = stripslashes(urldecode($_POST['buy_name']));
 $main_content .= '
 <div id="ProgressBar">
-<div id="Headline">MÈtodo de Pagamento</div>
+<div id="Headline">M√©todo de Pagamento</div>
 <div id="MainContainer">
 <div id="BackgroundContainer">
 <img id="BackgroundContainerLeftEnd" src="'.$layout_name.'/images/vips/stonebar-left-end.gif">
@@ -152,7 +152,7 @@ $main_content .= '
 <div id="FirstStep" class="Steps"> 
 <div class="SingleStepContainer">
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-0-green.gif"> 
-<div class="StepText" style="font-weight: normal;">Regras da DoaÁ„o</div>
+<div class="StepText" style="font-weight: normal;">Regras da Doa√ß√£o</div>
 </div>
 </div>
 <div id="StepsContainer1">
@@ -172,7 +172,7 @@ $main_content .= '
 </div>
 <div class="SingleStepContainer"> 
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-2-blue.gif">
-<div class="StepText" style="font-weight: normal;">InformaÁıes do Pedido</div> 
+<div class="StepText" style="font-weight: normal;">Informa√ß√µes do Pedido</div> 
 </div>
 </div>
 <div class="Steps" style="width: 25%;">
@@ -181,7 +181,7 @@ $main_content .= '
 </div>
 <div class="SingleStepContainer"> 
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-3-blue.gif">
-<div class="StepText" style="font-weight: normal;">ConfirmaÁ„o</div>
+<div class="StepText" style="font-weight: normal;">Confirma√ß√£o</div>
 </div>
 </div>
 <div class="Steps" style="width: 25%;">
@@ -209,10 +209,10 @@ $main_content .='
 	<TR BGCOLOR=#D4C0A1>
 		<TD>';
 			if ($bonusPoints > 1){
-			if ($bonusPoints <= 4){$main_content .='<b>[BÙnus Points <font color="#FF0000">x'.$bonusPoints.'</font>]</b><br />';}
-			if ($bonusPoints >= 5){$main_content .='<b>[BÙnus Points <font color="#FF0000" style="font-size:18px;font-weight:bold;">Extreme x'.$bonusPoints.'!</font>]</b><br />';}
+			if ($bonusPoints <= 4){$main_content .='<b>[B√¥nus Points <font color="#FF0000">x'.$bonusPoints.'</font>]</b><br />';}
+			if ($bonusPoints >= 5){$main_content .='<b>[B√¥nus Points <font color="#FF0000" style="font-size:18px;font-weight:bold;">Extreme x'.$bonusPoints.'!</font>]</b><br />';}
 			}
-		$main_content .='<input type="radio" name="method" value="1" />&nbsp;PagSeguro - <b>Cartıes de crÈdito&nbsp;<i>/</i>&nbsp;Boleto&nbsp;<i>/</i>&nbsp;TransferÍncia banc·ria</b>
+		$main_content .='<input type="radio" name="method" value="1" />&nbsp;PagSeguro - <b>Cart√µes de cr√©dito&nbsp;<i>/</i>&nbsp;Boleto&nbsp;<i>/</i>&nbsp;Transfer√™ncia banc√°ria</b>
 		</TD>
 	</TR>';}
 if ($config['site']['paypal'] == 1){
@@ -223,12 +223,12 @@ if ($config['site']['paypal'] == 1){
 		if ($config['site']['caixa'] == 1){
 		$main_content .='
 		<TR BGCOLOR=#D4C0A1>
-			<TD><input type="radio" name="method" value="3" />&nbsp;Caixa/Loterica (Bonus de 20%)- <b>DepÛsitos/DOCS/Transferencias Banc·rias</b></TD>
+			<TD><input type="radio" name="method" value="3" />&nbsp;Caixa/Loterica (Bonus de 20%)- <b>Dep√≥sitos/DOCS/Transferencias Banc√°rias</b></TD>
 		</TR>';}
 		if ($config['site']['caixa'] == 0 && $config['site']['pagseguro'] == 0 && $config['site']['paypal'] == 0){
 		$main_content .='
 		<TR BGCOLOR="#D4C0A1" padding="10px">
-			<TD><b style="color: red; padding: 5px;">Nenhuma forma de pagamento disponÌvel no momento.</b></TD>
+			<TD><b style="color: red; padding: 5px;">Nenhuma forma de pagamento dispon√≠vel no momento.</b></TD>
 		</TR>';
 		}
 $main_content .='
@@ -317,7 +317,7 @@ if($buy_tipo == 0) { $main_content .='
 if($buy_tipo == 1) {
 $main_content .= '
 <div id="ProgressBar">
-<div id="Headline">InformaÁıes do Pedido</div>
+<div id="Headline">Informa√ß√µes do Pedido</div>
 <div id="MainContainer">
 <div id="BackgroundContainer">
 <img id="BackgroundContainerLeftEnd" src="'.$layout_name.'/images/vips/stonebar-left-end.gif">
@@ -331,7 +331,7 @@ $main_content .= '
 <div id="FirstStep" class="Steps"> 
 <div class="SingleStepContainer">
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-0-green.gif"> 
-<div class="StepText" style="font-weight: normal;">Regras da DoaÁ„o</div>
+<div class="StepText" style="font-weight: normal;">Regras da Doa√ß√£o</div>
 </div>
 </div>
 <div id="StepsContainer1">
@@ -351,7 +351,7 @@ $main_content .= '
 </div>
 <div class="SingleStepContainer"> 
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-2-green.gif">
-<div class="StepText" style="font-weight: bold;">InformaÁıes do Pedido</div> 
+<div class="StepText" style="font-weight: bold;">Informa√ß√µes do Pedido</div> 
 </div>
 </div>
 <div class="Steps" style="width: 25%;">
@@ -360,7 +360,7 @@ $main_content .= '
 </div>
 <div class="SingleStepContainer"> 
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-3-blue.gif">
-<div class="StepText" style="font-weight: normal;">ConfirmaÁ„o</div>
+<div class="StepText" style="font-weight: normal;">Confirma√ß√£o</div>
 </div>
 </div>
 <div class="Steps" style="width: 25%;">
@@ -386,7 +386,7 @@ $main_content .='
 <span class="CaptionEdgeRightTop" style="background-image: url('.$layout_name.'/images/content/box-frame-edge.gif);"></span>
 <span class="CaptionBorderTop" style="background-image: url('.$layout_name.'/images/content/table-headline-border.gif);"></span> 
 <span class="CaptionVerticalLeft" style="background-image: url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span> 
-<div class="Text">BÙnus Points!</div> 
+<div class="Text">B√¥nus Points!</div> 
 <span class="CaptionVerticalRight" style="background-image: url('.$layout_name.'/images/content/box-frame-vertical.gif);"></span>
 <span class="CaptionBorderBottom" style="background-image: url('.$layout_name.'/images/content/table-headline-border.gif);"></span> 
 <span class="CaptionEdgeLeftBottom" style="background-image: url('.$layout_name.'/images/content/box-frame-edge.gif);"></span> 
@@ -531,8 +531,8 @@ $main_content .='
 </tr>
 </table>
 <br />
-<small>Todos os pagamentos feito com forma de pagamento pagseguro s„o totalmente automatizados. S„o entregues os pontos assim que o pagseguro confirma a transferencia. <br />
-<b style="color: red;">Nenhum membro da equipe tem a autorizaÁ„o e permiss„o para ter acesso ao painel de pontos do servidor. Todos os mesmos s„o adicionados por nossos sistemas inteligentes.</b></small>
+<small>Todos os pagamentos feito com forma de pagamento pagseguro s√£o totalmente automatizados. S√£o entregues os pontos assim que o pagseguro confirma a transferencia. <br />
+<b style="color: red;">Nenhum membro da equipe tem a autoriza√ß√£o e permiss√£o para ter acesso ao painel de pontos do servidor. Todos os mesmos s√£o adicionados por nossos sistemas inteligentes.</b></small>
 </td>
 </tr>
 </tbody>
@@ -588,13 +588,13 @@ Valores com bonus de 20%:
 <b>Aqui estao os passos que voce precisa fazer:</b> <br />
 1. Anotes os dados da conta. <br />
 2. Va em um Caixa eletronico ou em uma Loterica. <br />
-3. E faÁa o deposito. <br />
+3. E fa√ßa o deposito. <br />
 4. Guarde o comprovante. <br />
-5. Depois clique em ConfirmaÁ„o no menu lateral e faÁa a confirmaÁ„o de doac„o. <br />
+5. Depois clique em Confirma√ß√£o no menu lateral e fa√ßa a confirma√ß√£o de doac√£o. <br />
 6. Depois use seus pontos no shop como quiser <br /> <br /> <br />
 <TABLE BORDER="0" CELLSPACING="1" CELLPADDING="5" WIDTH="100%">
 <tr BGCOLOR="'.$config['site']['vdarkborder'].'">
-<td CLASS=white><B>Caixa EconÙmica</B></td>
+<td CLASS=white><B>Caixa Econ√¥mica</B></td>
 </tr>
 <tr BGCOLOR='.$config['site']['darkborder'].'>
 <td><pre>' . $config['site']['CaixaCont'] . '</pre></td>
@@ -692,11 +692,11 @@ Valores:
 </ul>
 <br />
 <b>Aqui estao os passos que voce precisa fazer:</b> <br />
-1. Uma conta Pagseguro com saldo ou cart„o de credito. <br />
+1. Uma conta Pagseguro com saldo ou cart√£o de credito. <br />
 2. Preencha com seus dados. <br />
-3. Escolha saldo, cart„o ou debito. <br />
-4. Finalize sua transaÁ„o. <br />
-5. Depois clique em ConfirmaÁ„o no menu lateral e faÁa a confirmaÁ„o de doac„o. <br />
+3. Escolha saldo, cart√£o ou debito. <br />
+4. Finalize sua transa√ß√£o. <br />
+5. Depois clique em Confirma√ß√£o no menu lateral e fa√ßa a confirma√ß√£o de doac√£o. <br />
 6. Depois use seus pontos no shop como quiser <br /> <br /> <br />
 <TABLE BORDER="0" CELLSPACING="1" CELLPADDING="5" WIDTH="100%">
 <tr BGCOLOR="'.$config['site']['vdarkborder'].'">
@@ -738,7 +738,7 @@ Valores:
 if ($action == "confirmacao"){
 $main_content .='
 <div id="ProgressBar">
-<div id="Headline">ConfirmaÁ„o</div>
+<div id="Headline">Confirma√ß√£o</div>
 <div id="MainContainer">
 <div id="BackgroundContainer">
 <img id="BackgroundContainerLeftEnd" src="'.$layout_name.'/images/vips/stonebar-left-end.gif">
@@ -797,7 +797,7 @@ $main_content .='
 </div>
 </div>
 </div>
-ApÛs confirmar esta etapa, voce automaticamente aceitara os <a href="index.php?subtopic=termsdonate" target="_blank">Termos de Compra</a> do servidor <b>'.$config ['server']['serverName'].'</b>. <u>Leia e esteja de acordo com os termos.</u><br /><br />
+Ap√≥s confirmar esta etapa, voce automaticamente aceitara os <a href="index.php?subtopic=tibiarules" target="_blank">Termos de Compra</a> do servidor <b>'.$config ['server']['serverName'].'</b>. <u>Leia e esteja de acordo com os termos.</u><br /><br />
 <form target="pagseguro" method="post" action="https://pagseguro.uol.com.br/checkout/checkout.html">
 <input type="hidden" name="email_cobranca" value="' . $config['pagseguro']['email']. '">
 <input type="hidden" name="tipo" value="CP">
@@ -839,7 +839,7 @@ $main_content .='
 <tr>
 <td>
 <font style="font-size: 16px; font-weight: bold;">Aviso!</font><br />
-VocÍ j· possui <b>'.$pagseguro_query[0].'</b> fraude(s) de pagamento.<br />Caso tenha <b>4</b> ou mais sera bloqueada sua account para efetuar pagamentos.<br /><br />
+Voc√™ j√° possui <b>'.$pagseguro_query[0].'</b> fraude(s) de pagamento.<br />Caso tenha <b>4</b> ou mais sera bloqueada sua account para efetuar pagamentos.<br /><br />
 <small><i>Para maiores informacoes, entre em contato com o administrador.</i></small>
 </td>
 </tr>
@@ -898,7 +898,7 @@ $main_content .='</td>
 if ($bonusPoints >= 2){
 $main_content .='
 <tr>
-<td><strong>BÙnus Points:</strong></td>
+<td><strong>B√¥nus Points:</strong></td>
 <td>';
 $main_content .= '<b>x&nbsp;'.$bonusPoints.'</b>';
 $main_content .='</td>
@@ -980,7 +980,7 @@ $main_content .='
 </div>
 <div class="SingleStepContainer"> 
 <img class="StepIcon" src="'.$layout_name.'/images/vips/progress-bar-icon-2-green.gif">
-<div class="StepText" style="font-weight: normal;">InformaÁoes do Pedido</div> 
+<div class="StepText" style="font-weight: normal;">Informa√ßoes do Pedido</div> 
 </div>
 </div>
 <div class="Steps" style="width: 25%;">
@@ -1030,12 +1030,12 @@ $main_content .='
 <td>
 <table width="100%" border="0" cellspacing="0" cellpadding="3">
   <tr>
-    <td width="8%" valign="top"><img src="images/account/account-status_green.gif" width="52" height="52" /></td>
-    <td width="86%" align="left"><div style="font-weight:bold;font-size:16px; margin-bottom: -10px;">Pedido realizado com sucesso!</div><br />Recebemos seu pagamento com sucesso, dentro de 5 minutos seus pontos ser„o creditados. Agradecemos por sua colaboraÁ„o!<br /><small>Att, Yours Community</small></td>
+    <td width="8%" valign="top"><span style="display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:26px;font-weight:bold;box-shadow:0 2px 6px rgba(21,128,61,0.4);">&#10004;</span></td>
+    <td width="86%" align="left"><div style="font-weight:bold;font-size:16px; margin-bottom: -10px;">Pedido realizado com sucesso!</div><br />Recebemos seu pagamento com sucesso, dentro de 5 minutos seus pontos ser√£o creditados. Agradecemos por sua colabora√ß√£o!<br /><small>Att, Yours Community</small></td>
   </tr>
 </table>
 <br /><br />
-<b style="color: red">Nao tente nenhum tipo de fraude, pois sua conta ser· penalizada!</b>
+<b style="color: red">Nao tente nenhum tipo de fraude, pois sua conta ser√° penalizada!</b>
 </td>
 </tr>
 </tbody>
@@ -1054,7 +1054,7 @@ $main_content .='
 <td style="border: 0px none;">
 <div class="BigButton" style="background-image: url('.$layout_name.'/images/buttons/sbutton.gif);">
 <div onmouseover="MouseOverBigButton(this);" onmouseout="MouseOutBigButton(this);"><div class="BigButtonOver" style="background-image: url('.$layout_name.'/images/buttons/sbutton_over.gif);"></div>
-<form action="index.php?subtopic=history" method="post">
+<form action="index.php?subtopic=accountmanagement" method="post">
 <input class="ButtonText" name="Continue" alt="Continue" src="'.$layout_name.'/images/buttons/_sbutton_submit.gif" type="image">
 </form>
 </div>

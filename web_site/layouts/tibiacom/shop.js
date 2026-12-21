@@ -177,14 +177,19 @@ function OutRowWithOverEffect(a_RowID, a_Color)
   document.getElementById(a_RowID).style.backgroundColor = a_Color;
 }
 
+function _shopImgBase()
+{
+  return (typeof IMAGES === 'string' && IMAGES ? IMAGES.replace(/\/+$/, '') : './layouts/tibiacom/images') + '/';
+}
+
 function InMiniButton(a_Button, a_IsPreviewString)
 {
-  a_Button.src = IMAGES + "account/" + a_IsPreviewString + "play-button-over.gif";
+  a_Button.src = _shopImgBase() + "account/" + a_IsPreviewString + "play-button-over.gif";
 }
 
 function OutMiniButton(a_Button, a_IsPreview)
 {
-  a_Button.src = IMAGES + "account/" + a_IsPreview + "play-button.gif";
+  a_Button.src = _shopImgBase() + "account/" + a_IsPreview + "play-button.gif";
 }
 
 // TibiaWebsite_flashclientrelease/html/account/?subtopic=play&name=First+Char
@@ -199,9 +204,9 @@ function EnablePlayButton()
       l_IsPreviewString = 'preview-';
     }
     if (g_FlashClientInPopUp == true) {
-      l_Elements[i].innerHTML = '<a href="' + l_PlayLink + '" onClick="openGameWindow(\'' + l_PlayLink + '\'); return false;" ><img style="border:0px;" onMouseOver="InMiniButton(this, \'' + l_IsPreviewString + '\');" onMouseOut="OutMiniButton(this, \'' + l_IsPreviewString + '\');" src="' + IMAGES + 'account/' + l_IsPreviewString + 'play-button.gif" /></a>';
+      l_Elements[i].innerHTML = '<a href="' + l_PlayLink + '" onClick="openGameWindow(\'' + l_PlayLink + '\'); return false;" ><img style="border:0px;" onMouseOver="InMiniButton(this, \'' + l_IsPreviewString + '\');" onMouseOut="OutMiniButton(this, \'' + l_IsPreviewString + '\');" src="' + _shopImgBase() + 'account/' + l_IsPreviewString + 'play-button.gif" /></a>';
     } else {
-      l_Elements[i].innerHTML = '<a href="' + l_PlayLink + '" ><img style="border:0px;" onMouseOver="InMiniButton(this, \'' + l_IsPreviewString + '\');" onMouseOut="OutMiniButton(this, \'' + l_IsPreviewString + '\');" src="' + IMAGES + 'account/' + l_IsPreviewString + 'play-button.gif" /></a>';
+      l_Elements[i].innerHTML = '<a href="' + l_PlayLink + '" ><img style="border:0px;" onMouseOver="InMiniButton(this, \'' + l_IsPreviewString + '\');" onMouseOut="OutMiniButton(this, \'' + l_IsPreviewString + '\');" src="' + _shopImgBase() + 'account/' + l_IsPreviewString + 'play-button.gif" /></a>';
     }
   }
 }
@@ -247,7 +252,7 @@ function BuildHelperDiv(a_DivID, a_IndicatorDivContent, a_Title, a_Text)
 function BuildHelperDivLink(a_DivID, a_IndicatorDivContent, a_Title, a_Text, a_SubTopic)
 {
   var l_Qutput = '';
-  l_Qutput += '<a href="../common/help.php?subtopic=' + a_SubTopic + '" target="_blank" ><span class="HelperDivIndicator" onMouseOver="ActivateHelperDiv($(this), \'' + a_Title + '\', \'' + a_Text + '\');" onMouseOut="$(\'#HelperDivContainer\').hide();" >' + a_IndicatorDivContent + '</span></a>';
+  l_Qutput += '<a href="javascript:void(0)" onclick="return false;"><span class="HelperDivIndicator" onMouseOver="ActivateHelperDiv($(this), \'' + a_Title + '\', \'' + a_Text + '\');" onMouseOut="$(\'#HelperDivContainer\').hide();" >' + a_IndicatorDivContent + '</span></a>';
   return l_Qutput;
 }
 
@@ -294,12 +299,11 @@ function ActivateHelperDiv(a_Object, a_Title, a_Text, a_HelperDivPositionID)
 function CollapseTable(a_ID)
 {
   $('#' + a_ID).slideToggle('slow');
-  console.log($('#Indicator_' + a_ID).attr('class'));
   if ($('#Indicator_' + a_ID).attr('class') == 'CircleSymbolPlus') {
-    $('#Indicator_' + a_ID).css('background-image', 'url(' + IMAGES + 'global/content/circle-symbol-minus.gif)');
+    $('#Indicator_' + a_ID).css('background-image', 'url(' + _shopImgBase() + 'global/content/circle-symbol-minus.gif)');
     $('#Indicator_' + a_ID).attr('class', 'CircleSymbolMinus');
   } else {
-    $('#Indicator_' + a_ID).css('background-image', 'url(' + IMAGES + 'global/content/circle-symbol-plus.gif)');
+    $('#Indicator_' + a_ID).css('background-image', 'url(' + _shopImgBase() + 'global/content/circle-symbol-plus.gif)');
     $('#Indicator_' + a_ID).attr('class', 'CircleSymbolPlus');
   }
 }
@@ -308,10 +312,10 @@ function CollapseTable(a_ID)
 function ToggleApplicationText(a_ID) {
   $("#applicationtext-" + a_ID).toggle("fast");
   if ($('#applicationcircle-' + a_ID).attr('class') == 'CircleSymbolPlus') {
-    $('#applicationcircle-' + a_ID).css('background-image', 'url(' + IMAGES + 'global/content/circle-symbol-minus.gif)');
+    $('#applicationcircle-' + a_ID).css('background-image', 'url(' + _shopImgBase() + 'global/content/circle-symbol-minus.gif)');
     $('#applicationcircle-' + a_ID).attr('class', 'CircleSymbolMinus');
   } else {
-    $('#applicationcircle-' + a_ID).css('background-image', 'url(' + IMAGES + 'global/content/circle-symbol-plus.gif)');
+    $('#applicationcircle-' + a_ID).css('background-image', 'url(' + _shopImgBase() + 'global/content/circle-symbol-plus.gif)');
     $('#applicationcircle-' + a_ID).attr('class', 'CircleSymbolPlus');
   }
 }

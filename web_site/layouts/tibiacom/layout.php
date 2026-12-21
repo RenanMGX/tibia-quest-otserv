@@ -4,17 +4,16 @@ if(!defined('INITIALIZED'))
 
 $activeSeasonalEvent = class_exists('SeasonalEvents') ? SeasonalEvents::getActiveEvent($SQL) : null;
 $seasonalBodyClass = $activeSeasonalEvent ? 'seasonal-theme-' . htmlspecialchars($activeSeasonalEvent['info']['key'], ENT_QUOTES, 'UTF-8') : '';
+$siteClientVersion = htmlspecialchars((string) ($config['server']['clientVersionStr'] ?? '14.12'), ENT_QUOTES, 'UTF-8');
+$siteServerName = htmlspecialchars((string) ($config['server']['serverName'] ?? ($config['site']['serverName'] ?? 'OTServer')), ENT_QUOTES, 'UTF-8');
+$isSiteOnline = isset($config['status']['serverStatus_online']) && (int) $config['status']['serverStatus_online'] === 1;
+$sitePlayersOnline = $isSiteOnline && isset($config['status']['serverStatus_players']) ? (int) $config['status']['serverStatus_players'] : 0;
 ?>
-<?php
-if(!defined('INITIALIZED'))
-	exit;
-?>
-
 <head>
-  <title><?PHP echo $title ?> Alternative Tibia Server</title>
-  <meta name="description" content="<?PHP echo $title ?> Alternative Tibia Server, Otserv(Tibia) é um jogo multiplayer online (MMORPG). Participe deste servidor! -- <?PHP echo htmlspecialchars($config['site']['serverUrl'], ENT_QUOTES, 'UTF-8'); ?>" />
-  <meta name="author" content="Gesior" />
-  <meta http-equiv="content-language" content="en" />
+  <title><?PHP echo htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8'); ?> - <?PHP echo $siteServerName; ?> <?PHP echo $siteClientVersion; ?></title>
+  <meta name="description" content="<?PHP echo $siteServerName; ?> <?PHP echo $siteClientVersion; ?> — Servidor OTServer Global com Soul War, Primal Ordeal, Rotten Blood, Super Promoções e WebClient integrado. <?PHP echo htmlspecialchars($config['site']['serverUrl'], ENT_QUOTES, 'UTF-8'); ?>" />
+  <meta name="author" content="<?PHP echo $siteServerName; ?>" />
+  <meta http-equiv="content-language" content="pt-br" />
   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="index, follow" />
@@ -38,15 +37,15 @@ if ($googleAnalyticsId !== '') {
     echo '  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag(\'js\', new Date()); gtag(\'config\', \'' . $gaIdEscaped . '\');</script>' . "\n";
 }
 ?>
-  <meta name="keywords" content="Globalzera, Servidor de otserv,Servidor de tibia, jogo gratis, jogo legal, free online game, free multiplayer game, free online rpg, free mmorpg, mmorpg, mmog, online role playing game, online multiplayer game, internet game, online rpg, rpg,tibia, br, tibiabr, downloads, magias, magic, brasil, tibiabrasil, macetes, tibiarpgbrasil, dicas, tibiagg, mapas, rpg, graphical mud, rpg, game, fantasy, medieval, roleplaying game, mmorpg, massively multiplayer, online game, persistent online game, online world, persistent online world, massively multi-user, massively multi user, multi-user-dungeon, multiuser dungeon, internet game, online spiel, internet spiel, rollenspiel, multiplayer spiel, multiplayer game, free game, kostenloses spiel, free internet game, free online game, Página Inicial" />
-  <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/server.ico" type="image/x-icon">
+  <meta name="keywords" content="<?PHP echo $siteServerName; ?>, Tibia <?PHP echo $siteClientVersion; ?>, OTServer <?PHP echo $siteClientVersion; ?>, Rotten Blood, Soul War, Primal Ordeal, Sanguine, WebClient, MMORPG, Tibia Global" />
+  <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/general/favicon.ico" type="image/x-icon">
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <?PHP echo $layout_header; ?>
-  <link href="<?PHP echo $layout_name; ?>/basic.css?v=20261207" rel="stylesheet" type="text/css">
-  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261207" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
-  <link href="<?PHP echo $layout_name; ?>/seasonal.css?v=20261206-2" rel="stylesheet" type="text/css">
+  <link href="<?PHP echo $layout_name; ?>/basic.css?v=20261221-1412c" rel="stylesheet" type="text/css">
+  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261221-1412c" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
+  <link href="<?PHP echo $layout_name; ?>/seasonal.css?v=20261221-1412c" rel="stylesheet" type="text/css">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
-  <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261203"></script>
+  <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261221c"></script>
   <script src="//ajax.googleapis.com/ajax/libs/angularjs/1.2.25/angular.min.js"></script>
  <style type="text/css">
 body,input
@@ -76,63 +75,48 @@ function showSpoiler(obj)
     }
     </script>
 </head>
-<body class="<?PHP echo $seasonalBodyClass; ?>" onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();">
+<body class="ot-theme-1412 <?PHP echo $seasonalBodyClass; ?>" onBeforeUnLoad="SaveMenu();" onUnload="SaveMenu();">
 
- <div id="fb-root" ></div><script type="text/javascript" >
-  window.fbAsyncInit = function() {
-    FB.init({
-      appId      : 497232093667125, // App ID
-      status     : true,              // check login status
-      cookie     : true,              // enable cookies to allow the server to access the session
-      xfbml      : true               // parse XFBML
-    });
-    FB.Event.subscribe('auth.login', function() {
-      var URLHelper = "?";
-      if (window.location.search.replace("?", "").length > 0) {
-        URLHelper = "&";
-      }
-      if (FB_TryLogin == 1) {
-        window.location = window.location + URLHelper + "step=facebooktrylogin&wasreloaded=1";
-      } else if (FB_TryLogin == 2) {
-        window.location = window.location + URLHelper + "page=facebooktrylogin&wasreloaded=1";
-      } else {
-        window.location = window.location + URLHelper + "wasreloaded=1";
-      }
-    });
-    FB.Event.subscribe('auth.logout', function(a_Response) {
-      if (a_Response.status !== 'connected') {
-        window.location.href=window.location.href;
-      } else {
-        /* nothing to do here*/
-      }
-    });
-    FB.Event.subscribe('auth.statusChange', function(response) {
-      if (FB_ForceReload == 1 && response.status == "connected") {
-        var URLHelper = "?";
-        if (window.location.search.replace("?", "").length > 0) {
-          URLHelper = "&";
-        }
-        window.location = window.location + URLHelper + "step=facebooktrylogin&wasreloaded=1";
-      }
-    });
-  };
-  (function(d){
-    var js, id = 'facebook-jssdk', ref = d.getElementsByTagName('script')[0];
-    if (d.getElementById(id)) {return;}
-    js = d.createElement('script'); js.id = id; js.async = true;
-    js.src = "//connect.facebook.net/en_US/all.js";
-    ref.parentNode.insertBefore(js, ref);
-  }(document));
-</script>
 <script src="https://code.jquery.com/jquery-2.2.3.min.js" integrity="sha256-a23g1Nt4dtEYOj7bR+vTu7+T8VP13humZFBJNIYoEJo=" crossorigin="anonymous"></script>
-<script type="text/javascript" src="<?PHP echo $layout_name; ?>/shop.js?v=20261207"></script>
+<script type="text/javascript" src="<?PHP echo $layout_name; ?>/shop.js?v=20261221c"></script>
 <a name="top"></a>
-<div id="HeaderArtworkDiv" style="background-image:url(<?PHP echo $layout_name; ?>/images/header/background-artwork.jpg);"></div>
+<header id="TopBar1412" role="banner">
+  <div class="topbar-1412-inner">
+    <div class="topbar-1412-left">
+      <a class="topbar-1412-brand" href="index.php?subtopic=latestnews">
+        <span class="topbar-1412-title"><?PHP echo $siteServerName; ?></span>
+        <span class="topbar-1412-ver"><?PHP echo $siteClientVersion; ?></span>
+      </a>
+      <a id="TopBar1412Status" class="topbar-1412-status <?PHP echo $isSiteOnline ? 'is-online' : 'is-offline'; ?>" href="<?PHP echo (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0'; ?>">
+        <span class="topbar-1412-dot"></span>
+        <span class="topbar-1412-status-text"><?PHP echo $isSiteOnline ? ('ONLINE &bull; ' . $sitePlayersOnline . ' Jogadores') : 'OFFLINE'; ?></span>
+      </a>
+    </div>
+    <nav class="topbar-1412-nav" aria-label="Navegação rápida">
+      <a href="index.php?subtopic=latestnews">In&iacute;cio</a>
+      <a href="index.php?subtopic=updates">Novidades</a>
+      <a href="index.php?subtopic=highscores">Ranking</a>
+      <a href="index.php?subtopic=shopsystem">Loja 14.12</a>
+      <a href="index.php?subtopic=super_promotions">Super Promo&ccedil;&otilde;es</a>
+      <a href="index.php?subtopic=downloads">Downloads</a>
+    </nav>
+    <div class="topbar-1412-actions">
+      <?PHP if ($logged): ?>
+        <a class="topbar-1412-link" href="index.php?subtopic=accountmanagement">Minha Conta</a>
+      <?PHP else: ?>
+        <a class="topbar-1412-link" href="index.php?subtopic=createaccount">Criar Conta</a>
+        <a class="topbar-1412-link" href="index.php?subtopic=accountmanagement">Entrar</a>
+      <?PHP endif; ?>
+      <a <?PHP echo $isSiteOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--topbar<?PHP echo $isSiteOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar Web" data-offline-label="Offline" title="<?PHP echo $isSiteOnline ? 'Jogar direto pelo navegador' : 'Servidor offline no momento'; ?>"><span class="tibia-play-btn-icon">&#9654;</span><span class="tibia-play-btn-label"><?PHP echo $isSiteOnline ? 'Jogar Web' : 'Offline'; ?></span></a>
+    </div>
+  </div>
+</header>
+<div id="HeaderArtworkDiv" style="background-image:url(<?PHP echo $layout_name; ?>/images/header/background-artwork-1412.jpg);"></div>
 <div id="Bodycontainer">
 <div id="MobileHeader">
-  <?PHP $isWebClientServerOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1; ?>
+  <?PHP $isWebClientServerOnline = $isSiteOnline; ?>
   <button type="button" id="MobileMenuToggle" aria-expanded="false" aria-controls="MenuColumn" onclick="toggleMobileMenu()">&#9776; Menu</button>
-  <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo htmlspecialchars($config['site']['serverName'], ENT_QUOTES, 'UTF-8'); ?></a>
+  <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo $siteServerName; ?> <span class="mobile-ver-pill"><?PHP echo $siteClientVersion; ?></span></a>
   <a <?PHP echo $isWebClientServerOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--mobile<?PHP echo $isWebClientServerOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar" data-offline-label="Offline" title="<?PHP echo $isWebClientServerOnline ? 'Jogar direto pelo navegador' : 'Servidor offline no momento'; ?>"><span class="tibia-play-btn-icon">&#9654;</span><span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar' : 'Offline'; ?></span></a>
   <?PHP
     $mobileOnlineHref = (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
@@ -171,28 +155,34 @@ function showSpoiler(obj)
       <span class="tibia-play-btn-icon">&#9654;</span>
       <span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar Web' : 'Offline'; ?></span>
     </a>
-    <div class="WebClientSubtext" data-webclient-note="1" data-online-text="Sem Download (Browser)" data-offline-text="Servidor Offline"><?PHP echo $isWebClientServerOnline ? 'Sem Download (Browser)' : 'Servidor Offline'; ?></div>
+    <div class="WebClientSubtext" data-webclient-note="1" data-online-text="Client <?PHP echo $siteClientVersion; ?> &bull; Sem Download" data-offline-text="Servidor Offline"><?PHP echo $isWebClientServerOnline ? ('Client ' . $siteClientVersion . ' &bull; Sem Download') : 'Servidor Offline'; ?></div>
   </div>
   <div id="WebClientBorderRight" class="WebClientBorder" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
   <div id="WebClientBottom" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif);"></div>
 </div>
 <div id="SocialLinkup" class="Submenu">
-  <a href="https://tibiawiki.com.br/" target="_blank" rel="noopener">
-  <div style="background-color: rgb(13, 46, 43);" id="submenu_tibiawiki" class="Submenuitem" onmouseover="MouseOverSubmenuItem(this)" onmouseout="MouseOutSubmenuItem(this)">
-    <div class="LeftChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
-    <div id="ActiveSubmenuItemIcon_tibiawiki" class="ActiveSubmenuItemIcon"></div>
-    <div class="SubmenuitemLabel" style="padding-left: 10px;"><font style="center">Tibia Wiki</font></div>
-    <div class="RightChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
-  </div>
-</a>
-<a href="mailto:mitsuig@xtibia.com?Subject=Duvida">
-    <div onmouseout="MouseOutSubmenuItem(this)" onmouseover="MouseOverSubmenuItem(this)" class="Submenuitem" style="background-color: rgb(13, 46, 43);">
-      <div style="background-image:url(./layouts/tibiacom/images/general/chain.gif);" class="LeftChain"></div>
-      <img class="SocialLinkupLogo" src="./layouts/tibiacom/images/help.png">
-      <div class="SubmenuitemLabel" id="ActiveSubmenuItemLabel_latestnews">Help channel</div>
-      <div style="background-image:url(./layouts/tibiacom/images/general/chain.gif);" class="RightChain"></div>
+  <a href="?subtopic=updates">
+    <div id="submenu_updates_quick" class="Submenuitem quick-nav-1412" onmouseover="MouseOverSubmenuItem(this)" onmouseout="MouseOutSubmenuItem(this)">
+      <div class="LeftChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
+      <div class="SubmenuitemLabel" style="padding-left: 12px; color: #ffd56b;">Expans&otilde;es <?PHP echo $siteClientVersion; ?></div>
+      <div class="RightChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
     </div>
-	</a>
+  </a>
+  <a href="?subtopic=help_commands">
+    <div id="submenu_commands_quick" class="Submenuitem quick-nav-1412" onmouseover="MouseOverSubmenuItem(this)" onmouseout="MouseOutSubmenuItem(this)">
+      <div class="LeftChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
+      <img class="SocialLinkupLogo" src="./layouts/tibiacom/images/help.png" alt="Comandos">
+      <div class="SubmenuitemLabel">Comandos (!)</div>
+      <div class="RightChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
+    </div>
+  </a>
+  <a href="https://tibiawiki.com.br/" target="_blank" rel="noopener">
+    <div id="submenu_tibiawiki" class="Submenuitem quick-nav-1412" onmouseover="MouseOverSubmenuItem(this)" onmouseout="MouseOutSubmenuItem(this)">
+      <div class="LeftChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
+      <div class="SubmenuitemLabel" style="padding-left: 12px;">Tibia Wiki BR</div>
+      <div class="RightChain" style="background-image:url(./layouts/tibiacom/images/general/chain.gif);"></div>
+    </div>
+  </a>
 </div>
 <div id='Menu'>
 <div id='MenuTop' style='background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-top.gif);'></div>
@@ -304,17 +294,6 @@ function showSpoiler(obj)
     <div class='RightChain' style='background-image:url(<?PHP echo $layout_name; ?>/images/general/chain.gif);'></div>
   </div>
 </a>
-<?PHP
-if($config['site']['download_page'])
-echo "<a href='?subtopic=download'>
-  <div id='submenu_download' class='Submenuitem' onMouseOver='MouseOverSubmenuItem(this)' onMouseOut='MouseOutSubmenuItem(this)'>
-    <div class='LeftChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
-    <div id='ActiveSubmenuItemIcon_download' class='ActiveSubmenuItemIcon' style='background-image:url(".$layout_name."/images/menu/icon-activesubmenu.gif);'></div>
-    <div class='SubmenuitemLabel'>Downloads</div>
-    <div class='RightChain' style='background-image:url(".$layout_name."/images/general/chain.gif);'></div>
-  </div>
-</a>";
-?>
 </div>
 </div>
 
@@ -775,13 +754,21 @@ echo "</div>";
            </div>
           </div>
 <div id="Footer">
-Layout created by <a href="http://www.cipsoft.com" target="_new"><b>CipSoft GmbH</b></a><br />
-All rights reserveds
+  <div class="footer-1412-bar">
+    <strong><?PHP echo $siteServerName; ?></strong> &bull; Vers&atilde;o <b><?PHP echo $siteClientVersion; ?></b> &bull;
+    <a href="?subtopic=serverinfo">Server Info</a> &bull;
+    <a href="?subtopic=updates">Novidades 14.12</a> &bull;
+    <a href="?subtopic=downloads">Downloads</a> &bull;
+    <a href="?subtopic=tibiarules">Regras</a>
+  </div>
+  <div class="footer-1412-copy">Base visual Tibia.com (CipSoft GmbH) modernizada para <?PHP echo $siteServerName; ?> <?PHP echo $siteClientVersion; ?>.</div>
 </div>
 </div>
 <div id="ThemeboxesColumn">
 <div id="RightArtwork">
-<img id="Monster" src="layouts/tibiacom/images/gaz.gif"  ';" />
+<a href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood" title="Goshnar's Cruelty (Soul War / 14.12) &mdash; Ver Bosses &amp; Expans&otilde;es">
+  <img id="Monster" class="monster-pedestal-1412" src="<?PHP echo $layout_name; ?>/images/boss-pedestal-1412.png?v=20261221-1412c" alt="Goshnar's Cruelty Boss 14.12" />
+</a>
 <img id="PedestalAndOnline" src="<?PHP echo "$layout_name"; ?>/images/header/pedestal-and-online.gif" alt="Monster Pedestal and Players Online Box"/>
 <?PHP
 if(count($config['site']['worlds']) > 1)
@@ -870,11 +857,10 @@ $skills = $SQL->query(
       $a++;
     }
     ?>
-    <div class="Bottom" style="background-image:url(<?PHP echo $layout_name; ?>/images/general/box-bottom.gif); top: 159px;; left:-5px;">
+    <div class="Bottom" style="background-image:url(<?PHP echo $layout_name; ?>/images/general/box-bottom.gif); top: 159px; left:-5px;">
 	</div>
 </div>
 </div>
-  <div id="Themeboxes">
 	<div id="PremiumBox" class="Themebox" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/themeboxes/premiumbox.gif);">
 	 <div class="ThemeboxButton" onClick="BigButtonAction('index.php?subtopic=store')" onMouseOver="MouseOverBigButton(this);" onMouseOut="MouseOutBigButton(this);" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/buttons/sbutton_green.gif);"><div class="BigButtonOver" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/buttons/sbutton_green_over.gif);"></div>
 	 <div class="ButtonText" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/buttons/_sbutton_getpremium.gif);"></div>
@@ -882,22 +868,29 @@ $skills = $SQL->query(
 	<div class="Bottom" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif);"></div>
 	</div>
 
-<!-- networks theme box -->
-<div id="NetworksBox" class="Themebox"  style="background-image:url(<?PHP echo "$layout_name"; ?>/images/themeboxes/networksbox.png);" >
-  <div id="FacebookBlock" >
-    <div id="FacebookLikeBox" >
-      <div class="fb-like-box" data-href="https://www.facebook.com/materiaotglobal/" data-width="175" data-height="180" data-show-faces="true" data-stream="false" data-border-color="none" data-header="false"></div>
-    </div>
-    <div id="FacebookSendBox" >
-      <div class="fb-send" data-href="https://www.facebook.com/materiaotglobal/" data-width="50" data-height="20" ></div>
-    </div>
-    <div id="FacebookLikes" >
-      <div class="fb-like" data-href="https://www.facebook.com/materiaotglobal/" data-width="50" data-layout="standard" data-show-faces="false" ></div>
-    </div>
-  </div>
-  <div id="TwitterBlock" >
-    <a href="https://twitter.com" class="twitter-follow-button" data-show-count="false">Follow @materiaotglobal</a>
-    <script>!function(d,s,id){var js,fjs=d.getElementsByTagName(s)[0],p=/^http:/.test(d.location)?'http':'https';if(!d.getElementById(id)){js=d.createElement(s);js.id=id;js.src=p+'://platform.twitter.com/widgets.js';fjs.parentNode.insertBefore(js,fjs);}}(document, 'script', 'twitter-wjs');</script>
+<!-- 14.12 End-Game & Eventos Themebox -->
+<div id="Endgame1412Box" class="Themebox endgame-1412-box">
+  <div class="endgame-1412-top" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-top.gif);"></div>
+  <div class="endgame-1412-border-l" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
+  <div class="endgame-1412-border-r" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/chain.gif);"></div>
+  <div class="endgame-1412-head">META <?PHP echo $siteClientVersion; ?> END-GAME</div>
+  <div class="endgame-1412-list">
+    <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+      <img src="images/items/39170.gif" alt="Rotten Blood" />
+      <div><strong>Rotten Blood</strong><span>Sanguine Lv 500-600</span></div>
+    </a>
+    <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+      <img src="images/items/38768.gif" alt="Primal Ordeal" />
+      <div><strong>Primal Ordeal</strong><span>Gnomprona Lv 400</span></div>
+    </a>
+    <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
+      <img src="images/items/37049.gif" alt="Soul War" />
+      <div><strong>Soul War</strong><span>Goshnar &amp; 5 Taints</span></div>
+    </a>
+    <a class="endgame-1412-item" href="?subtopic=shopsystem">
+      <img src="images/items/39152.gif" alt="Loja 14.12" />
+      <div><strong>Loja <?PHP echo $siteClientVersion; ?></strong><span>112 Novos Itens</span></div>
+    </a>
   </div>
   <div class="Bottom" style="background-image:url(<?PHP echo "$layout_name"; ?>/images/general/box-bottom.gif);"></div>
 </div>
@@ -906,7 +899,6 @@ $skills = $SQL->query(
       </div>
      </div>
     </div>
-  </div>
 <script type="text/javascript">
 function toggleMobileMenu() {
   var menuCol = document.getElementById('MenuColumn');
@@ -967,6 +959,15 @@ function toggleMobileMenu() {
       mobileBadge.innerHTML = isOnline
         ? (count + ' Online')
         : '<span style="color:#ff5555;">OFFLINE</span>';
+    }
+    var topbarStatus = document.getElementById('TopBar1412Status');
+    if (topbarStatus) {
+      topbarStatus.classList.toggle('is-online', !!isOnline);
+      topbarStatus.classList.toggle('is-offline', !isOnline);
+      var txtEl = topbarStatus.querySelector('.topbar-1412-status-text');
+      if (txtEl) {
+        txtEl.innerHTML = isOnline ? ('ONLINE &bull; ' + count + ' Jogadores') : 'OFFLINE';
+      }
     }
   }
 

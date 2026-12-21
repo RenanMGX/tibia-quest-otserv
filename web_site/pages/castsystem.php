@@ -58,8 +58,11 @@ else
 	{
 		$bgcolor = ($idx % 2 === 0) ? $light : $dark;
 		$flag = '';
-		if(!empty($config['site']['show_flag']) && !empty($cast['flag']))
-			$flag = '<img src="images/flags/' . htmlspecialchars($cast['flag']) . '.png" alt=""> ';
+		if(!empty($config['site']['show_flag']) && !empty($cast['flag'])) {
+			$flagFile = 'images/flags/' . basename((string)$cast['flag']) . '.png';
+			if(is_file($flagFile))
+				$flag = '<img src="' . htmlspecialchars($flagFile) . '" alt=""> ';
+		}
 
 		$vocId = (int)$cast['vocation'];
 		$vocLabel = isset($vocation_name[$vocId]) ? $vocation_name[$vocId] : 'Aventureiro';

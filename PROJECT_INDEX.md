@@ -95,16 +95,14 @@
 
 ## 5. Website AAC & Painel Admin (`web_site/`)
 - **Core & Roteamento:** `web_site/index.php` -> `system/load.{loadCheck,init,database,login,compat,page,layout}.php` -> `pages/<subtopic>.php`.
-- **Config & Catálogo:** `web_site/config/{config.php,admin_panel_config.php,shop_catalog.php}` (Docker monta `docker/web/config.php` sobre `config/config.php`).
 - **Config & Catálogo:** `web_site/config/{config.php,admin_panel_config.php,shop_catalog.php,updates_changelog.php}` (Docker monta `docker/web/config.php` sobre `config/config.php`).
 - **Classes Core (`web_site/classes/`):** `AdminPanel.php` (RBAC, audit, CSRF, migrações dinâmicas), `AdminAccount.php`, `AdminCharacter.php`, `AdminAudit.php`, `SeasonalEvents.php`, `database*.php`, `account.php`, `player.php`, `vocation.php`, `vocations.php`, `website.php`.
 - **Páginas Principais & Sistemas (`web_site/pages/`):**
-  - Guias/Sistemas: `super_promotions.php`, `hidden_affinities.php`, `huntanalyser.php`, `autoloot.php`, `mastery.php`, `tasks.php`, `contracts.php`, `dailyreward.php`, `eventshop.php`, `partyfinder.php`, `worldevents.php`, `warantientrosa.php`, `help_commands.php`, `rookgaard.php`, `preysystem.php`, `umbral.php`.
   - Guias/Sistemas: `updates.php` (histórico datado com imagens), `super_promotions.php`, `hidden_affinities.php`, `huntanalyser.php`, `autoloot.php`, `mastery.php`, `tasks.php`, `contracts.php`, `dailyreward.php`, `eventshop.php`, `partyfinder.php`, `worldevents.php`, `warantientrosa.php`, `help_commands.php`, `rookgaard.php`, `preysystem.php`, `umbral.php`.
   - AAC & Loja: `latestnews.php`, `accountmanagement.php`, `createaccount.php`, `characters.php`, `highscores.php`, `guilds.php`, `guildwar.php`, `houses.php`, `downloads.php`, `donate.php`, `buypoints.php`, `store*.php`, `shopsystem.php`, `mercadopago.php`.
   - Painel Admin (`web_site/pages/admin_panel.php` + `admin_panel/`): `dashboard.php`, `server_systems.php`, `seasonal_events.php`, `server_commands.php`, `accounts.php`, `character_management.php`, `player_inventory.php`, `item_search.php`, `staff_management.php`, `tutors.php`, `permissions.php`, `news.php`, `audit_logs.php`.
 - **Endpoints Standalone & Webhooks (`web_site/`):** `updater_api.php`, `server_status.php`, `login.php`, `mercadopago_webhook.php`, `paypal_report.php`, `retpagseguro.php`, `zaypay_report.php`, `contenidopago_report.php`, `custom_scripts/{mercadopago,paypal,zaypay,contenidopago}/`.
-- **Layout:** `web_site/layouts/tibiacom/{layout.php,basic.css,seasonal.css,seasonal.js,shop.css,shop.js,admin_style.css,admin_script.js}` (`images/` agrupadas).
+- **Layout:** `web_site/layouts/tibiacom/{layout.php,basic.css,mobile.css,seasonal.css,seasonal.js,initialize.js,shop.css,shop.js,admin_style.css,admin_script.js}` + assets 14.12 (`images/header/background-artwork-1412.jpg`, `images/boss-pedestal-1412.png`).
 
 ## 6. Banco de Dados & Migrations
 - `sources/schema.sql` -> Schema base OTServ + `super_promo_discoveries`, `account_client_builds`.
