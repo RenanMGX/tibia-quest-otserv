@@ -71,9 +71,9 @@ $lineages = array(
 				'passive' => 'Passiva & Mecânica: +7% Fire, +3% Energy, +3% Crit Chance e +6% dano em DoTs (+6% bônus de Fogo em alvos incendiados). Acumula Calor Arcano (0–5) para ampliar Infernal Cataclysm e detonar queimaduras.',
 				'spells' => array(
 					array('words' => 'exevo ignis', 'title' => 'Ignis Lance', 'meta' => 'Lvl 400 | Mana 220 | CD 5s | Premium', 'desc' => 'Lança de fogo perfurante em linha de 3 tiles aplicando queimadura contínua e +1 Calor Arcano.'),
-					array('words' => 'exevo max flam', 'title' => 'Infernal Cataclysm', 'meta' => 'Lvl 430 | Mana 780 | CD 14s | Premium', 'desc' => 'Explosão solar 3x3 com queimadura que ganha +4% de dano por carga de Calor (máx. +20%).'),
+					array('words' => 'exevo max flam', 'title' => 'Infernal Cataclysm', 'meta' => 'Lvl 430 | Mana 780 | CD 12s | Premium', 'desc' => 'Explosão solar 3x3 com queimadura que ganha +4% de dano por carga de Calor (máx. +20%).'),
 					array('words' => 'utamo gran flam', 'title' => 'Solar Overdrive', 'meta' => 'Lvl 470 | Mana 420 | CD 40s | Premium', 'desc' => 'Postura única (10s): +9 ML, +7% Crit Chance, +12% Crit Damage e dobra geração de Calor (troca: +8% dano físico sofrido).'),
-					array('words' => 'exevo meteor flam', 'title' => 'Cinder Meteor', 'meta' => 'Lvl 515 | Mana 720 | Soul 4 | CD 16s | Premium', 'desc' => 'Meteoro 2x2 no alvo marcando +8% vuln Fire e criando um Campo de Brasas pulsante por 3 segundos.'),
+					array('words' => 'exevo meteor flam', 'title' => 'Cinder Meteor', 'meta' => 'Lvl 515 | Mana 720 | Soul 4 | CD 14s | Premium', 'desc' => 'Meteoro 2x2 no alvo marcando +8% vuln Fire e criando um Campo de Brasas pulsante por 3 segundos.'),
 					array('words' => 'exori detonate flam', 'title' => 'Thermal Rupture', 'meta' => 'Lvl 560 | Mana 540 | Soul 4 | CD 12s | Premium', 'desc' => 'Consome todo o Calor Arcano acumulado e explode as queimaduras ativas nos inimigos em área 3x3.'),
 					array('words' => 'exevo ultimas flam', 'title' => 'Supernova Apocalypse', 'meta' => 'Lvl 610 | Mana 1350 | Soul 10 | CD 34s | Premium', 'desc' => 'Cataclismo supremo 5x5 em dupla onda solar incandescente (bloqueada em War Anti-Entrosa UE).')
 				)
@@ -138,10 +138,10 @@ $lineages = array(
 				'spells' => array(
 					array('words' => 'exori silva', 'title' => 'Thorn Pierce', 'meta' => 'Lvl 400 | Mana 200 | CD 5s | Premium', 'desc' => 'Espinhos Earth com veneno escalado pelo Magic Level e cura própria ao acertar.'),
 					array('words' => 'exura max sio', 'title' => 'Sanctuary Bloom', 'meta' => 'Lvl 425 | Mana 600 | CD 12s | Premium', 'desc' => 'Cura 3x3 em grupo que limpa veneno, fogo, energia, sangramento, maldição e paralisia + HoT 5s.'),
-					array('words' => 'exevo silva hur', 'title' => 'Bramble Wave', 'meta' => 'Lvl 460 | Mana 390 | CD 10s | Premium', 'desc' => 'Onda frontal de espinhos que reduz a velocidade de monstros em 45% por 3s.'),
+					array('words' => 'exevo silva hur', 'title' => 'Bramble Wave', 'meta' => 'Lvl 460 | Mana 390 | CD 9s | Premium', 'desc' => 'Onda frontal de espinhos que reduz a velocidade de monstros em 45% por 3s.'),
 					array('words' => 'utevo silva', 'title' => 'Grove Totem', 'meta' => 'Lvl 495 | Mana 540 | Soul 4 | CD 22s | Premium', 'desc' => 'Invoca um Broto de Gaia no solo (6s, sem bloquear): pulsa 4x curando aliados 3x3 e ferindo monstros em Earth.'),
 					array('words' => 'utamo silva', 'title' => 'Barkskin Aegis', 'meta' => 'Lvl 530 | Mana 480 | Soul 4 | CD 42s | Premium', 'desc' => 'Postura única (10s): +7 ML, +450 Max HP, +12% Cura, +10% Earth e Barreira de Casca inicial.'),
-					array('words' => 'exevo gran silva', 'title' => 'Gaia Wrath', 'meta' => 'Lvl 570 | Mana 820 | Soul 6 | CD 18s | Premium', 'desc' => 'Erupção Earth 3x3 que explode venenos ativos nos inimigos e restaura 8% do HP máximo.'),
+					array('words' => 'exevo gran silva', 'title' => 'Gaia Wrath', 'meta' => 'Lvl 570 | Mana 820 | Soul 6 | CD 16s | Premium', 'desc' => 'Erupção Earth 3x3 que explode venenos ativos nos inimigos e restaura 8% do HP máximo.'),
 					array('words' => 'exevo ultimas tera', 'title' => 'Worldtree Cataclysm', 'meta' => 'Lvl 610 | Mana 1300 | Soul 10 | CD 36s | Premium', 'desc' => 'Cataclismo 5x5 Earth + veneno e onda restauradora para aliados da party próximos.')
 				)
 			),
@@ -164,11 +164,11 @@ $lineages = array(
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1360ms &bull; Speed 245 &bull; Mana Regen +54/s &bull; Def 1.05x',
 				'passive' => 'Passiva & Mecânica: +10% Ice, +10 Speed base, +3% Crit Chance e +7% dano contra alvos lentos. Habilidades iniciais aplicam Cristalização, que estilhaça em 2x2 ao receber Glacial Shatter ou Borealis.',
 				'spells' => array(
-					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 195 | CD 4.5s | Premium', 'desc' => 'Lança rápida de gelo que aplica Cristalização (5s) e -30% lentidão em monstros.'),
-					array('words' => 'exevo glacies hur', 'title' => 'Glacial Cone', 'meta' => 'Lvl 440 | Mana 400 | CD 10s | Premium', 'desc' => 'Cone congelante amplo que cristaliza múltiplos alvos e aplica -45% slow.'),
+					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 195 | CD 5s | Premium', 'desc' => 'Lança rápida de gelo que aplica Cristalização (5s) e -30% lentidão em monstros.'),
+					array('words' => 'exevo glacies hur', 'title' => 'Glacial Cone', 'meta' => 'Lvl 440 | Mana 400 | CD 11s | Premium', 'desc' => 'Cone congelante amplo que cristaliza múltiplos alvos e aplica -45% slow.'),
 					array('words' => 'utani gran frigo', 'title' => 'Permafrost Surge', 'meta' => 'Lvl 475 | Mana 400 | CD 38s | Premium', 'desc' => 'Postura única (10s): +8 ML, +6% Crit Chance, +10% Crit Damage, remove Fogo/Paralisia e concede +85 Speed por 30s.'),
 					array('words' => 'exevo max frigo', 'title' => 'Glacial Shatter', 'meta' => 'Lvl 515 | Mana 820 | Soul 4 | CD 14s | Premium', 'desc' => 'Explosão glacial 3x3 que estilhaça alvos Cristalizados causando ondas secundárias 2x2 de gelo.'),
-					array('words' => 'exevo gran glacies', 'title' => 'Rime Cascade', 'meta' => 'Lvl 560 | Mana 840 | Soul 6 | CD 16s | Premium', 'desc' => 'Feixe glacial 7-tile que aplica Cristalização e desaceleração (-35%) em linha.'),
+					array('words' => 'exevo gran glacies', 'title' => 'Rime Cascade', 'meta' => 'Lvl 560 | Mana 840 | Soul 6 | CD 17s | Premium', 'desc' => 'Feixe glacial 7-tile que aplica Cristalização e desaceleração (-35%) em linha.'),
 					array('words' => 'exevo ultimas frigo', 'title' => 'Absolute Borealis', 'meta' => 'Lvl 610 | Mana 1340 | Soul 10 | CD 34s | Premium', 'desc' => 'Nevasca 5x5 em dupla ruptura aplicando -50% slow e estilhaçando cristalizações ativas.')
 				)
 			)

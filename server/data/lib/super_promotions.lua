@@ -5288,6 +5288,607 @@ SuperPromotions.AFFINITY_ITEMS = {
 			desc = "[Passivo] +1 ML, +1% Eficácia de Curas, +11% Dano Terra",
 			stats = { ml = 1, healAmpPct = 1, earthPct = 11 }
 		}
+	},
+	[32414] = { -- Falcon Circlet
+		[11] = {
+			power = "Diadema do Falcão Rubro",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
+			stats = { ml = 1, firePct = 4, manaRegen = 20 }
+		},
+		[12] = {
+			power = "Diadema do Falcão Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
+			stats = { ml = 1, deathPct = 4, maxMana = 150 }
+		},
+		[13] = {
+			power = "Diadema do Falcão Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
+			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
+		},
+		[14] = {
+			power = "Diadema do Falcão Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
+			stats = { ml = 1, icePct = 4, manaRegen = 20 }
+		}
+	},
+	[32415] = { -- Falcon Coif
+		[15] = {
+			power = "Capuz do Falcão Caçador",
+			desc = "[Passivo] +2 Distance, +2% Esquiva, +6 Velocidade",
+			stats = { distance = 2, dodgePct = 2, speed = 6 }
+		},
+		[16] = {
+			power = "Capuz do Falcão Vigilante",
+			desc = "[Passivo] +1 Distance, +2 Shielding, -2% Dano Recebido",
+			stats = { distance = 1, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[32419] = { -- Falcon Plate
+		[15] = {
+			power = "Couraça do Falcão Ágil",
+			desc = "[Passivo] +1 Distance, +3% Esquiva, +150 HP Máx.",
+			stats = { distance = 1, dodgePct = 3, maxHp = 150 }
+		},
+		[16] = {
+			power = "Couraça do Falcão de Ferro",
+			desc = "[Passivo] +2 Shielding, -3% Dano Recebido, +200 HP Máx.",
+			stats = { shielding = 2, reductionPct = 3, maxHp = 200 }
+		},
+		[17] = {
+			power = "Couraça do Falcão Sanguinário",
+			desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +220 HP Máx.",
+			stats = { critChance = 1, lifeLeech = 1, maxHp = 220 }
+		},
+		[18] = {
+			power = "Couraça do Falcão Templário",
+			desc = "[Passivo] -3% Dano Recebido, +260 HP Máx., +5% Res. Físico",
+			stats = { reductionPct = 3, maxHp = 260, physResPct = 5 }
+		}
+	},
+	[32420] = { -- Falcon Greaves
+		[15] = {
+			power = "Grevas do Falcão Veloz",
+			desc = "[Passivo] +10 Velocidade, +2% Esquiva",
+			stats = { speed = 10, dodgePct = 2 }
+		},
+		[17] = {
+			power = "Grevas do Falcão Feroz",
+			desc = "[Passivo] +8 Velocidade, +2% Chance Crítica",
+			stats = { speed = 8, critChance = 2 }
+		},
+		[18] = {
+			power = "Grevas do Falcão Guardião",
+			desc = "[Passivo] +6 Velocidade, +1 Shielding, -2% Dano Recebido",
+			stats = { speed = 6, shielding = 1, reductionPct = 2 }
+		}
+	},
+	[32421] = { -- Falcon Shield
+		[16] = {
+			power = "Escudo do Falcão de Ferro",
+			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +5% Defesa Extra",
+			stats = { shielding = 3, reductionPct = 3, boxDefPct = 5 }
+		},
+		[18] = {
+			power = "Escudo do Falcão Templário",
+			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +6% Res. Físico",
+			stats = { shielding = 3, reductionPct = 3, physResPct = 6 }
+		}
+	},
+	[32422] = { -- Falcon Escutcheon
+		[15] = {
+			power = "Brasão do Falcão Santo",
+			desc = "[Passivo] +2 Distance, +3% Esquiva",
+			stats = { distance = 2, dodgePct = 3 }
+		},
+		[16] = {
+			power = "Brasão do Falcão Guardião",
+			desc = "[Passivo] +2 Shielding, +2% Esquiva, -2% Dano Recebido",
+			stats = { shielding = 2, dodgePct = 2, reductionPct = 2 }
+		}
+	},
+	[32416] = { -- Falcon Rod
+		[13] = {
+			power = "Cajado do Falcão Verdejante",
+			desc = "[Passivo] +2 ML, +6% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 75/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, earthPct = 6, poisonChance = 12, poisonDmg = 75 }
+		},
+		[14] = {
+			power = "Cajado do Falcão Glacial",
+			desc = "[Passivo] +2 ML, +6% Dano Gelo | [Ao acertar Gelo/Físico: 14% chance] Slow de -28% por 2.6s (Recarga: 1.8s)",
+			stats = { ml = 2, icePct = 6, frostSlowChance = 14, frostSlowPct = 28 }
+		}
+	},
+	[32417] = { -- Falcon Wand
+		[11] = {
+			power = "Varinha do Falcão Rubro",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar Fogo/Físico: 14% chance] Queimadura de 75/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar alvo sob Queimadura] Dano extra Fogo (25% do golpe + 52, máx. 420; 50% PvP; Recarga: 1.8s)",
+			stats = { ml = 2, firePct = 5, burnChance = 14, burnDmg = 75 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i32417_v11_exp", requires = "fire", pctOfHit = 0.25, baseBonus = 52, maxDmg = 420, icdMs = 1800, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_HITBYFIRE }
+			}
+		},
+		[12] = {
+			power = "Varinha do Falcão Sombrio",
+			desc = "[Passivo] +2 ML, +6% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, deathPct = 6, curseChance = 12, curseDmg = 70 }
+		}
+	},
+	[32418] = { -- Falcon Bow
+		[15] = {
+			power = "Arco do Falcão Dourado",
+			desc = "[Passivo] +3 Distance, +8% Dano a Longa Distância, +2% Chance Crítica | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Holy 3x3 (118 + 1.5x Distance no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 5s)",
+			stats = { distance = 3, sniperPct = 8, critChance = 2 },
+			mechanics = {
+				{ kind = "charge", id = "i32418_v15_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 118, scaleStat = "distance", scaleMult = 1.5, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[32423] = { -- Falcon Longsword
+		[16] = {
+			power = "Espada do Falcão de Ferro",
+			desc = "[Passivo] +2 Sword, +2 Shielding, -2% Dano Recebido",
+			stats = { sword = 2, shielding = 2, reductionPct = 2 }
+		},
+		[17] = {
+			power = "Espada do Falcão Sanguinário",
+			desc = "[Passivo] +3 Sword, +3% Chance Crítica | [Ao acertar: 12% chance] Sangramento de 90/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { sword = 3, critChance = 3, bleedChance = 12, bleedDmg = 90 }
+		},
+		[18] = {
+			power = "Espada do Falcão Templário",
+			desc = "[Passivo] +2 Sword, +3 Shielding, -2% Dano Recebido",
+			stats = { sword = 2, shielding = 3, reductionPct = 2 }
+		}
+	},
+	[32424] = { -- Falcon Battleaxe
+		[17] = {
+			power = "Machado do Falcão Sanguinário",
+			desc = "[Passivo] +3 Axe, +4% Dano em Alvo com HP baixo | [Ao acertar: 12% chance] Sangramento de 90/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { axe = 3, executePct = 4, bleedChance = 12, bleedDmg = 90 }
+		},
+		[18] = {
+			power = "Machado do Falcão Templário",
+			desc = "[Passivo] +2 Axe, +2 Shielding, +4% Defesa Extra",
+			stats = { axe = 2, shielding = 2, boxDefPct = 4 }
+		}
+	},
+	[32425] = { -- Falcon Mace
+		[17] = {
+			power = "Maça do Falcão Sanguinário",
+			desc = "[Passivo] +3 Club, +2% Life Leech, +2% Chance Crítica",
+			stats = { club = 3, lifeLeech = 2, critChance = 2 }
+		},
+		[18] = {
+			power = "Maça do Falcão Templário",
+			desc = "[Passivo] +3 Club, +2 Shielding, -2% Dano Recebido",
+			stats = { club = 3, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[37412] = { -- Eldritch Folio
+		[11] = {
+			power = "Fólio Eldritch Rubro",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo",
+			stats = { ml = 2, firePct = 5 }
+		},
+		[12] = {
+			power = "Fólio Eldritch Sombrio",
+			desc = "[Passivo] +2 ML, +5% Dano Death, -6% Dano Recebido sob Utamo Vita",
+			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 6 }
+		}
+	},
+	[37413] = { -- Eldritch Tome
+		[13] = {
+			power = "Tomo Eldritch Verdejante",
+			desc = "[Passivo] +2 ML, +5% Dano Terra, +4% Cura Recebida/Lançada",
+			stats = { ml = 2, earthPct = 5, healAmpPct = 4 }
+		},
+		[14] = {
+			power = "Tomo Eldritch Glacial",
+			desc = "[Passivo] +2 ML, +5% Dano Gelo | [Ao acertar Gelo/Físico: 14% chance] Slow de -28% por 2.6s (Recarga: 1.8s)",
+			stats = { ml = 2, icePct = 5, frostSlowChance = 14, frostSlowPct = 28 }
+		}
+	},
+	[38322] = { -- Midnight Tunic
+		[12] = {
+			power = "Túnica da Meia-Noite",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +200 Mana Máx., -5% Dano Recebido sob Utamo Vita",
+			stats = { ml = 1, deathPct = 4, maxMana = 200, manaShieldEffPct = 5 }
+		},
+		[14] = {
+			power = "Túnica do Gelo da Meia-Noite",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +25 Mana/s",
+			stats = { ml = 1, icePct = 4, manaRegen = 25 }
+		}
+	},
+	[38323] = { -- Dawnfire Pantaloons
+		[11] = {
+			power = "Calças do Fogo da Aurora",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, firePct = 4, burnChance = 12, burnDmg = 70 }
+		},
+		[13] = {
+			power = "Calças da Aurora Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
+			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
+		}
+	},
+	[37408] = { -- Eldritch Wand
+		[11] = {
+			power = "Varinha Eldritch Rubro",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, firePct = 5, burnChance = 12, burnDmg = 70 }
+		},
+		[12] = {
+			power = "Varinha Eldritch Sombrio",
+			desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, deathPct = 5, curseChance = 12, curseDmg = 70 }
+		}
+	},
+	[37414] = { -- Eldritch Rod
+		[13] = {
+			power = "Cajado Eldritch Verdejante",
+			desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, earthPct = 5, poisonChance = 12, poisonDmg = 70 }
+		},
+		[14] = {
+			power = "Cajado Eldritch Glacial",
+			desc = "[Passivo] +2 ML, +5% Dano Gelo | [Ao acertar Gelo/Físico: 12% chance] Slow de -28% por 2.6s (Recarga: 1.8s)",
+			stats = { ml = 2, icePct = 5, frostSlowChance = 12, frostSlowPct = 28 }
+		}
+	},
+	[37410] = { -- Eldritch Cowl
+		[11] = {
+			power = "Capuz Eldritch Rubro",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
+			stats = { ml = 1, firePct = 4, manaRegen = 20 }
+		},
+		[12] = {
+			power = "Capuz Eldritch Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +20 Mana/s",
+			stats = { ml = 1, deathPct = 4, manaRegen = 20 }
+		}
+	},
+	[37411] = { -- Eldritch Hood
+		[13] = {
+			power = "Capelo Eldritch Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +20 Mana/s",
+			stats = { ml = 1, earthPct = 4, manaRegen = 20 }
+		},
+		[14] = {
+			power = "Capelo Eldritch Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
+			stats = { ml = 1, icePct = 4, manaRegen = 20 }
+		}
+	},
+	[37407] = { -- Eldritch Breeches
+		[11] = {
+			power = "Calções Eldritch Rubro",
+			desc = "[Passivo] +1 ML, +3% Dano Fogo, +150 Mana Máx.",
+			stats = { ml = 1, firePct = 3, maxMana = 150 }
+		},
+		[12] = {
+			power = "Calções Eldritch Sombrio",
+			desc = "[Passivo] +1 ML, +3% Dano Death, +150 Mana Máx.",
+			stats = { ml = 1, deathPct = 3, maxMana = 150 }
+		},
+		[13] = {
+			power = "Calções Eldritch Verdejante",
+			desc = "[Passivo] +1 ML, +3% Dano Terra, +150 Mana Máx.",
+			stats = { ml = 1, earthPct = 3, maxMana = 150 }
+		},
+		[14] = {
+			power = "Calções Eldritch Glacial",
+			desc = "[Passivo] +1 ML, +3% Dano Gelo, +150 Mana Máx.",
+			stats = { ml = 1, icePct = 3, maxMana = 150 }
+		}
+	},
+	[37403] = { -- Eldritch Cuirass
+		[16] = {
+			power = "Couraça Eldritch de Ferro",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +180 HP Máx.",
+			stats = { shielding = 2, reductionPct = 2, maxHp = 180 }
+		},
+		[17] = {
+			power = "Couraça Eldritch Sanguinária",
+			desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +200 HP Máx.",
+			stats = { critChance = 1, lifeLeech = 1, maxHp = 200 }
+		},
+		[18] = {
+			power = "Couraça Eldritch Templária",
+			desc = "[Passivo] -3% Dano Recebido, +220 HP Máx., +4% Res. Físico",
+			stats = { reductionPct = 3, maxHp = 220, physResPct = 4 }
+		}
+	},
+	[37404] = { -- Eldritch Bow
+		[15] = {
+			power = "Arco Eldritch",
+			desc = "[Passivo] +3 Distance, +6% Dano a Longa Distância, +2% Chance Crítica",
+			stats = { distance = 3, sniperPct = 6, critChance = 2 }
+		}
+	},
+	[37406] = { -- Eldritch Quiver
+		[15] = {
+			power = "Aljava Eldritch Santa",
+			desc = "[Passivo] +2 Distance, +2% Esquiva, +1% Chance Crítica",
+			stats = { distance = 2, dodgePct = 2, critChance = 1 }
+		},
+		[16] = {
+			power = "Aljava Eldritch de Ferro",
+			desc = "[Passivo] +1 Distance, +2 Shielding, -2% Dano Recebido",
+			stats = { distance = 1, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[37396] = { -- Eldritch Shield
+		[16] = {
+			power = "Escudo Eldritch de Ferro",
+			desc = "[Passivo] +3 Shielding, -2% Dano Recebido, +4% Defesa Extra",
+			stats = { shielding = 3, reductionPct = 2, boxDefPct = 4 }
+		},
+		[18] = {
+			power = "Escudo Eldritch Templário",
+			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +4% Res. Físico",
+			stats = { shielding = 3, reductionPct = 3, physResPct = 4 }
+		}
+	},
+	[37397] = { -- Eldritch Claymore
+		[17] = {
+			power = "Montante Eldritch Sanguinário",
+			desc = "[Passivo] +3 Sword, +2% Chance Crítica, +6% Dano Crítico",
+			stats = { sword = 3, critChance = 2, critDamage = 6 }
+		},
+		[18] = {
+			power = "Montante Eldritch Templário",
+			desc = "[Passivo] +2 Sword, +2 Shielding, -2% Dano Recebido",
+			stats = { sword = 2, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[37399] = { -- Eldritch Warmace
+		[17] = {
+			power = "Maça de Guerra Eldritch Sanguinária",
+			desc = "[Passivo] +3 Club, +2% Life Leech",
+			stats = { club = 3, lifeLeech = 2 }
+		},
+		[18] = {
+			power = "Maça de Guerra Eldritch Templária",
+			desc = "[Passivo] +2 Club, +2 Shielding, +4% Defesa Extra",
+			stats = { club = 2, shielding = 2, boxDefPct = 4 }
+		}
+	},
+	[37401] = { -- Eldritch Greataxe
+		[17] = {
+			power = "Machado Eldritch Sanguinário",
+			desc = "[Passivo] +3 Axe, +3% Dano em Alvo com HP baixo | [Ao acertar: 10% chance] Sangramento de 80/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { axe = 3, executePct = 3, bleedChance = 10, bleedDmg = 80 }
+		},
+		[18] = {
+			power = "Machado Eldritch Templário",
+			desc = "[Passivo] +2 Axe, +2 Shielding, -2% Dano Recebido",
+			stats = { axe = 2, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[36366] = { -- Lion Longsword
+		[16] = {
+			power = "Espada do Leão de Ferro",
+			desc = "[Passivo] +2 Sword, +2 Shielding",
+			stats = { sword = 2, shielding = 2 }
+		},
+		[17] = {
+			power = "Espada do Leão Sanguinário",
+			desc = "[Passivo] +3 Sword, +2% Chance Crítica",
+			stats = { sword = 3, critChance = 2 }
+		},
+		[18] = {
+			power = "Espada do Leão Templário",
+			desc = "[Passivo] +2 Sword, +2 Shielding, -2% Dano Recebido",
+			stats = { sword = 2, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[36390] = { -- Lion Axe
+		[17] = {
+			power = "Machado do Leão Sanguinário",
+			desc = "[Passivo] +3 Axe, +1% Life Leech",
+			stats = { axe = 3, lifeLeech = 1 }
+		},
+		[18] = {
+			power = "Machado do Leão Templário",
+			desc = "[Passivo] +2 Axe, +2 Shielding",
+			stats = { axe = 2, shielding = 2 }
+		}
+	},
+	[36391] = { -- Lion Hammer
+		[17] = {
+			power = "Martelo do Leão Sanguinário",
+			desc = "[Passivo] +3 Club, +2% Chance Crítica",
+			stats = { club = 3, critChance = 2 }
+		},
+		[18] = {
+			power = "Martelo do Leão Templário",
+			desc = "[Passivo] +2 Club, +2 Shielding, +3% Defesa Extra",
+			stats = { club = 2, shielding = 2, boxDefPct = 3 }
+		}
+	},
+	[36368] = { -- Lion Plate
+		[16] = {
+			power = "Couraça do Leão de Ferro",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +170 HP Máx.",
+			stats = { shielding = 2, reductionPct = 2, maxHp = 170 }
+		},
+		[17] = {
+			power = "Couraça do Leão Sanguinária",
+			desc = "[Passivo] +1% Life Leech, +190 HP Máx.",
+			stats = { lifeLeech = 1, maxHp = 190 }
+		},
+		[18] = {
+			power = "Couraça do Leão Templária",
+			desc = "[Passivo] -3% Dano Recebido, +210 HP Máx.",
+			stats = { reductionPct = 3, maxHp = 210 }
+		}
+	},
+	[36365] = { -- Lion Shield
+		[16] = {
+			power = "Escudo do Leão de Ferro",
+			desc = "[Passivo] +3 Shielding, +4% Defesa Extra",
+			stats = { shielding = 3, boxDefPct = 4 }
+		},
+		[18] = {
+			power = "Escudo do Leão Templário",
+			desc = "[Passivo] +2 Shielding, -3% Dano Recebido",
+			stats = { shielding = 2, reductionPct = 3 }
+		}
+	},
+	[36361] = { -- Lion Longbow
+		[15] = {
+			power = "Arco do Leão",
+			desc = "[Passivo] +3 Distance, +6% Dano a Longa Distância, +2% Chance Crítica",
+			stats = { distance = 3, sniperPct = 6, critChance = 2 }
+		}
+	},
+	[36362] = { -- Lion Rod
+		[13] = {
+			power = "Cajado do Leão Verdejante",
+			desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, earthPct = 5, poisonChance = 12, poisonDmg = 70 }
+		},
+		[14] = {
+			power = "Cajado do Leão Glacial",
+			desc = "[Passivo] +2 ML, +5% Dano Gelo | [Ao acertar Gelo/Físico: 12% chance] Slow de -28% por 2.6s (Recarga: 1.8s)",
+			stats = { ml = 2, icePct = 5, frostSlowChance = 12, frostSlowPct = 28 }
+		}
+	},
+	[36456] = { -- Cobra Wand
+		[11] = {
+			power = "Varinha da Naja Rubro",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, firePct = 5, burnChance = 12, burnDmg = 70 }
+		},
+		[12] = {
+			power = "Varinha da Naja Sombrio",
+			desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, deathPct = 5, curseChance = 12, curseDmg = 70 }
+		}
+	},
+	[36454] = { -- Cobra Hood
+		[11] = {
+			power = "Capuz da Naja Rubro",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
+			stats = { ml = 1, firePct = 4, manaRegen = 20 }
+		},
+		[12] = {
+			power = "Capuz da Naja Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +20 Mana/s",
+			stats = { ml = 1, deathPct = 4, manaRegen = 20 }
+		},
+		[13] = {
+			power = "Capuz da Naja Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +20 Mana/s",
+			stats = { ml = 1, earthPct = 4, manaRegen = 20 }
+		},
+		[14] = {
+			power = "Capuz da Naja Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
+			stats = { ml = 1, icePct = 4, manaRegen = 20 }
+		}
+	},
+	[36136] = { -- Cobra Amulet
+		[11] = {
+			power = "Amuleto da Naja Rubro",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +150 Mana Máx.",
+			stats = { ml = 1, firePct = 4, maxMana = 150 }
+		},
+		[12] = {
+			power = "Amuleto da Naja Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
+			stats = { ml = 1, deathPct = 4, maxMana = 150 }
+		},
+		[13] = {
+			power = "Amuleto da Naja Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +150 Mana Máx.",
+			stats = { ml = 1, earthPct = 4, maxMana = 150 }
+		},
+		[14] = {
+			power = "Amuleto da Naja Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +150 Mana Máx.",
+			stats = { ml = 1, icePct = 4, maxMana = 150 }
+		}
+	},
+	[38319] = { -- Naga Wand
+		[11] = {
+			power = "Varinha Naga Rubro",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo | [Ao acertar Fogo/Físico: 10% chance] Queimadura de 65/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, firePct = 4, burnChance = 10, burnDmg = 65 }
+		},
+		[12] = {
+			power = "Varinha Naga Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death | [Ao acertar Death/Físico: 10% chance] Maldição de 65/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, deathPct = 4, curseChance = 10, curseDmg = 65 }
+		}
+	},
+	[38320] = { -- Naga Rod
+		[13] = {
+			power = "Cajado Naga Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra | [Ao acertar Terra/Físico: 10% chance] Veneno de 65/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, earthPct = 4, poisonChance = 10, poisonDmg = 65 }
+		},
+		[14] = {
+			power = "Cajado Naga Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo | [Ao acertar Gelo/Físico: 10% chance] Slow de -28% por 2.6s (Recarga: 1.8s)",
+			stats = { ml = 1, icePct = 4, frostSlowChance = 10, frostSlowPct = 28 }
+		}
+	},
+	[38317] = { -- Naga Quiver
+		[15] = {
+			power = "Aljava Naga",
+			desc = "[Passivo] +2 Distance, +5% Dano a Longa Distância, +2% Esquiva",
+			stats = { distance = 2, sniperPct = 5, dodgePct = 2 }
+		}
+	},
+	[38324] = { -- Midnight Sarong
+		[11] = {
+			power = "Sarong da Meia-Noite Rubro",
+			desc = "[Passivo] +1 ML, +3% Dano Fogo, +20 Mana/s",
+			stats = { ml = 1, firePct = 3, manaRegen = 20 }
+		},
+		[12] = {
+			power = "Sarong da Meia-Noite Sombrio",
+			desc = "[Passivo] +1 ML, +3% Dano Death, +20 Mana/s",
+			stats = { ml = 1, deathPct = 3, manaRegen = 20 }
+		},
+		[13] = {
+			power = "Sarong da Meia-Noite Verdejante",
+			desc = "[Passivo] +1 ML, +3% Dano Terra, +20 Mana/s",
+			stats = { ml = 1, earthPct = 3, manaRegen = 20 }
+		},
+		[14] = {
+			power = "Sarong da Meia-Noite Glacial",
+			desc = "[Passivo] +1 ML, +3% Dano Gelo, +20 Mana/s",
+			stats = { ml = 1, icePct = 3, manaRegen = 20 }
+		}
+	},
+	[38315] = { -- Frostflower Boots
+		[14] = {
+			power = "Botas Flor-de-Gelo",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +10 Velocidade",
+			stats = { ml = 1, icePct = 4, speed = 10 }
+		}
+	},
+	[38318] = { -- Feverbloom Boots
+		[11] = {
+			power = "Botas Flor-de-Febre",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +10 Velocidade",
+			stats = { ml = 1, firePct = 4, speed = 10 }
+		}
+	},
+	[38321] = { -- Dawnfire Sherwani
+		[13] = {
+			power = "Sherwani da Aurora",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada, +150 Mana Máx.",
+			stats = { ml = 1, earthPct = 4, healAmpPct = 4, maxMana = 150 }
+		},
+		[11] = {
+			power = "Sherwani do Fogo da Aurora",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +150 Mana Máx.",
+			stats = { ml = 1, firePct = 4, maxMana = 150 }
+		}
 	}
 }
 
@@ -5337,6 +5938,17 @@ SuperPromotions.AFFINITY_ALIASES = {
 	[5812] = 5813 -- Skull Candle acesa
 
 }
+
+-- Trava estrita: Poderes Ocultos apenas para itens com level <= 300.
+-- Itens acima disso (Soul 37031..37048, Spiritthorn 38601..38625, Sanguine 39145..39168) nunca entram na lista.
+SuperPromotions.AFFINITY_MAX_ITEM_LEVEL = 300
+local blockedRanges = { { 37031, 37048 }, { 38601, 38625 }, { 39145, 39168 } }
+for _, range in ipairs(blockedRanges) do
+	for blockedId = range[1], range[2] do
+		SuperPromotions.AFFINITY_ITEMS[blockedId] = nil
+		SuperPromotions.AFFINITY_ALIASES[blockedId] = nil
+	end
+end
 
 for aliasId, baseId in pairs(SuperPromotions.AFFINITY_ALIASES) do
 	if SuperPromotions.AFFINITY_ITEMS[baseId] then

@@ -60,13 +60,13 @@
 	<instant group="attack" spellid="198" name="Ignis Lance" words="exevo ignis" lvl="400" mana="220" prem="1" direction="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_ignis_lance.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="199" name="Infernal Cataclysm" words="exevo max flam" lvl="430" mana="780" prem="1" selftarget="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cataclysm.lua">
+	<instant group="attack" spellid="199" name="Infernal Cataclysm" words="exevo max flam" lvl="430" mana="780" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cataclysm.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
 	<instant group="support" spellid="200" name="Solar Overdrive" words="utamo gran flam" lvl="470" mana="420" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_solar_overdrive.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="201" name="Cinder Meteor" words="exevo meteor flam" lvl="515" mana="720" soul="4" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cinder_meteor.lua">
+	<instant group="attack" spellid="201" name="Cinder Meteor" words="exevo meteor flam" lvl="515" mana="720" soul="4" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cinder_meteor.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
 	<instant group="attack" spellid="202" name="Thermal Rupture" words="exori detonate flam" lvl="560" mana="540" soul="4" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_thermal_rupture.lua">
@@ -101,7 +101,7 @@
 	<instant group="healing" spellid="211" name="Sanctuary Bloom" words="exura max sio" lvl="425" mana="600" prem="1" aggressive="0" selftarget="1" cooldown="12000" groupcooldown="1000" needlearn="0" script="super_promotions/terra_sanctuary_bloom.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="attack" spellid="212" name="Bramble Wave" words="exevo silva hur" lvl="460" mana="390" prem="1" direction="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_bramble_wave.lua">
+	<instant group="attack" spellid="212" name="Bramble Wave" words="exevo silva hur" lvl="460" mana="390" prem="1" direction="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_bramble_wave.lua">
 		<vocation name="Terra Druid" />
 	</instant>
 	<instant group="support" spellid="213" name="Grove Totem" words="utevo silva" lvl="495" mana="540" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="22000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_grove_totem.lua">
@@ -110,17 +110,17 @@
 	<instant group="support" spellid="214" name="Barkskin Aegis" words="utamo silva" lvl="530" mana="480" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="42000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_barkskin_aegis.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="attack" spellid="215" name="Gaia Wrath" words="exevo gran silva" lvl="570" mana="820" soul="6" prem="1" selftarget="1" cooldown="18000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_gaia_wrath.lua">
+	<instant group="attack" spellid="215" name="Gaia Wrath" words="exevo gran silva" lvl="570" mana="820" soul="6" prem="1" selftarget="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_gaia_wrath.lua">
 		<vocation name="Terra Druid" />
 	</instant>
 	<instant group="attack" spellid="216" name="Worldtree Cataclysm" words="exevo ultimas tera" lvl="610" mana="1300" soul="10" prem="1" selftarget="1" cooldown="36000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_worldtree_cataclysm.lua">
 		<vocation name="Terra Druid" />
 	</instant>
 	<!-- Frost Druid (14) -->
-	<instant group="attack" spellid="217" name="Cryo Lance" words="exori glacies" lvl="400" mana="195" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="4500" groupcooldown="2000" needlearn="0" script="super_promotions/frost_cryo_lance.lua">
+	<instant group="attack" spellid="217" name="Cryo Lance" words="exori glacies" lvl="400" mana="195" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_cryo_lance.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="attack" spellid="218" name="Glacial Cone" words="exevo glacies hur" lvl="440" mana="400" prem="1" direction="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_cone.lua">
+	<instant group="attack" spellid="218" name="Glacial Cone" words="exevo glacies hur" lvl="440" mana="400" prem="1" direction="1" cooldown="11000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_cone.lua">
 		<vocation name="Frost Druid" />
 	</instant>
 	<instant group="support" spellid="219" name="Permafrost Surge" words="utani gran frigo" lvl="475" mana="400" prem="1" aggressive="0" selftarget="1" cooldown="38000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_permafrost_surge.lua">
@@ -129,7 +129,7 @@
 	<instant group="attack" spellid="220" name="Glacial Shatter" words="exevo max frigo" lvl="515" mana="820" soul="4" prem="1" selftarget="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_shatter.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="attack" spellid="221" name="Rime Cascade" words="exevo gran glacies" lvl="560" mana="840" soul="6" prem="1" direction="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_rime_cascade.lua">
+	<instant group="attack" spellid="221" name="Rime Cascade" words="exevo gran glacies" lvl="560" mana="840" soul="6" prem="1" direction="1" cooldown="17000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_rime_cascade.lua">
 		<vocation name="Frost Druid" />
 	</instant>
 	<instant group="attack" spellid="222" name="Absolute Borealis" words="exevo ultimas frigo" lvl="610" mana="1340" soul="10" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_absolute_borealis.lua">
