@@ -30,3 +30,17 @@ Toda nova janela, painel ou modal criado no cliente **DEVE** seguir obrigatoriam
    - Todo novo módulo ou alteração em UI do cliente deve ser integrado simultaneamente em `client/otclientv8/modules/game_interface/interface.otmod`, `client/otclient-web/index.html`, `docker/Dockerfile.client` e ter a versão incrementada em `client/otclientv8/VERSION`.
 4. **Proibição de Janelas Legadas (`ModalWindow` primário):**
    - Módulos de referência obrigatória no repositório: `game_autoloot`, `game_rewardconfirm`, `game_tasksystem` (`!task`), `game_mastery` (`!points`), `game_progression` (`!contratos`) e `game_servermodals` (`!daily`, `!lfg`, `!eventshop`, `!comandos`, `!tutorial`). Nunca introduzir nova UI de servidor baseada apenas em `ModalWindow` quando o jogador utiliza OTClientV8/WebClient.
+
+## Publicação de Novidades no Site (Julgamento Obrigatório pela IA)
+
+- **Atuação obrigatória como juiz rigoroso:** Ao finalizar qualquer alteração no servidor (`server/`), cliente (`client/`) ou site (`web_site/`), a IA **DEVE analisar e julgar com rigor** se a mudança pedida é realmente **significativa para o jogador final saber** e se deve ser postada na categoria **Novidades & Atualizações do Servidor** da página inicial ([web_site/config/updates_changelog.php](web_site/config/updates_changelog.php) -> renderizada em `web_site/pages/latestnews.php` e no histórico datado `web_site/pages/updates.php`).
+- **Critérios para POSTAR (apenas mudanças de impacto real para os players):**
+  - Novos sistemas, mecânicas, eventos ou interfaces visíveis ao jogador (comandos `!`, novos NPCs funcionais, novas salas/portais, novas abas/módulos de UI).
+  - Novas áreas, quests, bosses, vocações, feitiços, itens utilizáveis/equipáveis ou novas categorias/ofertas relevantes na loja.
+  - Mudanças expressivas de balanceamento, economia ou segurança com impacto direto na gameplay (rates, multiplicadores, preços, fórmulas, regras de PvP ou proteção de zonas como Rookgaard).
+- **Critérios para NÃO POSTAR (proibido poluir o feed com "ajustezinhos"):**
+  - **Nunca poste** refatorações internas, correções de encoding/ISO-8859-1, correções de lint/CI, typos, ajustes cosméticos/CSS pontuais, logs internos, scripts de build/Docker/deploy, atualizações em arquivos `.md` ou bugfixes técnicos triviais que não mudam o que o jogador vê/usa no dia a dia.
+  - **Regra de decisão:** na dúvida se é apenas um ajuste pequeno/interno ou uma novidade de impacto real para os jogadores, **NÃO poste**.
+- **Padrão de postagem quando aprovado no julgamento:**
+  - Adicionar nova entrada no topo de `getServerUpdatesFeed()` em `web_site/config/updates_changelog.php` (UTF-8 sem BOM, mais recente primeiro) com `id`, `date` (`YYYY-MM-DD`), `category` (`sistema`, `expansao`, `balanceamento` ou `seguranca`), `title`, `summary`, `highlights` práticos (custos, NPCs, comandos, regras), `images` (artes/sprites reais do projeto ou imagens temáticas geradas sem texto em `web_site/images/updates/`) e `links` úteis (`?subtopic=...`).
+  - Quando aplicável, atualizar também guias específicos em `web_site/pages/` e referenciar novos arquivos em [PROJECT_INDEX.md](PROJECT_INDEX.md).

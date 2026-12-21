@@ -153,6 +153,8 @@
 	<movevent event="StepIn" uniqueid="63020" script="others/treinersportalrook.lua" /> <!-- OK -->
 	<movevent event="StepIn" actionid="50450" script="others/trainer_portals.lua" />
 	<movevent event="StepIn" actionid="50451" script="others/trainer_portals.lua" />
+	<movevent event="StepIn" actionid="50452" script="others/trainer_portals.lua" />
+	<movevent event="StepIn" actionid="50453" script="others/trainer_portals.lua" />
 
 	<!--- Oramond Portals -->
 	<movevent event="StepIn" fromuid="50500" touid="50501" script="others/oramondEntrance.lua" />

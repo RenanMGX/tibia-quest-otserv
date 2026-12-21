@@ -4,6 +4,10 @@ function onLogout(player)
         nextUseStaminaTime[playerId] = nil
     end
 
+    if TrainingWeapons and TrainingWeapons.onLogout then
+        TrainingWeapons.onLogout(player)
+    end
+
     player:saveSpecialStorage()
 	
  	local stats = player:inBossFight()

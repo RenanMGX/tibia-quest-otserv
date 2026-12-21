@@ -189,6 +189,7 @@ $config['site']['shop_categories'] = array(
 	"Outfits" => array("id" => 5, "description" => "Outfits raros e completos (Full Addons 1 e 2) para destacar seu personagem.", "new" => 1, "enabled" => true),
 	#Itens de Quest
 	"Itens de Quest" => array("id" => 6, "description" => "Itens chave de quests (como Holy Icon, Frozen Starlight e outros) necessarios para iniciar ou liberar novas quests e acessos.", "new" => 1, "enabled" => true),
+	"Treinamento" => array("id" => 7, "description" => "Armas de treinamento Duraveis (2.2x) e Epicas (2.8x) com longa duracao, exclusivas para Training Monks.", "new" => 1, "enabled" => true),
 );
 
 # Admin Panel Config

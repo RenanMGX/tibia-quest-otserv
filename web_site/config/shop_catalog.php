@@ -3,7 +3,7 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v9_mount_speeds_rework';
+	return 'v10_training_weapons';
 }
 
 function getDefaultShopCatalogOffers() {
@@ -343,6 +343,20 @@ function getDefaultShopCatalogOffers() {
 		array(750, 5906, 10, 'item', 'Kit com 10 Demon Dusts necessarios para Addon Quests de alto nivel.', 'Kit 10x Demon Dust', 6, 0),
 		array(900, 6500, 20, 'item', 'Kit com 20 Demonic Essences exigidas para Nightmare/Brotherhood e quests demoniacas.', 'Kit 20x Demonic Essence', 6, 1),
 		array(650, 5944, 10, 'item', 'Kit com 10 Soul Orbs usados para forjar Infernal Bolts e entregas.', 'Kit 10x Soul Orb', 6, 0),
+
+		// === CATEGORIA 7: TREINAMENTO (Armas Duraveis e Epicas exclusivas do Site) ===
+		array(250, 32384, 1, 'item', 'Arma de treinamento Duravel para Sword Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Sword', 7, 1),
+		array(250, 32385, 1, 'item', 'Arma de treinamento Duravel para Axe Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Axe', 7, 1),
+		array(250, 32386, 1, 'item', 'Arma de treinamento Duravel para Club Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Club', 7, 1),
+		array(250, 32387, 1, 'item', 'Arma de treinamento Duravel para Distance Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Bow', 7, 1),
+		array(250, 32388, 1, 'item', 'Arma de treinamento Duravel para Magic Level (7.200 cargas, ~3h, +85 mana/hit ~2.4x c/ regen). Uso exclusivo em Training Monks.', 'Durable Exercise Wand', 7, 1),
+		array(250, 36065, 1, 'item', 'Arma de treinamento Duravel para Fist Fighting (7.200 cargas, ~3h, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Knuckles', 7, 1),
+		array(550, 36066, 1, 'item', 'Arma de treinamento Epica para Sword Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Sword', 7, 1),
+		array(550, 36067, 1, 'item', 'Arma de treinamento Epica para Axe Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Axe', 7, 1),
+		array(550, 36068, 1, 'item', 'Arma de treinamento Epica para Club Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Club', 7, 1),
+		array(550, 36069, 1, 'item', 'Arma de treinamento Epica para Distance Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Bow', 7, 1),
+		array(550, 36070, 1, 'item', 'Arma de treinamento Epica para Magic Level (19.200 cargas, ~8h, +130 mana/hit ~3.1x c/ regen). Uso exclusivo em Training Monks.', 'Epic Exercise Wand', 7, 1),
+		array(550, 36071, 1, 'item', 'Arma de treinamento Epica para Fist Fighting (19.200 cargas, ~8h, velocidade 2.8x). Uso exclusivo em Training Monks.', 'Epic Exercise Knuckles', 7, 1),
 	);
 }
 
@@ -378,16 +392,39 @@ function ensureShopCatalogSeeded($SQL) {
 		if ($existingCount > 0) {
 			$updatedOk = true;
 			foreach ($offers as $offer) {
-				if ($offer[3] !== 'mount') {
-					continue;
-				}
-				$res = $SQL->query(
-					'UPDATE `z_shop_offer` SET `offer_description` = ' . $SQL->quote($offer[4])
-					. ' WHERE `offer_type` = \'mount\' AND `itemid1` = ' . (int) $offer[1]
-				);
-				if ($res === false) {
-					$updatedOk = false;
-					break;
+				if ($offer[3] === 'mount') {
+					$res = $SQL->query(
+						'UPDATE `z_shop_offer` SET `offer_description` = ' . $SQL->quote($offer[4])
+						. ' WHERE `offer_type` = \'mount\' AND `itemid1` = ' . (int) $offer[1]
+					);
+					if ($res === false) {
+						$updatedOk = false;
+						break;
+					}
+				} elseif ((int) $offer[6] === 7) {
+					$existsStmt = $SQL->query(
+						'SELECT `id` FROM `z_shop_offer` WHERE `offer_type` = ' . $SQL->quote($offer[3])
+						. ' AND `itemid1` = ' . (int) $offer[1] . ' LIMIT 1'
+					);
+					$existsRow = $existsStmt ? $existsStmt->fetch() : false;
+					if (!$existsRow) {
+						$res = $SQL->query(
+							'INSERT INTO `z_shop_offer` (`points`, `itemid1`, `count1`, `itemid2`, `count2`, `offer_type`, `offer_description`, `offer_name`, `offer_category`, `offer_new`, `pid`) VALUES ('
+							. (int) $offer[0] . ', '
+							. (int) $offer[1] . ', '
+							. (int) $offer[2] . ', '
+							. '0, 0, '
+							. $SQL->quote($offer[3]) . ', '
+							. $SQL->quote($offer[4]) . ', '
+							. $SQL->quote($offer[5]) . ', '
+							. (int) $offer[6] . ', '
+							. (int) $offer[7] . ', 0)'
+						);
+						if ($res === false) {
+							$updatedOk = false;
+							break;
+						}
+					}
 				}
 			}
 			if ($updatedOk) {

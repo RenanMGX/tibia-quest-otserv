@@ -68,6 +68,14 @@ function Creature:onTargetCombat(target)
 		return true
 	end
 
+	if self:isPlayer() and target and target:isPlayer() and TrainerPortals and (TrainerPortals.isRookTrainerPos(self:getPosition()) or TrainerPortals.isRookTrainerPos(target:getPosition())) then
+		return RETURNVALUE_ACTIONNOTPERMITTEDINANOPVPZONE
+	end
+
+	if self:isPlayer() and TrainingWeapons and not TrainingWeapons.shouldAllowCombat(self, target) then
+		return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
+	end
+
 	if not __picif[target.uid] then
 		if target:isMonster() then
 			target:registerEvent("RewardSystemSlogan")
