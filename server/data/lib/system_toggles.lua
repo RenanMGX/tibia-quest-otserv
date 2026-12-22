@@ -64,6 +64,22 @@ function SystemToggles.ensureSchema()
 		end
 	end
 
+	-- Garante que itemtype suporte IDs > 32767 (itens 36064+ falhavam no INSERT estrito e o save inteiro do player sofria rollback)
+	for _, tbl in ipairs({ "player_items", "player_depotitems", "player_inboxitems", "player_rewards" }) do
+		local typeInfo = db.storeQuery(string.format(
+			"SELECT `COLUMN_TYPE` FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = '%s' AND `COLUMN_NAME` = 'itemtype' LIMIT 1;",
+			tbl
+		))
+		if typeInfo ~= false then
+			local cType = result.getDataString(typeInfo, "COLUMN_TYPE"):lower()
+			result.free(typeInfo)
+			if not cType:find("unsigned", 1, true) then
+				db.query(string.format("ALTER TABLE `%s` MODIFY COLUMN `itemtype` SMALLINT UNSIGNED NOT NULL DEFAULT 0;", tbl))
+				print(string.format("[SystemToggles] Migrated `%s`.`itemtype` to SMALLINT UNSIGNED (supports IDs > 32767).", tbl))
+			end
+		end
+	end
+
 	for key, defaultVal in pairs(SystemToggles.defaults) do
 		db.query(string.format(
 			"INSERT IGNORE INTO `server_features` (`feature_key`, `enabled`, `updated_by`) VALUES (%s, %d, 'system');",
