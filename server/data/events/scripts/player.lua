@@ -334,21 +334,21 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 		SuperPromotions.scheduleSync(self:getId())
 	end
 	if item:getActionId() == 50726 then
-		self:sendCancelMessage("Este ba√∫ n√£o pode ser movido.")
+		self:sendCancelMessage("Este ba˙ n„o pode ser movido.")
 		return false
 	end
 	if SeasonalEvents and item:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
-		self:sendCancelMessage("Esta decora√ß√£o do evento n√£o pode ser movida.")
+		self:sendCancelMessage("Esta decoraÁ„o do evento n„o pode ser movida.")
 		return false
 	end
 	if SeasonalEvents and type(toCylinder) == "userdata" and toCylinder.isItem and toCylinder:isItem() and toCylinder:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
-		self:sendCancelMessage("N√£o √© poss√≠vel colocar itens nesta decora√ß√£o do evento.")
+		self:sendCancelMessage("N„o È possÌvel colocar itens nesta decoraÁ„o do evento.")
 		return false
 	end
 	if SeasonalEvents and toPosition.x == CONTAINER_POSITION and bit.band(toPosition.y, 0x40) ~= 0 then
 		local destDecor = self:getContainerById(toPosition.y - 64)
 		if destDecor and destDecor:getActionId() == SeasonalEvents.DECOR_ACTION_ID then
-			self:sendCancelMessage("N√£o √© poss√≠vel colocar itens nesta decora√ß√£o do evento.")
+			self:sendCancelMessage("N„o È possÌvel colocar itens nesta decoraÁ„o do evento.")
 			return false
 		end
 	end
@@ -370,7 +370,7 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 			end
 		end
 		if not allowed then
-			self:sendCancelMessage("Este item √© pessoal e n√£o pode ser jogado fora.")
+			self:sendCancelMessage("Este item È pessoal e n„o pode ser jogado fora.")
 			return false
 		end
 	end
@@ -685,11 +685,11 @@ end
 
 function Player:onTradeRequest(target, item)
 	if SuperPromotions and SuperPromotions.isSoulboundQuestItem and SuperPromotions.isSoulboundQuestItem(item) then
-		self:sendCancelMessage("Este item sagrado √© vinculado ao personagem e n√£o pode ser trocado.")
+		self:sendCancelMessage("Este item sagrado È vinculado ao personagem e n„o pode ser trocado.")
 		return false
 	end
 	if RookgaardLegacy and RookgaardLegacy.isOracleScroll(item) then
-		self:sendCancelMessage("Este item √© pessoal e n√£o pode ser trocado.")
+		self:sendCancelMessage("Este item È pessoal e n„o pode ser trocado.")
 		return false
 	end
 	return true
@@ -698,15 +698,15 @@ end
 function Player:onTradeAccept(target, item, targetItem)
 	if SuperPromotions and SuperPromotions.isSoulboundQuestItem then
 		if SuperPromotions.isSoulboundQuestItem(item) or SuperPromotions.isSoulboundQuestItem(targetItem) then
-			self:sendCancelMessage("A troca falhou: itens da Ascens√£o s√£o vinculados ao personagem e intransfer√≠veis.")
+			self:sendCancelMessage("A troca falhou: itens da Ascens„o s„o vinculados ao personagem e intransferÌveis.")
 			if target and target:isPlayer() then
-				target:sendCancelMessage("A troca falhou: itens da Ascens√£o s√£o vinculados ao personagem e intransfer√≠veis.")
+				target:sendCancelMessage("A troca falhou: itens da Ascens„o s„o vinculados ao personagem e intransferÌveis.")
 			end
 			return false
 		end
 	end
 	if RookgaardLegacy and (RookgaardLegacy.isOracleScroll(item) or RookgaardLegacy.isOracleScroll(targetItem)) then
-		self:sendCancelMessage("Este item √© pessoal e n√£o pode ser trocado.")
+		self:sendCancelMessage("Este item È pessoal e n„o pode ser trocado.")
 		return false
 	end
 	return true
