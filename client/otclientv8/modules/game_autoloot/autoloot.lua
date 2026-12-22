@@ -521,22 +521,72 @@ local function onGameEnd()
   notifyStateListeners()
 end
 
+local function getSearchInput()
+  if not autoLootWindow then
+    return nil
+  end
+  local tabContent = autoLootWindow:getChildById('tabContent')
+  local panelSearch = tabContent and tabContent:getChildById('panelSearch')
+  local searchBar = panelSearch and panelSearch:getChildById('searchBar')
+  return searchBar and searchBar:getChildById('searchInput') or nil
+end
+
+local function releaseTextInputFocus(window, editWidget)
+  local wasFocused = editWidget and editWidget:isFocused()
+  if window then
+    window:setFocusable(false)
+  end
+  if wasFocused and modules.game_interface and modules.game_interface.getRootPanel then
+    local gameRoot = modules.game_interface.getRootPanel()
+    if gameRoot then
+      gameRoot:focus()
+    end
+  end
+end
+
+local function attachTextInputFocus(window, editWidget)
+  if not window or not editWidget then
+    return
+  end
+
+  editWidget.onMousePress = function(self, mousePos, button)
+    if button == MouseLeftButton or button == MouseTouch then
+      window:setFocusable(true)
+      self:focus()
+    end
+    return false
+  end
+
+  editWidget.onFocusChange = function(self, focused)
+    if not focused then
+      window:setFocusable(false)
+    end
+  end
+end
+
 function init()
   g_ui.importStyle('autoloot')
   ProtocolGame.registerExtendedOpcode(OPCODE_AUTOLOOT, onExtendedOpcode)
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
 
-  autoLootWindow = g_ui.createWidget('AutoLootWindow', modules.game_interface.getRootPanel())
+  local parent = rootWidget or g_ui.getRootWidget()
+  autoLootWindow = g_ui.createWidget('AutoLootWindow', parent)
   autoLootWindow:hide()
+  autoLootWindow.onFocusChange = function(self, focused)
+    if not focused then
+      self:setFocusable(false)
+    end
+  end
 
   local dropZone = autoLootWindow:getChildById('tabContent'):getChildById('panelList'):getChildById('dropZone')
   dropZone.onDrop = handleDrop
   autoLootWindow.onDrop = handleDrop
 
-  local searchInput = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+  local searchInput = getSearchInput()
   if searchInput then
+    attachTextInputFocus(autoLootWindow, searchInput)
     searchInput.onKeyPress = function(self, keyCode, keyboardModifiers)
-      if keyCode == KeyReturn or keyCode == KeyEnter then
+      if keyCode == KeyEnter or (KeyReturn and keyCode == KeyReturn) then
         modules.game_autoloot.performSearch()
         return true
       end
@@ -544,8 +594,25 @@ function init()
     end
   end
 
-  limitWindow = g_ui.createWidget('AutoLootLimitWindow', modules.game_interface.getRootPanel())
+  limitWindow = g_ui.createWidget('AutoLootLimitWindow', parent)
   limitWindow:hide()
+  limitWindow.onFocusChange = function(self, focused)
+    if not focused then
+      self:setFocusable(false)
+    end
+  end
+
+  local limitInput = limitWindow:getChildById('limitInput')
+  if limitInput then
+    attachTextInputFocus(limitWindow, limitInput)
+    limitInput.onKeyPress = function(self, keyCode, keyboardModifiers)
+      if keyCode == KeyEnter or (KeyReturn and keyCode == KeyReturn) then
+        modules.game_autoloot.saveLimitFromDialog()
+        return true
+      end
+      return false
+    end
+  end
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
     local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'autoLootButton', tr('AutoLoot'), '/images/topbuttons/inventory', toggle)
@@ -597,6 +664,7 @@ function show(skipRequest)
 end
 
 function hide()
+  releaseTextInputFocus(autoLootWindow, getSearchInput())
   if autoLootWindow then
     autoLootWindow:hide()
   end
@@ -615,6 +683,9 @@ end
 
 function selectTab(tabName)
   currentTab = tabName or 'list'
+  if currentTab ~= 'search' then
+    releaseTextInputFocus(autoLootWindow, getSearchInput())
+  end
   updateTabButtons()
   if currentTab == 'search' then
     renderSearchTab()
@@ -633,7 +704,7 @@ end
 
 function performSearch()
   if not autoLootWindow then return end
-  local searchInput = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+  local searchInput = getSearchInput()
   local query = searchInput and searchInput:getText():trim() or ''
   if query == '' then
     cachedSearchResults = nil
@@ -650,7 +721,7 @@ end
 
 function addBySearchInput()
   if not autoLootWindow then return end
-  local searchInput = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch'):getChildById('searchBar'):getChildById('searchInput')
+  local searchInput = getSearchInput()
   local query = searchInput and searchInput:getText():trim() or ''
   if query == '' then
     return
@@ -692,6 +763,8 @@ end
 
 function closeLimitWindow()
   editingLimitItemId = nil
+  local input = limitWindow and limitWindow:getChildById('limitInput') or nil
+  releaseTextInputFocus(limitWindow, input)
   if limitWindow then
     limitWindow:hide()
   end
