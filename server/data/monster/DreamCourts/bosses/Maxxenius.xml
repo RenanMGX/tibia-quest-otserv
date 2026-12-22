@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Maxxenius" nameDescription="a Maxxenius" race="blood" experience="55000" speed="250" manacost="0">
+	<health now="20000" max="20000" />
+	<look type="1142" corpse="3058" /> <!-- ref corpse 30151 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1000" />
+		<attack name="energy beam" interval="2000" chance="10" target="0" min="-500" max="-1200">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="energy wave" interval="2000" chance="10" target="0" min="-500" max="-1200">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="10" defense="5" />
+	<elements>
+		<element energyPercent="100" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="5" chance="100000" /> <!-- platinum coin -->
+		<item id="26165" chance="100000" /> <!-- mysterious remains -->
+		<item id="2114" chance="100000" /> <!-- piggy bank -->
+		<item id="34064" chance="100000" /> <!-- brain in a jar -->
+		<item id="34580" chance="100000" /> <!-- maxxenius head -->
+		<item id="25172" countmax="3" chance="100000" /> <!-- silver token -->
+		<item id="26191" chance="100000" /> <!-- energy bar -->
+		<item id="2160" chance="13790" /> <!-- crystal coin -->
+		<item id="9971" chance="17240" /> <!-- gold ingot -->
+		<item id="7443" countmax="10" chance="24114" /> <!-- bullseye potion -->
+		<item id="7440" countmax="10" chance="17240" /> <!-- mastermind potion -->
+		<item id="29059" countmax="100" chance="100000" /> <!-- royal star -->
+		<item id="26031" countmax="20" chance="41380" /> <!-- supreme health potion -->
+		<item id="26030" countmax="60" chance="48280" /> <!-- ultimate spirit potion -->
+		<item id="26029" countmax="14" chance="68970" /> <!-- ultimate mana potion -->
+		<item id="34697" chance="3450" /> <!-- giant ruby -->
+		<item id="34694" chance="3450" /> <!-- ornate locket -->
+		<item id="25377" countmax="2" chance="68970" /> <!-- gold token -->
+		<!-- MISSING IN items.xml: id = 281, chance = 28540  -->
+		<item id="34808" chance="24140" /> <!-- pomegranate -->
+		<item id="7427" chance="6900" /> <!-- chaos mace -->
+		<!-- MISSING IN items.xml: id = 23528, chance = 17240  -->
+		<item id="23543" chance="13790" /> <!-- glooth whip -->
+		<item id="2155" chance="31030" /> <!-- green gem -->
+		<item id="2154" chance="31030" /> <!-- yellow gem -->
+		<item id="2153" chance="6900" /> <!-- violet gem -->
+		<item id="2158" chance="10340" /> <!-- blue gem -->
+		<item id="5892" chance="17240" /> <!-- huge chunk of crude iron -->
+		<item id="23529" chance="3450" /> <!-- glooth spear -->
+		<item id="2436" chance="13790" /> <!-- skull staff -->
+		<item id="34063" chance="3450" /> <!-- energized limb -->
+		<item id="34809" chance="1500" /> <!-- purple tendril lantern -->
+	</loot>
+</monster>

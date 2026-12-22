@@ -7,6 +7,15 @@
 
 	<!-- GOD -->
 	<talkaction words="/addskill" separator=" " level="god" script="add_skill.lua" description="Adiciona níveis de skill (club, sword, axe, dist, shield, fish, magic ou level) a um jogador online." />
+	<talkaction words="/addml" separator=" " level="god" script="addml.lua" description="Adiciona níveis de Magic Level a um jogador online (/addml jogador, qtd)." />
+	<talkaction words="/addfist" separator=" " level="god" script="add_skill.lua" description="Adiciona Fist Fighting a um jogador online (/addfist jogador, qtd)." />
+	<talkaction words="/addclub" separator=" " level="god" script="add_skill.lua" description="Adiciona Club Fighting a um jogador online (/addclub jogador, qtd)." />
+	<talkaction words="/addsword" separator=" " level="god" script="add_skill.lua" description="Adiciona Sword Fighting a um jogador online (/addsword jogador, qtd)." />
+	<talkaction words="/addaxe" separator=" " level="god" script="add_skill.lua" description="Adiciona Axe Fighting a um jogador online (/addaxe jogador, qtd)." />
+	<talkaction words="/adddist" separator=" " level="god" script="add_skill.lua" description="Adiciona Distance Fighting a um jogador online (/adddist jogador, qtd)." />
+	<talkaction words="/addshield" separator=" " level="god" script="add_skill.lua" description="Adiciona Shielding a um jogador online (/addshield jogador, qtd)." />
+	<talkaction words="/addfish" separator=" " level="god" script="add_skill.lua" description="Adiciona Fishing a um jogador online (/addfish jogador, qtd)." />
+	<talkaction words="/addquest" separator=" " level="god" script="add_quest.lua" description="Libera quests e acessos end-game para um jogador online (/addquest jogador, quest|all|list)." />
 	<talkaction words="/r" separator=" " level="god" script="removething.lua" description="Remove o item ou criatura no tile à sua frente (pode informar quantidade)." />
 	<talkaction words="/chameleon" separator=" " level="god" script="chameleon.lua" description="Altera sua aparência temporariamente para a de um item pelo ID ou nome." />
 	<talkaction words="/closeserver" separator=" " level="god" script="closeserver.lua" description="Fecha o servidor para novas conexões (o parâmetro 'shutdown' é exclusivo de GOD Owner)." />

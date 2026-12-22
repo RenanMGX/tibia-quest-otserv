@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Malofur Mangrinder" nameDescription="Malofur Mangrinder" race="blood" experience="55000" speed="250" manacost="0">
+	<health now="200000" max="200000" />
+	<look type="1120" corpse="3058" /> <!-- ref corpse 30017 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-5" />
+	</attacks>
+	<defenses armor="20" defense="20" />
+	<elements>
+		<element firePercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="26030" countmax="6" chance="50000" /> <!-- ultimate spirit potion -->
+		<item id="2160" chance="50000" /> <!-- crystal coin -->
+		<item id="26029" countmax="14" chance="50000" /> <!-- ultimate mana potion -->
+		<item id="26031" countmax="6" chance="50000" /> <!-- supreme health potion -->
+		<item id="25377" countmax="2" chance="50000" /> <!-- gold token -->
+		<item id="25172" countmax="2" chance="100000" /> <!-- silver token -->
+		<!-- MISSING IN items.xml: id = 281, chance = 100000  -->
+		<item id="2155" chance="100000" /> <!-- green gem -->
+		<item id="3039" chance="50000" /> <!-- dead efreet -->
+		<item id="2158" chance="100000" /> <!-- blue gem -->
+		<item id="23529" chance="50000" /> <!-- glooth spear -->
+		<item id="2152" countmax="5" chance="50000" /> <!-- platinum coin -->
+		<item id="7443" countmax="10" chance="50000" /> <!-- bullseye potion -->
+		<item id="2114" chance="100000" /> <!-- piggy bank -->
+		<item id="26165" chance="100000" /> <!-- mysterious remains -->
+		<item id="26191" chance="100000" /> <!-- energy bar -->
+		<item id="23543" chance="50000" /> <!-- glooth whip -->
+		<item id="2123" chance="100000" /> <!-- ring of the sky -->
+		<item id="34693" chance="100000" /> <!-- crunor idol -->
+		<item id="34057" chance="100000" /> <!-- resizer -->
+		<item id="34058" chance="100000" /> <!-- shoulder plate -->
+		<item id="34726" chance="100000" /> <!-- malofur's lunchbox -->
+		<item id="34808" chance="50000" /> <!-- pomegranate -->
+	</loot>
+</monster>

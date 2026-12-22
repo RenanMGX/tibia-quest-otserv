@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ravenous Lava Lurker" nameDescription="a ravenous lava lurker" race="fire" experience="4000" speed="58" manacost="0">
+	<health now="5000" max="5000" />
+	<look type="1041" corpse="0" />
+	<targetchange interval="5000" chance="8" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="0" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-150" />
+<attack name="fire" interval="2000" chance="15" length="8" spread="3" min="-150" max="-280"><attribute key="areaEffect" value="firearea" /></attack>
+<attack name="fire" interval="2000" chance="15" range="7" radius="1" target="1" min="-150" max="-260"><attribute key="shootEffect" value="fire" /><attribute key="areaEffect" value="firearea" /></attack>
+	</attacks>
+	<defenses armor="45" defense="33" />
+	<elements>
+		<element firePercent="100" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="7760" chance="14620" /> <!-- small enchanted ruby -->
+	</loot>
+</monster>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Gazer Spectre" nameDescription="a Gazer Spectre" race="blood" experience="4200" speed="390" manacost="0">
+	<health now="4500" max="4500" />
+	<look type="1122" head="94" body="21" legs="77" feet="78" corpse="5995" /> <!-- ref corpse 30167 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-250" max="-480" />
+		<attack name="fire" interval="2000" chance="25" range="7" target="0" min="-200" max="-350">
+			<attribute key="shootEffect" value="fire" />
+		</attack>
+		<attack name="fire" interval="2000" chance="15" radius="3" target="1" min="-200" max="-350">
+			<attribute key="areaEffect" value="fireattack" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="15" length="4" spread="3" target="0" min="-250" max="-430">
+			<attribute key="areaEffect" value="yellowenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="78" defense="78">
+		<defense name="healing" interval="2000" chance="30" min="150" max="200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="85" />
+		<element firePercent="70" />
+		<element icePercent="-30" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="5" chance="100000" /> <!-- platinum coin -->
+		<item id="18417" chance="900" /> <!-- brown crystal splinter -->
+		<item id="18420" chance="8500" /> <!-- red crystal fragment -->
+		<item id="7760" chance="7500" /> <!-- small enchanted ruby -->
+		<item id="2145" chance="6000" /> <!-- small diamond -->
+		<item id="2146" chance="5000" /> <!-- small sapphire -->
+		<item id="3039" chance="4000" /> <!-- dead efreet -->
+		<item id="2154" chance="3000" /> <!-- yellow gem -->
+		<item id="29299" chance="1100" /> <!-- Valuable Carving Bow -->
+		<item id="8921" chance="3500" /> <!-- wand of draconia -->
+		<item id="2187" chance="1100" /> <!-- wand of inferno -->
+		<!-- MISSING IN items.xml: id = 30084, chance = 700  -->
+		<item id="7899" chance="900" /> <!-- magma coat -->
+		<item id="27630" chance="1500" /> <!-- prismatic quartz -->
+		<item id="7761" chance="800" /> <!-- small enchanted emerald -->
+		<item id="24849" chance="770" /> <!-- onyx chip -->
+		<item id="34818" chance="500" /> <!-- hexagonal ruby -->
+	</loot>
+</monster>

@@ -1,5 +1,5 @@
+-- /addach jogador, id|nome|all  e  /removeach jogador, id|nome|all
 function onSay(player, words, param)
-	
 	if not player:getGroup():getAccess() then
 		return true
 	end
@@ -7,52 +7,51 @@ function onSay(player, words, param)
 	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return false
 	end
-		
-	if words == "/addach" then
-		local p = param:split(",")
 
-		if not p[2] then
-			return player:sendCancelMessage("Insufficient parameters.")
-		end
-
-		local target = Player(p[1])
-		local action = p[2]
-
-		if not target then
-			return player:sendCancelMessage("A player with that name is not online.")
-		end
-
-		if action == "all" then
-			return target:addAllAchievements(true)
-		end --add all achievements
-
-		local ach = (isNumber(action) and tonumber(action) or action)
-		target:addAchievement(ach, true)
-
-		return true
-	end		
-	if words == "/removeach" then	
-		local p = param:split(",")
-
-		if not p[2] then
-			return player:sendCancelMessage("Insufficient parameters.")
-		end
-
-		local target = Player(p[1])
-		local action = p[2]
-
-		if not target then
-			return player:sendCancelMessage("A player with that name is not online.")
-		end
-
-		if action == "all" then
-			return target:removeAllAchievements()
-		
-			end --remove all achievements
-
-		local ach = (isNumber(action) and tonumber(action) or action)
-		target:removeAchievement(ach)
-		return true
+	if logCommand then
+		logCommand(player, words, param)
 	end
+
+	local p = param:split(",")
+	local targetName = p[1] and p[1]:trim() or ""
+	local action = p[2] and p[2]:trim() or ""
+
+	if targetName == "" or action == "" then
+		player:sendCancelMessage("Uso: " .. words .. " jogador, id|nome|all.")
+		return false
+	end
+
+	local target = Player(targetName)
+	if not target then
+		player:sendCancelMessage("Jogador não encontrado ou offline.")
+		return false
+	end
+
+	if words == "/addach" then
+		if action:lower() == "all" then
+			target:addAllAchievements(true)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Todos os achievements foram concedidos para " .. target:getName() .. ".")
+			return false
+		end
+
+		local ach = tonumber(action) or action
+		target:addAchievement(ach, true)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Achievement '%s' concedido para %s.", tostring(ach), target:getName()))
+		return false
+	end
+
+	if words == "/removeach" then
+		if action:lower() == "all" then
+			target:removeAllAchievements()
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Todos os achievements foram removidos de " .. target:getName() .. ".")
+			return false
+		end
+
+		local ach = tonumber(action) or action
+		target:removeAchievement(ach)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Achievement '%s' removido de %s.", tostring(ach), target:getName()))
+		return false
+	end
+
 	return false
 end

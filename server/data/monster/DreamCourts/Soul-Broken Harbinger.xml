@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Soul-Broken Harbinger" nameDescription="a Soul-Broken Harbinger" race="blood" experience="5800" speed="420" manacost="0">
+	<health now="6300" max="6300" />
+	<look type="1137" head="85" body="10" legs="16" feet="83" addons="3" corpse="29101" /> <!-- ref corpse 30137 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-240" />
+		<attack name="physical" interval="2000" chance="20" range="7" target="0" min="0" max="-120">
+			<attribute key="shootEffect" value="arrow" />
+		</attack>
+	</attacks>
+	<defenses armor="40" defense="40">
+		<defense name="healing" interval="2000" chance="20" min="200" max="250">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element energyPercent="-5" />
+		<element firePercent="-30" />
+		<element icePercent="55" />
+		<element deathPercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="12" chance="100000" /> <!-- platinum coin -->
+		<!-- MISSING IN items.xml: id = 30058, chance = 15750, maxCount = 3  -->
+		<item id="34643" chance="13700" /> <!-- dream essence egg -->
+		<item id="10552" chance="4790" /> <!-- elvish talisman -->
+		<item id="2477" chance="4450" /> <!-- knight legs -->
+		<item id="7896" chance="4110" /> <!-- glacier kilt -->
+		<item id="7892" chance="3770" /> <!-- glacier shoes -->
+		<item id="2396" chance="3770" /> <!-- ice rapier -->
+		<item id="8902" chance="2400" /> <!-- spellbook of mind control -->
+		<item id="2519" chance="1710" /> <!-- crown shield -->
+		<item id="2664" chance="1710" /> <!-- wood cape -->
+		<item id="23529" chance="1370" /> <!-- glooth spear -->
+		<item id="2528" chance="680" /> <!-- tower shield -->
+		<item id="26199" chance="680" /> <!-- collar of green plasma -->
+	</loot>
+</monster>

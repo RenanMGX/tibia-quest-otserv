@@ -1334,4 +1334,26 @@
 	<monster name="Arachnophobica" file="DreamCourts/Arachnophobica.xml" />
 	<monster name="Thanatursus" file="DreamCourts/Thanatursus.xml" />
 	<!-- === END HUNT VAULTS === -->
+
+	<!-- === PORTED 12.x MONSTERS & BOSSES === -->
+	<monster name="Alptramun" file="DreamCourts/bosses/Alptramun.xml" />
+	<monster name="Malofur Mangrinder" file="DreamCourts/bosses/Malofur Mangrinder.xml" />
+	<monster name="Maxxenius" file="DreamCourts/bosses/Maxxenius.xml" />
+	<monster name="Plagueroot" file="DreamCourts/bosses/Plagueroot.xml" />
+	<monster name="The Nightmare Beast" file="DreamCourts/bosses/The Nightmare Beast.xml" />
+	<monster name="Faceless Bane" file="DreamCourts/bosses/Faceless Bane.xml" />
+	<monster name="The Heat Of Summer" file="DreamCourts/The Heat Of Summer.xml" />
+	<monster name="The Cold Of Winter" file="DreamCourts/The Cold Of Winter.xml" />
+	<monster name="Hibernal Moth" file="DreamCourts/Hibernal Moth.xml" />
+	<monster name="Lacewing Moth" file="DreamCourts/Lacewing Moth.xml" />
+	<monster name="Crazed Winter Rearguard" file="DreamCourts/Crazed Winter Rearguard.xml" />
+	<monster name="Crazed Winter Vanguard" file="DreamCourts/Crazed Winter Vanguard.xml" />
+	<monster name="Soul-Broken Harbinger" file="DreamCourts/Soul-Broken Harbinger.xml" />
+	<monster name="Burster Spectre" file="DreamCourts/Burster Spectre.xml" />
+	<monster name="Gazer Spectre" file="DreamCourts/Gazer Spectre.xml" />
+	<monster name="Ripper Spectre" file="DreamCourts/Ripper Spectre.xml" />
+	<monster name="Lava Lurker Attendant" file="places/Cults of tibia/Lava Lurker Attendant.xml" />
+	<monster name="Ravenous Lava Lurker" file="places/Cults of tibia/Ravenous Lava Lurker.xml" />
+	<monster name="The Hungry Baron From Below" file="places/Cults of tibia/Bosses/The Hungry Baron From Below.xml" />
+	<!-- === END PORTED 12.x === -->
 </monsters>
