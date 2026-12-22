@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monster name="Insane Siren" nameDescription="an insane siren" race="blood" experience="6900" speed="230" manacost="0">
+	<health now="7600" max="7600" />
+	<look type="989" head="94" body="85" legs="86" feet="9" corpse="29093" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-350" />
+		<attack name="ice" interval="2000" chance="14" range="7" radius="3" target="1" min="-300" max="-600">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+		<attack name="manadrain" interval="2000" chance="12" radius="5" target="0" min="-200" max="-400">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+		<attack name="death" interval="2000" chance="10" length="8" spread="0" min="-250" max="-500">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="speed" interval="2000" chance="12" radius="4" target="0" speedchange="-250" duration="6000">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="50" defense="50">
+		<defense name="healing" interval="2000" chance="12" min="200" max="400">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-5" />
+		<element icePercent="25" />
+		<element earthPercent="-10" />
+		<element energyPercent="-15" />
+		<element deathPercent="10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Sing with me, sing with me forever!" />
+		<voice sentence="Aaah, the waves are calling!" yell="1" />
+		<voice sentence="Come closer, little one..." />
+	</voices>
+	<loot>
+		<item id="2148" countmax="230" chance="100000" /><!-- gold coin -->
+		<item id="2152" countmax="30" chance="50000" /><!-- platinum coin -->
+		<item id="7591" countmax="2" chance="13000" /><!-- great health potion -->
+		<item id="7590" countmax="2" chance="13000" /><!-- great mana potion -->
+		<item id="2149" countmax="3" chance="6500" /><!-- small emerald -->
+		<item id="2150" countmax="3" chance="6500" /><!-- small amethyst -->
+		<item id="2145" countmax="2" chance="5000" /><!-- small diamond -->
+		<item id="5944" chance="4500" /><!-- soul orb -->
+	</loot>
+</monster>

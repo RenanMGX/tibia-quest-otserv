@@ -1002,7 +1002,7 @@ end
 
 local function transferStackUnits(container, itemId, qty, sourceItem, expectedParent, sourceState)
 	if sourceItem and isSourceAvailable(sourceItem, expectedParent, sourceState) and qty == sourceItem:getCount() then
-		if sourceItem:moveTo(container, 0) then
+		if sourceItem:moveTo(container) then
 			if sourceState then sourceState.depleted = true end
 			return true
 		end

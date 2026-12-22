@@ -163094,4 +163094,563 @@
 		<monster name="Freakish Lost Soul" x="-4" y="3" z="10" spawntime="60" />
 		<monster name="Freakish Lost Soul" x="-3" y="3" z="10" spawntime="60" />
 	</spawn>
+	<!-- HUNT VAULTS (areas separadas: Asura Mirror 4 andares / Summer Court / Warzone 5) -->
+	<spawn centerx="24035" centery="2015" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24025" centery="2012" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24059" centery="2005" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2023" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24025" centery="2029" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24033" centery="2009" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24052" centery="2022" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2036" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2030" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24057" centery="2032" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2027" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2006" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24055" centery="2011" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2010" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24040" centery="2032" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24027" centery="2007" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24021" centery="2008" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24061" centery="2015" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24051" centery="2036" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24046" centery="2022" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2019" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2015" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24060" centery="2027" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2029" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2018" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24063" centery="2010" centerz="7" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24041" centery="2015" centerz="7" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24041" centery="2007" centerz="7" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24051" centery="2007" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24051" centery="2030" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2028" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2026" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24033" centery="2020" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2031" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2011" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24041" centery="2011" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2016" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24048" centery="2018" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24059" centery="2011" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24026" centery="2011" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24026" centery="2030" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24029" centery="2006" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24055" centery="2036" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24055" centery="2012" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24061" centery="2027" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24020" centery="2011" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24042" centery="2027" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24044" centery="2035" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2019" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2029" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2025" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24023" centery="2015" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24051" centery="2011" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24062" centery="2016" centerz="8" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24059" centery="2005" centerz="8" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24047" centery="2010" centerz="8" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="8" spawntime="60" />
+	</spawn>
+	<spawn centerx="24021" centery="2008" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24039" centery="2026" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2024" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24044" centery="2028" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2016" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24060" centery="2016" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2008" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24030" centery="2006" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24034" centery="2008" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2021" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24030" centery="2034" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2032" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2033" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2011" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2033" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2015" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24044" centery="2017" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2020" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2007" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2014" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24025" centery="2012" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2019" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24026" centery="2029" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2011" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2037" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2022" centerz="9" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2026" centerz="9" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24059" centery="2031" centerz="9" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="9" spawntime="60" />
+	</spawn>
+	<spawn centerx="24046" centery="2022" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24034" centery="2025" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2007" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2008" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24031" centery="2017" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24053" centery="2018" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2015" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24025" centery="2031" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24028" centery="2007" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2023" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24028" centery="2012" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24030" centery="2030" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24040" centery="2017" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24051" centery="2030" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24041" centery="2010" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24039" centery="2033" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2019" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24047" centery="2036" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2004" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24060" centery="2028" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2007" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24046" centery="2007" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24060" centery="2007" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24035" centery="2033" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24057" centery="2034" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24053" centery="2013" centerz="10" radius="2">
+		<monster name="True Midnight Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24039" centery="2028" centerz="10" radius="2">
+		<monster name="True Frost Flower Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24034" centery="2012" centerz="10" radius="2">
+		<monster name="True Dawnfire Asura" x="0" y="0" z="10" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2184" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24035" centery="2177" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24031" centery="2178" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24061" centery="2190" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24047" centery="2196" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24053" centery="2196" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24046" centery="2204" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24033" centery="2189" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24026" centery="2185" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24031" centery="2182" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24055" centery="2204" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2182" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24047" centery="2177" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24058" centery="2175" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24061" centery="2186" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2209" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24054" centery="2178" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24040" centery="2185" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24061" centery="2204" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24060" centery="2197" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24033" centery="2193" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24065" centery="2207" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24026" centery="2201" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24042" centery="2205" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2204" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2208" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24041" centery="2195" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24055" centery="2187" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24063" centery="2181" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24039" centery="2176" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24034" centery="2197" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2205" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24046" centery="2189" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24039" centery="2200" centerz="7" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2192" centerz="7" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2204" centerz="7" radius="2">
+		<monster name="Crazed Summer Rearguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2182" centerz="7" radius="2">
+		<monster name="Crazed Summer Vanguard" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24060" centery="2208" centerz="7" radius="2">
+		<monster name="Insane Siren" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="24040" centery="2344" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2356" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24049" centery="2376" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24040" centery="2353" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2374" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24028" centery="2370" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24059" centery="2349" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24041" centery="2370" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2355" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24037" centery="2366" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24064" centery="2361" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2377" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2347" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24042" centery="2375" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2360" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24042" centery="2365" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24064" centery="2367" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24045" centery="2369" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2361" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24062" centery="2356" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24061" centery="2372" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24022" centery="2371" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24051" centery="2347" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24053" centery="2369" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24040" centery="2358" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24050" centery="2356" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24046" centery="2361" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24026" centery="2349" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24035" centery="2350" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24030" centery="2346" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2358" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2369" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24056" centery="2373" centerz="14" radius="2">
+		<monster name="Chasm Spawn" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24036" centery="2370" centerz="14" radius="2">
+		<monster name="Tunnel Tyrant" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24055" centery="2352" centerz="14" radius="2">
+		<monster name="Cave Devourer" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
+	<spawn centerx="24032" centery="2362" centerz="14" radius="2">
+		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
+	</spawn>
 </spawns>

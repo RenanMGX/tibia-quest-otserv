@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monster name="Thanatursus" nameDescription="a thanatursus" race="venom" experience="6300" speed="200" manacost="0">
+	<health now="7200" max="7200" />
+	<look type="310" corpse="9867" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-520" />
+		<attack name="death" interval="2000" chance="14" range="7" radius="3" target="1" min="-300" max="-620">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="earth" interval="2000" chance="12" length="8" spread="0" min="-250" max="-500">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="10" radius="5" target="0" min="-180" max="-380">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="70">
+		<defense name="healing" interval="2000" chance="12" min="250" max="450">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element deathPercent="30" />
+		<element earthPercent="20" />
+		<element firePercent="-20" />
+		<element holyPercent="-15" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<voices interval="5000" chance="8">
+		<voice sentence="The end is rooted deep!" />
+		<voice sentence="Wither and decay!" />
+	</voices>
+	<loot>
+		<item id="2148" countmax="240" chance="100000" /><!-- gold coin -->
+		<item id="2152" countmax="32" chance="50000" /><!-- platinum coin -->
+		<item id="7591" countmax="2" chance="13000" /><!-- great health potion -->
+		<item id="7590" countmax="2" chance="13000" /><!-- great mana potion -->
+		<item id="2149" countmax="3" chance="6500" /><!-- small emerald -->
+		<item id="2147" countmax="3" chance="6500" /><!-- small ruby -->
+		<item id="2145" countmax="2" chance="5000" /><!-- small diamond -->
+		<item id="5944" chance="4500" /><!-- soul orb -->
+	</loot>
+</monster>

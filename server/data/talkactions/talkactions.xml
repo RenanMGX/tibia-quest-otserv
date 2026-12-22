@@ -30,6 +30,37 @@
 	<talkaction words="/addpoints" separator=" " level="god" script="staff_tools.lua" description="Concede Mastery Points (!points) a um jogador online (/addpoints jogador, qtd)." />
 	<talkaction words="/alladdons" separator=" " level="god" script="alladdons.lua" description="Libera todos os outfits e addons para um jogador online (ou você mesmo)." />
 	<talkaction words="/allmounts" separator=" " level="god" script="allmounts.lua" description="Libera todas as montarias para um jogador online (ou você mesmo)." />
+	<talkaction words="/addlevel" separator=" " level="god" script="add_level.lua" description="Adiciona níveis a um jogador online (/addlevel jogador, qtd)." />
+	<talkaction words="/removelevel" separator=" " level="god" script="remove_level.lua" description="Remove níveis de um jogador online (/removelevel jogador, qtd)." />
+	<talkaction words="/setlevel" separator=" " level="god" script="set_level.lua" description="Define o nível exato de um jogador online (/setlevel jogador, nível)." />
+	<talkaction words="/addcoins" separator=" " level="god" script="add_coins.lua" description="Adiciona Tibia Coins à conta de um jogador online (/addcoins jogador, qtd)." />
+	<talkaction words="/removecoins" separator=" " level="god" script="remove_coins.lua" description="Remove Tibia Coins da conta de um jogador online (/removecoins jogador, qtd)." />
+	<talkaction words="/addpremium" separator=" " level="god" script="add_premium.lua" description="Adiciona dias de Premium Account a um jogador online (/addpremium jogador, dias)." />
+	<talkaction words="/removepremium" separator=" " level="god" script="remove_premium.lua" description="Remove dias de Premium Account de um jogador online (/removepremium jogador, dias)." />
+	<talkaction words="/setvocation" separator=" " level="god" script="set_vocation.lua" description="Altera a vocação de um jogador online pelo nome ou ID (/setvocation jogador, vocação)." />
+	<talkaction words="/setsex" separator=" " level="god" script="set_sex.lua" description="Alterna ou define o sexo de um jogador online (/setsex [jogador], [male|female])." />
+	<talkaction words="/stamina" separator=" " level="god" script="stamina.lua" description="Restaura ou define a stamina em minutos (/stamina [jogador], [minutos])." />
+	<talkaction words="/addsoul" separator=" " level="god" script="add_soul.lua" description="Adiciona ou ajusta Soul Points de um jogador online (/addsoul [jogador], qtd)." />
+	<talkaction words="/setcap" separator=" " level="god" script="set_cap.lua" description="Define a capacidade em oz de um jogador online (/setcap jogador, oz)." />
+	<talkaction words="/addxpboost" separator=" " level="god" script="add_xpboost.lua" description="Ativa Store XP Boost em um jogador online (/addxpboost jogador, %, [minutos])." />
+	<talkaction words="/addoutfit" separator=" " level="god" script="add_outfit.lua" description="Libera um outfit pelo lookType e addons (/addoutfit jogador, lookType, [addons])." />
+	<talkaction words="/removeoutfit" separator=" " level="god" script="remove_outfit.lua" description="Remove um outfit pelo lookType (/removeoutfit jogador, lookType)." />
+	<talkaction words="/addmount" separator=" " level="god" script="add_mount.lua" description="Libera uma montaria pelo ID ou nome (/addmount jogador, mount)." />
+	<talkaction words="/removemount" separator=" " level="god" script="remove_mount.lua" description="Remove uma montaria pelo ID ou nome (/removemount jogador, mount)." />
+	<talkaction words="/addbless" separator=" " level="god" script="add_bless.lua" description="Concede uma ou todas as bênçãos a um jogador (/addbless jogador, [1..8|all])." />
+	<talkaction words="/removebless" separator=" " level="god" script="remove_bless.lua" description="Remove uma ou todas as bênçãos de um jogador (/removebless jogador, [1..8|all])." />
+	<talkaction words="/learnspell" separator=" " level="god" script="learn_spell.lua" description="Ensina uma magia pelo nome a um jogador online (/learnspell jogador, magia)." />
+	<talkaction words="/forgetspell" separator=" " level="god" script="forget_spell.lua" description="Remove uma magia aprendida de um jogador online (/forgetspell jogador, magia)." />
+	<talkaction words="/removeskull" separator=" " level="god" script="remove_skull.lua" description="Remove a skull e zera o tempo de skull de um jogador online (/removeskull [jogador])." />
+	<talkaction words="/clearfrags" separator=" " level="god" script="clear_frags.lua" description="Limpa mortes injustificadas (frags) e skull de um jogador (/clearfrags [jogador])." />
+	<talkaction words="/setglobal" separator=" " level="god" script="set_global.lua" description="Define uma Global Storage key no servidor (/setglobal key, valor)." />
+	<talkaction words="/getglobal" separator=" " level="god" script="get_global.lua" description="Consulta o valor de uma Global Storage key (/getglobal key)." />
+	<talkaction words="/worldtype" separator=" " level="god" script="world_type.lua" description="Consulta ou altera o World Type em tempo real (/worldtype [pvp|nopvp|pvpe])." />
+	<talkaction words="/setlight" separator=" " level="god" script="set_light.lua" description="Define o nível e cor de luz do jogador (/setlight [jogador], nivel, [cor])." />
+	<talkaction words="/x" separator=" " level="god" script="animationeffect.lua" description="Dispara um Distance Effect ao redor de você para teste visual (/x id)." />
+	<talkaction words="/z" separator=" " level="god" script="magiceffect.lua" description="Dispara um Magic Effect na sua posição para teste visual (/z id)." />
+	<talkaction words="/removeall" separator=" " level="god" script="remove_all.lua" description="Remove todos os itens do tile à sua frente ou itens móveis em um raio (/removeall [raio 1..5])." />
+	<talkaction words="/gc" level="god" script="gc.lua" description="Executa coleta de lixo da VM Lua (Garbage Collector) e exibe memória liberada." />
 
 	<!-- Community Manager -->
 	<talkaction words="/clean" level="cm" script="clean.lua" description="Limpa itens soltos no chão de todo o mapa e informa a quantidade removida." />
@@ -41,6 +72,11 @@
 	<talkaction words="/removesenior" separator=" " level="cm" script="remove_senior.lua" description="Rebaixa um Senior Tutor para Player." />
 
 	<talkaction words="/send" separator=" " level="cm" script="staff_tools.lua" description="Envia um jogador online ao templo de uma cidade (/send jogador, cidade)." />
+	<talkaction words="/sendpos" separator=" " level="cm" script="send_pos.lua" description="Teleporta um jogador online para uma coordenada exata (/sendpos jogador, x, y, z)." />
+	<talkaction words="/gamestate" separator=" " level="cm" script="game_state.lua" description="Consulta ou altera o estado do servidor (/gamestate [normal|closed])." />
+	<talkaction words="/masskick" separator=" " level="cm" script="mass_kick.lua" description="Desconecta jogadores comuns online (/masskick [nivel_max])." />
+	<talkaction words="/towns" level="cm" script="towns.lua" description="Lista todas as cidades registradas no servidor com ID e coordenadas do templo." />
+	<talkaction words="/serverstats" level="cm" script="server_stats.lua" description="Exibe estatísticas em tempo real (players, monstros, NPCs, estado e uptime)." />
 
 	<!-- Game Master -->
 	<talkaction words="/ban" separator=" " level="gm" script="ban.lua" description="Bane a conta de um jogador por motivo informado." />
@@ -72,6 +108,14 @@
 	<talkaction words="/heal" separator=" " level="gm" script="staff_tools.lua" description="Restaura HP/Mana e limpa condições negativas do alvo (ou de você mesmo)." />
 	<talkaction words="/speed" separator=" " level="gm" script="staff_tools.lua" description="Ajusta seu bônus temporário de velocidade para patrulha (/speed valor)." />
 	<talkaction words="/spy" separator=" " level="gm" script="staff_tools.lua" description="Inspeciona equipamentos e itens da mochila principal de um jogador online." />
+	<talkaction words="/banlist" level="gm" script="ban_list.lua" description="Lista os banimentos ativos mais recentes registrados no banco." />
+	<talkaction words="/reports" level="gm" script="reports.lua" description="Lista os reports de jogadores pendentes na fila de suporte." />
+	<talkaction words="/checkip" separator=" " level="gm" script="check_ip.lua" description="Lista todos os jogadores online que compartilham o IP informado (/checkip ip_ou_jogador)." />
+	<talkaction words="/warn" separator=" " level="gm" script="warn.lua" description="Envia uma advertência oficial em tela e chat para um jogador online (/warn jogador, motivo)." />
+	<talkaction words="/checkhouse" separator=" " level="gm" script="check_house.lua" description="Consulta dono, aluguel e detalhes de uma house (/checkhouse [id_ou_nome])." />
+	<talkaction words="/blessinfo" separator=" " level="gm" script="bless_info.lua" description="Consulta as blessings ativas e risco de drop de um jogador online (/blessinfo jogador)." />
+	<talkaction words="/cliport" level="gm" script="cliport.lua" description="Ativa ou desativa o teleporte ao clicar no mapa (Click Teleport)." />
+	<talkaction words="/back" level="gm" script="back.lua" description="Retorna para a posição anterior ao seu último teleporte de staff (/goto, /gotopos, /town, /cliport)." />
 
 	<!-- Senior Tutor -->
 	<talkaction words="/addtutor" separator=" " level="seniortutor" script="add_tutor.lua" description="Promove um jogador normal online ao cargo de Tutor." />
@@ -166,4 +210,17 @@
 	<talkaction words="Then why are we fighting alone right now?" separator=" " level="player" script="oberon_debate.lua" />
 	<talkaction words="SEHWO ASIMO, TOLIDO ESD!" separator=" " level="player" script="oberon_debate.lua" />
 	<talkaction words="!checktaint" level="player" script="soul_war_taint.lua" description="Mostra suas Taints e chefes derrotados na Soul War Quest." />
+	<talkaction words="!bank" level="player" script="tfs_player_commands.lua" description="Mostra seu saldo bancário, gold na mochila e total disponível." />
+	<talkaction words="!balance" level="player" script="tfs_player_commands.lua" description="Atalho para consultar seu saldo bancário (!bank)." />
+	<talkaction words="!skills" level="player" script="tfs_player_commands.lua" description="Exibe resumo completo de atributos, Magic Level e todos os skills com porcentagem." />
+	<talkaction words="!stats" level="player" script="tfs_player_commands.lua" description="Atalho para exibir seus atributos e skills completos (!skills)." />
+	<talkaction words="!soul" level="player" script="tfs_player_commands.lua" description="Exibe seus Soul Points atuais e máximo." />
+	<talkaction words="!cap" level="player" script="tfs_player_commands.lua" description="Exibe sua capacidade livre e máxima em oz." />
+	<talkaction words="!skull" level="player" script="tfs_player_commands.lua" description="Mostra sua skull atual, tempo restante e limites de Red/Black Skull." />
+	<talkaction words="!towns" level="player" script="tfs_player_commands.lua" description="Lista todas as cidades do mundo e destaca sua cidade natal." />
+	<talkaction words="!cidades" level="player" script="tfs_player_commands.lua" description="Atalho para listar todas as cidades do mundo (!towns)." />
+	<talkaction words="!boost" level="player" script="tfs_player_commands.lua" description="Mostra todos os bônus e multiplicadores de XP ativos no personagem." />
+	<talkaction words="!xpboost" level="player" script="tfs_player_commands.lua" description="Atalho para consultar todos os bônus de XP ativos (!boost)." />
+	<talkaction words="!sex" level="player" script="tfs_player_commands.lua" description="Alterna o sexo do seu personagem (Masculino/Feminino)." />
+	<talkaction words="!changesex" level="player" script="tfs_player_commands.lua" description="Atalho para trocar o sexo do personagem (!sex)." />
 </talkactions>

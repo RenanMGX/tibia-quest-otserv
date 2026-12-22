@@ -32,6 +32,7 @@ addTravelKeyword('liberty bay', 180, Position(32285, 32892, 6))
 addTravelKeyword('yalahar', 200, Position(32816, 31272, 6), nil, function(player) return player:getStorageValue(Storage.SearoutesAroundYalahar.Thais) ~= 1 and player:getStorageValue(Storage.SearoutesAroundYalahar.TownsCounter) < 5 end)
 addTravelKeyword('oramond', 150, Position(33479, 31985, 7))
 addTravelKeyword('krailos', 230, Position(33492, 31712, 6))
+addTravelKeyword('marapur', 180, Position(33805, 32767, 2))
 
 -- Kick
 --keywordHandler:addKeyword({'kick'}, StdModule.kick, {npcHandler = npcHandler, destination = {Position(32320, 32219, 6), Position(32321, 32210, 6)}})

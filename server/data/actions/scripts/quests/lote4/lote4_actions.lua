@@ -90,5 +90,25 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return true
 	end
 
+	-- Sacrificial Plate (39169): alternativa sem 5kk gp (20x Demonic Essence)
+	if iid == Lote4.SACRIFICIAL_PLATE then
+		if player:getStorageValue(Storage.RottenBlood.Access) >= 4 then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Your sacrifice has already been accepted. Step into the blood portal to the west!")
+			return true
+		end
+		if player:getLevel() < 250 then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need at least level 250 to perform the Rotten Blood sacrifice.")
+			return true
+		end
+		if player:removeItem(6500, 20) then
+			player:setStorageValue(Storage.RottenBlood.Access, 4)
+			pos:sendMagicEffect(CONST_ME_DRAWBLOOD)
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You offer 20 demonic essences upon the sacrificial plate! The Rotten Blood portal to the west is now unlocked.")
+		else
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Bring 20 demonic essences to offer on this sacrificial plate, or speak to Bloodshade Sacrifice ({quest} -> {detour}) to pay 5,000,000 gold.")
+		end
+		return true
+	end
+
 	return false
 end

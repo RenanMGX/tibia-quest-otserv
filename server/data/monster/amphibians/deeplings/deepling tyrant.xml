@@ -55,7 +55,7 @@
 		<item id="13870" chance="30390" /><!-- eye of a deepling -->
 		<item id="15455" chance="29450" /> <!-- deepling claw -->
 		<item id="15423" chance="23480" /> <!-- deepling guard belt buckle -->
-		<item id="15454" countmax="5" chance="9760" /> <!-- small sapphire -->
+		<item id="2146" countmax="5" chance="9760" /> <!-- small sapphire -->
 		<item id="13838" chance="3270" /> <!-- heavy trident -->
 		<item id="15454" chance="1530" /> <!-- guardian axe -->
 		<item id="15647" chance="1530" /><!-- deepling squelcher -->

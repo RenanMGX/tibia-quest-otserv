@@ -59,7 +59,7 @@
 		<item id="2150" countmax="10" chance="78900" /><!-- small amethyst -->
 		<item id="2145" countmax="10" chance="87954" /><!-- small diamond -->
 		<item id="5888" countmax="2" chance="89000" /><!--  Piece of Hell Steel -->
-		<item id="5999" countmax="3" chance="87840" /><!--  White Piece of Cloths -->
+		<item id="5909" countmax="3" chance="87840" /><!--  White Piece of Cloths -->
 		<item id="5887" countmax="2" chance="77000" /><!--  Piece of Royal Steel -->
 		<item id="7424" chance="10000" /><!-- Lunar Staff -->
 		<item id="2158" chance="79456" /><!-- Blue Gem -->

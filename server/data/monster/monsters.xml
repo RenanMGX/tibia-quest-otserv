@@ -1327,4 +1327,11 @@
 	<monster name="Walking Pillar" file="quests/rotten_blood_primal/walking_pillar.xml" />
 	<monster name="Wandering Pillar" file="quests/rotten_blood_primal/wandering_pillar.xml" />
 	<!-- === END LOTE 4 === -->
+	<!-- === HUNT VAULTS === -->
+	<monster name="Crazed Summer Rearguard" file="DreamCourts/Crazed Summer Rearguard.xml" />
+	<monster name="Crazed Summer Vanguard" file="DreamCourts/Crazed Summer Vanguard.xml" />
+	<monster name="Insane Siren" file="DreamCourts/Insane Siren.xml" />
+	<monster name="Arachnophobica" file="DreamCourts/Arachnophobica.xml" />
+	<monster name="Thanatursus" file="DreamCourts/Thanatursus.xml" />
+	<!-- === END HUNT VAULTS === -->
 </monsters>

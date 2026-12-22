@@ -4833,4 +4833,19 @@
 	<movevent event="StepIn" actionid="59902" script="quests/lote4/lote4_movements.lua" />
 	<movevent event="StepIn" actionid="59905" script="quests/lote4/lote4_movements.lua" />
 	<!-- === END LOTE 4 MOVEMENTS === -->
+	<!-- === HUNT VAULTS === -->
+	<movevent event="StepIn" actionid="45102" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45103" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45104" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45105" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45106" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45107" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45108" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45109" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45116" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45112" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45113" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45114" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45115" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<!-- === END HUNT VAULTS === -->
 </movements>

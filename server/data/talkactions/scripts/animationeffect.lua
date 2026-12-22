@@ -1,29 +1,41 @@
 function onSay(player, words, param)
-	if not player:getGroup():getAccess() then
+	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return true
 	end
 
-	local effect = tonumber(param)
-	local position = player:getPosition()
-	local toPositionLow = {z = position.z}
-	local toPositionHigh = {z = position.z}
-
-	toPositionLow.x = position.x - 7
-	toPositionHigh.x = position.x + 7
-	for i = -5, 5 do
-		toPositionLow.y = position.y + i
-		toPositionHigh.y = toPositionLow.y
-		position:sendDistanceEffect(toPositionLow, effect)
-		position:sendDistanceEffect(toPositionHigh, effect)
+	local effect = tonumber(string.trim(param or ""))
+	if not effect then
+		player:sendCancelMessage("Uso: /x <id do distance effect>")
+		return false
 	end
 
-	toPositionLow.y = position.y - 5
-	toPositionHigh.y = position.y + 5
+	effect = math.floor(effect)
+	if not Game.hasDistanceEffect(effect) then
+		player:sendCancelMessage("Distance effect " .. effect .. " não existe.")
+		return false
+	end
+
+	if logCommand then
+		logCommand(player, words, param)
+	end
+
+	local position = player:getPosition()
+	local toLow = {z = position.z, x = position.x - 7}
+	local toHigh = {z = position.z, x = position.x + 7}
+	for i = -5, 5 do
+		toLow.y = position.y + i
+		toHigh.y = toLow.y
+		position:sendDistanceEffect(toLow, effect)
+		position:sendDistanceEffect(toHigh, effect)
+	end
+
+	toLow.y = position.y - 5
+	toHigh.y = position.y + 5
 	for i = -6, 6 do
-		toPositionLow.x = position.x + i
-		toPositionHigh.x = toPositionLow.x
-		position:sendDistanceEffect(toPositionLow, effect)
-		position:sendDistanceEffect(toPositionHigh, effect)
+		toLow.x = position.x + i
+		toHigh.x = toLow.x
+		position:sendDistanceEffect(toLow, effect)
+		position:sendDistanceEffect(toHigh, effect)
 	end
 	return false
 end
