@@ -1004,27 +1004,41 @@ function GameStore.processStackablePurchase(player, offerId, offerCount, offerNa
         kegItem:setAttribute(ITEM_ATTRIBUTE_CHARGES, offerCount)
       end
     elseif (offerCount > 100) then
-      local parcel = Item(inbox:addItem(2596, 1):getUniqueId())
-      local function changeParcel(parcel)
-        local packagename = '' .. offerCount .. 'x ' .. offerName .. ' package.'
-        if parcel then
-          parcel:setAttribute(ITEM_ATTRIBUTE_NAME, packagename)
-          local pendingCount = offerCount
-          while (pendingCount > 0) do
-            local pack
-            if (pendingCount > 100) then
-              pack = 100
-            else
-              pack = pendingCount
+      local remaining = offerCount
+      local firstParcel = nil
+      local chunkIndex = 0
+      while (remaining > 0) do
+        local parcelCount = math.min(remaining, 1000)
+        remaining = remaining - parcelCount
+        chunkIndex = chunkIndex + 1
+        local parcel = Item(inbox:addItem(2596, 1):getUniqueId())
+        if not firstParcel then
+          firstParcel = parcel
+        end
+        local delayMs = 250 + ((chunkIndex - 1) * 50)
+        local function changeParcel(p, totalInParcel)
+          local packagename = '' .. offerCount .. 'x ' .. offerName .. ' package.'
+          if p then
+            p:setAttribute(ITEM_ATTRIBUTE_NAME, packagename)
+            local pendingCount = totalInParcel
+            while (pendingCount > 0) do
+              local pack = math.min(pendingCount, 100)
+              p:addItem(offerId, pack)
+              pendingCount = pendingCount - pack
             end
-            parcel:addItem(offerId, pack)
-            pendingCount = pendingCount - pack
           end
         end
+        addEvent(function() changeParcel(parcel, parcelCount) end, delayMs)
       end
-      addEvent(function() changeParcel(parcel) end, 250)
     else
-      inbox:addItem(offerId, offerCount)
+      local itemType = ItemType(offerId)
+      if itemType and not itemType:isStackable() and not itemType:hasSubType() and offerCount > 1 then
+        for _ = 1, offerCount do
+          inbox:addItem(offerId, 1)
+        end
+      else
+        inbox:addItem(offerId, offerCount)
+      end
     end
   else
     return error({code = 0, message = "Please make sure you have free slots in your store inbox."})

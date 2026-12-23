@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="The Nightmare Beast" nameDescription="a The Nightmare Beast" race="blood" experience="255000" speed="250" manacost="0">
+	<health now="22" max="22" />
+	<look type="1144" corpse="3058" /> <!-- ref corpse 30159 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-250" />
+	</attacks>
+	<defenses armor="20" defense="20" />
+	<elements>
+		<element firePercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="5" chance="100000" /> <!-- platinum coin -->
+		<item id="2114" chance="100000" /> <!-- piggy bank -->
+		<item id="26165" chance="100000" /> <!-- mysterious remains -->
+		<item id="26191" chance="100000" /> <!-- energy bar -->
+		<item id="25172" countmax="4" chance="97120" /> <!-- silver token -->
+		<item id="25377" countmax="3" chance="76980" /> <!-- gold token -->
+		<item id="26030" countmax="14" chance="63310" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="6" chance="53240" /> <!-- supreme health potion -->
+		<item id="26030" countmax="20" chance="47480" /> <!-- ultimate spirit potion -->
+		<item id="5892" chance="40290" /> <!-- huge chunk of crude iron -->
+		<item id="3039" chance="32370" /> <!-- dead efreet -->
+		<item id="2154" chance="28780" /> <!-- yellow gem -->
+		<item id="29059" countmax="100" chance="25900" /> <!-- royal star -->
+		<item id="7439" countmax="10" chance="24460" /> <!-- berserk potion -->
+		<item id="2158" chance="18710" /> <!-- blue gem -->
+		<item id="7440" countmax="10" chance="17990" /> <!-- mastermind potion -->
+		<item id="2155" chance="17270" /> <!-- green gem -->
+		<item id="2160" chance="17270" /> <!-- crystal coin -->
+		<item id="2436" chance="16550" /> <!-- skull staff -->
+		<item id="7443" countmax="10" chance="13670" /> <!-- bullseye potion -->
+		<item id="34807" chance="13670" /> <!-- ice shield -->
+		<item id="7427" chance="13670" /> <!-- chaos mace -->
+		<item id="9971" chance="12950" /> <!-- gold ingot -->
+		<!-- MISSING IN items.xml: id = 282, chance = 10790  -->
+		<item id="23544" chance="10070" /> <!-- moohtant cudgel -->
+		<item id="23542" chance="9350" /> <!-- metal bat -->
+		<!-- MISSING IN items.xml: id = 23531, chance = 8630  -->
+		<item id="2123" chance="8630" /> <!-- ring of the sky -->
+		<item id="23543" chance="7910" /> <!-- glooth whip -->
+		<item id="34584" chance="6470" /> <!-- beast's nightmare-cushion -->
+		<item id="2153" chance="6470" /> <!-- violet gem -->
+		<item id="5904" chance="6470" /> <!-- magic sulphur -->
+		<item id="34809" chance="5760" /> <!-- purple tendril lantern -->
+		<item id="23529" chance="5040" /> <!-- glooth spear -->
+		<!-- MISSING IN items.xml: id = 23533, chance = 5040  -->
+		<item id="5809" chance="5040" /> <!-- soul stone -->
+		<item id="34691" chance="5040" /> <!-- dragon figurine -->
+		<item id="36446" chance="4320" /> <!-- giant sapphire -->
+		<item id="34698" chance="4320" /> <!-- giant emerald -->
+		<item id="34808" chance="2880" /> <!-- turquoise tendril lantern -->
+		<item id="34065" chance="2880" /> <!-- dark whispers -->
+		<item id="3341" chance="2880" /> <!-- stone -->
+		<item id="34697" chance="2880" /> <!-- giant ruby -->
+		<item id="7414" chance="2160" /> <!-- abyss hammer -->
+		<!-- MISSING IN items.xml: id = 30342, chance = 2160  -->
+		<item id="34692" chance="1000" /> <!-- unicorn figurine -->
+	</loot>
+</monster>

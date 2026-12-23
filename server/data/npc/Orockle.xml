@@ -7,9 +7,7 @@
 		<parameter key="shop_buyable" value="
 		blob bomb,15390,150;
 		flask of chitin dissolver,15463,150;
-		gooey substance,15462,150;
 		reagent flask,15465,200;
-		strange powder,15389,150;
-		swarmer drum,15650,200;" />
+		strange powder,15389,150;" />
 	</parameters>
 </npc>

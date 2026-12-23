@@ -44,7 +44,7 @@
 		<item id="28998" chance="15000"/> <!-- fairy wings -->
 		<item id="2148" countmax="200" chance="100000"/> <!-- gold coin -->
 		<item id="2418" chance="900"/> <!-- golden sickle -->
-		<item id="29035" countmax="7" chance="9000"/> <!-- leaf star -->
+		<item id="29036" countmax="7" chance="9000"/> <!-- leaf star -->
 		<item id="5015" chance="100"/> <!-- mandrake -->
 		<item id="27630" countmax="2" chance="2500"/> <!-- prismatic quartz -->
 		<item id="18420" countmax="2" chance="3600"/> <!-- red crystal fragment -->

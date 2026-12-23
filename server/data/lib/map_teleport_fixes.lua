@@ -12,6 +12,10 @@ MapTeleportFixes = {
 		Position(33318, 31675, 11), -- Grimvale -> (48814, 49422, 0)
 		Position(33321, 31678, 11), -- Grimvale -> (48814, 49422, 0)
 		Position(33322, 31678, 11), -- Grimvale -> (48814, 49422, 0)
+		Position(33554, 31518, 10), -- Zarganash unmapped z=14
+		Position(33570, 31444, 10), -- Zarganash unmapped z=14
+		Position(33607, 31492, 10), -- Zarganash unmapped z=14
+		Position(33609, 31521, 10), -- Zarganash unmapped z=14
 	},
 }
 

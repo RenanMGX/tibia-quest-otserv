@@ -230,6 +230,7 @@
 	<event type="extendedopcode" name="ProgressionOpcode" script="others/progression.lua" />
 	<event type="logout" name="ProgressionLogout" script="others/progression.lua" />
 	<event type="extendedopcode" name="ServerModalsOpcode" script="others/server_modals.lua" />
+	<event type="extendedopcode" name="CliportOpcode" script="others/cliport_opcode.lua" />
 	<event type="logout" name="ServerModalsLogout" script="others/server_modals.lua" />
 
 	<!-- Gray Island Bosses -->
@@ -280,4 +281,5 @@
 	<!-- === LOTE 4: ROTTEN BLOOD & PRIMAL EVENTS === -->
 	<event type="death" name="Lote4BossDeath" script="lote4/lote4_events.lua" />
 	<!-- === END LOTE 4 EVENTS === -->
+	<event type="kill" name="DreamCourtsKill" script="quests/dream_courts_kill.lua" />
 </creaturescripts>

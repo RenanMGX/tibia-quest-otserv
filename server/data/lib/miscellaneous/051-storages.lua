@@ -1210,6 +1210,14 @@ Storage = {
 		BakragoreKilled = 63311,
 		BakragoreTimer = 63312
 	},
+	TheDreamCourts = {
+		Questline = 63330,
+		SummerCourtAccess = 63331,
+		TalismanReceived = 63332,
+		WardStonesMask = 63333,
+		DreamKills = 63334,
+		RewardClaimed = 63335
+	},
 	PrimalOrdeal = {
 		Questline = 63320,
 		MagmaBubbleKilled = 63321,

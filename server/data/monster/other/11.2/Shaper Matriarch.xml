@@ -37,7 +37,7 @@
 		<item id="2148" countmax="165" chance="50320" /><!-- gold coin -->
 		<item id="2152" countmax="2" chance="50320" /><!-- platinun coin -->
 		<item id="27042" chance="20320" /><!-- Rhino Horn Carving -->											  
-		<item id="27039" countmax="2" chance="18320" /><!-- Cave Turnips -->
+		<item id="27051" countmax="2" chance="18320" /><!-- Cave Turnips -->
 		<item id="2147" countmax="5" chance="4360" /><!-- small ruby -->
 		<item id="27041" chance="14000" /><!-- Cracked Alabaster Vase -->
 		<item id="27043" chance="20000" /><!-- Rhino Horn Carving -->

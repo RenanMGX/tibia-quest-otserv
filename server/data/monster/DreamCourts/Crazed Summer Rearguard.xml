@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monster name="Crazed Summer Rearguard" nameDescription="a crazed summer rearguard" race="blood" experience="4700" speed="210" manacost="0">
+	<health now="5300" max="5300" />
+	<look type="980" head="78" body="94" legs="79" feet="116" corpse="29101" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="3" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-400" />
+		<attack name="fire" interval="2000" chance="14" range="7" radius="3" target="1" min="-250" max="-480">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="earth" interval="2000" chance="12" length="8" spread="0" min="-200" max="-420">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="10" radius="4" target="0" min="-150" max="-330">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="60" defense="60">
+		<defense name="healing" interval="2000" chance="12" min="150" max="300">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element firePercent="20" />
+		<element earthPercent="20" />
+		<element icePercent="-15" />
+		<element deathPercent="-10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="The summer shall never end!" />
+		<voice sentence="Guard the rear! Hold the line!" />
+		<voice sentence="The sun burns the weak!" />
+	</voices>
+	<loot>
+		<item id="2148" countmax="200" chance="100000" /><!-- gold coin -->
+		<item id="2152" countmax="25" chance="45000" /><!-- platinum coin -->
+		<item id="7591" countmax="2" chance="12000" /><!-- great health potion -->
+		<item id="7590" countmax="2" chance="12000" /><!-- great mana potion -->
+		<item id="2147" countmax="3" chance="6000" /><!-- small ruby -->
+		<item id="2149" countmax="3" chance="6000" /><!-- small emerald -->
+		<item id="2145" countmax="2" chance="4500" /><!-- small diamond -->
+		<item id="5944" chance="4000" /><!-- soul orb -->
+	</loot>
+</monster>

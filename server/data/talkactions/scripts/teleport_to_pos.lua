@@ -18,6 +18,9 @@ function onSay(player, words, param)
 	end
 
 	local tmp = player:getPosition()
+	if saveBackPosition then
+		saveBackPosition(player, tmp)
+	end
 	if player:teleportTo(pos) and not player:isInGhostMode() then
 		tmp:sendMagicEffect(CONST_ME_POFF)
 		pos:sendMagicEffect(CONST_ME_TELEPORT)

@@ -1504,8 +1504,20 @@
           ].join("\n");
           gi = giWalkPatch + "\n" + gi.replace(
             "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        player:autoWalk(autoWalkPos)",
-            "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        _giStartAutoWalk(player, autoWalkPos)"
+            "    if autoWalkPos and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseLeftButton then\n        if _giCliportEnabled then\n            local _cpProto = g_game.getProtocolGame()\n            if _cpProto then\n                _cpProto:sendExtendedOpcode(61, string.format('%d,%d,%d', autoWalkPos.x, autoWalkPos.y, autoWalkPos.z))\n                return true\n            end\n        end\n        _giStartAutoWalk(player, autoWalkPos)"
           );
+          var giCliportPatch = [
+            "local _giCliportEnabled = false",
+            "local function _giOnCliportOpcode(protocol, opcode, buffer)",
+            "    if opcode == 61 then _giCliportEnabled = (tostring(buffer or '') == '1') end",
+            "end",
+            "pcall(ProtocolGame.registerExtendedOpcode, 61, _giOnCliportOpcode)",
+            "connect(g_game, {",
+            "    onGameStart = function() _giCliportEnabled = false; local p = g_game.getProtocolGame(); if p then p:sendExtendedOpcode(61, 'hello') end end,",
+            "    onGameEnd = function() _giCliportEnabled = false end",
+            "})"
+          ].join("\n");
+          gi = giCliportPatch + "\n" + gi;
           FS.writeFile("/modules/game_interface/gameinterface.lua", gi);
         }
       } catch (err) {

@@ -180,7 +180,8 @@ function FalconBastion.isGameNight()
 end
 
 function FalconBastion.hasNewFrontier(player)
-	return player:getStorageValue(Storage.TheNewFrontier.Questline) >= 28
+	return player:getLevel() >= 250
+		or player:getStorageValue(Storage.TheNewFrontier.Questline) >= 28
 		or player:getStorageValue(Storage.TheNewFrontier.Mission10) >= 1
 end
 

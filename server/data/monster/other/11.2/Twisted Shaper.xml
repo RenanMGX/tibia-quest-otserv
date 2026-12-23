@@ -38,7 +38,7 @@
 		<item id="2152" countmax="4" chance="50320" /><!-- platinun coin -->
 		<item id="2789" countmax="2" chance="5000" /><!-- Brown Mushrooms -->
 		<item id="2666" countmax="2" chance="10000" /><!-- Meats -->
-		<item id="27039" countmax="2" chance="20000" /><!-- Cave Turnips -->
+		<item id="27051" countmax="2" chance="20000" /><!-- Cave Turnips -->
 		<item id="5022" countmax="2" chance="5000" /><!-- Orichalcum Pearl -->
 		<item id="2147" countmax="5" chance="5600" /><!-- small ruby -->
 		<item id="24849" countmax="1" chance="4900" /><!-- Onyx Chip  -->

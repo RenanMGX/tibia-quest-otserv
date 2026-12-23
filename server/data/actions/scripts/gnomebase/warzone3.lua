@@ -1,6 +1,6 @@
 
 
-local posdotp = {x= 33104, y=31908, z=10} -- Posicao que o tp vai ser criado (Eh o tp que leva pra sala do Deathstriker)
+local posdotp = {x = 33075, y = 31878, z = 12} -- Posicao do tp da Warzone 3 (Abyssador)
 
 
 function removerTp(tp)
@@ -25,7 +25,7 @@ end
 
 function onTimer6()
 local tp = Game.createItem(1387, 1, posdotp)
-tp:setActionId(45702)
+tp:setActionId(45701)
  end
 
 function onUse(cid, item, fromPosition, itemEx, toPosition)
@@ -37,7 +37,7 @@ function onUse(cid, item, fromPosition, itemEx, toPosition)
 						"minion of versperoth"
 					}
 				pos = {x = math.random(33068, 33082), y = math.random(31872, 31883), z = 12}    
-				addEvent(doSummonCreature, i * 20 * 1000, creatures[math.random(1, 2)], pos)
+				addEvent(doSummonCreature, i * 20 * 1000, creatures[1], pos)
 				addEvent(doSendMagicEffect, i * 20 * 1000, pos, CONST_ME_TELEPORT)
 			end
 	 end

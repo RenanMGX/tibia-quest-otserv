@@ -9,6 +9,9 @@ function onSay(player, words, param)
 		return false
 	end
 
+	if saveBackPosition then
+		saveBackPosition(player)
+	end
 	player:teleportTo(target:getPosition())
 	return false
 end

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monster name="Arachnophobica" nameDescription="an arachnophobica" race="venom" experience="4700" speed="240" manacost="0">
+	<health now="5000" max="5000" />
+	<look type="38" corpse="5977" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-450" />
+		<attack name="poisoncondition" interval="2000" chance="20" range="7" target="1" min="-400" max="-600">
+			<attribute key="shootEffect" value="poison" />
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="earth" interval="2000" chance="12" radius="4" target="0" min="-200" max="-420">
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="speed" interval="2000" chance="12" range="7" radius="2" target="1" speedchange="-300" duration="7000">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="45" defense="45">
+		<defense name="speed" interval="2000" chance="10" speedchange="260" duration="4000">
+			<attribute key="areaEffect" value="redshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="5" />
+		<element earthPercent="100" />
+		<element firePercent="-15" />
+		<element icePercent="-5" />
+		<element holyPercent="-10" />
+	</elements>
+	<immunities>
+		<immunity earth="1" />
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<voices interval="5000" chance="8">
+		<voice sentence="Skitter skitter!" />
+		<voice sentence="Don't look at all my legs!" />
+	</voices>
+	<loot>
+		<item id="2148" countmax="180" chance="100000" /><!-- gold coin -->
+		<item id="2152" countmax="22" chance="45000" /><!-- platinum coin -->
+		<item id="7591" countmax="2" chance="11000" /><!-- great health potion -->
+		<item id="7590" countmax="2" chance="11000" /><!-- great mana potion -->
+		<item id="2149" countmax="3" chance="6000" /><!-- small emerald -->
+		<item id="9970" countmax="3" chance="6000" /><!-- small topaz -->
+		<item id="5944" chance="4000" /><!-- soul orb -->
+	</loot>
+</monster>

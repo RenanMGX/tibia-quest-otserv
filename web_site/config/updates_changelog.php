@@ -40,6 +40,29 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-22-hunts-asura-mirror-summer-court-wz5',
+			'date' => '2026-12-22',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'The Dream Courts Quest (Myzzi & Vanys), Asura Mirror 4 Andares, Warzone 5 & Rotas End-Game Lv 350+',
+			'summary' => 'A quest The Dream Courts agora inicia oficialmente com a NPC Myzzi a nordeste de Edron (33273, 31722, 7), liberando o Dream Talisman, a travessia para Feyrist e a Summer Court com o NPC Vanys, 3 Ward Stones e o Dream Warrior Outfit. Além disso, o Asura Mirror recebeu 4 andares completos e todos os acessos end-game Lv 350+ (Zarganash/Soul War, Rotten Blood, Marapur/Timira e Falcon Bastion) foram revisados e liberados.',
+			'sprites' => array(
+				array('id' => 34770, 'label' => 'Dream Talisman'),
+				array('id' => 34061, 'label' => 'Dream Shroud'),
+				array('id' => 34062, 'label' => 'Pair of Dreamwalkers'),
+				array('id' => 12206, 'label' => 'Asura Mirror'),
+				array('id' => 37050, 'label' => 'Portais End-Game'),
+			),
+			'highlights' => array(
+				'The Dream Courts & Summer Court: fale com Myzzi em Edron (33273, 31722, 7 — hi -> help -> yes) para receber o Dream Talisman, acessar Feyrist/Summer Court (Lv 250+), energizar as 3 Ward Stones e completar a missão de Vanys para conquistar o Dream Warrior Outfit + item raro.',
+				'Asura Mirror (4 Andares) & Warzone 5: espelho no Asura Palace (32953, 32672, 7) com 4 andares conectados por rachaduras/escadas destacadas no minimapa, e portal da Warzone 5 no Gnomebase (33010, 31891, 9).',
+				'Acessos End-Game Lv 350+ Revisados: portais de entrada/saída de Zarganash (Soul War) em Tiquanda (32885, 32520, 7) e Vengoth (32963, 31496, 7), portal de Vengoth (32955, 31497, 7) para o Blood Vestibule de Rotten Blood (+ Sacrificial Plate com 20x Demonic Essence), alavanca de Timira em Marapur (33810, 32702, 8) + rotas de barco em Thais/Venore/Edron/Port Hope e ritual do Falcon Bastion liberado a qualquer horário.',
+			),
+			'links' => array(
+				array('label' => 'Histórico de atualizações', 'href' => '?subtopic=updates'),
+			),
+		),
+		array(
 			'id' => '2026-12-21-loja-sets-endgame',
 			'date' => '2026-12-21',
 			'category' => 'balanceamento',

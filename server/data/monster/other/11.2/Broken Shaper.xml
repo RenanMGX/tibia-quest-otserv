@@ -39,7 +39,7 @@
 	<loot>
 		<item id="2148" countmax="165" chance="100320" /><!-- gold coin -->
 		<item id="2152" countmax="2" chance="70320" /><!-- platinun coin -->
-		<item id="27039" countmax="2" chance="20000" /><!-- cave turnip -->
+		<item id="27051" countmax="2" chance="20000" /><!-- cave turnip -->
 		<item id="27040"  chance="17000" /><!-- Ancient Belt Buckle -->
 		<item id="27041"  chance="20000" /><!-- Cracked Alabaster Vase -->
 		<item id="27042"  chance="13000" /><!-- Rhino Horn Carving -->

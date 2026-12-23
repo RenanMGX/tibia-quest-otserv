@@ -17,6 +17,14 @@ bottomSplitter = nil
 limitedZoom = false
 hookedMenuOptions = {}
 lastDirTime = g_clock.millis()
+local cliportEnabled = false
+
+local function onCliportOpcode(protocol, opcode, buffer)
+  if opcode ~= 61 then
+    return
+  end
+  cliportEnabled = (tostring(buffer or '') == '1')
+end
 
 function init()
   g_ui.importStyle('styles/countwindow')
@@ -70,6 +78,7 @@ function init()
   
   connect(gameMapPanel, { onGeometryChange = updateSize, onVisibleDimensionChange = updateSize })
   connect(g_game, { onMapChangeAwareRange = updateSize })
+  ProtocolGame.registerExtendedOpcode(61, onCliportOpcode)
 
   if g_game.isOnline() then
     show()
@@ -107,6 +116,7 @@ function terminate()
 
   disconnect(gameMapPanel, { onGeometryChange = updateSize })
   connect(gameMapPanel, { onGeometryChange = updateSize, onVisibleDimensionChange = updateSize })
+  pcall(ProtocolGame.unregisterExtendedOpcode, 61)
 
   logoutButton:destroy()
   gameRootPanel:destroy()
@@ -115,6 +125,11 @@ end
 function onGameStart()
   refreshViewMode()
   show()
+  cliportEnabled = false
+  local protocolGame = g_game.getProtocolGame()
+  if protocolGame then
+    protocolGame:sendExtendedOpcode(61, 'hello')
+  end
   
   -- open tibia has delay in auto walking
   if not g_game.isOfficialTibia() then
@@ -125,6 +140,7 @@ function onGameStart()
 end
 
 function onGameEnd()
+  cliportEnabled = false
   hide()
   modules.client_topmenu.getTopMenu():setImageColor('white')
 end
@@ -718,6 +734,13 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
   player:stopAutoWalk()  
 
   if autoWalkPos and keyboardModifiers == KeyboardNoModifier and (mouseButton == MouseLeftButton or mouseButton == MouseTouch2 or mouseButton == MouseTouch3) then
+    if cliportEnabled then
+      local protocolGame = g_game.getProtocolGame()
+      if protocolGame then
+        protocolGame:sendExtendedOpcode(61, string.format('%d,%d,%d', autoWalkPos.x, autoWalkPos.y, autoWalkPos.z))
+        return true
+      end
+    end
     local autoWalkTile = g_map.getTile(autoWalkPos)
     if autoWalkTile and not autoWalkTile:isWalkable(true) then
       modules.game_textmessage.displayFailureMessage(tr('Sorry, not possible.'))

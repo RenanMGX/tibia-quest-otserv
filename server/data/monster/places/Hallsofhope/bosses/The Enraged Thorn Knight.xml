@@ -53,7 +53,7 @@
 		<item id="9970" countmax="5" chance="7350" /><!-- small topaz -->
 		<item id="2150" countmax="5" chance="7150" /><!-- small amethyst -->
 		<item id="5888" countmax="2" chance="5888" /><!--  Piece of Hell Steel -->
-		<item id="5999" countmax="2" chance="5909" /><!--  White Piece of Cloths -->
+		<item id="5909" countmax="2" chance="5909" /><!--  White Piece of Cloths -->
 		<item id="5887" countmax="2" chance="5909" /><!--  Piece of Royal Steel -->
 		<item id="7590" countmax="3" chance="22120" /><!-- great mana potion -->
 		<item id="8473" countmax="3" chance="19500" /><!-- ultimate health potion -->		

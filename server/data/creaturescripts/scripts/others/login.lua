@@ -51,6 +51,7 @@ local events = {
 	'HuntAnalyserLogout',
 	'DailyRewardModal',
 	'TaskSystemKill',
+	'DreamCourtsKill',
 	'TaskSystemModal',
 	'TaskSystemOpcode',
 	'TaskSystemLogout',
@@ -104,7 +105,8 @@ local events = {
   'SuperPromoLogout',
   'SuperPromoDeath',
   'SuperPromoOpcode',
-  'HiddenPowersOpcode'
+  'HiddenPowersOpcode',
+  'CliportOpcode'
 }
  
 local function onMovementRemoveProtection(cid, oldPosition, time)
@@ -238,6 +240,11 @@ function onLogin(player)
 
 	if TrainerPortals and TrainerPortals.validatePlayerZone then
 		TrainerPortals.validatePlayerZone(player)
+	end
+
+	if StaffRoles and StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
+		player:setStorageValue(79094, 0)
+		player:sendExtendedOpcode(61, player:getStorageValue(79093) == 1 and "1" or "0")
 	end
 
 	if RookgaardTutorial then

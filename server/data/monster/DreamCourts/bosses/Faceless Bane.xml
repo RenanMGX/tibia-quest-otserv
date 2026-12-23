@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Faceless Bane" nameDescription="a Faceless Bane" race="blood" experience="30000" speed="250" manacost="0">
+	<health now="35000" max="35000" />
+	<look type="1119" head="0" body="2" legs="95" feet="97" corpse="3058" /> <!-- ref corpse 30013 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-575" />
+		<attack name="fire" interval="2000" chance="65" radius="3" target="0" min="-350" max="-500">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="death" interval="2000" chance="45" radius="4" target="0" min="-335" max="-450">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="physical" interval="2000" chance="25" length="7" target="0" min="-330" max="-380">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+		<attack name="fire" interval="2000" chance="35" range="4" radius="4" target="1" min="-300" max="-410">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="energy" interval="2000" chance="20" range="4" radius="1" target="1" min="-385" max="-535">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="10" defense="5" />
+	<elements>
+		<element physicalPercent="100" />
+		<element firePercent="-20" />
+		<element deathPercent="99" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmin="1" countmax="10" chance="100000" /> <!-- platinum coin -->
+		<item id="2404" chance="50000" /> <!-- combat knife -->
+		<item id="2416" chance="45000" /> <!-- crowbar -->
+		<item id="2396" chance="42000" /> <!-- ice rapier -->
+		<item id="2183" chance="42000" /> <!-- hailstorm rod -->
+		<item id="18414" chance="22000" /> <!-- violet crystal shard -->
+		<item id="3039" chance="22000" /> <!-- dead efreet -->
+		<item id="18420" chance="18000" /> <!-- red crystal fragment -->
+		<item id="2146" countmin="1" countmax="3" chance="25000" /> <!-- small sapphire -->
+		<item id="2403" chance="19000" /> <!-- knife -->
+		<item id="2182" chance="18500" /> <!-- snakebite rod -->
+		<item id="2185" chance="18500" /> <!-- necrotic rod -->
+		<item id="2177" chance="16800" /> <!-- life crystal -->
+		<item id="2153" chance="15200" /> <!-- violet gem -->
+		<item id="8910" chance="15200" /> <!-- underworld rod -->
+		<item id="2389" countmax="3" chance="18000" /> <!-- spear -->
+		<item id="2379" chance="18200" /> <!-- dagger -->
+		<item id="2186" chance="12000" /> <!-- moonlight rod -->
+		<item id="2181" chance="12000" /> <!-- terra rod -->
+		<item id="18419" chance="5500" /> <!-- cyan crystal fragment -->
+		<item id="18415" chance="1300" /> <!-- green crystal shard -->
+		<item id="34068" chance="600" /> <!-- ectoplasmic shield -->
+		<item id="33318" chance="550" /> <!-- book backpack -->
+		<item id="34069" chance="530" /> <!-- spirit guide -->
+		<!-- MISSING IN items.xml: id = 30344, chance = 500  -->
+	</loot>
+</monster>

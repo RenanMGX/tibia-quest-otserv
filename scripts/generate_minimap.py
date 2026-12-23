@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate client/otclientv8/data/minimap.otmm with 100% of realmap.otbm revealed."""
 
+import re
 import struct
 import time
 import zlib
@@ -118,8 +119,28 @@ def load_dat_minimap_meta(dat_path: Path) -> dict[int, tuple[int, int, int]]:
     return meta
 
 
+MINIMAP_HIGHLIGHT_COLOR = 210  # amarelo (paleta 8-bit: 5*36+5*6+0), igual as escadas do Tibia
+
+
+def load_highlight_positions() -> set[tuple[int, int, int]]:
+    """Tiles de transicao das Hunt Vaults (rachaduras/escadas/portais) destacados em amarelo no minimapa."""
+    lib = ROOT / "server" / "data" / "lib" / "hunt_vaults.lua"
+    marks: set[tuple[int, int, int]] = set()
+    if not lib.exists():
+        return marks
+    txt = lib.read_text("latin-1")
+    for m in re.finditer(r'\["(\d+),(\d+),(\d+)"\]\s*=', txt):
+        marks.add((int(m.group(1)), int(m.group(2)), int(m.group(3))))
+    for m in re.finditer(r"HuntVaults\.(ASURA_MIRROR|SUMMER_PORTAL|WZ5_PORTAL)\s*=\s*Position\((\d+),\s*(\d+),\s*(\d+)\)", txt):
+        marks.add((int(m.group(2)), int(m.group(3)), int(m.group(4))))
+    for m in re.finditer(r"HuntVaults\.(ASURA|SUMMER|WZ5)_DEST\s*=\s*Position\((\d+),\s*(\d+),\s*(\d+)\)", txt):
+        marks.add((int(m.group(2)) - 1, int(m.group(3)), int(m.group(4))))  # portal de saida fica 1 tile a oeste da chegada
+    return marks
+
+
 def main() -> None:
     t0 = time.time()
+    HIGHLIGHTS = load_highlight_positions()
     s2c = load_otb_sid_to_cid(OTB_PATH)
     dat_meta = load_dat_minimap_meta(DAT_PATH)
 
@@ -163,6 +184,7 @@ def main() -> None:
         depth = 1
         cur = q
         cur_tile_off = None
+        cur_tile_pos = None
         cur_blk = None
         t_fl = MINIMAP_TILE_WAS_SEEN
         t_col = 0
@@ -213,6 +235,7 @@ def main() -> None:
                         blocks[bkey] = blk
                     cur_blk = blk
                     cur_tile_off = ((ty & 63) * 64 + (tx & 63)) * 3
+                    cur_tile_pos = (tx, ty, az)
                     tiles_count += 1
                 elif depth == 3 and cur_blk is not None and raw and raw[0] == 6 and len(raw) >= 3:
                     sid = raw[1] | (raw[2] << 8)
@@ -226,7 +249,7 @@ def main() -> None:
             elif b == 0xFF:
                 if depth == 2 and cur_blk is not None:
                     cur_blk[cur_tile_off] = t_fl
-                    cur_blk[cur_tile_off + 1] = t_col
+                    cur_blk[cur_tile_off + 1] = MINIMAP_HIGHLIGHT_COLOR if cur_tile_pos in HIGHLIGHTS else t_col
                     cur_blk[cur_tile_off + 2] = t_spd or 10
                     cur_blk = None
                 depth -= 1

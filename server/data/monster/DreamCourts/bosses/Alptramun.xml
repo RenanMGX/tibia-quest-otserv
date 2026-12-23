@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Alptramun" nameDescription="Alptramun" race="blood" experience="55000" speed="250" manacost="0">
+	<health now="200000" max="200000" />
+	<look type="1143" corpse="3058" /> <!-- ref corpse 30155 not in items.xml -->
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-1000" />
+		<attack name="death" interval="2000" chance="15" range="7" length="6" spread="3" target="0" min="-190" max="-300">
+			<attribute key="shootEffect" value="poison" />
+		</attack>
+		<attack name="death" interval="2000" chance="15" range="3" length="6" spread="3" target="0" min="-70" max="-160">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="fire" interval="2000" chance="15" range="3" length="6" spread="3" target="0" min="-90" max="-160">
+			<attribute key="areaEffect" value="fire" />
+		</attack>
+		<attack name="earth" interval="2000" chance="10" range="7" radius="4" target="1" min="-230" max="-450">
+			<attribute key="shootEffect" value="earth" />
+			<attribute key="areaEffect" value="stones" />
+		</attack>
+	</attacks>
+	<defenses armor="20" defense="20" />
+	<elements>
+		<element deathPercent="100" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="25172" countmax="5" chance="100000" /> <!-- silver token -->
+		<item id="2436" countmax="5" chance="100000" /> <!-- skull staff -->
+		<item id="26191" countmax="5" chance="100000" /> <!-- energy bar -->
+		<item id="34809" chance="100000" /> <!-- purple tendril lantern -->
+		<item id="2160" countmax="2" chance="100000" /> <!-- crystal coin -->
+		<item id="2158" chance="100000" /> <!-- blue gem -->
+		<item id="2152" countmax="5" chance="29580" /> <!-- platinum coin -->
+		<item id="26031" countmax="20" chance="21540" /> <!-- supreme health potion -->
+		<item id="26030" countmax="20" chance="22540" /> <!-- ultimate spirit potion -->
+		<item id="29059" countmax="100" chance="26540" /> <!-- royal star -->
+		<!-- MISSING IN items.xml: id = 281, chance = 28540  -->
+		<item id="25377" countmax="2" chance="15000" /> <!-- gold token -->
+		<item id="7439" countmax="10" chance="8050" /> <!-- berserk potion -->
+		<item id="7443" countmax="10" chance="6780" /> <!-- bullseye potion -->
+		<item id="23542" chance="23520" /> <!-- metal bat -->
+		<item id="23544" chance="10590" /> <!-- moohtant cudgel -->
+		<item id="9971" chance="7630" /> <!-- gold ingot -->
+		<item id="5892" chance="8900" /> <!-- huge chunk of crude iron -->
+		<item id="26165" chance="90000" /> <!-- mysterious remains -->
+		<item id="2114" countmax="4" chance="13770" /> <!-- piggy bank -->
+		<item id="2155" chance="2740" /> <!-- green gem -->
+		<item id="3039" chance="2580" /> <!-- dead efreet -->
+		<item id="34693" chance="2640" /> <!-- crunor idol -->
+		<item id="34697" chance="2840" /> <!-- giant ruby -->
+		<item id="5904" chance="2740" /> <!-- magic sulphur -->
+		<item id="2154" chance="2900" /> <!-- yellow gem -->
+		<item id="7440" countmax="10" chance="2900" /> <!-- mastermind potion -->
+		<item id="2153" chance="1500" /> <!-- violet gem -->
+		<item id="34581" chance="520" /> <!-- alptramun's toothbrush -->
+		<item id="34061" chance="620" /> <!-- dream shroud -->
+		<item id="34062" chance="720" /> <!-- pair of dreamwalkers -->
+		<item id="5809" chance="820" /> <!-- soul stone -->
+		<item id="23529" chance="10590" /> <!-- glooth spear -->
+		<item id="34808" chance="880" /> <!-- pomegranate -->
+		<item id="34061" chance="980" /> <!-- dream shroud -->
+		<item id="26185" chance="10590" /> <!-- ring of blue plasma -->
+	</loot>
+</monster>

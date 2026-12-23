@@ -3,6 +3,9 @@ function onSay(player, words, param)
 		return true
 	end
 
+	if saveBackPosition then
+		saveBackPosition(player)
+	end
 	player:teleportTo(player:getTown():getTemplePosition())
 	return false
 end

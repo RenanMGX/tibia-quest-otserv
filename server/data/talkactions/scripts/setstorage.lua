@@ -1,5 +1,5 @@
-function onSay(cid, words, param)
-	local player = Player(cid)
+-- /set jogador, key, valor
+function onSay(player, words, param)
 	if not player:getGroup():getAccess() then
 		return true
 	end
@@ -8,24 +8,27 @@ function onSay(cid, words, param)
 		return false
 	end
 
+	if logCommand then
+		logCommand(player, words, param)
+	end
+
 	local split = param:split(",")
-	if split[2] == nil then
-		player:sendCancelMessage("Insufficient parameters.")
+	local targetName = split[1] and split[1]:trim() or ""
+	local key = split[2] and tonumber(split[2]:trim()) or nil
+	local val = split[3] and tonumber(split[3]:trim()) or nil
+
+	if targetName == "" or not key or not val then
+		player:sendCancelMessage("Uso: /set jogador, storageKey, valor.")
 		return false
 	end
 
-	local target = Player(split[1])
-	if target == nil then
-		player:sendCancelMessage("A player with that name is not online.")
+	local target = Player(targetName)
+	if not target then
+		player:sendCancelMessage("Jogador não encontrado ou offline.")
 		return false
 	end
 
-	-- Trim left
-	split[2] = split[2]:gsub("^%s*(.-)$", "%1")
-	split[3] = split[3]:gsub("^%s*(.-)$", "%1")
-	local ch = split[2]
-	local ch2 = split[3]
-	setPlayerStorageValue(getPlayerByName(split[1]), tonumber(ch), tonumber(ch2))
-	doPlayerSendTextMessage(cid, MESSAGE_EVENT_ADVANCE, "The storage with id: "..tonumber(ch).." from player "..split[1].." is now: "..ch2..".")	
+	target:setStorageValue(key, val)
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Storage %d de %s definida para %d.", key, target:getName(), val))
 	return false
 end

@@ -85,6 +85,33 @@ local function getTimeinWords(secs)
 end
 
 function Player:onLook(thing, position, distance)
+	if self:getGroup():getAccess() and StaffRoles and StaffRoles.hasRole(self, StaffRoles.GAMEMASTER)
+		and self:getStorageValue(79093) == 1 and position and position.x > 0 and position.x ~= CONTAINER_POSITION then
+		local cur = self:getPosition()
+		if position.x ~= cur.x or position.y ~= cur.y or position.z ~= cur.z then
+			local dest = Tile(position) and position or self:getClosestFreePosition(position, false)
+			if dest and dest.x > 0 and Tile(dest) then
+				self:setStorageValue(79095, cur.x)
+				self:setStorageValue(79096, cur.y)
+				self:setStorageValue(79097, cur.z)
+				local ok = self:teleportTo(dest, true)
+				if not ok then
+					local freePos = self:getClosestFreePosition(dest, false)
+					if freePos and freePos.x > 0 and (freePos.x ~= cur.x or freePos.y ~= cur.y or freePos.z ~= cur.z) then
+						dest = freePos
+						ok = self:teleportTo(dest, true)
+					end
+				end
+				if ok then
+					if not self:isInGhostMode() then
+						cur:sendMagicEffect(CONST_ME_POFF)
+						dest:sendMagicEffect(CONST_ME_TELEPORT)
+					end
+					return
+				end
+			end
+		end
+	end
 	local description = "You see "
 	if thing:isItem() then
 		if thing.actionid == 5640 then

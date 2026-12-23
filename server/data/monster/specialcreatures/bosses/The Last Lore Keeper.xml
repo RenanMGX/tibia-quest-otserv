@@ -73,7 +73,7 @@
 		<item id="8473" chance="54684" countmax="5" /><!-- ultimate health potion -->
         <item id="5880" chance="45673" countmax="5" /><!-- iron ore -->
 		<item id="8472" countmax="3" chance="48668" /><!-- great spirit potion -->	
-		<item id="5999" countmax="4" chance="45687" /><!--  White Piece of Cloths -->
+		<item id="5909" countmax="4" chance="45687" /><!--  White Piece of Cloths -->
 		<item id="10549" chance="64687" /><!-- ancient stone -->
 		<item id="2158" chance="54678" /><!-- blue gem -->
 		<item id="26163" chance="75562" /><!-- crystallized anger -->

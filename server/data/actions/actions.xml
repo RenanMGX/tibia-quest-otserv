@@ -1226,4 +1226,10 @@
 	<action itemid="39170" script="quests/lote4/lote4_actions.lua" />
 	<action itemid="38768" script="quests/lote4/lote4_actions.lua" />
 	<!-- === END LOTE 4 ACTIONS === -->
+	<!-- === HUNT VAULTS === -->
+	<action actionid="45101" script="quests/hunt_vaults/asura_mirror.lua" />
+	<action actionid="45111" script="quests/hunt_vaults/dream_talisman.lua" />
+	<action itemid="34770" script="quests/hunt_vaults/dream_talisman.lua" />
+	<action itemid="39169" script="quests/lote4/lote4_actions.lua" />
+	<!-- === END HUNT VAULTS === -->
 </actions>

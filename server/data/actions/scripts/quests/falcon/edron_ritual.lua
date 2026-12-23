@@ -8,6 +8,11 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 			player:setStorageValue(Storage.TheOrderOfTheFalcon.Questline, 1)
 		end
 		if player:getStorageValue(Storage.TheOrderOfTheFalcon.PageTaken) >= 1 and player:getItemCount(FalconBastion.ITEMS.PAGE_MYSTIC_BOOK) > 0 then
+			if player:getItemCount(FalconBastion.ITEMS.BUCKET) < 1 and player:getItemCount(FalconBastion.ITEMS.BUCKET_CHALK) < 1 then
+				player:addItem(FalconBastion.ITEMS.BUCKET, 1)
+				player:sendTextMessage(MESSAGE_INFO_DESCR, "You take an empty bucket from the chest for the chalk ritual.")
+				return true
+			end
 			player:sendTextMessage(MESSAGE_INFO_DESCR, "The chest is empty.")
 			return true
 		end
@@ -15,6 +20,9 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		if page then
 			page:setAttribute(ITEM_ATTRIBUTE_TEXT, "CERTAGIA SALABANTHR DANNHE GENT'HO\n\nPerform the chalk ritual upon the stone symbol beneath a night sky.")
 			player:setStorageValue(Storage.TheOrderOfTheFalcon.PageTaken, 1)
+			if player:getItemCount(FalconBastion.ITEMS.BUCKET) < 1 and player:getItemCount(FalconBastion.ITEMS.BUCKET_CHALK) < 1 then
+				player:addItem(FalconBastion.ITEMS.BUCKET, 1) -- auto bucket
+			end
 			player:sendTextMessage(MESSAGE_INFO_DESCR, "You have found a page from a mystic book.")
 		else
 			player:sendCancelMessage("You do not have enough space to carry this.")
@@ -42,10 +50,6 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 		if not FalconBastion.hasNewFrontier(player) then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You must complete The New Frontier Quest before crossing into Zao's outer reaches.")
-			return true
-		end
-		if not FalconBastion.isGameNight() then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The mystic ritual only responds between dusk and dawn (in-game night).")
 			return true
 		end
 

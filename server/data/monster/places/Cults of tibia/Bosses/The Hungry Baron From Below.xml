@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="The Hungry Baron From Below" nameDescription="The Hungry Baron From Below" race="blood" experience="40000" speed="0" manacost="0">
+	<health now="50000" max="50000" />
+	<look type="1045" corpse="27633" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-550" />
+		<attack name="physical" interval="2000" chance="15" radius="8" target="0" min="0" max="-1000">
+			<attribute key="areaEffect" value="blackspark" />
+		</attack>
+		<attack name="earth" interval="2000" chance="15" length="8" spread="5" target="0" min="0" max="-1000">
+			<attribute key="areaEffect" value="yellowbubble" />
+		</attack>
+		<attack name="earth" interval="2000" chance="15" length="8" spread="9" target="0" min="0" max="-1000">
+			<attribute key="areaEffect" value="poff" />
+		</attack>
+		<attack name="death" interval="2000" chance="100" radius="3" target="0" min="0" max="-1000">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="earth" interval="2000" chance="15" radius="5" target="0" min="0" max="-1000">
+			<attribute key="areaEffect" value="smallplants" />
+		</attack>
+	</attacks>
+	<defenses armor="10" defense="5" />
+	<elements>
+		<element physicalPercent="100" />
+		<element energyPercent="100" />
+		<element earthPercent="100" />
+		<element firePercent="100" />
+		<element icePercent="100" />
+		<element holyPercent="100" />
+		<element deathPercent="100" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+</monster>

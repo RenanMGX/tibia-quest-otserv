@@ -5,6 +5,6 @@
 	<group id="3" name="Senior Tutor" flags="68736253952" access="0" maxdepotitems="0" maxvipentries="150" />
 	<group id="4" name="Game Master" flags="274877775759" access="1" maxdepotitems="0" maxvipentries="200" />
 	<group id="5" name="Community Manager" flags="274877906895" access="1" maxdepotitems="0" maxvipentries="200" />
-	<group id="6" name="GOD" flags="272730398714" access="1" maxdepotitems="0" maxvipentries="200" />
-	<group id="7" name="GOD Owner" flags="272730398714" access="1" maxdepotitems="0" maxvipentries="200" />
+	<group id="6" name="GOD" flags="272227082234" access="1" maxdepotitems="0" maxvipentries="200" />
+	<group id="7" name="GOD Owner" flags="272227082234" access="1" maxdepotitems="0" maxvipentries="200" />
 </groups>
