@@ -83,6 +83,7 @@ local function getTable(player)
 		{name = "The Ring of the Count", id = 8752, buy = 10000},		-- The Ring of the Count
 		{name = "Toy Mouse", id = 7487, buy = 16000},		-- Toy Mouse
 		{name = "Universal Tool", id = 10944, buy = 550},		-- Universal Tool
+		{name = "Unrealized Dream", id = 22598, buy = 25000},	-- Unrealized Dream
 		{name = "Unworked Sacred Wood", id = 12295, buy = 1000},		-- Unworked Sacred Wood
 		{name = "Whisper Moss", id = 4838, buy = 18000},		-- Whisper Moss
 		{name = "Worm Queen Tooth", id = 10157, buy = 12500},		-- Worm Queen Tooth
@@ -111,7 +112,7 @@ local function creatureSayCallback(cid, type, msg)
 			if (ignoreCap == false and (player:getFreeCapacity() < ItemType(items[item].itemId):getWeight(amount) or inBackpacks and player:getFreeCapacity() < (ItemType(items[item].itemId):getWeight(amount) + ItemType(1988):getWeight()))) then
 				return player:sendTextMessage(MESSAGE_STATUS_SMALL, 'You don\'t have enough cap.')
 			end
-			if items[item].buyPrice <= player:getMoney() + player:getBankBalance() then
+			if (items[item].buyPrice * amount) <= player:getMoney() + player:getBankBalance() then
 				if inBackpacks then
 					local container = Game.createItem(1988, 1)
 					local bp = player:addItemEx(container)
