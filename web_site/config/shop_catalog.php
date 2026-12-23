@@ -3,7 +3,7 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v12_endgame_sets_2026_12_21';
+	return 'v13_unrealized_dream_2026_12_23';
 }
 
 function getDefaultShopCatalogOffers() {
@@ -471,6 +471,7 @@ function getDefaultShopCatalogOffers() {
 		array(750, 5906, 10, 'item', 'Kit com 10 Demon Dusts necessarios para Addon Quests de alto nivel.', 'Kit 10x Demon Dust', 6, 0),
 		array(900, 6500, 20, 'item', 'Kit com 20 Demonic Essences exigidas para Nightmare/Brotherhood e quests demoniacas.', 'Kit 20x Demonic Essence', 6, 1),
 		array(650, 5944, 10, 'item', 'Kit com 10 Soul Orbs usados para forjar Infernal Bolts e entregas.', 'Kit 10x Soul Orb', 6, 0),
+		array(500, 22598, 1, 'item', 'Sonho nao realizado de Roshamuul. Ao usar, entrega 1 item aleatorio (Prison Keys, Cluster of Solace, Dream Warden Claw e outros itens).', 'Unrealized Dream', 6, 1),
 
 		// === CATEGORIA 7: TREINAMENTO (Armas, Escudos e Varas Duraveis e Epicas exclusivas do Site) ===
 		array(350, 32384, 1, 'item', 'Arma de treinamento Duravel para Sword Fighting (21.600 cargas, ~6h ativas, velocidade 2.2x). Uso exclusivo em Training Monks.', 'Durable Exercise Sword', 7, 1),
@@ -533,7 +534,7 @@ function ensureShopCatalogSeeded($SQL) {
 						$updatedOk = false;
 						break;
 					}
-				} elseif ((int) $offer[6] === 7 || (int) $offer[1] >= 36136) {
+				} elseif ((int) $offer[6] === 7 || (int) $offer[1] >= 36136 || (int) $offer[1] === 22598) {
 					$existsStmt = $SQL->query(
 						'SELECT `id` FROM `z_shop_offer` WHERE `offer_type` = ' . $SQL->quote($offer[3])
 						. ' AND `itemid1` = ' . (int) $offer[1] . ' LIMIT 1'
