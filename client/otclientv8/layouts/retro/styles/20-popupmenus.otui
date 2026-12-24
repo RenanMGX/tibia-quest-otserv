@@ -5,12 +5,12 @@ PopupMenuButton < UIButton
   text-align: left
   font: verdana-11px-antialised
 
-  color: white
+  color: #e2e8f0
   background-color: alpha
 
   $hover !disabled:
     color: #ffffff
-    background-color: #ffffff44
+    background-color: #64748b55
     image-clip: 0 40 20 20
 
   $disabled:
@@ -47,12 +47,12 @@ PopupScrollMenuButton < UIButton
   text-align: left
   font: verdana-11px-antialised
 
-  color: #aaaaaa
+  color: #dcdcdc
   background-color: alpha
 
   $hover !disabled:
     color: #ffffff
-    background-color: #ffffff44
+    background-color: #64748b55
     image-clip: 0 40 20 20
 
   $disabled:

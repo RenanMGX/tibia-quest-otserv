@@ -18,9 +18,6 @@ SpellProgressRect < UIProgressRect
   percent: 100
   focusable: false
 
-GroupCooldownParticles < UIParticles
-  effect: groupcooldown-effect
-
 MiniWindow
   id: cooldownWindow
   !text: tr('Spell Cooldowns')

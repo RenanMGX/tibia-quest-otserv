@@ -88,7 +88,7 @@
   - `!hotbar` / `!resethotbar`: interceptado no console client em `client/otclientv8/modules/game_actionbar/actionbar.lua` (+ `*.otui`).
   - Módulos customizados (Extended Opcodes, padrão visual AutoLoot + bot-safe): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`, integrado ao AutoLoot), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`), `game_tasksystem/` (`57`), `game_mastery/` (`58`), `game_progression/` (`59`), `game_servermodals/` (`60`).
   - Bot & Conversor IDs: `game_bot/` (`functions/otserver_tools.lua`, `panels/waypoints.lua`, `default_configs/{vBot_4.8,vBot_4.7,cavebot_1.3}`) + `game_itemselector/` (`itemselector.{lua,otui}`, `items_id_map.tsv` Server<->Client ID).
-  - Protocolo/Features/Hotkeys: `modules/game_features/features.lua` (`GameExtendedOpcode`), `modules/gamelib/{protocolgame,protocollogin,const,spells}.lua`, `modules/game_hotkeys/{hotkeys_manager,hotkeys_extra}.lua`.
+  - Protocolo/Features/Shaders/Hotkeys: `modules/game_features/features.lua` (`GameExtendedOpcode`), `modules/game_shaders/shaders.lua` + `data/shaders/{map,outfit}_*.frag` (presets GLSL + fallback), `modules/gamelib/{protocolgame,protocollogin,const,spells}.lua`, `modules/game_hotkeys/{hotkeys_manager,hotkeys_extra}.lua`.
   - `client/otclientv8/{data,layouts,mods,modules/*}/` -> Assets/UI/módulos padrão OTClientV8 agrupados.
 - **WebClient WASM (`client/otclient-web/`):**
   - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten.

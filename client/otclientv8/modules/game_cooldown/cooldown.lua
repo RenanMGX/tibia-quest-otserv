@@ -59,7 +59,7 @@ function loadIcon(iconId)
   if not spellName then return end
   if not profile then return end
 
-  clientIconId = Spells.getClientId(spellName)
+  local clientIconId = Spells.getClientId(spellName)
   if not clientIconId then return end
 
   local icon = cooldownPanel:getChildById(iconId)
@@ -111,32 +111,35 @@ function refresh()
 end
 
 function removeCooldown(progressRect)
+  if not progressRect then return end
   removeEvent(progressRect.event)
-  if progressRect.icon then
+  progressRect.event = nil
+  if progressRect.icon and not progressRect.icon:isDestroyed() then
     progressRect.icon:destroy()
-    progressRect.icon = nil
   end
+  progressRect.icon = nil
   cooldowns[progressRect] = nil
-  progressRect = nil
 end
 
 function turnOffCooldown(progressRect)
+  if not progressRect then return end
   removeEvent(progressRect.event)
-  if progressRect.icon then
+  progressRect.event = nil
+  if progressRect.icon and not progressRect.icon:isDestroyed() then
     progressRect.icon:setOn(false)
-    progressRect.icon = nil
   end
-
-  -- create particles
-  --[[local particle = g_ui.createWidget('GroupCooldownParticles', progressRect)
-  particle:fill('parent')
-  scheduleEvent(function() particle:destroy() end, 1000) -- hack until onEffectEnd]]
-
+  progressRect.icon = nil
+  if not progressRect:isDestroyed() then
+    progressRect:setPercent(100)
+  end
   cooldowns[progressRect] = nil
-  progressRect = nil
 end
 
 function initCooldown(progressRect, updateCallback, finishCallback)
+  if not progressRect or progressRect:isDestroyed() then return end
+  removeEvent(progressRect.event)
+  progressRect.event = nil
+  progressRect.cooldownStartMs = g_clock.millis()
   progressRect:setPercent(0)
 
   progressRect.callback = {}
@@ -147,15 +150,18 @@ function initCooldown(progressRect, updateCallback, finishCallback)
 end
 
 function updateCooldown(progressRect, duration)
-  progressRect:setPercent(progressRect:getPercent() + 10000/duration)
+  if not progressRect or progressRect:isDestroyed() or not progressRect.callback then return end
+  local total = math.max(1, duration or 1)
+  local elapsed = g_clock.millis() - (progressRect.cooldownStartMs or g_clock.millis())
+  local pct = math.min(100, (elapsed / total) * 100)
+  progressRect:setPercent(pct)
 
-  if progressRect:getPercent() < 100 then
+  if pct < 100 then
     removeEvent(progressRect.event)
-
-    progressRect.event = scheduleEvent(function() 
-      if not progressRect.callback then return end
-      progressRect.callback[ProgressCallback.update]() 
-    end, 100)
+    progressRect.event = scheduleEvent(function()
+      if not progressRect or progressRect:isDestroyed() or not progressRect.callback then return end
+      progressRect.callback[ProgressCallback.update]()
+    end, 33)
   else
     progressRect.callback[ProgressCallback.finish]()
   end

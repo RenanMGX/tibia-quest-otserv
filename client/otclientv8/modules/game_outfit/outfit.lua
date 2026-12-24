@@ -75,14 +75,15 @@ function onShowFloorChange(checkBox, checked)
   if checked then
     floor:show()
 
-    -- Magic!
-    local delay = 50
+    -- Smooth 40 FPS floor scrolling
+    local delay = 25
     periodicalEvent(
       function()
-        if movementCheck:isChecked() then
+        if not window or window:isDestroyed() or not floor or floor:isDestroyed() then return end
+        if movementCheck and movementCheck:isChecked() then
           local direction = previewCreature:getDirection()
           if direction == Directions.North then
-            local newMargin = floor:getMarginTop() + 8
+            local newMargin = floor:getMarginTop() + 4
             floor:setMarginTop(newMargin)
             if newMargin >= 96 then
               for i = 1, floorTiles do
@@ -91,7 +92,7 @@ function onShowFloorChange(checkBox, checked)
               floor:setMarginTop(32)
             end
           elseif direction == Directions.South then
-            local newMargin = floor:getMarginBottom() + 8
+            local newMargin = floor:getMarginBottom() + 4
             floor:setMarginBottom(newMargin)
             if newMargin >= 64 then
               for i = 1, floorTiles do
@@ -100,13 +101,13 @@ function onShowFloorChange(checkBox, checked)
               floor:setMarginBottom(0)
             end
           elseif direction == Directions.East then
-            local newMargin = floor:getMarginRight() + 8
+            local newMargin = floor:getMarginRight() + 4
             floor:setMarginRight(newMargin)
             if newMargin >= 64 then
               floor:setMarginRight(0)
             end
           elseif direction == Directions.West then
-            local newMargin = floor:getMarginLeft() + 8
+            local newMargin = floor:getMarginLeft() + 4
             floor:setMarginLeft(newMargin)
             if newMargin >= 64 then
               floor:setMarginLeft(0)
@@ -117,7 +118,7 @@ function onShowFloorChange(checkBox, checked)
         end
       end,
       function()
-        return window and floor and showFloorCheck:isChecked()
+        return window and not window:isDestroyed() and floor and not floor:isDestroyed() and showFloorCheck and showFloorCheck:isChecked()
       end,
       delay,
       delay
