@@ -42864,10 +42864,22 @@
 	<item id="36828" article="a" name="wall window" />
 	<item id="36829" article="a" name="wall window" />
 	<item id="36830" article="a" name="buttress" />
-	<item id="36831" article="a" name="closed door" />
-	<item id="36832" article="an" name="open door" />
-	<item id="36833" article="a" name="closed door" />
-	<item id="36834" article="an" name="open door" />
+	<item id="36831" article="a" name="closed door">
+		<attribute key="type" value="door" />
+		<attribute key="blockprojectile" value="1" />
+		<attribute key="description" value="It is locked." />
+	</item>
+	<item id="36832" article="an" name="open door">
+		<attribute key="type" value="door" />
+	</item>
+	<item id="36833" article="a" name="closed door">
+		<attribute key="type" value="door" />
+		<attribute key="blockprojectile" value="1" />
+		<attribute key="description" value="It is locked." />
+	</item>
+	<item id="36834" article="an" name="open door">
+		<attribute key="type" value="door" />
+	</item>
 	<item id="36835" name="item 36835" />
 	<item id="36836" name="item 36836" />
 	<item id="36837" article="a" name="hand">

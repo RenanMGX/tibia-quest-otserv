@@ -1,11 +1,11 @@
-local cleanMapAtSave = true
+local cleanMapAtSave = false
 
 local function serverSave(interval)
 	if cleanMapAtSave then
 		cleanMap()
 	end
 
-	saveServer()
+	saveServer(false)
 	Game.broadcastMessage('Server save complete. Next save in ' .. math.floor(interval / 60000) .. ' minutes!', MESSAGE_STATUS_WARNING)
 end
 

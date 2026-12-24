@@ -3,7 +3,7 @@ function onSay(player, words, param)
 		return true
 	end
 
-	local destination = Position(32324, 32259, 7)
+	local destination = Position(34351, 31315, 7)
 	local origin = player:getPosition()
 
 	if not player:teleportTo(destination) then
