@@ -96,6 +96,7 @@
 	<talkaction words="/c" separator=" " level="gm" script="teleport_creature_here.lua" description="Teleporta um jogador ou criatura até a sua posição atual." />
 	<talkaction words="/goto" separator=" " level="gm" script="teleport_to_creature.lua" description="Teleporta você até a posição de um jogador ou criatura." />
 	<talkaction words="/gotopos" separator=" " level="gm" script="teleport_to_pos.lua" description="Teleporta você para uma coordenada X, Y, Z específica." />
+	<talkaction words="/gmisle" level="gm" script="gmisle.lua" description="Teleporta um membro da Staff para a Ilha dos GMs." />
 	<talkaction words="/t" level="gm" script="teleport_home.lua" description="Teleporta você para o templo da sua cidade natal." />
 	<talkaction words="/town" separator=" " level="gm" script="teleport_to_town.lua" description="Teleporta você para o templo de uma cidade informada pelo nome ou ID." />
 	<talkaction words="/a" separator=" " level="gm" script="teleport_ntiles.lua" description="Teleporta você uma quantidade N de tiles na direção em que está olhando." />
