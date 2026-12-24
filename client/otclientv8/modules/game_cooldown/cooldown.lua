@@ -75,7 +75,7 @@ function loadIcon(iconId)
   if not spellName then return end
   if not profile then return end
 
-  clientIconId = Spells.getClientId(spellName)
+  local clientIconId = Spells.getClientId(spellName)
   if not clientIconId then return end
 
   local icon = cooldownPanel:getChildById(iconId)
@@ -173,6 +173,9 @@ function turnOffCooldown(progressRect)
 end
 
 function initCooldown(progressRect, duration, updateCallback, finishCallback)
+  if not progressRect or progressRect:isDestroyed() then return end
+  removeEvent(progressRect.event)
+  progressRect.event = nil
   local now = g_clock.millis()
   progressRect.startTime = now
   progressRect.duration = math.max(1, tonumber(duration) or 1)
@@ -210,7 +213,7 @@ function updateCooldown(progressRect)
     progressRect:setTooltip(progressRect.groupBaseTitle .. ': ' .. text .. 's')
   end
 
-  local stepDelay = (timeleft > 10000) and 250 or 50
+  local stepDelay = (timeleft > 10000) and 150 or 33
   removeEvent(progressRect.event)
   progressRect.event = scheduleEvent(function()
     if not progressRect or progressRect:isDestroyed() or not progressRect.callback then return end

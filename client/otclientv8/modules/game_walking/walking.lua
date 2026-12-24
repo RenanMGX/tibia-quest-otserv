@@ -36,9 +36,13 @@ function terminate()
   disconnect(LocalPlayer, {
     onPositionChange = onPositionChange,
     onWalk = onWalk,
-    onWalkFinish = onWalkFinish
+    onWalkFinish = onWalkFinish,
+    onCancelWalk = onCancelWalk
   })
   removeEvent(autoWalkEvent)
+  autoWalkEvent = nil
+  removeEvent(walkEvent)
+  walkEvent = nil
   stopSmartWalk()
   unbindKeys()
   disableWSAD()
@@ -207,25 +211,27 @@ function changeWalkDir(dir, pop)
 end
 
 function smartWalk(dir, ticks)
-  walkEvent = scheduleEvent(function() 
+  removeEvent(walkEvent)
+  walkEvent = scheduleEvent(function()
+    walkEvent = nil
     if g_keyboard.getModifiers() == KeyboardNoModifier then
       local direction = smartWalkDir or dir
       walk(direction, ticks)
       return true
     end
     return false
-  end, 20)
+  end, 10)
 end
 
 function canChangeFloorDown(pos)
   pos.z = pos.z + 1
-  toTile = g_map.getTile(pos)
+  local toTile = g_map.getTile(pos)
   return toTile and toTile:hasElevation(3)
 end
 
 function canChangeFloorUp(pos)
   pos.z = pos.z - 1
-  toTile = g_map.getTile(pos)
+  local toTile = g_map.getTile(pos)
   return toTile and toTile:isWalkable()
 end
 

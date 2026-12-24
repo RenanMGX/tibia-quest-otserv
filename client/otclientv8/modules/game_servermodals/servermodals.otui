@@ -517,10 +517,10 @@ ServerModalsWindow < MainWindow
     id: listScroll
     anchors.top: tabSep.bottom
     anchors.left: parent.left
-    anchors.right: listScrollBar.left
+    anchors.right: parent.right
     anchors.bottom: bottomSep.top
     margin-top: 6
-    margin-right: 5
+    margin-right: 17
     margin-bottom: 6
     background-color: #111317
     border: 1 #2d3138

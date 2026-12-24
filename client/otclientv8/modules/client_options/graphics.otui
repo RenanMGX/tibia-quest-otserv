@@ -16,7 +16,7 @@ OptionPanel
   OptionCheckBox
     id: vsync
     !text: tr('Enable vertical synchronization')
-    !tooltip: tr('Limits FPS (usually to 60)')
+    !tooltip: tr('Synchronizes FPS with monitor refresh rate (disable for 60+ FPS)')
 
   OptionCheckBox
     id: showFps
@@ -34,6 +34,7 @@ OptionPanel
   OptionCheckBox
     id: antialiasing
     !text: tr('Antialiasing')
+    !tooltip: tr('Smooth viewport scaling (combine with HD Sharpness shader to avoid pixel blur)')
 
   Label
     margin-top: 12
@@ -65,7 +66,7 @@ OptionPanel
     @onSetup: |
       local value = modules.client_options.getOption('backgroundFrameRate')
       local text = value
-      if value <= 0 or value >= 201 then
+      if value <= 0 or value >= 241 then
         text = 'max'
       end
       self:setText(tr('Game framerate limit: %s', text))
@@ -74,7 +75,7 @@ OptionPanel
     id: backgroundFrameRate
     margin-top: 3
     minimum: 10
-    maximum: 201
+    maximum: 241
 
   Label
     id: ambientLightLabel
@@ -90,11 +91,56 @@ OptionPanel
     maximum: 100
   
   Label
+    margin-top: 8
+    id: mapShaderLabel
+    !text: tr('Map post-processing shader')
+
+  ComboBox
+    id: mapShader
+    margin-top: 3
+    margin-right: 2
+    margin-left: 2
+    @onOptionChange: |
+      if self.settingUp then return end
+      local opt = self:getCurrentOption()
+      modules.client_options.setOption(self:getId(), (opt and opt.data) or 'map_default')
+    @onSetup: |
+      self.settingUp = true
+      self:addOption(tr('None (Original)'), 'map_default')
+      self:addOption(tr('HD Sharpness (Pixel Art)'), 'map_crisp_hd')
+      self:addOption(tr('Bloom + Dynamic Light'), 'map_atmospheric_bloom')
+      self:addOption(tr('Animated Water + Bloom'), 'map_water_caustics')
+      self:addOption(tr('Night Atmosphere'), 'map_night_atmosphere')
+      self.settingUp = false
+
+  Label
+    margin-top: 6
+    id: outfitShaderLabel
+    !text: tr('Character visual shader')
+
+  ComboBox
+    id: outfitShader
+    margin-top: 3
+    margin-right: 2
+    margin-left: 2
+    @onOptionChange: |
+      if self.settingUp then return end
+      local opt = self:getCurrentOption()
+      modules.client_options.setOption(self:getId(), (opt and opt.data) or 'outfit_default')
+    @onSetup: |
+      self.settingUp = true
+      self:addOption(tr('None (Original)'), 'outfit_default')
+      self:addOption(tr('Solar Gold Glow'), 'outfit_solar_gold')
+      self:addOption(tr('Arcane Pulse'), 'outfit_arcane_pulse')
+      self:addOption(tr('Rainbow'), 'outfit_rainbow')
+      self.settingUp = false
+
+  Label
     id: tips
-    margin-top: 20
+    margin-top: 8
     text-auto-resize: true
     text-align: left
     text-wrap: true
-    !text: tr("If you have FPS issues:\n- Use OpenGL version (_gl)\n- Disable vertical synchronization\n- Set higher optimization level\n- Lower screen resolution\nOr report it on forum: http://otclient.net")
+    !text: tr('Tip: Disable VSync for 60+ FPS. HD Sharpness keeps pixel art crisp with Antialiasing enabled.')
     $mobile:
       visible: false

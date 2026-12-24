@@ -20,9 +20,6 @@ SpellProgressRect < UIProgressRect
   font: verdana-11px-rounded
   color: #f8fafc
 
-GroupCooldownParticles < UIParticles
-  effect: groupcooldown-effect
-
 MiniWindow
   id: cooldownWindow
   !text: tr('Spell Cooldowns')

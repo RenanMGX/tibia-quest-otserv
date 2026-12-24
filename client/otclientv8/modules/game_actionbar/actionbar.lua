@@ -1635,8 +1635,13 @@ function onSpellGroupCooldown(groupId, duration)
 end
 
 function startCooldown(action, duration)
+  if not action or action:isDestroyed() then return end
   if type(action.cooldownTill) == 'number' and action.cooldownTill > g_clock.millis() + duration then
     return -- already has cooldown with greater duration
+  end
+  if action.cooldownEvent then
+    removeEvent(action.cooldownEvent)
+    action.cooldownEvent = nil
   end
   action.cooldownStart = g_clock.millis()
   action.cooldownTill = g_clock.millis() + duration
@@ -1664,10 +1669,10 @@ function updateCooldown(action)
 
   local retry
   if timeleft > 60000 then
-    retry = math.min(math.floor(timeleft * 0.1), 60 * 1000) -- max 1min
-    retry = math.max(retry, 100) -- min 100
+    retry = math.min(math.floor(timeleft * 0.05), 1000)
+    retry = math.max(retry, 100)
   elseif timeleft > 1000 then
-    retry = 100
+    retry = 50
   else
     retry = 30
   end

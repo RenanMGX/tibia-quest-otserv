@@ -1,6 +1,6 @@
 local defaultOptions = {
   layout = DEFAULT_LAYOUT, -- set in init.lua
-  vsync = true,
+  vsync = false,
   showFps = true,
   showPing = true,
   fullscreen = false,
@@ -20,16 +20,16 @@ local defaultOptions = {
   rightPanels = 1,
   leftPanels = g_app.isMobile() and 1 or 2,
   containerPanel = 8,
-  backgroundFrameRate = 60,
+  backgroundFrameRate = 144,
   enableAudio = true,
   enableMusicSound = false,
   musicSoundVolume = 100,
   botSoundVolume = 100,
-  enableLights = false,
-  floorFading = 500,
+  enableLights = true,
+  floorFading = 350,
   crosshair = 2,
-  ambientLight = 100,
-  optimizationLevel = 1,
+  ambientLight = 58,
+  optimizationLevel = 2,
   displayNames = true,
   displayHealth = true,
   displayMana = true,
@@ -40,15 +40,15 @@ local defaultOptions = {
   topHealtManaBar = true,
   displayText = true,
   dontStretchShrink = false,
-  turnDelay = 30,
-  hotkeyDelay = 30,
+  turnDelay = 20,
+  hotkeyDelay = 15,
     
   wsadWalking = false,
-  walkFirstStepDelay = 200,
-  walkTurnDelay = 100,
-  walkStairsDelay = 50,
-  walkTeleportDelay = 200,
-  walkCtrlTurnDelay = 150,
+  walkFirstStepDelay = 110,
+  walkTurnDelay = 60,
+  walkStairsDelay = 30,
+  walkTeleportDelay = 120,
+  walkCtrlTurnDelay = 100,
 
   topBar = true,
 
@@ -66,7 +66,9 @@ local defaultOptions = {
 
   profile = 1,
   
-  antialiasing = true
+  antialiasing = true,
+  mapShader = 'map_crisp_hd',
+  outfitShader = 'outfit_default'
 }
 
 local optionsWindow
@@ -283,7 +285,7 @@ function setOption(key, value, force)
     modules.game_healthinfo.manaCircleFront:setVisible(value)
   elseif key == 'backgroundFrameRate' then
     local text, v = value, value
-    if value <= 0 or value >= 201 then text = 'max' v = 0 end
+    if value <= 0 or value >= 241 then text = 'max' v = 0 end
     graphicsPanel:getChildById('backgroundFrameRateLabel'):setText(tr('Game framerate limit: %s', text))
     g_app.setMaxFps(v)
   elseif key == 'enableLights' then
@@ -350,6 +352,14 @@ function setOption(key, value, force)
     generalPanel:getChildById('walkCtrlTurnDelayLabel'):setText(tr('Walk delay after ctrl turn: %s ms', value))  
   elseif key == "antialiasing" then
     g_app.setSmooth(value)
+  elseif key == "mapShader" then
+    if modules.game_shaders and modules.game_shaders.applyMapShader then
+      modules.game_shaders.applyMapShader(value)
+    end
+  elseif key == "outfitShader" then
+    if modules.game_shaders and modules.game_shaders.applyLocalPlayerShader then
+      modules.game_shaders.applyLocalPlayerShader(value)
+    end
   end
 
   -- change value for keybind updates
@@ -362,7 +372,11 @@ function setOption(key, value, force)
         widget:setValue(value)
       elseif widget:getStyle().__class == 'UIComboBox' then
         if type(value) == "string" then
-          widget:setCurrentOption(value, true)
+          if widget:isOption(value) then
+            widget:setCurrentOption(value, true)
+          else
+            widget:setCurrentOptionByData(value, true)
+          end
           break
         end
         if value == nil or value < 1 then 
