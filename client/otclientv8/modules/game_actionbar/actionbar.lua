@@ -661,6 +661,9 @@ function online()
   load()
   applyDefaultActionBar()
 
+  -- onGameStart and module startup can both reach this function
+  destroyActionBars()
+
   -- create actionbars
   createActionBars()
 
