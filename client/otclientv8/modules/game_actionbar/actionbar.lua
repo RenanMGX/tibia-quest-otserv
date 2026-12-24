@@ -639,12 +639,17 @@ function offline()
 
   -- save settings to json
   save()
+  settingsFile = ""
 
   -- destroy windows
   destroyAssignWindows()
   cachedSettings = nil
   if mouseGrabberWidget and not mouseGrabberWidget:isDestroyed() then
-    if mouseGrabberWidget:isGrabbed() then
+    if mouseGrabberWidget.isGrabbed then
+      if mouseGrabberWidget:isGrabbed() then
+        mouseGrabberWidget:ungrabMouse()
+      end
+    elseif g_ui and g_ui.isMouseGrabbed and g_ui.isMouseGrabbed() then
       mouseGrabberWidget:ungrabMouse()
     end
     mouseGrabberWidget:setVisible(false)
@@ -1682,6 +1687,10 @@ function updateCooldown(action)
 end
 
 function save()
+  if type(settingsFile) ~= "string" or settingsFile == "" then
+    return
+  end
+
   local status, result = pcall(function() return json.encode(settings, 2) end)
   if not status then
       return g_logger.error(
@@ -1698,6 +1707,11 @@ function save()
 end
 
 function load()
+  if type(settingsFile) ~= "string" or settingsFile == "" then
+    settings = {}
+    return
+  end
+
   if g_resources.fileExists(settingsFile) then
       local status, result = pcall(function()
           return json.decode(g_resources.readFileContents(settingsFile))
