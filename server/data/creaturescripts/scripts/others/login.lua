@@ -55,6 +55,7 @@ local events = {
 	'TaskSystemModal',
 	'TaskSystemOpcode',
 	'TaskSystemLogout',
+	'TaskSystemDeath',
 	'ProgressionKill',
 	'ProgressionModal',
 	'ProgressionOpcode',

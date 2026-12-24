@@ -39211,9 +39211,15 @@
 		<attribute key="description" value="Basic training bow. Effective only against Training Monks." />
 	</item>
 	<item id="32128" article="a" name="training rod">
-		<attribute key="charges" value="50" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="slotType" value="hand" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="energy" />
+		<attribute key="attack" value="0" />
+		<attribute key="charges" value="3600" />
 		<attribute key="showcharges" value="1" />
 		<attribute key="weight" value="1000" />
+		<attribute key="description" value="Basic training rod for Magic Level. Effective only against Training Monks." />
 	</item>
 	<item id="32129" article="a" name="training wand">
 		<attribute key="weight" value="1000" />

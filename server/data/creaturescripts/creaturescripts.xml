@@ -225,6 +225,7 @@
 	<event type="logout" name="skillPoints_logout" script="sp.lua" />
 	<event type="extendedopcode" name="TaskSystemOpcode" script="others/tasksystem.lua" />
 	<event type="logout" name="TaskSystemLogout" script="others/tasksystem.lua" />
+	<event type="death" name="TaskSystemDeath" script="others/tasksystem.lua" />
 	<event type="kill" name="ProgressionKill" script="others/progression.lua" />
 	<event type="modalwindow" name="ProgressionModal" script="others/progression.lua" />
 	<event type="extendedopcode" name="ProgressionOpcode" script="others/progression.lua" />

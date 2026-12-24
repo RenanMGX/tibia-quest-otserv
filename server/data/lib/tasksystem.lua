@@ -15,6 +15,12 @@ TaskSystem.config = {
 		taskPoints = 78200,
 		bossPoints = 78201,
 		bossCooldown = 78202,
+		arenaIn = 78203,
+		arenaSlot = 78204,
+		returnX = 78205,
+		returnY = 78206,
+		returnZ = 78207,
+		arenaDeadline = 78208,
 		progressBase = 78210,       -- IDs 1..20 -> 78211..78230
 		completionsBase = 78240,    -- IDs 1..20 -> 78241..78260
 		progressBaseHigh = 79080,   -- IDs 21..40 -> 79101..79120
@@ -76,8 +82,44 @@ TaskSystem.config = {
 	}
 }
 
+TaskSystem.ARENA_CONFIG = {
+	originX = 28700,
+	originY = 28100,
+	z = 7,
+	spacing = 60,
+	cols = 10,
+	slots = 100,
+	maxRadius = 10,
+	durationSec = 300,
+	wallH = 1025,
+	wallV = 1026
+}
+
+TaskSystem.ARENA_ARCHETYPES = {
+	knight = {
+		radius = 7,
+		ground = 431,
+		accentGround = 424,
+		pillars = {}
+	},
+	paladin = {
+		radius = 9,
+		ground = 414,
+		accentGround = 406,
+		pillars = { {-5, -5}, {5, -5}, {-5, 5}, {5, 5} }
+	},
+	mage = {
+		radius = 9,
+		ground = 407,
+		accentGround = 406,
+		pillars = { {-5, -5}, {5, -5}, {-5, 5}, {5, 5} }
+	}
+}
+
 TaskSystem.clientUsers = TaskSystem.clientUsers or {}
 TaskSystem.lastKillMonsterId = TaskSystem.lastKillMonsterId or {}
+TaskSystem.activeArenas = TaskSystem.activeArenas or {}
+TaskSystem.activeBosses = TaskSystem.activeBosses or {}
 TaskSystem.creatureIndex = {}
 
 for i = 1, #TaskSystem.config.tasks do
@@ -324,6 +366,252 @@ function TaskSystem.claimTask(player, taskId)
 	return true, string.format("'%s' resgatada! +%d XP e +%d gp no banco.", task.name, rew.exp, rew.money)
 end
 
+local function getArenaSlotOrigin(slotIdx)
+	local cfg = TaskSystem.ARENA_CONFIG
+	local idx0 = slotIdx - 1
+	local col = idx0 % cfg.cols
+	local row = math.floor(idx0 / cfg.cols)
+	return Position(cfg.originX + col * cfg.spacing, cfg.originY + row * cfg.spacing, cfg.z)
+end
+
+local function getArenaSlotFromPos(pos)
+	if not pos then
+		return nil
+	end
+	local cfg = TaskSystem.ARENA_CONFIG
+	if pos.z ~= cfg.z then
+		return nil
+	end
+	local relX = pos.x - cfg.originX
+	local relY = pos.y - cfg.originY
+	if relX < -cfg.maxRadius or relY < -cfg.maxRadius then
+		return nil
+	end
+	local col = math.floor((relX + math.floor(cfg.spacing / 2)) / cfg.spacing)
+	local row = math.floor((relY + math.floor(cfg.spacing / 2)) / cfg.spacing)
+	if col < 0 or col >= cfg.cols or row < 0 or row >= math.ceil(cfg.slots / cfg.cols) then
+		return nil
+	end
+	local cx = cfg.originX + col * cfg.spacing
+	local cy = cfg.originY + row * cfg.spacing
+	if math.abs(pos.x - cx) <= cfg.maxRadius and math.abs(pos.y - cy) <= cfg.maxRadius then
+		return row * cfg.cols + col + 1
+	end
+	return nil
+end
+
+local function isPositionInArenaRegion(pos)
+	return getArenaSlotFromPos(pos) ~= nil
+end
+
+function TaskSystem.isArenaStaff(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	local group = player:getGroup()
+	if group and (group:getAccess() or group:getId() >= 4) then
+		return true
+	end
+	if StaffRoles and StaffRoles.hasRole and StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
+		return true
+	end
+	return false
+end
+
+local function getSafeTemplePos(player)
+	local town = player and player.getTown and player:getTown()
+	local tPos = town and town.getTemplePosition and town:getTemplePosition()
+	if tPos and tPos.x and tPos.x > 0 then
+		return tPos
+	end
+	return Position(32369, 32241, 7)
+end
+
+local function getSavedReturnPos(player)
+	local st = TaskSystem.config.storages
+	local rx = player:getStorageValue(st.returnX)
+	local ry = player:getStorageValue(st.returnY)
+	local rz = player:getStorageValue(st.returnZ)
+	if rx > 0 and ry > 0 and rz >= 0 then
+		local p = Position(rx, ry, rz)
+		if not isPositionInArenaRegion(p) and Tile(p) then
+			return p
+		end
+	end
+	return getSafeTemplePos(player)
+end
+
+local function clearSavedReturnPos(player)
+	local st = TaskSystem.config.storages
+	player:setStorageValue(st.returnX, -1)
+	player:setStorageValue(st.returnY, -1)
+	player:setStorageValue(st.returnZ, -1)
+end
+
+local function cleanArenaSlotContents(slotIdx)
+	local origin = getArenaSlotOrigin(slotIdx)
+	local maxR = TaskSystem.ARENA_CONFIG.maxRadius
+	for dx = -maxR, maxR do
+		for dy = -maxR, maxR do
+			local tile = Tile(Position(origin.x + dx, origin.y + dy, origin.z))
+			if tile then
+				local creatures = tile:getCreatures()
+				if creatures then
+					for i = 1, #creatures do
+						local creature = creatures[i]
+						if creature and creature:isMonster() then
+							creature:remove()
+						end
+					end
+				end
+				local items = tile:getItems()
+				if items then
+					for i = 1, #items do
+						local item = items[i]
+						if item then
+							item:remove()
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
+local function buildArenaSlot(slotIdx, archetype)
+	local origin = getArenaSlotOrigin(slotIdx)
+	local maxR = TaskSystem.ARENA_CONFIG.maxRadius
+	cleanArenaSlotContents(slotIdx)
+
+	for dx = -maxR, maxR do
+		for dy = -maxR, maxR do
+			local pos = Position(origin.x + dx, origin.y + dy, origin.z)
+			local tile = Tile(pos) or Game.createTile(pos, true)
+			if tile then
+				local desiredGround = archetype.ground
+				if math.abs(dx) <= 2 and math.abs(dy) <= 2 then
+					desiredGround = archetype.accentGround
+				end
+				local ground = tile:getGround()
+				if ground and ground:getId() ~= desiredGround then
+					ground:remove()
+					ground = nil
+				end
+				if not ground and math.abs(dx) <= archetype.radius and math.abs(dy) <= archetype.radius then
+					tile:addItem(desiredGround, 1, FLAG_NOLIMIT)
+				end
+				if math.abs(dx) <= archetype.radius and math.abs(dy) <= archetype.radius then
+					if dx == -archetype.radius or dx == archetype.radius then
+						tile:addItem(TaskSystem.ARENA_CONFIG.wallV, 1, FLAG_NOLIMIT)
+					elseif dy == -archetype.radius or dy == archetype.radius then
+						tile:addItem(TaskSystem.ARENA_CONFIG.wallH, 1, FLAG_NOLIMIT)
+					end
+				end
+			end
+		end
+	end
+
+	for _, pOff in ipairs(archetype.pillars) do
+		local tile = Tile(Position(origin.x + pOff[1], origin.y + pOff[2], origin.z))
+		if tile then
+			tile:addItem(1515, 1, FLAG_NOLIMIT)
+		end
+	end
+	return origin
+end
+
+local function releaseArenaSlot(slotIdx)
+	local info = TaskSystem.activeArenas[slotIdx]
+	if info then
+		TaskSystem.activeArenas[slotIdx] = nil
+		TaskSystem.activeBosses[info.bossId] = nil
+	end
+	cleanArenaSlotContents(slotIdx)
+end
+
+local function releaseArenasOwnedBy(guid)
+	for slotIdx, info in pairs(TaskSystem.activeArenas) do
+		if info.ownerGuid == guid then
+			releaseArenaSlot(slotIdx)
+		end
+	end
+end
+
+local function isArenaSlotBusy(slotIdx)
+	local info = TaskSystem.activeArenas[slotIdx]
+	if not info then
+		return false
+	end
+	if info.deadline and os.time() > info.deadline then
+		releaseArenaSlot(slotIdx)
+		return false
+	end
+	return true
+end
+
+local function allocateArenaSlot()
+	for slotIdx = 1, TaskSystem.ARENA_CONFIG.slots do
+		if not isArenaSlotBusy(slotIdx) then
+			return slotIdx
+		end
+	end
+	return nil
+end
+
+local function getArenaArchetype(vocId)
+	if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 then
+		return TaskSystem.ARENA_ARCHETYPES.knight
+	end
+	if vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16 then
+		return TaskSystem.ARENA_ARCHETYPES.paladin
+	end
+	return TaskSystem.ARENA_ARCHETYPES.mage
+end
+
+local function teleportPlayerAfterVictory(playerId, slotIdx)
+	local player = Player(playerId)
+	if player then
+		local dest = getSavedReturnPos(player)
+		clearSavedReturnPos(player)
+		player:setStorageValue(TaskSystem.config.storages.arenaIn, -1)
+		player:setStorageValue(TaskSystem.config.storages.arenaSlot, -1)
+		player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		player:teleportTo(dest)
+		dest:sendMagicEffect(CONST_ME_HOLYAREA)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Task Boss] Boss derrotado! Voce retornou ao ponto de origem.")
+	end
+	releaseArenaSlot(slotIdx)
+end
+
+local function handleArenaTimeout(slotIdx)
+	local info = TaskSystem.activeArenas[slotIdx]
+	if not info then
+		return
+	end
+	local owner = nil
+	for _, online in ipairs(Game.getPlayers()) do
+		if online:getGuid() == info.ownerGuid then
+			owner = online
+			break
+		end
+	end
+	releaseArenaSlot(slotIdx)
+	if owner then
+		local st = TaskSystem.config.storages
+		owner:setStorageValue(st.arenaIn, -1)
+		owner:setStorageValue(st.arenaSlot, -1)
+		clearSavedReturnPos(owner)
+		if TaskSystem.isArenaStaff(owner) then
+			owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Task Boss - Staff] Tempo esgotado; a instancia foi limpa sem teleportar.")
+			return
+		end
+		local temple = getSafeTemplePos(owner)
+		owner:teleportTo(temple)
+		temple:sendMagicEffect(CONST_ME_POFF)
+		owner:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Task Boss] Tempo esgotado na arena. Voce foi enviado ao templo.")
+	end
+end
+
 function TaskSystem.summonBoss(player, taskId)
 	local task = TaskSystem.getTaskById(taskId)
 	if not task then
@@ -350,19 +638,67 @@ function TaskSystem.summonBoss(player, taskId)
 		return false, string.format("Aguarde %d segundo(s) antes de invocar outro boss.", cooldown)
 	end
 
-	local boss = Game.createMonster(task.boss, pos, true, false)
-	if not boss then
-		return false, "Sem espaço livre ao redor para invocar o boss. Tente em uma área mais aberta."
+	local st = TaskSystem.config.storages
+	if player:getStorageValue(st.arenaIn) == 1 or isPositionInArenaRegion(pos) then
+		return false, "Voce ja esta dentro de uma arena de boss da task."
 	end
+	if player:isPzLocked() then
+		return false, "Aguarde seu PZ Lock encerrar antes de entrar na arena."
+	end
+	if not MonsterType(task.boss) then
+		return false, "O boss desta task nao esta registrado no servidor."
+	end
+
+	local guid = player:getGuid()
+	releaseArenasOwnedBy(guid)
+	local slotIdx = allocateArenaSlot()
+	if not slotIdx then
+		return false, "Todas as arenas de boss estao ocupadas. Tente novamente em instantes."
+	end
+
+	local archetype = getArenaArchetype(player:getVocation():getId())
+	local origin = buildArenaSlot(slotIdx, archetype)
+	if not origin then
+		releaseArenaSlot(slotIdx)
+		return false, "Nao foi possivel preparar a arena instanciada."
+	end
+
+	local playerSpawn = Position(origin.x, origin.y + archetype.radius - 2, origin.z)
+	local bossSpawn = Position(origin.x, origin.y - archetype.radius + 3, origin.z)
+	local boss = Game.createMonster(task.boss, bossSpawn, true, false)
+	if not boss then
+		releaseArenaSlot(slotIdx)
+		return false, "Falha ao invocar o boss nesta arena."
+	end
+
+	local now = os.time()
+	local deadline = now + TaskSystem.ARENA_CONFIG.durationSec
+	local bossId = boss:getId()
+	player:setStorageValue(st.returnX, pos.x)
+	player:setStorageValue(st.returnY, pos.y)
+	player:setStorageValue(st.returnZ, pos.z)
+	player:setStorageValue(st.arenaIn, 1)
+	player:setStorageValue(st.arenaSlot, slotIdx)
+	player:setStorageValue(st.arenaDeadline, deadline)
+	TaskSystem.activeArenas[slotIdx] = {
+		ownerGuid = guid,
+		ownerId = player:getId(),
+		bossId = bossId,
+		deadline = deadline
+	}
+	TaskSystem.activeBosses[bossId] = slotIdx
+	addEvent(handleArenaTimeout, TaskSystem.ARENA_CONFIG.durationSec * 1000, slotIdx)
 
 	TaskSystem.addBossPoints(player, -1)
 	player:setStorageValue(TaskSystem.config.storages.bossCooldown, os.time() + TaskSystem.config.bossCooldownSeconds)
-	boss:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	bossSpawn:sendMagicEffect(CONST_ME_TELEPORT)
 	pos:sendMagicEffect(CONST_ME_MORTAREA)
+	player:teleportTo(playerSpawn)
+	playerSpawn:sendMagicEffect(CONST_ME_HOLYAREA)
 
 	local msg = string.format("[Task Boss] %s apareceu! (-1 Boss Point | Restantes: %d).", task.boss, TaskSystem.getBossPoints(player))
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, msg)
-	return true, string.format("Boss %s invocado!", task.boss)
+	return true, string.format("Boss %s invocado em arena solo!", task.boss)
 end
 
 function TaskSystem.canCreditKill(player, target)
@@ -399,6 +735,25 @@ function TaskSystem.canCreditKill(player, target)
 		end
 	end
 	return false
+end
+
+function TaskSystem.onKill(player, target)
+	TaskSystem.handleKill(player, target)
+	if not player or not target or not target:isMonster() then
+		return
+	end
+	local slotIdx = TaskSystem.activeBosses[target:getId()]
+	if not slotIdx then
+		return
+	end
+	local info = TaskSystem.activeArenas[slotIdx]
+	if not info or info.ownerGuid ~= player:getGuid() then
+		return
+	end
+	TaskSystem.activeBosses[target:getId()] = nil
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
+		"[Task Boss] Boss derrotado! Voce tem 5 segundos para recolher o loot antes do retorno.")
+	addEvent(teleportPlayerAfterVictory, 5000, player:getId(), slotIdx)
 end
 
 function TaskSystem.handleKill(player, target)
@@ -576,8 +931,36 @@ function TaskSystem.onLogout(player)
 		local pid = player:getId()
 		TaskSystem.clientUsers[pid] = nil
 		TaskSystem.lastKillMonsterId[pid] = nil
+		local st = TaskSystem.config.storages
+		local inside = player:getStorageValue(st.arenaIn) == 1 or isPositionInArenaRegion(player:getPosition())
+		if inside then
+			local returnPos = getSavedReturnPos(player)
+			releaseArenasOwnedBy(player:getGuid())
+			player:setStorageValue(st.arenaIn, -1)
+			player:setStorageValue(st.arenaSlot, -1)
+			player:setStorageValue(st.arenaDeadline, -1)
+			clearSavedReturnPos(player)
+			if not TaskSystem.isArenaStaff(player) then
+				player:teleportTo(returnPos)
+			end
+		end
 	end
 	return true
+end
+
+function TaskSystem.onDeath(player)
+	if not player then
+		return
+	end
+	local st = TaskSystem.config.storages
+	local inside = player:getStorageValue(st.arenaIn) == 1 or isPositionInArenaRegion(player:getPosition())
+	if inside then
+		releaseArenasOwnedBy(player:getGuid())
+		player:setStorageValue(st.arenaIn, -1)
+		player:setStorageValue(st.arenaSlot, -1)
+		player:setStorageValue(st.arenaDeadline, -1)
+		clearSavedReturnPos(player)
+	end
 end
 
 function TaskSystem.openWindow(player)

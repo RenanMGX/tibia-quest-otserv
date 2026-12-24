@@ -172,6 +172,7 @@
 	<talkaction words="!daily" separator=" " level="player" script="dailyreward.lua" description="Abre a janela de Recompensa Diária / Streak (ou use !daily claim, !daily status e !daily list)." />
 	<talkaction words="!confirmar" separator=" " level="player" script="reward_confirm.lua" description="Confirma e resgata uma recompensa pendente usando o código informado (!confirmar código)." />
 	<talkaction words="!resgatar" separator=" " level="player" script="reward_confirm.lua" description="Confirma e resgata uma recompensa pendente usando o código informado (!resgatar código)." />
+	<talkaction words="!clearreward" level="player" script="clearreward.lua" description="Limpa todas as bolsas da Reward Chest." />
 	<talkaction words="!task" separator=" " level="player" script="tasksystem.lua" description="Abre a janela do Task System com contador na tela (ou use !task status, !task claim, !task boss e !task cancel)." />
 	<talkaction words="!lfg" separator=" " level="player" script="partyfinder.lua" description="Abre o painel do Party Finder / LFG para anunciar ou encontrar grupos por vocação, nível e Shared XP." />
 	<talkaction words="!party" separator=" " level="player" script="partyfinder.lua" description="Atalho para o painel do Party Finder / LFG (!lfg)." />

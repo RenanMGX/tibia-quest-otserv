@@ -40,6 +40,29 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-24-task-arena-training-reward-chest',
+			'date' => '2026-12-24',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Arenas Solo de Task, Treino por Vocação e Reward Chest Seguro',
+			'summary' => 'Os bosses das Tasks agora usam arenas instanciadas exclusivas por jogador, com retorno automático, timeout e limpeza em morte/logout. Itens de treino passaram a respeitar a linhagem das vocações tradicionais e das 8 Super Classes, e o Reward Chest ganhou novas cópias e limpeza segura por confirmação.',
+			'sprites' => array(
+				array('id' => 21584, 'label' => 'Reward Chest'),
+				array('id' => 32124, 'label' => 'Treino Melee'),
+				array('id' => 36069, 'label' => 'Treino Distance'),
+				array('id' => 36070, 'label' => 'Treino Magic'),
+			),
+			'highlights' => array(
+				'Arena Solo de Task: ao enfrentar o boss, o personagem é teleportado para uma instância exclusiva, com layout amplo para Knights e espaço de kiting para Paladins/Mages; morte, logout ou timeout limpam o boss e retornam o jogador ao templo ou posição de origem.',
+				'Treino por Vocação: Sword/Axe/Club para Knights, Distance para Paladins, Wand/Rod mágico para Mages e Fist/Shield/Fishing universais, respeitando todas as 8 Super Classes.',
+				'Reward Chest: cópias em Thais, Carlin e Darashia, além do comando simples !clearreward para limpar todas as bolsas da Reward Chest.',
+			),
+			'links' => array(
+				array('label' => 'Guia de Tasks', 'href' => '?subtopic=tasks'),
+				array('label' => 'Histórico de atualizações', 'href' => '?subtopic=updates'),
+			),
+		),
+		array(
 			'id' => '2026-12-24-mapa-interativo-qol-client',
 			'date' => '2026-12-24',
 			'category' => 'sistema',
