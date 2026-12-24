@@ -2278,7 +2278,7 @@
 	</item>
 	<item id="2191" article="a" name="wand of dragonbreath">
 		<attribute key="description" value="Legends say that this wand holds the soul of a young dragon." />
-		<attribute key="weight" value="2100" />
+		<attribute key="weight" value="2300" />
 		<attribute key="weaponType" value="wand" />
 		<attribute key="shootType" value="fire" />
 		<attribute key="range" value="3" />
@@ -2298,6 +2298,7 @@
 		<attribute key="slotType" value="feet" />
 		<attribute key="speed" value="40" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2196" article="a" name="broken amulet">
 		<attribute key="weight" value="420" />
@@ -2857,6 +2858,7 @@
 		<attribute key="magiclevelpoints" value="1" />
 		<attribute key="slotType" value="head" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="2324" article="a" name="witchesbroom">
 		<attribute key="description" value="Don't use it without flying license. Not suitable for minors." />
@@ -3328,7 +3330,7 @@
 	<item id="2411" article="a" name="poison dagger">
 		<attribute key="weight" value="880" />
 		<attribute key="defense" value="8" />
-		<attribute key="attack" value="18" />
+		<attribute key="attack" value="16" />
 		<attribute key="elementEarth" value="2" />
 		<attribute key="weaponType" value="sword" />
 	</item>
@@ -3345,6 +3347,7 @@
 		<attribute key="attack" value="26" />
 		<attribute key="weaponType" value="sword" />
 		<attribute key="slotType" value="two-handed" />
+		<attribute key="imbuingSlots" value="3" />
 	</item>
 	<item id="2414" article="a" name="dragon lance">
 		<attribute key="description" value="The extraordinary sharp blade penetrates every armor." />
@@ -3679,7 +3682,7 @@
 		<attribute key="weight" value="4200" />
 		<attribute key="armor" value="2" />
 		<attribute key="slotType" value="head" />
-		<attribute key="imbuingSlots" value="1" />
+		<attribute key="imbuingSlots" value="0" />
 	</item>
 	<item id="2459" article="an" name="iron helmet">
 		<attribute key="weight" value="3000" />
@@ -3961,18 +3964,18 @@
 	</item>
 	<item id="2509" article="a" name="steel shield">
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="21" />
+		<attribute key="defense" value="28" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2510" article="a" name="plate shield">
 		<attribute key="weight" value="6500" />
-		<attribute key="defense" value="17" />
+		<attribute key="defense" value="23" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2511" article="a" name="brass shield">
 		<attribute key="weight" value="6000" />
-		<attribute key="defense" value="16" />
+		<attribute key="defense" value="21" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2512" article="a" name="wooden shield">
@@ -3982,176 +3985,176 @@
 	</item>
 	<item id="2513" article="a" name="battle shield">
 		<attribute key="weight" value="6200" />
-		<attribute key="defense" value="23" />
+		<attribute key="defense" value="30" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2514" article="a" name="mastermind shield">
 		<attribute key="description" value="It's an enchanted shield." />
 		<attribute key="weight" value="5700" />
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2515" article="a" name="guardian shield">
 		<attribute key="weight" value="5500" />
-		<attribute key="defense" value="30" />
+		<attribute key="defense" value="39" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2516" article="a" name="dragon shield">
 		<attribute key="weight" value="6000" />
-		<attribute key="defense" value="31" />
+		<attribute key="defense" value="41" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2517" article="a" name="shield of honour">
 		<attribute key="description" value="A mighty shield awarded by the gods of Tibia." />
 		<attribute key="weight" value="5400" />
-		<attribute key="defense" value="33" />
+		<attribute key="defense" value="43" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2518" article="a" name="bonelord shield">
 		<attribute key="weight" value="4700" />
-		<attribute key="defense" value="28" />
+		<attribute key="defense" value="37" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2519" article="a" name="crown shield">
 		<attribute key="weight" value="6200" />
-		<attribute key="defense" value="32" />
+		<attribute key="defense" value="42" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2520" article="a" name="demon shield">
 		<attribute key="description" value="This powerful shield seems to be as light as air." />
 		<attribute key="weight" value="2600" />
-		<attribute key="defense" value="35" />
+		<attribute key="defense" value="46" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2521" article="a" name="dark shield">
 		<attribute key="weight" value="5200" />
-		<attribute key="defense" value="25" />
+		<attribute key="defense" value="33" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2522" article="a" name="great shield">
 		<attribute key="description" value="The shield is made of dragon scales." />
 		<attribute key="weight" value="8400" />
-		<attribute key="defense" value="38" />
+		<attribute key="defense" value="50" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2523" article="a" name="blessed shield">
 		<attribute key="description" value="The shield grants divine protection." />
 		<attribute key="weight" value="6800" />
-		<attribute key="defense" value="40" />
+		<attribute key="defense" value="52" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2524" article="an" name="ornamented shield">
 		<attribute key="description" value="Many gems sparkle on the shield." />
 		<attribute key="weight" value="6700" />
-		<attribute key="defense" value="22" />
+		<attribute key="defense" value="29" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2525" article="a" name="dwarven shield">
 		<attribute key="weight" value="5500" />
-		<attribute key="defense" value="26" />
+		<attribute key="defense" value="34" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2526" article="a" name="studded shield">
 		<attribute key="weight" value="5800" />
-		<attribute key="defense" value="15" />
+		<attribute key="defense" value="20" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2527" article="a" name="rose shield">
 		<attribute key="weight" value="5200" />
-		<attribute key="defense" value="27" />
+		<attribute key="defense" value="36" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2528" article="a" name="tower shield">
 		<attribute key="weight" value="8200" />
-		<attribute key="defense" value="32" />
+		<attribute key="defense" value="42" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2529" article="a" name="black shield">
 		<attribute key="description" value="An unholy creature covers the shield." />
 		<attribute key="weight" value="4200" />
-		<attribute key="defense" value="18" />
+		<attribute key="defense" value="24" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2530" article="a" name="copper shield">
 		<attribute key="weight" value="6300" />
-		<attribute key="defense" value="19" />
+		<attribute key="defense" value="25" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2531" article="a" name="viking shield">
 		<attribute key="weight" value="6600" />
-		<attribute key="defense" value="22" />
+		<attribute key="defense" value="29" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2532" article="an" name="ancient shield">
 		<attribute key="weight" value="6100" />
-		<attribute key="defense" value="27" />
+		<attribute key="defense" value="36" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2533" article="a" name="griffin shield">
 		<attribute key="weight" value="5000" />
-		<attribute key="defense" value="29" />
+		<attribute key="defense" value="38" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2534" article="a" name="vampire shield">
 		<attribute key="description" value="Dark powers enchant this shield." />
 		<attribute key="weight" value="3800" />
-		<attribute key="defense" value="34" />
+		<attribute key="defense" value="45" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2535" article="a" name="castle shield">
 		<attribute key="weight" value="4900" />
-		<attribute key="defense" value="28" />
+		<attribute key="defense" value="37" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2536" article="a" name="medusa shield">
 		<attribute key="weight" value="5800" />
-		<attribute key="defense" value="33" />
+		<attribute key="defense" value="43" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2537" article="an" name="amazon shield">
 		<attribute key="weight" value="6200" />
-		<attribute key="defense" value="32" />
+		<attribute key="defense" value="42" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2538" article="an" name="eagle shield">
 		<attribute key="weight" value="6200" />
-		<attribute key="defense" value="32" />
+		<attribute key="defense" value="42" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2539" article="a" name="phoenix shield">
 		<attribute key="description" value="This shield feels warm to the touch." />
 		<attribute key="weight" value="3500" />
-		<attribute key="defense" value="34" />
+		<attribute key="defense" value="45" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2540" article="a" name="scarab shield">
 		<attribute key="weight" value="4700" />
-		<attribute key="defense" value="25" />
+		<attribute key="defense" value="33" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2541" article="a" name="bone shield">
 		<attribute key="weight" value="5500" />
-		<attribute key="defense" value="20" />
+		<attribute key="defense" value="26" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="2542" article="a" name="tempest shield">
 		<attribute key="weight" value="5100" />
-		<attribute key="defense" value="36" />
+		<attribute key="defense" value="47" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -4192,7 +4195,7 @@
 		<attribute key="maxHitChance" value="100" />
 	</item>
 	<item id="2547" article="a" name="power bolt">
-		<attribute key="weight" value="80" />
+		<attribute key="weight" value="90" />
 		<attribute key="slotType" value="ammo" />
 		<attribute key="attack" value="40" />
 		<attribute key="weaponType" value="ammunition" />
@@ -4429,19 +4432,23 @@
 		<attribute key="weight" value="1000" />
 		<attribute key="armor" value="2" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2642" name="sandals">
 		<attribute key="weight" value="600" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2643" name="leather boots">
 		<attribute key="weight" value="900" />
 		<attribute key="armor" value="1" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2644" name="bunnyslippers">
 		<attribute key="weight" value="600" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="2645" name="steel boots">
 		<attribute key="weight" value="2900" />
@@ -7369,18 +7376,18 @@
 	</item>
 	<item id="3973" article="a" name="tusk shield">
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="27" />
+		<attribute key="defense" value="36" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="3974" article="a" name="sentinel shield">
 		<attribute key="weight" value="4900" />
-		<attribute key="defense" value="22" />
+		<attribute key="defense" value="29" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="3975" article="a" name="salamander shield">
 		<attribute key="weight" value="5900" />
-		<attribute key="defense" value="26" />
+		<attribute key="defense" value="34" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="3976" article="a" name="worm">
@@ -10556,7 +10563,7 @@
 	</item>
 	<item id="6131" article="a" name="tortoise shield">
 		<attribute key="weight" value="5200" />
-		<attribute key="defense" value="26" />
+		<attribute key="defense" value="34" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="6132" name="pair of soft boots">
@@ -11168,7 +11175,7 @@
 	<item id="6391" article="a" name="nightmare shield">
 		<attribute key="description" value="It was crafted by the ancient order of the nightmare knights." />
 		<attribute key="weight" value="3200" />
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -11187,7 +11194,7 @@
 	<item id="6433" article="a" name="necromancer shield">
 		<attribute key="description" value="It is enchanted with unholy, necromantic powers." />
 		<attribute key="weight" value="3200" />
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -12405,7 +12412,7 @@
 	<item id="7366" article="a" name="viper star">
 		<attribute key="weight" value="200" />
 		<attribute key="attack" value="28" />
-		<attribute key="hitChance" value="80" />
+		<attribute key="hitChance" value="0" />
 		<attribute key="weaponType" value="distance" />
 		<attribute key="shootType" value="greenstar" />
 		<attribute key="maxHitChance" value="76" />
@@ -12693,6 +12700,7 @@
 		<attribute key="attack" value="41" />
 		<attribute key="weaponType" value="axe" />
 		<attribute key="extradef" value="-2" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="7413" article="a" name="titan axe">
 		<attribute key="weight" value="8100" />
@@ -12897,7 +12905,7 @@
 		<attribute key="weaponType" value="distance" />
 		<attribute key="ammoType" value="arrow" />
 		<attribute key="range" value="6" />
-		<attribute key="hitChance" value="5" />
+		<attribute key="hitChance" value="3" />
 		<attribute key="imbuingSlots" value="3" />
 	</item>
 	<item id="7439" article="a" name="berserk potion">
@@ -12999,6 +13007,7 @@
 		<attribute key="armor" value="2" />
 		<attribute key="slotType" value="feet" />
 		<attribute key="speed" value="-12" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="7458" article="a" name="fur cap">
 		<attribute key="description" value="It feels nice and warm on your ears." />
@@ -13015,7 +13024,7 @@
 	</item>
 	<item id="7460" article="a" name="norse shield">
 		<attribute key="weight" value="4100" />
-		<attribute key="defense" value="28" />
+		<attribute key="defense" value="37" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -14675,6 +14684,7 @@
 		<attribute key="slotType" value="feet" />
 		<attribute key="absorbPercentEarth" value="5" />
 		<attribute key="absorbPercentFire" value="-5" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="7887" article="a" name="terra amulet">
 		<attribute key="weight" value="500" />
@@ -14718,6 +14728,7 @@
 		<attribute key="absorbPercentFire" value="5" />
 		<attribute key="absorbPercentIce" value="-5" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="7892" name="glacier shoes">
 		<attribute key="weight" value="750" />
@@ -14725,6 +14736,7 @@
 		<attribute key="slotType" value="feet" />
 		<attribute key="absorbPercentIce" value="5" />
 		<attribute key="absorbPercentEnergy" value="-5" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="7893" name="lightning boots">
 		<attribute key="weight" value="750" />
@@ -14732,6 +14744,7 @@
 		<attribute key="absorbPercentEnergy" value="5" />
 		<attribute key="absorbPercentEarth" value="-5" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="7894" name="magma legs">
 		<attribute key="weight" value="1900" />
@@ -14827,7 +14840,9 @@
 		<attribute key="weight" value="10" />
 	</item>
 	<item fromid="7911" toid="7918" article="a" name="mysterious machine" />
-	<item id="7919" article="an" name="armillary sphere" />
+	<item id="7919" article="an" name="armillary sphere">
+		<attribute key="weight" value="8000" />
+	</item>
 	<item fromid="7920" toid="7923" article="a" name="chalk board" />
 	<item id="7924" name="stone stairs">
 		<attribute key="floorchange" value="southalt" />
@@ -15823,7 +15838,7 @@
 		<attribute key="imbuingSlots" value="3" />
 	</item>
 	<item id="8853" name="the ironworker">
-		<attribute key="weight" value="5500" />
+		<attribute key="weight" value="15000" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="weaponType" value="distance" />
 		<attribute key="ammoType" value="bolt" />
@@ -15848,7 +15863,7 @@
 		<attribute key="ammoType" value="arrow" />
 		<attribute key="range" value="6" />
 		<attribute key="hitChance" value="2" />
-		<attribute key="attack" value="3" />
+		<attribute key="attack" value="2" />
 		<attribute key="imbuingSlots" value="3" />
 	</item>
 	<item id="8856" name="Yol's bow">
@@ -15860,7 +15875,7 @@
 		<attribute key="hitChance" value="7" />
 	</item>
 	<item id="8857" article="a" name="silkweaver bow">
-		<attribute key="weight" value="2200" />
+		<attribute key="weight" value="2500" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="weaponType" value="distance" />
 		<attribute key="ammoType" value="arrow" />
@@ -15931,12 +15946,14 @@
 		<attribute key="slotType" value="body" />
 		<attribute key="weight" value="2650" />
 		<attribute key="magiclevelpoints" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="8871" article="a" name="focus cape">
 		<attribute key="weight" value="2100" />
 		<attribute key="armor" value="9" />
 		<attribute key="slotType" value="body" />
 		<attribute key="magiclevelpoints" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="8872" article="a" name="belted cape">
 		<attribute key="weight" value="3500" />
@@ -16078,6 +16095,7 @@
 		<attribute key="slotType" value="body" />
 		<attribute key="weight" value="2550" />
 		<attribute key="magiclevelpoints" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="8893" name="" />
 	<item fromid="8894" toid="8897" article="a" name="mysterious machine" />
@@ -16086,49 +16104,54 @@
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="1950" />
 		<attribute key="magiclevelpoints" value="1" />
-		<attribute key="defense" value="18" />
+		<attribute key="defense" value="29" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="8901" article="a" name="spellbook of warding">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2100" />
 		<attribute key="magiclevelpoints" value="1" />
-		<attribute key="defense" value="22" />
+		<attribute key="defense" value="36" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="8902" article="a" name="spellbook of mind control">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2450" />
 		<attribute key="magiclevelpoints" value="2" />
-		<attribute key="defense" value="16" />
+		<attribute key="defense" value="26" />
 		<attribute key="weaponType" value="shield" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="8903" article="a" name="spellbook of lost souls">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2560" />
 		<attribute key="magiclevelpoints" value="2" />
-		<attribute key="defense" value="20" />
+		<attribute key="defense" value="32" />
 		<attribute key="weaponType" value="shield" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="8904" article="a" name="spellscroll of prophecies">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2650" />
 		<attribute key="magiclevelpoints" value="3" />
-		<attribute key="defense" value="12" />
+		<attribute key="defense" value="20" />
 		<attribute key="weaponType" value="shield" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="8905" article="a" name="rainbow shield">
 		<attribute key="description" value="Strange elemental magic flows over this shield." />
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="30" />
+		<attribute key="defense" value="39" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="8906" article="a" name="fiery rainbow shield">
 		<attribute key="description" value="It has been temporarily imbued with fire magic and boosts your shielding skill." />
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="36" />
+		<attribute key="defense" value="47" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="duration" value="1200" />
 		<attribute key="decayTo" value="8905" />
@@ -16137,7 +16160,7 @@
 	<item id="8907" article="an" name="icy rainbow shield">
 		<attribute key="description" value="It has been temporarily imbued with ice magic and has a greatly increased shielding value." />
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="39" />
+		<attribute key="defense" value="51" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="duration" value="1200" />
 		<attribute key="decayTo" value="8905" />
@@ -16145,7 +16168,7 @@
 	<item id="8908" article="a" name="sparking rainbow shield">
 		<attribute key="description" value="It has been temporarily imbued with energy magic and increases your speed." />
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="36" />
+		<attribute key="defense" value="47" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="duration" value="1200" />
 		<attribute key="decayTo" value="8905" />
@@ -16154,7 +16177,7 @@
 	<item id="8909" article="a" name="terran rainbow shield">
 		<attribute key="description" value="It has been temporarily imbued with earth magic and boosts your regeneration." />
 		<attribute key="weight" value="6900" />
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="duration" value="1200" />
 		<attribute key="decayTo" value="8905" />
@@ -16191,8 +16214,9 @@
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2850" />
 		<attribute key="magiclevelpoints" value="3" />
-		<attribute key="defense" value="16" />
+		<attribute key="defense" value="26" />
 		<attribute key="weaponType" value="shield" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="8919" article="a" name="spell rune">
 		<attribute key="description" value="It is Yandur's healing rune. You can't remove it from his house, but you may use it." />
@@ -17216,6 +17240,7 @@
 		<attribute key="slotType" value="head" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="9779" article="a" name="crystal column" />
 	<item id="9780" article="a" name="dead new boss">
@@ -17668,7 +17693,7 @@
 	<item id="9956" article="a" name="magical torch">
 		<attribute key="slotType" value="ammo" />
 		<attribute key="description" value="You have a day to light all important locations before the torch stops burning." />
-		<attribute key="weight" value="1500" />
+		<attribute key="weight" value="1800" />
 		<attribute key="defense" value="25" />
 		<attribute key="speed" value="50" />
 		<attribute key="decayTo" value="0" />
@@ -17932,6 +17957,7 @@
 		<attribute key="slotType" value="head" />
 		<attribute key="magiclevelpoints" value="1" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="10017" article="a" name="football" />
 	<item id="10018" article="a" name="voodoo doll">
@@ -18480,7 +18506,7 @@
 	</item>
 	<item id="10289" article="a" name="meat shield">
 		<attribute key="weight" value="500" />
-		<attribute key="defense" value="10" />
+		<attribute key="defense" value="13" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="description" value="A sturdy shield made of old meat." />
 		<attribute key="imbuingSlots" value="1" />
@@ -18539,7 +18565,7 @@
 	<item id="10297" article="a" name="shield of care">
 		<attribute key="description" value="This shield will surely care for anyone who can bear it." />
 		<attribute key="weight" value="1700" />
-		<attribute key="defense" value="8" />
+		<attribute key="defense" value="11" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -19464,6 +19490,7 @@
 		<attribute key="absorbPercentEnergy" value="-3" />
 		<attribute key="slotType" value="feet" />
 		<attribute key="weight" value="1850" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="11118" name="dragon scale boots">
 		<attribute key="armor" value="3" />
@@ -19471,6 +19498,7 @@
 		<attribute key="absorbPercentIce" value="-3" />
 		<attribute key="slotType" value="feet" />
 		<attribute key="weight" value="1850" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="11119" article="a" name="heart backpack">
 		<attribute key="weight" value="1800" />
@@ -19731,6 +19759,7 @@
 		<attribute key="absorbPercentHoly" value="-2" />
 		<attribute key="slotType" value="feet" />
 		<attribute key="weight" value="2250" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="11241" article="an" name="expedition backpack">
 		<attribute key="weight" value="1800" />
@@ -19997,6 +20026,7 @@
 		<attribute key="armor" value="1" />
 		<attribute key="slotType" value="feet" />
 		<attribute key="speed" value="10" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="11304" article="a" name="Zaoan legs">
 		<attribute key="weight" value="6600" />
@@ -20295,6 +20325,7 @@
 		<attribute key="magiclevelpoints" value="1" />
 		<attribute key="slotType" value="head" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="11369" article="a" name="terramite shell" plural="terramite shells">
 		<attribute key="weight" value="150" />
@@ -21402,6 +21433,7 @@
 		<attribute key="absorbPercentFire" value="-5" />
 		<attribute key="absorbPercentEarth" value="5" />
 		<attribute key="slotType" value="head" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="12631" article="a" name="dissolved souleater">
 		<attribute key="containerSize" value="20" />
@@ -21462,10 +21494,11 @@
 		<attribute key="slotType" value="body" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="absorbPercentFire" value="5" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="12644" article="a" name="shield of corruption">
 		<attribute key="weight" value="4900" />
-		<attribute key="defense" value="36" />
+		<attribute key="defense" value="47" />
 		<attribute key="skillSword" value="3" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="showattributes" value="1" />
@@ -21484,13 +21517,15 @@
 		<attribute key="speed" value="30" />
 		<attribute key="weight" value="2500" />
 		<attribute key="slotType" value="feet" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="12647" article="a" name="snake god's wristguard">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2800" />
 		<attribute key="magiclevelpoints" value="3" />
-		<attribute key="defense" value="14" />
+		<attribute key="defense" value="23" />
 		<attribute key="weaponType" value="shield" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="12648" article="a" name="snake god's sceptre">
 		<attribute key="weight" value="12000" />
@@ -23915,11 +23950,12 @@
 	</item>
 	<item id="15411" article="a" name="depth scutum">
 		<attribute key="weight" value="3000" />
-		<attribute key="defense" value="25" />
+		<attribute key="defense" value="33" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="showattributes" value="1" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="15412" article="an" name="ornate legs">
 		<attribute key="weight" value="7700" />
@@ -23930,7 +23966,7 @@
 	</item>
 	<item id="15413" article="an" name="ornate shield">
 		<attribute key="weight" value="7100" />
-		<attribute key="defense" value="36" />
+		<attribute key="defense" value="47" />
 		<attribute key="absorbPercentPhysical" value="5" />
 		<attribute key="showattributes" value="1" />
 		<attribute key="weaponType" value="shield" />
@@ -24089,7 +24125,7 @@
 	</item>
 	<item id="15453" article="a" name="warrior's shield">
 		<attribute key="weight" value="7500" />
-		<attribute key="defense" value="33" />
+		<attribute key="defense" value="43" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -24158,6 +24194,7 @@
 		<attribute key="slotType" value="body" />
 		<attribute key="magiclevelpoints" value="1" />
 		<attribute key="absorbPercentIce" value="5" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="15490" article="a" name="grasshopper legs">
 		<attribute key="weight" value="3200" />
@@ -24168,7 +24205,7 @@
 	</item>
 	<item id="15491" article="a" name="carapace shield">
 		<attribute key="weight" value="5500" />
-		<attribute key="defense" value="36" />
+		<attribute key="defense" value="47" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -24494,11 +24531,12 @@
 	<item id="16112" article="a" name="spellbook of ancient arcana">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2500" />
-		<attribute key="defense" value="19" />
+		<attribute key="defense" value="31" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="absorbPercentDeath" value="5" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="16619" article="a" name="miniature house">
 		<attribute key="description" value="This trophy was awarded to honour the greatest architects in Tibia." />
@@ -25336,6 +25374,7 @@
 		<attribute key="absorbPercentEarth" value="6" />
 		<attribute key="absorbPercentFire" value="-6" />
 		<attribute key="magiclevelpoints" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="18399" article="a" name="gill coat">
 		<attribute key="weight" value="1900" />
@@ -25344,6 +25383,7 @@
 		<attribute key="absorbPercentEarth" value="10" />
 		<attribute key="absorbPercentFire" value="-10" />
 		<attribute key="magiclevelpoints" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="18400" article="a" name="gill legs">
 		<attribute key="weight" value="2800" />
@@ -25352,16 +25392,18 @@
 		<attribute key="absorbPercentEarth" value="8" />
 		<attribute key="absorbPercentFire" value="-8" />
 		<attribute key="magiclevelpoints" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="18401" article="a" name="spellbook of vigilance">
 		<attribute key="description" value="It shows your spells and can also shield against attacks when worn." />
 		<attribute key="weight" value="2700" />
 		<attribute key="magiclevelpoints" value="3" />
-		<attribute key="defense" value="20" />
+		<attribute key="defense" value="32" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="absorbPercentEarth" value="3" />
 		<attribute key="absorbPercentFire" value="-3" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="18402" article="a" name="gill necklace">
 		<attribute key="weight" value="410" />
@@ -25432,7 +25474,7 @@
 	</item>
 	<item id="18410" article="a" name="prismatic shield">
 		<attribute key="weight" value="7200" />
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="skillShield" value="2" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="showattributes" value="1" />
@@ -25453,6 +25495,7 @@
 		<attribute key="shootType" value="smallice" />
 		<attribute key="range" value="4" />
 		<attribute key="magiclevelpoints" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="18413" article="a" name="blue crystal shard" plural="blue crystal shards">
 		<attribute key="weight" value="20" />
@@ -25686,11 +25729,11 @@
 	<item id="18465" article="a" name="shiny blade">
 		<attribute key="weight" value="4500" />
 		<attribute key="defense" value="35" />
-		<attribute key="attack" value="50" />
+		<attribute key="attack" value="49" />
 		<attribute key="weaponType" value="sword" />
-		<attribute key="extradef" value="3" />
+		<attribute key="extradef" value="2" />
 		<attribute key="skillSword" value="1" />
-		<attribute key="imbuingSlots" value="2" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="18466" article="a" name="dead crystal golem">
 		<attribute key="containerSize" value="25" />
@@ -26679,7 +26722,7 @@
 	</item>
 	<item id="20090" article="a" name="spike shield">
 		<attribute key="weight" value="5900" />
-		<attribute key="defense" value="28" />
+		<attribute key="defense" value="37" />
 		<attribute key="weaponType" value="shield" />
 	</item>
 	<item id="20092" article="a" name="ratana">
@@ -29965,7 +30008,7 @@
 	</item>
 	<item id="21697" article="a" name="runic ice shield">
 		<attribute key="weight" value="4900" />
-		<attribute key="defense" value="31" />
+		<attribute key="defense" value="41" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="showattributes" value="1" />
 		<attribute key="imbuingSlots" value="1" />
@@ -29990,7 +30033,7 @@
 		<attribute key="weight" value="170" />
 	</item>
 	<item id="21706" article="a" name="goo shell">
-		<attribute key="weight" value="4800" />
+		<attribute key="weight" value="5800" />
 		<attribute key="armor" value="12" />
 		<attribute key="slotType" value="body" />
 		<attribute key="absorbPercentEarth" value="2" />
@@ -29999,7 +30042,7 @@
 	</item>
 	<item id="21707" article="a" name="haunted mirror piece">
 		<attribute key="weight" value="2800" />
-		<attribute key="defense" value="34" />
+		<attribute key="defense" value="45" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="showattributes" value="1" />
 		<attribute key="imbuingSlots" value="1" />
@@ -30024,6 +30067,7 @@
 		<attribute key="absorbPercentFire" value="5" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="21726" article="an" name="Opticording sphere">
 		<attribute key="weight" value="200" />
@@ -30240,7 +30284,7 @@
 		<attribute key="weaponType" value="sword" />
 		<attribute key="extradef" value="3" />
 		<attribute key="skillSword" value="1" />
-		<attribute key="imbuingSlots" value="2" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="22401" article="a" name="crude umbral slayer">
 		<attribute key="weight" value="10000" />
@@ -30289,7 +30333,7 @@
 		<attribute key="weaponType" value="axe" />
 		<attribute key="extradef" value="3" />
 		<attribute key="skillAxe" value="1" />
-		<attribute key="imbuingSlots" value="2" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="22407" article="a" name="crude umbral chopper">
 		<attribute key="weight" value="12000" />
@@ -30432,8 +30476,9 @@
 		<attribute key="absorbPercentFire" value="2" />
 		<attribute key="absorbPercentIce" value="2" />
 		<attribute key="absorbPercentEnergy" value="2" />
-		<attribute key="defense" value="14" />
+		<attribute key="defense" value="23" />
 		<attribute key="weaponType" value="shield" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="22423" article="an" name="umbral spellbook">
 		<attribute key="weight" value="3500" />
@@ -30442,9 +30487,10 @@
 		<attribute key="absorbPercentFire" value="3" />
 		<attribute key="absorbPercentIce" value="3" />
 		<attribute key="absorbPercentEnergy" value="3" />
-		<attribute key="defense" value="16" />
+		<attribute key="defense" value="26" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="22424" article="an" name="umbral master spellbook">
 		<attribute key="weight" value="3000" />
@@ -30453,9 +30499,10 @@
 		<attribute key="absorbPercentFire" value="5" />
 		<attribute key="absorbPercentIce" value="5" />
 		<attribute key="absorbPercentEnergy" value="5" />
-		<attribute key="defense" value="20" />
+		<attribute key="defense" value="32" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="22425" article="a" name="bed chamber" />
 	<item fromid="22426" toid="22427" article="a" name="need name"/>
@@ -31651,7 +31698,7 @@
 		<attribute key="attack" value="55" />
 		<attribute key="weaponType" value="distance" />
 		<attribute key="shootType" value="gloothspear" />
-		<attribute key="range" value="4" />
+		<attribute key="range" value="3" />
 		<attribute key="weight" value="2600" />
 	</item>
 	<item id="23530" article="a" name="floating crate of turnips" />
@@ -31674,6 +31721,7 @@
 		<attribute key="absorbPercentFire" value="-3" />
 		<attribute key="magiclevelpoints" value="1" />
 		<attribute key="weight" value="800" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="23537" article="a" name="mooh'tah plate">
 		<attribute key="armor" value="12" />
@@ -31698,6 +31746,7 @@
 		<attribute key="slotType" value="feet" />
 		<attribute key="absorbPercentPhysical" value="1" />
 		<attribute key="weight" value="1800" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="23541" article="a" name="gearwheel chain">
 		<attribute key="armor" value="3" />
@@ -31731,7 +31780,7 @@
 		<attribute key="weight" value="6500" />
 	</item>
 	<item id="23546" article="a" name="mino shield">
-		<attribute key="defense" value="31" />
+		<attribute key="defense" value="41" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="weight" value="6500" />
 	</item>
@@ -33346,6 +33395,7 @@
 		<attribute key="speed" value="20" />
 		<attribute key="armor" value="2" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="imbuingSlots" value="1" />
 	</item>
 	<item id="24743" article="a" name="wereboar loincloth">
 		<attribute key="weight" value="1300" />
@@ -33893,36 +33943,40 @@
 	</item>
 	<!-- mages -->
 	<item id="25190" article="a" name="firemind raiment">
-		<attribute key="weight" value="14500" />
+		<attribute key="weight" value="5500" />
 		<attribute key="armor" value="15" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentFire" value="8" />
 		<attribute key="absorbPercentIce" value="-8" />
 		<attribute key="slotType" value="body" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="25191" article="an" name="Earthmind raiment">
-		<attribute key="weight" value="14500" />
+		<attribute key="weight" value="5500" />
 		<attribute key="armor" value="15" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentEarth" value="8" />
 		<attribute key="absorbPercentFire" value="-8" />
 		<attribute key="slotType" value="body" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="25192" article="a" name="thundermind raiment">
-		<attribute key="weight" value="14500" />
+		<attribute key="weight" value="5500" />
 		<attribute key="armor" value="15" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentEnergy" value="8" />
 		<attribute key="absorbPercentEarth" value="-8" />
 		<attribute key="slotType" value="body" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="25193" article="a" name="frostmind raiment">
-		<attribute key="weight" value="14500" />
+		<attribute key="weight" value="5500" />
 		<attribute key="armor" value="15" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentIce" value="8" />
 		<attribute key="absorbPercentEnergy" value="-8" />
 		<attribute key="slotType" value="body" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item fromid="25194"  toid="25197" name="stone floor" />
 	<item fromid="25198"  toid="25199" name="dry floor" />
@@ -34144,7 +34198,7 @@
 		<attribute key="weight" value="200" />
 	</item>
 	<item id="25382" article="a" name="rift shield">
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="weight" value="6500" />
 		<attribute key="imbuingSlots" value="1" />
@@ -34241,9 +34295,10 @@
 	<item id="25411" article="a" name="book of lies">
 		<attribute key="weight" value="2400" />
 		<attribute key="magiclevelpoints" value="4" />
-		<attribute key="defense" value="18" />
+		<attribute key="defense" value="29" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="25412" article="a" name="treader of torment">
 		<attribute key="armor" value="4" />
@@ -34259,7 +34314,7 @@
 	</item>
 	<item id="25414" article="a" name="death gaze">
 		<attribute key="weight" value="7900" />
-		<attribute key="defense" value="38" />
+		<attribute key="defense" value="50" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
 	</item>
@@ -34274,7 +34329,7 @@
 	<item id="25416" article="an" name="Impaler of the igniter">
 		<attribute key="weight" value="5900" />
 		<attribute key="defense" value="31" />
-		<attribute key="attack" value="26" />
+		<attribute key="attack" value="25" />
 		<attribute key="weaponType" value="sword" />
 		<attribute key="extradef" value="3" />
 		<attribute key="elementFire" value="26" />
@@ -36886,9 +36941,10 @@
 		<attribute key="weight" value="1200" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="absorbPercentEarth" value="5" />
-		<attribute key="defense" value="16" />
+		<attribute key="defense" value="26" />
 		<attribute key="weaponType" value="shield" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="29005" article="a" name="dream blossom staff">
 		<attribute key="description" value="It's a gnarly branch with a gleaming blue blossom." />
@@ -36964,12 +37020,12 @@
 	<item id="29036"  article="a" name="leaf star">
 		<attribute key="weight" value="200" />
 		<attribute key="attack" value="48" />
-		<attribute key="hitChance" value="90" />
+		<attribute key="hitChance" value="0" />
 		<attribute key="weaponType" value="distance" />
 		<attribute key="shootType" value="greenstar" />
 		<attribute key="maxHitChance" value="86" />
 		<attribute key="elementEarth" value="2" />
-		<attribute key="range" value="4" />
+		<attribute key="range" value="5" />
 	</item>
 	<item id="29037" name="swan feathers" />
 	<item id="29038"  article="a" name="rainbow quartz" plural="rainbow quartzes">
@@ -37055,6 +37111,7 @@
 		<attribute key="duration" value="900" />
 		<attribute key="stopduration" value="0" />
 		<attribute key="showduration" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="29079" article="a" name="swan feather cloak">
 		<attribute key="weight" value="400" />
@@ -38645,7 +38702,7 @@
 		<attribute key="slotType" value="head" />
 	</item>
 	<item id="29426" article="a" name="reflecting crown">
-		<attribute key="weight" value="1000" />
+		<attribute key="weight" value="500" />
 		<attribute key="armor" value="0" />
 		<attribute key="slotType" value="head" />
 	</item>
@@ -38666,11 +38723,11 @@
 		<attribute key="defense" value="33" />
 		<attribute key="attack" value="50" />
 		<attribute key="weaponType" value="sword" />
-		<attribute key="imbuingSlots" value="3" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="30685" article="a" name="slayer of destruction">
 		<attribute key="weight" value="7000" />
-		<attribute key="defense" value="32" />
+		<attribute key="defense" value="30" />
 		<attribute key="attack" value="52" />
 		<attribute key="weaponType" value="sword" />
 		<attribute key="slotType" value="two-handed" />
@@ -38681,11 +38738,11 @@
 		<attribute key="defense" value="31" />
 		<attribute key="attack" value="51" />
 		<attribute key="weaponType" value="axe" />
-		<attribute key="imbuingSlots" value="3" />
+		<attribute key="imbuingSlots" value="2" />
 	</item>
 	<item id="30687" article="a" name="chopper of destruction">
 		<attribute key="weight" value="7000" />
-		<attribute key="defense" value="32" />
+		<attribute key="defense" value="30" />
 		<attribute key="attack" value="52" />
 		<attribute key="weaponType" value="axe" />
 		<attribute key="slotType" value="two-handed" />
@@ -38707,14 +38764,15 @@
 		<attribute key="imbuingSlots" value="3" />
 	</item>
 	<item id="30690" article="a" name="bow of destruction">
-		<attribute key="weight" value="6500" />
+		<attribute key="weight" value="5500" />
 		<attribute key="weaponType" value="distance" />
 		<attribute key="slotType" value="two-handed" />
-		<attribute key="attack" value="6" />
+		<attribute key="attack" value="5" />
 		<attribute key="HitChance" value="6" />
 		<attribute key="ammoType" value="arrow" />
 		<attribute key="range" value="6" />
 		<attribute key="imbuingSlots" value="3" />
+		<attribute key="hitChance" value="5" />
 	</item>
 	<item id="30691" article="a" name="crossbow of destruction">
 		<attribute key="weight" value="6500" />
@@ -38725,6 +38783,7 @@
 		<attribute key="ammoType" value="bolt" />
 		<attribute key="range" value="5" />
 		<attribute key="imbuingSlots" value="3" />
+		<attribute key="hitChance" value="5" />
 	</item>
 	<item id="30692" article="a" name="wand of destruction">
 		<attribute key="weight" value="3500" />
@@ -38943,12 +39002,13 @@
 	<item id="30882" article="a" name="gnome helmet">
 		<attribute key="weight" value="2400" />
 		<attribute key="slotType" value="head" />
-		<attribute key="armor" value="7" />
+		<attribute key="armor" value="8" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="absorbPercentPhysical" value="3" />
 		<attribute key="absorbPercentEnergy" value="8" />
 		<attribute key="absorbPercentIce" value="-2" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="30883" article="a" name="gnome armor">
 		<attribute key="weight" value="12000" />
@@ -38967,11 +39027,12 @@
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="absorbPercentEnergy" value="7" />
 		<attribute key="absorbPercentIce" value="-2" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="30885" article="a" name="gnome shield">
 		<attribute key="weight" value="6000" />
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="38" />
+		<attribute key="defense" value="50" />
 		<attribute key="skillShield" value="2" />
 		<attribute key="absorbPercentPhysical" value="6" />
 		<attribute key="absorbPercentEnergy" value="8" />
@@ -38983,8 +39044,8 @@
 		<attribute key="weaponType" value="sword" />
 		<attribute key="attack" value="10" />
 		<attribute key="elementEnergy" value="42" />
-		<attribute key="defense" value="35" />
-		<attribute key="skillSword" value="3" />
+		<attribute key="defense" value="29" />
+		<attribute key="skillSword" value="1" />
 		<attribute key="extradef" value="3" />
 		<attribute key="absorbPercentEnergy" value="6" />		
 		<attribute key="imbuingSlots" value="2" />
@@ -39373,6 +39434,7 @@
 		<attribute key="absorbPercentFire" value="9" />
 		<attribute key="weight" value="1300" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="32415" article="a" name="falcon coif">
 		<attribute key="slotType" value="head" />
@@ -39392,6 +39454,7 @@
 		<attribute key="absorbPercentEnergy" value="8" />
 		<attribute key="weight" value="3700" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="32417" article="a" name="falcon wand">
 		<attribute key="weaponType" value="wand" />
@@ -39401,13 +39464,14 @@
 		<attribute key="absorbPercentFire" value="8" />
 		<attribute key="weight" value="3300" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="32418" article="a" name="falcon bow">
 		<attribute key="weaponType" value="distance" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="ammoType" value="arrow" />
 		<attribute key="range" value="6" />
-		<attribute key="attack" value="7" />
+		<attribute key="attack" value="6" />
 		<attribute key="hitChance" value="5" />
 		<attribute key="skillDist" value="2" />
 		<attribute key="absorbPercentFire" value="5" />
@@ -39435,7 +39499,7 @@
 	</item>
 	<item id="32421" article="a" name="falcon shield">
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="39" />
+		<attribute key="defense" value="51" />
 		<attribute key="absorbPercentPhysical" value="6" />
 		<attribute key="absorbPercentFire" value="10" />
 		<attribute key="weight" value="5700" />
@@ -39443,7 +39507,7 @@
 	</item>
 	<item id="32422" article="a" name="falcon escutcheon">
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="40" />
+		<attribute key="defense" value="52" />
 		<attribute key="absorbPercentPhysical" value="7" />
 		<attribute key="absorbPercentFire" value="15" />
 		<attribute key="weight" value="6000" />
@@ -39452,7 +39516,7 @@
 	<item id="32423" article="a" name="falcon longsword">
 		<attribute key="weaponType" value="sword" />
 		<attribute key="slotType" value="two-handed" />
-		<attribute key="attack" value="54" />
+		<attribute key="attack" value="56" />
 		<attribute key="defense" value="34" />
 		<attribute key="skillSword" value="4" />
 		<attribute key="absorbPercentEarth" value="10" />
@@ -39463,7 +39527,7 @@
 		<attribute key="weaponType" value="axe" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="attack" value="10" />
-		<attribute key="elementEnergy" value="45" />
+		<attribute key="elementEnergy" value="47" />
 		<attribute key="defense" value="33" />
 		<attribute key="skillAxe" value="4" />
 		<attribute key="absorbPercentEnergy" value="12" />
@@ -39822,6 +39886,7 @@
 		<attribute key="absorbPercentEarth" value="5" />
 		<attribute key="weight" value="3200" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="32523" article="a" name="deepling fork">
 		<attribute key="weaponType" value="wand" />
@@ -39831,6 +39896,7 @@
 		<attribute key="absorbPercentHoly" value="8" />
 		<attribute key="weight" value="3300" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="32526" article="a" name="rotten demonbone">
 		<attribute key="weaponType" value="club" />
@@ -40768,12 +40834,13 @@
 		<attribute key="weaponType" value="distance" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="range" value="6" />
-		<attribute key="attack" value="6" />
+		<attribute key="attack" value="5" />
 		<attribute key="HitChance" value="4" />
 		<attribute key="skillDist" value="1" />
 		<attribute key="absorbPercentEarth" value="4" />
 		<attribute key="ammoType" value="arrow" />
 		<attribute key="imbuingSlots" value="3" />
+		<attribute key="hitChance" value="5" />
 	</item>
 	<item id="34056" article="a" name="living armor">
 		<attribute key="weight" value="4800" />
@@ -40783,6 +40850,7 @@
 		<attribute key="absorbPercentEarth" value="12" />
 		<attribute key="absorbPercentFire" value="-5" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="34057" article="a" name="resizer">
 		<attribute key="weight" value="8900" />
@@ -40796,19 +40864,20 @@
 	<item id="34058" article="a" name="shoulder plate">
 		<attribute key="weight" value="3500" />
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="26" />
+		<attribute key="defense" value="34" />
 		<attribute key="magiclevelpoints" value="3" />
 		<attribute key="absorbPercentEarth" value="6" />
-		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="absorbPercentPhysical" value="2" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="34059" article="a" name="summerblade">
 		<attribute key="weight" value="4300" />
 		<attribute key="weaponType" value="sword" />
 		<attribute key="attack" value="10" />
-		<attribute key="elementFire" value="42" />
+		<attribute key="elementFire" value="41" />
 		<attribute key="defense" value="20" />
-		<attribute key="extradef" value="4" />
+		<attribute key="extradef" value="3" />
 		<attribute key="skillSword" value="1" />		
 		<attribute key="imbuingSlots" value="2" />
 	</item>
@@ -40816,9 +40885,9 @@
 		<attribute key="weight" value="4300" />
 		<attribute key="weaponType" value="sword" />
 		<attribute key="attack" value="10" />
-		<attribute key="elementIce" value="41" />
+		<attribute key="elementIce" value="39" />
 		<attribute key="defense" value="22" />
-		<attribute key="extradef" value="4" />
+		<attribute key="extradef" value="3" />
 		<attribute key="skillSword" value="1" />		
 		<attribute key="imbuingSlots" value="2" />
 	</item>
@@ -40829,6 +40898,7 @@
 		<attribute key="magiclevelpoints" value="3" />
 		<attribute key="absorbPercentEnergy" value="10" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="34062" article="a" name="pair of dreamwalkers">
 		<attribute key="weight" value="800" />
@@ -40837,6 +40907,7 @@
 		<attribute key="magiclevelpoints" value="1"/>
 		<attribute key="absorbPercentEarth" value="8" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="34063" article="a" name="energized limb">
 		<attribute key="weaponType" value="wand" />
@@ -40846,14 +40917,16 @@
 		<attribute key="absorbPercentEnergy" value="10" />
 		<attribute key="weight" value="2700" />
 		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="34064" article="a" name="brain in a jar">
 		<attribute key="weight" value="2700" />
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="19" />
+		<attribute key="defense" value="31" />
 		<attribute key="magiclevelpoints" value="3" />
 		<attribute key="absorbPercentEarth" value="7" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="34065" article="a" name="dark whispers">
 		<attribute key="weight" value="3400" />
@@ -40874,7 +40947,7 @@
 	<item id="34068" article="an" name="ectoplasmic shield">
 		<attribute key="weight" value="5800" />
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="37" />
+		<attribute key="defense" value="49" />
 		<attribute key="skillClub" value="3" />
 		<attribute key="skillAxe" value="3" />
 		<attribute key="absorbPercentIce" value="7" />
@@ -40884,10 +40957,11 @@
 	<item id="34069" article="a" name="spirit guide">
 		<attribute key="weight" value="1800" />
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="17" />
+		<attribute key="defense" value="28" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentEnergy" value="6" />
 		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="34580" article="a" name="maxxenius head">
 		<attribute key="weight" value="210" />
@@ -41911,6 +41985,7 @@
 		<attribute key="weight" value="2600" />
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="36363" article="a" name="lion wand">
 		<attribute key="weaponType" value="wand" />
@@ -41923,6 +41998,7 @@
 		<attribute key="weight" value="2100" />
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="36364" article="a" name="lion spellbook">
 		<attribute key="weaponType" value="shield" />
@@ -41933,6 +42009,7 @@
 		<attribute key="weight" value="2500" />
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="36365" article="a" name="lion shield">
 		<attribute key="weaponType" value="shield" />
@@ -41945,7 +42022,6 @@
 	</item>
 	<item id="36366" article="a" name="lion longsword">
 		<attribute key="weaponType" value="sword" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementEarth" value="44" />
 		<attribute key="defense" value="31" />
@@ -42048,7 +42124,6 @@
 	<item id="36389" article="an" name="item 36389" />
 	<item id="36390" article="a" name="lion axe">
 		<attribute key="weaponType" value="axe" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementEarth" value="44" />
 		<attribute key="defense" value="31" />
@@ -42238,7 +42313,6 @@
 	</item>
 	<item id="36453" article="a" name="cobra axe">
 		<attribute key="weaponType" value="axe" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementIce" value="44" />
 		<attribute key="defense" value="29" />
@@ -42261,7 +42335,6 @@
 	</item>
 	<item id="36455" article="a" name="cobra sword">
 		<attribute key="weaponType" value="sword" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="52" />
 		<attribute key="defense" value="31" />
 		<attribute key="extradef" value="2" />
@@ -42281,6 +42354,7 @@
 		<attribute key="weight" value="1900" />
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="36457" article="a" name="cobra rod">
 		<attribute key="weaponType" value="wand" />
@@ -42293,6 +42367,7 @@
 		<attribute key="weight" value="2500" />
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="36458" article="a" name="veldt flowers">
 		<attribute key="weight" value="80" />
@@ -43341,12 +43416,11 @@
 	</item>
 	<item id="37031" article="a" name="soulcutter">
 		<attribute key="weaponType" value="sword" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="7" />
 		<attribute key="elementDeath" value="45" />
 		<attribute key="defense" value="32" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillSword" value="5" />
+		<attribute key="skillSword" value="4" />
 		<attribute key="skilllifechance" value="100" />
 		<attribute key="skilllifeamount" value="5" />
 		<attribute key="skillmanachance" value="100" />
@@ -43361,7 +43435,7 @@
 		<attribute key="attack" value="10" />
 		<attribute key="elementIce" value="47" />
 		<attribute key="defense" value="35" />
-		<attribute key="skillSword" value="5" />
+		<attribute key="skillSword" value="4" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="10" />
 		<attribute key="imbuingSlots" value="3" />
@@ -43370,12 +43444,11 @@
 	</item>
 	<item id="37033" article="a" name="soulbiter">
 		<attribute key="weaponType" value="axe" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="7" />
 		<attribute key="elementDeath" value="45" />
 		<attribute key="defense" value="32" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillAxe" value="5" />
+		<attribute key="skillAxe" value="4" />
 		<attribute key="skilllifechance" value="100" />
 		<attribute key="skilllifeamount" value="5" />
 		<attribute key="skillmanachance" value="100" />
@@ -43433,7 +43506,7 @@
 		<attribute key="attack" value="8" />
 		<attribute key="hitChance" value="5" />
 		<attribute key="range" value="6" />
-		<attribute key="skillDist" value="4" />
+		<attribute key="skillDist" value="3" />
 		<attribute key="absorbPercentHoly" value="7" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="10" />
@@ -43448,7 +43521,7 @@
 		<attribute key="attack" value="9" />
 		<attribute key="hitChance" value="6" />
 		<attribute key="range" value="6" />
-		<attribute key="skillDist" value="4" />
+		<attribute key="skillDist" value="3" />
 		<attribute key="absorbPercentDeath" value="7" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="10" />
@@ -43467,6 +43540,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="1900" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37040" article="a" name="soulhexer">
 		<attribute key="weaponType" value="wand" />
@@ -43482,6 +43556,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2500" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37041" name="soulshanks">
 		<attribute key="armor" value="10" />
@@ -43490,6 +43565,7 @@
 		<attribute key="absorbPercentDeath" value="10" />
 		<attribute key="weight" value="3800" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="37042" name="soulstrider">
 		<attribute key="armor" value="10" />
@@ -43498,6 +43574,7 @@
 		<attribute key="absorbPercentFire" value="10" />
 		<attribute key="weight" value="3800" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="37043" article="a" name="soulshell">
 		<attribute key="armor" value="18" />
@@ -43517,6 +43594,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2400" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37045" article="a" name="soulshroud">
 		<attribute key="armor" value="17" />
@@ -43526,6 +43604,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2400" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37046" article="a" name="pair of soulwalkers">
 		<attribute key="armor" value="4" />
@@ -44005,7 +44084,7 @@
 	<item id="37395" name="item 37395" />
 	<item id="37396" article="an" name="eldritch shield">
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="39" />
+		<attribute key="defense" value="51" />
 		<attribute key="absorbPercentPhysical" value="4" />
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="6900" />
@@ -44138,6 +44217,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="3600" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="37409" article="a" name="gilded eldritch wand">
 		<attribute key="description" value="Refined by the legendary artisan Gnomaurum" />
@@ -44150,6 +44230,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="3700" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="37410" article="an" name="eldritch cowl">
 		<attribute key="armor" value="7" />
@@ -44159,6 +44240,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2600" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="37411" article="an" name="eldritch hood">
 		<attribute key="armor" value="7" />
@@ -44168,24 +44250,27 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2700" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="37412" article="an" name="eldritch folio">
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="21" />
+		<attribute key="defense" value="34" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentEarth" value="6" />
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="2800" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37413" article="an" name="eldritch tome">
 		<attribute key="weaponType" value="shield" />
-		<attribute key="defense" value="21" />
+		<attribute key="defense" value="34" />
 		<attribute key="magiclevelpoints" value="4" />
 		<attribute key="absorbPercentFire" value="6" />
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="2600" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37414" article="an" name="eldritch rod">
 		<attribute key="weaponType" value="wand" />
@@ -44197,6 +44282,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="3500" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="37415" article="a" name="gilded eldritch rod">
 		<attribute key="description" value="Refined by the legendary artisan Gnomaurum" />
@@ -44209,6 +44295,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="3600" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="37416" article="a" name="dead lavaworm">
 		<attribute key="duration" value="60" />
@@ -45361,24 +45448,22 @@
 	<item id="38311" name="item 38311" />
 	<item id="38312" article="a" name="naga sword">
 		<attribute key="weaponType" value="sword" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementIce" value="44" />
 		<attribute key="defense" value="31" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillSword" value="3" />
+		<attribute key="skillSword" value="2" />
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="5200" />
 		<attribute key="showattributes" value="1" />
 	</item>
 	<item id="38313" article="a" name="naga axe">
 		<attribute key="weaponType" value="axe" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementEnergy" value="44" />
 		<attribute key="defense" value="31" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillAxe" value="3" />
+		<attribute key="skillAxe" value="2" />
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="5500" />
 		<attribute key="showattributes" value="1" />
@@ -45410,7 +45495,7 @@
 		<attribute key="attack" value="8" />
 		<attribute key="hitChance" value="6" />
 		<attribute key="range" value="6" />
-		<attribute key="skillDist" value="2" />
+		<attribute key="skillDist" value="1" />
 		<attribute key="absorbPercentEarth" value="4" />
 		<attribute key="imbuingSlots" value="3" />
 		<attribute key="weight" value="10200" />
@@ -45443,6 +45528,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2800" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="38320" article="a" name="naga rod">
 		<attribute key="weaponType" value="wand" />
@@ -45454,6 +45540,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2900" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="38321" article="a" name="dawnfire sherwani">
 		<attribute key="armor" value="16" />
@@ -45464,6 +45551,7 @@
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="2800" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="38322" article="a" name="midnight tunic">
 		<attribute key="armor" value="16" />
@@ -45473,6 +45561,7 @@
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="2700" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="38323" name="dawnfire pantaloons">
 		<attribute key="armor" value="8" />
@@ -45481,6 +45570,7 @@
 		<attribute key="absorbPercentPhysical" value="3" />
 		<attribute key="weight" value="3000" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="38324" article="a" name="midnight sarong">
 		<attribute key="armor" value="8" />
@@ -45489,6 +45579,7 @@
 		<attribute key="absorbPercentIce" value="7" />
 		<attribute key="weight" value="3100" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="38325" article="a" name="dead parder">
 		<attribute key="decayTo" value="0" />
@@ -46049,6 +46140,7 @@
 		<attribute key="magiclevelpoints" value="1" />
 		<attribute key="weight" value="2000" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
 	</item>
 	<item id="38605" article="an" name="arcanomancer regalia">
 		<attribute key="armor" value="9" />
@@ -46059,6 +46151,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="1500" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="38606" article="an" name="arcanomancer folio">
 		<attribute key="weaponType" value="shield" />
@@ -46069,6 +46162,7 @@
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="2600" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="5" />
 	</item>
 	<item id="38607" article="an" name="arboreal crown">
 		<attribute key="armor" value="9" />
@@ -46079,6 +46173,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="1200" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
 	</item>
 	<item id="38608" article="an" name="arboreal tome">
 		<attribute key="weaponType" value="shield" />
@@ -46089,6 +46184,7 @@
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="2300" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="5" />
 	</item>
 	<item id="38609" article="a" name="heated crystal" />
 	<item id="38610" article="a" name="cooled crystal" />
@@ -47449,12 +47545,11 @@
 	</item>
 	<item id="39145" article="a" name="sanguine blade">
 		<attribute key="weaponType" value="sword" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementFire" value="46" />
 		<attribute key="defense" value="32" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillSword" value="5" />
+		<attribute key="skillSword" value="4" />
 		<attribute key="skilllifechance" value="100" />
 		<attribute key="skilllifeamount" value="6" />
 		<attribute key="skillmanachance" value="100" />
@@ -47466,12 +47561,11 @@
 	<item id="39146" article="a" name="grand sanguine blade">
 		<attribute key="description" value="Enhanced Grand Sanguine weapon forged with Bakragore's essence." />
 		<attribute key="weaponType" value="sword" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementFire" value="46" />
 		<attribute key="defense" value="32" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillSword" value="5" />
+		<attribute key="skillSword" value="4" />
 		<attribute key="skilllifechance" value="100" />
 		<attribute key="skilllifeamount" value="6" />
 		<attribute key="skillmanachance" value="100" />
@@ -47519,12 +47613,11 @@
 	</item>
 	<item id="39149" article="a" name="sanguine hatchet">
 		<attribute key="weaponType" value="axe" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementFire" value="46" />
 		<attribute key="defense" value="32" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillAxe" value="5" />
+		<attribute key="skillAxe" value="4" />
 		<attribute key="skilllifechance" value="100" />
 		<attribute key="skilllifeamount" value="6" />
 		<attribute key="skillmanachance" value="100" />
@@ -47536,12 +47629,11 @@
 	<item id="39150" article="a" name="grand sanguine hatchet">
 		<attribute key="description" value="Enhanced Grand Sanguine weapon forged with Bakragore's essence." />
 		<attribute key="weaponType" value="axe" />
-		<attribute key="slotType" value="hand" />
 		<attribute key="attack" value="8" />
 		<attribute key="elementFire" value="46" />
 		<attribute key="defense" value="32" />
 		<attribute key="extradef" value="3" />
-		<attribute key="skillAxe" value="5" />
+		<attribute key="skillAxe" value="4" />
 		<attribute key="skilllifechance" value="100" />
 		<attribute key="skilllifeamount" value="6" />
 		<attribute key="skillmanachance" value="100" />
@@ -47549,7 +47641,7 @@
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="12" />
 		<attribute key="imbuingSlots" value="2" />
-		<attribute key="weight" value="7200" />
+		<attribute key="weight" value="7100" />
 		<attribute key="showattributes" value="1" />
 	</item>
 	<item id="39151" article="a" name="sanguine razor">
@@ -47558,7 +47650,7 @@
 		<attribute key="attack" value="8" />
 		<attribute key="elementEnergy" value="50" />
 		<attribute key="defense" value="35" />
-		<attribute key="skillSword" value="5" />
+		<attribute key="skillSword" value="4" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="12" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47572,7 +47664,7 @@
 		<attribute key="attack" value="8" />
 		<attribute key="elementEnergy" value="50" />
 		<attribute key="defense" value="35" />
-		<attribute key="skillSword" value="6" />
+		<attribute key="skillSword" value="4" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="15" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47612,7 +47704,7 @@
 		<attribute key="attack" value="8" />
 		<attribute key="elementDeath" value="50" />
 		<attribute key="defense" value="35" />
-		<attribute key="skillAxe" value="5" />
+		<attribute key="skillAxe" value="4" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="12" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47626,7 +47718,7 @@
 		<attribute key="attack" value="8" />
 		<attribute key="elementDeath" value="50" />
 		<attribute key="defense" value="35" />
-		<attribute key="skillAxe" value="6" />
+		<attribute key="skillAxe" value="4" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="15" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47652,7 +47744,7 @@
 		<attribute key="hitChance" value="6" />
 		<attribute key="range" value="6" />
 		<attribute key="absorbPercentEarth" value="6" />
-		<attribute key="skillDist" value="4" />
+		<attribute key="skillDist" value="3" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="12" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47668,7 +47760,7 @@
 		<attribute key="hitChance" value="6" />
 		<attribute key="range" value="6" />
 		<attribute key="absorbPercentEarth" value="6" />
-		<attribute key="skillDist" value="5" />
+		<attribute key="skillDist" value="3" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="15" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47683,7 +47775,7 @@
 		<attribute key="hitChance" value="7" />
 		<attribute key="range" value="6" />
 		<attribute key="absorbPercentFire" value="6" />
-		<attribute key="skillDist" value="4" />
+		<attribute key="skillDist" value="3" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="12" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47699,7 +47791,7 @@
 		<attribute key="hitChance" value="7" />
 		<attribute key="range" value="6" />
 		<attribute key="absorbPercentFire" value="6" />
-		<attribute key="skillDist" value="5" />
+		<attribute key="skillDist" value="3" />
 		<attribute key="skillcriticalchance" value="10" />
 		<attribute key="skillcriticaldamage" value="15" />
 		<attribute key="imbuingSlots" value="3" />
@@ -47732,6 +47824,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2200" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39164" article="a" name="grand sanguine coil">
 		<attribute key="description" value="Enhanced Grand Sanguine weapon forged with Bakragore's essence." />
@@ -47750,6 +47843,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2100" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39165" name="sanguine boots">
 		<attribute key="armor" value="3" />
@@ -47761,6 +47855,7 @@
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="1900" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="39166" article="a" name="sanguine rod">
 		<attribute key="weaponType" value="wand" />
@@ -47778,6 +47873,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2500" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39167" article="a" name="grand sanguine rod">
 		<attribute key="description" value="Enhanced Grand Sanguine weapon forged with Bakragore's essence." />
@@ -47796,6 +47892,7 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2400" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39168" name="sanguine galoshes">
 		<attribute key="armor" value="3" />
@@ -47807,6 +47904,7 @@
 		<attribute key="imbuingSlots" value="1" />
 		<attribute key="weight" value="1700" />
 		<attribute key="showattributes" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
 	</item>
 	<item id="39169" article="a" name="sacrificial plate" />
 	<item id="39170" article="a" name="bag you covet">
