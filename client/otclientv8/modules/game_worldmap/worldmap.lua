@@ -1,12 +1,15 @@
--- Mapa Interativo Fullscreen (Atalho M)
--- Modulo isolado: nao interfere no minimapa do canto da tela.
+-- Mapa Interativo Fullscreen (Atalho M / Alt+M)
 -- Bot-safe: MainWindow com focusable=false, ativando foco somente ao clicar no TextEdit de busca.
+-- Eventos nativos do UIMinimap (drag, scroll, zoom, floor, click walk/center) ligados explicitamente,
+-- incluindo fallback discreto de NPCs no minimapa WebClient (Mehah mapController) quando aplicavel.
 
 local worldMapWindow = nil
 local worldMinimap = nil
+local mapControlsBar = nil
 local topMenuButton = nil
 local searchInput = nil
 local currentFloorCheck = nil
+local walkOnClickCheck = nil
 local npcListScroll = nil
 local resultsCountLabel = nil
 local playerPosLabel = nil
@@ -22,11 +25,23 @@ local highlightWidget = nil
 local categoryChips = {}
 local activeCategories = {}
 local filterOnlyCurrentFloor = false
+local walkOnClickEnabled = true
 local selectedNpc = nil
 local lastCameraFloor = nil
 local searchDebounceEvent = nil
 local initializedCamera = false
 local blockKeyMUntil = 0
+local minimapSyncDone = false
+
+-- Fallback discreto de NPCs para o minimapa pequeno no WebClient (Mehah mapController)
+local webCornerButton = nil
+local webCornerMarkerPool = {}
+local webCornerActive = {}
+local webCornerShowNpcs = true
+local webCornerLastZ = nil
+local webCornerLastX = nil
+local webCornerLastY = nil
+local webCornerEvent = nil
 
 local MAX_LIST_RESULTS = 120
 
@@ -50,15 +65,25 @@ local function foldText(s)
   return out:lower()
 end
 
-local function isAnyTextInputFocused()
-  if modules.game_console and modules.game_console.isChatEnabled and modules.game_console.isChatEnabled() then
-    return true
-  end
+local function clampCoord(v, lo, hi)
+  if v < lo then return lo end
+  if v > hi then return hi end
+  return v
+end
+
+local function isTerminalActive()
   if modules.client_terminal and modules.client_terminal.isVisible and modules.client_terminal.isVisible() then
     local termWin = modules.client_terminal.terminalWindow
-    if termWin and termWin:isFocused() then
+    if termWin and termWin:isVisible() and termWin:isFocused() then
       return true
     end
+  end
+  return false
+end
+
+local function isTextEditFocused()
+  if isTerminalActive() then
+    return true
   end
   if g_ui.isMouseGrabbed and g_ui.isMouseGrabbed() then
     return true
@@ -78,14 +103,36 @@ local function isAnyTextInputFocused()
   return false
 end
 
+local function isChatCapturingKeys()
+  local gc = modules.game_console
+  if not gc then return false end
+  if gc.consoleTextEdit and gc.consoleTextEdit.isVisible then
+    return gc.consoleTextEdit:isVisible() and gc.consoleTextEdit:isFocused()
+  end
+  if gc.isChatEnabled and gc.isChatEnabled() then
+    return true
+  end
+  return false
+end
+
+local function isAnyTextInputFocused()
+  if isTextEditFocused() then
+    return true
+  end
+  if isChatCapturingKeys() then
+    return true
+  end
+  return false
+end
+
 local function releaseTextInputFocus(win, editWidget)
   local wasFocused = editWidget and editWidget:isFocused()
-  if win then
+  if win and not win:isDestroyed() then
     win:setFocusable(false)
   end
   if wasFocused and modules.game_interface and modules.game_interface.getRootPanel then
     local gameRoot = modules.game_interface.getRootPanel()
-    if gameRoot then
+    if gameRoot and not gameRoot:isDestroyed() then
       gameRoot:focus()
     end
   end
@@ -105,6 +152,25 @@ local function attachTextInputFocus(win, editWidget)
       win:setFocusable(false)
     end
   end
+end
+
+local function getCornerMinimapWidget()
+  local gm = modules.game_minimap
+  if not gm then return nil end
+  if gm.minimapWidget and not gm.minimapWidget:isDestroyed() then
+    return gm.minimapWidget
+  end
+  if gm.mapController and gm.mapController.ui and gm.mapController.ui.minimapBorder then
+    local w = gm.mapController.ui.minimapBorder.minimap
+    if w and not w:isDestroyed() then
+      return w
+    end
+  end
+  local fallback = gm.getMiniMapUi and gm.getMiniMapUi() or nil
+  if fallback and not fallback:isDestroyed() then
+    return fallback
+  end
+  return nil
 end
 
 local function getCategoryMeta(catId)
@@ -140,7 +206,7 @@ local function updateRashidButton()
 end
 
 local function updateWindowGeometry()
-  if not worldMapWindow then return end
+  if not worldMapWindow or worldMapWindow:isDestroyed() then return end
   local root = g_ui.getRootWidget()
   if not root then return end
   local rw = math.max(760, root:getWidth() - 32)
@@ -161,18 +227,23 @@ local function ensureHighlightWidget()
 end
 
 local function updateHighlightOnMap()
-  if not worldMinimap then return end
+  if not worldMinimap or worldMinimap:isDestroyed() then return end
   local hw = ensureHighlightWidget()
-  if hw:getParent() then
-    hw:getParent():removeChild(hw)
-  end
   local cam = worldMinimap:getCameraPosition()
   if selectedNpc and cam and cam.z == selectedNpc.z then
-    worldMinimap:addChild(hw)
+    if hw:getParent() ~= worldMinimap then
+      if hw:getParent() then
+        hw:getParent():removeChild(hw)
+      end
+      worldMinimap:addChild(hw)
+    end
     hw:show()
     hw:raise()
     worldMinimap:centerInPosition(hw, { x = selectedNpc.x, y = selectedNpc.y, z = selectedNpc.z })
   else
+    if hw:getParent() then
+      hw:getParent():removeChild(hw)
+    end
     hw:hide()
   end
 end
@@ -224,7 +295,7 @@ local function updateSelectedCard()
 end
 
 local function updateCameraHud()
-  if not worldMinimap then return end
+  if not worldMinimap or worldMinimap:isDestroyed() then return end
   local cam = worldMinimap:getCameraPosition()
   local zoom = worldMinimap:getZoom()
   if cameraLabel and cam then
@@ -235,7 +306,9 @@ local function updateCameraHud()
     local pos = player and player:getPosition() or nil
     if pos then
       playerPosLabel:setText(string.format('Sua Posição: %d, %d, %d', pos.x, pos.y, pos.z))
-      worldMinimap:setCrossPosition(pos)
+      if not worldMinimap:isDragging() then
+        worldMinimap:setCrossPosition({ x = pos.x, y = pos.y, z = pos.z })
+      end
     else
       playerPosLabel:setText('Sua Posição: --')
     end
@@ -277,6 +350,55 @@ local function detachAllMarkers()
     layout:enableUpdates()
     layout:update()
   end
+end
+
+local function walkToWorldPos(destPos, hideAfter)
+  if not destPos then return false end
+  local player = g_game.getLocalPlayer()
+  local ppos = player and player:getPosition() or nil
+  if not player or not ppos or ppos.z ~= destPos.z then
+    return false
+  end
+  if ppos.x == destPos.x and ppos.y == destPos.y then
+    return true
+  end
+
+  local dist = math.max(math.abs(ppos.x - destPos.x), math.abs(ppos.y - destPos.y))
+  if dist > 250 then
+    if modules.game_textmessage then
+      modules.game_textmessage.displayStatusMessage(tr('Destino muito distante (%d sqm). Câmera centralizada no ponto.', dist))
+    end
+    return false
+  end
+
+  local walked = false
+  if g_map and g_map.findPath then
+    local allowNull = PathFindFlags and PathFindFlags.AllowNullTiles or 1
+    local okCode = PathFindResults and PathFindResults.Ok or 0
+    local dirs, result = g_map.findPath(ppos, destPos, 1500, allowNull)
+    if result == okCode and dirs and #dirs > 0 then
+      local limit = math.min(#dirs, 80)
+      local seg = {}
+      for i = 1, limit do
+        seg[i] = dirs[i]
+      end
+      g_game.autoWalk(seg, ppos)
+      walked = true
+    end
+  end
+
+  if not walked and player.autoWalk then
+    walked = pcall(function() player:autoWalk(destPos) end)
+  end
+
+  if walked and cursorLabel then
+    cursorLabel:setText(string.format('Caminhando para: %d, %d, %d', destPos.x, destPos.y, destPos.z))
+    cursorLabel:setColor('#6ee7b7')
+  end
+  if walked and hideAfter then
+    hide()
+  end
+  return walked
 end
 
 local function showNpcPopupMenu(npc, mousePos)
@@ -321,6 +443,9 @@ local function getOrCreateMarker(idx, npc)
   local iconPath = '/images/game/minimap/flag' .. tostring(npc.icon or 1)
   marker:setImageSource(iconPath)
   marker:setId('wmNpc_' .. tostring(idx))
+  marker:setPhantom(false)
+  marker:setFocusable(false)
+  marker:setDraggable(true)
 
   local meta = getCategoryMeta(npc.category)
   local tip = string.format('%s\nFunção: %s\nCidade: %s\nCoords: %d, %d, %d',
@@ -357,13 +482,53 @@ local function getOrCreateMarker(idx, npc)
     end
   end
 
+  marker.onMousePress = function(self, mousePos, mouseButton)
+    self._clickPending = (mouseButton == MouseLeftButton or mouseButton == MouseRightButton)
+    if worldMinimap and worldMinimap.onMousePress then
+      worldMinimap:onMousePress(mousePos, mouseButton)
+    end
+    return false
+  end
+
+  marker.onDragEnter = function(self, mousePos)
+    self._clickPending = false
+    if worldMinimap and worldMinimap.onDragEnter then
+      return worldMinimap:onDragEnter(mousePos)
+    end
+    return false
+  end
+
+  marker.onDragMove = function(self, mousePos, moved)
+    if worldMinimap and worldMinimap.onDragMove then
+      return worldMinimap:onDragMove(mousePos, moved)
+    end
+    return false
+  end
+
+  marker.onDragLeave = function(self, droppedWidget, mousePos)
+    if worldMinimap and worldMinimap.onDragLeave then
+      return worldMinimap:onDragLeave(droppedWidget, mousePos)
+    end
+    return false
+  end
+
+  marker.onMouseWheel = function(self, mousePos, direction)
+    if worldMinimap and worldMinimap.onMouseWheel then
+      return worldMinimap:onMouseWheel(mousePos, direction)
+    end
+    return false
+  end
+
   marker.onMouseRelease = function(self, mousePos, mouseButton)
-    if not self.npc or not self:containsPoint(mousePos) then
+    local wasClick = self._clickPending
+    self._clickPending = false
+    if not wasClick or not self.npc or not self:containsPoint(mousePos) then
       return false
     end
     if worldMinimap then
       worldMinimap.allowNextRelease = false
     end
+    releaseTextInputFocus(worldMapWindow, searchInput)
     if mouseButton == MouseLeftButton then
       focusNpc(self.npc)
       return true
@@ -645,12 +810,14 @@ end
 
 function markSelectedOnMinimap()
   if not selectedNpc then return end
-  local gm = modules.game_minimap
-  if gm and gm.minimapWidget then
+  local minimap = getCornerMinimapWidget()
+  if minimap and minimap.addFlag then
     local pos = { x = selectedNpc.x, y = selectedNpc.y, z = selectedNpc.z }
-    gm.minimapWidget:addFlag(pos, selectedNpc.icon or 1, string.format('%s (%s)', selectedNpc.name, selectedNpc.role or 'NPC'))
-    if gm.saveMap then
-      gm.saveMap()
+    minimap:addFlag(pos, selectedNpc.icon or 1, string.format('%s (%s)', selectedNpc.name, selectedNpc.role or 'NPC'))
+    if modules.game_minimap and modules.game_minimap.saveMap then
+      modules.game_minimap.saveMap()
+    elseif minimap.save then
+      pcall(function() minimap:save() end)
     end
     if modules.game_textmessage then
       modules.game_textmessage.displayStatusMessage(string.format('Marcador "%s" adicionado ao minimapa em %d, %d, %d.', selectedNpc.name, pos.x, pos.y, pos.z))
@@ -669,8 +836,132 @@ function walkToSelected()
     end
     return
   end
-  player:autoWalk({ x = selectedNpc.x, y = selectedNpc.y, z = selectedNpc.z })
-  hide()
+  walkToWorldPos({ x = selectedNpc.x, y = selectedNpc.y, z = selectedNpc.z }, true)
+end
+
+-- =====================================================================
+-- FALLBACK DISCRETO DE NPCS NO MINIMAPA PEQUENO DO WEBCLIENT (MEHAH)
+-- (No Desktop, game_minimap/minimap.lua faz isso nativamente!)
+-- =====================================================================
+local function clearWebCornerMarkers()
+  for i = 1, #webCornerActive do
+    local w = webCornerActive[i]
+    if w and not w:isDestroyed() then
+      local p = w:getParent()
+      if p then p:removeChild(w) end
+    end
+  end
+  webCornerActive = {}
+end
+
+local function isWebMehahMinimap()
+  local gm = modules.game_minimap
+  return gm and gm.mapController and not gm.npcToggleButton and not gm.loadMap
+end
+
+local function updateWebCornerToggleStyle()
+  if not webCornerButton or webCornerButton:isDestroyed() then return end
+  webCornerButton:setOn(webCornerShowNpcs == true)
+  webCornerButton:setColor(webCornerShowNpcs and '#fbbf24' or '#94a3b8')
+  webCornerButton:setTooltip(webCornerShowNpcs and tr('NPCs no minimapa: VISÍVEL (clique para ocultar)') or tr('NPCs no minimapa: OCULTO (clique para exibir)'))
+end
+
+local function refreshWebCornerMarkers(force)
+  if not isWebMehahMinimap() then return end
+  local minimap = getCornerMinimapWidget()
+  if not minimap then return end
+
+  if not webCornerButton or webCornerButton:isDestroyed() then
+    webCornerButton = g_ui.createWidget('UIButton', minimap)
+    webCornerButton:setId('wmCornerNpcToggle')
+    webCornerButton:setSize({ width = 26, height = 14 })
+    webCornerButton:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    webCornerButton:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    webCornerButton:setMarginLeft(2)
+    webCornerButton:setMarginBottom(2)
+    webCornerButton:setText('NPC')
+    webCornerButton:setFont('verdana-9px')
+    webCornerButton:setBackgroundColor('#111317cc')
+    webCornerButton:setBorderWidth(1)
+    webCornerButton:setBorderColor('#334155')
+    webCornerButton:setFocusable(false)
+    webCornerButton.onClick = function()
+      webCornerShowNpcs = not webCornerShowNpcs
+      updateWebCornerToggleStyle()
+      refreshWebCornerMarkers(true)
+    end
+    updateWebCornerToggleStyle()
+  end
+
+  if not webCornerShowNpcs or not g_game.isOnline() then
+    clearWebCornerMarkers()
+    return
+  end
+
+  local cam = minimap:getCameraPosition()
+  local player = g_game.getLocalPlayer()
+  local ref = (cam and cam.x and cam.x > 0) and cam or (player and player:getPosition())
+  if not ref then return end
+
+  if not force and webCornerLastZ == ref.z and webCornerLastX and webCornerLastY then
+    if math.abs(ref.x - webCornerLastX) < 24 and math.abs(ref.y - webCornerLastY) < 24 then
+      return
+    end
+  end
+
+  webCornerLastZ = ref.z
+  webCornerLastX = ref.x
+  webCornerLastY = ref.y
+
+  clearWebCornerMarkers()
+  local range = minimap.fullMapView and 900 or 120
+  local idx = 0
+  for _, npc in ipairs(WorldMapNpcs or {}) do
+    if npc.z == ref.z and math.abs(npc.x - ref.x) <= range and math.abs(npc.y - ref.y) <= range then
+      idx = idx + 1
+      local w = webCornerMarkerPool[idx]
+      if not w or w:isDestroyed() then
+        w = g_ui.createWidget('UIWidget')
+        w:setSize({ width = 8, height = 8 })
+        w:setImageSize({ width = 8, height = 8 })
+        w:setPhantom(false)
+        w:setFocusable(false)
+        w:setDraggable(true)
+        w.onMouseWheel = function(_, mousePos, dir)
+          if minimap and minimap.onMouseWheel then return minimap:onMouseWheel(mousePos, dir) end
+          return false
+        end
+        w.onDragEnter = function(_, mousePos)
+          if minimap and minimap.onDragEnter then return minimap:onDragEnter(mousePos) end
+          return false
+        end
+        w.onDragMove = function(_, mousePos, moved)
+          if minimap and minimap.onDragMove then return minimap:onDragMove(mousePos, moved) end
+          return false
+        end
+        w.onDragLeave = function(_, dw, mousePos)
+          if minimap and minimap.onDragLeave then return minimap:onDragLeave(dw, mousePos) end
+          return false
+        end
+        w.onMouseRelease = function(_, mousePos, btn)
+          if minimap and minimap.onMouseRelease then
+            minimap.allowNextRelease = true
+            return minimap:onMouseRelease(mousePos, btn)
+          end
+          return false
+        end
+        webCornerMarkerPool[idx] = w
+      end
+      w:setImageSource('/images/game/minimap/flag' .. tostring(npc.icon or 1))
+      w:setTooltip(string.format('%s (%s) - %d, %d, %d', npc.name, npc.role or 'NPC', npc.x, npc.y, npc.z))
+      minimap:insertChild(1, w)
+      minimap:centerInPosition(w, { x = npc.x, y = npc.y, z = npc.z })
+      webCornerActive[#webCornerActive + 1] = w
+    end
+  end
+  if webCornerButton and not webCornerButton:isDestroyed() then
+    webCornerButton:raise()
+  end
 end
 
 local function onPlayerPositionChange(player, newPos)
@@ -678,11 +969,34 @@ local function onPlayerPositionChange(player, newPos)
     updateCameraHud()
     updateSelectedCard()
   end
+  if isWebMehahMinimap() then
+    refreshWebCornerMarkers(false)
+  end
 end
 
 local function ensureMinimapLoaded()
-  if modules.game_minimap and not modules.game_minimap.loaded and modules.game_minimap.loadMap then
-    modules.game_minimap.loadMap()
+  if minimapSyncDone then return end
+  minimapSyncDone = true
+  if modules.game_minimap and modules.game_minimap.loadMap then
+    if not modules.game_minimap.loaded then
+      pcall(modules.game_minimap.loadMap)
+    end
+    return
+  end
+  -- Fallback para WebClient / cliente sem loaded flag
+  local clientVersion = g_game.getClientVersion and g_game.getClientVersion() or 1100
+  local candidates = {
+    '/data/minimap.otmm',
+    '/minimap' .. tostring(clientVersion) .. '.otmm',
+    '/minimap.otmm',
+  }
+  for _, path in ipairs(candidates) do
+    if g_resources.fileExists(path) then
+      local ok, loaded = pcall(g_minimap.loadOtmm, path)
+      if ok and loaded then
+        break
+      end
+    end
   end
 end
 
@@ -731,19 +1045,28 @@ end
 local function onShortcutM()
   if not g_game.isOnline() then return false end
   if g_clock.millis() < blockKeyMUntil then return false end
-  if g_keyboard.getModifiers and g_keyboard.getModifiers() ~= KeyboardNoModifier then
+  if g_keyboard.isCtrlPressed() or g_keyboard.isShiftPressed() then
     return false
   end
-  if isAnyTextInputFocused() then
+  local isAlt = g_keyboard.isAltPressed()
+  if worldMapWindow and worldMapWindow:isVisible() then
+    if isTextEditFocused() then
+      return false
+    end
+    blockKeyMUntil = g_clock.millis() + 120
+    hide()
+    return true
+  end
+  if not isAlt and isAnyTextInputFocused() then
     return false
   end
   blockKeyMUntil = g_clock.millis() + 120
-  toggle()
+  show()
   return true
 end
 
 local function onKeyPageUp()
-  if not worldMapWindow or not worldMapWindow:isVisible() or isAnyTextInputFocused() then
+  if not worldMapWindow or not worldMapWindow:isVisible() or isTextEditFocused() then
     return false
   end
   floorUp()
@@ -751,7 +1074,7 @@ local function onKeyPageUp()
 end
 
 local function onKeyPageDown()
-  if not worldMapWindow or not worldMapWindow:isVisible() or isAnyTextInputFocused() then
+  if not worldMapWindow or not worldMapWindow:isVisible() or isTextEditFocused() then
     return false
   end
   floorDown()
@@ -762,8 +1085,12 @@ local function onKeyEscape()
   if not worldMapWindow or not worldMapWindow:isVisible() then
     return false
   end
-  if modules.game_console and modules.game_console.isChatEnabled and modules.game_console.isChatEnabled() then
+  if isTerminalActive() then
     return false
+  end
+  if searchInput and searchInput:isFocused() then
+    releaseTextInputFocus(worldMapWindow, searchInput)
+    return true
   end
   hide()
   return true
@@ -771,14 +1098,31 @@ end
 
 local function onGameStart()
   initializedCamera = false
+  minimapSyncDone = false
   selectedNpc = nil
   updateRashidButton()
+  if isWebMehahMinimap() then
+    if webCornerEvent then removeEvent(webCornerEvent) end
+    webCornerEvent = scheduleEvent(function()
+      webCornerEvent = nil
+      refreshWebCornerMarkers(true)
+    end, 700)
+  end
 end
 
 local function onGameEnd()
   initializedCamera = false
+  minimapSyncDone = false
   selectedNpc = nil
   detachAllMarkers()
+  clearWebCornerMarkers()
+  webCornerLastZ = nil
+  webCornerLastX = nil
+  webCornerLastY = nil
+  if webCornerEvent then
+    removeEvent(webCornerEvent)
+    webCornerEvent = nil
+  end
   hide()
 end
 
@@ -796,8 +1140,10 @@ function init()
   end
 
   worldMinimap = worldMapWindow:recursiveGetChildById('worldMinimap')
+  mapControlsBar = worldMapWindow:recursiveGetChildById('mapControlsBar')
   searchInput = worldMapWindow:recursiveGetChildById('searchInput')
   currentFloorCheck = worldMapWindow:recursiveGetChildById('currentFloorCheck')
+  walkOnClickCheck = worldMapWindow:recursiveGetChildById('walkOnClickCheck')
   npcListScroll = worldMapWindow:recursiveGetChildById('npcListScroll')
   resultsCountLabel = worldMapWindow:recursiveGetChildById('resultsCountLabel')
   playerPosLabel = worldMapWindow:recursiveGetChildById('playerPosLabel')
@@ -836,15 +1182,88 @@ function init()
     end
   end
 
+  if walkOnClickCheck then
+    walkOnClickCheck:setChecked(true)
+    walkOnClickEnabled = true
+    walkOnClickCheck.onCheckChange = function(self, checked)
+      walkOnClickEnabled = checked == true
+    end
+  end
+
+  if mapControlsBar then
+    mapControlsBar.onMouseWheel = function(self, mousePos, direction)
+      if worldMinimap and worldMinimap.onMouseWheel then
+        return worldMinimap:onMouseWheel(mousePos, direction)
+      end
+      return false
+    end
+  end
+
   buildCategoryChips()
 
   if worldMinimap then
+    worldMinimap:setDraggable(true)
+    worldMinimap:setPhantom(false)
+
+    worldMinimap.onMousePress = function(self, mousePos, mouseButton)
+      if not self:isDragging() and (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
+        self.allowNextRelease = true
+      end
+      return false
+    end
+
+    worldMinimap.onDragEnter = function(self, mousePos)
+      self.allowNextRelease = false
+      self.dragReference = { x = mousePos.x, y = mousePos.y }
+      self.dragCameraReference = self:getCameraPosition()
+      return true
+    end
+
+    worldMinimap.onDragMove = function(self, mousePos, moved)
+      local ref = self.dragReference
+      local camRef = self.dragCameraReference
+      if not ref or not camRef then
+        self.dragReference = { x = mousePos.x, y = mousePos.y }
+        self.dragCameraReference = self:getCameraPosition()
+        return true
+      end
+      local scale = self:getScale()
+      if not scale or scale <= 0 then
+        scale = 1
+      end
+      local dx = (ref.x - mousePos.x) / scale
+      local dy = (ref.y - mousePos.y) / scale
+      local nextX = clampCoord(math.floor(camRef.x + dx + 0.5), 1, 65535)
+      local nextY = clampCoord(math.floor(camRef.y + dy + 0.5), 1, 65535)
+      self:setCameraPosition({ x = nextX, y = nextY, z = camRef.z })
+      return true
+    end
+
+    worldMinimap.onDragLeave = function(self, droppedWidget, mousePos)
+      return true
+    end
+
+    worldMinimap.onMouseWheel = function(self, mousePos, direction)
+      if g_keyboard.isCtrlPressed() then
+        if direction == MouseWheelDown then
+          self:floorUp(1)
+        elseif direction == MouseWheelUp then
+          self:floorDown(1)
+        end
+      else
+        if direction == MouseWheelUp then
+          self:zoomIn()
+        elseif direction == MouseWheelDown then
+          self:zoomOut()
+        end
+      end
+      updateCameraHud()
+      return true
+    end
+
     worldMinimap.onCameraPositionChange = function(self, cameraPos)
       if not worldMapWindow or not worldMapWindow:isVisible() then
         return
-      end
-      if self.cross then
-        self:setCrossPosition(self.cross.pos)
       end
       updateCameraHud()
       if cameraPos and cameraPos.z ~= lastCameraFloor then
@@ -853,8 +1272,8 @@ function init()
         if filterOnlyCurrentFloor then
           refreshSidebarList()
         end
-      else
-        updateHighlightOnMap()
+      elseif highlightWidget and highlightWidget:isVisible() and highlightWidget:getParent() == worldMinimap and selectedNpc then
+        worldMinimap:centerInPosition(highlightWidget, { x = selectedNpc.x, y = selectedNpc.y, z = selectedNpc.z })
       end
     end
 
@@ -877,24 +1296,51 @@ function init()
     end
 
     worldMinimap.onMouseRelease = function(self, mousePos, mouseButton)
-      if mouseButton == MouseLeftButton then
-        releaseTextInputFocus(worldMapWindow, searchInput)
+      releaseTextInputFocus(worldMapWindow, searchInput)
+      if not self.allowNextRelease then
+        return true
+      end
+      self.allowNextRelease = false
+      if not self:containsPoint(mousePos) then
         return false
+      end
+      local mapPos = self:getTilePosition(mousePos)
+      if not mapPos then
+        return true
+      end
+
+      if mouseButton == MouseLeftButton then
+        local player = g_game.getLocalPlayer()
+        local ppos = player and player:getPosition() or nil
+        local tryWalk = walkOnClickEnabled and not g_keyboard.isAltPressed() and ppos and ppos.z == mapPos.z
+        if tryWalk and walkToWorldPos(mapPos, false) then
+          return true
+        end
+        self:setCameraPosition({ x = mapPos.x, y = mapPos.y, z = mapPos.z })
+        updateCameraHud()
+        if cursorLabel then
+          cursorLabel:setText(string.format('Centro: %d, %d, %d', mapPos.x, mapPos.y, mapPos.z))
+          cursorLabel:setColor('#93c5fd')
+        end
+        return true
       elseif mouseButton == MouseRightButton then
-        if not self.allowNextRelease then return false end
-        self.allowNextRelease = false
-        if not self:containsPoint(mousePos) then return false end
-        local mapPos = self:getTilePosition(mousePos)
-        if not mapPos then return false end
         local menu = g_ui.createWidget('PopupMenu')
         menu:setGameMenu(true)
         menu:addOption(tr('Centralizar aqui'), function()
           self:setCameraPosition(mapPos)
+          updateCameraHud()
         end)
+        local player = g_game.getLocalPlayer()
+        local ppos = player and player:getPosition() or nil
+        if ppos and ppos.z == mapPos.z then
+          menu:addOption(tr('Caminhar até aqui'), function()
+            walkToWorldPos(mapPos, false)
+          end)
+        end
         menu:addOption(tr('Marcar este ponto no Minimapa'), function()
-          local gm = modules.game_minimap
-          if gm and gm.minimapWidget and gm.minimapWidget.createFlagWindow then
-            gm.minimapWidget:createFlagWindow(mapPos)
+          local minimap = getCornerMinimapWidget()
+          if minimap and minimap.createFlagWindow then
+            minimap:createFlagWindow(mapPos)
           end
         end)
         if g_window and g_window.setClipboardText then
@@ -908,7 +1354,7 @@ function init()
         menu:display(mousePos)
         return true
       end
-      return false
+      return true
     end
   end
 
@@ -938,6 +1384,7 @@ function init()
   end
 
   g_keyboard.bindKeyDown('M', onShortcutM)
+  g_keyboard.bindKeyDown('Alt+M', onShortcutM)
   g_keyboard.bindKeyDown('PageUp', onKeyPageUp)
   g_keyboard.bindKeyDown('PageDown', onKeyPageDown)
   g_keyboard.bindKeyDown('Escape', onKeyEscape)
@@ -952,8 +1399,13 @@ function terminate()
     removeEvent(searchDebounceEvent)
     searchDebounceEvent = nil
   end
+  if webCornerEvent then
+    removeEvent(webCornerEvent)
+    webCornerEvent = nil
+  end
 
   g_keyboard.unbindKeyDown('M', onShortcutM)
+  g_keyboard.unbindKeyDown('Alt+M', onShortcutM)
   g_keyboard.unbindKeyDown('PageUp', onKeyPageUp)
   g_keyboard.unbindKeyDown('PageDown', onKeyPageDown)
   g_keyboard.unbindKeyDown('Escape', onKeyEscape)
@@ -978,6 +1430,18 @@ function terminate()
   end
   markerPool = {}
 
+  clearWebCornerMarkers()
+  for _, w in pairs(webCornerMarkerPool) do
+    if w and not w:isDestroyed() then
+      w:destroy()
+    end
+  end
+  webCornerMarkerPool = {}
+  if webCornerButton and not webCornerButton:isDestroyed() then
+    webCornerButton:destroy()
+  end
+  webCornerButton = nil
+
   if highlightWidget and not highlightWidget:isDestroyed() then
     highlightWidget:destroy()
   end
@@ -993,4 +1457,5 @@ function terminate()
   end
   worldMapWindow = nil
   worldMinimap = nil
+  mapControlsBar = nil
 end

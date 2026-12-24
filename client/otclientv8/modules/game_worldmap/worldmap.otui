@@ -6,7 +6,6 @@ WorldMapCategoryChip < UIButton
   background-color: #1c1e22
   border: 1 #2d3138
   focusable: false
-  cursor: pointer
 
   $on:
     background-color: #1f2937
@@ -45,7 +44,6 @@ WorldMapNpcRow < Panel
   margin-bottom: 4
   padding: 4
   focusable: false
-  cursor: pointer
 
   $hover:
     background-color: #23272e
@@ -105,8 +103,9 @@ WorldMapNpcRow < Panel
 WorldMapMarker < UIWidget
   size: 14 14
   image-size: 14 14
+  phantom: false
+  draggable: true
   focusable: false
-  cursor: pointer
 
 WorldMapHighlight < UIWidget
   size: 22 22
@@ -121,7 +120,7 @@ WorldMapWindow < MainWindow
   size: 1080 680
   focusable: false
   auto-focus: none
-  draggable: true
+  draggable: false
   padding-top: 26
   padding-left: 10
   padding-right: 10
@@ -183,6 +182,18 @@ WorldMapWindow < MainWindow
       focusable: false
       @onClick: modules.game_worldmap.clearSelection()
 
+    CheckBox
+      id: walkOnClickCheck
+      !text: tr('Clicar: Andar')
+      !tooltip: tr('Ativado: clicar no mapa (mesmo andar) faz o personagem caminhar; Alt+Clique ou outro andar centraliza a câmera.')
+      anchors.right: centerMeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 8
+      width: 112
+      font: verdana-11px-rounded
+      color: #cbd5e1
+      focusable: false
+
     Button
       id: centerMeBtn
       !text: tr('Centralizar em Mim')
@@ -196,6 +207,7 @@ WorldMapWindow < MainWindow
 
   Panel
     id: bodyPanel
+    phantom: true
     anchors.top: topInfoBar.bottom
     anchors.left: parent.left
     anchors.right: parent.right
@@ -350,6 +362,7 @@ WorldMapWindow < MainWindow
 
     Panel
       id: mapContainer
+      phantom: true
       anchors.top: parent.top
       anchors.bottom: parent.bottom
       anchors.left: parent.left
@@ -364,9 +377,11 @@ WorldMapWindow < MainWindow
         id: worldMinimap
         anchors.fill: parent
         draggable: true
+        phantom: false
         focusable: false
         cross: true
-        autowalk: false
+        autowalk: true
+        color: black
 
       Panel
         id: hudTopLeft
@@ -422,6 +437,7 @@ WorldMapWindow < MainWindow
 
         Label
           id: floorTitle
+          phantom: true
           anchors.top: parent.top
           anchors.left: parent.left
           width: 66
@@ -432,6 +448,7 @@ WorldMapWindow < MainWindow
 
         Label
           id: zoomTitle
+          phantom: true
           anchors.top: parent.top
           anchors.right: parent.right
           width: 62
@@ -586,7 +603,7 @@ WorldMapWindow < MainWindow
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 4
-      text: Arraste para navegar | Scroll: Zoom | PageUp/PageDown: Andar Z | Clique no NPC: Centralizar | Esc / M: Fechar
+      text: Arraste: Mover | Scroll: Zoom | Ctrl+Scroll / PageUp-Down: Andar Z | Clique: Andar/Centralizar | Esc / M: Fechar
       color: #9aa4b2
       font: verdana-11px-rounded
       focusable: false
