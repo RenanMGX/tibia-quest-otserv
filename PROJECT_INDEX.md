@@ -77,6 +77,7 @@
 - `sources/CMakeLists.txt` + `sources/cmake/` + `sources/vc14/theforgottenserver.sln` -> Build Linux/Docker (CMake) e Windows (MSVC).
 - `sources/src/` -> Engine OTX 3.7 C++. Hooks críticos:
   - Extended Opcodes (`0x32`): envio Lua->Client em `server/data/lib/core/player.lua` (`Player.sendExtendedOpcode`); recepção Client->Server em `sources/src/protocolgame.cpp` (`parseExtendedOpcode`) -> `game.cpp` (`parsePlayerExtendedOpcode`) -> `creatureevent.cpp` (`executeExtendedOpcode` / `onExtendedOpcode`).
+  - Reward Corpse: `sources/src/actions.cpp` valida recompensa individual do participante; `server/data/creaturescripts/scripts/rewardChest/boss.lua` + `sources/src/monsters.cpp` compartilham o timestamp do corpo para admin/reward. Reward Chest físico em `server/data/globalevents/scripts/startup.lua` (33393,31473,14 e 32372,32231,7), abre o baú virtual por jogador.
   - Bot & Modal Safety + House Spells: `sources/src/player.cpp` (`onCreatureMove` preserva modals de script, aborta só offline training) | `sources/src/spells.cpp` (`alana sio` aceita nome composto sem aspas).
   - Version Gate (`clientAppVersion` / `CLIENT_APP_VERSION_MIN`): `sources/src/{configmanager,protocollogin,protocolgame}.cpp`.
 

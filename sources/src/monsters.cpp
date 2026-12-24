@@ -54,7 +54,7 @@ void MonsterType::createLoot(Container* corpse)
 	}
 
 	if (info.isRewardBoss) {
-		auto timestamp = time(nullptr);
+		auto timestamp = corpse->hasAttribute(ITEM_ATTRIBUTE_DATE) ? corpse->getDate() : time(nullptr);
 		Item* rewardContainer = Item::CreateItem(ITEM_REWARD_CONTAINER);
 		rewardContainer->setIntAttr(ITEM_ATTRIBUTE_DATE, timestamp);
 		corpse->setIntAttr(ITEM_ATTRIBUTE_DATE, timestamp);

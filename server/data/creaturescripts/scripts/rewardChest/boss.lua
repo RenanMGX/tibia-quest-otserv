@@ -114,13 +114,36 @@ function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified,
 	local monsterType = creature:getType()
 	if monsterType:isRewardBoss() then -- Make sure it is a boss
 		local bossId = creature:getId()
-		local timestamp = os.time()
+		local timestamp = corpse:hasAttribute(ITEM_ATTRIBUTE_DATE)
+			and corpse:getAttribute(ITEM_ATTRIBUTE_DATE)
+			or os.time()
+		corpse:setAttribute(ITEM_ATTRIBUTE_DATE, timestamp)
 
 		local totalDamageOut, totalDamageIn, totalHealing = 0.1, 0.1, 0.1 -- avoid dividing by zero
 
 		local scores = {}
 		local info = globalBosses[bossId]
+		if not info or not next(info) then
+			local fallback = mostDamageKiller or killer
+			if fallback and fallback:getMaster() then
+				fallback = fallback:getMaster()
+			end
+			if fallback and fallback:isPlayer() then
+				info = {
+					[fallback:getGuid()] = {
+						bossId = bossId,
+						playerId = fallback:getId(),
+						damageOut = 1,
+						damageIn = 0,
+						healing = 0
+					}
+				}
+			else
+				info = {}
+			end
+		end
 		local damageMap = creature:getDamageMap()
+		local seenPlayerIds = {}
 
 		for guid, stats in pairs(info) do
 			local player = Player(stats.playerId)
@@ -138,6 +161,24 @@ function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified,
 				damageIn = damageIn,
 				healing = healing,
 			})            
+			if stats.playerId then
+				seenPlayerIds[stats.playerId] = true
+			end
+		end
+
+		for playerId, part in pairs(damageMap) do
+			if not seenPlayerIds[playerId] then
+				local player = Player(playerId)
+				if player then
+					table.insert(scores, {
+						player = player,
+						guid = player:getGuid(),
+						damageOut = part.total,
+						damageIn = 0,
+						healing = 0
+					})
+				end
+			end
 		end
 
 		local participants = 0
@@ -149,6 +190,11 @@ function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified,
 			end
 		end
 		table.sort(scores, function(a, b) return a.score > b.score end)
+
+		if participants == 0 then
+			globalBosses[bossId] = nil
+			return true
+		end
 
 		local expectedScore = 1 / participants
 		local removeReward = {}
