@@ -34,6 +34,7 @@ function init()
 end
 
 function terminate()
+  offline()
   disconnect(LocalPlayer, {
     onExperienceChange = onExperienceChange,
     onLevelChange = onLevelChange,

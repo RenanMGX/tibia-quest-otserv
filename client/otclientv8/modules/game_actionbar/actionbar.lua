@@ -4,6 +4,127 @@ local settingsFile = ""
 local cachedSettings = nil
 local window = nil
 local mouseGrabberWidget = nil
+local countRefreshEvent = nil
+
+local function formatSlotCount(n)
+  n = math.max(0, math.floor(tonumber(n) or 0))
+  if n >= 10000 then
+    return math.floor(n / 1000) .. "k"
+  end
+  return tostring(n)
+end
+
+local function countPlayerItemTotal(itemId)
+  if not itemId or itemId <= 100 or not g_game.isOnline() then
+    return 0
+  end
+  local total = 0
+  local openIds = {}
+  for cid, cont in pairs(g_game.getContainers()) do
+    openIds[cid] = true
+    if cont and cont.getItems then
+      for _, it in ipairs(cont:getItems()) do
+        if it and it:getId() == itemId then
+          total = total + (it:getCount() or 1)
+        end
+      end
+    end
+  end
+
+  local player = g_game.getLocalPlayer()
+  if player and player.getInventoryItem then
+    local lastSlot = InventorySlotLast or InventorySlotAmmo or 10
+    for slot = 1, lastSlot do
+      local eq = player:getInventoryItem(slot)
+      if eq and eq:getId() == itemId then
+        total = total + (eq:getCount() or 1)
+      end
+    end
+  end
+
+  -- Soma cache de bags fechadas do bot quando disponivel
+  local gbot = _G.botContext or (modules.game_bot and modules.game_bot.context)
+  local store = gbot and gbot._closedBagsStore or (_G.G and _G.G._closedBagsStore)
+  if type(store) == "table" and g_game.getCharacterName then
+    local charCache = store[g_game.getCharacterName()]
+    if charCache and type(charCache.containers) == "table" then
+      local openKeySet = {}
+      for _, key in pairs(charCache.openPaths or {}) do
+        openKeySet[key] = true
+      end
+      for key, entry in pairs(charCache.containers) do
+        if not openKeySet[key] and type(entry.items) == "table" then
+          for _, entryItem in ipairs(entry.items) do
+            if entryItem.id == itemId then
+              total = total + (entryItem.count or 1)
+            end
+          end
+        end
+      end
+    end
+  end
+  return total
+end
+
+local function updateSlotItemCount(widget)
+  if not widget or widget:isDestroyed() or not widget.countLabel then
+    return
+  end
+  if widget.type ~= 3 then
+    widget.countLabel:setText("")
+    widget.countLabel:hide()
+    if widget.item then widget.item:setOpacity(1.0) end
+    return
+  end
+  local itemId = widget.item and widget.item:getItemId() or 0
+  if itemId <= 100 then
+    widget.countLabel:setText("")
+    widget.countLabel:hide()
+    return
+  end
+  local total = countPlayerItemTotal(itemId)
+  widget.countLabel:setText(formatSlotCount(total))
+  widget.countLabel:show()
+  if total <= 0 then
+    widget.countLabel:setColor("#f87171")
+    if widget.item then widget.item:setOpacity(0.55) end
+  else
+    widget.countLabel:setColor("#f8fafc")
+    if widget.item then widget.item:setOpacity(1.0) end
+  end
+end
+
+local function refreshAllSlotCounts()
+  countRefreshEvent = nil
+  if not g_game.isOnline() then return end
+  for _, actionbar in ipairs(actionBars) do
+    if actionbar and not actionbar:isDestroyed() and actionbar:isVisible() and actionbar.tabBar then
+      for _, btn in ipairs(actionbar.tabBar:getChildren()) do
+        if btn.type == 3 then
+          updateSlotItemCount(btn)
+        end
+      end
+    end
+  end
+end
+
+local function scheduleItemCountRefresh()
+  if not g_game.isOnline() then return end
+  if countRefreshEvent then
+    removeEvent(countRefreshEvent)
+  end
+  countRefreshEvent = scheduleEvent(refreshAllSlotCounts, 80)
+end
+
+local function flashActionSlot(widget)
+  if not widget or widget:isDestroyed() or not widget.item then return end
+  widget.item:setBorderColor("#fbbf24")
+  scheduleEvent(function()
+    if widget and not widget:isDestroyed() and widget.item then
+      widget.item:setBorderColor("#00000000")
+    end
+  end, 160)
+end
 
 local TYPE = {
   BLANK = 0,
@@ -357,24 +478,33 @@ local function isSpell(text) -- returns bool or table (spelldata, param text)
   for spellName, spellData in pairs(SpellInfo['Default']) do
     local words = spellData.words
     local param = spellData.parameter
-    local data = spellData
-    data.spellName = spellName
 
     if not param then
       if words == text then
-        return {data=data}
+        return {data = spellData, spellName = spellName}
       end
     else
-      if text:find(words) then
+      if text:find(words, 1, true) then
         text = text:gsub(words, ""):trim()
         text = text:gsub('"', "")
         text = text:gsub("'", "")
-        return {data=data, param=text}
+        return {data = spellData, spellName = spellName, param = text}
       end
     end
   end
 
   return false
+end
+
+local function ensureMouseGrabber()
+  if mouseGrabberWidget and not mouseGrabberWidget:isDestroyed() then
+    return mouseGrabberWidget
+  end
+  mouseGrabberWidget = g_ui.createWidget('UIWidget')
+  mouseGrabberWidget:setVisible(false)
+  mouseGrabberWidget:setFocusable(false)
+  mouseGrabberWidget.onMouseRelease = onDropActionButton
+  return mouseGrabberWidget
 end
 
 function init()
@@ -386,7 +516,15 @@ function init()
   })
 
   connect(LocalPlayer, {
-    onVocationChange = onVocationChange
+    onVocationChange = onVocationChange,
+    onInventoryChange = scheduleItemCountRefresh
+  })
+
+  connect(Container, {
+    onOpen = scheduleItemCountRefresh,
+    onClose = scheduleItemCountRefresh,
+    onUpdateItem = scheduleItemCountRefresh,
+    onSizeChange = scheduleItemCountRefresh
   })
 
   local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
@@ -397,20 +535,21 @@ function init()
   end
 
   registerConsoleFilter()
+  ensureMouseGrabber()
 
   if g_game.isOnline() then
     online()
   end
-
-  -- taken from game_hotkeys
-  mouseGrabberWidget = g_ui.createWidget('UIWidget')
-  mouseGrabberWidget:setVisible(false)
-  mouseGrabberWidget:setFocusable(false)
-  mouseGrabberWidget.onMouseRelease = onDropActionButton
 end
 
 function terminate()
+  offline()
   unregisterConsoleFilter()
+
+  if mouseGrabberWidget and not mouseGrabberWidget:isDestroyed() then
+    mouseGrabberWidget:destroy()
+  end
+  mouseGrabberWidget = nil
 
   disconnect(g_game, {
     onGameStart = online,
@@ -420,7 +559,15 @@ function terminate()
   })
 
   disconnect(LocalPlayer, {
-    onVocationChange = onVocationChange
+    onVocationChange = onVocationChange,
+    onInventoryChange = scheduleItemCountRefresh
+  })
+
+  disconnect(Container, {
+    onOpen = scheduleItemCountRefresh,
+    onClose = scheduleItemCountRefresh,
+    onUpdateItem = scheduleItemCountRefresh,
+    onSizeChange = scheduleItemCountRefresh
   })
 end
 
@@ -459,36 +606,37 @@ function createActionBars()
 end
 
 function offline()
+  if countRefreshEvent then
+    removeEvent(countRefreshEvent)
+    countRefreshEvent = nil
+  end
+
   -- save settings to json
   save()
 
   -- destroy windows
   destroyAssignWindows()
-  mouseGrabberWidget:destroy()
+  if mouseGrabberWidget and not mouseGrabberWidget:isDestroyed() then
+    mouseGrabberWidget:setVisible(false)
+  end
 
-  -- remove binds
+  -- remove binds and timers
   for index, actionbar in ipairs(actionBars) do
-    if actionbar.tabBar then
-      for i, actionButton in ipairs(actionbar.tabBar:getChildren()) do
-        local callback = actionButton.callback
-        local hotkey = actionButton.hotkey and actionButton.hotkey:len() > 0 and actionButton.hotkey or false
-
-        if callback and hotkey then
-          local gameRootPanel = modules.game_interface.getRootPanel()
-          g_keyboard.unbindKeyPress(hotkey, callback, gameRootPanel)
-        end
-      end
-    end
+    unbindActionBar(actionbar)
   end
 
   -- destroy actionbars
   for i, panel in ipairs(actionBars) do
-    panel:destroy()
+    if panel and not panel:isDestroyed() then
+      panel:destroy()
+    end
   end
+  actionBars = {}
 end
 
 function online()
   registerConsoleFilter()
+  ensureMouseGrabber()
   settingsFile = modules.client_profiles.getSettingsFilePath("actionbar_v2.json")
   -- load settings
   load()
@@ -502,6 +650,7 @@ function online()
 
   destroyAssignWindows()
   scheduleEvent(refreshDefaultActionBarIfNeeded, 300)
+  scheduleItemCountRefresh()
 end
 
 function show()
@@ -732,8 +881,9 @@ function setupButton(widget)
     end
   end
 
-  -- callback
+  -- callback & real-time item count
   setupAction(widget)
+  updateSlotItemCount(widget)
 
   --hotkey
   widget.hotkeyLabel:setText(translateHotkeyDesc(widget.hotkey))
@@ -755,7 +905,8 @@ function setupButton(widget)
 
   widget.item.onDragEnter = function(self)
     if g_ui.isMouseGrabbed() or actionbar.locked then return end
-    mouseGrabberWidget:grabMouse()
+    local grabber = ensureMouseGrabber()
+    grabber:grabMouse()
     g_mouse.pushCursor('target')
 
     self:setBorderColor('#FFFFFF')
@@ -768,7 +919,7 @@ function setupButton(widget)
 
       local menu = g_ui.createWidget('PopupMenu')
       menu:setGameMenu(true)
-      menu:addOption(widget.spellId and tr('Edit Spell') or tr('Assign Spell'), function() assignSpell(widget) end)
+      menu:addOption(widget.spellData and tr('Edit Spell') or tr('Assign Spell'), function() assignSpell(widget) end)
       menu:addOption(widget.item:getItemId() > 100 and tr('Edit Object') or tr('Assign Object'), function() assignItem(widget) end)
       menu:addOption(widget.text:getText():len() > 0 and tr('Edit Text') or tr('Assign Text'), function() assignText(widget) end)
       menu:addOption(widget.hotkey and tr('Edit Hotkey') or tr('Assign Hotkey'), function() assignHotkey(widget) end)
@@ -1034,12 +1185,12 @@ function assignText(widget)
       local paramText = spell.param
       local spellData = spell.data
       local newGroup = {}
-      for groupId, duration in pairs(spellData.group) do
-        table.insert(newGroup, groupId)
+      if type(spellData.group) == "table" then
+        for groupId, _ in pairs(spellData.group) do
+          table.insert(newGroup, groupId)
+        end
       end
-      spellData.group = newGroup
 
-  
       settings[widget:getId()].type = TYPE.SPELL
       settings[widget:getId()].spellData = {
         words = spellData.words,
@@ -1047,9 +1198,9 @@ function assignText(widget)
         mana = spellData.mana,
         source = SpelllistSettings['Default'].iconFile,
         clip = Spells.getImageClip(SpellIcons[spellData.icon][1], 'Default'),
-        name = spellData.spellName,
+        name = spell.spellName,
         param = paramText,
-        group = spellData.group,
+        group = newGroup,
         id = spellData.id
       }
     else -- is just text
@@ -1104,11 +1255,12 @@ function assignSpell(widget)
     -- radio
     radio:addWidget(widget)
     local newGroup = {}
-    for groupId, duration in pairs(spellData.group) do
-      table.insert(newGroup, groupId)
+    if type(spellData.group) == "table" then
+      for groupId, _ in pairs(spellData.group) do
+        table.insert(newGroup, groupId)
+      end
     end
-    spellData.group = newGroup
-    
+
     widget:setId(spellData.id)
     widget:setText(spellName.."\n"..spellData.words)
     widget.voc = spellData.vocations
@@ -1126,7 +1278,7 @@ function assignSpell(widget)
       clip = widget.clip,
       name = spellName,
       param = spellData.parameter,
-      group = spellData.group,
+      group = newGroup,
       id = spellData.id
     }
   end
@@ -1314,7 +1466,7 @@ function assignHotkey(widget)
 
   local actionbar = widget:getParent():getParent()
   if actionbar.locked then
-    cancelFunc()
+    closeFunc()
   end
 end
 
@@ -1324,6 +1476,7 @@ function setupAction(widget)
   end
   if widget.type == TYPE.TEXT then
     widget.callback = function()
+      flashActionSlot(widget)
       if modules.game_interface.isChatVisible() then
         if widget.autoSay then
           modules.game_console.sendMessage(widget.sayText)
@@ -1336,6 +1489,7 @@ function setupAction(widget)
     end
   elseif widget.type == TYPE.SPELL then
     widget.callback = function()
+      flashActionSlot(widget)
       if g_app.isMobile() then -- turn to direction of targer
         local target = g_game.getAttackingCreature()
         if target then
@@ -1366,6 +1520,7 @@ function setupAction(widget)
     end
   elseif widget.type == TYPE.ITEM then
     widget.callback = function()
+      flashActionSlot(widget)
       if widget.action == ACTION.BLANK then
         return
       elseif widget.action == ACTION.EQUIP then
@@ -1464,7 +1619,7 @@ function startCooldown(action, duration)
 end
 
 function updateCooldown(action)
-  if not action or not action.cooldownTill then return end
+  if not action or action:isDestroyed() or not action.cooldownTill then return end
   local timeleft = action.cooldownTill - g_clock.millis()
   if timeleft <= 50 then
     action.cooldown:setPercent(100)
@@ -1472,7 +1627,7 @@ function updateCooldown(action)
     action.cooldown:setText("")
     return
   end
-  local duration = action.cooldownTill - action.cooldownStart
+  local duration = math.max(1, (action.cooldownTill - (action.cooldownStart or action.cooldownTill)))
   local formattedText
   if timeleft > 60000 then
     formattedText = math.floor(timeleft / 60000) .. "m"

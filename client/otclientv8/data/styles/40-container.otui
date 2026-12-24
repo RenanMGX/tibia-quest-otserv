@@ -32,6 +32,18 @@ ContainerWindow < MiniWindow
     $pressed:
       image-clip: 42 28 14 14
 
+  Button
+    id: stackButton
+    anchors.top: lockButton.top
+    anchors.right: lockButton.left
+    margin-right: 20
+    size: 14 14
+    text: =
+    font: verdana-9px
+    color: #fbbf24
+    focusable: false
+    !tooltip: tr('Agrupar stacks nesta backpack (Auto-Stack)')
+
   Panel
     id: pagePanel
     anchors.left: parent.left

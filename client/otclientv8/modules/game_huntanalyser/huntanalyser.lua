@@ -263,7 +263,7 @@ local function triggerAutoLootAction(entry, actionMode)
   scheduleEvent(function()
     if pendingAutoLoot[itemId] then
       pendingAutoLoot[itemId] = nil
-      if huntWindow and huntWindow:isVisible() and currentTab == 'drops' then
+      if huntWindow and not huntWindow:isDestroyed() and huntWindow:isVisible() and currentTab == 'drops' then
         renderDropsTab()
       end
     end
@@ -549,6 +549,12 @@ local function onExtendedOpcode(protocol, opcode, buffer)
 
   local fullBuffer = buffer
   if buffer:sub(1, 2) == 'C|' then
+    local now = g_clock.millis()
+    for k, v in pairs(chunkBuffers) do
+      if v.createdAt and (now - v.createdAt) > 15000 then
+        chunkBuffers[k] = nil
+      end
+    end
     local seq, idx, total, chunk = buffer:match('^C|(%d+)|(%d+)|(%d+)|(.*)$')
     if not seq then
       return
@@ -558,7 +564,7 @@ local function onExtendedOpcode(protocol, opcode, buffer)
     total = tonumber(total)
     local entry = chunkBuffers[seq]
     if not entry then
-      entry = { total = total, parts = {}, received = 0 }
+      entry = { total = total, parts = {}, received = 0, createdAt = now }
       chunkBuffers[seq] = entry
     end
     if not entry.parts[idx] then

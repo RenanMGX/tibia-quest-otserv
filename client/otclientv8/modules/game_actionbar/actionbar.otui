@@ -64,6 +64,20 @@ ActionButton < UIButton
     color: white
     text-align: center
 
+  Label
+    id: countLabel
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 2
+    margin-bottom: 1
+    text-auto-resize: true
+    text-wrap: false
+    phantom: true
+    focusable: false
+    font: cipsoftFont
+    color: #f8fafc
+    background: #111317cc
+
   UIProgressRect
     id: cooldown
     background: #101010aa
