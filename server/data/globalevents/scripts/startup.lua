@@ -16,7 +16,7 @@ function onStartup()
 	db.asyncQuery('DELETE FROM `guild_wars` WHERE `status` = 2')
 	db.asyncQuery('DELETE FROM `guild_wars` WHERE `status` = 3')
 	
-	-- deletar as guilds que est√£o muito tempo pendentes 3 dias
+	-- deletar as guilds que est„o muito tempo pendentes 3 dias
 	db.asyncQuery('DELETE FROM `guild_wars` WHERE `status` = 0 AND (`started` + 72 * 60 * 60) <= ' .. os.time()) 
 	
 	--db.asyncQuery("UPDATE `guild_wars` SET `status` = 4, `ended` = " .. os.time() .. " WHERE `status` = 1 AND (`started` + 3* 60 * 60) < " .. os.time())
@@ -74,14 +74,14 @@ function onStartup()
 		end
 	end
 
-	-- Reward Chest virtual: item 21584 abre o ba√∫ individual do jogador.
+	-- Reward Chest virtual: item 21584 abre o ba˙ individual do jogador.
 	local rewardChestPos = Position(33393, 31473, 14)
 	local rewardChestTile = Tile(rewardChestPos)
 	if rewardChestTile and not rewardChestTile:getItemById(ITEM_REWARD_CHEST) then
 		Game.createItem(ITEM_REWARD_CHEST, 1, rewardChestPos)
 	end
 
-	-- C√≥pia f√≠sica no templo de Thais, fora do fluxo principal de caminhada.
+	-- CÛpia fÌsica no templo de Thais, fora do fluxo principal de caminhada.
 	local thaisRewardChestPos = Position(32372, 32231, 7)
 	local thaisRewardChestTile = Tile(thaisRewardChestPos)
 	if thaisRewardChestTile and not thaisRewardChestTile:getItemById(ITEM_REWARD_CHEST) then
