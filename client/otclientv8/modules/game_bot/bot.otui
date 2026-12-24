@@ -88,6 +88,19 @@ MiniWindow
       $!on:
         text:
         margin-top: -13
+
+    CheckBox
+      id: closedBagsCheck
+      !text: tr('Bags fechadas (auto)')
+      !tooltip: tr('Permite ao bot contar, usar, mover e empilhar itens dentro de backpacks fechadas em segundo plano.')
+      anchors.top: prev.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      margin-left: 3
+      margin-right: 3
+      height: 16
+      focusable: false
       
     HorizontalSeparator
       anchors.left: parent.left

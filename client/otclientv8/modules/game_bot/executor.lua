@@ -168,6 +168,10 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
     context.panel = context.mainTab -- reset default tab
   end
 
+  if context._installClosedBagsHooks then
+    pcall(context._installClosedBagsHooks)
+  end
+
   return {
     script = function()      
       context.now = g_clock.millis()

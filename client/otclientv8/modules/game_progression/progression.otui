@@ -318,9 +318,11 @@ ProgressionWindow < MainWindow
 
   VerticalScrollBar
     id: listScrollBar
-    anchors.top: listScroll.top
-    anchors.bottom: listScroll.bottom
+    anchors.top: tabSep.bottom
+    anchors.bottom: bottomSep.top
     anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 6
     width: 12
     step: 28
     pixels-scroll: true

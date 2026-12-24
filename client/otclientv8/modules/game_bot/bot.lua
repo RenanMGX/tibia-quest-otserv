@@ -14,8 +14,10 @@ local botExecutor = nil
 
 local configList = nil
 local enableButton = nil
+local closedBagsCheck = nil
 local executeEvent = nil
 local statusLabel = nil
+local closedBagsEnabled = true
 
 local configManagerUrl = "http://otclient.ovh/configs.php"
 
@@ -45,10 +47,18 @@ function init()
   contentsPanel = botWindow.contentsPanel
   configList = contentsPanel.config
   enableButton = contentsPanel.enableButton
+  closedBagsCheck = contentsPanel.closedBagsCheck
   statusLabel = contentsPanel.statusLabel
   botMessages = contentsPanel.messages 
   botTabs = contentsPanel.botTabs
-  botTabs:setContentWidget(contentsPanel.botPanel)  
+  botTabs:setContentWidget(contentsPanel.botPanel)
+
+  if closedBagsCheck then
+    closedBagsCheck:setChecked(closedBagsEnabled)
+    closedBagsCheck.onCheckChange = function(widget, checked)
+      setClosedBagsEnabled(checked)
+    end
+  end
   
   editWindow = g_ui.displayUI('edit')
   editWindow:hide()
@@ -259,7 +269,41 @@ function toggle()
   end
 end
 
+function isClosedBagsEnabled()
+  return closedBagsEnabled == true
+end
+
+function setClosedBagsEnabled(enabled)
+  closedBagsEnabled = (enabled == true)
+  if closedBagsCheck and closedBagsCheck:isChecked() ~= closedBagsEnabled then
+    closedBagsCheck:setChecked(closedBagsEnabled)
+  end
+  local charName = g_game.getCharacterName()
+  local key = (charName and #charName > 0) and charName or '_default'
+  local node = g_settings.getNode('game_bot_closed_bags') or {}
+  node[key] = closedBagsEnabled
+  g_settings.setNode('game_bot_closed_bags', node)
+  g_settings.save()
+end
+
+local function loadClosedBagsSetting()
+  local charName = g_game.getCharacterName()
+  local key = (charName and #charName > 0) and charName or '_default'
+  local node = g_settings.getNode('game_bot_closed_bags') or {}
+  if node[key] ~= nil then
+    closedBagsEnabled = (node[key] == true)
+  elseif node['_default'] ~= nil then
+    closedBagsEnabled = (node['_default'] == true)
+  else
+    closedBagsEnabled = true
+  end
+  if closedBagsCheck then
+    closedBagsCheck:setChecked(closedBagsEnabled)
+  end
+end
+
 function online()
+  loadClosedBagsSetting()
   botButton:show()
   if not modules.client_profiles.ChangedProfile then
     scheduleEvent(refresh, 20)

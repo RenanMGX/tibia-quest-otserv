@@ -1,0 +1,8 @@
+Module
+  name: game_layout_saver
+  description: Persistencia por personagem do layout da interface e bags abertas
+  author: OTServer Team
+  sandboxed: true
+  scripts: [ layout_saver ]
+  @onLoad: init()
+  @onUnload: terminate()

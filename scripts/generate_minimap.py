@@ -268,6 +268,8 @@ def main() -> None:
         zbuf = zlib.compress(bytes(blk), level=6)
         out.extend(struct.pack("<HHBH", bx, by, bz, len(zbuf)))
         out.extend(zbuf)
+    # OTMM 1.0 EOF sentinel (x=65535, y=65535, z=255)
+    out.extend(struct.pack("<HHB", 65535, 65535, 255))
 
     OUT_OTMM.write_bytes(bytes(out))
     print(f"Generated {OUT_OTMM} in {time.time() - t0:.2f}s: {len(blocks)} blocks, {tiles_count} tiles, {len(out)} bytes.")
