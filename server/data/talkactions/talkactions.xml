@@ -30,7 +30,7 @@
 	<talkaction words="/removeach" separator=" " level="god" script="achievements.lua" description="Remove um achievement (conquista) de um jogador online." />
 	<talkaction words="/set" separator=" " level="god" script="setstorage.lua" description="Define o valor de uma storage key em um jogador online (/set jogador, key, valor)." />
 	<talkaction words="/get" separator=" " level="god" script="getstorage.lua" description="Consulta o valor de uma storage key de um jogador online (/get jogador, key)." />
-	<talkaction words="/attr" separator=" " level="god" script="attributes.lua" description="Edita atributos do item, criatura ou jogador a sua frente. Uso: /attr atributo,valor. Item: aid, desc, name, attack, defense, extradefense, armor, transform, clone, remove, decay. Criatura: health, mana, speed, droploot, skull, direction, maxhealth, say. Jogador: fyi, tutorial, guildnick, vocation, stamina, town, balance, save, skulltime, maxmana, additem, removeitem, premium." />
+	<talkaction words="/attr" separator=" " level="god" script="attributes.lua" description="Edita atributos do item, criatura ou jogador a sua frente. Uso: /attr set atributo valor (ex: /attr set defense 999). Tambem aceita /attr atributo,valor. Item: actionid, action, aid, description, desc, name, attack, defense, extradefense, armor, transform, clone, remove, decay. Criatura: health, mana, speed, droploot, skull, direction, maxhealth, say. Jogador: fyi, tutorial, guildnick, vocation, stamina, town, balance, save, skulltime, maxmana, additem, removeitem, premium." />
 	<talkaction words="/rmc" separator=" " level="god" script="remove_creature_by_id.lua" description="Remove uma criatura próxima pelo seu ID numérico." />
 	<talkaction words="/rmcn" separator=" " level="god" script="remove_creature_by_name.lua" description="Remove uma criatura próxima pelo nome exato." />
 
@@ -96,6 +96,7 @@
 	<talkaction words="/c" separator=" " level="gm" script="teleport_creature_here.lua" description="Teleporta um jogador ou criatura até a sua posição atual." />
 	<talkaction words="/goto" separator=" " level="gm" script="teleport_to_creature.lua" description="Teleporta você até a posição de um jogador ou criatura." />
 	<talkaction words="/gotopos" separator=" " level="gm" script="teleport_to_pos.lua" description="Teleporta você para uma coordenada X, Y, Z específica." />
+	<talkaction words="/gmisle" level="gm" script="gmisle.lua" description="Teleporta um membro da Staff para a Ilha dos GMs." />
 	<talkaction words="/t" level="gm" script="teleport_home.lua" description="Teleporta você para o templo da sua cidade natal." />
 	<talkaction words="/town" separator=" " level="gm" script="teleport_to_town.lua" description="Teleporta você para o templo de uma cidade informada pelo nome ou ID." />
 	<talkaction words="/a" separator=" " level="gm" script="teleport_ntiles.lua" description="Teleporta você uma quantidade N de tiles na direção em que está olhando." />

@@ -44,6 +44,22 @@ local playerFunctions = {
 	["premium"] = { isActive = true, targetFunction = function (player, target) return player:addPremiumDays(target) end }
 }
 
+local function parseAttributeParam(param)
+	local cleanParam = param:trim()
+	local setPrefix = cleanParam:lower():match("^set%s+")
+	if setPrefix then
+		cleanParam = cleanParam:sub(#setPrefix + 1):trim()
+	end
+
+	local attribute, target = cleanParam:match("^([^%s,]+)[,%s]+(.*)$")
+	if not attribute then
+		attribute = cleanParam:match("^([^%s,]+)")
+		target = ""
+	end
+
+	return attribute and attribute:lower() or "", target and target:trim() or ""
+end
+
 function onSay(player, words, param)
 	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
 		return true
@@ -57,9 +73,7 @@ function onSay(player, words, param)
 	local position = player:getPosition()
 	position:getNextPosition(player:getDirection(), 1)
 
-	local split = param:split(",")
-	local attribute = split[1] and split[1]:trim():lower() or ""
-	local target = split[2] and split[2]:trim() or ""
+	local attribute, target = parseAttributeParam(param)
 	local itemFunction, creatureFunction, playerFunction = itemFunctions[attribute], creatureFunctions[attribute], playerFunctions[attribute]
 	if(itemFunction and itemFunction.isActive) then
 		local item = Tile(position):getTopVisibleThing(player)
