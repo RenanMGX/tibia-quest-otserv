@@ -37,9 +37,24 @@ function init()
   
   initCallbacks()  
   
-  botButton = modules.client_topmenu.addRightGameToggleButton('botButton', tr('Bot'), '/images/topbuttons/bot', toggle, false, 99999)
-  botButton:setOn(false)
-  botButton:hide()
+  local function attachBotButton()
+    if botButton and not botButton:isDestroyed() then return end
+    if modules.game_mainpanel and modules.game_mainpanel.addToggleButton then
+      botButton = modules.game_mainpanel.addToggleButton('botButton', tr('Bot'), '/images/options/bot', toggle, false, 99999)
+    elseif modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
+      botButton = modules.client_topmenu.addRightGameToggleButton('botButton', tr('Bot'), '/images/topbuttons/bot', toggle, false, 99999)
+    end
+    if botButton and not botButton:isDestroyed() then
+      botButton:setOn(false)
+      if not g_game.isOnline() then
+        botButton:hide()
+      end
+    end
+  end
+  attachBotButton()
+  if not botButton then
+    scheduleEvent(attachBotButton, 200)
+  end
 
   botWindow = g_ui.loadUI('bot', modules.game_interface.getLeftPanel())
   botWindow:setup()
@@ -82,7 +97,10 @@ function terminate()
   editWindow:destroy()
 
   botWindow:destroy()
-  botButton:destroy()   
+  if botButton and not botButton:isDestroyed() then
+    botButton:destroy()
+  end
+  botButton = nil
 end
 
 function clear()
@@ -99,7 +117,7 @@ function clear()
   botMessages:updateLayout()
   
   for i, socket in pairs(botWebSockets) do
-    g_http.cancel(socket)
+    if g_http and g_http.cancel then g_http.cancel(socket) elseif HTTP and HTTP.cancel then HTTP.cancel(socket) end
     botWebSockets[i] = nil
   end
 
@@ -256,21 +274,37 @@ function save()
 end
 
 function onMiniWindowClose()
-  botButton:setOn(false)
+  if botButton and not botButton:isDestroyed() then
+    botButton:setOn(false)
+  end
 end
 
 function toggle()
-  if botButton:isOn() then
+  local isOpen = botWindow and botWindow:isVisible()
+  if botButton and not botButton:isDestroyed() then
+    isOpen = botButton:isOn()
+  end
+  if isOpen then
     botWindow:close()
-    botButton:setOn(false)
+    if botButton and not botButton:isDestroyed() then botButton:setOn(false) end
   else
     botWindow:open()
-    botButton:setOn(true)
+    if botButton and not botButton:isDestroyed() then botButton:setOn(true) end
   end
 end
 
 function isClosedBagsEnabled()
   return closedBagsEnabled == true
+end
+
+local function syncClosedBagsFlag(key)
+  G._closedBagsEnabled = G._closedBagsEnabled or {}
+  G._closedBagsEnabled[key] = closedBagsEnabled
+  pcall(function()
+    if modules.game_actionbar and modules.game_actionbar.refreshItemCounts then
+      modules.game_actionbar.refreshItemCounts()
+    end
+  end)
 end
 
 function setClosedBagsEnabled(enabled)
@@ -284,6 +318,7 @@ function setClosedBagsEnabled(enabled)
   node[key] = closedBagsEnabled
   g_settings.setNode('game_bot_closed_bags', node)
   g_settings.save()
+  syncClosedBagsFlag(key)
 end
 
 local function loadClosedBagsSetting()
@@ -300,11 +335,12 @@ local function loadClosedBagsSetting()
   if closedBagsCheck then
     closedBagsCheck:setChecked(closedBagsEnabled)
   end
+  syncClosedBagsFlag(key)
 end
 
 function online()
   loadClosedBagsSetting()
-  botButton:show()
+  if botButton and not botButton:isDestroyed() then botButton:show() end
   if not modules.client_profiles.ChangedProfile then
     scheduleEvent(refresh, 20)
   end
@@ -313,8 +349,8 @@ end
 function offline()
   save()
   clear()
-  botButton:hide()
-  editWindow:hide()
+  if botButton and not botButton:isDestroyed() then botButton:hide() end
+  if editWindow and not editWindow:isDestroyed() then editWindow:hide() end
 end
 
 function onError(message)

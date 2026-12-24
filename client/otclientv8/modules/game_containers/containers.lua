@@ -47,11 +47,16 @@ end
 function autoStackContainer(container)
   if not container or not g_game.isOnline() then return end
   stopStackWorker()
-  stepAutoStackContainer(container:getId(), math.max(10, container:getCapacity()))
+  stepAutoStackContainer(container:getId(), math.min(40, math.max(10, container:getCapacity())))
 end
 
-function autoStackAllContainers()
+function autoStackAllContainers(stepsLeft)
   if not g_game.isOnline() then return end
+  local remaining = (stepsLeft == nil) and 40 or stepsLeft
+  if remaining <= 0 then
+    stackEvent = nil
+    return
+  end
   local firstCid = nil
   for cid, cont in pairs(g_game.getContainers()) do
     local seen = {}
@@ -74,7 +79,7 @@ function autoStackAllContainers()
   end
   if firstCid then
     stopStackWorker()
-    stackEvent = scheduleEvent(autoStackAllContainers, 140)
+    stackEvent = scheduleEvent(function() autoStackAllContainers(remaining - 1) end, 140)
   end
 end
 

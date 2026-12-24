@@ -32,6 +32,7 @@ local restoreFinishedCallbacks = {}
 
 local origSafeLogout = nil
 local origForceLogout = nil
+local origLogout = nil
 
 local SYSTEM_WINDOW_MODULES = {
   skillWindow = { mod = 'game_skills', fn = 'toggle' },
@@ -186,18 +187,50 @@ end
 
 local function getAllSidePanels()
   local panels = {}
+  local seen = {}
+  local function addPanel(p)
+    if p and not p:isDestroyed() and not seen[p] then
+      if p.getClassName and p:getClassName() == 'UIMiniWindowContainer' then
+        seen[p] = true
+        panels[#panels + 1] = p
+      end
+    end
+  end
+
   local gi = modules.game_interface
   if not gi then return panels end
 
   if gi.gameLeftPanels then
     for _, panel in ipairs(gi.gameLeftPanels:getChildren()) do
-      panels[#panels + 1] = panel
+      addPanel(panel)
     end
   end
   if gi.gameRightPanels then
     for _, panel in ipairs(gi.gameRightPanels:getChildren()) do
-      panels[#panels + 1] = panel
+      addPanel(panel)
     end
+  end
+  -- Fallback para WebClient / layout Mehah (paineis nomeados)
+  for _, getter in ipairs({
+    gi.getMainRightPanel,
+    gi.getRightPanel,
+    gi.getRightExtraPanel,
+    gi.getLeftPanel,
+    gi.getLeftExtraPanel,
+  }) do
+    if type(getter) == 'function' then
+      local ok, res = pcall(getter)
+      if ok then addPanel(res) end
+    end
+  end
+  for _, direct in ipairs({
+    gi.gameMainRightPanel,
+    gi.gameRightPanel,
+    gi.gameRightExtraPanel,
+    gi.gameLeftPanel,
+    gi.gameLeftExtraPanel,
+  }) do
+    addPanel(direct)
   end
   return panels
 end
@@ -586,7 +619,10 @@ end
 -- APLICACAO DE GEOMETRIA E RESTAURACAO SEQUENCIAL (onGameStart)
 -- =========================================================================
 local function applyMiniWindowGeometry(win, data)
-  if not win or not data then return end
+  if not win or win:isDestroyed() or not data then return end
+  if win.containerWindow and win.clearSettings then
+    pcall(function() win:clearSettings() end)
+  end
 
   if data.parentId then
     local targetPanel = findSidePanelById(data.parentId)
@@ -715,6 +751,11 @@ local function processNextBagRestore(charKey, layout, bags, idx)
         if cont and cont.window then
           applyMiniWindowGeometry(cont.window, entry)
           hookContainerWindowChanges(cont.window)
+        end
+      end
+      for _, sp in ipairs(getAllSidePanels()) do
+        if sp.order then
+          pcall(function() sp:order() end)
         end
       end
       savedBags[charKey] = buildBagsSnapshot()
@@ -1035,6 +1076,13 @@ function init()
       return origForceLogout(...)
     end
   end
+  if not origLogout and g_game.logout then
+    origLogout = g_game.logout
+    g_game.logout = function(...)
+      markLoggingOut('logout')
+      return origLogout(...)
+    end
+  end
 
   connect(g_game, {
     onGameStart = onGameStart,
@@ -1079,6 +1127,10 @@ function terminate()
   if origForceLogout then
     g_game.forceLogout = origForceLogout
     origForceLogout = nil
+  end
+  if origLogout then
+    g_game.logout = origLogout
+    origLogout = nil
   end
 
   disconnect(g_game, {

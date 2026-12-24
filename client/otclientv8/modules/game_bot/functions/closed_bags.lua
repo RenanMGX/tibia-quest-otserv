@@ -21,6 +21,15 @@ local INVENTORY_CONTAINER_SLOTS = {
 }
 
 G._closedBagsStore = G._closedBagsStore or {}
+G._closedBagsEnabled = G._closedBagsEnabled or {}
+
+local function notifyActionbarCountSync()
+  pcall(function()
+    if modules.game_actionbar and modules.game_actionbar.refreshItemCounts then
+      modules.game_actionbar.refreshItemCounts()
+    end
+  end)
+end
 
 local function getCharCache()
   local name = g_game.getCharacterName()
@@ -151,7 +160,9 @@ local function indexOpenContainer(cont, forcedRootSlot, forcedPath)
   end
 
   local cache = getCharCache()
-  cache.openPaths[cid] = key
+  if not tempOpenedIds[cid] then
+    cache.openPaths[cid] = key
+  end
   cache.containers[key] = {
     rootSlot = rootSlot,
     path = path,
@@ -159,6 +170,8 @@ local function indexOpenContainer(cont, forcedRootSlot, forcedPath)
     items = itemsData,
     updatedAt = g_clock.millis(),
   }
+  G._closedBagsEnabled[g_game.getCharacterName() or '_default'] = isEnabled()
+  notifyActionbarCountSync()
   return key
 end
 
@@ -742,7 +755,11 @@ function context._installClosedBagsHooks()
 
   -- Rotina leve periodica de empilhamento (auto-stack em bags abertas e fechadas)
   local function stackLoop()
-    if g_game.isOnline() and isEnabled() and not busyWorker then
+    if not g_game.isOnline() then
+      busyWorker = false
+      pendingSilentOpen = nil
+      tempOpenedIds = {}
+    elseif isEnabled() and not busyWorker then
       pcall(context.autoStackClosedBags)
     end
     context.schedule(STACK_INTERVAL_MS, stackLoop)

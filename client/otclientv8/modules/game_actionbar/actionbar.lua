@@ -42,11 +42,20 @@ local function countPlayerItemTotal(itemId)
     end
   end
 
-  -- Soma cache de bags fechadas do bot quando disponivel
+  -- Soma cache de bags fechadas do bot quando habilitado
   local gbot = _G.botContext or (modules.game_bot and modules.game_bot.context)
-  local store = gbot and gbot._closedBagsStore or (_G.G and _G.G._closedBagsStore)
-  if type(store) == "table" and g_game.getCharacterName then
-    local charCache = store[g_game.getCharacterName()]
+  local sharedG = rawget(_G, "G") or G
+  local store = (gbot and gbot._closedBagsStore) or (sharedG and sharedG._closedBagsStore)
+  local enabledMap = sharedG and sharedG._closedBagsEnabled
+  local charName = g_game.getCharacterName and g_game.getCharacterName() or ""
+  local cbActive = true
+  if modules.game_bot and modules.game_bot.isClosedBagsEnabled then
+    cbActive = modules.game_bot.isClosedBagsEnabled() == true
+  elseif type(enabledMap) == "table" and charName ~= "" and enabledMap[charName] ~= nil then
+    cbActive = enabledMap[charName] == true
+  end
+  if cbActive and type(store) == "table" and charName ~= "" then
+    local charCache = store[charName]
     if charCache and type(charCache.containers) == "table" then
       local openKeySet = {}
       for _, key in pairs(charCache.openPaths or {}) do
@@ -114,6 +123,10 @@ local function scheduleItemCountRefresh()
     removeEvent(countRefreshEvent)
   end
   countRefreshEvent = scheduleEvent(refreshAllSlotCounts, 80)
+end
+
+function refreshItemCounts()
+  scheduleItemCountRefresh()
 end
 
 local function flashActionSlot(widget)
@@ -616,7 +629,11 @@ function offline()
 
   -- destroy windows
   destroyAssignWindows()
+  cachedSettings = nil
   if mouseGrabberWidget and not mouseGrabberWidget:isDestroyed() then
+    if mouseGrabberWidget:isGrabbed() then
+      mouseGrabberWidget:ungrabMouse()
+    end
     mouseGrabberWidget:setVisible(false)
   end
 
@@ -806,7 +823,9 @@ function onDropActionButton(self, mousePosition, mouseButton)
     end
   end
 
-  cachedSettings.widget.item:setBorderColor('#00000000')
+  if cachedSettings and cachedSettings.widget and not cachedSettings.widget:isDestroyed() and cachedSettings.widget.item then
+    cachedSettings.widget.item:setBorderColor('#00000000')
+  end
   cachedSettings = nil
   g_mouse.popCursor('target')
   self:ungrabMouse()
