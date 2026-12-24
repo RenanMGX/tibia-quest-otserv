@@ -74,17 +74,41 @@ function onStartup()
 		end
 	end
 
-	-- Reward Chest virtual: item 21584 abre o baú individual do jogador.
-	local rewardChestPos = Position(33393, 31473, 14)
-	local rewardChestTile = Tile(rewardChestPos)
-	if rewardChestTile and not rewardChestTile:getItemById(ITEM_REWARD_CHEST) then
-		Game.createItem(ITEM_REWARD_CHEST, 1, rewardChestPos)
+	local function ensureRewardChest(pos)
+		local tile = Tile(pos)
+		if not tile then
+			return
+		end
+		local chest = tile:getItemById(ITEM_REWARD_CHEST)
+		if not chest then
+			chest = Game.createItem(ITEM_REWARD_CHEST, 1, pos)
+		end
+		if chest then
+			chest:setActionId(21584)
+			chest:setUniqueId(21584)
+		end
 	end
 
-	-- Cópia física no templo de Thais, fora do fluxo principal de caminhada.
-	local thaisRewardChestPos = Position(32372, 32231, 7)
-	local thaisRewardChestTile = Tile(thaisRewardChestPos)
-	if thaisRewardChestTile and not thaisRewardChestTile:getItemById(ITEM_REWARD_CHEST) then
-		Game.createItem(ITEM_REWARD_CHEST, 1, thaisRewardChestPos)
+	-- Reward Chest virtual: item 21584 abre o bau individual do jogador.
+	ensureRewardChest(Position(33393, 31473, 14))
+
+	-- Copias fisicas do Reward Chest. Todas usam o mesmo item 21584 e o mesmo fluxo padrao.
+	local rewardChestCopies = {
+		Position(32345, 32223, 7),
+		Position(32325, 31785, 7),
+		Position(32913, 32076, 7)
+	}
+	for _, pos in ipairs(rewardChestCopies) do
+		ensureRewardChest(pos)
+	end
+
+	-- Remove a copia antiga de Thais para evitar duplicidade no mapa.
+	local oldThaisRewardChestPos = Position(32372, 32231, 7)
+	local oldThaisRewardChestTile = Tile(oldThaisRewardChestPos)
+	if oldThaisRewardChestTile then
+		local oldChest = oldThaisRewardChestTile:getItemById(ITEM_REWARD_CHEST)
+		if oldChest then
+			oldChest:remove()
+		end
 	end
 end

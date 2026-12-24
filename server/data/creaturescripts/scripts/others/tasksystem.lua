@@ -1,6 +1,6 @@
 function onKill(player, target)
 	if TaskSystem and (not SystemToggles or SystemToggles.isEnabled("task_system")) then
-		TaskSystem.handleKill(player, target)
+		TaskSystem.onKill(player, target)
 	end
 	return true
 end
@@ -15,6 +15,13 @@ end
 function onLogout(player)
 	if TaskSystem then
 		TaskSystem.onLogout(player)
+	end
+	return true
+end
+
+function onDeath(player)
+	if TaskSystem then
+		TaskSystem.onDeath(player)
 	end
 	return true
 end

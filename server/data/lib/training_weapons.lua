@@ -82,6 +82,19 @@ TrainingWeapons.ITEMS = {
 		fallbackWeaponType = WEAPON_WAND,
 		goldPrice = 25000
 	},
+	[32128] = {
+		skill = SKILL_MAGLEVEL,
+		skillName = "Magic Level",
+		tier = 1,
+		tierName = "Basica",
+		durationText = "1h",
+		manaPerHit = 45,
+		multText = "~1.75x (c/ regen)",
+		maxCharges = 3600,
+		combatKind = "wand",
+		fallbackWeaponType = WEAPON_WAND,
+		goldPrice = 25000
+	},
 	[36064] = {
 		skill = SKILL_FIST,
 		skillName = "Fist Fighting",

@@ -618,6 +618,19 @@ function createActionBars()
   end
 end
 
+local function destroyActionBars()
+  for index, actionbar in ipairs(actionBars) do
+    unbindActionBar(actionbar)
+  end
+
+  for i, panel in ipairs(actionBars) do
+    if panel and not panel:isDestroyed() then
+      panel:destroy()
+    end
+  end
+  actionBars = {}
+end
+
 function offline()
   if countRefreshEvent then
     removeEvent(countRefreshEvent)
@@ -637,18 +650,7 @@ function offline()
     mouseGrabberWidget:setVisible(false)
   end
 
-  -- remove binds and timers
-  for index, actionbar in ipairs(actionBars) do
-    unbindActionBar(actionbar)
-  end
-
-  -- destroy actionbars
-  for i, panel in ipairs(actionBars) do
-    if panel and not panel:isDestroyed() then
-      panel:destroy()
-    end
-  end
-  actionBars = {}
+  destroyActionBars()
 end
 
 function online()
@@ -691,7 +693,11 @@ function refresh()
   load()
   applyDefaultActionBar()
 
+  -- rebuild from scratch so profile changes never stack duplicate actionbars
+  destroyActionBars()
+
   -- setup actionbars
+  createActionBars()
   show()
 
   destroyAssignWindows()

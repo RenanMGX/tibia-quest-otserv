@@ -895,7 +895,17 @@ Reward* Player::getReward(uint32_t rewardId, bool autoCreate)
 }
 
 void Player::removeReward(uint32_t rewardId) {
-	rewardMap.erase(rewardId);
+	auto it = rewardMap.find(rewardId);
+	if (it == rewardMap.end()) {
+		return;
+	}
+
+	Reward* reward = it->second;
+	if (rewardChest) {
+		rewardChest->removeThing(reward, reward->getItemCount());
+	}
+	reward->decrementReferenceCounter();
+	rewardMap.erase(it);
 }
 
 void Player::getRewardList(std::vector<uint32_t>& rewards) {

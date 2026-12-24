@@ -1159,29 +1159,104 @@
 
 	<!-- Consumable Training Weapons (Training Monk only) -->
 	<!-- Tier 1: Basic (Gold) -->
-	<melee id="32124" unproperly="0" script="training_weapons.lua" /> <!-- training sword -->
-	<melee id="32125" unproperly="0" script="training_weapons.lua" /> <!-- training axe -->
-	<melee id="32126" unproperly="0" script="training_weapons.lua" /> <!-- training club -->
-	<distance id="32127" unproperly="0" script="training_weapons.lua" /> <!-- training bow -->
-	<wand id="32129" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- training wand -->
+	<melee id="32124" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<melee id="32125" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<melee id="32126" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<distance id="32127" unproperly="0" script="training_weapons.lua">
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="32128" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua">
+		<vocation name="Sorcerer" /><vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" /><vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Druid" /><vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" /><vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="32129" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua">
+		<vocation name="Sorcerer" /><vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" /><vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Druid" /><vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" /><vocation name="Frost Druid" showInDescription="0" />
+	</wand>
 	<melee id="36064" unproperly="0" script="training_weapons.lua" /> <!-- training knuckles (fist) -->
 	<wand id="36075" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- training fishing rod -->
 
 	<!-- Tier 2: Durable (Premium Coins) -->
-	<melee id="32384" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise sword -->
-	<melee id="32385" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise axe -->
-	<melee id="32386" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise club -->
-	<distance id="32387" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise bow -->
-	<wand id="32388" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise wand -->
+	<melee id="32384" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<melee id="32385" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<melee id="32386" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<distance id="32387" unproperly="0" script="training_weapons.lua">
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="32388" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua">
+		<vocation name="Sorcerer" /><vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" /><vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Druid" /><vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" /><vocation name="Frost Druid" showInDescription="0" />
+	</wand>
 	<melee id="36065" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise knuckles (fist) -->
 	<wand id="36076" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- durable exercise fishing rod -->
 
 	<!-- Tier 3: Epic (Premium Coins) -->
-	<melee id="36066" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise sword -->
-	<melee id="36067" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise axe -->
-	<melee id="36068" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise club -->
-	<distance id="36069" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise bow -->
-	<wand id="36070" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise wand -->
+	<melee id="36066" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<melee id="36067" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<melee id="36068" unproperly="0" script="training_weapons.lua">
+		<vocation name="Knight" /><vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" /><vocation name="Templar Knight" showInDescription="0" />
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</melee>
+	<distance id="36069" unproperly="0" script="training_weapons.lua">
+		<vocation name="Paladin" /><vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" /><vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<wand id="36070" level="1" mana="0" min="0" max="0" type="energy" unproperly="0" script="training_weapons.lua">
+		<vocation name="Sorcerer" /><vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" /><vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Druid" /><vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" /><vocation name="Frost Druid" showInDescription="0" />
+	</wand>
 	<melee id="36071" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise knuckles (fist) -->
 	<wand id="36077" level="1" mana="0" min="0" max="0" type="ice" unproperly="0" script="training_weapons.lua" /> <!-- epic exercise fishing rod -->
 	<!-- === LOTE 1: COBRA & LION (CANARY MIGRATION) === -->
