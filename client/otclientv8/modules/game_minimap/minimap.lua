@@ -7,6 +7,7 @@ oldZoom = nil
 oldPos = nil
 
 npcToggleButton = nil
+expandMapButton = nil
 local npcByFloor = nil
 local npcMarkerPool = {}
 local activeNpcMarkers = {}
@@ -179,6 +180,8 @@ local function refreshNpcMarkers(force)
     lastNpcCamX = nil
     lastNpcCamY = nil
     lastNpcFullmap = nil
+    if npcToggleButton and not npcToggleButton:isDestroyed() then npcToggleButton:raise() end
+    if expandMapButton and not expandMapButton:isDestroyed() then expandMapButton:raise() end
     return
   end
 
@@ -232,6 +235,9 @@ local function refreshNpcMarkers(force)
   if npcToggleButton and not npcToggleButton:isDestroyed() then
     npcToggleButton:raise()
   end
+  if expandMapButton and not expandMapButton:isDestroyed() then
+    expandMapButton:raise()
+  end
 end
 
 function toggleNpcMarkers()
@@ -241,24 +247,61 @@ function toggleNpcMarkers()
   refreshNpcMarkers(true)
 end
 
+function setExpandButtonActive(expanded)
+  if not expandMapButton or expandMapButton:isDestroyed() then return end
+  local active = (expanded == true)
+  expandMapButton:setOn(active)
+  expandMapButton:setColor(active and '#fbbf24' or '#93c5fd')
+  expandMapButton:setBorderColor(active and '#fbbf24' or '#334155')
+  expandMapButton:setTooltip(active and tr('Recolher mapa interativo expandido') or tr('Expandir mapa interativo com busca de NPCs'))
+end
+
 local function createNpcToggleButton()
   if not minimapWidget or minimapWidget:isDestroyed() then return end
-  if npcToggleButton and not npcToggleButton:isDestroyed() then return end
-
-  npcToggleButton = g_ui.createWidget('UIButton', minimapWidget)
-  npcToggleButton:setId('npcToggleButton')
-  npcToggleButton:setSize({ width = 28, height = 16 })
-  npcToggleButton:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-  npcToggleButton:addAnchor(AnchorBottom, 'parent', AnchorBottom)
-  npcToggleButton:setMarginLeft(4)
-  npcToggleButton:setMarginBottom(4)
-  npcToggleButton:setText('NPC')
-  npcToggleButton:setFont('verdana-9px')
-  npcToggleButton:setBackgroundColor('#111317dd')
-  npcToggleButton:setBorderWidth(1)
-  npcToggleButton:setFocusable(false)
-  npcToggleButton.onClick = toggleNpcMarkers
-  updateNpcToggleStyle()
+  if not npcToggleButton or npcToggleButton:isDestroyed() then
+    npcToggleButton = g_ui.createWidget('UIButton', minimapWidget)
+    npcToggleButton:setId('npcToggleButton')
+    npcToggleButton:setSize({ width = 28, height = 16 })
+    npcToggleButton:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    npcToggleButton:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    npcToggleButton:setMarginLeft(4)
+    npcToggleButton:setMarginBottom(4)
+    npcToggleButton:setText('NPC')
+    npcToggleButton:setFont('verdana-9px')
+    npcToggleButton:setBackgroundColor('#111317dd')
+    npcToggleButton:setBorderWidth(1)
+    npcToggleButton:setFocusable(false)
+    npcToggleButton.onClick = toggleNpcMarkers
+    updateNpcToggleStyle()
+    npcToggleButton:raise()
+  end
+  if not expandMapButton or expandMapButton:isDestroyed() then
+    expandMapButton = g_ui.createWidget('UIButton', minimapWidget)
+    expandMapButton:setId('expandMapButton')
+    expandMapButton:setSize({ width = 54, height = 16 })
+    expandMapButton:addAnchor(AnchorLeft, 'npcToggleButton', AnchorRight)
+    expandMapButton:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    expandMapButton:setMarginLeft(4)
+    expandMapButton:setMarginBottom(4)
+    expandMapButton:setText('Expandir')
+    expandMapButton:setFont('verdana-9px')
+    expandMapButton:setBackgroundColor('#111317dd')
+    expandMapButton:setBorderWidth(1)
+    expandMapButton:setFocusable(false)
+    expandMapButton.onClick = function()
+      if modules.game_worldmap and modules.game_worldmap.toggle then
+        if fullmapView then
+          toggleFullMap()
+        end
+        modules.game_worldmap.toggle()
+      elseif toggleFullMap then
+        toggleFullMap()
+      end
+    end
+    local isExp = modules.game_worldmap and modules.game_worldmap.isVisible and modules.game_worldmap.isVisible()
+    setExpandButtonActive(isExp)
+    expandMapButton:raise()
+  end
 end
 
 function init()
@@ -312,6 +355,10 @@ function terminate()
   end
 
   destroyNpcMarkerPool()
+  if expandMapButton and not expandMapButton:isDestroyed() then
+    expandMapButton:destroy()
+  end
+  expandMapButton = nil
   if npcToggleButton and not npcToggleButton:isDestroyed() then
     npcToggleButton:destroy()
   end
@@ -359,6 +406,8 @@ end
 
 function online()
   loadNpcTogglePref()
+  local isExp = modules.game_worldmap and modules.game_worldmap.isVisible and modules.game_worldmap.isVisible()
+  setExpandButtonActive(isExp)
   loadMap()
   updateCameraPosition()
   refreshNpcMarkers(true)

@@ -116,7 +116,7 @@ WorldMapHighlight < UIWidget
 
 WorldMapWindow < MainWindow
   id: worldMapWindow
-  !text: tr('Mapa Interativo do Mundo (M)')
+  !text: tr('Mapa Interativo do Mundo')
   size: 1080 680
   focusable: false
   auto-focus: none
@@ -603,7 +603,7 @@ WorldMapWindow < MainWindow
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 4
-      text: Arraste: Mover | Scroll: Zoom | Ctrl+Scroll / PageUp-Down: Andar Z | Clique: Andar/Centralizar | Esc / M: Fechar
+      text: Arraste: Mover | Scroll: Zoom | Ctrl+Scroll / PageUp-Down: Andar Z | Clique: Andar/Centralizar | Esc: Fechar
       color: #9aa4b2
       font: verdana-11px-rounded
       focusable: false

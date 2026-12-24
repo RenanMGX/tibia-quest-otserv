@@ -1,4 +1,4 @@
--- Mapa Interativo Fullscreen (Atalho M / Alt+M)
+-- Mapa Interativo Fullscreen (Botão Expandir no Minimapa / TopMenu)
 -- Bot-safe: MainWindow com focusable=false, ativando foco somente ao clicar no TextEdit de busca.
 -- Eventos nativos do UIMinimap (drag, scroll, zoom, floor, click walk/center) ligados explicitamente,
 -- incluindo fallback discreto de NPCs no minimapa WebClient (Mehah mapController) quando aplicavel.
@@ -30,11 +30,11 @@ local selectedNpc = nil
 local lastCameraFloor = nil
 local searchDebounceEvent = nil
 local initializedCamera = false
-local blockKeyMUntil = 0
 local minimapSyncDone = false
 
 -- Fallback discreto de NPCs para o minimapa pequeno no WebClient (Mehah mapController)
 local webCornerButton = nil
+local webCornerExpandButton = nil
 local webCornerMarkerPool = {}
 local webCornerActive = {}
 local webCornerShowNpcs = true
@@ -866,6 +866,22 @@ local function updateWebCornerToggleStyle()
   webCornerButton:setTooltip(webCornerShowNpcs and tr('NPCs no minimapa: VISÍVEL (clique para ocultar)') or tr('NPCs no minimapa: OCULTO (clique para exibir)'))
 end
 
+local function updateWebCornerExpandStyle()
+  if not webCornerExpandButton or webCornerExpandButton:isDestroyed() then return end
+  local active = (worldMapWindow ~= nil and not worldMapWindow:isDestroyed() and worldMapWindow:isVisible())
+  webCornerExpandButton:setOn(active)
+  webCornerExpandButton:setColor(active and '#fbbf24' or '#93c5fd')
+  webCornerExpandButton:setBorderColor(active and '#fbbf24' or '#334155')
+  webCornerExpandButton:setTooltip(active and tr('Recolher mapa interativo expandido') or tr('Expandir mapa interativo com busca de NPCs'))
+end
+
+local function syncCornerExpandState(expanded)
+  if modules.game_minimap and modules.game_minimap.setExpandButtonActive then
+    modules.game_minimap.setExpandButtonActive(expanded)
+  end
+  updateWebCornerExpandStyle()
+end
+
 local function refreshWebCornerMarkers(force)
   if not isWebMehahMinimap() then return end
   local minimap = getCornerMinimapWidget()
@@ -891,10 +907,33 @@ local function refreshWebCornerMarkers(force)
       refreshWebCornerMarkers(true)
     end
     updateWebCornerToggleStyle()
+    webCornerButton:raise()
+  end
+  if not webCornerExpandButton or webCornerExpandButton:isDestroyed() then
+    webCornerExpandButton = g_ui.createWidget('UIButton', minimap)
+    webCornerExpandButton:setId('wmCornerExpandMap')
+    webCornerExpandButton:setSize({ width = 46, height = 14 })
+    webCornerExpandButton:addAnchor(AnchorLeft, 'wmCornerNpcToggle', AnchorRight)
+    webCornerExpandButton:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    webCornerExpandButton:setMarginLeft(2)
+    webCornerExpandButton:setMarginBottom(2)
+    webCornerExpandButton:setText('Expandir')
+    webCornerExpandButton:setFont('verdana-9px')
+    webCornerExpandButton:setBackgroundColor('#111317cc')
+    webCornerExpandButton:setBorderWidth(1)
+    webCornerExpandButton:setBorderColor('#334155')
+    webCornerExpandButton:setFocusable(false)
+    webCornerExpandButton.onClick = function()
+      toggle()
+    end
+    updateWebCornerExpandStyle()
+    webCornerExpandButton:raise()
   end
 
   if not webCornerShowNpcs or not g_game.isOnline() then
     clearWebCornerMarkers()
+    if webCornerButton and not webCornerButton:isDestroyed() then webCornerButton:raise() end
+    if webCornerExpandButton and not webCornerExpandButton:isDestroyed() then webCornerExpandButton:raise() end
     return
   end
 
@@ -962,6 +1001,9 @@ local function refreshWebCornerMarkers(force)
   if webCornerButton and not webCornerButton:isDestroyed() then
     webCornerButton:raise()
   end
+  if webCornerExpandButton and not webCornerExpandButton:isDestroyed() then
+    webCornerExpandButton:raise()
+  end
 end
 
 local function onPlayerPositionChange(player, newPos)
@@ -1000,6 +1042,10 @@ local function ensureMinimapLoaded()
   end
 end
 
+function isVisible()
+  return worldMapWindow ~= nil and not worldMapWindow:isDestroyed() and worldMapWindow:isVisible()
+end
+
 function show()
   if not worldMapWindow then return end
   ensureMinimapLoaded()
@@ -1010,6 +1056,7 @@ function show()
   if topMenuButton then
     topMenuButton:setOn(true)
   end
+  syncCornerExpandState(true)
 
   if not initializedCamera then
     initializedCamera = true
@@ -1030,6 +1077,7 @@ function hide()
   if topMenuButton then
     topMenuButton:setOn(false)
   end
+  syncCornerExpandState(false)
 end
 
 function toggle()
@@ -1040,29 +1088,6 @@ function toggle()
   else
     show()
   end
-end
-
-local function onShortcutM()
-  if not g_game.isOnline() then return false end
-  if g_clock.millis() < blockKeyMUntil then return false end
-  if g_keyboard.isCtrlPressed() or g_keyboard.isShiftPressed() then
-    return false
-  end
-  local isAlt = g_keyboard.isAltPressed()
-  if worldMapWindow and worldMapWindow:isVisible() then
-    if isTextEditFocused() then
-      return false
-    end
-    blockKeyMUntil = g_clock.millis() + 120
-    hide()
-    return true
-  end
-  if not isAlt and isAnyTextInputFocused() then
-    return false
-  end
-  blockKeyMUntil = g_clock.millis() + 120
-  show()
-  return true
 end
 
 local function onKeyPageUp()
@@ -1361,7 +1386,7 @@ function init()
   if modules.client_topmenu then
     topMenuButton = modules.client_topmenu.addRightGameToggleButton(
       'worldMapButton',
-      tr('Mapa Interativo (M)'),
+      tr('Mapa Interativo'),
       '/images/topbuttons/minimap',
       toggle,
       false,
@@ -1383,8 +1408,6 @@ function init()
     connect(root, { onGeometryChange = updateWindowGeometry })
   end
 
-  g_keyboard.bindKeyDown('M', onShortcutM)
-  g_keyboard.bindKeyDown('Alt+M', onShortcutM)
   g_keyboard.bindKeyDown('PageUp', onKeyPageUp)
   g_keyboard.bindKeyDown('PageDown', onKeyPageDown)
   g_keyboard.bindKeyDown('Escape', onKeyEscape)
@@ -1404,8 +1427,6 @@ function terminate()
     webCornerEvent = nil
   end
 
-  g_keyboard.unbindKeyDown('M', onShortcutM)
-  g_keyboard.unbindKeyDown('Alt+M', onShortcutM)
   g_keyboard.unbindKeyDown('PageUp', onKeyPageUp)
   g_keyboard.unbindKeyDown('PageDown', onKeyPageDown)
   g_keyboard.unbindKeyDown('Escape', onKeyEscape)
@@ -1437,6 +1458,10 @@ function terminate()
     end
   end
   webCornerMarkerPool = {}
+  if webCornerExpandButton and not webCornerExpandButton:isDestroyed() then
+    webCornerExpandButton:destroy()
+  end
+  webCornerExpandButton = nil
   if webCornerButton and not webCornerButton:isDestroyed() then
     webCornerButton:destroy()
   end

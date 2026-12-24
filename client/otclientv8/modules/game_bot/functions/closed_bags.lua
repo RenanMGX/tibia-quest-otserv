@@ -23,6 +23,11 @@ local INVENTORY_CONTAINER_SLOTS = {
 G._closedBagsStore = G._closedBagsStore or {}
 G._closedBagsEnabled = G._closedBagsEnabled or {}
 
+local busyWorker = false
+local tempOpenedIds = {}   -- [containerId] = true (apenas containers abertos pelo bot)
+local pendingSilentOpen = nil -- { itemId, rootSlot, path, onOpened }
+local lastItemActionTime = {}
+
 local function notifyActionbarCountSync()
   pcall(function()
     if modules.game_actionbar and modules.game_actionbar.refreshItemCounts then
@@ -193,10 +198,6 @@ end
 -- =========================================================================
 -- FILA DE OPERACOES SILENCIOSAS (SCANNER, USO E STACKING)
 -- =========================================================================
-local busyWorker = false
-local tempOpenedIds = {}   -- [containerId] = true (apenas containers abertos pelo bot)
-local pendingSilentOpen = nil -- { itemId, rootSlot, path, onOpened }
-local lastItemActionTime = {}
 
 local function closeTempContainers(list, idx, onDone)
   if not list or idx > #list then
