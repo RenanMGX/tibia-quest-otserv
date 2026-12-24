@@ -93,4 +93,5 @@
 	<!-- === HUNT VAULTS === -->
 	<globalevent type="startup" name="HuntVaultsStartup" script="others/hunt_vaults.lua" />
 	<!-- === END HUNT VAULTS === -->
+	<globalevent name="AscensionAura" interval="1500" script="ascension_aura.lua" />
 </globalevents>

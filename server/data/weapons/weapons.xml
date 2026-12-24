@@ -1552,4 +1552,104 @@
 		<vocation name="Frost Druid" showInDescription="0" />
 	</wand>
 	<!-- === END LOTE 4 === -->
+	<!-- === GNOME, DEEPLING, DEMONBONE & DREAM COURTS WEAPONS === -->
+	<melee id="18451" level="120" unproperly="1"> <!-- Crystalline Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="18452" level="120" unproperly="1"> <!-- Mycological Mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="18465" level="120" unproperly="1"> <!-- Shiny Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="30886" level="200" unproperly="1"> <!-- Gnome Sword -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<wand id="32522" level="220" mana="21" min="80" max="100" type="earth"> <!-- Deepling Ceremonial Dagger -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="32523" level="230" mana="21" min="85" max="105" type="energy"> <!-- Deepling Fork -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<melee id="32526" level="250" unproperly="1"> <!-- Rotten Demonbone -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="32527" level="250" unproperly="1"> <!-- Energized Demonbone -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="32528" level="250" unproperly="1"> <!-- Unliving Demonbone -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="32529" level="250" unproperly="1"> <!-- Sulphurous Demonbone -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<distance id="34055" level="220" unproperly="1"> <!-- Living Vine Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<melee id="34057" level="230" unproperly="1"> <!-- Resizer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="34059" level="200" unproperly="1"> <!-- Summerblade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="34060" level="200" unproperly="1"> <!-- Winterblade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<wand id="34063" level="220" mana="21" min="85" max="105" type="energy"> <!-- Energized Limb -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</wand>
+	<!-- === END GNOME, DEEPLING, DEMONBONE & DREAM COURTS WEAPONS === -->
 </weapons>

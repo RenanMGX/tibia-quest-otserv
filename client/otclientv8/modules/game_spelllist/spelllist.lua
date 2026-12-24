@@ -94,6 +94,11 @@ function offline()
   resetWindow()
 end
 
+local function onSpellListChildFocusChange(self, focusedChild)
+  if focusedChild == nil then return end
+  updateSpellInformation(focusedChild)
+end
+
 function init()
   connect(g_game, { onGameStart = online,
                     onGameEnd   = offline })
@@ -181,10 +186,9 @@ function terminate()
   disconnect(g_game, { onGameStart = online,
                        onGameEnd   = offline })
 
-  disconnect(spellList, { onChildFocusChange = function(self, focusedChild)
-                          if focusedChild == nil then return end
-                          updateSpellInformation(focusedChild)
-                        end })
+  disconnect(spellList, { onChildFocusChange = onSpellListChildFocusChange })
+  g_keyboard.unbindKeyPress('Down', spelllistWindow)
+  g_keyboard.unbindKeyPress('Up', spelllistWindow)
 
   spelllistWindow:destroy()
   spelllistButton:destroy()
@@ -221,10 +225,7 @@ function initializeSpelllist()
     tmpLabel.onClick = updateSpellInformation
   end
 
-  connect(spellList, { onChildFocusChange = function(self, focusedChild)
-                          if focusedChild == nil then return end
-                          updateSpellInformation(focusedChild)
-                        end })
+  connect(spellList, { onChildFocusChange = onSpellListChildFocusChange })
 end
 
 function changeSpelllistProfile(oldProfile)

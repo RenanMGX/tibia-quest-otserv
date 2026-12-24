@@ -42,7 +42,7 @@ local function creatureSayCallback(cid, type, msg)
 			player:addOutfit(1146, 3)
 			player:addOutfit(1147, 3)
 			player:addItem(rw.id, 1, true)
-			player:addItem(34633, 1, true)
+			player:addItem(5097, 1, true)
 			player:addItem(2152, 50, true)
 			player:getPosition():sendMagicEffect(CONST_ME_GIFT_WRAPS)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Congratulations! You completed The Dream Courts (Summer Court), unlocked the full Dream Warrior outfit and received a " .. rw.name .. "!")
@@ -54,10 +54,10 @@ local function creatureSayCallback(cid, type, msg)
 			}, cid)
 		end
 	elseif msgcontains(msg, "talisman") then
-		if player:getItemCount(34770) >= 1 then
+		if player:getItemCount(24665) >= 1 then
 			npcHandler:say("You already have your Dream Talisman. Use it on the North, East and South Ward Stones!", cid)
 		else
-			player:addItem(34770, 1)
+			player:addItem(24665, 1)
 			npcHandler:say("Take this Dream Talisman and channel its light into the three Ward Stones around the Summer Court.", cid)
 		end
 	elseif msgcontains(msg, "job") or msgcontains(msg, "alivar") then

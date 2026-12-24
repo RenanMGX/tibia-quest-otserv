@@ -1,0 +1,609 @@
+WorldMapCategoryChip < UIButton
+  height: 22
+  padding: 2 6 2 6
+  margin-right: 4
+  margin-bottom: 4
+  background-color: #1c1e22
+  border: 1 #2d3138
+  focusable: false
+
+  $on:
+    background-color: #1f2937
+    border: 1 #fbbf24
+
+  $hover:
+    border: 1 #64748b
+
+  UIWidget
+    id: icon
+    size: 11 11
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    phantom: true
+    focusable: false
+
+  Label
+    id: label
+    anchors.left: icon.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    font: verdana-11px-rounded
+    color: #cbd5e1
+    text-align: left
+    phantom: true
+    focusable: false
+
+    $on:
+      color: #fbbf24
+
+WorldMapNpcRow < Panel
+  height: 44
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 4
+  padding: 4
+  focusable: false
+
+  $hover:
+    background-color: #23272e
+    border: 1 #475569
+
+  $on:
+    background-color: #1f2937
+    border: 1 #fbbf24
+
+  UIWidget
+    id: icon
+    size: 14 14
+    image-size: 14 14
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    phantom: true
+    focusable: false
+
+  Label
+    id: npcName
+    anchors.left: icon.right
+    anchors.top: parent.top
+    anchors.right: floorBadge.left
+    margin-left: 8
+    margin-top: 1
+    margin-right: 4
+    color: #e6e8eb
+    font: verdana-11px-rounded
+    phantom: true
+    focusable: false
+
+  Label
+    id: floorBadge
+    anchors.top: parent.top
+    anchors.right: parent.right
+    width: 44
+    margin-top: 1
+    text-align: right
+    color: #fbbf24
+    font: verdana-11px-rounded
+    phantom: true
+    focusable: false
+
+  Label
+    id: npcMeta
+    anchors.left: icon.right
+    anchors.top: npcName.bottom
+    anchors.right: parent.right
+    margin-left: 8
+    margin-top: 2
+    color: #9aa4b2
+    font: verdana-11px-rounded
+    phantom: true
+    focusable: false
+
+WorldMapMarker < UIWidget
+  size: 14 14
+  image-size: 14 14
+  phantom: false
+  draggable: true
+  focusable: false
+
+WorldMapHighlight < UIWidget
+  size: 22 22
+  border: 2 #fbbf24
+  background-color: #fbbf2433
+  phantom: true
+  focusable: false
+
+WorldMapWindow < MainWindow
+  id: worldMapWindow
+  !text: tr('Mapa Interativo do Mundo')
+  size: 1080 680
+  focusable: false
+  auto-focus: none
+  draggable: false
+  padding-top: 26
+  padding-left: 10
+  padding-right: 10
+  padding-bottom: 10
+  @onEscape: modules.game_worldmap.hide()
+
+  Panel
+    id: topInfoBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 30
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 4
+    focusable: false
+
+    Label
+      id: playerPosLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 6
+      width: 240
+      text: Posição: --
+      color: #6ee7b7
+      font: verdana-11px-rounded
+      focusable: false
+
+    Button
+      id: rashidTodayBtn
+      anchors.left: playerPosLabel.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      width: 250
+      height: 22
+      text: Rashid hoje: ...
+      color: #fbbf24
+      focusable: false
+      @onClick: modules.game_worldmap.locateRashidToday()
+
+    Button
+      id: closeTopBtn
+      !text: tr('Fechar (Esc)')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 96
+      height: 22
+      focusable: false
+      @onClick: modules.game_worldmap.hide()
+
+    Button
+      id: clearSelectionBtn
+      !text: tr('Limpar Seleção')
+      anchors.right: closeTopBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      width: 112
+      height: 22
+      focusable: false
+      @onClick: modules.game_worldmap.clearSelection()
+
+    CheckBox
+      id: walkOnClickCheck
+      !text: tr('Clicar: Andar')
+      !tooltip: tr('Ativado: clicar no mapa (mesmo andar) faz o personagem caminhar; Alt+Clique ou outro andar centraliza a câmera.')
+      anchors.right: centerMeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 8
+      width: 112
+      font: verdana-11px-rounded
+      color: #cbd5e1
+      focusable: false
+
+    Button
+      id: centerMeBtn
+      !text: tr('Centralizar em Mim')
+      anchors.right: clearSelectionBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      width: 132
+      height: 22
+      focusable: false
+      @onClick: modules.game_worldmap.centerOnPlayer()
+
+  Panel
+    id: bodyPanel
+    phantom: true
+    anchors.top: topInfoBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-top: 6
+    margin-bottom: 6
+    focusable: false
+
+    Panel
+      id: sidebarPanel
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      width: 320
+      background-color: #16181c
+      border: 1 #2d3138
+      padding: 6
+      focusable: false
+      auto-focus: none
+
+      Label
+        id: searchTitle
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 16
+        text: Buscar NPCs e Serviços
+        color: #fbbf24
+        font: verdana-11px-rounded
+        focusable: false
+
+      Panel
+        id: searchRow
+        anchors.top: searchTitle.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 4
+        height: 24
+        focusable: false
+        auto-focus: none
+
+        TextEdit
+          id: searchInput
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: clearSearchBtn.left
+          anchors.bottom: parent.bottom
+          margin-right: 4
+          focusable: true
+          editable: true
+          cursor-visible: true
+          selectable: true
+
+        Button
+          id: clearSearchBtn
+          text: X
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 24
+          height: 24
+          focusable: false
+          !tooltip: tr('Limpar busca')
+          @onClick: modules.game_worldmap.clearSearch()
+
+      Panel
+        id: filterActionsRow
+        anchors.top: searchRow.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+        height: 20
+        focusable: false
+
+        CheckBox
+          id: currentFloorCheck
+          !text: tr('Só andar atual (Z)')
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          width: 146
+          font: verdana-11px-rounded
+          color: #cbd5e1
+          focusable: false
+
+        Button
+          id: resetFiltersBtn
+          !text: tr('Todos')
+          anchors.right: toggleNoneBtn.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-right: 4
+          width: 58
+          height: 18
+          focusable: false
+          @onClick: modules.game_worldmap.setAllCategories(true)
+
+        Button
+          id: toggleNoneBtn
+          !text: tr('Nenhum')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 64
+          height: 18
+          focusable: false
+          @onClick: modules.game_worldmap.setAllCategories(false)
+
+      Panel
+        id: categoriesPanel
+        anchors.top: filterActionsRow.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 6
+        height: 108
+        focusable: false
+        layout:
+          type: grid
+          cell-size: 148 24
+          cell-spacing: 4
+          flow: true
+
+      Label
+        id: resultsCountLabel
+        anchors.top: categoriesPanel.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 4
+        height: 16
+        text: 0 NPCs encontrados
+        color: #93c5fd
+        font: verdana-11px-rounded
+        focusable: false
+
+      ScrollablePanel
+        id: npcListScroll
+        anchors.top: resultsCountLabel.bottom
+        anchors.left: parent.left
+        anchors.right: npcListScrollBar.left
+        anchors.bottom: parent.bottom
+        margin-top: 4
+        vertical-scrollbar: npcListScrollBar
+        focusable: false
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: npcListScrollBar
+        anchors.top: resultsCountLabel.bottom
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin-top: 4
+        step: 28
+        pixels-scroll: true
+        focusable: false
+
+    Panel
+      id: mapContainer
+      phantom: true
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: sidebarPanel.left
+      margin-right: 8
+      background-color: #0b0d10
+      border: 1 #2d3138
+      clipping: true
+      focusable: false
+
+      UIMinimap
+        id: worldMinimap
+        anchors.fill: parent
+        draggable: true
+        phantom: false
+        focusable: false
+        cross: true
+        autowalk: true
+        color: black
+
+      Panel
+        id: hudTopLeft
+        anchors.top: parent.top
+        anchors.left: parent.left
+        margin-top: 8
+        margin-left: 8
+        width: 310
+        height: 44
+        background-color: #111317dd
+        border: 1 #334155
+        padding: 4
+        phantom: true
+        focusable: false
+
+        Label
+          id: cameraLabel
+          anchors.top: parent.top
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-left: 4
+          text: Andar Z: 7 | Zoom: 0
+          color: #fbbf24
+          font: verdana-11px-rounded
+          phantom: true
+          focusable: false
+
+        Label
+          id: cursorLabel
+          anchors.top: cameraLabel.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-left: 4
+          margin-top: 2
+          text: Cursor: passe o mouse no mapa
+          color: #cbd5e1
+          font: verdana-11px-rounded
+          phantom: true
+          focusable: false
+
+      Panel
+        id: mapControlsBar
+        anchors.top: parent.top
+        anchors.right: parent.right
+        margin-top: 8
+        margin-right: 8
+        width: 148
+        height: 82
+        background-color: #111317dd
+        border: 1 #334155
+        padding: 6
+        focusable: false
+
+        Label
+          id: floorTitle
+          phantom: true
+          anchors.top: parent.top
+          anchors.left: parent.left
+          width: 66
+          text: Andar Z
+          color: #93c5fd
+          font: verdana-11px-rounded
+          focusable: false
+
+        Label
+          id: zoomTitle
+          phantom: true
+          anchors.top: parent.top
+          anchors.right: parent.right
+          width: 62
+          text-align: right
+          text: Zoom
+          color: #93c5fd
+          font: verdana-11px-rounded
+          focusable: false
+
+        Button
+          id: floorUpBtn
+          anchors.top: floorTitle.bottom
+          anchors.left: parent.left
+          margin-top: 4
+          width: 30
+          height: 22
+          text: Z-
+          !tooltip: tr('Subir andar (PageUp)')
+          focusable: false
+          @onClick: modules.game_worldmap.floorUp()
+
+        Button
+          id: floorDownBtn
+          anchors.top: floorTitle.bottom
+          anchors.left: floorUpBtn.right
+          margin-top: 4
+          margin-left: 4
+          width: 30
+          height: 22
+          text: Z+
+          !tooltip: tr('Descer andar (PageDown)')
+          focusable: false
+          @onClick: modules.game_worldmap.floorDown()
+
+        Button
+          id: zoomInBtn
+          anchors.top: zoomTitle.bottom
+          anchors.right: zoomOutBtn.left
+          margin-top: 4
+          margin-right: 4
+          width: 28
+          height: 22
+          text: +
+          !tooltip: tr('Aproximar zoom (Scroll Up)')
+          focusable: false
+          @onClick: modules.game_worldmap.zoomIn()
+
+        Button
+          id: zoomOutBtn
+          anchors.top: zoomTitle.bottom
+          anchors.right: parent.right
+          margin-top: 4
+          width: 28
+          height: 22
+          text: -
+          !tooltip: tr('Afastar zoom (Scroll Down)')
+          focusable: false
+          @onClick: modules.game_worldmap.zoomOut()
+
+        Button
+          id: resetZoomBtn
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          height: 20
+          text: Resetar Zoom
+          focusable: false
+          @onClick: modules.game_worldmap.resetZoom()
+
+      Panel
+        id: selectedNpcCard
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin: 8
+        height: 54
+        background-color: #111317ee
+        border: 1 #fbbf24
+        padding: 6
+        visible: false
+        focusable: false
+
+        UIWidget
+          id: selIcon
+          size: 16 16
+          image-size: 16 16
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-left: 4
+          focusable: false
+
+        Label
+          id: selTitle
+          anchors.top: parent.top
+          anchors.left: selIcon.right
+          anchors.right: markMinimapBtn.left
+          margin-left: 8
+          margin-right: 8
+          text: NPC Selecionado
+          color: #fbbf24
+          font: verdana-11px-rounded
+          focusable: false
+
+        Label
+          id: selSub
+          anchors.top: selTitle.bottom
+          anchors.left: selIcon.right
+          anchors.right: markMinimapBtn.left
+          margin-left: 8
+          margin-top: 3
+          margin-right: 8
+          text: Detalhes
+          color: #cbd5e1
+          font: verdana-11px-rounded
+          focusable: false
+
+        Button
+          id: markMinimapBtn
+          !text: tr('Marcar no Minimapa')
+          anchors.right: walkThereBtn.left
+          anchors.verticalCenter: parent.verticalCenter
+          margin-right: 6
+          width: 132
+          height: 24
+          focusable: false
+          @onClick: modules.game_worldmap.markSelectedOnMinimap()
+
+        Button
+          id: walkThereBtn
+          !text: tr('Ir até local')
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          width: 96
+          height: 24
+          focusable: false
+          @onClick: modules.game_worldmap.walkToSelected()
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 24
+    background-color: #111317
+    border: 1 #2d3138
+    padding: 4
+    focusable: false
+
+    Label
+      id: hintLabel
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: Arraste: Mover | Scroll: Zoom | Ctrl+Scroll / PageUp-Down: Andar Z | Clique: Andar/Centralizar | Esc: Fechar
+      color: #9aa4b2
+      font: verdana-11px-rounded
+      focusable: false

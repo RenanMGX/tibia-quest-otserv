@@ -103,7 +103,8 @@
 	<talkaction words="/info" separator=" " level="gm" script="info.lua" description="Mostra informações administrativas de um jogador online (IP, cargo, nível, posição, etc.)." />
 	<talkaction words="/kick" separator=" " level="gm" script="kick.lua" description="Desconecta (expulsa) imediatamente um jogador online." />
 	<talkaction words="/B" separator=" " level="gm" script="broadcast.lua" description="Envia uma mensagem global (broadcast) visível para todos os jogadores online." />
-	<talkaction words="/looktype" separator=" " level="gm" script="looktype.lua" description="Altera temporariamente o seu looktype (outfit) para o ID informado." />
+	<talkaction words="/newtype" separator=" " level="gm" script="looktype.lua" description="Altera o looktype (outfit) por ID ou nome (/newtype id|nome [, jogador] [, addons])." />
+	<talkaction words="/looktype" separator=" " level="gm" script="looktype.lua" description="Atalho de /newtype para alterar o looktype (outfit) por ID ou nome." />
 	<talkaction words="/ghost" level="gm" script="ghost.lua" description="Ativa ou desativa o modo invisível (ghost) dentro do jogo." />
 	<talkaction words="/ghost1" level="gm" script="ghost1.lua" description="Ativa ou desativa o modo invisível (ghost) com aviso na tela." />
 	<talkaction words="/raid" separator=" " level="gm" script="force_raid.lua" description="Inicia manualmente uma raid configurada pelo nome." />
@@ -155,9 +156,9 @@
 	<talkaction words="!stopcast" level="player" script="stop_cast.lua" description="Encerra a transmissão ao vivo (Cast) atual." />
 	<talkaction words="!spectators" level="player" script="spectators.lua" description="Lista os espectadores conectados à sua transmissão (Cast)." />
 	<talkaction words="!points" level="player" script="sp.lua" description="Abre o painel Character Mastery para distribuir pontos de maestria ganhos até o nível 400 (Vida, Mana, Cap, ML e Skills)." />
-	<talkaction words="/citywar" level="player" script="wardarashia.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
-	<talkaction words="/citywar" level="player" script="waredron.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
-	<talkaction words="/citywar" level="player" script="warlb.lua" description="Gerencia guerras de cidade (City War em Darashia, Edron ou Liberty Bay) entre guildas." />
+	<talkaction words="!wardara;/wardara;!wardarashia;/wardarashia" separator=" " level="player" script="wardarashia.lua" description="Gerencia guerra de cidade (City War em Darashia) entre guildas." />
+	<talkaction words="!waredron;/waredron" separator=" " level="player" script="waredron.lua" description="Gerencia guerra de cidade (City War em Edron) entre guildas." />
+	<talkaction words="!warlb;/warlb" separator=" " level="player" script="warlb.lua" description="Gerencia guerra de cidade (City War em Liberty Bay) entre guildas." />
 	<talkaction words="!outfit" level="player" script="guild_outfit.lua" description="Permite ao líder da guilda aplicar sua outfit e cores em todos os membros online." />
 	<talkaction words="!frags" level="player" script="kills.lua" description="Mostra suas mortes injustificadas (frags) e o tempo restante para expirarem." />
 	<talkaction words="!kills" level="player" script="kills.lua" description="Mostra suas mortes injustificadas (frags) e o tempo restante para expirarem." />

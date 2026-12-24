@@ -63,7 +63,6 @@ function init()
   gameLeftActionPanel = gameRootPanel:getChildById('gameLeftActionPanel')  
   gameTopBar = gameRootPanel:getChildById('gameTopBar')
   gameLeftActions = gameRootPanel:getChildById('gameLeftActions')
-  connect(gameLeftPanel, { onVisibilityChange = onLeftPanelVisibilityChange })
 
   logoutButton = modules.client_topmenu.addLeftButton('logoutButton', tr('Exit'),
     '/images/topbuttons/logout', tryLogout, true)
@@ -106,16 +105,27 @@ function terminate()
 
   hookedMenuOptions = {}
   markThing = nil
-  
+
+  g_keyboard.unbindKeyPress('Escape', gameRootPanel)
+  g_keyboard.unbindKeyPress('Ctrl+=', gameRootPanel)
+  g_keyboard.unbindKeyPress('Ctrl+-', gameRootPanel)
+  g_keyboard.unbindKeyDown('Ctrl+Q', gameRootPanel)
+  g_keyboard.unbindKeyDown('Ctrl+L', gameRootPanel)
+  g_keyboard.unbindKeyDown('Ctrl+W', gameRootPanel)
 
   disconnect(g_game, {
     onGameStart = onGameStart,
     onGameEnd = onGameEnd,
-    onLoginAdvice = onLoginAdvice
+    onLoginAdvice = onLoginAdvice,
+    onMapChangeAwareRange = updateSize
   })
 
-  disconnect(gameMapPanel, { onGeometryChange = updateSize })
-  connect(gameMapPanel, { onGeometryChange = updateSize, onVisibleDimensionChange = updateSize })
+  disconnect(g_app, {
+    onRun = load,
+    onExit = save
+  })
+
+  disconnect(gameMapPanel, { onGeometryChange = updateSize, onVisibleDimensionChange = updateSize })
   pcall(ProtocolGame.unregisterExtendedOpcode, 61)
 
   logoutButton:destroy()

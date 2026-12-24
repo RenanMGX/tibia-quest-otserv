@@ -1,0 +1,8 @@
+Module
+  name: game_worldmap
+  description: Mapa interativo do mundo em tela cheia com busca e marcadores de NPCs
+  author: OTServer Team
+  sandboxed: true
+  scripts: [ npcs_map_data, worldmap ]
+  @onLoad: init()
+  @onUnload: terminate()

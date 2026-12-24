@@ -48,7 +48,7 @@
 		<item id="2160" chance="17270" /> <!-- crystal coin -->
 		<item id="2436" chance="16550" /> <!-- skull staff -->
 		<item id="7443" countmax="10" chance="13670" /> <!-- bullseye potion -->
-		<item id="34807" chance="13670" /> <!-- ice shield -->
+		<item id="7460" chance="13670" /> <!-- ice shield -->
 		<item id="7427" chance="13670" /> <!-- chaos mace -->
 		<item id="9971" chance="12950" /> <!-- gold ingot -->
 		<!-- MISSING IN items.xml: id = 282, chance = 10790  -->
@@ -57,22 +57,22 @@
 		<!-- MISSING IN items.xml: id = 23531, chance = 8630  -->
 		<item id="2123" chance="8630" /> <!-- ring of the sky -->
 		<item id="23543" chance="7910" /> <!-- glooth whip -->
-		<item id="34584" chance="6470" /> <!-- beast's nightmare-cushion -->
+		<item id="36439" chance="6470" /> <!-- beast's nightmare-cushion -->
 		<item id="2153" chance="6470" /> <!-- violet gem -->
 		<item id="5904" chance="6470" /> <!-- magic sulphur -->
-		<item id="34809" chance="5760" /> <!-- purple tendril lantern -->
+		<item id="26406" chance="5760" /> <!-- purple tendril lantern -->
 		<item id="23529" chance="5040" /> <!-- glooth spear -->
 		<!-- MISSING IN items.xml: id = 23533, chance = 5040  -->
 		<item id="5809" chance="5040" /> <!-- soul stone -->
-		<item id="34691" chance="5040" /> <!-- dragon figurine -->
+		<item id="36440" chance="5040" /> <!-- dragon figurine -->
 		<item id="36446" chance="4320" /> <!-- giant sapphire -->
-		<item id="34698" chance="4320" /> <!-- giant emerald -->
-		<item id="34808" chance="2880" /> <!-- turquoise tendril lantern -->
-		<item id="34065" chance="2880" /> <!-- dark whispers -->
+		<item id="36445" chance="4320" /> <!-- giant emerald -->
+		<item id="26402" chance="2880" /> <!-- turquoise tendril lantern -->
+		<item id="32415" chance="2880" /> <!-- dark whispers -->
 		<item id="3341" chance="2880" /> <!-- stone -->
-		<item id="34697" chance="2880" /> <!-- giant ruby -->
+		<item id="36444" chance="2880" /> <!-- giant ruby -->
 		<item id="7414" chance="2160" /> <!-- abyss hammer -->
 		<!-- MISSING IN items.xml: id = 30342, chance = 2160  -->
-		<item id="34692" chance="1000" /> <!-- unicorn figurine -->
+		<item id="36441" chance="1000" /> <!-- unicorn figurine -->
 	</loot>
 </monster>

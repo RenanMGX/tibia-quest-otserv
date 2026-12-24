@@ -100,15 +100,16 @@ function terminate()
     onPositionChange = onPlayerPositionChange
   })
   disconnect(Creature, {
-    onAppear = onCreatureAppear,
-    onDisappear = onCreatureDisappear
-  })  
-  disconnect(g_game, { 
+    onAppear = updateSquare,
+    onDisappear = updateSquare
+  })
+  disconnect(g_game, {
     onAttackingCreatureChange = updateSquare,
-    onFollowingCreatureChange = updateSquare 
+    onFollowingCreatureChange = updateSquare
   })
 
   removeEvent(updateEvent)
+  updateEvent = nil
 end
 
 function toggle()
@@ -225,7 +226,7 @@ function updateBattleList()
 end
 
 function checkCreatures()
-  if not battlePanel or not g_game.isOnline() then
+  if not battlePanel or not battleWindow or not battleWindow:isVisible() or battleWindow:isOn() or not g_game.isOnline() then
     return
   end
 
@@ -283,7 +284,7 @@ function checkCreatures()
   for i=#creatures + 1,maxCreatures do
     if battleButtons[i]:isHidden() then break end
     battleButtons[i]:hide()
-    battleButton:setOn(false)
+    battleButtons[i]:setOn(false)
   end
 
   battlePanel:getLayout():enableUpdates()

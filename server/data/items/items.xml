@@ -31574,10 +31574,6 @@
 	<item id="23495" article="a" name="necrometer">
 		<attribute key="weight" value="800" />
 	</item>
-	<item id="23477" article="a" name="harvested root">
-		<attribute key="decayTo" value="23475" />
-		<attribute key="duration" value="60" />
-	</item>
 	<item id="23496" article="a" name="red lever" />
 	<item id="23497" article="a" name="yellow lever" />
 	<item id="23498" article="a" name="green lever" />
@@ -31636,13 +31632,6 @@
 	<item id="23521" article="a" name="rubble" />
 	<item id="23522" article="a" name="valve" />
 	<item id="23523" article="a" name="strangely coloured glooth" />
-	<item id="23524" article="a" name="supply crate" />
-	<item id="23517" article="a" name="glooth steak" plural="glooth steaks">
-		<attribute key="weight" value="1200" />
-	</item>
-	<item id="23517" article="a" name="glooth steak" plural="glooth steaks">
-		<attribute key="weight" value="1200" />
-	</item>
 	<item id="23524" article="a" name="supply crate">
 		<attribute key="description" value="A supply crate filled with turnips." />
 	</item>
@@ -31665,7 +31654,6 @@
 		<attribute key="range" value="4" />
 		<attribute key="weight" value="2600" />
 	</item>
-	<item id="23530" article="a" name="floating crate of turnips" />
 	<item id="23530" article="a" name="floating crate of turnips" />
 	<item id="23532" article="a" name="mootant armor rack">
 		<attribute key="decayTo" value="23534" />
@@ -33081,9 +33069,9 @@
 		<attribute key="weight" value="240" />
 		<attribute key="description" value="It is an antler, entwined with star herb." />
 	</item>
-	<item id="24665" article="a" name="sacred antler talisman">
-		<attribute key="weight" value="240" />
-		<attribute key="description" value="It is an antler, entwined with star herb and blessed with holy water." />
+	<item id="24665" article="a" name="dream talisman">
+		<attribute key="weight" value="1200" />
+		<attribute key="description" value="This beautiful amulet is half sun and half snowflake." />
 	</item>
 	<item id="24666" article="a" name="dead werebear">
 		<attribute key="containerSize" value="30" />
@@ -33193,7 +33181,7 @@
 		<attribute key="weight" value="5000" />
 		<attribute key="description" value="Souvenir from Thais Museum." />
 	</item>
-	<item fromid="24684" toid="24698" article="a" name="runes" />
+	<item fromid="24685" toid="24698" article="a" name="runes" />
 	<item fromid="24699" toid="24706" article="a" name="distance weapons" />
 	<item id="24707" name="werebadger claws" plural="werebadger claws">
 		<attribute key="showcount" value="0" />
@@ -34266,11 +34254,6 @@
 	<item id="25413" article="a" name="shroud of despair">
 		<attribute key="armor" value="7" />
 		<attribute key="absorbPercentDeath" value="3" />
-		<attribute key="weight" value="3400" />
-		<attribute key="slotType" value="head" />
-	</item>
-	<item id="25413" article="a" name="shroud of despair">
-		<attribute key="armor" value="7" />
 		<attribute key="weight" value="3400" />
 		<attribute key="slotType" value="head" />
 	</item>
@@ -36937,7 +36920,6 @@
 	<item id="29017"  article="a" name="stuffed clomp" />
 	<item id="29018"  article="a" name="brown vortex" />
 	<item id="29019"  article="a" name="paper" />
-	<item id="29020"  article="a" name="temporary gold converter" />
 	<item id="29020"  article="a" name="gold converter">
 		<attribute key="description" value="You bought this item in the Store or gained it as a daily reward. This item cannot be traded." />
 		<attribute key="weight" value="300" />
@@ -36961,7 +36943,6 @@
 	<item id="29025"  article="a" name="stuffed moohtant" />
 	<item id="29026"  article="a" name="stuffed skunk" />
 	<item fromid="29028" toid="29029" article="an" name="emerald sign" />
-	<item id="29029" article="an" name="Unknown" />
 	<item id="29030" article="a" name="dark moon mirror">
 		<attribute key="weight" value="2000" />
 	</item>
@@ -37769,12 +37750,6 @@
 		<attribute key="weaponType" value="club" />
 	</item>
 	<item id="29210" article="an" name="Energy War Hammer Replica">
-		<attribute key="weight" value="8500" />
-		<attribute key="defense" value="5" />
-		<attribute key="attack" value="5" />
-		<attribute key="weaponType" value="club" />
-	</item>
-	<item id="29210" article="a" name="Energy War Axe Replica" >
 		<attribute key="weight" value="8500" />
 		<attribute key="defense" value="5" />
 		<attribute key="attack" value="5" />
@@ -38766,13 +38741,6 @@
 		<attribute key="range" value="4" />
 		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="imbuingSlots" value="2" />
-	</item>
-	<item id="30758" article="a" name="strange mallet">
-		<attribute key="weight" value="4500" />
-		<attribute key="description" value="This mallet seems almost axious to hit something." />
-		<attribute key="attack" value="18" />
-		<attribute key="defense" value="9" />
-		<attribute key="weaponType" value="club" />
 	</item>
 	<item id="30696" article="a" name="nightshade distillate">
 		<attribute key="weight" value="300" />
@@ -40754,7 +40722,6 @@
 	<item fromid="33958" toid="33959" article="a" name="banner"/>
 	<item fromid="33960" toid="33961" article="a" name="banner"/>
 	<item id="33971" article="a" name="summer willow"/>
-	<item id="33971" article="a" name="summer willow"/>
 	<item id="33972" article="a" name="frozen willow"/>
 	<item id="33973" article="a" name="ward stone">
 		<attribute key="description" value="It is engraved with a sun symbol." />
@@ -41059,10 +41026,6 @@
 	<item id="34807" article="an" name="ice shield">
 		<attribute key="weight" value="3500" />
 		<attribute key="description" value="It looks like you could combine it with a robe." />
-	</item>
-	<item id="34808" article="a" name="pomegranate">
-		<attribute key="weight" value="100" />
-		<attribute key="description" value="It looks like you could adorn a staff with it." />
 	</item>
 	<item id="34808" article="a" name="turquoise tendril lantern">
 		<attribute key="weight" value="920" />

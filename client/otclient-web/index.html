@@ -248,12 +248,18 @@
       { id: "game_tasksystem", files: ["tasksystem.otmod", "tasksystem.otui", "tasksystem.lua"], assets: {} },
       { id: "game_mastery", files: ["mastery.otmod", "mastery.otui", "mastery.lua"], assets: {} },
       { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },
-      { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} }
+      { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} },
+      { id: "game_layout_saver", files: ["layout_saver.otmod", "layout_saver.lua"], assets: {} },
+      { id: "game_worldmap", files: ["worldmap.otmod", "worldmap.otui", "worldmap.lua", "npcs_map_data.lua"], assets: {} }
     ];
     var itemSelectorAssets = {};
     var itemSelectorFiles = ["itemselector.otmod", "itemselector.otui", "itemselector.lua", "items_id_map.tsv"];
     var botOverlayAssets = {};
     var botOverlayFiles = [
+      "bot.otui",
+      "bot.lua",
+      "executor.lua",
+      "functions/closed_bags.lua",
       "functions/otserver_tools.lua",
       "panels/waypoints.lua",
       "default_configs/vBot_4.8/vBot/extras.lua",
@@ -1714,7 +1720,13 @@
           if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imodDyn = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imodDyn.indexOf(mod.id) === -1) {
-              if (imodDyn.indexOf("- game_bot") !== -1) {
+              if (mod.id === "game_layout_saver") {
+                if (imodDyn.indexOf("- game_bot") !== -1) {
+                  imodDyn = imodDyn.replace("- game_bot", "- game_bot\n    - " + mod.id);
+                } else {
+                  imodDyn = imodDyn.replace("@onLoad:", "- " + mod.id + "\n  @onLoad:");
+                }
+              } else if (imodDyn.indexOf("- game_bot") !== -1) {
                 imodDyn = imodDyn.replace("- game_bot", "- " + mod.id + "\n    - game_bot");
               } else {
                 imodDyn = imodDyn.replace("@onLoad:", "- " + mod.id + "\n  @onLoad:");

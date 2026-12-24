@@ -32,6 +32,28 @@ ContainerWindow < MiniWindow
     $pressed:
       image-clip: 42 28 14 14
 
+  UIButton
+    id: stackButton
+    anchors.top: lockButton.top
+    anchors.right: lockButton.left
+    margin-right: 20
+    size: 14 14
+    text: =
+    text-align: center
+    text-offset: 0 -1
+    font: verdana-9px
+    color: #fbbf24
+    background-color: #1c1e22
+    border: 1 #334155
+    focusable: false
+    !tooltip: tr('Agrupar stacks nesta backpack (Auto-Stack)')
+
+    $hover:
+      border: 1 #fbbf24
+
+    $pressed:
+      background-color: #2d3138
+
   Panel
     id: pagePanel
     anchors.left: parent.left

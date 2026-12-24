@@ -14,9 +14,11 @@ SpellIcon < UIWidget
     margin-left: 1
 
 SpellProgressRect < UIProgressRect
-  background: #585858AA
+  background: #101010AA
   percent: 100
   focusable: false
+  font: verdana-11px-rounded
+  color: #f8fafc
 
 GroupCooldownParticles < UIParticles
   effect: groupcooldown-effect

@@ -40,6 +40,30 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-24-mapa-interativo-qol-client',
+			'date' => '2026-12-24',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Novo Mapa Interativo Fullscreen + Melhorias de QoL no Cliente (v1.2.11)',
+			'summary' => 'O cliente Desktop e o WebClient agora contam com um botão "Expandir" diretamente no minimapa (ao lado do botão "NPC") para abrir o Mapa Interativo do Mundo em tela cheia, com localizador em tempo real de mais de 1.000 NPCs, filtros por serviço (Banco, Poções, Equipamentos, Barcos, Depot, Quests/Bless e Comida), rastreador automático de onde o Rashid está hoje, além de contagem de itens em tempo real na Action Bar, Auto-Stack de backpacks, autonomia do bot em bags fechadas e cronômetro numérico de cooldowns.',
+			'sprites' => array(
+				array('id' => 1950, 'label' => 'Mapa Interativo'),
+				array('id' => 2160, 'label' => 'Localizador de Bancos'),
+				array('id' => 7590, 'label' => 'Contagem na Hotbar'),
+				array('id' => 30882, 'label' => 'Sets Gnome & Dream Courts'),
+			),
+			'highlights' => array(
+				'Mapa Interativo Expandido no Minimapa: clique em "Expandir" no minimapa (ou no botão do menu superior) para abrir em tela cheia, navegar por andares (PageUp/PageDown), filtrar NPCs por categoria ou buscar por nome/cidade/palavra-chave e marcar destinos no minimapa.',
+				'Rastreador Itinerante (Rashid & Yasir): botão dedicado no topo do mapa mostra em qual cidade o Rashid está no dia atual da semana e centraliza instantaneamente.',
+				'Action Bar & Backpacks QoL: exibição automática da quantidade total de runas, poções e munições nos slots (incluindo itens em bags fechadas), botão "=" no topo de cada container para agrupar stacks e contagem regressiva numérica nos cooldowns de magia.',
+				'Equipamentos Gnome, Dream Courts & Comandos de City War: ativados os bônus de atributos (skills, magic level e proteções) dos conjuntos Gnome (Lv 200+) e Dream Courts (Lv 180–250+), além dos comandos !wardara, !waredron e !warlb.',
+			),
+			'links' => array(
+				array('label' => 'Jogar no WebClient', 'href' => '?subtopic=latestnews'),
+				array('label' => 'Histórico de atualizações', 'href' => '?subtopic=updates'),
+			),
+		),
+		array(
 			'id' => '2026-12-22-hunts-asura-mirror-summer-court-wz5',
 			'date' => '2026-12-22',
 			'category' => 'expansao',

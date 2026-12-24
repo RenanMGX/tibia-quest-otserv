@@ -15,10 +15,11 @@ groupCooldown = {}
 
 function init()
   connect(g_game, { onGameStart = online,
+                    onGameEnd = offline,
                     onSpellGroupCooldown = onSpellGroupCooldown,
                     onSpellCooldown = onSpellCooldown })
 
-  cooldownButton = modules.client_topmenu.addRightGameToggleButton('cooldownButton', 
+  cooldownButton = modules.client_topmenu.addRightGameToggleButton('cooldownButton',
     tr('Cooldowns'), '/images/topbuttons/cooldowns', toggle, false, 5)
   cooldownButton:setOn(true)
   cooldownButton:hide()
@@ -40,15 +41,30 @@ function init()
   end
 end
 
-function terminate()
-  disconnect(g_game, { onGameStart = online,
-                       onSpellGroupCooldown = onSpellGroupCooldown,
-                       onSpellCooldown = onSpellCooldown })
-                       
-  for key, val in pairs(cooldowns) do
-    removeCooldown(key)
+function offline()
+  for key, _ in pairs(cooldowns) do
+    if key and not key:isDestroyed() then
+      if key.isGroup then
+        turnOffCooldown(key)
+      else
+        removeCooldown(key)
+      end
+    elseif key then
+      removeEvent(key.event)
+    end
   end
   cooldowns = {}
+  cooldown = {}
+  groupCooldown = {}
+  lastPlayer = nil
+end
+
+function terminate()
+  offline()
+  disconnect(g_game, { onGameStart = online,
+                       onGameEnd = offline,
+                       onSpellGroupCooldown = onSpellGroupCooldown,
+                       onSpellCooldown = onSpellCooldown })
 
   cooldownWindow:destroy()
   cooldownButton:destroy()
@@ -110,33 +126,57 @@ function refresh()
   cooldownPanel:destroyChildren()
 end
 
-function removeCooldown(progressRect)
-  removeEvent(progressRect.event)
-  if progressRect.icon then
-    progressRect.icon:destroy()
-    progressRect.icon = nil
+local function formatCooldownText(msLeft)
+  if msLeft >= 60000 then
+    return math.ceil(msLeft / 60000) .. 'm'
+  elseif msLeft >= 10000 then
+    return math.ceil(msLeft / 1000) .. 's'
+  else
+    return string.format('%.1f', math.max(0.1, msLeft / 1000))
   end
+end
+
+function removeCooldown(progressRect)
+  if not progressRect then return end
+  if progressRect.event then
+    removeEvent(progressRect.event)
+    progressRect.event = nil
+  end
+  if not progressRect:isDestroyed() then
+    progressRect:setText('')
+  end
+  if progressRect.icon and not progressRect.icon:isDestroyed() then
+    progressRect.icon:destroy()
+  end
+  progressRect.icon = nil
   cooldowns[progressRect] = nil
-  progressRect = nil
 end
 
 function turnOffCooldown(progressRect)
-  removeEvent(progressRect.event)
-  if progressRect.icon then
-    progressRect.icon:setOn(false)
-    progressRect.icon = nil
+  if not progressRect then return end
+  if progressRect.event then
+    removeEvent(progressRect.event)
+    progressRect.event = nil
   end
-
-  -- create particles
-  --[[local particle = g_ui.createWidget('GroupCooldownParticles', progressRect)
-  particle:fill('parent')
-  scheduleEvent(function() particle:destroy() end, 1000) -- hack until onEffectEnd]]
-
+  if not progressRect:isDestroyed() then
+    progressRect:setPercent(100)
+    progressRect:setText('')
+    if progressRect.groupBaseTitle then
+      progressRect:setTooltip(progressRect.groupBaseTitle)
+    end
+  end
+  if progressRect.icon and not progressRect.icon:isDestroyed() then
+    progressRect.icon:setOn(false)
+  end
+  progressRect.icon = nil
   cooldowns[progressRect] = nil
-  progressRect = nil
 end
 
-function initCooldown(progressRect, updateCallback, finishCallback)
+function initCooldown(progressRect, duration, updateCallback, finishCallback)
+  local now = g_clock.millis()
+  progressRect.startTime = now
+  progressRect.duration = math.max(1, tonumber(duration) or 1)
+  progressRect.endTime = now + progressRect.duration
   progressRect:setPercent(0)
 
   progressRect.callback = {}
@@ -146,19 +186,36 @@ function initCooldown(progressRect, updateCallback, finishCallback)
   updateCallback()
 end
 
-function updateCooldown(progressRect, duration)
-  progressRect:setPercent(progressRect:getPercent() + 10000/duration)
-
-  if progressRect:getPercent() < 100 then
-    removeEvent(progressRect.event)
-
-    progressRect.event = scheduleEvent(function() 
-      if not progressRect.callback then return end
-      progressRect.callback[ProgressCallback.update]() 
-    end, 100)
-  else
-    progressRect.callback[ProgressCallback.finish]()
+function updateCooldown(progressRect)
+  if not progressRect or progressRect:isDestroyed() then
+    return
   end
+  local now = g_clock.millis()
+  local timeleft = (progressRect.endTime or 0) - now
+  if timeleft <= 30 then
+    if progressRect.callback and progressRect.callback[ProgressCallback.finish] then
+      progressRect.callback[ProgressCallback.finish]()
+    end
+    return
+  end
+
+  local duration = math.max(1, progressRect.duration or 1)
+  local elapsed = now - (progressRect.startTime or now)
+  local pct = math.min(99, math.max(0, math.floor(100 * elapsed / duration)))
+  local text = formatCooldownText(timeleft)
+
+  progressRect:setPercent(pct)
+  progressRect:setText(text)
+  if progressRect.groupBaseTitle then
+    progressRect:setTooltip(progressRect.groupBaseTitle .. ': ' .. text .. 's')
+  end
+
+  local stepDelay = (timeleft > 10000) and 250 or 50
+  removeEvent(progressRect.event)
+  progressRect.event = scheduleEvent(function()
+    if not progressRect or progressRect:isDestroyed() or not progressRect.callback then return end
+    progressRect.callback[ProgressCallback.update]()
+  end, stepDelay)
 end
 
 function isGroupCooldownIconActive(groupId)
@@ -180,47 +237,51 @@ function onSpellCooldown(iconId, duration)
   if not progressRect then
     progressRect = g_ui.createWidget('SpellProgressRect', icon)
     progressRect:setId(iconId)
-    progressRect.icon = icon
     progressRect:fill('parent')
-  else
-    progressRect:setPercent(0)
   end
-  local spell, profile, spellName = Spells.getSpellByIcon(iconId)
-  progressRect:setTooltip(spellName)
+  progressRect.icon = icon
+  progressRect.isGroup = false
+  local _, _, spellName = Spells.getSpellByIcon(iconId)
+  progressRect:setTooltip(string.format('%s (%.1fs)', tostring(spellName or iconId), (duration or 0) / 1000))
 
+  removeEvent(progressRect.event)
   local updateFunc = function()
-    updateCooldown(progressRect, duration)
+    updateCooldown(progressRect)
   end
   local finishFunc = function()
     removeCooldown(progressRect)
     cooldown[iconId] = false
   end
-  initCooldown(progressRect, updateFunc, finishFunc)
   cooldown[iconId] = true
   cooldowns[progressRect] = true
+  initCooldown(progressRect, duration, updateFunc, finishFunc)
 end
 
 function onSpellGroupCooldown(groupId, duration)
-  if not SpellGroups[groupId] then return end
+  local groupName = SpellGroups[groupId]
+  if not groupName then return end
 
-  local icon = contentsPanel:getChildById('groupIcon' .. SpellGroups[groupId])
-  local progressRect = contentsPanel:getChildById('progressRect' .. SpellGroups[groupId])
+  local icon = contentsPanel:getChildById('groupIcon' .. groupName)
+  local progressRect = contentsPanel:getChildById('progressRect' .. groupName)
   if icon then
     icon:setOn(true)
     removeEvent(icon.event)
   end
 
-  progressRect.icon = icon
   if progressRect then
+    progressRect.icon = icon
+    progressRect.isGroup = true
+    progressRect.groupBaseTitle = tr(groupName)
     removeEvent(progressRect.event)
     local updateFunc = function()
-      updateCooldown(progressRect, duration)
+      updateCooldown(progressRect)
     end
     local finishFunc = function()
       turnOffCooldown(progressRect)
       groupCooldown[groupId] = false
     end
-    initCooldown(progressRect, updateFunc, finishFunc)
     groupCooldown[groupId] = true
+    cooldowns[progressRect] = true
+    initCooldown(progressRect, duration, updateFunc, finishFunc)
   end
 end

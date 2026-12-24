@@ -55,7 +55,7 @@
 		<!-- MISSING IN items.xml: id = 30083, chance = 1890  -->
 		<item id="27059" chance="1330" /> <!-- coral brooch -->
 		<item id="2409" chance="1950" /> <!-- serpent sword -->
-		<item id="34818" chance="800" /> <!-- hexagonal ruby -->
+		<item id="36449" chance="800" /> <!-- hexagonal ruby -->
 		<item id="7404" chance="970" /> <!-- assassin dagger -->
 		<item id="2383" chance="530" /> <!-- spike sword -->
 		<item id="7408" chance="120" /> <!-- wyvern fang -->

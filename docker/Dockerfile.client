@@ -10,7 +10,6 @@ ARG GAME_URL=
 
 WORKDIR /build
 COPY client/otclientv8 ./source
-COPY client/source/Tibia.spr ./source/data/things/1100/Tibia.spr
 COPY docker/client/patch_client.py ./patch_client.py
 
 RUN python ./patch_client.py \
@@ -49,7 +48,13 @@ COPY client/otclientv8/modules/game_tasksystem /usr/share/nginx/html/play/module
 COPY client/otclientv8/modules/game_mastery /usr/share/nginx/html/play/modules/game_mastery
 COPY client/otclientv8/modules/game_progression /usr/share/nginx/html/play/modules/game_progression
 COPY client/otclientv8/modules/game_servermodals /usr/share/nginx/html/play/modules/game_servermodals
+COPY client/otclientv8/modules/game_layout_saver /usr/share/nginx/html/play/modules/game_layout_saver
+COPY client/otclientv8/modules/game_worldmap /usr/share/nginx/html/play/modules/game_worldmap
 COPY client/otclientv8/modules/game_itemselector /usr/share/nginx/html/play/mods/game_itemselector
+COPY client/otclientv8/modules/game_bot/bot.otui /usr/share/nginx/html/play/mods/game_bot/bot.otui
+COPY client/otclientv8/modules/game_bot/bot.lua /usr/share/nginx/html/play/mods/game_bot/bot.lua
+COPY client/otclientv8/modules/game_bot/executor.lua /usr/share/nginx/html/play/mods/game_bot/executor.lua
+COPY client/otclientv8/modules/game_bot/functions/closed_bags.lua /usr/share/nginx/html/play/mods/game_bot/functions/closed_bags.lua
 COPY client/otclientv8/modules/game_bot/functions/otserver_tools.lua /usr/share/nginx/html/play/mods/game_bot/functions/otserver_tools.lua
 COPY client/otclientv8/modules/game_bot/panels/waypoints.lua /usr/share/nginx/html/play/mods/game_bot/panels/waypoints.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/extras.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/extras.lua
@@ -61,7 +66,7 @@ COPY client/otclientv8/data/images/topbuttons/hiddenpowers.png /usr/share/nginx/
 COPY client/otclientv8/data/images/background.png /usr/share/nginx/html/play/background.png
 COPY client/otclientv8/data/images/game/spells/defaultspells.png /usr/share/nginx/html/play/images/game/spells/defaultspells.png
 COPY client/otclientv8/data/things/1100/Tibia.dat /usr/share/nginx/html/play/things/1100/Tibia.dat
-COPY client/source/Tibia.spr /usr/share/nginx/html/play/things/1100/Tibia.spr
+COPY client/otclientv8/data/things/1100/Tibia.spr /usr/share/nginx/html/play/things/1100/Tibia.spr
 COPY client/otclientv8/data/minimap.otmm /usr/share/nginx/html/play/minimap.otmm
 RUN python3 -c 'p="/usr/share/nginx/html/play/minimap.otmm"; d=open(p,"rb").read(); d.endswith(b"\xff\xff") or open(p,"ab").write(b"\xff\xff\xff\xff\xff")'
 COPY client/otclientv8/data/fonts/verdana-11px-rounded_cp1252.png /usr/share/nginx/html/play/verdana-11px-rounded_cp1252.png

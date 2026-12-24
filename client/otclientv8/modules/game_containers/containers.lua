@@ -1,4 +1,87 @@
 local gameStart = 0
+local stackEvent = nil
+
+local function stopStackWorker()
+  if stackEvent then
+    removeEvent(stackEvent)
+    stackEvent = nil
+  end
+end
+
+local function stepAutoStackContainer(containerId, stepsLeft)
+  stackEvent = nil
+  if not g_game.isOnline() or (stepsLeft or 0) <= 0 then
+    return
+  end
+  local container = g_game.getContainer(containerId)
+  if not container then
+    return
+  end
+
+  local seenPartial = {}
+  local items = container:getItems()
+  for idx, item in ipairs(items) do
+    local slot = idx - 1
+    if item and item:isStackable() then
+      local count = item:getCount()
+      if count < 100 then
+        local itemId = item:getId()
+        local prev = seenPartial[itemId]
+        if prev then
+          local moveCount = math.min(count, 100 - prev.count)
+          if moveCount > 0 then
+            g_game.move(item, container:getSlotPosition(prev.slot), moveCount)
+            stackEvent = scheduleEvent(function()
+              stepAutoStackContainer(containerId, stepsLeft - 1)
+            end, 130)
+            return
+          end
+        else
+          seenPartial[itemId] = { slot = slot, count = count }
+        end
+      end
+    end
+  end
+end
+
+function autoStackContainer(container)
+  if not container or not g_game.isOnline() then return end
+  stopStackWorker()
+  stepAutoStackContainer(container:getId(), math.min(40, math.max(10, container:getCapacity())))
+end
+
+function autoStackAllContainers(stepsLeft)
+  if not g_game.isOnline() then return end
+  local remaining = (stepsLeft == nil) and 40 or stepsLeft
+  if remaining <= 0 then
+    stackEvent = nil
+    return
+  end
+  local firstCid = nil
+  for cid, cont in pairs(g_game.getContainers()) do
+    local seen = {}
+    for idx, item in ipairs(cont:getItems()) do
+      if item and item:isStackable() and item:getCount() < 100 then
+        local iid = item:getId()
+        if seen[iid] then
+          local moveCount = math.min(item:getCount(), 100 - seen[iid].count)
+          if moveCount > 0 then
+            g_game.move(item, cont:getSlotPosition(seen[iid].slot), moveCount)
+            firstCid = cid
+            break
+          end
+        else
+          seen[iid] = { slot = idx - 1, count = item:getCount() }
+        end
+      end
+    end
+    if firstCid then break end
+  end
+  if firstCid then
+    stopStackWorker()
+    stackEvent = scheduleEvent(function() autoStackAllContainers(remaining - 1) end, 140)
+  end
+end
 
 function init()
   connect(Container, { onOpen = onContainerOpen,
@@ -14,6 +97,7 @@ function init()
 end
 
 function terminate()
+  stopStackWorker()
   disconnect(Container, { onOpen = onContainerOpen,
                           onClose = onContainerClose,
                           onSizeChange = onContainerChangeSize,
@@ -32,6 +116,7 @@ function reloadContainers()
 end
 
 function clean()
+  stopStackWorker()
   for containerid,container in pairs(g_game.getContainers()) do
     destroy(container)
   end
@@ -120,8 +205,8 @@ function onContainerOpen(container, previousContainer)
     -- white border flash effect
     containerWindow:setBorderWidth(2)
     containerWindow:setBorderColor("#FFFFFF")
-    scheduleEvent(function() 
-      if containerWindow then
+    scheduleEvent(function()
+      if containerWindow and not containerWindow:isDestroyed() then
         containerWindow:setBorderWidth(0)
       end
     end, 300)
@@ -170,7 +255,31 @@ function onContainerOpen(container, previousContainer)
   upButton.onClick = function()
     g_game.openParent(container)
   end
-  upButton:setVisible(container:hasParent())
+  local hasParent = container:hasParent()
+  upButton:setVisible(hasParent)
+
+  local stackButton = containerWindow:getChildById('stackButton')
+  if stackButton then
+    stackButton:setMarginRight(hasParent and 20 or 3)
+    stackButton.onClick = function()
+      autoStackContainer(container)
+    end
+    stackButton.onMouseRelease = function(self, mousePos, mouseButton)
+      if mouseButton == MouseRightButton and self:containsPoint(mousePos) then
+        local menu = g_ui.createWidget('PopupMenu')
+        menu:setGameMenu(true)
+        menu:addOption(tr('Agrupar stacks desta backpack'), function()
+          autoStackContainer(container)
+        end)
+        menu:addOption(tr('Agrupar stacks em todas as abertas'), function()
+          autoStackAllContainers()
+        end)
+        menu:display(mousePos)
+        return true
+      end
+      return false
+    end
+  end
 
   local name = container:getName()
   name = name:sub(1,1):upper() .. name:sub(2)

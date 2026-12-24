@@ -50,6 +50,8 @@ Module
     - game_mastery
     - game_progression
     - game_servermodals
+    - game_worldmap
     - game_bot
+    - game_layout_saver
   @onLoad: init()
   @onUnload: terminate()

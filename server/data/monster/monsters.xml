@@ -161,7 +161,6 @@
 	<monster name="Thorn Minion" file="places/Hallsofhope/Thorn Minion.xml" />
 	<monster name="Time Keeper" file="places/Hallsofhope/Time Keeper.xml" />
 	<monster name="Time Waster" file="places/Hallsofhope/Time Waster.xml" />
-	<monster name="Twisted Shaper" file="places/Hallsofhope/Twisted Shaper.xml" />
 	<monster name="Unbeatable Dragon" file="places/Hallsofhope/Unbeatable Dragon.xml" />
 	<monster name="Unbound Blightwalker" file="places/Hallsofhope/Unbound Blightwalker.xml" />
 	<monster name="Unbound Defiler" file="places/Hallsofhope/Unbound Defiler.xml" />
@@ -543,7 +542,7 @@
 	<monster name="The Pale Count" file="specialcreatures/bosses/the_pale_count.xml" />
 	<monster name="The Plasmother" file="specialcreatures/bosses/the_plasmother.xml" />
 	<monster name="The Snapper" file="specialcreatures/bosses/the_snapper.xml" />
-	<monster name="Thul" file="specialcreatures/osses/thul.xml" />
+	<monster name="Thul" file="specialcreatures/bosses/thul.xml" />
 	<monster name="Tiquandas Revenge" file="specialcreatures/bosses/tiquandas_revenge.xml" />
 	<monster name="Tirecz" file="specialcreatures/bosses/tirecz.xml" />
 	<monster name="Tyrn" file="specialcreatures/bosses/tyrn.xml" />
