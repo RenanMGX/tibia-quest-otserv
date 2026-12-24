@@ -68,9 +68,9 @@
 		<item id="2181" chance="12000" /> <!-- terra rod -->
 		<item id="18419" chance="5500" /> <!-- cyan crystal fragment -->
 		<item id="18415" chance="1300" /> <!-- green crystal shard -->
-		<item id="34068" chance="600" /> <!-- ectoplasmic shield -->
+		<item id="32421" chance="600" /> <!-- ectoplasmic shield -->
 		<item id="33318" chance="550" /> <!-- book backpack -->
-		<item id="34069" chance="530" /> <!-- spirit guide -->
+		<item id="22424" chance="530" /> <!-- spirit guide -->
 		<!-- MISSING IN items.xml: id = 30344, chance = 500  -->
 	</loot>
 </monster>

@@ -1,4 +1,4 @@
--- The Dream Courts: Dream Talisman (34770) & Ward Stones (aid 45111) na Summer Court
+-- The Dream Courts: Dream Talisman (24665) & Ward Stones (aid 45111) na Summer Court
 
 local function posKey(pos)
 	return pos.x .. "," .. pos.y .. "," .. pos.z

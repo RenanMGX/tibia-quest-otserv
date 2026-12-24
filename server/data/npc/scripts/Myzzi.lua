@@ -15,8 +15,8 @@ npcHandler:addModule(VoiceModule:new(voices))
 local function grantDreamAccess(player, cid)
 	player:setStorageValue(Storage.TheDreamCourts.Questline, math.max(1, player:getStorageValue(Storage.TheDreamCourts.Questline)))
 	player:setStorageValue(Storage.TheDreamCourts.SummerCourtAccess, 1)
-	if player:getStorageValue(Storage.TheDreamCourts.TalismanReceived) < 1 or player:getItemCount(34770) < 1 then
-		player:addItem(34770, 1)
+	if player:getStorageValue(Storage.TheDreamCourts.TalismanReceived) < 1 or player:getItemCount(24665) < 1 then
+		player:addItem(24665, 1)
 		player:setStorageValue(Storage.TheDreamCourts.TalismanReceived, 1)
 	end
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
@@ -84,10 +84,10 @@ local function creatureSayCallback(cid, type, msg)
 			npcHandler:say("Ask me how to {help} first so I can entrust you with the Dream Talisman.", cid)
 			return true
 		end
-		if player:getItemCount(34770) >= 1 then
+		if player:getItemCount(24665) >= 1 then
 			npcHandler:say("You already carry a Dream Talisman with you.", cid)
 		else
-			player:addItem(34770, 1)
+			player:addItem(24665, 1)
 			npcHandler:say("Here is a new Dream Talisman. Keep it safe and charge the three Ward Stones inside the Summer Court!", cid)
 		end
 	elseif msgcontains(msg, "vanys") then

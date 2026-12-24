@@ -59,6 +59,6 @@
 		<item id="27630" chance="1500" /> <!-- prismatic quartz -->
 		<item id="7761" chance="800" /> <!-- small enchanted emerald -->
 		<item id="24849" chance="770" /> <!-- onyx chip -->
-		<item id="34818" chance="500" /> <!-- hexagonal ruby -->
+		<item id="36449" chance="500" /> <!-- hexagonal ruby -->
 	</loot>
 </monster>

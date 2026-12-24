@@ -40,7 +40,7 @@
 	<loot>
 		<item id="2152" countmax="12" chance="100000" /> <!-- platinum coin -->
 		<!-- MISSING IN items.xml: id = 30058, chance = 15750, maxCount = 3  -->
-		<item id="34643" chance="13700" /> <!-- dream essence egg -->
+		<item id="22396" chance="13700" /> <!-- dream essence egg -->
 		<item id="10552" chance="4790" /> <!-- elvish talisman -->
 		<item id="2477" chance="4450" /> <!-- knight legs -->
 		<item id="7896" chance="4110" /> <!-- glacier kilt -->

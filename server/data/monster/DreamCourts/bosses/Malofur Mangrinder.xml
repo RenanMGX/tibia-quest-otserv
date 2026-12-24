@@ -46,10 +46,10 @@
 		<item id="26191" chance="100000" /> <!-- energy bar -->
 		<item id="23543" chance="50000" /> <!-- glooth whip -->
 		<item id="2123" chance="100000" /> <!-- ring of the sky -->
-		<item id="34693" chance="100000" /> <!-- crunor idol -->
-		<item id="34057" chance="100000" /> <!-- resizer -->
-		<item id="34058" chance="100000" /> <!-- shoulder plate -->
-		<item id="34726" chance="100000" /> <!-- malofur's lunchbox -->
-		<item id="34808" chance="50000" /> <!-- pomegranate -->
+		<item id="36442" chance="100000" /> <!-- crunor idol -->
+		<item id="22415" chance="100000" /> <!-- resizer -->
+		<item id="25382" chance="100000" /> <!-- shoulder plate -->
+		<item id="36448" chance="100000" /> <!-- malofur's lunchbox -->
+		<item id="26402" chance="50000" /> <!-- pomegranate -->
 	</loot>
 </monster>

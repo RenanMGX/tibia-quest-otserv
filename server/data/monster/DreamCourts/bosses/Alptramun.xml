@@ -44,7 +44,7 @@
 		<item id="25172" countmax="5" chance="100000" /> <!-- silver token -->
 		<item id="2436" countmax="5" chance="100000" /> <!-- skull staff -->
 		<item id="26191" countmax="5" chance="100000" /> <!-- energy bar -->
-		<item id="34809" chance="100000" /> <!-- purple tendril lantern -->
+		<item id="26406" chance="100000" /> <!-- purple tendril lantern -->
 		<item id="2160" countmax="2" chance="100000" /> <!-- crystal coin -->
 		<item id="2158" chance="100000" /> <!-- blue gem -->
 		<item id="2152" countmax="5" chance="29580" /> <!-- platinum coin -->
@@ -63,19 +63,19 @@
 		<item id="2114" countmax="4" chance="13770" /> <!-- piggy bank -->
 		<item id="2155" chance="2740" /> <!-- green gem -->
 		<item id="3039" chance="2580" /> <!-- dead efreet -->
-		<item id="34693" chance="2640" /> <!-- crunor idol -->
-		<item id="34697" chance="2840" /> <!-- giant ruby -->
+		<item id="36442" chance="2640" /> <!-- crunor idol -->
+		<item id="36444" chance="2840" /> <!-- giant ruby -->
 		<item id="5904" chance="2740" /> <!-- magic sulphur -->
 		<item id="2154" chance="2900" /> <!-- yellow gem -->
 		<item id="7440" countmax="10" chance="2900" /> <!-- mastermind potion -->
 		<item id="2153" chance="1500" /> <!-- violet gem -->
-		<item id="34581" chance="520" /> <!-- alptramun's toothbrush -->
-		<item id="34061" chance="620" /> <!-- dream shroud -->
-		<item id="34062" chance="720" /> <!-- pair of dreamwalkers -->
+		<item id="36436" chance="520" /> <!-- alptramun's toothbrush -->
+		<item id="18399" chance="620" /> <!-- dream shroud -->
+		<item id="38315" chance="720" /> <!-- pair of dreamwalkers -->
 		<item id="5809" chance="820" /> <!-- soul stone -->
 		<item id="23529" chance="10590" /> <!-- glooth spear -->
-		<item id="34808" chance="880" /> <!-- pomegranate -->
-		<item id="34061" chance="980" /> <!-- dream shroud -->
+		<item id="26402" chance="880" /> <!-- pomegranate -->
+		<item id="18399" chance="980" /> <!-- dream shroud -->
 		<item id="26185" chance="10590" /> <!-- ring of blue plasma -->
 	</loot>
 </monster>

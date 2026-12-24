@@ -66,6 +66,6 @@
 		<item id="18412" chance="520" /> <!-- glacial rod -->
 		<item id="10221" chance="620" /> <!-- shockwave amulet -->
 		<item id="2174" chance="720" /> <!-- strange symbol -->
-		<item id="34818" chance="480" /> <!-- hexagonal ruby -->
+		<item id="36449" chance="480" /> <!-- hexagonal ruby -->
 	</loot>
 </monster>

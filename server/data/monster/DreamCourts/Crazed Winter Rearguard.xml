@@ -49,7 +49,7 @@
 		<item id="8472" chance="23550" /> <!-- great spirit potion -->
 		<!-- MISSING IN items.xml: id = 30058, chance = 14750, maxCount = 2  -->
 		<item id="2177" chance="17550" /> <!-- life crystal -->
-		<item id="34643" chance="6350" /> <!-- dream essence egg -->
+		<item id="22396" chance="6350" /> <!-- dream essence egg -->
 		<item id="12421" chance="14600" /> <!-- elven astral observer -->
 		<item id="7902" chance="6850" /> <!-- glacier mask -->
 		<item id="2186" chance="11250" /> <!-- moonlight rod -->

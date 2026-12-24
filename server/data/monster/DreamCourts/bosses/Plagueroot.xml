@@ -72,7 +72,7 @@
 		<item id="2154" countmax="2" chance="12000" /> <!-- yellow gem -->
 		<item id="3039" countmax="2" chance="12700" /> <!-- dead efreet -->
 		<item id="7443" countmax="10" chance="25000" /> <!-- bullseye potion -->
-		<item id="34808" chance="8000" /> <!-- pomegranate -->
+		<item id="26402" chance="8000" /> <!-- pomegranate -->
 		<item id="2160" countmax="2" chance="7700" /> <!-- crystal coin -->
 		<item id="2436" chance="7650" /> <!-- skull staff -->
 		<item id="7427" chance="2200" /> <!-- chaos mace -->
@@ -81,15 +81,15 @@
 		<!-- MISSING IN items.xml: id = 281, chance = 2600  -->
 		<item id="2158" chance="2500" /> <!-- blue gem -->
 		<item id="2153" countmax="2" chance="2300" /> <!-- violet gem -->
-		<item id="34056" chance="1100" /> <!-- living armor -->
+		<item id="18404" chance="1100" /> <!-- living armor -->
 		<item id="5904" chance="1000" /> <!-- magic sulphur -->
 		<item id="7440" countmax="10" chance="800" /> <!-- mastermind potion -->
 		<item id="23529" chance="800" /> <!-- glooth spear -->
 		<item id="2123" chance="800" /> <!-- ring of the sky -->
-		<item id="34055" chance="750" /> <!-- living vine bow -->
+		<item id="18454" chance="750" /> <!-- living vine bow -->
 		<item id="7414" chance="700" /> <!-- abyss hammer -->
 		<!-- MISSING IN items.xml: id = 23531, chance = 600  -->
-		<item id="34725" chance="500" /> <!-- plagueroot offshoot -->
-		<item id="34808" chance="400" /> <!-- turquoise tendril lantern -->
+		<item id="36447" chance="500" /> <!-- plagueroot offshoot -->
+		<item id="26402" chance="400" /> <!-- turquoise tendril lantern -->
 	</loot>
 </monster>
