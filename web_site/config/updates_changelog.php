@@ -44,7 +44,7 @@ function getServerUpdatesFeed()
 			'date' => '2026-12-24',
 			'category' => 'sistema',
 			'featured_home' => true,
-			'title' => 'Novo Mapa Interativo Fullscreen (Tecla M) + Melhorias de QoL no Cliente (v1.2.9)',
+			'title' => 'Novo Mapa Interativo Fullscreen (Tecla M) + Melhorias de QoL no Cliente (v1.2.10)',
 			'summary' => 'O cliente Desktop e o WebClient agora contam com um Mapa Interativo do Mundo em tela cheia ao pressionar M, com localizador em tempo real de mais de 1.000 NPCs, filtros por serviço (Banco, Poções, Equipamentos, Barcos, Depot, Quests/Bless e Comida), rastreador automático de onde o Rashid está hoje, além de contagem de itens em tempo real na Action Bar, Auto-Stack de backpacks e cronômetro numérico de cooldowns.',
 			'sprites' => array(
 				array('id' => 1950, 'label' => 'Mapa Interativo (M)'),
