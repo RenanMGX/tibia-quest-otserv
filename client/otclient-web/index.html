@@ -248,12 +248,33 @@
       { id: "game_tasksystem", files: ["tasksystem.otmod", "tasksystem.otui", "tasksystem.lua"], assets: {} },
       { id: "game_mastery", files: ["mastery.otmod", "mastery.otui", "mastery.lua"], assets: {} },
       { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },
-      { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} }
+      { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} },
+      { id: "game_layout_saver", files: ["layout_saver.otmod", "layout_saver.lua"], assets: {} },
+      { id: "game_worldmap", files: ["worldmap.otmod", "worldmap.otui", "worldmap.lua", "npcs_map_data.lua"], assets: {} }
+    ];
+    var qolOverlayAssets = {};
+    var qolOverlayFiles = [
+      "modules/game_actionbar/actionbar.otui",
+      "modules/game_actionbar/sideactionbar.otui",
+      "modules/game_actionbar/actionbar.lua",
+      "modules/game_cooldown/cooldown.otui",
+      "modules/game_cooldown/cooldown.lua",
+      "modules/game_containers/containers.lua",
+      "modules/game_interface/gameinterface.lua",
+      "modules/game_skills/skills.lua",
+      "modules/game_battle/battle.lua",
+      "modules/game_spelllist/spelllist.lua",
+      "modules/game_market/ui/general/marketcombobox.otui",
+      "data/styles/40-container.otui"
     ];
     var itemSelectorAssets = {};
     var itemSelectorFiles = ["itemselector.otmod", "itemselector.otui", "itemselector.lua", "items_id_map.tsv"];
     var botOverlayAssets = {};
     var botOverlayFiles = [
+      "bot.otui",
+      "bot.lua",
+      "executor.lua",
+      "functions/closed_bags.lua",
       "functions/otserver_tools.lua",
       "panels/waypoints.lua",
       "default_configs/vBot_4.8/vBot/extras.lua",
@@ -1754,6 +1775,19 @@
       }
 
       try {
+        qolOverlayFiles.forEach(function(rel) {
+          if (qolOverlayAssets[rel]) {
+            var fullPath = "/" + rel;
+            var parentDir = fullPath.substring(0, fullPath.lastIndexOf("/"));
+            FS.mkdirTree(parentDir);
+            FS.writeFile(fullPath, qolOverlayAssets[rel]);
+          }
+        });
+      } catch (err) {
+        console.warn("Failed to inject QoL overlays:", err);
+      }
+
+      try {
         if (FS.analyzePath("/minimap.otmm").exists) {
           FS.mkdirTree("/data");
           FS.writeFile("/data/minimap.otmm", FS.readFile("/minimap.otmm", { encoding: "binary" }));
@@ -2085,6 +2119,19 @@
               .catch(function() {});
           })).then(function() {
             removeRunDependency("bot_overlay_mod");
+          });
+        },
+        function() {
+          addRunDependency("qol_overlay_mods");
+          Promise.all(qolOverlayFiles.map(function(rel) {
+            return fetch(rel + "?v=" + WEB_ASSET_VER)
+              .then(function(r) { return r.ok ? r.arrayBuffer() : null; })
+              .then(function(buf) {
+                if (buf) qolOverlayAssets[rel] = new Uint8Array(buf);
+              })
+              .catch(function() {});
+          })).then(function() {
+            removeRunDependency("qol_overlay_mods");
           });
         },
         function() {
