@@ -73,4 +73,18 @@ function onStartup()
 			portal:setActionId(9057)
 		end
 	end
+
+	-- Reward Chest virtual: item 21584 abre o baú individual do jogador.
+	local rewardChestPos = Position(33393, 31473, 14)
+	local rewardChestTile = Tile(rewardChestPos)
+	if rewardChestTile and not rewardChestTile:getItemById(ITEM_REWARD_CHEST) then
+		Game.createItem(ITEM_REWARD_CHEST, 1, rewardChestPos)
+	end
+
+	-- Cópia física no templo de Thais, fora do fluxo principal de caminhada.
+	local thaisRewardChestPos = Position(32372, 32231, 7)
+	local thaisRewardChestTile = Tile(thaisRewardChestPos)
+	if thaisRewardChestTile and not thaisRewardChestTile:getItemById(ITEM_REWARD_CHEST) then
+		Game.createItem(ITEM_REWARD_CHEST, 1, thaisRewardChestPos)
+	end
 end
