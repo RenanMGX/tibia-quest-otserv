@@ -32,10 +32,9 @@ function onSay(player, words, param)
 		local voc = player:getVocation()
 		local baseMl = player:getBaseMagicLevel()
 		local reqMana = voc and voc:getRequiredManaSpent(baseMl + 1) or 0
-		local prevMana = baseMl > 0 and (voc and voc:getRequiredManaSpent(baseMl) or 0) or 0
 		local mlPct = 0
-		if reqMana > prevMana then
-			mlPct = math.max(0, math.min(99, math.floor(((player:getManaSpent() - prevMana) * 100) / (reqMana - prevMana))))
+		if reqMana > 0 then
+			mlPct = math.max(0, math.min(99, math.floor((player:getManaSpent() * 100) / reqMana)))
 		end
 		local lines = {
 			string.format("=== Status de %s ===", player:getName()),

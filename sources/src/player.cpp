@@ -20,6 +20,7 @@
 #include "otpch.h"
 
 #include <bitset>
+#include <limits>
 
 #include "bed.h"
 #include "chat.h"
@@ -1639,11 +1640,15 @@ void Player::addManaSpent(uint64_t amount)
 	}
 
 	bool sendUpdateStats = false;
-	while ((manaSpent + amount) >= nextReqMana) {
-		amount -= nextReqMana - manaSpent;
+	while (manaSpent >= nextReqMana || amount >= (nextReqMana - manaSpent)) {
+		if (manaSpent >= nextReqMana) {
+			manaSpent -= nextReqMana;
+		} else {
+			amount -= nextReqMana - manaSpent;
+			manaSpent = 0;
+		}
 
 		magLevel++;
-		manaSpent = 0;
 
 		std::ostringstream ss;
 		ss << "You advanced to magic level " << magLevel << '.';
@@ -1655,11 +1660,21 @@ void Player::addManaSpent(uint64_t amount)
 		currReqMana = nextReqMana;
 		nextReqMana = vocation->getReqMana(magLevel + 1);
 		if (currReqMana >= nextReqMana) {
-			return;
+			amount = 0;
+			break;
 		}
 	}
 
-	manaSpent += amount;
+	if (nextReqMana > currReqMana) {
+		const uint64_t maxRemaining = nextReqMana - manaSpent;
+		if (amount >= maxRemaining) {
+			manaSpent = 0;
+		} else {
+			manaSpent += amount;
+		}
+	} else {
+		manaSpent = 0;
+	}
 
 	uint8_t oldPercent = magLevelPercent;
 	if (nextReqMana > currReqMana) {
@@ -1840,15 +1855,20 @@ void Player::removeExperience(uint64_t exp, bool sendText/* = false*/)
 
 uint8_t Player::getPercentLevel(uint64_t count, uint64_t nextLevelCount)
 {
-	if (nextLevelCount == 0) {
+	if (nextLevelCount == 0 || count > nextLevelCount) {
 		return 0;
 	}
 
-	uint8_t result = (count * 100) / nextLevelCount;
+	uint64_t result;
+	if (count <= std::numeric_limits<uint64_t>::max() / 100) {
+		result = (count * 100) / nextLevelCount;
+	} else {
+		result = static_cast<uint64_t>((static_cast<long double>(count) * 100.0L) / static_cast<long double>(nextLevelCount));
+	}
 	if (result > 100) {
 		return 0;
 	}
-	return result;
+	return static_cast<uint8_t>(result);
 }
 
 void Player::onBlockHit()
@@ -2017,27 +2037,42 @@ void Player::death(Creature* lastHitCreature)
 		}
 
 		//Magic level loss
-		uint64_t sumMana = 0;
+		long double sumMana = 0.0L;
 		uint64_t lostMana = 0;
 
 		//sum up all the mana
 		for (uint32_t i = 1; i <= magLevel; ++i) {
-			sumMana += vocation->getReqMana(i);
+			uint64_t req = vocation->getReqMana(i);
+			if (req == 0) {
+				break;
+			}
+			sumMana += static_cast<long double>(req);
 		}
 
-		sumMana += manaSpent;
+		sumMana += static_cast<long double>(manaSpent);
 
 		double deathLossPercent = getLostPercent() * (unfairFightReduction / 100.);
 
-		lostMana = static_cast<uint64_t>(sumMana * deathLossPercent);
+		long double rawLostMana = sumMana * static_cast<long double>(deathLossPercent);
+		if (rawLostMana >= 18446744073709551616.0L) {
+			lostMana = std::numeric_limits<uint64_t>::max();
+		} else if (rawLostMana > 0.0L) {
+			lostMana = static_cast<uint64_t>(rawLostMana);
+		}
 
 		while (lostMana > manaSpent && magLevel > 0) {
 			lostMana -= manaSpent;
-			manaSpent = vocation->getReqMana(magLevel);
+			uint64_t prevReq = vocation->getReqMana(magLevel);
+			if (prevReq == 0) {
+				manaSpent = 0;
+				lostMana = 0;
+				break;
+			}
+			manaSpent = prevReq;
 			magLevel--;
 		}
 
-		manaSpent -= lostMana;
+		manaSpent = (lostMana >= manaSpent) ? 0 : (manaSpent - lostMana);
 
 		uint64_t nextReqMana = vocation->getReqMana(magLevel + 1);
 		if (nextReqMana > vocation->getReqMana(magLevel)) {
@@ -4515,16 +4550,20 @@ bool Player::addOfflineTrainingTries(skills_t skill, uint64_t tries)
 		}
 
 		oldSkillValue = magLevel;
-		oldPercentToNextLevel = static_cast<long double>(manaSpent * 100) / nextReqMana;
+		oldPercentToNextLevel = (static_cast<long double>(manaSpent) * 100.0L) / static_cast<long double>(nextReqMana);
 
 		g_events->eventPlayerOnGainSkillTries(this, SKILL_MAGLEVEL, tries);
 		uint32_t currMagLevel = magLevel;
 
-		while ((manaSpent + tries) >= nextReqMana) {
-			tries -= nextReqMana - manaSpent;
+		while (manaSpent >= nextReqMana || tries >= (nextReqMana - manaSpent)) {
+			if (manaSpent >= nextReqMana) {
+				manaSpent -= nextReqMana;
+			} else {
+				tries -= nextReqMana - manaSpent;
+				manaSpent = 0;
+			}
 
 			magLevel++;
-			manaSpent = 0;
 
 			g_creatureEvents->playerAdvance(this, SKILL_MAGLEVEL, magLevel - 1, magLevel);
 
@@ -4538,7 +4577,16 @@ bool Player::addOfflineTrainingTries(skills_t skill, uint64_t tries)
 			}
 		}
 
-		manaSpent += tries;
+		if (nextReqMana > currReqMana) {
+			const uint64_t maxRemaining = nextReqMana - manaSpent;
+			if (tries >= maxRemaining) {
+				manaSpent = 0;
+			} else {
+				manaSpent += tries;
+			}
+		} else {
+			manaSpent = 0;
+		}
 
 		if (magLevel != currMagLevel) {
 			std::ostringstream ss;
@@ -4549,7 +4597,7 @@ bool Player::addOfflineTrainingTries(skills_t skill, uint64_t tries)
 		uint8_t newPercent;
 		if (nextReqMana > currReqMana) {
 			newPercent = Player::getPercentLevel(manaSpent, nextReqMana);
-			newPercentToNextLevel = static_cast<long double>(manaSpent * 100) / nextReqMana;
+			newPercentToNextLevel = (static_cast<long double>(manaSpent) * 100.0L) / static_cast<long double>(nextReqMana);
 		} else {
 			newPercent = 0;
 			newPercentToNextLevel = 0;

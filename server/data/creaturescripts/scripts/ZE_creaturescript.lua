@@ -1,7 +1,7 @@
 dofile('data/lib/ZE_config.lua')
 
-local zeArenaFromPos = Position(32442, 32522, 7)
-local zeArenaToPos = Position(32457, 32538, 7)
+local zeArenaFromPos = Position(31482, 32522, 7)
+local zeArenaToPos = Position(31497, 32538, 7)
 
 local function clearZumbis()
 	for x = zeArenaFromPos.x, zeArenaToPos.x do

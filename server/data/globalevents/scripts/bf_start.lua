@@ -10,7 +10,11 @@ local function warnEvent(i)
 end
 
 local function removeTp(position)
-	local tp = Tile(position):getItemById(TELEPORT_ITEMID)
+	local tile = Tile(position)
+	if not tile then
+		return
+	end
+	local tp = tile:getItemById(TELEPORT_ITEMID)
 	if tp then
 		tp:remove(1)
 	end
@@ -31,12 +35,13 @@ function onTime(interval)
 		return true
 	end
 
-	Game.broadcastMessage("Teleport for The BattleField Event was created in Event Room, you have 10 minutes for join if you want.")
+	removeTp(TELEPORT_POSITION)
 	local tp = Game.createItem(TELEPORT_ITEMID, 1, TELEPORT_POSITION)
 	if not tp then
 		error("Nao foi possivel criar o teleport na posicao especificada.")
 	end
 	tp:setActionId(TELEPORT_ACTIONID)
+	Game.broadcastMessage("Teleport for The BattleField Event was created in Event Room, you have 10 minutes for join if you want.")
 	addEvent(warnEvent, 2 * 60 * 1000, 4)
 	addEvent(removeTp, 10 * 60 * 1000, TELEPORT_POSITION)
 	addEvent(openBattlefield, 10 * 60 * 1000)

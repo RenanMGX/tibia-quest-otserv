@@ -169,7 +169,7 @@ local skills = {
 	}
 }
 
-local function getSkillGainMultiplier(player, skill)
+local function getDirectLuaGainMultiplier(player)
 	local legacyMultiplier = 1
 	if DailyReward and DailyReward.getSkillMultiplier then
 		local dailySkillMult = DailyReward.getSkillMultiplier(player)
@@ -183,14 +183,7 @@ local function getSkillGainMultiplier(player, skill)
 		return 1
 	end
 
-	if APPLY_SKILL_MULTIPLIER == false then
-		return legacyMultiplier
-	end
-
-	if skill == SKILL_MAGLEVEL then
-		return math.max(1, configManager.getNumber(configKeys.RATE_MAGIC) * legacyMultiplier)
-	end
-	return math.max(1, configManager.getNumber(configKeys.RATE_SKILL) * legacyMultiplier)
+	return math.max(1, legacyMultiplier)
 end
 
 local function getAttributeRule(player, choiceId)
@@ -245,7 +238,7 @@ function Player:addSkillLevels(skill, count)
 	end
 
 	if isInArray({SKILL_FIST, SKILL_CLUB, SKILL_SWORD, SKILL_AXE, SKILL_DISTANCE, SKILL_SHIELD, SKILL_FISHING}, skill) then
-		local mult = getSkillGainMultiplier(self, skill)
+		local mult = getDirectLuaGainMultiplier(self)
 		for i = 1, count do
 			local req = voc:getRequiredSkillTries(skill, self:getSkillLevel(skill) + 1)
 			if req <= 0 then
@@ -258,14 +251,19 @@ function Player:addSkillLevels(skill, count)
 	end
 
 	if skill == SKILL_MAGLEVEL then
-		local mult = getSkillGainMultiplier(self, SKILL_MAGLEVEL)
+		local mult = getDirectLuaGainMultiplier(self)
 		for i = 1, count do
-			local req = voc:getRequiredManaSpent(self:getBaseMagicLevel() + 1)
+			local beforeMl = self:getBaseMagicLevel()
+			local req = voc:getRequiredManaSpent(beforeMl + 1)
 			if req <= 0 then
 				return false
 			end
 			local xp = math.max(1, math.ceil(req / mult))
 			self:addManaSpent(xp)
+			if self:getBaseMagicLevel() == beforeMl then
+				local rem = math.max(0, req - self:getManaSpent())
+				self:addManaSpent(math.max(1024, math.ceil(rem / mult)) + 1024)
+			end
 		end
 		return true
 	end
