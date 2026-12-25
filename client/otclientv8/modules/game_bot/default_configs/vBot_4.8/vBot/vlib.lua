@@ -177,6 +177,7 @@ function dropItem(idOrObject)
     if type(idOrObject) == "number" then
         idOrObject = findItem(idOrObject)
     end
+    if not idOrObject then return end
 
     g_game.move(idOrObject, pos(), idOrObject:getCount())
 end
@@ -759,8 +760,11 @@ end
 -- main function for calculatin item amount in all visible containers
 -- also considers equipped items
 -- returns number
-function itemAmount(id)
-    return player:getItemsCount(id)
+function itemAmount(id, subType)
+    if type(id) ~= "number" or id < 100 or not g_game.isOnline() then
+        return 0
+    end
+    return player:getItemsCount(id, subType)
 end
 
 -- self explanatory
@@ -858,20 +862,20 @@ end
 function useOnGroundItem(a, b)
     if not b then return false end
     local item = findItem(a)
-    if not item then return false end
+    if not item and not (hasItem and hasItem(a)) then return false end
 
     local dest = nil
     for i, tile in ipairs(g_map.getTiles(posz())) do
-        for j, item in ipairs(tile:getItems()) do
-            if item:getId() == id then
-                dest = item
+        for j, tileItem in ipairs(tile:getItems()) do
+            if tileItem:getId() == b then
+                dest = tileItem
                 break
             end
         end
     end
 
     if dest then
-        return useWith(item, dest)
+        return useWith(item or a, dest)
     else
         return false
     end

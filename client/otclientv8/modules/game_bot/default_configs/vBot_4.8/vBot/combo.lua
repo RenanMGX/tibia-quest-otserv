@@ -324,7 +324,7 @@ onMissle(function(missle)
     local t1 = toCreatures[1]
     leaderTarget = t1
     if c1:getName():lower() == config.shootLeader:lower() then
-      if config.attackItemEnabled and config.item and config.item > 100 and findItem(config.item) then
+      if config.attackItemEnabled and config.item and config.item > 100 and ((hasItem and hasItem(config.item)) or findItem(config.item)) then
         useWith(config.item, t1)
       end
       if config.attackSpellEnabled and config.spell:len() > 1 then
@@ -394,7 +394,7 @@ end)
 local timeout = now
 macro(10, function()
   if config.enabled and startCombo then
-    if config.attackItemEnabled and config.item and config.item > 100 and findItem(config.item) then
+    if config.attackItemEnabled and config.item and config.item > 100 and ((hasItem and hasItem(config.item)) or findItem(config.item)) then
       useWith(config.item, getTarget())
     end
     if config.attackSpellEnabled and config.spell:len() > 1 then
@@ -436,7 +436,7 @@ if BotServer._websocket and config.enabled and config.serverEnabled then
   end)
   BotServer.listen("useWith", function(name, message)
    local tile = g_map.getTile(message)
-   if config.serverTriggers and name:lower() ~= player:getName():lower() and name:lower() == config.serverLeader:lower() and config.attackItemEnabled and config.item and findItem(config.item) then
+   if config.serverTriggers and name:lower() ~= player:getName():lower() and name:lower() == config.serverLeader:lower() and config.attackItemEnabled and config.item and ((hasItem and hasItem(config.item)) or findItem(config.item)) then
     useWith(config.item, tile:getTopUseThing())
    end
   end)

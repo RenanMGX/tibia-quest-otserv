@@ -223,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.2.1");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.2.17");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -261,9 +261,35 @@
       "executor.lua",
       "functions/closed_bags.lua",
       "functions/otserver_tools.lua",
+      "functions/player.lua",
+      "panels/healing.lua",
       "panels/waypoints.lua",
+      "default_configs/vBot_4.8/vBot/HealBot.lua",
+      "default_configs/vBot_4.8/vBot/AttackBot.lua",
+      "default_configs/vBot_4.8/vBot/new_healer.lua",
+      "default_configs/vBot_4.8/vBot/Sio.lua",
+      "default_configs/vBot_4.8/vBot/combo.lua",
       "default_configs/vBot_4.8/vBot/extras.lua",
+      "default_configs/vBot_4.8/vBot/Equipper.lua",
+      "default_configs/vBot_4.8/vBot/equip.lua",
+      "default_configs/vBot_4.8/vBot/eat_food.lua",
+      "default_configs/vBot_4.8/vBot/antiRs.lua",
+      "default_configs/vBot_4.8/vBot/vlib.lua",
       "default_configs/vBot_4.8/cavebot/editor.lua",
+      "default_configs/vBot_4.8/cavebot/imbuing.lua",
+      "default_configs/vBot_4.7/vBot/HealBot.lua",
+      "default_configs/vBot_4.7/vBot/AttackBot.lua",
+      "default_configs/vBot_4.7/vBot/new_healer.lua",
+      "default_configs/vBot_4.7/vBot/Sio.lua",
+      "default_configs/vBot_4.7/vBot/combo.lua",
+      "default_configs/vBot_4.7/vBot/extras.lua",
+      "default_configs/vBot_4.7/vBot/Equipper.lua",
+      "default_configs/vBot_4.7/vBot/equip.lua",
+      "default_configs/vBot_4.7/vBot/eat_food.lua",
+      "default_configs/vBot_4.7/vBot/antiRs.lua",
+      "default_configs/vBot_4.7/vBot/vlib.lua",
+      "default_configs/vBot_4.7/cavebot/imbuing.lua",
+      "default_configs/cavebot_1.3/hp.lua",
       "default_configs/cavebot_1.3/cavebot/editor.lua"
     ];
     var defaultSpellsPngBytes = null;
@@ -719,6 +745,10 @@
         if (FS.analyzePath("/modules/gamelib/player.lua").exists) {
           var gp = FS.readFile("/modules/gamelib/player.lua", { encoding: "utf8" });
           gp = gp.replace(
+            'function Player:getItemsCount(itemId)\n    local items, count = self:getItems(itemId), 0\n    for i = 1, #items do\n        count = count + items[i]:getCount()\n    end\n    return count\nend',
+            'function Player:getItemsCount(itemId, subType)\n    local items, count = self:getItems(itemId, subType), 0\n    for i = 1, #items do\n        count = count + items[i]:getCount()\n    end\n    if G and G._getClosedBagsItemCount then\n        count = count + (G._getClosedBagsItemCount(itemId, subType) or 0)\n    end\n    return count\nend'
+          );
+          gp = gp.replace(
             'function Player:getVocationNameByClientId()\n    return vocationNamesByClientId[self:getVocation()] or "Unknown Vocation"\nend',
             'function Player:getVocationNameByClientId()\n    if self.getSuperVocationName then\n        local superName = self:getSuperVocationName()\n        if superName and #superName > 0 then\n            return superName\n        end\n    end\n    return vocationNamesByClientId[self:getVocation()] or "Unknown Vocation"\nend'
           );
@@ -726,6 +756,60 @@
         }
       } catch (err) {
         console.warn("Failed to patch player.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/game_containers/containers.lua").exists) {
+          var gc = FS.readFile("/modules/game_containers/containers.lua", { encoding: "utf8" });
+          gc = gc.replace(
+            "function refreshContainerItems(container)\n" +
+            "    for slot = 0, container:getCapacity() - 1 do\n" +
+            "        local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n" +
+            "        itemWidget:setItem(container:getItem(slot))\n" +
+            "        ItemsDatabase.setRarityItem(itemWidget, container:getItem(slot))\n" +
+            "        ItemsDatabase.setTier(itemWidget, container:getItem(slot))\n" +
+            "    end",
+            "function refreshContainerItems(container)\n" +
+            "    if not container or not container.window or not container.itemsPanel then\n" +
+            "        return\n" +
+            "    end\n" +
+            "    for slot = 0, container:getCapacity() - 1 do\n" +
+            "        local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n" +
+            "        if itemWidget then\n" +
+            "            itemWidget:setItem(container:getItem(slot))\n" +
+            "            ItemsDatabase.setRarityItem(itemWidget, container:getItem(slot))\n" +
+            "            ItemsDatabase.setTier(itemWidget, container:getItem(slot))\n" +
+            "        end\n" +
+            "    end"
+          );
+          gc = gc.replace(
+            "function onContainerOpen(container, previousContainer)\n    local containerWindow",
+            "function onContainerOpen(container, previousContainer)\n" +
+            "    if not previousContainer and G then\n" +
+            "        local cid = container and container:getId()\n" +
+            "        if cid and G._closedBagsTempIds and G._closedBagsTempIds[cid] then\n" +
+            "            return\n" +
+            "        end\n" +
+            "        local p = G._closedBagsPendingOpen\n" +
+            "        if p then\n" +
+            "            local cItem = container and container:getContainerItem()\n" +
+            "            local lowerName = (container and container:getName() or ''):lower()\n" +
+            "            local excluded = lowerName == '' or lowerName:find('browse field', 1, true) or lowerName:find('depot', 1, true) or lowerName:find('locker', 1, true) or lowerName:find('inbox', 1, true) or lowerName:find('reward', 1, true) or (container.isLootContainer and container:isLootContainer()) or (container.hasPages and container:hasPages()) or (container.isUnlocked and container:isUnlocked() == false)\n" +
+            "            if not excluded and cItem and cItem:getId() == p.itemId and p.deadline and g_clock.millis() <= p.deadline then\n" +
+            "                return\n" +
+            "            end\n" +
+            "        end\n" +
+            "    end\n" +
+            "    local containerWindow"
+          );
+          gc = gc.replace(
+            "function onContainerUpdateItem(container, slot, item, oldItem)\n    if not container.window then\n        return\n    end\n    local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n    itemWidget:setItem(item)\nend",
+            "function onContainerUpdateItem(container, slot, item, oldItem)\n    if not container or not container.window or not container.itemsPanel then\n        return\n    end\n    local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n    if not itemWidget then\n        return\n    end\n    itemWidget:setItem(item)\nend"
+          );
+          FS.writeFile("/modules/game_containers/containers.lua", gc);
+        }
+      } catch (err) {
+        console.warn("Failed to patch game_containers/containers.lua:", err);
       }
 
       try {

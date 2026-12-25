@@ -311,8 +311,40 @@ local function notifyRestoreFinished()
   end
 end
 
+local function isIgnoredContainer(container)
+  if not container or not container.getContainerItem then
+    return true
+  end
+  local cid = container:getId()
+  if G and G._closedBagsTempIds and G._closedBagsTempIds[cid] then
+    return true
+  end
+  local lowerName = (container.getName and container:getName() or ''):lower()
+  if lowerName == '' then
+    return true
+  end
+  for _, pat in ipairs({ 'browse field', 'depot', 'locker', 'inbox', 'reward', 'dead ', 'slain ', 'remains', 'corpse', 'skeleton', 'grave', 'tomb', 'urn' }) do
+    if lowerName:find(pat, 1, true) then
+      return true
+    end
+  end
+  if container.isLootContainer and container:isLootContainer() then
+    return true
+  end
+  if container.hasPages and container:hasPages() then
+    return true
+  end
+  if container.isUnlocked and container:isUnlocked() == false then
+    return true
+  end
+  return false
+end
+
 -- Mapeamento exato do caminho da bag (inventory vs nested)
 local function resolveContainerPath(container, claimedKeys)
+  if isIgnoredContainer(container) then
+    return nil
+  end
   local cid = container:getId()
   if containerPaths[cid] then
     return containerPaths[cid]
@@ -354,7 +386,7 @@ local function resolveContainerPath(container, claimedKeys)
   for parentId, parentCont in pairs(allContainers) do
     if parentId ~= cid then
       local parentInfo = containerPaths[parentId]
-      if parentInfo then
+      if parentInfo and not isIgnoredContainer(parentCont) then
         local items = parentCont:getItems()
         for idx, item in ipairs(items) do
           local slotIndex = idx - 1
@@ -378,24 +410,6 @@ local function resolveContainerPath(container, claimedKeys)
           end
         end
       end
-    end
-  end
-
-  -- Fallback: se ainda nao achou pai, tenta inventario
-  for i = 1, #INVENTORY_CONTAINER_SLOTS do
-    local slot = INVENTORY_CONTAINER_SLOTS[i]
-    local invItem = player:getInventoryItem(slot)
-    if invItem and invItem:isContainer() and invItem:getId() == itemId then
-      local info = {
-        type = 'inventory',
-        rootSlot = slot,
-        slot = slot,
-        itemId = itemId,
-        path = {},
-        depth = 0,
-      }
-      containerPaths[cid] = info
-      return info
     end
   end
 
@@ -925,15 +939,46 @@ local function onContainerOpen(container, previousContainer)
   local cItem = container:getContainerItem()
   local itemId = cItem and cItem:getId() or 0
 
+  if not previousContainer and G then
+    if G._closedBagsTempIds and G._closedBagsTempIds[cid] then
+      silentContainerIds[cid] = true
+      userVisibleContainers[cid] = nil
+      return
+    end
+    local p = G._closedBagsPendingOpen
+    if p and itemId > 0 and p.itemId == itemId and p.deadline and g_clock.millis() <= p.deadline and not isIgnoredContainer(container) then
+      silentContainerIds[cid] = true
+      userVisibleContainers[cid] = nil
+      return
+    end
+  end
+
   if itemId > 0 and silentItemIds[itemId] and silentItemIds[itemId] >= g_clock.millis() then
     silentItemIds[itemId] = nil
     silentContainerIds[cid] = true
     return
   end
 
+  if isIgnoredContainer(container) then
+    silentContainerIds[cid] = nil
+    userVisibleContainers[cid] = nil
+    containerPaths[cid] = nil
+    return
+  end
+
   silentContainerIds[cid] = nil
   userVisibleContainers[cid] = true
-  resolveContainerPath(container)
+  containerPaths[cid] = nil
+  local claimed = {}
+  local allConts = g_game.getContainers()
+  for otherCid, info in pairs(containerPaths) do
+    if allConts[otherCid] then
+      claimed[pathToKey(info.rootSlot, info.path)] = true
+    else
+      containerPaths[otherCid] = nil
+    end
+  end
+  resolveContainerPath(container, claimed)
 
   if #pendingContainerQueue > 0 then
     local matchedIdx = nil

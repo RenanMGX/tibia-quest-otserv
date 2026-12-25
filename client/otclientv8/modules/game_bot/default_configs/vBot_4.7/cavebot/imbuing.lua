@@ -89,7 +89,28 @@ CaveBot.Extensions.Imbuing.setup = function()
         return "retry"
       end
       triedToTakeOff = true
-      g_game.equipItemId(currentId)
+      local unequipped = false
+      local pl = g_game.getLocalPlayer()
+      if pl then
+        for s = InventorySlotFirst or 1, InventorySlotLast or 10 do
+          local eq = pl:getInventoryItem(s)
+          if eq and eq:getId() == currentId then
+            for cid, cont in pairs(g_game.getContainers()) do
+              local tempSkip = G and G._closedBagsTempIds and G._closedBagsTempIds[cid]
+              local cname = (cont:getName() or ""):lower()
+              if not tempSkip and not containerIsFull(cont) and not (cont.isLootContainer and cont:isLootContainer()) and not cname:find("loot") and not cname:find("quiver") then
+                g_game.move(eq, cont:getSlotPosition(cont:getItemsCount()), eq:getCount())
+                unequipped = true
+                break
+              end
+            end
+            break
+          end
+        end
+      end
+      if not unequipped and g_game.equipItemId then
+        g_game.equipItemId(currentId)
+      end
       delay(1000)
       return "retry"
     end

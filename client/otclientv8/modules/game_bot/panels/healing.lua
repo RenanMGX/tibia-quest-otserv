@@ -276,15 +276,23 @@ Panels.Equip = function(parent)
       if slotItem and (slotItem:getId() == item1 or slotItem:getId() == item2) then
         return
       end
-      local newItem = context.findItem(context.storage[panelName].item1)
-      if not newItem then
-        newItem = context.findItem(context.storage[panelName].item2)
-        if not newItem then
-          return
-        end
+      local targetId = nil
+      if item1 >= 100 and (context.findItem(item1) or (context.hasItem and context.hasItem(item1)) or context.itemAmount(item1) > 0) then
+        targetId = item1
+      elseif item2 >= 100 and (context.findItem(item2) or (context.hasItem and context.hasItem(item2)) or context.itemAmount(item2) > 0) then
+        targetId = item2
       end
-      g_game.move(newItem, {x=65535, y=context.storage[panelName].slot, z=0})
-      context.delay(1000)
+      if not targetId then
+        return
+      end
+      local newItem = context.findItem(targetId)
+      if newItem then
+        g_game.move(newItem, {x=65535, y=context.storage[panelName].slot, z=0})
+        context.delay(1000)
+      elseif context.moveToSlot then
+        context.moveToSlot(targetId, context.storage[panelName].slot)
+        context.delay(1200)
+      end
     end
   end)
 end

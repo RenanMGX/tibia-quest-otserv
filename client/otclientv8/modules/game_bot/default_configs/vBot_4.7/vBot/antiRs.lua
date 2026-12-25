@@ -25,7 +25,22 @@ onTextMessage(function(mode, text)
 
             if id and not unequip then
                 unequip = true
-                g_game.equipItemId(id)
+                local leftItem = getLeft()
+                local moved = false
+                if leftItem then
+                    for cid, container in pairs(g_game.getContainers()) do
+                        local tempSkip = G and G._closedBagsTempIds and G._closedBagsTempIds[cid]
+                        local cname = (container:getName() or ""):lower()
+                        if not tempSkip and not containerIsFull(container) and not (container.isLootContainer and container:isLootContainer()) and not cname:find("loot") and not cname:find("quiver") then
+                            g_game.move(leftItem, container:getSlotPosition(container:getItemsCount()), leftItem:getCount())
+                            moved = true
+                            break
+                        end
+                    end
+                end
+                if not moved and g_game.equipItemId then
+                    g_game.equipItemId(id)
+                end
             end
             safeExit()
         end)

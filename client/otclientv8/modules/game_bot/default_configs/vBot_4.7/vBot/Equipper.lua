@@ -635,26 +635,25 @@ local function unequipItem(table)
 
         if slot == true and physicalSlot then
             local id = physicalSlot:getId()
-
-            if g_game.getClientVersion() >= 910 then
-                -- new tibia
-                g_game.equipItemId(id)
-            else
-                -- old tibia
-                local dest
-                for i, container in ipairs(getContainers()) do
-                    local cname = container:getName()
-                    if not containerIsFull(container) then
-                        if not cname:find("loot") and (cname:find("backpack") or cname:find("bag") or cname:find("chess")) then
-                            dest = container
-                        end
+            local dest
+            for cid, container in pairs(g_game.getContainers()) do
+                local tempSkip = G and G._closedBagsTempIds and G._closedBagsTempIds[cid]
+                local cname = (container:getName() or ""):lower()
+                if not tempSkip and not containerIsFull(container) and not (container.isLootContainer and container:isLootContainer()) then
+                    if not cname:find("loot") and not cname:find("depot") and not cname:find("inbox") and not cname:find("quiver") and (cname:find("backpack") or cname:find("bag") or cname:find("chess")) then
+                        dest = container
                         break
                     end
                 end
+            end
 
-                if not dest then return true end
+            if dest then
                 local pos = dest:getSlotPosition(dest:getItemsCount())
                 g_game.move(physicalSlot, pos, physicalSlot:getCount())
+            elseif g_game.getClientVersion() >= 910 and g_game.equipItemId then
+                g_game.equipItemId(id)
+            else
+                return true
             end
             return true
         end
@@ -681,14 +680,19 @@ local function equipItem(id, slot)
     end
 
 
-    if g_game.getClientVersion() >= 910 then
-        -- new tibia
-        return g_game.equipItemId(id)
-    else
-        -- old tibia
+    if moveToSlot then
         local item = findItem(id)
-        return moveToSlot(item, slot)
+        if item then
+            return moveToSlot(item, slot)
+        elseif hasItem and hasItem(id) then
+            return moveToSlot(id, slot)
+        end
     end
+    if g_game.getClientVersion() >= 910 and g_game.equipItemId then
+        return g_game.equipItemId(id)
+    end
+    local item = findItem(id)
+    return item and moveToSlot(item, slot) or false
 end
 
 
@@ -743,7 +747,7 @@ EquipManager = macro(50, function()
                     if type(item) == "number" and item > 100 then
                         if not isEquipped(item) then
                             if rule.visible then
-                                if findItem(item) then
+                                if (hasItem and hasItem(item)) or findItem(item) then
                                     missingItem = false
                                     delay(200)
                                     return equipItem(item, slot)

@@ -16,19 +16,21 @@ for i=1,scripts do
   end)
 end
 macro(250, function()
-  local containers = g_game.getContainers()
   for index, autoEquip in ipairs(storage.autoEquip) do
-    if autoEquip.on then
+    if autoEquip.on and autoEquip.slot and autoEquip.slot > 0 then
       local slotItem = getSlot(autoEquip.slot)
-      if not slotItem or (slotItem:getId() ~= autoEquip.item1 and slotItem:getId() ~= autoEquip.item2) then
-        for _, container in pairs(containers) do
-          for __, item in ipairs(container:getItems()) do
-            if item:getId() == autoEquip.item1 or item:getId() == autoEquip.item2 then
-              g_game.move(item, {x=65535, y=autoEquip.slot, z=0}, item:getCount())
-              delay(1000) -- don't call it too often      
-              return
-            end
-          end
+      local slotId = slotItem and slotItem:getId() or 0
+      if slotId ~= autoEquip.item1 and slotId ~= autoEquip.item2 then
+        local item1 = tonumber(autoEquip.item1) or 0
+        local item2 = tonumber(autoEquip.item2) or 0
+        if item1 >= 100 and (findItem(item1) or (hasItem and hasItem(item1))) then
+          moveToSlot(item1, autoEquip.slot)
+          delay(1200)
+          return
+        elseif item2 >= 100 and (findItem(item2) or (hasItem and hasItem(item2))) then
+          moveToSlot(item2, autoEquip.slot)
+          delay(1200)
+          return
         end
       end
     end

@@ -358,11 +358,11 @@ local function friendHealerAction(spec, targetsInRange)
             if action.area and masResAmount <= targetsInRange and canCast("exura gran mas res") then
                 return say("exura gran mas res")
             end
-            if action.mana and findItem(manaItem) and mana <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then
+            if action.mana and ((hasItem and hasItem(manaItem)) or findItem(manaItem)) and mana <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then
                 lastItemUse = now
                 return useWith(manaItem, spec)
             end
-            if action.health and findItem(healItem) and health <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then
+            if action.health and ((hasItem and hasItem(healItem)) or findItem(healItem)) and health <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then
                 lastItemUse = now
                 return useWith(healItem, spec)
             end

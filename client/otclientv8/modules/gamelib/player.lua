@@ -123,10 +123,13 @@ function Player:getItems(itemId, subType)
   return items
 end
 
-function Player:getItemsCount(itemId)
-  local items, count = self:getItems(itemId), 0
+function Player:getItemsCount(itemId, subType)
+  local items, count = self:getItems(itemId, subType), 0
   for i=1,#items do
     count = count + items[i]:getCount()
+  end
+  if G and G._getClosedBagsItemCount then
+    count = count + (G._getClosedBagsItemCount(itemId, subType) or 0)
   end
   return count
 end

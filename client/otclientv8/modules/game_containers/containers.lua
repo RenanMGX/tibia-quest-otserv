@@ -135,9 +135,14 @@ function destroy(container)
 end
 
 function refreshContainerItems(container)
+  if not container or not container.window or not container.itemsPanel then
+    return
+  end
   for slot=0,container:getCapacity()-1 do
     local itemWidget = container.itemsPanel:getChildById('item' .. slot)
-    itemWidget:setItem(container:getItem(slot))
+    if itemWidget then
+      itemWidget:setItem(container:getItem(slot))
+    end
   end
 
   if container:hasPages() then
@@ -194,6 +199,30 @@ function refreshContainerPages(container)
 end
 
 function onContainerOpen(container, previousContainer)
+  if not previousContainer and G then
+    local cid = container and container:getId()
+    if cid and G._closedBagsTempIds and G._closedBagsTempIds[cid] then
+      return
+    end
+    local p = G._closedBagsPendingOpen
+    if p then
+      local cItem = container and container:getContainerItem()
+      local lowerName = (container and container:getName() or ''):lower()
+      local excluded = lowerName == ''
+        or lowerName:find('browse field', 1, true)
+        or lowerName:find('depot', 1, true)
+        or lowerName:find('locker', 1, true)
+        or lowerName:find('inbox', 1, true)
+        or lowerName:find('reward', 1, true)
+        or (container.isLootContainer and container:isLootContainer())
+        or (container.hasPages and container:hasPages())
+        or (container.isUnlocked and container:isUnlocked() == false)
+      if not excluded and cItem and cItem:getId() == p.itemId and p.deadline and g_clock.millis() <= p.deadline then
+        return
+      end
+    end
+  end
+
   local containerWindow
   if previousContainer then
     containerWindow = previousContainer.window
@@ -336,7 +365,8 @@ function onContainerChangeSize(container, size)
 end
 
 function onContainerUpdateItem(container, slot, item, oldItem)
-  if not container.window then return end
+  if not container or not container.window or not container.itemsPanel then return end
   local itemWidget = container.itemsPanel:getChildById('item' .. slot)
+  if not itemWidget then return end
   itemWidget:setItem(item)
 end
