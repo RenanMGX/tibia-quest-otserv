@@ -1,7 +1,7 @@
 dofile('data/lib/ZE_config.lua')
 
-zeArenaFromPosition = Position(32442, 32522, 7)
-zeArenaToPosition = Position(32457, 32538, 7)
+zeArenaFromPosition = Position(31482, 32522, 7)
+zeArenaToPosition = Position(31497, 32538, 7)
 
 local function clearZumbis()
 	for x = zeArenaFromPosition.x, zeArenaToPosition.x do
@@ -76,6 +76,13 @@ local function SumonarZumbis(b)
 end
 
 function onTime(interval)
+	local tile = Tile(ZE.tpOpen)
+	if tile then
+		local staleTp = tile:getItemById(1387)
+		if staleTp then
+			staleTp:remove()
+		end
+	end
 	ZE_Verifica()
 	addEvent(ZE_Verifica, ZE.tpTimeOpen * 60 * 1000)
 	addEvent(warnEvents, 2 * 60 * 1000, 4)

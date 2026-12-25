@@ -160,6 +160,9 @@ if not captureTheFlag then
  
     function Flag:drop(position)
         local flag = Game.createItem(self.id, 1, position)
+        if not flag then
+            return false
+        end
         flag:setActionId(self.actionid)
         self.currentPosition = position
         self.holder = nil
@@ -167,6 +170,7 @@ if not captureTheFlag then
         if not self.event then
             self:doEffect()
         end
+        return true
     end
  
     captureTheFlag.start = function()
