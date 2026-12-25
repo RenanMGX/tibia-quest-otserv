@@ -434,6 +434,8 @@ class Game
 		GameState_t getGameState() const;
 		void setGameState(GameState_t newState);
 		void saveGameState();
+		void saveGameStateAsync(bool saveMap = true);
+		void saveGameStateChunk();
 
 		//Events
 		void checkCreatureWalk(uint32_t creatureId);
@@ -566,6 +568,11 @@ class Game
 
 		GameState_t gameState = GAME_STATE_NORMAL;
 		WorldType_t worldType = WORLD_TYPE_PVP;
+
+		std::vector<uint32_t> savePlayerGuids;
+		size_t savePlayerIndex = 0;
+		bool saveInProgress = false;
+		bool saveMapAtEnd = true;
 
 		LightState_t lightState = LIGHT_STATE_DAY;
 		uint8_t lightLevel = LIGHT_LEVEL_DAY;

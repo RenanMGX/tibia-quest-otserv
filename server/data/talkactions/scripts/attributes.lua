@@ -22,8 +22,8 @@ local creatureFunctions = {
 	["droploot"] = { isActive = true, targetFunction = function (creature, target) return creature:setDropLoot(target) end },
 	["skull"] = { isActive = true, targetFunction = function (creature, target) return creature:setSkull(target) end },
 	["direction"] = { isActive = true, targetFunction = function (creature, target) return creature:setDirection(target) end },
-	["maxHealth"] = { isActive = true, targetFunction = function (creature, target) return creature:setMaxHealth(target) end },
-	["say"] = { isActive = true, targetFunction = function (creature, target) creature:say(target, TALKTYPE_SAY) end }
+	["maxhealth"] = { isActive = true, targetFunction = function (creature, target) return creature:setMaxHealth(target) end },
+	["say"] = { isActive = true, targetFunction = function (creature, target) return creature:say(target, TALKTYPE_SAY) end }
 }
 
 local playerFunctions = {
@@ -35,14 +35,30 @@ local playerFunctions = {
 	["stamina"] = { isActive = true, targetFunction = function (player, target) return player:setStamina(target) end },
 	["town"] = { isActive = true, targetFunction = function (player, target) return player:setTown(Town(target)) end },
 	["balance"] = { isActive = true, targetFunction = function (player, target) return player:setBankBalance(target + player:getBankBalance()) end },
-	["save"] = { isActive = true, targetFunction = function (player, target) return target:save() end },
+	["save"] = { isActive = true, targetFunction = function (player) return player:save() end },
 	["type"] = { isActive = false, targetFunction = function (player, target) return false end },
-	["skullTime"] = { isActive = true, targetFunction = function (player, target) return player:setSkullTime(target) end },
-	["maxMana"] = { isActive = true, targetFunction = function (player, target) return player:setMaxMana(target) end },
-	["addItem"] = { isActive = true, targetFunction = function (player, target) return player:addItem(target, 1) end },
-	["removeItem"] = { isActive = true, targetFunction = function (player, target) return player:removeItem(target, 1) end },
+	["skulltime"] = { isActive = true, targetFunction = function (player, target) return player:setSkullTime(target) end },
+	["maxmana"] = { isActive = true, targetFunction = function (player, target) return player:setMaxMana(target) end },
+	["additem"] = { isActive = true, targetFunction = function (player, target) return player:addItem(target, 1) end },
+	["removeitem"] = { isActive = true, targetFunction = function (player, target) return player:removeItem(target, 1) end },
 	["premium"] = { isActive = true, targetFunction = function (player, target) return player:addPremiumDays(target) end }
 }
+
+local function parseAttributeParam(param)
+	local cleanParam = param:trim()
+	local setPrefix = cleanParam:lower():match("^set%s+")
+	if setPrefix then
+		cleanParam = cleanParam:sub(#setPrefix + 1):trim()
+	end
+
+	local attribute, target = cleanParam:match("^([^%s,]+)[,%s]+(.*)$")
+	if not attribute then
+		attribute = cleanParam:match("^([^%s,]+)")
+		target = ""
+	end
+
+	return attribute and attribute:lower() or "", target and target:trim() or ""
+end
 
 function onSay(player, words, param)
 	if not StaffRoles.hasRole(player, StaffRoles.GOD) then
@@ -57,15 +73,15 @@ function onSay(player, words, param)
 	local position = player:getPosition()
 	position:getNextPosition(player:getDirection(), 1)
 
-	local split = param:split(",")
-	local itemFunction, creatureFunction, playerFunction = itemFunctions[split[1]], creatureFunctions[split[1]], playerFunctions[split[1]]
+	local attribute, target = parseAttributeParam(param)
+	local itemFunction, creatureFunction, playerFunction = itemFunctions[attribute], creatureFunctions[attribute], playerFunctions[attribute]
 	if(itemFunction and itemFunction.isActive) then
 		local item = Tile(position):getTopVisibleThing(player)
 		if(not item or not item:isItem()) then
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "Item not found.")
 			return false
 		end
-		if(itemFunction.targetFunction(item, split[2])) then
+		if(itemFunction.targetFunction(item, target)) then
 			position:sendMagicEffect(CONST_ME_MAGIC_GREEN)
 		else
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "You cannot add that attribute to this item.")
@@ -76,7 +92,7 @@ function onSay(player, words, param)
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "Creature not found.")
 			return false
 		end
-		if(creatureFunction.targetFunction(creature, split[2])) then
+		if(creatureFunction.targetFunction(creature, target)) then
 			position:sendMagicEffect(CONST_ME_MAGIC_GREEN)
 		else
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "You cannot add that attribute to this creature.")
@@ -87,7 +103,7 @@ function onSay(player, words, param)
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "Player not found.")
 			return false
 		end
-		if(playerFunction.targetFunction(targetPlayer, split[2])) then
+		if(playerFunction.targetFunction(targetPlayer, target)) then
 			position:sendMagicEffect(CONST_ME_MAGIC_GREEN)
 		else
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "You cannot add that attribute to this player.")

@@ -287,7 +287,7 @@ end
 function getUserVisibleContainers()
   local copy = {}
   for cid, v in pairs(userVisibleContainers) do
-    if v and not silentContainerIds[cid] then
+    if v then
       copy[cid] = true
     end
   end
@@ -931,6 +931,7 @@ local function onContainerOpen(container, previousContainer)
     return
   end
 
+  silentContainerIds[cid] = nil
   userVisibleContainers[cid] = true
   resolveContainerPath(container)
 

@@ -635,7 +635,9 @@ context.onContainerOpen(function(container, previousContainer)
   local cItem = container:getContainerItem()
   local itemId = cItem and cItem:getId() or 0
 
-  if pendingSilentOpen and pendingSilentOpen.itemId == itemId then
+  -- A container opened from an existing parent window is a manual sub-bag open.
+  -- Never let a pending silent-open request claim it as a bot-owned container.
+  if pendingSilentOpen and pendingSilentOpen.itemId == itemId and not previousContainer then
     pendingSilentOpen.onOpened(container)
     return
   end

@@ -3695,7 +3695,8 @@ int LuaScriptInterface::luaGetCreatureCondition(lua_State* L)
 
 int LuaScriptInterface::luaSaveServer(lua_State* L)
 {
-	g_game.saveGameState();
+	const bool saveMap = getBoolean(L, 1, true);
+	g_game.saveGameStateAsync(saveMap);
 	pushBoolean(L, true);
 	return 1;
 }

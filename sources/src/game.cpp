@@ -202,6 +202,56 @@ void Game::saveGameState()
 	}
 }
 
+void Game::saveGameStateAsync(bool saveMap)
+{
+	if (saveInProgress) {
+		return;
+	}
+
+	saveInProgress = true;
+	saveMapAtEnd = saveMap;
+	savePlayerGuids.clear();
+	savePlayerIndex = 0;
+
+	for (const auto& it : players) {
+		savePlayerGuids.push_back(it.first);
+	}
+
+	if (gameState == GAME_STATE_NORMAL) {
+		setGameState(GAME_STATE_MAINTAIN);
+	}
+
+	std::cout << "Saving server asynchronously..." << std::endl;
+	g_scheduler.addEvent(createSchedulerTask(50, std::bind(&Game::saveGameStateChunk, this)));
+}
+
+void Game::saveGameStateChunk()
+{
+	if (savePlayerIndex < savePlayerGuids.size()) {
+		const uint32_t guid = savePlayerGuids[savePlayerIndex++];
+		Player* player = getPlayerByGUID(guid);
+		if (player) {
+			player->loginPosition = player->getPosition();
+			IOLoginData::savePlayer(player);
+		}
+
+		g_scheduler.addEvent(createSchedulerTask(50, std::bind(&Game::saveGameStateChunk, this)));
+		return;
+	}
+
+	if (saveMapAtEnd) {
+		Map::save();
+	}
+
+	savePlayerGuids.clear();
+	savePlayerIndex = 0;
+	saveInProgress = false;
+
+	if (gameState == GAME_STATE_MAINTAIN) {
+		setGameState(GAME_STATE_NORMAL);
+	}
+}
+
 bool Game::loadMainMap(const std::string& filename)
 {
 	Monster::despawnRange = g_config.getNumber(ConfigManager::DEFAULT_DESPAWNRANGE);
