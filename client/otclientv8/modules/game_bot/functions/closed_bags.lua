@@ -1,472 +1,763 @@
--- Autonomia nativa do Bot para Bags Fechadas (indexacao silenciosa, contagem, uso e stacking)
--- 100% Lua dentro do contexto do game_bot (sem alteracoes em C++)
+-- Closed bags & nested sub-bags integration for game_bot.
+-- Designed to work identically on OTClientV8 Desktop and OTClient Web (WASM)
+-- without disturbing manually opened player containers or triggering bot spam.
 
 local context = G.botContext
-if not context then
+if type(context) ~= "table" then
   return
 end
 
-local SCAN_STEP_DELAY = 220
-local ACTION_STEP_DELAY = 180
-local MAX_SCAN_DEPTH = 4
-local USE_COOLDOWN_MS = 700
-local STACK_INTERVAL_MS = 4500
-
-local INVENTORY_CONTAINER_SLOTS = {
-  InventorySlotBack,
-  InventorySlotPurse,
-  InventorySlotLeft,
-  InventorySlotRight,
-  InventorySlotAmmo,
-}
-
 G._closedBagsStore = G._closedBagsStore or {}
 G._closedBagsEnabled = G._closedBagsEnabled or {}
+G._closedBagsTempIds = G._closedBagsTempIds or {}
 
+local INV_CONTAINER_SLOTS = {}
+do
+  local seen = {}
+  local candidates = {
+    InventorySlotBackpack or 3,
+    InventorySlotAmmo or 10
+  }
+  for _, slot in ipairs(candidates) do
+    if type(slot) == "number" and slot >= 1 and not seen[slot] then
+      seen[slot] = true
+      table.insert(INV_CONTAINER_SLOTS, slot)
+    end
+  end
+end
+
+local EXCLUDED_NAME_PATTERNS = {
+  "browse field",
+  "depot",
+  "locker",
+  "inbox",
+  "reward",
+  "dead ",
+  "slain ",
+  "remains",
+  "corpse",
+  "skeleton",
+  "grave",
+  "tomb",
+  "urn"
+}
+
+local MAX_OPEN_CONTAINERS = 13 -- Server allows 0..15 (16 max); keep 3 slots headroom for manual opens.
+local MAX_SCAN_DEPTH = 6
+local MAX_SCAN_JOBS = 120
+local MAX_QUEUE_SIZE = 24
+local OPEN_TIMEOUT_MS = 1200
+local STEP_DELAY_MS = 70
+local ACTION_DELAY_MS = 90
+local CLOSE_DELAY_MS = 60
+local WORKER_WATCHDOG_MS = 10000
+local STACK_COOLDOWN_MS = 15000
+local CONSUMED_REFRESH_COOLDOWN_MS = 15000
+
+local sessionGen = 1
 local busyWorker = false
-local tempOpenedIds = {}   -- [containerId] = true (apenas containers abertos pelo bot)
-local pendingSilentOpen = nil -- { itemId, rootSlot, path, onOpened }
-local lastItemActionTime = {}
+local busyStartedAt = 0
+local workerQueue = {}
+local pendingMoves = {}
+local failedStackUntil = {}
+local lastConsumedRefresh = {}
+local lastStackRun = 0
 
-local function notifyActionbarCountSync()
+local function currentTime()
+  if g_clock and g_clock.millis then
+    return g_clock.millis()
+  end
+  return (context.now or 0)
+end
+
+local function isOnline()
+  return g_game and g_game.isOnline and g_game.isOnline() == true
+end
+
+local function getCharName()
+  if not g_game or not g_game.getCharacterName then
+    return ""
+  end
+  return g_game.getCharacterName() or ""
+end
+
+local function isEnabled()
+  if modules and modules.game_bot and modules.game_bot.isClosedBagsEnabled then
+    return modules.game_bot.isClosedBagsEnabled() == true
+  end
+  local name = getCharName()
+  if name ~= "" and G._closedBagsEnabled[name] ~= nil then
+    return G._closedBagsEnabled[name] == true
+  end
+  if G._closedBagsEnabled._default ~= nil then
+    return G._closedBagsEnabled._default == true
+  end
+  return true
+end
+
+local function getCharCache()
+  local name = getCharName()
+  if name == "" then
+    return nil
+  end
+  local store = G._closedBagsStore
+  if not store[name] then
+    store[name] = {
+      containers = {},
+      openPaths = {},
+      lastFullScan = 0,
+      scanning = false
+    }
+  end
+  local cache = store[name]
+  cache.containers = cache.containers or {}
+  cache.openPaths = cache.openPaths or {}
+  return cache
+end
+
+local function safeSchedule(delayMs, fn)
+  local gen = sessionGen
+  local ms = math.max(10, delayMs or 10)
+  local wrapped = function()
+    if gen ~= sessionGen then
+      return
+    end
+    local ok, err = pcall(fn)
+    if not ok and context.error then
+      context.error("Closed bags: callback error: " .. tostring(err))
+    end
+  end
+  if type(context.schedule) == "function" then
+    return context.schedule(ms, wrapped)
+  elseif type(scheduleEvent) == "function" then
+    return scheduleEvent(wrapped, ms)
+  end
+end
+
+local function refreshActionBarCounts()
   pcall(function()
-    if modules.game_actionbar and modules.game_actionbar.refreshItemCounts then
+    if modules and modules.game_actionbar and modules.game_actionbar.refreshItemCounts then
       modules.game_actionbar.refreshItemCounts()
     end
   end)
 end
 
-local function getCharCache()
-  local name = g_game.getCharacterName()
-  if not name or #name == 0 then
-    name = '_default'
-  end
-  if not G._closedBagsStore[name] then
-    G._closedBagsStore[name] = {
-      containers = {}, -- [pathKey] = { rootSlot, path, itemId, items = {}, updatedAt }
-      openPaths = {},  -- [containerId] = pathKey
-      scannedOnce = false,
-    }
-  end
-  return G._closedBagsStore[name]
-end
-
-local function isEnabled()
-  if modules.game_bot and modules.game_bot.isClosedBagsEnabled then
-    return modules.game_bot.isClosedBagsEnabled()
-  end
-  return true
-end
-
 local function clonePath(path)
   local out = {}
-  if type(path) == 'table' then
-    for i = 1, #path do
-      out[i] = { slot = path[i].slot, itemId = path[i].itemId }
-    end
+  if type(path) ~= "table" then
+    return out
+  end
+  for i = 1, #path do
+    local s = path[i]
+    out[i] = {
+      type = s.type,
+      slot = s.slot,
+      id = s.id
+    }
   end
   return out
 end
 
-local function pathToKey(rootSlot, path)
-  local parts = { tostring(rootSlot or 0) }
-  if type(path) == 'table' then
-    for i = 1, #path do
-      parts[#parts + 1] = tostring(path[i].slot) .. ':' .. tostring(path[i].itemId)
-    end
-  end
-  return table.concat(parts, '/')
-end
-
-local function resolveContainerPath(cont)
-  local cid = cont:getId()
-  if modules.game_layout_saver and modules.game_layout_saver.getContainerPath then
-    local info = modules.game_layout_saver.getContainerPath(cid)
-    if info then
-      return info.rootSlot, clonePath(info.path), info.itemId
-    end
-  end
-
-  local cache = getCharCache()
-  local cItem = cont:getContainerItem()
-  local itemId = cItem and cItem:getId() or 0
-  local player = g_game.getLocalPlayer()
-  if not player or itemId == 0 then
+local function buildPathKey(path)
+  if type(path) ~= "table" or #path == 0 then
     return nil
   end
+  local first = path[1]
+  if not first or first.type ~= "inv" then
+    return nil
+  end
+  local parts = { "inv:" .. tostring(first.slot) }
+  for i = 2, #path do
+    parts[#parts + 1] = tostring(path[i].slot)
+  end
+  return table.concat(parts, "/")
+end
 
-  if not cont:hasParent() then
-    for i = 1, #INVENTORY_CONTAINER_SLOTS do
-      local slot = INVENTORY_CONTAINER_SLOTS[i]
-      local invItem = player:getInventoryItem(slot)
-      if invItem and invItem:isContainer() and invItem:getId() == itemId then
-        return slot, {}, itemId
+local function parentKeyOf(key)
+  if type(key) ~= "string" then
+    return nil
+  end
+  return key:match("^(.*)/%d+$")
+end
+
+local function isExcludedContainer(cont)
+  if not cont or not cont.getName or not cont.getContainerItem then
+    return true
+  end
+  local cItem = cont:getContainerItem()
+  if not cItem then
+    return true
+  end
+  local lowerName = (cont:getName() or ""):lower()
+  if lowerName == "" then
+    return true
+  end
+  for _, pat in ipairs(EXCLUDED_NAME_PATTERNS) do
+    if lowerName:find(pat, 1, true) then
+      return true
+    end
+  end
+  if cont.isLootContainer and cont:isLootContainer() then
+    return true
+  end
+  if cont.hasPages and cont:hasPages() then
+    return true
+  end
+  if cont.isUnlocked and cont:isUnlocked() == false then
+    return true
+  end
+  return false
+end
+
+local function isQuiverContainer(cont)
+  if not cont or not cont.getName then
+    return false
+  end
+  local lowerName = (cont:getName() or ""):lower()
+  return lowerName:find("quiver", 1, true) ~= nil
+end
+
+local function getOpenContainerCount()
+  local count = 0
+  if not g_game or not g_game.getContainers then
+    return 0
+  end
+  for _, cont in pairs(g_game.getContainers()) do
+    if cont then
+      count = count + 1
+    end
+  end
+  return count
+end
+
+local function getSortedOpenContainers()
+  local list = {}
+  if not g_game or not g_game.getContainers then
+    return list
+  end
+  for cid, cont in pairs(g_game.getContainers()) do
+    if cont then
+      table.insert(list, { cid = cid, cont = cont })
+    end
+  end
+  table.sort(list, function(a, b)
+    return a.cid < b.cid
+  end)
+  return list
+end
+
+local function destroySilentWindow(cont)
+  if not cont then
+    return
+  end
+  pcall(function()
+    if cont.window then
+      if not cont.window.isDestroyed or not cont.window:isDestroyed() then
+        cont.window:hide()
+        cont.window:destroy()
+      end
+      cont.window = nil
+      cont.itemsPanel = nil
+    end
+  end)
+end
+
+local function markTempContainer(cid, active)
+  if type(cid) ~= "number" then
+    return
+  end
+  if active then
+    G._closedBagsTempIds[cid] = true
+    pcall(function()
+      if modules and modules.game_layout_saver and modules.game_layout_saver.markContainerSilent then
+        modules.game_layout_saver.markContainerSilent(cid, true)
+      end
+    end)
+  else
+    G._closedBagsTempIds[cid] = nil
+    pcall(function()
+      if modules and modules.game_layout_saver and modules.game_layout_saver.markContainerSilent then
+        modules.game_layout_saver.markContainerSilent(cid, false)
+      end
+    end)
+  end
+end
+
+local function clearPendingOpen(expectedRec)
+  if not expectedRec or G._closedBagsPendingOpen == expectedRec then
+    G._closedBagsPendingOpen = nil
+  end
+end
+
+local function pruneSubtree(cache, prefixKey)
+  if not cache or type(prefixKey) ~= "string" then
+    return
+  end
+  cache.containers[prefixKey] = nil
+  local childPrefix = prefixKey .. "/"
+  local prefixLen = #childPrefix
+  for k in pairs(cache.containers) do
+    if k:sub(1, prefixLen) == childPrefix then
+      cache.containers[k] = nil
+    end
+  end
+  for cid, mappedKey in pairs(cache.openPaths) do
+    if mappedKey == prefixKey or mappedKey:sub(1, prefixLen) == childPrefix then
+      cache.openPaths[cid] = nil
+    end
+  end
+end
+
+local function makeContainerFingerprint(cont)
+  if not cont or not cont.getItems then
+    return ""
+  end
+  local items = cont:getItems()
+  if type(items) ~= "table" or #items == 0 then
+    return "empty"
+  end
+  local parts = {}
+  local limit = math.min(#items, 12)
+  for i = 1, limit do
+    local it = items[i]
+    if it then
+      parts[#parts + 1] = tostring(it:getId()) .. "x" .. tostring(it:getCount() or 1)
+    end
+  end
+  return table.concat(parts, ",")
+end
+
+local function entryFingerprint(entry)
+  if not entry or type(entry.items) ~= "table" or #entry.items == 0 then
+    return "empty"
+  end
+  local parts = {}
+  local limit = math.min(#entry.items, 12)
+  for i = 1, limit do
+    local it = entry.items[i]
+    parts[#parts + 1] = tostring(it.id) .. "x" .. tostring(it.count or 1)
+  end
+  return table.concat(parts, ",")
+end
+
+local function getClaimedKeys(cache, excludeCid)
+  local claimed = {}
+  if not cache or not g_game or not g_game.getContainers then
+    return claimed
+  end
+  local live = g_game.getContainers()
+  for cid, key in pairs(cache.openPaths) do
+    if cid ~= excludeCid and live[cid] then
+      claimed[key] = cid
+    elseif not live[cid] then
+      cache.openPaths[cid] = nil
+    end
+  end
+  return claimed
+end
+
+local function isValidInventoryContainerSlot(slot)
+  for _, allowed in ipairs(INV_CONTAINER_SLOTS) do
+    if allowed == slot then
+      return true
+    end
+  end
+  return false
+end
+
+local function layoutPathMatchesInv(layoutPath)
+  if type(layoutPath) ~= "table" or #layoutPath == 0 then
+    return nil
+  end
+  if layoutPath[1].type ~= "inv" or not isValidInventoryContainerSlot(layoutPath[1].slot) then
+    return nil
+  end
+  local path = {}
+  for i = 1, #layoutPath do
+    local s = layoutPath[i]
+    if i == 1 then
+      path[i] = { type = "inv", slot = s.slot, id = s.id }
+    else
+      path[i] = { type = "slot", slot = s.slot, id = s.id }
+    end
+  end
+  return path, buildPathKey(path)
+end
+
+local function resolveTopLevelContainer(cont, cache, claimedKeys)
+  local cItem = cont:getContainerItem()
+  local cId = cItem:getId()
+  local cid = cont:getId()
+  local player = g_game.getLocalPlayer()
+  if not player then
+    return nil, nil
+  end
+
+  if modules and modules.game_layout_saver and modules.game_layout_saver.getContainerPath then
+    local ok, lPath = pcall(modules.game_layout_saver.getContainerPath, cid)
+    if ok and type(lPath) == "table" and #lPath == 1 then
+      local path, key = layoutPathMatchesInv(lPath)
+      if path and key and not claimedKeys[key] then
+        local invItem = player:getInventoryItem(path[1].slot)
+        if invItem and invItem:getId() == cId then
+          path[1].id = cId
+          return path, key
+        end
       end
     end
   end
 
-  for parentId, parentKey in pairs(cache.openPaths) do
-    if parentId ~= cid then
-      local parentCont = g_game.getContainer(parentId)
-      local parentEntry = cache.containers[parentKey]
-      if parentCont and parentEntry then
-        local items = parentCont:getItems()
-        for idx, it in ipairs(items) do
-          if it and it:isContainer() and it:getId() == itemId then
-            local p = clonePath(parentEntry.path)
-            p[#p + 1] = { slot = idx - 1, itemId = itemId }
-            return parentEntry.rootSlot, p, itemId
+  local liveSig = makeContainerFingerprint(cont)
+  local candidates = {}
+  for _, slot in ipairs(INV_CONTAINER_SLOTS) do
+    local invItem = player:getInventoryItem(slot)
+    if invItem and invItem:getId() == cId and invItem:isContainer() then
+      local key = "inv:" .. tostring(slot)
+      if not claimedKeys[key] then
+        table.insert(candidates, {
+          slot = slot,
+          key = key,
+          path = { { type = "inv", slot = slot, id = cId } }
+        })
+      end
+    end
+  end
+
+  if #candidates == 0 then
+    return nil, nil
+  end
+  if #candidates == 1 then
+    local cand = candidates[1]
+    return cand.path, cand.key
+  end
+
+  for _, cand in ipairs(candidates) do
+    local entry = cache.containers[cand.key]
+    if entry and entry.itemId == cId and entryFingerprint(entry) == liveSig then
+      return cand.path, cand.key
+    end
+  end
+  local first = candidates[1]
+  return first.path, first.key
+end
+
+local function resolveChildContainer(cont, cache, claimedKeys)
+  local cItem = cont:getContainerItem()
+  local cId = cItem:getId()
+  local cid = cont:getId()
+
+  if modules and modules.game_layout_saver and modules.game_layout_saver.getContainerPath then
+    local ok, lPath = pcall(modules.game_layout_saver.getContainerPath, cid)
+    if ok and type(lPath) == "table" and #lPath >= 2 then
+      local path, key = layoutPathMatchesInv(lPath)
+      if path and key and not claimedKeys[key] then
+        local pKey = parentKeyOf(key)
+        local pEntry = pKey and cache.containers[pKey]
+        if pEntry and pEntry.itemId == path[#path - 1].id then
+          local lastStep = path[#path]
+          if lastStep.id == cId then
+            return path, key
           end
         end
       end
     end
   end
 
-  for i = 1, #INVENTORY_CONTAINER_SLOTS do
-    local slot = INVENTORY_CONTAINER_SLOTS[i]
-    local invItem = player:getInventoryItem(slot)
-    if invItem and invItem:isContainer() and invItem:getId() == itemId then
-      return slot, {}, itemId
-    end
-  end
-  return nil
-end
+  local liveSig = makeContainerFingerprint(cont)
+  local candidates = {}
+  local openList = getSortedOpenContainers()
 
-local function indexOpenContainer(cont, forcedRootSlot, forcedPath)
-  if not cont then return nil end
-  local cid = cont:getId()
-  local rootSlot, path, cItemId
-  if forcedRootSlot ~= nil then
-    rootSlot = forcedRootSlot
-    path = clonePath(forcedPath or {})
-    local ci = cont:getContainerItem()
-    cItemId = ci and ci:getId() or 0
-  else
-    rootSlot, path, cItemId = resolveContainerPath(cont)
-  end
-  if not rootSlot then
-    return nil
-  end
-
-  local key = pathToKey(rootSlot, path)
-  local itemsData = {}
-  local items = cont:getItems()
-  for idx, it in ipairs(items) do
-    if it then
-      itemsData[#itemsData + 1] = {
-        slot = idx - 1,
-        id = it:getId(),
-        count = it:getCount(),
-        subType = it:getSubType(),
-        isContainer = it:isContainer(),
-        isStackable = it:isStackable(),
-      }
-    end
-  end
-
-  local cache = getCharCache()
-  if not tempOpenedIds[cid] then
-    cache.openPaths[cid] = key
-  end
-  cache.containers[key] = {
-    rootSlot = rootSlot,
-    path = path,
-    itemId = cItemId,
-    items = itemsData,
-    updatedAt = g_clock.millis(),
-  }
-  G._closedBagsEnabled[g_game.getCharacterName() or '_default'] = isEnabled()
-  notifyActionbarCountSync()
-  return key
-end
-
-local function getOpenPathKeySet()
-  local cache = getCharCache()
-  local openSet = {}
-  for cid, cont in pairs(g_game.getContainers()) do
-    local key = cache.openPaths[cid]
-    if not key then
-      key = indexOpenContainer(cont)
-    end
-    if key then
-      openSet[key] = cid
-    end
-  end
-  return openSet
-end
-
--- =========================================================================
--- FILA DE OPERACOES SILENCIOSAS (SCANNER, USO E STACKING)
--- =========================================================================
-
-local function closeTempContainers(list, idx, onDone)
-  if not list or idx > #list then
-    if onDone then pcall(onDone) end
-    return
-  end
-  local cid = list[idx]
-  local cont = g_game.getContainer(cid)
-  local isUserVisible = modules.game_layout_saver and modules.game_layout_saver.getUserVisibleContainers and modules.game_layout_saver.getUserVisibleContainers()[cid]
-  if cont and tempOpenedIds[cid] and not isUserVisible then
-    tempOpenedIds[cid] = nil
-    if modules.game_layout_saver and modules.game_layout_saver.markContainerSilent then
-      modules.game_layout_saver.markContainerSilent(cid, false)
-    end
-    g_game.close(cont)
-    context.schedule(140, function()
-      closeTempContainers(list, idx + 1, onDone)
-    end)
-  else
-    tempOpenedIds[cid] = nil
-    closeTempContainers(list, idx + 1, onDone)
-  end
-end
-
-local function findOpenContainerForPath(rootSlot, path)
-  local openSet = getOpenPathKeySet()
-  local key = pathToKey(rootSlot, path)
-  local cid = openSet[key]
-  if cid then
-    return g_game.getContainer(cid)
-  end
-  return nil
-end
-
--- Abre sequencialmente o caminho de bags ate um destino e chama onReady(container, openedByUs)
-local function openPathSilently(rootSlot, path, onReady)
-  local openedByUs = {}
-  local totalSteps = #path
-
-  local function stepOpen(stepIdx)
-    if not g_game.isOnline() then
-      closeTempContainers(openedByUs, 1, function()
-        if onReady then onReady(nil, {}) end
-      end)
-      return
-    end
-
-    local subPath = {}
-    for i = 1, stepIdx do
-      subPath[i] = path[i]
-    end
-
-    local already = findOpenContainerForPath(rootSlot, subPath)
-    if already then
-      if stepIdx >= totalSteps then
-        if onReady then onReady(already, openedByUs) end
-      else
-        stepOpen(stepIdx + 1)
-      end
-      return
-    end
-
-    local itemToOpen = nil
-    if stepIdx == 0 then
-      local player = g_game.getLocalPlayer()
-      local inv = player and player:getInventoryItem(rootSlot) or nil
-      if inv and inv:isContainer() then
-        itemToOpen = inv
-      end
-    else
-      local parentPath = {}
-      for i = 1, stepIdx - 1 do
-        parentPath[i] = path[i]
-      end
-      local parentCont = findOpenContainerForPath(rootSlot, parentPath)
-      local step = path[stepIdx]
-      if parentCont and step then
-        local cand = parentCont:getItem(step.slot)
-        if cand and cand:isContainer() and cand:getId() == step.itemId then
-          itemToOpen = cand
-        else
-          for _, it in ipairs(parentCont:getItems()) do
-            if it and it:isContainer() and it:getId() == step.itemId then
-              itemToOpen = it
-              break
+  for _, item in ipairs(openList) do
+    local pCid = item.cid
+    local pCont = item.cont
+    if pCid ~= cid and not isExcludedContainer(pCont) then
+      local pKey = cache.openPaths[pCid]
+      local pEntry = pKey and cache.containers[pKey]
+      if pKey and pEntry and type(pEntry.path) == "table" then
+        local pItems = pCont:getItems()
+        if type(pItems) == "table" then
+          for slotIdx, slotItem in ipairs(pItems) do
+            if slotItem and slotItem:isContainer() and slotItem:getId() == cId then
+              local childPath = clonePath(pEntry.path)
+              table.insert(childPath, {
+                type = "slot",
+                slot = slotIdx - 1,
+                id = cId
+              })
+              local key = buildPathKey(childPath)
+              if key and not claimedKeys[key] then
+                table.insert(candidates, {
+                  key = key,
+                  path = childPath
+                })
+              end
             end
           end
         end
       end
     end
-
-    if not itemToOpen then
-      closeTempContainers(openedByUs, 1, function()
-        if onReady then onReady(nil, {}) end
-      end)
-      return
-    end
-
-    local openItemId = itemToOpen:getId()
-    if modules.game_layout_saver and modules.game_layout_saver.registerSilentOpen then
-      modules.game_layout_saver.registerSilentOpen(openItemId, 3000)
-    end
-
-    local handled = false
-    pendingSilentOpen = {
-      itemId = openItemId,
-      rootSlot = rootSlot,
-      path = subPath,
-      onOpened = function(cont)
-        if handled then return end
-        handled = true
-        pendingSilentOpen = nil
-        local cid = cont:getId()
-        tempOpenedIds[cid] = true
-        openedByUs[#openedByUs + 1] = cid
-        if modules.game_layout_saver and modules.game_layout_saver.markContainerSilent then
-          modules.game_layout_saver.markContainerSilent(cid, true)
-        end
-        if cont.window then
-          pcall(function() cont.window:hide() end)
-        end
-        indexOpenContainer(cont, rootSlot, subPath)
-        if stepIdx >= totalSteps then
-          context.schedule(60, function()
-            if onReady then onReady(cont, openedByUs) end
-          end)
-        else
-          context.schedule(ACTION_STEP_DELAY, function()
-            stepOpen(stepIdx + 1)
-          end)
-        end
-      end,
-    }
-
-    g_game.open(itemToOpen)
-
-    -- Timeout de seguranca caso o servidor nao responda
-    context.schedule(1400, function()
-      if not handled and pendingSilentOpen and pendingSilentOpen.itemId == openItemId then
-        handled = true
-        pendingSilentOpen = nil
-        closeTempContainers(openedByUs, 1, function()
-          if onReady then onReady(nil, {}) end
-        end)
-      end
-    end)
   end
 
-  stepOpen(0)
+  if #candidates == 0 then
+    return nil, nil
+  end
+  if #candidates == 1 then
+    return candidates[1].path, candidates[1].key
+  end
+
+  for _, cand in ipairs(candidates) do
+    local entry = cache.containers[cand.key]
+    if entry and entry.itemId == cId and entryFingerprint(entry) == liveSig then
+      return cand.path, cand.key
+    end
+  end
+  return candidates[1].path, candidates[1].key
 end
 
--- Varredura silenciosa de sub-bags fechadas
-function context.scanClosedContainers(force)
-  if not isEnabled() or busyWorker or not g_game.isOnline() then
-    return false
+local function snapshotContainer(cont, forcedPath, forcedKey)
+  if not isOnline() or not cont or isExcludedContainer(cont) then
+    return nil, nil
   end
-  if modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() then
-    return false
-  end
-
   local cache = getCharCache()
-  if cache.scannedOnce and not force then
-    return false
+  if not cache then
+    return nil, nil
+  end
+  local cItem = cont:getContainerItem()
+  if not cItem then
+    return nil, nil
   end
 
-  -- Indexa primeiro tudo que ja esta aberto
-  local openSet = getOpenPathKeySet()
-  local queue = {}
-  local queuedKeys = {}
+  local cid = cont:getId()
+  local cId = cItem:getId()
+  local claimed = getClaimedKeys(cache, cid)
+  local path = nil
+  local key = nil
 
-  local function enqueueSubBagsFrom(rootSlot, basePath, itemsList)
-    if #basePath >= MAX_SCAN_DEPTH then return end
-    for i = 1, #itemsList do
-      local it = itemsList[i]
-      if it.isContainer then
-        local np = clonePath(basePath)
-        np[#np + 1] = { slot = it.slot, itemId = it.id }
-        local nk = pathToKey(rootSlot, np)
-        if not openSet[nk] and not queuedKeys[nk] and (force or not cache.containers[nk]) then
-          queuedKeys[nk] = true
-          queue[#queue + 1] = { rootSlot = rootSlot, path = np, key = nk }
+  if forcedPath and forcedKey and not claimed[forcedKey] then
+    path = clonePath(forcedPath)
+    key = forcedKey
+  else
+    local existingKey = cache.openPaths[cid]
+    if existingKey and not claimed[existingKey] then
+      local existingEntry = cache.containers[existingKey]
+      if existingEntry and existingEntry.itemId == cId and type(existingEntry.path) == "table" then
+        path = existingEntry.path
+        key = existingKey
+      else
+        cache.openPaths[cid] = nil
+      end
+    end
+  end
+
+  if not key then
+    if cont:hasParent() then
+      path, key = resolveChildContainer(cont, cache, claimed)
+    else
+      path, key = resolveTopLevelContainer(cont, cache, claimed)
+    end
+  end
+
+  if not path or not key then
+    return nil, nil
+  end
+
+  -- Prune stale subtree if this slot previously held a different bag ID.
+  local prevEntry = cache.containers[key]
+  if prevEntry and prevEntry.itemId ~= cId then
+    pruneSubtree(cache, key)
+  end
+
+  local itemsSnap = {}
+  local childSlots = {}
+  local liveItems = cont:getItems() or {}
+  for slotIdx, item in ipairs(liveItems) do
+    if item then
+      local id = item:getId()
+      local cnt = item:getCount() or 1
+      local sub = item:getSubType() or 0
+      local stackable = item:isStackable() == true
+      local isCont = item:isContainer() == true
+      table.insert(itemsSnap, {
+        slot = slotIdx - 1,
+        id = id,
+        count = cnt,
+        subType = sub,
+        stackable = stackable,
+        isContainer = isCont
+      })
+      if isCont then
+        childSlots[slotIdx - 1] = id
+      end
+    end
+  end
+
+  -- Prune direct child entries whose bag moved away or changed ID.
+  local directPrefix = key .. "/"
+  local prefixLen = #directPrefix
+  for k, entry in pairs(cache.containers) do
+    if k:sub(1, prefixLen) == directPrefix then
+      local rest = k:sub(prefixLen + 1)
+      local childSlotStr = rest:match("^(%d+)")
+      local childSlotNum = childSlotStr and tonumber(childSlotStr) or nil
+      if childSlotNum == nil then
+        cache.containers[k] = nil
+      else
+        local expectedChildId = childSlots[childSlotNum]
+        local directChildKey = directPrefix .. tostring(childSlotNum)
+        local directChildEntry = cache.containers[directChildKey]
+        if not expectedChildId then
+          cache.containers[k] = nil
+        elseif k == directChildKey and entry and entry.itemId ~= expectedChildId then
+          cache.containers[k] = nil
+        elseif directChildEntry and directChildEntry.itemId ~= expectedChildId then
+          cache.containers[k] = nil
         end
       end
     end
   end
 
-  -- Se a backpack principal estiver fechada, enfileira a raiz
-  local player = g_game.getLocalPlayer()
-  if player then
-    local back = player:getInventoryItem(InventorySlotBack)
-    if back and back:isContainer() then
-      local rootKey = pathToKey(InventorySlotBack, {})
-      if not openSet[rootKey] and not queuedKeys[rootKey] then
-        queuedKeys[rootKey] = true
-        queue[#queue + 1] = { rootSlot = InventorySlotBack, path = {}, key = rootKey }
+  cache.openPaths[cid] = key
+  cache.containers[key] = {
+    key = key,
+    path = clonePath(path),
+    itemId = cId,
+    name = cont:getName() or "",
+    lowerName = (cont:getName() or ""):lower(),
+    capacity = cont:getCapacity() or 0,
+    isQuiver = isQuiverContainer(cont),
+    items = itemsSnap,
+    updatedAt = currentTime()
+  }
+
+  return cache.containers[key], key
+end
+
+local function refreshAllOpenMappings()
+  if not isOnline() then
+    return
+  end
+  local cache = getCharCache()
+  if not cache then
+    return
+  end
+  local openList = getSortedOpenContainers()
+
+  -- Prune dead container IDs from openPaths.
+  local liveByCid = {}
+  for _, item in ipairs(openList) do
+    liveByCid[item.cid] = item.cont
+  end
+  for cid in pairs(cache.openPaths) do
+    if not liveByCid[cid] then
+      cache.openPaths[cid] = nil
+    end
+  end
+
+  -- Pass 1: top-level containers first.
+  for _, item in ipairs(openList) do
+    if not item.cont:hasParent() and not isExcludedContainer(item.cont) then
+      snapshotContainer(item.cont)
+    end
+  end
+  -- Pass 2+: nested containers level by level (up to depth limit).
+  for _ = 1, MAX_SCAN_DEPTH + 1 do
+    local progressed = false
+    for _, item in ipairs(openList) do
+      if item.cont:hasParent() and not isExcludedContainer(item.cont) and not cache.openPaths[item.cid] then
+        local _, mappedKey = snapshotContainer(item.cont)
+        if mappedKey then
+          progressed = true
+        end
       end
     end
-  end
-
-  for key, entry in pairs(cache.containers) do
-    enqueueSubBagsFrom(entry.rootSlot, entry.path, entry.items)
-  end
-
-  if #queue == 0 then
-    cache.scannedOnce = true
-    return false
-  end
-
-  busyWorker = true
-  local function processQueue(idx)
-    if not g_game.isOnline() or not isEnabled() or idx > #queue then
-      cache.scannedOnce = true
-      busyWorker = false
-      return
+    if not progressed then
+      break
     end
+  end
+end
 
-    local job = queue[idx]
-    openPathSilently(job.rootSlot, job.path, function(cont, openedByUs)
+local function buildOpenKeySet(cache)
+  local openKeySet = {}
+  if not cache or not g_game or not g_game.getContainers then
+    return openKeySet
+  end
+  for cid in pairs(g_game.getContainers()) do
+    local k = cache.openPaths[cid]
+    if k then
+      openKeySet[k] = true
+    end
+  end
+  return openKeySet
+end
+
+local function findOpenContainerByKey(targetKey)
+  if not targetKey or not isOnline() then
+    return nil
+  end
+  local cache = getCharCache()
+  if not cache then
+    return nil
+  end
+  for cid, mappedKey in pairs(cache.openPaths) do
+    if mappedKey == targetKey then
+      local cont = g_game.getContainer(cid)
       if cont then
-        local entry = cache.containers[job.key]
-        if entry then
-          enqueueSubBagsFrom(entry.rootSlot, entry.path, entry.items)
-        end
+        return cont
       end
-      -- Fecha em ordem reversa (internas -> externas) apenas o que o scanner abriu
-      local rev = {}
-      for i = #openedByUs, 1, -1 do
-        rev[#rev + 1] = openedByUs[i]
-      end
-      closeTempContainers(rev, 1, function()
-        context.schedule(SCAN_STEP_DELAY, function()
-          processQueue(idx + 1)
-        end)
-      end)
-    end)
+      cache.openPaths[cid] = nil
+    end
   end
-
-  processQueue(1)
-  return true
+  return nil
 end
 
--- Localiza um item no cache de bags fechadas
-local function findInClosedCache(itemId, subType)
-  local cache = getCharCache()
-  local openSet = getOpenPathKeySet()
-  for key, entry in pairs(cache.containers) do
-    if not openSet[key] then
-      for i = 1, #entry.items do
-        local it = entry.items[i]
-        if it.id == itemId and (not subType or subType == -1 or it.subType == subType) then
-          return entry, it
-        end
+local function findItemInOpenContainer(cont, itemId, subType)
+  if not cont or not cont.getItems then
+    return nil, nil
+  end
+  for slotIdx, item in ipairs(cont:getItems()) do
+    if item and item:getId() == itemId then
+      if subType == nil or subType == -1 or item:getSubType() == subType then
+        return item, slotIdx - 1
       end
     end
   end
   return nil, nil
 end
 
--- Conta itens em bags fechadas (sem duplicar bags abertas)
-local function countInClosedCache(itemId, subType)
+local function findOpenItem(itemId, subType, skipTemp)
+  if type(itemId) ~= "number" or itemId < 100 or not isOnline() then
+    return nil, nil, nil
+  end
+  local list = getSortedOpenContainers()
+  for _, entry in ipairs(list) do
+    local cont = entry.cont
+    if (not skipTemp or not G._closedBagsTempIds[entry.cid]) and not isExcludedContainer(cont) then
+      local found, slot0 = findItemInOpenContainer(cont, itemId, subType)
+      if found then
+        return found, cont, slot0
+      end
+    end
+  end
+  return nil, nil, nil
+end
+
+local function countClosedCacheOnly(itemId, subType)
+  if type(itemId) ~= "number" or itemId < 100 or not isEnabled() or not isOnline() then
+    return 0
+  end
   local cache = getCharCache()
-  local openSet = getOpenPathKeySet()
+  if not cache then
+    return 0
+  end
+  local openKeySet = buildOpenKeySet(cache)
   local total = 0
   for key, entry in pairs(cache.containers) do
-    if not openSet[key] then
-      for i = 1, #entry.items do
-        local it = entry.items[i]
-        if it.id == itemId and (not subType or subType == -1 or it.subType == subType) then
-          total = total + (it.count > 0 and it.count or 1)
+    if not openKeySet[key] and type(entry.items) == "table" then
+      for _, it in ipairs(entry.items) do
+        if it.id == itemId then
+          if subType == nil or subType == -1 or it.subType == subType then
+            total = total + (it.count or 1)
+          end
         end
       end
     end
@@ -474,298 +765,1204 @@ local function countInClosedCache(itemId, subType)
   return total
 end
 
--- Usa um item (ou useWith) localizado em uma bag fechada e restaura o layout limpo
-local function useFromClosedBag(itemId, target, subtype)
-  if not isEnabled() or busyWorker or not g_game.isOnline() then
-    return false
-  end
-  local now = g_clock.millis()
-  if (lastItemActionTime[itemId] or 0) + USE_COOLDOWN_MS > now then
-    return false
-  end
-  lastItemActionTime[itemId] = now
+function G._getClosedBagsItemCount(itemId, subType)
+  return countClosedCacheOnly(itemId, subType)
+end
 
-  local entry, cachedItem = findInClosedCache(itemId, subtype)
-  if not entry or not cachedItem then
-    return false
+local function findCachedEntry(itemId, subType, preferClosed)
+  if type(itemId) ~= "number" or itemId < 100 or not isOnline() then
+    return nil, nil
   end
+  local cache = getCharCache()
+  if not cache then
+    return nil, nil
+  end
+  local openKeySet = buildOpenKeySet(cache)
+  local keys = {}
+  for k in pairs(cache.containers) do
+    table.insert(keys, k)
+  end
+  table.sort(keys)
 
-  busyWorker = true
-  openPathSilently(entry.rootSlot, entry.path, function(cont, openedByUs)
-    if cont then
-      local found = nil
-      local cand = cont:getItem(cachedItem.slot)
-      if cand and cand:getId() == itemId then
-        found = cand
-      else
-        for _, it in ipairs(cont:getItems()) do
-          if it and it:getId() == itemId and (not subtype or subtype == -1 or it:getSubType() == subtype) then
-            found = it
-            break
+  local fallbackEntry, fallbackSlot = nil, nil
+  for _, key in ipairs(keys) do
+    local entry = cache.containers[key]
+    if entry and type(entry.path) == "table" and type(entry.items) == "table" then
+      local isOpen = openKeySet[key] == true
+      for _, it in ipairs(entry.items) do
+        if it.id == itemId and (subType == nil or subType == -1 or it.subType == subType) then
+          if not preferClosed or not isOpen then
+            return entry, it.slot
+          elseif not fallbackEntry then
+            fallbackEntry = entry
+            fallbackSlot = it.slot
           end
         end
       end
+    end
+  end
+  return fallbackEntry, fallbackSlot
+end
 
-      if found then
-        if target ~= nil then
-          g_game.useWith(found, target)
+local function resolveStepTargetItem(path, stepIndex)
+  local step = path[stepIndex]
+  if not step then
+    return nil
+  end
+  if step.type == "inv" then
+    local player = g_game.getLocalPlayer()
+    if not player then
+      return nil
+    end
+    local invItem = player:getInventoryItem(step.slot)
+    if invItem and invItem:getId() == step.id and invItem:isContainer() then
+      return invItem
+    end
+    return nil
+  end
+
+  local prefixPath = {}
+  for i = 1, stepIndex - 1 do
+    prefixPath[i] = path[i]
+  end
+  local parentKey = buildPathKey(prefixPath)
+  local parentCont = findOpenContainerByKey(parentKey)
+  if not parentCont then
+    return nil
+  end
+  local item = parentCont:getItem(step.slot)
+  if item and item:getId() == step.id and item:isContainer() then
+    return item
+  end
+  return nil
+end
+
+local pendingOpenResolver = nil
+
+local function closeContainerIdsList(cidList, idx, onDone)
+  if idx < 1 or not isOnline() then
+    if onDone then
+      onDone()
+    end
+    return
+  end
+  local cid = cidList[idx]
+  if cid and G._closedBagsTempIds[cid] then
+    local cont = g_game.getContainer(cid)
+    markTempContainer(cid, false)
+    if cont then
+      destroySilentWindow(cont)
+      local cache = getCharCache()
+      if cache then
+        cache.openPaths[cid] = nil
+      end
+      pcall(g_game.close, cont)
+      safeSchedule(CLOSE_DELAY_MS, function()
+        closeContainerIdsList(cidList, idx - 1, onDone)
+      end)
+      return
+    end
+  elseif cid then
+    G._closedBagsTempIds[cid] = nil
+  end
+  closeContainerIdsList(cidList, idx - 1, onDone)
+end
+
+local function cleanupTempContainersNow()
+  clearPendingOpen()
+  pendingOpenResolver = nil
+  local cids = {}
+  for cid, isTemp in pairs(G._closedBagsTempIds) do
+    if isTemp then
+      table.insert(cids, cid)
+    end
+  end
+  table.sort(cids)
+  local cache = getCharCache()
+  for i = #cids, 1, -1 do
+    local cid = cids[i]
+    markTempContainer(cid, false)
+    if cache then
+      cache.openPaths[cid] = nil
+    end
+    if isOnline() then
+      local cont = g_game.getContainer(cid)
+      if cont then
+        destroySilentWindow(cont)
+        pcall(g_game.close, cont)
+      end
+    end
+  end
+  G._closedBagsTempIds = {}
+end
+
+function G._closedBagsCleanup()
+  sessionGen = sessionGen + 1
+  busyWorker = false
+  busyStartedAt = 0
+  workerQueue = {}
+  pendingMoves = {}
+  cleanupTempContainersNow()
+  local cache = getCharCache()
+  if cache then
+    cache.scanning = false
+    cache.openPaths = {}
+  end
+  refreshActionBarCounts()
+end
+
+function G._closedBagsTriggerScan()
+  safeSchedule(50, function()
+    if isOnline() and isEnabled() then
+      refreshAllOpenMappings()
+      context.scanClosedContainers(true)
+    end
+  end)
+end
+
+local function openPathSilently(path, onDone)
+  local openedByUs = {}
+  if not isOnline() or type(path) ~= "table" or #path == 0 then
+    onDone(false, nil, openedByUs)
+    return
+  end
+
+  refreshAllOpenMappings()
+
+  local neededSteps = 0
+  for i = 1, #path do
+    local sub = {}
+    for j = 1, i do
+      sub[j] = path[j]
+    end
+    local subKey = buildPathKey(sub)
+    if not findOpenContainerByKey(subKey) then
+      neededSteps = neededSteps + 1
+    end
+  end
+
+  if getOpenContainerCount() + neededSteps > MAX_OPEN_CONTAINERS then
+    onDone(false, nil, openedByUs)
+    return
+  end
+
+  local genAtStart = sessionGen
+
+  local function step(idx)
+    if genAtStart ~= sessionGen or not isOnline() then
+      closeContainerIdsList(openedByUs, #openedByUs, function()
+        onDone(false, nil, {})
+      end)
+      return
+    end
+
+    local sub = {}
+    for j = 1, idx do
+      sub[j] = path[j]
+    end
+    local subKey = buildPathKey(sub)
+    local existing = findOpenContainerByKey(subKey)
+    if existing then
+      local cItem = existing:getContainerItem()
+      if cItem and cItem:getId() == path[idx].id then
+        snapshotContainer(existing, sub, subKey)
+        if idx >= #path then
+          onDone(true, existing, openedByUs)
         else
-          g_game.use(found)
+          step(idx + 1)
         end
-        -- Re-indexa apos o uso
-        context.schedule(140, function()
-          local cNow = g_game.getContainer(cont:getId())
-          if cNow then
-            indexOpenContainer(cNow, entry.rootSlot, entry.path)
-          end
-          local rev = {}
-          for i = #openedByUs, 1, -1 do
-            rev[#rev + 1] = openedByUs[i]
-          end
-          closeTempContainers(rev, 1, function()
-            busyWorker = false
-          end)
-        end)
         return
       end
     end
 
-    local rev = {}
-    for i = #openedByUs, 1, -1 do
-      rev[#rev + 1] = openedByUs[i]
+    if getOpenContainerCount() >= MAX_OPEN_CONTAINERS + 1 then
+      closeContainerIdsList(openedByUs, #openedByUs, function()
+        onDone(false, nil, {})
+      end)
+      return
     end
-    closeTempContainers(rev, 1, function()
-      busyWorker = false
-    end)
-  end)
 
+    local itemToOpen = resolveStepTargetItem(path, idx)
+    if not itemToOpen then
+      closeContainerIdsList(openedByUs, #openedByUs, function()
+        onDone(false, nil, {})
+      end)
+      return
+    end
+
+    local expectedId = path[idx].id
+    local beforeCids = {}
+    for cid in pairs(g_game.getContainers()) do
+      beforeCids[cid] = true
+    end
+
+    local finishedStep = false
+    local onOpenedCallback
+    local pendingRec = {
+      itemId = expectedId,
+      targetKey = subKey,
+      path = clonePath(sub),
+      deadline = currentTime() + OPEN_TIMEOUT_MS,
+      gen = genAtStart
+    }
+    G._closedBagsPendingOpen = pendingRec
+
+    local function completeStep(ok, openedCont)
+      if finishedStep then
+        return
+      end
+      finishedStep = true
+      clearPendingOpen(pendingRec)
+      if onOpenedCallback and pendingOpenResolver == onOpenedCallback then
+        pendingOpenResolver = nil
+      end
+      if not ok or not openedCont or genAtStart ~= sessionGen or not isOnline() then
+        closeContainerIdsList(openedByUs, #openedByUs, function()
+          onDone(false, nil, {})
+        end)
+        return
+      end
+      if idx >= #path then
+        safeSchedule(ACTION_DELAY_MS, function()
+          onDone(true, openedCont, openedByUs)
+        end)
+      else
+        safeSchedule(STEP_DELAY_MS, function()
+          step(idx + 1)
+        end)
+      end
+    end
+
+    onOpenedCallback = function(container, previousContainer)
+      if finishedStep or previousContainer ~= nil then
+        return false
+      end
+      if not container or isExcludedContainer(container) then
+        return false
+      end
+      local cid = container:getId()
+      if beforeCids[cid] then
+        return false
+      end
+      local cItem = container:getContainerItem()
+      if not cItem or cItem:getId() ~= expectedId then
+        return false
+      end
+      markTempContainer(cid, true)
+      destroySilentWindow(container)
+      table.insert(openedByUs, cid)
+      snapshotContainer(container, pendingRec.path, pendingRec.targetKey)
+      completeStep(true, container)
+      return true
+    end
+
+    pendingOpenResolver = onOpenedCallback
+
+    -- CRITICAL: Pass nil as 2nd argument so server allocates a fresh free cid
+    -- and NEVER overwrites an open container owned by the player.
+    local openOk = pcall(g_game.open, itemToOpen)
+    if not openOk then
+      completeStep(false, nil)
+      return
+    end
+
+    safeSchedule(OPEN_TIMEOUT_MS, function()
+      if finishedStep then
+        return
+      end
+      local fallbackCont = findOpenContainerByKey(subKey)
+      if fallbackCont then
+        local fCid = fallbackCont:getId()
+        if not beforeCids[fCid] then
+          markTempContainer(fCid, true)
+          destroySilentWindow(fallbackCont)
+          table.insert(openedByUs, fCid)
+        end
+        snapshotContainer(fallbackCont, sub, subKey)
+        completeStep(true, fallbackCont)
+        return
+      end
+      completeStep(false, nil)
+    end)
+  end
+
+  step(1)
+end
+
+local function processWorkerQueue()
+  if busyWorker then
+    if currentTime() - busyStartedAt > WORKER_WATCHDOG_MS then
+      if context.warn then
+        context.warn("Closed bags: worker watchdog reset after timeout.")
+      end
+      cleanupTempContainersNow()
+      busyWorker = false
+      busyStartedAt = 0
+    else
+      return
+    end
+  end
+
+  if #workerQueue == 0 or not isOnline() or not isEnabled() then
+    return
+  end
+
+  local job = table.remove(workerQueue, 1)
+  busyWorker = true
+  busyStartedAt = currentTime()
+  local genAtStart = sessionGen
+
+  local function releaseWorker()
+    if genAtStart == sessionGen then
+      busyWorker = false
+      busyStartedAt = 0
+      safeSchedule(40, processWorkerQueue)
+    end
+  end
+
+  local ok, err = pcall(job, releaseWorker)
+  if not ok then
+    if context.error then
+      context.error("Closed bags: worker exception: " .. tostring(err))
+    end
+    cleanupTempContainersNow()
+    releaseWorker()
+  end
+end
+
+local function enqueueWorker(fn)
+  if not isEnabled() or not isOnline() then
+    return false
+  end
+  if busyWorker and currentTime() - busyStartedAt > WORKER_WATCHDOG_MS then
+    cleanupTempContainersNow()
+    busyWorker = false
+    busyStartedAt = 0
+  end
+  if #workerQueue >= MAX_QUEUE_SIZE then
+    return false
+  end
+  table.insert(workerQueue, fn)
+  if not busyWorker then
+    processWorkerQueue()
+  end
   return true
 end
 
--- Agrupamento automatico (Stacking) entre bags abertas e bags fechadas (completa stacks de 100)
-function context.autoStackClosedBags()
-  if not isEnabled() or busyWorker or not g_game.isOnline() then
+function context.scanClosedContainers(force)
+  if not isEnabled() or not isOnline() then
+    return false
+  end
+  local cache = getCharCache()
+  if not cache then
+    return false
+  end
+  if cache.scanning and not force then
+    return false
+  end
+  local nowMs = currentTime()
+  if not force and cache.lastFullScan > 0 and (nowMs - cache.lastFullScan) < 10000 then
     return false
   end
 
-  local cache = getCharCache()
-  local openSet = getOpenPathKeySet()
+  return enqueueWorker(function(releaseWorker)
+    cache.scanning = true
+    local genAtStart = sessionGen
+    refreshAllOpenMappings()
 
-  -- 1. Procura pilhas incompletas (< 100) em bags abertas
-  local openPartial = {} -- [itemId] = { cont, slot, item, count }
-  for cid, cont in pairs(g_game.getContainers()) do
-    if not tempOpenedIds[cid] then
-      local items = cont:getItems()
-      for idx, it in ipairs(items) do
-        if it and it:isStackable() and it:getCount() < 100 then
-          local iid = it:getId()
-          if openPartial[iid] then
-            -- Dois stacks incompletos ja abertos: agrupa direto!
-            local dst = openPartial[iid]
-            local need = 100 - dst.count
-            local moveCount = math.min(it:getCount(), need)
-            if moveCount > 0 then
-              g_game.move(it, dst.cont:getSlotPosition(dst.slot), moveCount)
-              return true
+    local queuedKeys = {}
+    local dfsStack = {}
+
+    local function pushNode(path, depth)
+      if depth > MAX_SCAN_DEPTH or #dfsStack >= MAX_SCAN_JOBS then
+        return
+      end
+      local key = buildPathKey(path)
+      if key and not queuedKeys[key] then
+        queuedKeys[key] = true
+        table.insert(dfsStack, {
+          path = path,
+          key = key,
+          depth = depth
+        })
+      end
+    end
+
+    -- Collect unopened children from currently open player containers (reverse order so DFS visits 0..N).
+    local openList = getSortedOpenContainers()
+    for _, item in ipairs(openList) do
+      local mappedKey = cache.openPaths[item.cid]
+      local entry = mappedKey and cache.containers[mappedKey]
+      if entry and type(entry.items) == "table" and not isExcludedContainer(item.cont) then
+        local baseDepth = math.max(0, #entry.path - 1)
+        for i = #entry.items, 1, -1 do
+          local it = entry.items[i]
+          if it.isContainer then
+            local childPath = clonePath(entry.path)
+            table.insert(childPath, { type = "slot", slot = it.slot, id = it.id })
+            local childKey = buildPathKey(childPath)
+            if childKey and not findOpenContainerByKey(childKey) then
+              pushNode(childPath, baseDepth + 1)
             end
+          end
+        end
+      end
+    end
+
+    -- Collect unopened inventory backpack slots.
+    local player = g_game.getLocalPlayer()
+    if player then
+      for i = #INV_CONTAINER_SLOTS, 1, -1 do
+        local invSlot = INV_CONTAINER_SLOTS[i]
+        local invItem = player:getInventoryItem(invSlot)
+        if invItem and invItem:isContainer() then
+          local invKey = "inv:" .. tostring(invSlot)
+          if not findOpenContainerByKey(invKey) then
+            pushNode({ { type = "inv", slot = invSlot, id = invItem:getId() } }, 0)
           else
-            openPartial[iid] = { cont = cont, slot = idx - 1, item = it, count = it:getCount() }
+            -- Prune if equipped container ID changed while closed? Already handled when open.
+            local prev = cache.containers[invKey]
+            if prev and prev.itemId ~= invItem:getId() then
+              pruneSubtree(cache, invKey)
+            end
+          end
+        else
+          pruneSubtree(cache, "inv:" .. tostring(invSlot))
+        end
+      end
+    end
+
+    local activeTempStack = {} -- { { cid = number, key = string }, ... } ordered root -> leaf
+    local scannedCount = 0
+
+    local function closeUnneededPrefix(nextKey, onClosed)
+      local neededPrefix = {}
+      if type(nextKey) == "string" then
+        local cur = nextKey
+        while cur do
+          neededPrefix[cur] = true
+          cur = parentKeyOf(cur)
+        end
+      end
+
+      local function popTop()
+        if #activeTempStack == 0 or genAtStart ~= sessionGen or not isOnline() then
+          onClosed()
+          return
+        end
+        local top = activeTempStack[#activeTempStack]
+        if neededPrefix[top.key] then
+          onClosed()
+          return
+        end
+        table.remove(activeTempStack)
+        if G._closedBagsTempIds[top.cid] then
+          local cont = g_game.getContainer(top.cid)
+          markTempContainer(top.cid, false)
+          if cont then
+            destroySilentWindow(cont)
+            cache.openPaths[top.cid] = nil
+            pcall(g_game.close, cont)
+            safeSchedule(CLOSE_DELAY_MS, popTop)
+            return
+          end
+        end
+        popTop()
+      end
+
+      popTop()
+    end
+
+    local function finishScan()
+      closeUnneededPrefix(nil, function()
+        cache.scanning = false
+        cache.lastFullScan = currentTime()
+        refreshActionBarCounts()
+        releaseWorker()
+      end)
+    end
+
+    local function stepScan()
+      if genAtStart ~= sessionGen or not isOnline() or not isEnabled() then
+        finishScan()
+        return
+      end
+      if #dfsStack == 0 or scannedCount >= MAX_SCAN_JOBS then
+        finishScan()
+        return
+      end
+
+      local node = table.remove(dfsStack)
+      scannedCount = scannedCount + 1
+
+      closeUnneededPrefix(node.key, function()
+        if genAtStart ~= sessionGen or not isOnline() or not isEnabled() then
+          finishScan()
+          return
+        end
+
+        openPathSilently(node.path, function(ok, cont, newlyOpened)
+          if type(newlyOpened) == "table" then
+            for _, cid in ipairs(newlyOpened) do
+              local cKey = cache.openPaths[cid]
+              if cKey then
+                table.insert(activeTempStack, { cid = cid, key = cKey })
+              end
+            end
+          end
+
+          if ok and cont then
+            local entry = snapshotContainer(cont, node.path, node.key)
+            if entry and type(entry.items) == "table" and node.depth < MAX_SCAN_DEPTH then
+              for i = #entry.items, 1, -1 do
+                local it = entry.items[i]
+                if it.isContainer then
+                  local childPath = clonePath(node.path)
+                  table.insert(childPath, { type = "slot", slot = it.slot, id = it.id })
+                  local childKey = buildPathKey(childPath)
+                  if childKey and not findOpenContainerByKey(childKey) then
+                    pushNode(childPath, node.depth + 1)
+                  end
+                end
+              end
+            end
+          end
+
+          safeSchedule(STEP_DELAY_MS, stepScan)
+        end)
+      end)
+    end
+
+    stepScan()
+  end)
+end
+
+local function maybeScheduleConsumedRefresh(itemId)
+  if not isEnabled() or not isOnline() or busyWorker then
+    return
+  end
+  if findOpenItem(itemId, nil, true) ~= nil then
+    return
+  end
+  local entry = findCachedEntry(itemId, nil, true)
+  if not entry or not entry.key or not entry.path then
+    return
+  end
+  local nowMs = currentTime()
+  local lastMs = lastConsumedRefresh[entry.key] or 0
+  if nowMs - lastMs < CONSUMED_REFRESH_COOLDOWN_MS then
+    return
+  end
+  if getOpenContainerCount() >= MAX_OPEN_CONTAINERS - 1 then
+    return
+  end
+  lastConsumedRefresh[entry.key] = nowMs
+
+  enqueueWorker(function(releaseWorker)
+    openPathSilently(entry.path, function(ok, cont, openedByUs)
+      if ok and cont then
+        snapshotContainer(cont, entry.path, entry.key)
+        refreshActionBarCounts()
+      end
+      closeContainerIdsList(openedByUs, #openedByUs, releaseWorker)
+    end)
+  end)
+end
+
+local function validateUseTarget(target)
+  if not target then
+    return false
+  end
+  if type(target) == "table" then
+    return target.x ~= nil and target.y ~= nil and target.z ~= nil
+  end
+  if target.isRemoved and target:isRemoved() then
+    return false
+  end
+  if target.isCreature and target:isCreature() and target.isDead and target:isDead() then
+    return false
+  end
+  return true
+end
+
+function context.autoStackClosedBags()
+  if not isEnabled() or not isOnline() or busyWorker then
+    return false
+  end
+  local cache = getCharCache()
+  if not cache then
+    return false
+  end
+  local nowMs = currentTime()
+  if nowMs - lastStackRun < STACK_COOLDOWN_MS then
+    return false
+  end
+  lastStackRun = nowMs
+
+  refreshAllOpenMappings()
+  local openKeySet = buildOpenKeySet(cache)
+
+  -- Index closed partial stackable items (by pure itemId; NEVER include subType=count!).
+  local closedPartials = {}
+  local closedKeys = {}
+  for k in pairs(cache.containers) do
+    if not openKeySet[k] then
+      table.insert(closedKeys, k)
+    end
+  end
+  table.sort(closedKeys)
+
+  for _, key in ipairs(closedKeys) do
+    local entry = cache.containers[key]
+    if entry and not entry.isQuiver and type(entry.path) == "table" and entry.path[1] and entry.path[1].slot == (InventorySlotBackpack or 3) and type(entry.items) == "table" then
+      local excludedName = false
+      for _, pat in ipairs(EXCLUDED_NAME_PATTERNS) do
+        if (entry.lowerName or ""):find(pat, 1, true) then
+          excludedName = true
+          break
+        end
+      end
+      if not excludedName then
+        for _, it in ipairs(entry.items) do
+          if it.stackable and it.count > 0 and it.count < 100 then
+            closedPartials[it.id] = closedPartials[it.id] or {}
+            table.insert(closedPartials[it.id], {
+              entry = entry,
+              slot = it.slot,
+              count = it.count
+            })
           end
         end
       end
     end
   end
 
-  -- 2. Procura se alguma bag fechada tem pilha incompleta do mesmo itemId de uma bag aberta
-  for key, entry in pairs(cache.containers) do
-    if not openSet[key] then
-      for i = 1, #entry.items do
-        local it = entry.items[i]
-        if it.isStackable and it.count < 100 and openPartial[it.id] then
-          local dst = openPartial[it.id]
-          busyWorker = true
-          openPathSilently(entry.rootSlot, entry.path, function(cont, openedByUs)
-            if cont then
-              local srcItem = cont:getItem(it.slot)
-              if not srcItem or srcItem:getId() ~= it.id then
-                srcItem = nil
-                for _, cand in ipairs(cont:getItems()) do
-                  if cand and cand:getId() == it.id and cand:getCount() < 100 then
-                    srcItem = cand
-                    break
+  local openList = getSortedOpenContainers()
+  for _, openItem in ipairs(openList) do
+    local srcCid = openItem.cid
+    local srcCont = openItem.cont
+    local srcKey = cache.openPaths[srcCid]
+    if srcKey and not G._closedBagsTempIds[srcCid] and not isExcludedContainer(srcCont) and not isQuiverContainer(srcCont) then
+      local srcItems = srcCont:getItems() or {}
+      for srcSlotIdx, srcIt in ipairs(srcItems) do
+        if srcIt and srcIt:isStackable() then
+          local iid = srcIt:getId()
+          local srcCnt = srcIt:getCount() or 1
+          if srcCnt > 0 and srcCnt < 100 then
+            -- First stack within other verified open player containers.
+            for _, otherOpen in ipairs(openList) do
+              local dstCid = otherOpen.cid
+              local dstCont = otherOpen.cont
+              local dstKey = cache.openPaths[dstCid]
+              if dstKey and not G._closedBagsTempIds[dstCid] and not isExcludedContainer(dstCont) and not isQuiverContainer(dstCont) then
+                local dstItems = dstCont:getItems() or {}
+                for dstSlotIdx, dstIt in ipairs(dstItems) do
+                  if dstIt and dstIt:getId() == iid and dstIt:isStackable() and not (dstCid == srcCid and dstSlotIdx <= srcSlotIdx) then
+                    local dstCnt = dstIt:getCount() or 1
+                    if dstCnt > 0 and dstCnt < 100 then
+                      local space = 100 - dstCnt
+                      local moveAmt = math.min(srcCnt, space)
+                      if moveAmt > 0 then
+                        local pairKey = srcKey .. ":" .. tostring(srcSlotIdx - 1) .. "|" .. dstKey .. ":" .. tostring(dstSlotIdx - 1)
+                        if (failedStackUntil[pairKey] or 0) <= nowMs then
+                          failedStackUntil[pairKey] = nowMs + STACK_COOLDOWN_MS
+                          local moved = pcall(g_game.move, srcIt, dstCont:getSlotPosition(dstSlotIdx - 1), moveAmt)
+                          return moved
+                        end
+                      end
+                    end
                   end
                 end
               end
-              if srcItem and dst.cont and g_game.getContainer(dst.cont:getId()) then
-                local dstNow = dst.cont:getItem(dst.slot)
-                local curDstCount = (dstNow and dstNow:getId() == it.id) and dstNow:getCount() or dst.count
-                local moveCount = math.min(srcItem:getCount(), math.max(0, 100 - curDstCount))
-                if moveCount > 0 then
-                  g_game.move(srcItem, dst.cont:getSlotPosition(dst.slot), moveCount)
+            end
+
+            -- Next merge open partial stack into matching closed backpack partial stack.
+            local candidates = closedPartials[iid]
+            if candidates then
+              for _, target in ipairs(candidates) do
+                if target.entry.key ~= srcKey and not openKeySet[target.entry.key] then
+                  local pairKey = srcKey .. ":" .. tostring(srcSlotIdx - 1) .. "|" .. target.entry.key .. ":" .. tostring(target.slot)
+                  if (failedStackUntil[pairKey] or 0) <= nowMs then
+                    failedStackUntil[pairKey] = nowMs + STACK_COOLDOWN_MS
+                    return enqueueWorker(function(releaseWorker)
+                      openPathSilently(target.entry.path, function(ok, dstCont, openedByUs)
+                        if ok and dstCont and isOnline() then
+                          local liveSrcCont = g_game.getContainer(srcCid)
+                          local liveDstCont = g_game.getContainer(dstCont:getId())
+                          if liveSrcCont == srcCont and liveDstCont == dstCont then
+                            local srcNow = liveSrcCont:getItem(srcSlotIdx - 1)
+                            local dstNow = liveDstCont:getItem(target.slot)
+                            if srcNow and dstNow and srcNow:getId() == iid and dstNow:getId() == iid and srcNow:isStackable() and dstNow:isStackable() then
+                              local dstCntNow = dstNow:getCount() or 0
+                              local srcCntNow = srcNow:getCount() or 0
+                              if dstCntNow > 0 and dstCntNow < 100 and srcCntNow > 0 then
+                                local moveAmt = math.min(srcCntNow, 100 - dstCntNow)
+                                if moveAmt > 0 then
+                                  pcall(g_game.move, srcNow, liveDstCont:getSlotPosition(target.slot), moveAmt)
+                                end
+                              end
+                            end
+                          end
+                        end
+                        closeContainerIdsList(openedByUs, #openedByUs, function()
+                          refreshActionBarCounts()
+                          releaseWorker()
+                        end)
+                      end)
+                    end)
+                  end
                 end
               end
             end
-            context.schedule(180, function()
-              if cont and g_game.getContainer(cont:getId()) then
-                indexOpenContainer(cont, entry.rootSlot, entry.path)
-              end
-              local rev = {}
-              for k = #openedByUs, 1, -1 do
-                rev[#rev + 1] = openedByUs[k]
-              end
-              closeTempContainers(rev, 1, function()
-                busyWorker = false
-              end)
-            end)
-          end)
-          return true
+          end
         end
       end
     end
   end
-
   return false
 end
 
--- =========================================================================
--- CALLBACKS DO BOT PARA MANTER O CACHE SEMPRE ATUALIZADO
--- =========================================================================
-context.onContainerOpen(function(container, previousContainer)
-  if not container then return end
-  local cItem = container:getContainerItem()
-  local itemId = cItem and cItem:getId() or 0
+local hooksInstalled = false
 
-  -- A container opened from an existing parent window is a manual sub-bag open.
-  -- Never let a pending silent-open request claim it as a bot-owned container.
-  if pendingSilentOpen and pendingSilentOpen.itemId == itemId and not previousContainer then
-    pendingSilentOpen.onOpened(container)
+local function scheduleStackLoop()
+  safeSchedule(STACK_COOLDOWN_MS, function()
+    if isOnline() and isEnabled() then
+      pcall(context.autoStackClosedBags)
+    end
+    scheduleStackLoop()
+  end)
+end
+
+local function installEventHooks()
+  if type(context.onContainerOpen) == "function" then
+    context.onContainerOpen(function(container, previousContainer)
+      if not container then
+        return
+      end
+      local cid = container:getId()
+      if previousContainer == nil and pendingOpenResolver then
+        local claimed = false
+        local ok, res = pcall(pendingOpenResolver, container, previousContainer)
+        if ok and res == true then
+          claimed = true
+        end
+        if claimed then
+          refreshActionBarCounts()
+          return
+        end
+      end
+
+      -- Clear any stale open mapping for this cid before resolving cleanly.
+      local cache = getCharCache()
+      if cache and not G._closedBagsTempIds[cid] then
+        cache.openPaths[cid] = nil
+      end
+      if not G._closedBagsTempIds[cid] and not isExcludedContainer(container) then
+        local entry = snapshotContainer(container)
+        refreshActionBarCounts()
+        if entry and type(entry.items) == "table" and isEnabled() then
+          local charCache = getCharCache()
+          if charCache then
+            for _, it in ipairs(entry.items) do
+              if it.isContainer then
+                local childKey = entry.key .. "/" .. tostring(it.slot)
+                if not charCache.containers[childKey] then
+                  safeSchedule(450, function()
+                    if isOnline() and isEnabled() then
+                      context.scanClosedContainers(false)
+                    end
+                  end)
+                  break
+                end
+              end
+            end
+          end
+        end
+      end
+    end)
+  end
+
+  if type(context.onContainerClose) == "function" then
+    context.onContainerClose(function(container)
+      if not container then
+        return
+      end
+      local cid = container:getId()
+      markTempContainer(cid, false)
+      local cache = getCharCache()
+      if cache then
+        cache.openPaths[cid] = nil
+      end
+      refreshActionBarCounts()
+    end)
+  end
+
+  local function onOpenContainerMutated(container)
+    if not container or isExcludedContainer(container) then
+      return
+    end
+    if G._closedBagsTempIds[container:getId()] then
+      return
+    end
+    snapshotContainer(container)
+    refreshActionBarCounts()
+  end
+
+  if type(context.onAddItem) == "function" then
+    context.onAddItem(function(container)
+      onOpenContainerMutated(container)
+    end)
+  end
+
+  if type(context.onRemoveItem) == "function" then
+    context.onRemoveItem(function(container)
+      onOpenContainerMutated(container)
+    end)
+  end
+
+  if type(context.onContainerUpdateItem) == "function" then
+    context.onContainerUpdateItem(function(container)
+      onOpenContainerMutated(container)
+    end)
+  end
+
+  if type(context.onPlayerInventoryChange) == "function" then
+    context.onPlayerInventoryChange(function(slot, item)
+      if not isValidInventoryContainerSlot(slot) then
+        return
+      end
+      local cache = getCharCache()
+      if not cache then
+        return
+      end
+      local key = "inv:" .. tostring(slot)
+      local prev = cache.containers[key]
+      if not item or not item:isContainer() then
+        pruneSubtree(cache, key)
+        refreshActionBarCounts()
+        return
+      end
+      if prev and prev.itemId ~= item:getId() then
+        pruneSubtree(cache, key)
+        refreshActionBarCounts()
+      end
+      if isEnabled() and not findOpenContainerByKey(key) then
+        safeSchedule(250, function()
+          context.scanClosedContainers(true)
+        end)
+      end
+    end)
+  end
+end
+
+function context._installClosedBagsHooks()
+  if hooksInstalled then
     return
   end
+  hooksInstalled = true
 
-  indexOpenContainer(container)
-end)
-
-context.onContainerClose(function(container)
-  if not container then return end
-  local cid = container:getId()
-  local cache = getCharCache()
-  -- Mantem cache.containers[key] preservado para consultas enquanto fechada!
-  cache.openPaths[cid] = nil
-  tempOpenedIds[cid] = nil
-end)
-
-context.onAddItem(function(container, slot, item)
-  if container and not tempOpenedIds[container:getId()] then
-    indexOpenContainer(container)
-  end
-end)
-
-context.onRemoveItem(function(container, slot, item)
-  if container and not tempOpenedIds[container:getId()] then
-    indexOpenContainer(container)
-  end
-end)
-
--- =========================================================================
--- INSTALACAO DOS HOOKS NAS FUNCOES NATIVAS (APOS CARREGAR SCRIPTS DO CONFIG)
--- =========================================================================
-function context._installClosedBagsHooks()
   local origFindItem = context.findItem
+  local origHasItem = context.hasItem
   local origUse = context.use
   local origUseWith = context.useWith or context.usewith
   local origItemAmount = context.itemAmount
-
-  context.itemAmount = function(id, subType)
-    local baseCount = 0
-    if type(origItemAmount) == 'function' then
-      baseCount = origItemAmount(id, subType) or 0
-    elseif context.player and context.player.getItemsCount then
-      baseCount = context.player:getItemsCount(id) or 0
-    end
-    if not isEnabled() then
-      return baseCount
-    end
-    return baseCount + countInClosedCache(id, subType)
-  end
+  local origMoveToSlot = context.moveToSlot
 
   context.findItem = function(itemId, subType)
-    local found = origFindItem and origFindItem(itemId, subType) or g_game.findItemInContainers(itemId, subType or -1)
+    if type(itemId) ~= "number" or itemId < 100 or not isOnline() then
+      return nil
+    end
+    local found = findOpenItem(itemId, subType, true)
     if found then
       return found
     end
-    if isEnabled() and type(itemId) == 'number' then
-      local entry = findInClosedCache(itemId, subType)
-      if entry and not busyWorker then
-        local now = g_clock.millis()
-        if (lastItemActionTime[itemId] or 0) + USE_COOLDOWN_MS <= now then
-          lastItemActionTime[itemId] = now
-          -- Deixa o caminho pronto em background se algum script buscar o item repetidamente
-          busyWorker = true
-          openPathSilently(entry.rootSlot, entry.path, function(_, openedByUs)
-            context.schedule(900, function()
-              local rev = {}
-              for i = #openedByUs, 1, -1 do
-                rev[#rev + 1] = openedByUs[i]
-              end
-              closeTempContainers(rev, 1, function()
-                busyWorker = false
-              end)
-            end)
-          end)
-        end
+    if origFindItem then
+      local ok, res = pcall(origFindItem, itemId, subType)
+      if ok and res then
+        return res
       end
     end
     return nil
   end
 
-  context.use = function(thing, subtype)
-    if type(thing) == 'number' and isEnabled() then
-      local visible = g_game.findItemInContainers(thing, subtype or -1)
-      if not visible then
-        if useFromClosedBag(thing, nil, subtype) then
-          return true
+  context.hasItem = function(itemId, subType)
+    if type(itemId) ~= "number" or itemId < 100 or not isOnline() then
+      return false
+    end
+    if context.findItem(itemId, subType) ~= nil then
+      return true
+    end
+    if isEnabled() and countClosedCacheOnly(itemId, subType) > 0 then
+      return true
+    end
+    if origHasItem then
+      local ok, res = pcall(origHasItem, itemId, subType)
+      if ok then
+        return res == true
+      end
+    end
+    return false
+  end
+
+  context.itemAmount = function(itemId, subType)
+    if type(itemId) ~= "number" or itemId < 100 or not isOnline() then
+      return 0
+    end
+    local total = 0
+    local player = g_game.getLocalPlayer()
+    if player then
+      local firstSlot = InventorySlotFirst or 1
+      local lastSlot = InventorySlotLast or InventorySlotAmmo or 10
+      for slot = firstSlot, lastSlot do
+        local eq = player:getInventoryItem(slot)
+        if eq and eq:getId() == itemId and (subType == nil or subType == -1 or eq:getSubType() == subType) then
+          total = total + (eq:getCount() or 1)
         end
       end
     end
-    return origUse(thing, subtype)
+    for _, entry in ipairs(getSortedOpenContainers()) do
+      if not isExcludedContainer(entry.cont) then
+        local items = entry.cont:getItems() or {}
+        for _, it in ipairs(items) do
+          if it and it:getId() == itemId and (subType == nil or subType == -1 or it:getSubType() == subType) then
+            total = total + (it:getCount() or 1)
+          end
+        end
+      end
+    end
+    if total == 0 and origItemAmount and not isEnabled() then
+      local ok, res = pcall(origItemAmount, itemId, subType)
+      if ok and type(res) == "number" then
+        total = res
+      end
+    end
+    if isEnabled() then
+      total = total + countClosedCacheOnly(itemId, subType)
+    end
+    return total
+  end
+
+  context.use = function(thing, subtype)
+    if not thing or not isOnline() then
+      return false
+    end
+    if type(thing) ~= "number" then
+      if origUse then
+        local ok, res = pcall(origUse, thing, subtype)
+        if ok then return res end
+        return false
+      end
+      return pcall(g_game.use, thing)
+    end
+    if thing < 100 then
+      return false
+    end
+
+    local openItem = findOpenItem(thing, subtype, true)
+    if openItem then
+      if origUse then
+        local ok, res = pcall(origUse, thing, subtype)
+        if ok then return res end
+        return false
+      end
+      return pcall(g_game.useInventoryItem, thing, subtype)
+    end
+
+    -- OTX 3.7 / protocol >= 780 natively searches all closed sub-bags in C++ in 0ms.
+    local ver = g_game.getClientVersion and g_game.getClientVersion() or 1098
+    if ver >= 780 then
+      local ok = pcall(g_game.useInventoryItem, thing, subtype)
+      if ok and isEnabled() then
+        maybeScheduleConsumedRefresh(thing)
+      end
+      return ok
+    end
+
+    if not isEnabled() then
+      if origUse then
+        local ok, res = pcall(origUse, thing, subtype)
+        if ok then return res end
+      end
+      return false
+    end
+
+    local entry = findCachedEntry(thing, subtype, true)
+    if not entry then
+      return false
+    end
+    return enqueueWorker(function(releaseWorker)
+      openPathSilently(entry.path, function(ok, cont, openedByUs)
+        if ok and cont and isOnline() then
+          local found = findItemInOpenContainer(cont, thing, subtype)
+          if found then
+            pcall(g_game.use, found)
+            snapshotContainer(cont, entry.path, entry.key)
+          end
+        end
+        closeContainerIdsList(openedByUs, #openedByUs, function()
+          refreshActionBarCounts()
+          releaseWorker()
+        end)
+      end)
+    end)
   end
 
   context.useWith = function(thing, target, subtype)
-    if type(thing) == 'number' and isEnabled() then
-      local visible = g_game.findItemInContainers(thing, subtype or -1)
-      if not visible then
-        if useFromClosedBag(thing, target, subtype) then
-          return true
-        end
-      end
+    if not thing or not isOnline() or not validateUseTarget(target) then
+      return false
     end
-    return origUseWith(thing, target, subtype)
+    if type(thing) ~= "number" then
+      if origUseWith then
+        local ok, res = pcall(origUseWith, thing, target, subtype)
+        if ok then return res end
+        return false
+      end
+      return pcall(g_game.useWith, thing, target, subtype)
+    end
+    if thing < 100 then
+      return false
+    end
+
+    local openItem = findOpenItem(thing, subtype, true)
+    if openItem then
+      if origUseWith then
+        local ok, res = pcall(origUseWith, thing, target, subtype)
+        if ok then return res end
+        return false
+      end
+      return pcall(g_game.useInventoryItemWith, thing, target, subtype)
+    end
+
+    -- OTX 3.7 / protocol >= 780 natively searches all closed sub-bags in C++ in 0ms.
+    local ver = g_game.getClientVersion and g_game.getClientVersion() or 1098
+    if ver >= 780 then
+      local ok = pcall(g_game.useInventoryItemWith, thing, target, subtype)
+      if ok and isEnabled() then
+        maybeScheduleConsumedRefresh(thing)
+      end
+      return ok
+    end
+
+    if not isEnabled() then
+      if origUseWith then
+        local ok, res = pcall(origUseWith, thing, target, subtype)
+        if ok then return res end
+      end
+      return false
+    end
+
+    local entry = findCachedEntry(thing, subtype, true)
+    if not entry then
+      return false
+    end
+    return enqueueWorker(function(releaseWorker)
+      openPathSilently(entry.path, function(ok, cont, openedByUs)
+        if ok and cont and isOnline() and validateUseTarget(target) then
+          local found = findItemInOpenContainer(cont, thing, subtype)
+          if found then
+            pcall(g_game.useWith, found, target, subtype)
+            snapshotContainer(cont, entry.path, entry.key)
+          end
+        end
+        closeContainerIdsList(openedByUs, #openedByUs, function()
+          refreshActionBarCounts()
+          releaseWorker()
+        end)
+      end)
+    end)
   end
   context.usewith = context.useWith
 
-  -- Agenda varredura inicial silenciosa apos restauracao do layout
-  local function tryInitialScan()
-    if not g_game.isOnline() then return end
-    if modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() then
-      context.schedule(600, tryInitialScan)
-      return
+  context.moveToSlot = function(itemOrId, slot, count)
+    if not itemOrId or not slot or not isOnline() then
+      return false
     end
-    if isEnabled() then
+    if type(itemOrId) ~= "number" then
+      if origMoveToSlot then
+        local ok, res = pcall(origMoveToSlot, itemOrId, slot, count)
+        return ok and res
+      end
+      local mvCount = count or (itemOrId.getCount and itemOrId:getCount() or 1)
+      return pcall(g_game.move, itemOrId, { x = 65535, y = slot, z = 0 }, mvCount)
+    end
+
+    local itemId = itemOrId
+    if itemId < 100 then
+      return false
+    end
+
+    local player = g_game.getLocalPlayer()
+    local existingSlotItem = player and player:getInventoryItem(slot)
+    if existingSlotItem and existingSlotItem:getId() == itemId and not existingSlotItem:isStackable() then
+      return false
+    end
+
+    local openItem = findOpenItem(itemId, nil, true)
+    if openItem then
+      local mvCount = count or (openItem:getCount() or 1)
+      return pcall(g_game.move, openItem, { x = 65535, y = slot, z = 0 }, mvCount)
+    end
+
+    if not isEnabled() then
+      if origMoveToSlot then
+        local ok, res = pcall(origMoveToSlot, itemId, slot, count)
+        return ok and res
+      end
+      return false
+    end
+
+    local moveKey = tostring(itemId) .. ":" .. tostring(slot)
+    local nowMs = currentTime()
+    if (pendingMoves[moveKey] or 0) > nowMs then
+      return false
+    end
+
+    local entry = findCachedEntry(itemId, nil, true)
+    if not entry then
+      return false
+    end
+
+    pendingMoves[moveKey] = nowMs + 1500
+    return enqueueWorker(function(releaseWorker)
+      openPathSilently(entry.path, function(ok, cont, openedByUs)
+        if ok and cont and isOnline() then
+          local livePlayer = g_game.getLocalPlayer()
+          local curSlotItem = livePlayer and livePlayer:getInventoryItem(slot)
+          local targetItem = findItemInOpenContainer(cont, itemId)
+          if targetItem then
+            local alreadyEquipped = curSlotItem and curSlotItem:getId() == itemId and not targetItem:isStackable()
+            if not alreadyEquipped then
+              local mvCount = count or (targetItem:getCount() or 1)
+              pcall(g_game.move, targetItem, { x = 65535, y = slot, z = 0 }, mvCount)
+              snapshotContainer(cont, entry.path, entry.key)
+            end
+          end
+        end
+        pendingMoves[moveKey] = nil
+        closeContainerIdsList(openedByUs, #openedByUs, function()
+          refreshActionBarCounts()
+          releaseWorker()
+        end)
+      end)
+    end)
+  end
+
+  installEventHooks()
+
+  local initKey = getCharName()
+  if initKey == "" then
+    initKey = "_default"
+  end
+  if G._closedBagsEnabled[initKey] == nil then
+    G._closedBagsEnabled[initKey] = isEnabled()
+  end
+
+  safeSchedule(650, function()
+    if isOnline() and isEnabled() then
+      refreshAllOpenMappings()
       context.scanClosedContainers(false)
     end
-  end
-  context.schedule(2400, tryInitialScan)
+  end)
 
-  -- Rotina leve periodica de empilhamento (auto-stack em bags abertas e fechadas)
-  local function stackLoop()
-    if not g_game.isOnline() then
-      busyWorker = false
-      pendingSilentOpen = nil
-      tempOpenedIds = {}
-    elseif isEnabled() and not busyWorker then
-      pcall(context.autoStackClosedBags)
-    end
-    context.schedule(STACK_INTERVAL_MS, stackLoop)
-  end
-  context.schedule(6000, stackLoop)
+  scheduleStackLoop()
 end

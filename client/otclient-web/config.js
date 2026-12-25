@@ -3,5 +3,7 @@ window.OTSERVER_WEB_CONFIG = {
   host: window.location.hostname || "127.0.0.1",
   loginPort: 7171,
   clientVersion: 1100,
-  gameVersion: "14.12"
+  gameVersion: "14.12",
+  clientAppVersion: "1.2.17",
+  clientAppVersionCode: 10217
 };

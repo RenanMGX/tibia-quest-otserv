@@ -104,6 +104,9 @@ function terminate()
 end
 
 function clear()
+  if G and G._closedBagsCleanup then
+    pcall(G._closedBagsCleanup)
+  end
   botExecutor = nil
   removeEvent(checkEvent)
 
@@ -290,6 +293,9 @@ function toggle()
   else
     botWindow:open()
     if botButton and not botButton:isDestroyed() then botButton:setOn(true) end
+    if modules.game_interface and modules.game_interface.checkAndOpenLeftPanel then
+      pcall(modules.game_interface.checkAndOpenLeftPanel)
+    end
   end
 end
 
@@ -319,6 +325,13 @@ function setClosedBagsEnabled(enabled)
   g_settings.setNode('game_bot_closed_bags', node)
   g_settings.save()
   syncClosedBagsFlag(key)
+  if not closedBagsEnabled then
+    if G and G._closedBagsCleanup then
+      pcall(G._closedBagsCleanup)
+    end
+  elseif g_game.isOnline() and G and G._closedBagsTriggerScan then
+    pcall(G._closedBagsTriggerScan)
+  end
 end
 
 local function loadClosedBagsSetting()
@@ -340,6 +353,9 @@ end
 
 function online()
   loadClosedBagsSetting()
+  if botWindow and botWindow.setupOnStart then
+    pcall(function() botWindow:setupOnStart() end)
+  end
   if botButton and not botButton:isDestroyed() then botButton:show() end
   if not modules.client_profiles.ChangedProfile then
     scheduleEvent(refresh, 20)
@@ -573,8 +589,7 @@ function initCallbacks()
     onImbuementWindow = botImbuementWindow,
     onModalDialog = botModalDialog,
     onAttackingCreatureChange = botAttackingCreatureChange,
-    onAddItem = botContainerAddItem,
-    onRemoveItem = botContainerRemoveItem,
+    onEditText = botGameEditText,
     onGameEditText = botGameEditText,
     onSpellCooldown = botSpellCooldown,
     onSpellGroupCooldown = botGroupSpellCooldown
@@ -639,6 +654,7 @@ function terminateCallbacks()
     onImbuementWindow = botImbuementWindow,
     onModalDialog = botModalDialog,
     onAttackingCreatureChange = botAttackingCreatureChange,
+    onEditText = botGameEditText,
     onGameEditText = botGameEditText,
     onSpellCooldown = botSpellCooldown,
     onSpellGroupCooldown = botGroupSpellCooldown
