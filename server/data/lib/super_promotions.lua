@@ -1385,14 +1385,14 @@ end
 
 
 SuperPromotions.OUTFIT_REWARDS = {
-	[11] = { outfitName = "Solar Pyromancer",    storage = 55001, male = 1229, female = 1230, colors = { lookHead = 79,  lookBody = 94,  lookLegs = 78,  lookFeet = 94  } },
-	[12] = { outfitName = "Abyssal Weaver",      storage = 55002, male = 1231, female = 1232, colors = { lookHead = 90,  lookBody = 114, lookLegs = 89,  lookFeet = 88  } },
-	[13] = { outfitName = "Symbiotic Archdruid", storage = 55003, male = 1233, female = 1234, colors = { lookHead = 19,  lookBody = 63,  lookLegs = 82,  lookFeet = 101 } },
-	[14] = { outfitName = "Cryogenic Sovereign", storage = 55004, male = 1235, female = 1236, colors = { lookHead = 0,   lookBody = 86,  lookLegs = 85,  lookFeet = 19  } },
-	[15] = { outfitName = "Seraphic Inquisitor", storage = 55005, male = 1237, female = 1238, colors = { lookHead = 79,  lookBody = 0,   lookLegs = 79,  lookFeet = 78  } },
-	[16] = { outfitName = "Bastion Sentinel",    storage = 55006, male = 1239, female = 1240, colors = { lookHead = 57,  lookBody = 77,  lookLegs = 114, lookFeet = 76  } },
-	[17] = { outfitName = "Crimson Executioner", storage = 55007, male = 1241, female = 1242, colors = { lookHead = 94,  lookBody = 113, lookLegs = 114, lookFeet = 94  } },
-	[18] = { outfitName = "Aegis Crusader",      storage = 55008, male = 1243, female = 1244, colors = { lookHead = 79,  lookBody = 0,   lookLegs = 76,  lookFeet = 78  } },
+	[11] = { outfitName = "Inferno Sorcerer",    storage = 55001, male = 1229, female = 1230, colors = { lookHead = 114, lookBody = 94,  lookLegs = 78,  lookFeet = 77  } },
+	[12] = { outfitName = "Void Sorcerer",       storage = 55002, male = 1231, female = 1232, colors = { lookHead = 90,  lookBody = 114, lookLegs = 89,  lookFeet = 88  } },
+	[13] = { outfitName = "Terra Druid",         storage = 55003, male = 1233, female = 1234, colors = { lookHead = 19,  lookBody = 63,  lookLegs = 82,  lookFeet = 101 } },
+	[14] = { outfitName = "Frost Druid",         storage = 55004, male = 1235, female = 1236, colors = { lookHead = 0,   lookBody = 86,  lookLegs = 85,  lookFeet = 19  } },
+	[15] = { outfitName = "Holy Paladin",        storage = 55005, male = 1237, female = 1238, colors = { lookHead = 79,  lookBody = 0,   lookLegs = 79,  lookFeet = 78  } },
+	[16] = { outfitName = "Iron Paladin",        storage = 55006, male = 1239, female = 1240, colors = { lookHead = 19,  lookBody = 78,  lookLegs = 0,   lookFeet = 77  } },
+	[17] = { outfitName = "Blood Knight",        storage = 55007, male = 1241, female = 1242, colors = { lookHead = 132, lookBody = 113, lookLegs = 94,  lookFeet = 114 } },
+	[18] = { outfitName = "Templar Knight",      storage = 55008, male = 1243, female = 1244, colors = { lookHead = 78,  lookBody = 0,   lookLegs = 76,  lookFeet = 77  } },
 }
 
 function SuperPromotions.grantSuperOutfit(player, vocId, equipNow)
