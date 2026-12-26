@@ -265,6 +265,14 @@ $main_content .= '
 .ha-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: linear-gradient(to bottom, #7b614b, #543e2d); border: 1px solid #3d2405; border-radius: 3px; color: #ffe08a !important; font-weight: bold; font-size: 11px; text-decoration: none !important; white-space: nowrap; }
 .ha-back-btn:hover { filter: brightness(1.12); }
 
+.ha-lore-card { background: linear-gradient(135deg, #3b2514 0%, #4e311a 60%, #2d1b0e 100%); border: 1px solid #8c6239; border-radius: 4px; padding: 11px 12px; margin-top: 10px; color: #f4e6cc; box-shadow: 0 2px 6px rgba(45, 27, 14, 0.18); }
+.ha-lore-head { font-size: 12.5px; font-weight: bold; color: #ffe299; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.ha-lore-sub { font-size: 10.5px; font-weight: normal; color: #e6cfa7; }
+.ha-lore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ha-lore-pillar { background: rgba(25, 16, 9, 0.55); border: 1px solid rgba(200, 155, 84, 0.4); border-left: 3px solid #d4a44a; border-radius: 3px; padding: 7px 9px; font-size: 11px; line-height: 1.45; color: #ead9b8; }
+.ha-lore-pillar b { color: #ffe299; }
+.ha-lore-pillar-title { font-weight: bold; color: #ffd56b; font-size: 11.5px; margin-bottom: 3px; }
+
 .ha-filters { background: #f1e0c6; border: 1px solid #9e8462; border-radius: 3px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
 .ha-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ha-filter-lbl { font-weight: bold; font-size: 11px; color: #5a2800; min-width: 85px; }
@@ -300,6 +308,7 @@ $main_content .= '
 
 @media screen and (max-width: 1020px) {
 	.ha-grid { grid-template-columns: repeat(2, 1fr); }
+	.ha-lore-grid { grid-template-columns: 1fr; }
 }
 @media screen and (max-width: 660px) {
 	.ha-grid { grid-template-columns: 1fr; }
@@ -322,7 +331,7 @@ if($isAdminView)
 							<span>Catálogo Completo de Poderes Ocultos</span>
 							<span class="ha-admin-badge">Modo Admin</span>
 						</div>
-						Visualizando integralmente os <b>' . count($affinityItems) . ' equipamentos</b> e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> das 8 Super Classes.';
+						Visualizando integralmente os <b>' . count($affinityItems) . ' equipamentos</b> cujas forjas preservam potencial adormecido e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> extraíveis pela maestria das 8 Super Classes.';
 }
 elseif($viewerAccountId > 0)
 {
@@ -331,19 +340,39 @@ elseif($viewerAccountId > 0)
 							<span>Codex de Afinidades da Sua Conta</span>
 							<span class="ha-codex-badge">' . $discoveredPairsCount . ' / ' . $totalCatalogPairs . ' reveladas (' . $discoveryPct . '%)</span>
 						</div>
-						Abaixo estão os <b>' . count($affinityItems) . ' equipamentos</b> com poder oculto. Ao dar <b>Look</b> in-game com sua Super Classe, o poder fica gravado permanentemente no Codex da sua conta!';
+						Abaixo estão os <b>' . count($affinityItems) . ' equipamentos</b> que guardam potencial adormecido em sua forja. Ao dar <b>Look</b> in-game com sua Super Classe, você extrai e grava essa ressonância permanentemente no Codex da sua conta!';
 }
 else
 {
 	$main_content .= '
-						<div class="ha-intro-title">Descubra quais itens reagem à sua Super Classe</div>
-						Abaixo estão listados os <b>' . count($affinityItems) . ' equipamentos</b> que possuem um poder secreto adormecido.<br>
-						<b style="color:#7a1c1c;">Sem Spoilers:</b> <a href="?subtopic=accountmanagement">Faça login</a> ou dê <b>Look</b> no item in-game após ascender para revelar e consultar seus poderes descobertos no Codex.';
+						<div class="ha-intro-title">Descubra o potencial adormecido que sua Super Classe pode extrair</div>
+						Abaixo estão listados os <b>' . count($affinityItems) . ' equipamentos</b> que preservam uma essência adormecida em sua forja &mdash; despertável apenas pela maestria de uma Super Classe compatível.<br>
+						<b style="color:#7a1c1c;">Sem Spoilers:</b> <a href="?subtopic=accountmanagement">Faça login</a> ou dê <b>Look</b> no item in-game após ascender para extrair e consultar os poderes descobertos no Codex.';
 }
 
 $main_content .= '
 					</div>
 					<a href="?subtopic=super_promotions" class="ha-back-btn">&larr; Voltar para Super Promoções</a>
+				</div>
+				<div class="ha-lore-card">
+					<div class="ha-lore-head">
+						<span>Crônica da Ressonância &mdash; A Habilidade de Extrair Potencial Adormecido</span>
+						<span class="ha-lore-sub">Maestria exclusiva de quem ascendeu ao Nível 400+</span>
+					</div>
+					<div class="ha-lore-grid">
+						<div class="ha-lore-pillar">
+							<div class="ha-lore-pillar-title">1. Potencial Adormecido na Forja</div>
+							Diversas armas e relíquias antigas guardam uma essência latente selada sob o aço ou o cristal. Combatentes das vocações tradicionais aproveitam apenas sua força física ou mágica superficial.
+						</div>
+						<div class="ha-lore-pillar">
+							<div class="ha-lore-pillar-title">2. Fruto da Maestria da Super Classe</div>
+							O Poder Oculto não é um bônus aleatório do item: ele nasce da <b>habilidade de ressonância</b> da Super Classe em despertar e canalizar o que estava adormecido na peça — inacessível às classes comuns.
+						</div>
+						<div class="ha-lore-pillar">
+							<div class="ha-lore-pillar-title">3. Relíquias Clássicas vs. Nível 400+</div>
+							Peças históricas forjadas <b>abaixo do patamar de nível 400</b> (até o grau de nível 300) ainda retêm ecos despertáveis. Já artefatos primordiais de <b>nível 400+</b> (<i>Soul</i>, <i>Primal</i> e <i>Sanguine</i>) manifestam todo o seu poder bruto na superfície.
+						</div>
+					</div>
 				</div>
 				<br>
 				<div class="ha-filters">
@@ -486,14 +515,14 @@ foreach($affinityItems as $item)
 		if(count($revealedClasses) === 0)
 		{
 			$mysteryMsg = $viewerAccountId > 0
-				? 'Poder oculto secreto — revele in-game no <b>Look</b> após ascender.'
-				: 'Poder oculto secreto — <a href="?subtopic=accountmanagement">faça login</a> ou revele in-game no <b>Look</b> após ascender.';
+				? 'Potencial adormecido secreto — dê <b>Look</b> in-game com uma Super Classe compatível para extraí-lo.'
+				: 'Potencial adormecido secreto — <a href="?subtopic=accountmanagement">faça login</a> ou dê <b>Look</b> in-game após ascender para extraí-lo.';
 		}
 		else
 		{
 			$mysteryMsg = $hiddenClassesCount === 1
-				? '+1 poder de outra Super Classe ainda oculto — revele in-game no <b>Look</b>.'
-				: '+' . $hiddenClassesCount . ' poderes de outras Super Classes ainda ocultos — revele in-game no <b>Look</b>.';
+				? '+1 extração de outra Super Classe ainda adormecida — revele no <b>Look</b> in-game.'
+				: '+' . $hiddenClassesCount . ' extrações de outras Super Classes ainda adormecidas — revele no <b>Look</b> in-game.';
 		}
 		$main_content .= '
 							<div class="ha-mystery-note">' . $mysteryMsg . '</div>';

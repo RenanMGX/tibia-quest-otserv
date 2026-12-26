@@ -63,6 +63,7 @@ $lineages = array(
 				'auraName' => 'Aura Solar Incandescente (Anel de Brasas & Chamas)',
 				'artAlt' => 'Concept art do Inferno Sorcerer conjurando plasma e chamas',
 				'summary' => 'Piromante supremo que gera cargas de Calor Arcano (0–5), encadeia Plasma Fogo+Energy com Blazing Tether e detona Thermal Rupture em área.',
+				'extractionLore' => 'Sua chama solar superaquece a têmpera adormecida de varinhas, tomos e relíquias clássicas, extraindo poder ígneo e crítico onde magos comuns só veem brasas frias.',
 				'stats' => array(
 					'Dano Burst' => 95,
 					'Sobrevivência' => 54,
@@ -95,6 +96,7 @@ $lineages = array(
 				'auraName' => 'Aura do Horizonte de Eventos (Vórtice Violeta Orbital)',
 				'artAlt' => 'Concept art do Void Sorcerer conjurando singularidade',
 				'summary' => 'Tecelão dimensional que alterna magias Death e Energy (Ressonância), atrai inimigos ao vórtice, salta pelo espaço com Void Step e sustenta seu Mana Shield.',
+				'extractionLore' => 'Afinado às fendas entre Death e Energy, lê as fraturas invisíveis de equipamentos antigos para extrair sifão, proteção de mana e ressonância sombria.',
 				'stats' => array(
 					'Dano Burst' => 86,
 					'Sobrevivência' => 84,
@@ -139,6 +141,7 @@ $lineages = array(
 				'auraName' => 'Aura Simbiótica de Gaia (Folhas Esmeralda & Pólen)',
 				'artAlt' => 'Concept art do Terra Druid com cajado de esmeralda',
 				'summary' => 'Portador da semente da Árvore-Mundo: planta Brotos de Gaia pulsantes (8s), purifica debuffs em grupo e corrói imunidades a Terra com Esporos.',
+				'extractionLore' => 'Pela simbiose com Gaia, desperta a seiva primordial selada em cajados e vestes clássicas, extraindo vigor, cura amplificada e esporos corrosivos.',
 				'stats' => array(
 					'Dano Burst' => 78,
 					'Sobrevivência' => 86,
@@ -171,6 +174,7 @@ $lineages = array(
 				'auraName' => 'Aura Permafrost (Cristais Hexagonais Ciano)',
 				'artAlt' => 'Concept art do Frost Druid conjurando estilhaços glaciais',
 				'summary' => 'Especialista ofensivo de Gelo que acumula Cristalização (1–3), defende-se com Espelho Permafrost reativo e estilhaça presas em dano Físico Cinético.',
+				'extractionLore' => 'Cristaliza a essência latente de relíquias antigas sob frio absoluto, extraindo velocidade, foco glacial e estilhaços inacessíveis a druidas tradicionais.',
 				'stats' => array(
 					'Dano Burst' => 92,
 					'Sobrevivência' => 68,
@@ -215,6 +219,7 @@ $lineages = array(
 				'auraName' => 'Aura Seráfica Dourada (Estrelas Ascendentes)',
 				'artAlt' => 'Concept art do Holy Paladin disparando flecha radiante',
 				'summary' => 'Atirador sagrado com escala híbrida real (Distance + Ataque de Arma/Munição + ML), Selos Seráficos (1–3) e Aljava Celestial com penetração de armadura.',
+				'extractionLore' => 'Com fé e precisão híbrida, extrai centelhas sagradas adormecidas em arcos, armaduras e amuletos clássicos para potencializar selos e golpes radiantes.',
 				'stats' => array(
 					'Dano Burst' => 94,
 					'Sobrevivência' => 68,
@@ -247,6 +252,7 @@ $lineages = array(
 				'auraName' => 'Aura Octagonal do Bastião (Runas Aço & Bronze)',
 				'artAlt' => 'Concept art do Iron Paladin em postura defensiva',
 				'summary' => 'Sentinela off-tank de box com armamento adaptativo (funciona com Arco, Besta ou Escudo+Lança/Arma 1H), puxão 2x2 e Cargas de Bastião (0–4) para o Canhão.',
+				'extractionLore' => 'Sua disciplina de cerco desperta a têmpera oculta de escudos, lanças e peças pesadas, extraindo mitigação, firmeza e sustento que permaneciam selados.',
 				'stats' => array(
 					'Dano Burst' => 82,
 					'Sobrevivência' => 94,
@@ -290,6 +296,7 @@ $lineages = array(
 				'auraName' => 'Aura Carmesim Sanguinária (Fendas Espirais)',
 				'artAlt' => 'Concept art do Blood Knight desferindo golpe carmesim',
 				'summary' => 'Carrasco de alto risco que puxa inimigos à distância com Correntes de Sangue, sacrifica frações de HP e estoura sangramentos e alvos abaixo de 40% HP.',
+				'extractionLore' => 'Canaliza a própria fúria carmesim contra a forja de armas e armaduras clássicas, extraindo letalidade, execução e drenagem vital seladas ao aço comum.',
 				'stats' => array(
 					'Dano Burst' => 96,
 					'Sobrevivência' => 70,
@@ -321,6 +328,7 @@ $lineages = array(
 				'auraName' => 'Aura Santuário Templária (Anel Branco-Dourado & Cruzes)',
 				'artAlt' => 'Concept art do Templar Knight com escudo dourado e martelo sacro',
 				'summary' => 'Muralha suprema de grupo que lê a arma equipada em qualquer mão, acumula Fervor Templário (0–5) para amplificar Justiciar Hammer e projeta barreiras aliadas.',
+				'extractionLore' => 'Pelo juramento da Égide, extrai a aura protetora adormecida em lâminas, elmos e escudos históricos, convertendo sua têmpera em fervor, reflexão e amparo.',
 				'stats' => array(
 					'Dano Burst' => 72,
 					'Sobrevivência' => 100,
@@ -1007,6 +1015,25 @@ $main_content .= '
 	color: #163a59;
 	margin-top: 6px;
 }
+.sp-lore-intro {
+	background: #fbf2e3;
+	border: 1px solid #c3a47c;
+	border-left: 4px solid #b78916;
+	border-radius: 5px;
+	padding: 8px 11px;
+	margin-bottom: 10px;
+	font-size: 11.5px;
+	color: #4a2d13;
+}
+.sp-lore {
+	background: #f5e6c8;
+	border: 1px solid #caa46a;
+	border-left: 4px solid #9a6b06;
+	border-radius: 4px;
+	padding: 6px 9px;
+	font-size: 11px;
+	color: #3d2814;
+}
 .sp-outfit-aura-box {
 	display: flex;
 	align-items: center;
@@ -1064,7 +1091,7 @@ $main_content .= '
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
 				<h2>Super Promoções &mdash; Os Oito Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>53 novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e <b>centenas de itens com Afinidade Oculta</b> (549 ressonâncias únicas alinhadas ao novo kit de cada Super Classe).</p>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>53 novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e a <b>maestria de extrair o potencial adormecido em equipamentos clássicos</b> (549 ressonâncias únicas alinhadas ao novo kit de cada Super Classe).</p>
 			</div>
 			<div class="sp-hero-strip" aria-label="Prévia das 8 Super Classes">';
 
@@ -1110,6 +1137,9 @@ $main_content .= '
 				<span style="font-size:11px; color:#ffe299; font-weight:normal;">Clique nas ilustrações para ampliar em tela cheia</span>
 			</div>
 			<div class="sp-card-body">
+				<div class="sp-lore-intro">
+					<b>Maestria de Extração das Super Classes:</b> Além do arsenal de magias e passivas, cada caminho de Ascensão desperta a capacidade única de ressoar com <b>equipamentos clássicos compatíveis</b> (abaixo do patamar de nível 400) e <b>extrair o potencial adormecido em sua forja</b> &mdash; um poder inacessível às vocações tradicionais.
+				</div>
 				<div class="sp-lin-bar">
 					<div class="sp-lin-tabs" role="tablist" aria-label="Filtrar por vocação base">';
 
@@ -1186,6 +1216,7 @@ foreach($lineages as $key => $lin)
 							<div class="sp-gains"><b>Atributos &amp; Escalabilidade:</b> ' . $cls['gains'] . '</div>
 							<div class="sp-passive">' . htmlspecialchars($cls['passive']) . '</div>
 							<div class="sp-immunity">' . htmlspecialchars($cls['immunity']) . '</div>
+							<div class="sp-lore" style="border-left-color:' . htmlspecialchars($cls['color']) . ';"><b>Extração de Poder Oculto:</b> ' . htmlspecialchars($cls['extractionLore']) . '</div>
 							<div class="sp-outfit-aura-box">
 								<div class="sp-outfit-gif-wrap" data-sp-full="' . htmlspecialchars($cls['previewGif']) . '" data-sp-pixel="1" data-sp-cap="' . htmlspecialchars($cls['outfitName'] . ' + ' . $cls['auraName']) . '" onclick="spOpenPhotoBox(this)" title="Clique para ampliar Outfit e Aura animada">
 									<img src="' . htmlspecialchars($cls['previewGif']) . '" alt="' . htmlspecialchars($cls['outfitName']) . '" loading="lazy">
@@ -1366,22 +1397,22 @@ $main_content .= '
 	<!-- ABA 4: AFINIDADE OCULTA -->
 	<div class="sp-section" data-sp-section="affinity">
 		<div class="sp-card">
-			<div class="sp-card-header">Segredo In-Game &mdash; Sistema de Afinidade Oculta de Itens</div>
+			<div class="sp-card-header">Maestria da Ascensão &mdash; Extração de Poderes Ocultos Adormecidos</div>
 			<div class="sp-card-body">
-				<p style="margin-top:0;"><b>Nem todo poder está visível na superfície dos equipamentos...</b> Diversas peças clássicas e lendárias guardam uma <b>Afinidade Oculta</b> adormecida em todos os slots equipáveis.</p>
+				<p style="margin-top:0;"><b>O Poder Oculto não é um bônus aleatório do item — ele nasce da maestria da sua Super Classe.</b> Diversas armas e relíquias clássicas (forjadas abaixo do patamar de nível 400) guardam uma essência adormecida em sua têmpera. Vocações tradicionais aproveitam apenas sua força física ou mágica superficial; ao transcender, você desenvolve a ressonância necessária para <b>despertar e extrair</b> esse potencial oculto.</p>
 
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
-						<h4>Revelado apenas no Look</h4>
-						<p>Jogadores tradicionais enxergam apenas a descrição comum do equipamento. Somente quem já conquistou uma Super Promoção passa a ver os selos <span class="sp-code-pill">[Afinidade Oculta]</span> despertados no jogo.</p>
+						<h4>Adormecido até a Extração (Look)</h4>
+						<p>Classes comuns enxergam no <b>Look</b> apenas a indicação de que o equipamento sela um potencial adormecido. Somente uma Super Classe compatível consegue extrair sua força real e revelar os selos <span class="sp-code-pill">[Poder Oculto Extraído]</span>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Poderes Exclusivos (Sem Repetição)</h4>
-						<p>Cada uma das 8 Super Classes libera efeitos próprios e únicos — como bônus de atributos, críticos, drenagens, amplificação elemental, execução, cura ou reflexão sagrada.</p>
+						<h4>Habilidade Única por Linhagem</h4>
+						<p>Cada uma das 8 Super Classes extrai efeitos moldados à sua identidade — atributos, críticos, drenagens, amplificação elemental, execução, cura ou reflexão — enquanto artefatos primordiais de <b>nível 400+</b> (<i>Soul</i>, <i>Primal</i> e <i>Sanguine</i>) já manifestam toda a potência na superfície.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Ressonância Dupla</h4>
-						<p>Um mesmo item pode despertar poderes completamente diferentes dependendo de qual Super Classe o equipa.</p>
+						<h4>Ressonância Distinta por Classe</h4>
+						<p>Um mesmo equipamento pode despertar efeitos completamente diferentes conforme a Super Classe que o empunha e canaliza o que dorme em sua forja.</p>
 					</div>
 				</div>
 

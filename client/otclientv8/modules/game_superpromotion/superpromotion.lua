@@ -74,6 +74,7 @@ local CLASS_CATALOG = {
     summary = 'Acumula Calor Arcano (0-5) com magias solares e rompe imunidades a Fogo via Plasma Solar (+Escaldar).',
     passive = 'Passiva Inata: +8% Fire, +4% Energy, Elo de Plasma (Fire+Energy) e Plasma Solar anti-imunes.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Sua chama solar superaquece relíquias clássicas compatíveis, extraindo poder ígneo, crítico e calor arcano adormecidos.',
     bars = { offense = 95, defense = 50, mobility = 74, utility = 66 }
   },
   [12] = {
@@ -87,6 +88,7 @@ local CLASS_CATALOG = {
     summary = 'Dualidade Death/Energy (Ressonância), Salto Dimensional e conversão automática contra monstros imunes.',
     passive = 'Passiva Inata: +7% Death, +5% Energy, Oscilação Death<->Energy (+6% dano / 2,5% mana) e Mana Shield +12%.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Afinado às fendas entre Death e Energy, extrai sifão, defesa de mana e ressonância sombria de equipamentos antigos.',
     bars = { offense = 84, defense = 78, mobility = 76, utility = 88 }
   },
   [13] = {
@@ -100,6 +102,7 @@ local CLASS_CATALOG = {
     summary = 'Esporos Corrosivos que perfuram imunes a Terra, Broto de Gaia (8s) e cura de grupo suprema.',
     passive = 'Passiva Inata: +12% Curas, +8% Earth, +15% DoTs e Esporos Corrosivos contra monstros imunes.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Pela simbiose com Gaia, desperta a seiva primordial de relíquias antigas, extraindo vigor, cura e esporos corrosivos.',
     bars = { offense = 74, defense = 78, mobility = 66, utility = 98 }
   },
   [14] = {
@@ -113,6 +116,7 @@ local CLASS_CATALOG = {
     summary = 'Cristalização (1-3) com Estilhaço Cinético (rompe imunes a Gelo), barreira reativa e lentidão letal.',
     passive = 'Passiva Inata: +8% Ice, +10 Speed, +7% dano vs lentos e Estilhaço Cinético ao 3º acúmulo.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Cristaliza a têmpera latente de equipamentos clássicos sob frio absoluto, extraindo velocidade e impacto glacial.',
     bars = { offense = 92, defense = 56, mobility = 92, utility = 72 }
   },
   [15] = {
@@ -126,6 +130,7 @@ local CLASS_CATALOG = {
     summary = 'Escala híbrida real (Dist+Arma+ML), Selos Seráficos (1-3) e Aljava Celestial com penetração de armadura.',
     passive = 'Passiva Inata: +8% proc Holy físico, +6% dano Holy e Luz Cauterizante (+5% Dano vs alvos com Selo).',
     potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Com fé e precisão híbrida, extrai centelhas sagradas adormecidas em arcos, armaduras e amuletos compatíveis.',
     bars = { offense = 92, defense = 60, mobility = 88, utility = 74 }
   },
   [16] = {
@@ -139,6 +144,7 @@ local CLASS_CATALOG = {
     summary = 'Armamento adaptativo (Arco/Shield), Cargas de Bastião (0-4) e munição rúnica contra imunidades.',
     passive = 'Passiva Inata: -8% dano recebido, +10% autocura, puxão 2x2 e Canhão de Bastião (+48% em 4 cargas).',
     potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Sua disciplina de cerco desperta a têmpera de escudos e armas clássicas, extraindo mitigação e firmeza de bastião.',
     bars = { offense = 74, defense = 88, mobility = 66, utility = 84 }
   },
   [17] = {
@@ -152,6 +158,7 @@ local CLASS_CATALOG = {
     summary = 'Correntes de Sangue, sacrifício de HP com Hemorragia real e Lâmina Espectral contra imunes físicos.',
     passive = 'Passiva Inata: +10% Execução (<40% HP), +5% Life Leech físico e Hemorragia escalada por Level.',
     potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Canaliza a fúria carmesim contra relíquias clássicas, extraindo letalidade, execução e drenagem vital seladas na forja.',
     bars = { offense = 94, defense = 62, mobility = 82, utility = 58 }
   },
   [18] = {
@@ -165,6 +172,7 @@ local CLASS_CATALOG = {
     summary = 'Fervor Templário (0-5) ao defender/provocar, Contragolpe Sacro, aura de Barreira e cura com teto seguro.',
     passive = 'Passiva Inata: -10% dano sofrido, +6% Reflexão Sagrada, Fervor Templário e aura protetora em grupo.',
     potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Pelo juramento da Égide, extrai a aura protetora adormecida em armas e escudos clássicos para ampliar fervor e amparo.',
     bars = { offense = 66, defense = 96, mobility = 60, utility = 90 }
   }
 }
@@ -384,10 +392,10 @@ local function updateModeVisibility()
     bottomBar:getChildById('footerHint'):setText('Ao confirmar, a escolha não poderá ser revertida.')
     bottomBar:getChildById('footerHint'):setColor('#fca5a5')
   elseif activeTab == 'compare' then
-    feedbackLabel:setText('Compare os atributos, passivas e as magias exclusivas antes de firmar seu juramento.')
+    feedbackLabel:setText('Compare atributos, passivas, magias e a extração de Poderes Ocultos antes de firmar seu juramento.')
     feedbackLabel:setColor('#93c5fd')
   else
-    feedbackLabel:setText('Ficha detalhada: analise cada magia do Nv. 400 ao 620 e as poções exclusivas.')
+    feedbackLabel:setText('Ficha detalhada: analise magias exclusivas, poções e como esta classe extrai Poderes Ocultos.')
     feedbackLabel:setColor('#93c5fd')
   end
 
@@ -469,6 +477,11 @@ local function populateDetailTab(vocId)
   infoRow:getChildById('detailPassiveBox'):getChildById('detailPassive'):setText(info.passive)
   infoRow:getChildById('detailPotionsBox'):getChildById('detailPotions'):setText(info.potions)
 
+  local extractionBox = panelDetail:getChildById('detailExtractionBox')
+  if extractionBox and extractionBox:getChildById('detailExtraction') then
+    extractionBox:getChildById('detailExtraction'):setText(info.extraction or '')
+  end
+
   local spellsBox = panelDetail:getChildById('detailSpellsBox')
   spellsBox:getChildById('detailSelectBtn').onClick = function()
     selectClass(vocId)
@@ -518,6 +531,7 @@ function showConfirmStep(vocId)
     'Atributos & Escala: ' .. info.gains:gsub('\n', ' | '),
     info.passive,
     info.potions,
+    info.extraction or '',
     '',
     string.format('Arsenal Exclusivo Liberado (%d Magias):', #spellLines),
     table.concat(spellLines, '\n')
@@ -645,6 +659,10 @@ function showSelection(branches)
 
     local topBar = spWindow:getChildById('topInfoBar')
     topBar:getChildById('statusLabel'):setText('Ascensão Disponível: ' .. baseName .. ' (Nv. 400+)')
+    local loreBanner = spWindow:getChildById('loreBanner')
+    if loreBanner and loreBanner.setTooltip then
+      loreBanner:setTooltip('Equipamentos clássicos (abaixo do Nv. 400) guardam um potencial adormecido em sua forja.\nVocações comuns usam apenas o poder superficial; somente sua Super Classe consegue despertar e extrair esses Poderes Ocultos no Look.')
+    end
 
     local tabBar = spWindow:getChildById('tabBar')
     tabBar:getChildById('tabClassABtn'):setText('Ficha: ' .. (infoA and infoA.name or 'Opção A'))

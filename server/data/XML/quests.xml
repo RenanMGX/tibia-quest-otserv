@@ -1452,7 +1452,7 @@
 		<mission name="Missao 3: Juramento Definitivo" storageid="650000" startvalue="1" endvalue="3">
 			<missionstate id="1" description="Conclua a Prova dos Ecos e derrote o Guardiao na Arena da Ascensao para forjar o Selo da Ascensao." />
 			<missionstate id="2" description="Voce possui o Selo da Ascensao! Fale {choose} ou {seal} com Archon Aurelius em Thais (32342, 32269, 6) - ou use o selo proximo a ele - para escolher sua Super Classe definitiva (decisao irreversivel)." />
-			<missionstate id="3" description="Ascensao concluida! Voce assumiu sua Super Classe definitiva, despertou suas 8 magias exclusivas (Nv. 400-620), pocoes de Super Classe e Afinidades Ocultas." />
+			<missionstate id="3" description="Ascensao concluida! Voce assumiu sua Super Classe definitiva, liberou suas magias e pocoes exclusivas e desenvolveu a maestria de extrair Poderes Ocultos adormecidos em reliquias compativeis." />
 		</mission>
 	</quest>
 	<quest name="The Secret Library" startstorageid="63100" startstoragevalue="1">

@@ -851,7 +851,7 @@ $news_content .= '
 			<div class="home-sp-wrap">
 				<div class="home-sp-lead">
 					<div class="home-sp-lead-title">Forje seu legado: quando a maestria tradicional encontra um novo horizonte</div>
-					<p class="home-sp-lead-text">Ao atingir o <b>N&iacute;vel 400+</b>, guerreiros e arcanistas j&aacute; promovidos podem buscar <b>Archon Aurelius</b> sobre os muros de Thais para enfrentar sua prova&ccedil;&atilde;o individual e escolher <b>1 entre 2 evolu&ccedil;&otilde;es definitivas</b> &mdash; preservando o arsenal de sua linhagem enquanto despertam novas magias e afinidades ocultas em equipamentos.</p>
+					<p class="home-sp-lead-text">Ao atingir o <b>N&iacute;vel 400+</b>, guerreiros e arcanistas j&aacute; promovidos podem buscar <b>Archon Aurelius</b> sobre os muros de Thais para enfrentar sua prova&ccedil;&atilde;o individual e escolher <b>1 entre 2 evolu&ccedil;&otilde;es definitivas</b> &mdash; preservando o arsenal de sua linhagem enquanto despertam novas magias e a habilidade exclusiva de extrair o potencial adormecido em equipamentos cl&aacute;ssicos.</p>
 				</div>
 				<div class="home-sp-grid">' . $homeCardsHtml . '</div>
 				<div class="home-sp-footer">

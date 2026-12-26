@@ -1279,6 +1279,8 @@ function SuperPromotions.openConfirmModal(player, chosenVocId)
 		"- " .. c.spells[1],
 		"- " .. c.spells[2],
 		"",
+		"Maestria de Ascensão: extrai Poderes Ocultos adormecidos em relíquias compatíveis.",
+		"",
 		"AVISO: Esta escolha é DEFINITIVA e não pode ser desfeita.",
 		"Deseja selar sua Super Promoção agora?"
 	}, "\n")
@@ -1376,7 +1378,7 @@ function SuperPromotions.recordAffinityDiscovery(player, canonicalItemId, vocId,
 	end
 	if wasReady then
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, string.format(
-			"[Codex da Ascensão] Poder oculto '%s' descoberto e salvo em sua conta!",
+			"[Codex da Ascensão] Poder oculto '%s' extraído e registrado no Codex da sua conta!",
 			tostring(powerName or "Desconhecido")
 		))
 	end
@@ -1472,7 +1474,7 @@ function SuperPromotions.completeAscension(player, chosenVocId)
 
 	local classInfo = SuperPromotions.CLASSES[chosenVocId]
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		string.format("ASCENSÃO CONCLUÍDA! Você agora é um %s (%s)! Suas novas spells e Afinidades Ocultas nos equipamentos foram despertadas.",
+		string.format("ASCENSÃO CONCLUÍDA! Você agora é um %s (%s)! Suas magias exclusivas e sua maestria para extrair Poderes Ocultos adormecidos em relíquias compatíveis foram despertadas.",
 			classInfo.name, classInfo.archetype))
 	Game.broadcastMessage(string.format("[Super Promoção] %s alcançou o ápice de sua linhagem e ascendeu para %s!", player:getName(), classInfo.name), MESSAGE_EVENT_ADVANCE)
 
@@ -8614,8 +8616,20 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 	return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
 end
 
+local function formatAffinityClassList(names)
+	local n = #names
+	if n == 0 then
+		return ""
+	elseif n == 1 then
+		return names[1]
+	elseif n == 2 then
+		return names[1] .. " ou " .. names[2]
+	end
+	return table.concat(names, ", ", 1, n - 1) .. " ou " .. names[n]
+end
+
 function SuperPromotions.getLookAffinityText(viewer, item)
-	if not viewer or not item or not SuperPromotions.isSuperPromoted(viewer) then
+	if not viewer or not item or not viewer:isPlayer() then
 		return nil
 	end
 	local canonicalId = SuperPromotions.resolveAffinityId(item:getId())
@@ -8623,6 +8637,25 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	if not entry then
 		return nil
 	end
+
+	local compatNames = {}
+	for id = 11, 18 do
+		if entry[id] and SuperPromotions.CLASSES[id] then
+			compatNames[#compatNames + 1] = SuperPromotions.CLASSES[id].name
+		end
+	end
+	local compatStr = formatAffinityClassList(compatNames)
+
+	if not SuperPromotions.isSuperPromoted(viewer) then
+		if compatStr ~= "" then
+			return string.format(
+				"\n[Potencial Adormecido]: Esta peça guarda uma essência oculta na forja que apenas a maestria de %s consegue extrair.",
+				compatStr
+			)
+		end
+		return "\n[Potencial Adormecido]: Esta peça guarda um poder oculto acessível apenas pela maestria de uma Super Classe."
+	end
+
 	local vocId = viewer:getVocation():getId()
 	local aff = entry[vocId]
 	if aff then
@@ -8632,16 +8665,23 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 		local wearSpec = SuperPromotions.TEMPORARY_WEAR_ITEMS[item:getId()] or SuperPromotions.TEMPORARY_WEAR_ITEMS[canonicalId]
 		if wearSpec then
 			if wearSpec.mode == "infinite" then
-				wearNote = "\n[Desgaste Anulado]: Infinito enquanto equipado por esta Super Classe."
+				wearNote = "\n[Desgaste Anulado]: Infinito enquanto extraído por esta Super Classe."
 			elseif wearSpec.mode == "slow_dur" then
-				wearNote = string.format("\n[Desgaste Reduzido]: Dura %s mais enquanto equipado por esta Super Classe.", wearSpec.multLabel or "2x")
+				wearNote = string.format("\n[Desgaste Reduzido]: Dura %s mais enquanto extraído por esta Super Classe.", wearSpec.multLabel or "2x")
 			elseif wearSpec.mode == "slow_charge" then
 				wearNote = string.format("\n[Cargas Preservadas]: %d%% de chance de poupar carga nesta Super Classe.", wearSpec.savePct or 0)
 			end
 		end
-		return string.format("\n[Afinidade Oculta - %s]: %s\n%s%s", classInfo.name, aff.power, aff.desc, wearNote)
+		return string.format("\n[Poder Oculto Extraído - %s]: %s\nDespertado pela maestria da sua Super Classe: %s%s", classInfo.name, aff.power, aff.desc, wearNote)
 	end
-	return "\n[Afinidade Oculta]: Este item sela uma ressonância destinada a outra Ascensão."
+
+	if compatStr ~= "" then
+		return string.format(
+			"\n[Potencial Adormecido]: Este item sela uma essência oculta que apenas %s consegue extrair.",
+			compatStr
+		)
+	end
+	return "\n[Potencial Adormecido]: Este item sela um potencial oculto destinado a outra Super Classe."
 end
 
 local RESET_STORAGE_KEYS = {
