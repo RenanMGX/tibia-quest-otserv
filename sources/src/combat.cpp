@@ -92,6 +92,9 @@ void resolveSuperFallbackChain(uint16_t vocId, CombatType_t origType, CombatType
 		case 18: // Templar Knight: Physical <-> Holy (Aegis Judgment)
 			outChain[outCount++] = (origType == COMBAT_HOLYDAMAGE) ? COMBAT_PHYSICALDAMAGE : COMBAT_HOLYDAMAGE;
 			break;
+		case 19: // Tempest Sorcerer: Energy -> Fire (Superheated Lightning Arc)
+			outChain[outCount++] = COMBAT_FIREDAMAGE;
+			break;
 		default:
 			break;
 	}
@@ -151,7 +154,7 @@ void applySuperImmunityConversion(Player* casterPlayer, Monster* targetMonster, 
 		return;
 	}
 	uint16_t vocId = casterPlayer->getVocation()->getId();
-	if (vocId < 11 || vocId > 18) {
+	if (vocId < 11 || vocId > 19 || damage.origin == ORIGIN_REFLECT) {
 		return;
 	}
 	if (isMonsterAllElementImmune(targetMonster)) {

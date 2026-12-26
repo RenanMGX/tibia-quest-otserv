@@ -687,6 +687,7 @@ $news_content .= getServerUpdatesCssOnce() . '
 $homeSuperClasses = array(
 	array('id' => 11, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#b83b1d', 'name' => 'Inferno Sorcerer'),
 	array('id' => 12, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#6b3fa0', 'name' => 'Void Sorcerer'),
+	array('id' => 19, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#0ea5e9', 'name' => 'Tempest Sorcerer'),
 	array('id' => 13, 'lin' => 'druid',    'tag' => 'ED', 'color' => '#2e7d32', 'name' => 'Terra Druid'),
 	array('id' => 14, 'lin' => 'druid',    'tag' => 'ED', 'color' => '#0277bd', 'name' => 'Frost Druid'),
 	array('id' => 15, 'lin' => 'paladin',  'tag' => 'RP', 'color' => '#b78916', 'name' => 'Holy Paladin'),
@@ -738,7 +739,7 @@ $news_content .= '
 }
 .home-sp-grid {
 	display: grid;
-	grid-template-columns: repeat(8, 1fr);
+	grid-template-columns: repeat(9, 1fr);
 	gap: 7px;
 	margin-bottom: 10px;
 }
@@ -826,10 +827,10 @@ $news_content .= '
 	font-size: 11px;
 }
 @media screen and (max-width: 960px) {
-	.home-sp-grid { grid-template-columns: repeat(4, 1fr); }
+	.home-sp-grid { grid-template-columns: repeat(3, 1fr); }
 }
 @media screen and (max-width: 480px) {
-	.home-sp-grid { grid-template-columns: repeat(2, 1fr); }
+	.home-sp-grid { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 <div class="TableContainer" style="margin-top: 12px; margin-bottom: 14px;">
@@ -840,7 +841,7 @@ $news_content .= '
 				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
 				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
 				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
-				<div class="Text">Al&eacute;m do N&iacute;vel 400 &mdash; Oito Caminhos da Ascens&atilde;o</div>
+				<div class="Text">Al&eacute;m do N&iacute;vel 400 &mdash; Nove Caminhos da Ascens&atilde;o</div>
 				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
 				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
 				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
@@ -851,14 +852,14 @@ $news_content .= '
 			<div class="home-sp-wrap">
 				<div class="home-sp-lead">
 					<div class="home-sp-lead-title">Forje seu legado: quando a maestria tradicional encontra um novo horizonte</div>
-					<p class="home-sp-lead-text">Ao atingir o <b>N&iacute;vel 400+</b>, guerreiros e arcanistas j&aacute; promovidos podem buscar <b>Archon Aurelius</b> sobre os muros de Thais para enfrentar sua prova&ccedil;&atilde;o individual e escolher <b>1 entre 2 evolu&ccedil;&otilde;es definitivas</b> &mdash; preservando o arsenal de sua linhagem enquanto despertam novas magias e a habilidade exclusiva de extrair o potencial adormecido em equipamentos cl&aacute;ssicos.</p>
+					<p class="home-sp-lead-text">Ao atingir o <b>N&iacute;vel 400+</b>, guerreiros e arcanistas j&aacute; promovidos podem buscar <b>Archon Aurelius</b> sobre os muros de Thais para enfrentar sua prova&ccedil;&atilde;o individual e escolher sua <b>evolu&ccedil;&atilde;o definitiva</b> (<i>Master Sorcerer</i> disp&otilde;e agora de <b>3 caminhos elementais puros</b>: Inferno, Void e Tempest) &mdash; com kits 100% tem&aacute;ticos (expurgando magias contradit&oacute;rias com substitutas exclusivas), novas mec&acirc;nicas endgame e a maestria de extrair o potencial adormecido em equipamentos cl&aacute;ssicos.</p>
 				</div>
 				<div class="home-sp-grid">' . $homeCardsHtml . '</div>
 				<div class="home-sp-footer">
-					<span>Escolha permanente &bull; 8 Super Classes &bull; 53 Magias Exclusivas &bull; Outfits &amp; Auras &Uacute;nicas &bull; 4 Po&ccedil;&otilde;es</span>
+					<span>Escolha permanente &bull; 9 Super Classes &bull; 60 Endgame (400+) &amp; 44 Substitutas Tem&aacute;ticas &bull; 9 Outfits &amp; Auras &Uacute;nicas</span>
 					<div class="home-sp-actions">
 						<a href="index.php?subtopic=hidden_affinities" class="home-sp-sublink">Cat&aacute;logo de Afinidade Oculta</a>
-						<a href="index.php?subtopic=super_promotions" class="home-sp-btn">Conhecer os Oito Caminhos &rarr;</a>
+						<a href="index.php?subtopic=super_promotions" class="home-sp-btn">Conhecer os Nove Caminhos &rarr;</a>
 					</div>
 				</div>
 			</div>

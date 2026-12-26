@@ -41,7 +41,7 @@ local config = {
 	-- Ascended Arcane Phial 36061 (Super Sorcerers e Super Druids)
 	[36061] = {
 		mana = {min = 680, max = 840},
-		superVocations = {11, 12, 13, 14},
+		superVocations = {11, 12, 13, 14, 19},
 		text = 'Super Sorcerers e Super Druids',
 		level = 400,
 		effect = CONST_ME_MAGIC_BLUE,
@@ -61,7 +61,7 @@ local config = {
 	[36063] = {
 		health = {min = 1050, max = 1300},
 		mana = {min = 550, max = 700},
-		superVocations = {11, 12, 13, 14, 15, 16, 17, 18},
+		superVocations = {11, 12, 13, 14, 15, 16, 17, 18, 19},
 		text = 'classes com Super Promoção',
 		level = 450,
 		cdStorage = 650020,

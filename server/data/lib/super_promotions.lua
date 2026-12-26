@@ -28,6 +28,19 @@ CONST_ME_CELESTIAL_QUIVER = CONST_ME_CELESTIAL_QUIVER or 215
 CONST_ME_BLOOD_CHAINS = CONST_ME_BLOOD_CHAINS or 216
 CONST_ANI_BLAZING_CHAIN = CONST_ANI_BLAZING_CHAIN or 63
 CONST_ANI_FROST_LANCE = CONST_ANI_FROST_LANCE or 64
+CONST_ME_AURA_TEMPEST = CONST_ME_AURA_TEMPEST or 217
+CONST_ME_VOLT_CHAIN = CONST_ME_VOLT_CHAIN or 218
+CONST_ME_STORM_VORTEX = CONST_ME_STORM_VORTEX or 219
+CONST_ME_SOLAR_FLARE = CONST_ME_SOLAR_FLARE or 220
+CONST_ME_VOID_SLICE = CONST_ME_VOID_SLICE or 221
+CONST_ME_VERDANT_BLOOM = CONST_ME_VERDANT_BLOOM or 222
+CONST_ME_FROST_NOVA = CONST_ME_FROST_NOVA or 223
+CONST_ME_SERAPH_SMITE = CONST_ME_SERAPH_SMITE or 224
+CONST_ME_BASTION_WAVE = CONST_ME_BASTION_WAVE or 225
+CONST_ME_AEGIS_RETRIBUTION = CONST_ME_AEGIS_RETRIBUTION or 226
+CONST_ANI_VOLT_BOLT = CONST_ANI_VOLT_BOLT or 65
+CONST_ANI_VOID_DART = CONST_ANI_VOID_DART or 66
+CONST_ANI_VERDANT_THORN = CONST_ANI_VERDANT_THORN or 67
 
 SuperPromotions = SuperPromotions or {}
 
@@ -56,7 +69,7 @@ SuperPromotions.config = {
 		stage = 650000,          -- -1/0 = nao iniciado, 1 = prova ativa, 2 = selo obtido, 3 = ascendido
 		kills = 650001,          -- 0..20 abates
 		sentinelKilled = 650002, -- 1 = derrotou Ascension Sentinel
-		chosenVoc = 650003,      -- 11..18
+		chosenVoc = 650003,      -- 11..19
 		summonCooldown = 650004, -- os.time()
 		pendingChoice = 650005,  -- escolha temporaria entre modais
 		inArena = 650014,        -- 1 enquanto o jogador esta na arena instanciada
@@ -78,7 +91,10 @@ SuperPromotions.config = {
 		bloodFrenzyUntil = 650027,
 		templarCitadelUntil = 650028,
 		frostMirrorUntil = 650029,
-		holyQuiverUntil = 650030
+		holyQuiverUntil = 650030,
+		tempestSurgeUntil = 650031,
+		frostMirrorCharges = 650032,
+		terraSapShield = 650033
 	}
 }
 
@@ -157,7 +173,7 @@ SuperPromotions.CLASSES = {
 		parentName = "Master Sorcerer",
 		baseVocId = 1,
 		archetype = "Piromante da Forja Solar",
-		shortDesc = "Acumula Calor Arcano (0-5) e rompe imunidades a Fogo via Plasma Solar (+Escaldar).",
+		shortDesc = "Fogo puro com Calor Arcano (0-5), Solo em Brasas (5 cargas) e Plasma Solar contra imunes.",
 		spells = {
 			"exevo ignis (Ignis Lance - Lvl 400)",
 			"exori gran ignis (Blazing Tether - Lvl 420)",
@@ -175,7 +191,7 @@ SuperPromotions.CLASSES = {
 		parentName = "Master Sorcerer",
 		baseVocId = 1,
 		archetype = "Tecelão do Vazio",
-		shortDesc = "Dualidade Death/Energy (Ressonância), Salto Dimensional e conversão automática contra imunes.",
+		shortDesc = "Morte e Sombra puras: Entropia (0-4), Barreira de Mana Shield, Sifão e Salto Dimensional.",
 		spells = {
 			"exori umbra (Rift Bolt - Lvl 400)",
 			"utani umbra (Void Step - Lvl 420)",
@@ -290,11 +306,29 @@ SuperPromotions.CLASSES = {
 			"exori justiciar (Justiciar Hammer - Lvl 565)",
 			"exori ultimas aegis (Sovereign Crusade - Lvl 610)"
 		}
+	},
+	[19] = {
+		id = 19,
+		name = "Tempest Sorcerer",
+		parentVocId = 5,
+		parentName = "Master Sorcerer",
+		baseVocId = 1,
+		archetype = "Arquimago da Espiral Voltaica",
+		shortDesc = "Energia pura: Carga Voltaica (0-5), Arco em Cadeia controlado e sobrecarga crítica.",
+		spells = {
+			"exori fulgur (Volt Bolt - Lvl 400)",
+			"utani fulgur (Gale Step - Lvl 420)",
+			"exevo max vis (Thunderstorm Vortex - Lvl 445)",
+			"utamo gran vis (Static Barrier - Lvl 475)",
+			"exevo fulgur lux (Ion Railbeam - Lvl 515)",
+			"exevo chain vis (Arc Overload - Lvl 560)",
+			"exevo ultimas vis (Maelstrom Apocalypse - Lvl 610)"
+		}
 	}
 }
 
 SuperPromotions.BRANCHES = {
-	[5] = { 11, 12 },
+	[5] = { 11, 12, 19 },
 	[6] = { 13, 14 },
 	[7] = { 15, 16 },
 	[8] = { 17, 18 }
@@ -1194,9 +1228,13 @@ function SuperPromotions.sendSelectionUiPacket(player)
 	if not branches then
 		return false
 	end
+	local bStr = {}
+	for i = 1, #branches do
+		bStr[#bStr + 1] = tostring(branches[i])
+	end
 	local payload = string.format(
-		'{"action":"open_selection","vocId":%d,"branches":[%d,%d]}',
-		vocId, branches[1], branches[2]
+		'{"action":"open_selection","vocId":%d,"branches":[%s]}',
+		vocId, table.concat(bStr, ",")
 	)
 	return player:sendExtendedOpcode(SuperPromotions.config.opcode, payload)
 end
@@ -1244,7 +1282,7 @@ function SuperPromotions.openSelectionModal(player)
 	local title = "Super Promoção - Escolha seu Caminho"
 	local body = table.concat({
 		"Você provou seu valor no Limiar da Ascensão!",
-		"Selecione uma das 2 evoluções exclusivas da sua linhagem:",
+		string.format("Selecione uma das %d evoluções exclusivas da sua linhagem:", #branches),
 		"",
 		"ATENÇÃO: A decisão é PERMANENTE e IRREVERSÍVEL!"
 	}, "\n")
@@ -1395,6 +1433,7 @@ SuperPromotions.OUTFIT_REWARDS = {
 	[16] = { outfitName = "Iron Paladin",        storage = 55006, male = 1239, female = 1240, colors = { lookHead = 19,  lookBody = 78,  lookLegs = 0,   lookFeet = 77  } },
 	[17] = { outfitName = "Blood Knight",        storage = 55007, male = 1241, female = 1242, colors = { lookHead = 132, lookBody = 113, lookLegs = 94,  lookFeet = 114 } },
 	[18] = { outfitName = "Templar Knight",      storage = 55008, male = 1243, female = 1244, colors = { lookHead = 78,  lookBody = 0,   lookLegs = 76,  lookFeet = 77  } },
+	[19] = { outfitName = "Tempest Sorcerer",    storage = 55009, male = 1245, female = 1246, colors = { lookHead = 85,  lookBody = 88,  lookLegs = 86,  lookFeet = 79  } },
 }
 
 function SuperPromotions.grantSuperOutfit(player, vocId, equipNow)
@@ -1438,7 +1477,7 @@ function SuperPromotions.completeAscension(player, chosenVocId)
 	local st = SuperPromotions.config.storages
 	local currentVocId = player:getVocation():getId()
 	local branches = SuperPromotions.BRANCHES[currentVocId]
-	if not branches or (chosenVocId ~= branches[1] and chosenVocId ~= branches[2]) then
+	if not branches or not isInArray(branches, chosenVocId) then
 		player:sendCancelMessage("Escolha inválida para sua vocação atual.")
 		return false
 	end
@@ -1968,6 +2007,7 @@ SuperPromotions.playerStats = SuperPromotions.playerStats or {}
 SuperPromotions.combatState = SuperPromotions.combatState or {}
 SuperPromotions.lastStandCds = SuperPromotions.lastStandCds or {}
 SuperPromotions.reflectGuard = false
+SuperPromotions.reflectDepth = 0
 SuperPromotions.procGuard = false
 SuperPromotions.procCooldowns = SuperPromotions.procCooldowns or {}
 SuperPromotions.dodgeCooldowns = SuperPromotions.dodgeCooldowns or {}
@@ -1975,14 +2015,15 @@ SuperPromotions.activeMarks = SuperPromotions.activeMarks or {}
 
 -- Passivas inatas permanentes de cada Super Classe
 SuperPromotions.CLASS_PASSIVES = {
-	[11] = { firePct = 7, energyPct = 4, critChance = 3, dotAmpPct = 8 },            -- Inferno Sorcerer
-	[12] = { deathPct = 6, energyPct = 5, siphonManaPct = 4, manaShieldEffPct = 9 }, -- Void Sorcerer
-	[13] = { healAmpPct = 12, earthPct = 7, dotAmpPct = 10 },                      -- Terra Druid
+	[11] = { firePct = 9, critChance = 4, dotAmpPct = 10 },                         -- Inferno Sorcerer
+	[12] = { deathPct = 9, siphonManaPct = 4, manaShieldEffPct = 12, lifeLeech = 2 },-- Void Sorcerer
+	[13] = { healAmpPct = 14, earthPct = 6, dotAmpPct = 14 },                      -- Terra Druid
 	[14] = { icePct = 9, speed = 10, ccAmpPct = 8, critChance = 3 },               -- Frost Druid
 	[15] = { holyProcPct = 8, holyPct = 6, armorPenPct = 6 },                      -- Holy Paladin
 	[16] = { reductionPct = 6, healAmpPct = 10, armorPenPct = 5 },                 -- Iron Paladin
-	[17] = { executePct = 10, lifeLeech = 4, critDamage = 5 },                     -- Blood Knight
-	[18] = { reductionPct = 8, reflectPct = 6 }                                    -- Templar Knight
+	[17] = { executePct = 10, lifeLeech = 5, critDamage = 6 },                     -- Blood Knight
+	[18] = { reductionPct = 10, reflectPct = 7 },                                   -- Templar Knight
+	[19] = { energyPct = 8, critChance = 4, manaRegen = 25, highManaDmgPct = 5 }   -- Tempest Sorcerer
 }
 
 -- Tabela modular de Afinidade Oculta (320 itens equipaveis, 448 pares, 56 poderes por Super Classe).
@@ -2005,6 +2046,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "echo_strike", id = "i30692_v12_echo", chance = 22, pctOfHit = 0.44, maxDmg = 504, delayMs = 160, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA, distEffect = CONST_ANI_DEATH }
 			}
+		},
+		[19] = {
+			power = "Cetro da Tormenta",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Energia 3x3 (140 + 1.6x ML no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 4.5s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i30692_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 140, scaleStat = "ml", scaleMult = 1.6, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYAREA }
+			}
 		}
 	},
 	[18409] = { -- Wand of Everblazing
@@ -2019,17 +2068,22 @@ SuperPromotions.AFFINITY_ITEMS = {
 	},
 	[18390] = { -- Wand of Defiance
 		[11] = {
-			power = "Centelha Rebelde",
-			desc = "[Passivo] +1 ML, +5% Dano Energia | [Mana >=70%] +6% Dano | [Ao acertar Energia/Físico: 14% chance] Raio em até 2 monstros (2 SQMs) por 85 Energia (Recarga: 1.6s)",
-			stats = { ml = 1, energyPct = 5, highManaDmgPct = 6, chainShockChance = 14, chainShockDmg = 85 }
+			power = "Chama Rebelde",
+			desc = "[Passivo] +1 ML, +5% Dano Fogo | [Mana >=70%] +6% Dano | [Ao acertar Fogo/Físico: 14% chance] Queimadura de 85/tick (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, firePct = 5, highManaDmgPct = 6, burnChance = 14, burnDmg = 85 }
 		},
 		[12] = {
-			power = "Fagulha Subversiva",
-			desc = "[Passivo] +1 ML, +5% Dano Energia | [Ao acertar Energia/Físico: 10% chance] Raio em até 2 monstros (2 SQMs) por 90 Energia (Recarga: 1.6s) | [Ao atacar com Mana <=55%] Restaura +61 Mana (Recarga: 2.2s)",
-			stats = { ml = 1, energyPct = 5, chainShockChance = 10, chainShockDmg = 90 },
+			power = "Sombra Subversiva",
+			desc = "[Passivo] +1 ML, +5% Dano Death | [Ao acertar Death/Físico: 10% chance] Maldição de 90/tick (50% PvP; Recarga: 1.6s) | [Ao atacar com Mana <=55%] Restaura +61 Mana (Recarga: 2.2s)",
+			stats = { ml = 1, deathPct = 5, curseChance = 10, curseDmg = 90 },
 			mechanics = {
-				{ kind = "mana_refund", id = "i18390_v12_mrf", trigger = "attack", maxManaBelowPct = 55, refundMana = 61, icdMs = 2200, effect = CONST_ME_ENERGYHIT }
+				{ kind = "mana_refund", id = "i18390_v12_mrf", trigger = "attack", maxManaBelowPct = 55, refundMana = 61, icdMs = 2200, effect = CONST_ME_MORTAREA }
 			}
+		},
+		[19] = {
+			power = "Centelha Rebelde",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar Energia/Físico: 15% chance] Arco em até 2 monstros (2 SQMs) por 90 Energia (Recarga: 1.6s)",
+			stats = { ml = 2, energyPct = 5, chainShockChance = 15, chainShockDmg = 90 }
 		}
 	},
 	[8910] = { -- Underworld Rod
@@ -2094,6 +2148,15 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "charge", id = "i2189_v12_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 6000, climaxType = "barrier", barrierPct = 9, effect = CONST_ME_MORTAREA }
 			}
+		},
+		[19] = {
+			power = "Arco Cósmico",
+			desc = "[Passivo] +2 ML, +2% Chance Crítica | [Ao acertar] Marca Voltaica (+8% dano Energia no alvo, dura 4s; Recarga: 3.5s) | [Ao acertar: 20% chance] Eco após 160ms de 28% do golpe em Energia (máx. 310; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, critChance = 2 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "i2189_v19_mrk", markKind = "volt", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT },
+				{ kind = "echo_strike", id = "i2189_v19_echo", chance = 20, pctOfHit = 0.28, maxDmg = 310, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY }
+			}
 		}
 	},
 	[2182] = { -- Snakebite Rod
@@ -2113,6 +2176,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, healAmpPct = 1 },
 			mechanics = {
 				{ kind = "charge", id = "i29005_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 900, durationMs = 7000, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 230, scaleStat = "ml", scaleMult = 1.6, manaAmt = 80, effect = CONST_ME_MAGIC_GREEN }
+			}
+		},
+		[19] = {
+			power = "Cajado Flor de Tempestade",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar] Pulso aliado restaura HP e +35 Mana ao aliado mais ferido (ou 50% solo; Recarga: 4.5s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "ally_pulse", id = "i29005_v19_pls", trigger = "hit", radius = 4, healBase = 95, scaleStat = "ml", scaleMult = 1.2, manaAmount = 35, soloFactor = 0.55, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
 			}
 		}
 	},
@@ -2136,6 +2207,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "charge", id = "i7424_v12_chg", trigger = "hit", maxStacks = 3, stackIcdMs = 900, durationMs = 6500, climaxIcdMs = 5000, climaxType = "mana_surge", manaPct = 4, effect = CONST_ME_MAGIC_BLUE }
 			}
+		},
+		[19] = {
+			power = "Cajado Trovejante",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar: 22% chance] Ricochete de 40% do golpe em até 2 monstros (2 SQMs, máx. 320; Recarga: 1.7s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "ricochet", id = "i7424_v19_ric", chance = 22, pctOfHit = 0.40, maxDmg = 320, radius = 2, maxTargets = 2, icdMs = 1700, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY }
+			}
 		}
 	},
 	[2186] = { -- Moonlight Rod
@@ -2158,17 +2237,22 @@ SuperPromotions.AFFINITY_ITEMS = {
 	},
 	[8920] = { -- Wand of Starstorm
 		[11] = {
-			power = "Fagulha Estelar",
-			desc = "[Passivo] +2 ML, +4% Dano Energia | [Mana >=70%] +5% Dano | [Ao acertar Energia/Físico: 12% chance] Raio em até 2 monstros (2 SQMs) por 60 Energia (Recarga: 1.6s)",
-			stats = { ml = 2, energyPct = 4, highManaDmgPct = 5, chainShockChance = 12, chainShockDmg = 60 }
+			power = "Brasa Estelar",
+			desc = "[Passivo] +2 ML, +4% Dano Fogo | [Mana >=70%] +5% Dano | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 60/tick (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, firePct = 4, highManaDmgPct = 5, burnChance = 12, burnDmg = 60 }
 		},
 		[12] = {
-			power = "Chuva Estelar",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, 3% do dano Death/Energia em Mana (50% PvP) | [Ao atacar com Mana <=60%] Restaura +42 Mana (Recarga: 2.4s)",
-			stats = { ml = 2, siphonManaPct = 3, energyPct = 5 },
+			power = "Vórtice Umbral",
+			desc = "[Passivo] +2 ML, +5% Dano Death, 3% do dano Death em Mana (50% PvP) | [Ao atacar com Mana <=60%] Restaura +42 Mana (Recarga: 2.4s)",
+			stats = { ml = 2, siphonManaPct = 3, deathPct = 5 },
 			mechanics = {
-				{ kind = "mana_refund", id = "i8920_v12_mrf", trigger = "attack", maxManaBelowPct = 60, refundMana = 42, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+				{ kind = "mana_refund", id = "i8920_v12_mrf", trigger = "attack", maxManaBelowPct = 60, refundMana = 42, icdMs = 2400, effect = CONST_ME_MORTAREA }
 			}
+		},
+		[19] = {
+			power = "Fúria Estelar",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar Energia/Físico: 14% chance] Arco em até 2 monstros (2 SQMs) por 70 Energia (Recarga: 1.6s) | [Mana >=70%] +5% Dano",
+			stats = { ml = 2, energyPct = 5, highManaDmgPct = 5, chainShockChance = 14, chainShockDmg = 70 }
 		}
 	},
 	[29060] = { -- Wand of Darkness
@@ -2221,10 +2305,10 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[8922] = { -- Wand of Voodoo
 		[12] = {
 			power = "Fenda do Vodu",
-			desc = "[Passivo] +2 ML | [Sob Utamo Vita] -8% Dano Recebido | [Ao acertar: 20% chance] Eco após 160ms de 40% do golpe em Energia (máx. 451; 50% PvP; Recarga: 2.4s)",
+			desc = "[Passivo] +2 ML | [Sob Utamo Vita] -8% Dano Recebido | [Ao acertar: 20% chance] Eco após 160ms de 40% do golpe em Death (máx. 451; 50% PvP; Recarga: 2.4s)",
 			stats = { ml = 2, manaShieldEffPct = 8 },
 			mechanics = {
-				{ kind = "echo_strike", id = "i8922_v12_echo", chance = 20, pctOfHit = 0.4, maxDmg = 451, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT, distEffect = CONST_ANI_ENERGY }
+				{ kind = "echo_strike", id = "i8922_v12_echo", chance = 20, pctOfHit = 0.4, maxDmg = 451, delayMs = 160, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA, distEffect = CONST_ANI_DEATH }
 			}
 		}
 	},
@@ -2235,6 +2319,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, critChance = 3, firePct = 4 },
 			mechanics = {
 				{ kind = "charge", id = "i2190_v11_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "vital_surge", healPct = 4, manaPct = 3, effect = CONST_ME_FIREATTACK }
+			}
+		},
+		[19] = {
+			power = "Fagulha do Vórtice",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +12 Mana/s | [Ao acertar] +1 carga (máx. 4); na 4ª restaura +5% Mana Máx. (Recarga: 4.5s)",
+			stats = { ml = 1, energyPct = 4, manaRegen = 12 },
+			mechanics = {
+				{ kind = "charge", id = "i2190_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "mana_surge", manaPct = 5, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
 			}
 		}
 	},
@@ -3052,6 +3144,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "echo_strike", id = "i22424_v14_echo", chance = 18, pctOfHit = 0.36, maxDmg = 420, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_ICE }
 			}
+		},
+		[19] = {
+			power = "Grimório Umbral Tempestuoso",
+			desc = "[Passivo] +3 ML, +5% Dano Energia, +120 Mana Máx. | [Ao atacar com Mana <=80%] Restaura +72 Mana (Recarga: 2.4s)",
+			stats = { ml = 3, energyPct = 5, maxMana = 120 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i22424_v19_mrf", trigger = "attack", maxManaBelowPct = 80, refundMana = 72, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[8918] = { -- Spellbook of Dark Mysteries
@@ -3062,6 +3162,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "mana_shield_absorb", id = "i8918_v12_msa", manaRestore = 47, icdMs = 2500, effect = CONST_ME_MORTAREA }
 			}
+		},
+		[19] = {
+			power = "Compêndio dos Mistérios",
+			desc = "[Passivo] +2 ML, +4% Dano Energia, +4% Mana Leech | [Mana >=70%] +5% Dano",
+			stats = { ml = 2, energyPct = 4, manaLeech = 4, highManaDmgPct = 5 }
 		}
 	},
 	[12647] = { -- Snake God's Wristguard
@@ -3089,6 +3194,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Grimório da Floresta",
 			desc = "[Passivo] +2 ML, +1% Eficácia de Curas, +19% Res. Terra",
 			stats = { ml = 2, healAmpPct = 1, earthResPct = 19 }
+		},
+		[19] = {
+			power = "Tomo Arcano da Tormenta",
+			desc = "[Passivo] +2 ML, +6% Dano Energia | [Mana >=70%] +6% Dano | [Sob Utamo Vita] -6% Dano Recebido",
+			stats = { ml = 2, energyPct = 6, highManaDmgPct = 6, manaShieldEffPct = 6 }
 		}
 	},
 	[18401] = { -- Spellbook of Vigilance
@@ -3188,6 +3298,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "shield_counter", id = "i2542_v18_cnt", baseDmg = 61, scaleStat = "shielding", scaleMult = 2.1, icdMs = 2000, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
 			}
+		},
+		[19] = {
+			power = "Égide Tempestuosa",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] Ao sofrer golpe restaura +48 Mana (Recarga: 2.5s)",
+			stats = { ml = 2, energyPct = 5, reductionPct = 3 },
+			mechanics = {
+				{ kind = "mana_shield_absorb", id = "i2542_v19_msa", manaRestore = 48, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[25382] = { -- Rift Shield
@@ -3250,6 +3368,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Tomo da Simbiose",
 			desc = "[Passivo] +2 ML, +1% Eficácia de Curas, +11% Dano em alvo com DoT, +7% Dano em alvo com Slow",
 			stats = { ml = 2, healAmpPct = 1, dotAmpPct = 11, ccAmpPct = 7 }
+		},
+		[19] = {
+			power = "Códice da Ressonância",
+			desc = "[Passivo] +1 ML, +4% Dano Energia | [Ao acertar] Marca Voltaica (+7% dano Energia, 4s; Recarga: 3.5s)",
+			stats = { ml = 1, energyPct = 4 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "i8902_v19_mrk", markKind = "volt", bonusPct = 7, durationSec = 4, icdMs = 3500, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[18410] = { -- Prismatic Shield
@@ -3280,6 +3406,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Caderno de Geada",
 			desc = "[Passivo] +1 ML, +26 Mana/s, +4% Dano Gelo, +7% Dano em alvo com Slow",
 			stats = { ml = 1, manaRegen = 26, icePct = 4, ccAmpPct = 7 }
+		},
+		[19] = {
+			power = "Tomo Inicial das Nuvens",
+			desc = "[Passivo] +1 ML, +3% Dano Energia, +80 Mana Máx., +10 Mana/s",
+			stats = { ml = 1, energyPct = 3, maxMana = 80, manaRegen = 10 }
 		}
 	},
 	[15411] = { -- Depth Scutum
@@ -3305,6 +3436,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "barrier", id = "i25411_v14_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 5, icdMs = 7000, effect = CONST_ME_ICETORNADO }
 			}
+		},
+		[19] = {
+			power = "Livro do Relâmpago Oculto",
+			desc = "[Passivo] +2 ML, +3% Chance Crítica, +5% Dano Energia | [Ao acertar Energia/Físico: 12% chance] Arco em até 2 monstros por 75 Energia (Recarga: 1.6s)",
+			stats = { ml = 2, critChance = 3, energyPct = 5, chainShockChance = 12, chainShockDmg = 75 }
 		}
 	},
 	[2539] = { -- Phoenix Shield
@@ -3439,6 +3575,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Grimório Silvestre",
 			desc = "[Passivo] +1 ML, +218 Max HP, +10% Cura/Mana de Poções, +6% Dano Fogo",
 			stats = { ml = 1, maxHp = 218, potionAmpPct = 10, firePct = 6 }
+		},
+		[19] = {
+			power = "Tomo de Carvalho Carregado",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +12 Velocidade | [HP <=40% do alvo] +6% Dano de Execução",
+			stats = { ml = 1, energyPct = 4, speed = 12, executePct = 6 }
 		}
 	},
 	[2532] = { -- Ancient Shield
@@ -3481,6 +3622,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Mente Abissal",
 			desc = "[Passivo] +1 ML | [Mana >=70%] +10% Dano | [Sob Utamo Vita] -9% Dano Recebido",
 			stats = { ml = 1, manaShieldEffPct = 9, highManaDmgPct = 10 }
+		},
+		[19] = {
+			power = "Máscara Yalahari Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, -3% Dano Recebido | [Mana >=70%] +5% Dano",
+			stats = { ml = 2, energyPct = 5, reductionPct = 3, highManaDmgPct = 5 }
 		}
 	},
 	[12645] = { -- Elite Draken Helmet
@@ -3565,13 +3711,13 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[23536] = { -- Rubber Cap
 		[11] = {
 			power = "Capuz Ígneo",
-			desc = "[Passivo] +2 ML, +4% Dano Energia, +7% Res. Fogo | [Mana >=70%] +6% Dano",
-			stats = { ml = 2, energyPct = 4, highManaDmgPct = 6, fireResPct = 7 }
+			desc = "[Passivo] +2 ML, +4% Dano Fogo, +7% Res. Fogo | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, firePct = 4, highManaDmgPct = 6, fireResPct = 7 }
 		},
 		[12] = {
 			power = "Capuz Entrópico",
-			desc = "[Passivo] +2 ML, +4% Dano Energia, +5% Res. Energia | [Ao acertar Energia/Físico: 10% chance] Raio em até 2 monstros (2 SQMs) por 60 Energia (Recarga: 1.6s)",
-			stats = { ml = 2, energyPct = 4, energyResPct = 5, chainShockChance = 10, chainShockDmg = 60 }
+			desc = "[Passivo] +2 ML, +4% Dano Death, +5% Res. Energia | [Ao acertar Death/Físico: 10% chance] Maldição de 60/tick (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, deathPct = 4, energyResPct = 5, curseChance = 10, curseDmg = 60 }
 		},
 		[13] = {
 			power = "Capuz Telúrico",
@@ -3582,6 +3728,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Capuz Criogênico",
 			desc = "[Passivo] +2 ML, +4% Dano Gelo, +6% Dano em alvo com Slow, +7% Res. Gelo",
 			stats = { ml = 2, icePct = 4, ccAmpPct = 6, iceResPct = 7 }
+		},
+		[19] = {
+			power = "Capuz Isolante Voltaico",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +8% Res. Energia | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, energyPct = 5, highManaDmgPct = 6, energyResPct = 8 }
 		}
 	},
 	[5903] = { -- Ferumbras' Hat
@@ -3596,6 +3747,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 3, manaShieldEffPct = 9 },
 			mechanics = {
 				{ kind = "mana_refund", id = "i5903_v12_mrf", trigger = "attack", refundMana = 55, icdMs = 2000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		},
+		[19] = {
+			power = "Chapéu do Arquimago Tempestuoso",
+			desc = "[Passivo] +3 ML, +6% Dano Energia, +3% Chance Crítica | [Ao acertar] Marca Voltaica (+8% dano Energia, 4s; Recarga: 3.5s)",
+			stats = { ml = 3, energyPct = 6, critChance = 3 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "i5903_v19_mrk", markKind = "volt", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYHIT }
 			}
 		}
 	},
@@ -3687,6 +3846,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Chapéu da Feiticeira",
 			desc = "[Passivo] +2 ML, +5% Dano Death, 2% do dano Death/Energia em Mana (50% PvP)",
 			stats = { ml = 2, siphonManaPct = 2, deathPct = 5 }
+		},
+		[19] = {
+			power = "Chapéu da Bruxa Voltaica",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +15 Mana/s | [Ao acertar Energia/Físico: 10% chance] Arco em até 2 monstros por 55 Energia (Recarga: 1.6s)",
+			stats = { ml = 1, energyPct = 4, manaRegen = 15, chainShockChance = 10, chainShockDmg = 55 }
 		}
 	},
 	[2662] = { -- Magician Hat
@@ -3831,6 +3995,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "echo_strike", id = "i12643_v14_echo", chance = 22, pctOfHit = 0.37, maxDmg = 443, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_SMALLICE }
 			}
+		},
+		[19] = {
+			power = "Túnica Escamada Tempestuosa",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +90 HP Máx. | [Sob Utamo Vita] -8% Dano Recebido",
+			stats = { ml = 2, energyPct = 5, maxHp = 90, manaShieldEffPct = 8 }
 		}
 	},
 	[9776] = { -- Yalahari Armor
@@ -3949,11 +4118,19 @@ SuperPromotions.AFFINITY_ITEMS = {
 	},
 	[25192] = { -- Thundermind Raiment
 		[12] = {
-			power = "Manto da Tormenta",
-			desc = "[Passivo] +2 ML, +4% Dano Energia | [Ao acertar Energia/Físico: 10% chance] Raio em até 2 monstros (2 SQMs) por 45 Energia (Recarga: 1.6s) | [Ao acertar: 20% chance] Eco após 160ms de 27% do golpe em Energia (máx. 314; 50% PvP; Recarga: 2.4s)",
-			stats = { ml = 2, energyPct = 4, chainShockChance = 10, chainShockDmg = 45 },
+			power = "Manto do Eclipse",
+			desc = "[Passivo] +2 ML, +4% Dano Death | [Ao acertar Death/Físico: 10% chance] Maldição de 45/tick (50% PvP; Recarga: 1.6s) | [Ao acertar: 20% chance] Eco após 160ms de 27% do golpe em Death (máx. 314; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, deathPct = 4, curseChance = 10, curseDmg = 45 },
 			mechanics = {
-				{ kind = "echo_strike", id = "i25192_v12_echo", chance = 20, pctOfHit = 0.27, maxDmg = 314, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+				{ kind = "echo_strike", id = "i25192_v12_echo", chance = 20, pctOfHit = 0.27, maxDmg = 314, delayMs = 160, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[19] = {
+			power = "Manto da Tormenta",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar Energia/Físico: 12% chance] Arco em até 2 monstros por 65 Energia (Recarga: 1.6s) | [Ao acertar: 20% chance] Eco após 160ms de 28% do golpe em Energia (máx. 320; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 5, chainShockChance = 12, chainShockDmg = 65 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i25192_v19_echo", chance = 20, pctOfHit = 0.28, maxDmg = 320, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
 			}
 		}
 	},
@@ -4043,6 +4220,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Manto Quitinado",
 			desc = "[Passivo] +1 ML, +15 Velocidade, +5% Dano Gelo | [Ao acertar Gelo/Físico: 18% chance] Slow de -28% por 2.6s (Recarga: 1.8s)",
 			stats = { ml = 1, speed = 15, icePct = 5, frostSlowChance = 18, frostSlowPct = 28 }
+		},
+		[19] = {
+			power = "Capa Calopteryx Tempestuosa",
+			desc = "[Passivo] +2 ML, +14 Velocidade, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4); na 4ª explode Energia 3x3 (115 + 1.4x ML; Recarga: 4.5s)",
+			stats = { ml = 2, speed = 14, energyPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i15489_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 115, scaleStat = "ml", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYAREA }
+			}
 		}
 	},
 	[2466] = { -- Golden Armor
@@ -4074,6 +4259,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Túnica do Mago",
 			desc = "[Passivo] +2 ML, +30 Mana/s, +7% Dano Fogo",
 			stats = { ml = 2, manaRegen = 30, firePct = 7 }
+		},
+		[19] = {
+			power = "Toga do Conjurador Elétrico",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +14 Mana/s | [Mana >=70%] +5% Dano",
+			stats = { ml = 1, energyPct = 4, manaRegen = 14, highManaDmgPct = 5 }
 		}
 	},
 	[8871] = { -- Focus Cape
@@ -4086,6 +4276,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Capa Purificadora",
 			desc = "[Passivo] +2 ML, +1% Eficácia de Curas, +19% Res. Death",
 			stats = { ml = 2, healAmpPct = 1, deathResPct = 19 }
+		},
+		[19] = {
+			power = "Capa do Foco Voltaico",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao atacar com Mana <=65%] Restaura +45 Mana (Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i8871_v19_mrf", trigger = "attack", maxManaBelowPct = 65, refundMana = 45, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[2655] = { -- Red Robe
@@ -4174,6 +4372,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "mana_refund", id = "i2656_v12_mrf", trigger = "attack", refundMana = 77, icdMs = 2300, effect = CONST_ME_MAGIC_BLUE }
 			}
+		},
+		[19] = {
+			power = "Manto Celeste do Raio",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +12 Velocidade, +200 Redução Peso na Cap.",
+			stats = { ml = 1, energyPct = 4, speed = 12, bagWeightReductionPct = 15 }
 		}
 	},
 	[7884] = { -- Terra Mantle
@@ -4192,9 +4395,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 	},
 	[7898] = { -- Lightning Robe
 		[11] = {
-			power = "Veste Elétrica",
-			desc = "[Passivo] +1 ML, +5% Dano Energia, +7% Res. Energia | [Ao acertar Energia/Físico: 12% chance] Raio em até 2 monstros (2 SQMs) por 70 Energia (Recarga: 1.6s)",
-			stats = { ml = 1, energyPct = 5, energyResPct = 7, chainShockChance = 12, chainShockDmg = 70 }
+			power = "Veste Termoígnea",
+			desc = "[Passivo] +1 ML, +5% Dano Fogo, +7% Res. Energia | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/tick (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, firePct = 5, energyResPct = 7, burnChance = 12, burnDmg = 70 }
+		},
+		[19] = {
+			power = "Manto Elétrico Puro",
+			desc = "[Passivo] +2 ML, +6% Dano Energia, +8% Res. Energia | [Ao acertar Energia/Físico: 14% chance] Arco em até 2 monstros por 75 Energia (Recarga: 1.6s)",
+			stats = { ml = 2, energyPct = 6, energyResPct = 8, chainShockChance = 14, chainShockDmg = 75 }
 		}
 	},
 	[7899] = { -- Magma Coat
@@ -4289,8 +4497,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[18400] = { -- Gill Legs
 		[12] = {
 			power = "Grevas do Abismo",
-			desc = "[Passivo] +1 ML, +5% Dano Energia | [Sob Utamo Vita] -9% Dano Recebido",
-			stats = { ml = 1, energyPct = 5, manaShieldEffPct = 9 }
+			desc = "[Passivo] +1 ML, +5% Dano Death | [Sob Utamo Vita] -9% Dano Recebido",
+			stats = { ml = 1, deathPct = 5, manaShieldEffPct = 9 }
 		},
 		[14] = {
 			power = "Grevas Marinhas",
@@ -4338,6 +4546,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Ocrea Telúrica",
 			desc = "[Passivo] +1 ML, +7% Dano Terra, +11% Res. Terra",
 			stats = { ml = 1, earthPct = 7, earthResPct = 11 }
+		},
+		[19] = {
+			power = "Ócrea das Profundezas Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, -4% Dano Recebido",
+			stats = { ml = 2, energyPct = 5, reductionPct = 4 }
 		}
 	},
 	[15490] = { -- Grasshopper Legs
@@ -4379,6 +4592,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Calças Celestes",
 			desc = "[Passivo] +1 ML, +33 Mana/s | [Mana >=70%] +12% Dano",
 			stats = { ml = 1, manaRegen = 33, highManaDmgPct = 12 }
+		},
+		[19] = {
+			power = "Calças Safira da Tormenta",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +10 Velocidade, +2% Esquiva (Recarga global 1.2s)",
+			stats = { ml = 1, energyPct = 4, speed = 10, dodgePct = 2 }
 		}
 	},
 	[7894] = { -- Magma Legs
@@ -4400,6 +4618,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Grevas da Tempestade",
 			desc = "[Passivo] +1 ML, +5% Dano Gelo, +7% Dano em alvo com Slow, +6% Res. Gelo",
 			stats = { ml = 1, icePct = 5, ccAmpPct = 7, iceResPct = 6 }
+		},
+		[19] = {
+			power = "Perneiras do Relâmpago",
+			desc = "[Passivo] +1 ML, +6% Dano Energia, +9% Res. Energia | [Ao acertar Energia/Físico: 12% chance] Arco em até 2 monstros por 65 Energia (Recarga: 1.6s)",
+			stats = { ml = 1, energyPct = 6, energyResPct = 9, chainShockChance = 12, chainShockDmg = 65 }
 		}
 	},
 	[24743] = { -- Wereboar Loincloth
@@ -4435,6 +4658,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Fonte Contínua",
 			desc = "[Passivo] +150 Mana/s, +1 Soul/12s fora de PZ, +1% Eficácia de Curas",
 			stats = { manaRegen = 150, soulRegen = 1, healAmpPct = 1 }
+		},
+		[19] = {
+			power = "Botas Macias do Fluxo",
+			desc = "[Passivo] +1 ML, +22 Mana/s, +4% Dano Energia | [Ao atacar com Mana <=70%] Restaura +50 Mana (Recarga: 2.4s)",
+			stats = { ml = 1, manaRegen = 22, energyPct = 4 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i6132_v19_mrf", trigger = "attack", maxManaBelowPct = 70, refundMana = 50, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[2195] = { -- Boots of Haste
@@ -4444,6 +4675,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { speed = 14, dodgePct = 2 },
 			mechanics = {
 				{ kind = "dodge_react", id = "i2195_v15_ddg", manaGainPct = 6, hasteSpeed = 28, hasteMs = 7500, icdMs = 2000 }
+			}
+		},
+		[19] = {
+			power = "Botas do Vendaval Elétrico",
+			desc = "[Passivo] +1 ML, +18 Velocidade, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] +12 Velocidade por 7.5s",
+			stats = { ml = 1, speed = 18, dodgePct = 3 },
+			mechanics = {
+				{ kind = "dodge_react", id = "i2195_v19_dr", hasteSpeed = 12, hasteMs = 7500, icdMs = 2500 }
 			}
 		}
 	},
@@ -4460,6 +4699,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "barrier", id = "i18406_v16_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 12, icdMs = 7000, effect = CONST_ME_MAGIC_BLUE }
 			}
+		},
+		[19] = {
+			power = "Botas Prismáticas Carregadas",
+			desc = "[Passivo] +1 ML, +15 Velocidade, -3% Dano Recebido, +4% Dano Energia",
+			stats = { ml = 1, speed = 15, reductionPct = 3, energyPct = 4 }
 		}
 	},
 	[15410] = { -- Depth Calcei
@@ -4542,6 +4786,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sandálias do Deserto",
 			desc = "[Passivo] +18 Velocidade, +5% Dano Fogo | [Mana >=70%] +7% Dano",
 			stats = { speed = 18, firePct = 5, highManaDmgPct = 7 }
+		},
+		[19] = {
+			power = "Sapatos Orientais Voltaicos",
+			desc = "[Passivo] +1 ML, +12 Velocidade, +5% Dano Energia | [Cap livre >=150 oz] +10 Velocidade e +2% Esquiva",
+			stats = { ml = 1, speed = 12, energyPct = 5, capSpeedThreshold = 150, capSpeedBonus = 10, capDodgeBonus = 2 }
 		}
 	},
 	[7457] = { -- Fur Boots
@@ -4561,6 +4810,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Passos Ágeis",
 			desc = "[Passivo] +18 Velocidade, +1% Eficácia de Curas, +19% Res. Gelo",
 			stats = { speed = 18, healAmpPct = 1, iceResPct = 19 }
+		},
+		[19] = {
+			power = "Botas do Passo Estático",
+			desc = "[Passivo] +1 ML, +14 Velocidade, +4% Dano Energia, +12 Mana/s",
+			stats = { ml = 1, speed = 14, energyPct = 4, manaRegen = 12 }
 		}
 	},
 	-- === ANEIS ===
@@ -4580,6 +4834,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "mana_refund", id = "i2123_v13_mrf", trigger = "heal", refundMana = 217, icdMs = 2500, effect = CONST_ME_MAGIC_GREEN }
 			}
+		},
+		[19] = {
+			power = "Anel do Céu Tempestuoso",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +100 Mana Máx., +3% Chance Crítica",
+			stats = { ml = 1, energyPct = 4, maxMana = 100, critChance = 3 }
 		}
 	},
 	[29003] = { -- Butterfly Ring
@@ -4637,6 +4896,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sinete do Baluarte Azul",
 			desc = "[Passivo] +2 Distance, +16 Mana/s, -3% Dano Recebido",
 			stats = { distance = 2, manaRegen = 16, reductionPct = 3 }
+		},
+		[19] = {
+			power = "Anel de Plasma Azul Voltaico",
+			desc = "[Passivo] +2 ML, +3% Chance Crítica, +5% Dano Energia | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, critChance = 3, energyPct = 5, highManaDmgPct = 6 }
 		}
 	},
 	[26187] = { -- Ring of Green Plasma
@@ -4702,16 +4966,24 @@ SuperPromotions.AFFINITY_ITEMS = {
 	},
 	[2167] = { -- Energy Ring
 		[11] = {
-			power = "Anel da Sobrecarga",
-			desc = "[Passivo] +1 ML, +6% Dano Energia | [Sob Utamo Vita] -9% Dano Recebido",
-			stats = { ml = 1, energyPct = 6, manaShieldEffPct = 9 }
+			power = "Anel da Combustão",
+			desc = "[Passivo] +1 ML, +6% Dano Fogo | [Sob Utamo Vita] -9% Dano Recebido",
+			stats = { ml = 1, firePct = 6, manaShieldEffPct = 9 }
 		},
 		[12] = {
 			power = "Circuito Utamo",
 			desc = "[Passivo] +1 ML | [Sob Utamo Vita] -13% Dano Recebido | [Ao sofrer golpe sob Utamo Vita] +55 Mana (Recarga: 2.6s)",
 			stats = { ml = 1, manaShieldEffPct = 13 },
 			mechanics = {
-				{ kind = "mana_shield_absorb", id = "i2167_v12_msa", manaRestore = 55, icdMs = 2600, effect = CONST_ME_ENERGYHIT }
+				{ kind = "mana_shield_absorb", id = "i2167_v12_msa", manaRestore = 55, icdMs = 2600, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[19] = {
+			power = "Circuito Utamo Voltaico",
+			desc = "[Passivo] +1 ML, +5% Dano Energia | [Sob Utamo Vita] -12% Dano Recebido | [Ao sofrer golpe sob Utamo Vita] +55 Mana (Recarga: 2.5s)",
+			stats = { ml = 1, energyPct = 5, manaShieldEffPct = 12 },
+			mechanics = {
+				{ kind = "mana_shield_absorb", id = "i2167_v19_msa", manaRestore = 55, icdMs = 2500, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
 			}
 		}
 	},
@@ -4781,6 +5053,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Colar do Bastião",
 			desc = "[Passivo] +2 Distance, +200 Max HP, +10% Cura/Mana de Poções | [Ao usar poção] Barreira de 6% Max HP fora de PZ (máx. 750, dura 4.5s) (Recarga: 8s)",
 			stats = { distance = 2, maxHp = 200, potionAmpPct = 10, potionBarrierPct = 6 }
+		},
+		[19] = {
+			power = "Colar de Plasma Azul Voltaico",
+			desc = "[Passivo] +2 ML, +6% Dano Crítico, +5% Dano Energia, -3% Dano Recebido",
+			stats = { ml = 2, critDamage = 6, energyPct = 5, reductionPct = 3 }
 		}
 	},
 	[26199] = { -- Collar of Green Plasma
@@ -4805,6 +5082,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Bastião Voltaico",
 			desc = "[Passivo] +2 Shielding, -3% Dano Recebido, 3% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP), +5% Res. Física",
 			stats = { shielding = 2, reductionPct = 3, reflectPct = 3, physResPct = 5 }
+		},
+		[19] = {
+			power = "Amuleto da Onda de Choque",
+			desc = "[Passivo] +2 ML, +6% Dano Energia, +10% Res. Energia | [Ao acertar Energia/Físico: 14% chance] Arco em até 2 monstros por 80 Energia (Recarga: 1.6s)",
+			stats = { ml = 2, energyPct = 6, energyResPct = 10, chainShockChance = 14, chainShockDmg = 80 }
 		}
 	},
 	[26184] = { -- Collar of Red Plasma
@@ -4832,6 +5114,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Relíquia Sombria",
 			desc = "[Passivo] +2 ML, +2% Mana Leech, +5% Res. Death | [Sob Utamo Vita] -7% Dano Recebido",
 			stats = { ml = 2, manaLeech = 2, manaShieldEffPct = 7, deathResPct = 5 }
+		},
+		[19] = {
+			power = "Amuleto de Ferumbras Voltaico",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +150 Mana Máx. | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, energyPct = 5, maxMana = 150, highManaDmgPct = 6 }
 		}
 	},
 	[23554] = { -- Glooth Amulet
@@ -4999,14 +5286,19 @@ SuperPromotions.AFFINITY_ITEMS = {
 	},
 	[2131] = { -- Star Amulet
 		[11] = {
-			power = "Amuleto Estelar",
-			desc = "[Passivo] +1 ML, +3% Chance Crítica, +5% Dano Energia",
-			stats = { ml = 1, critChance = 3, energyPct = 5 }
+			power = "Amuleto Solar",
+			desc = "[Passivo] +1 ML, +3% Chance Crítica, +5% Dano Fogo",
+			stats = { ml = 1, critChance = 3, firePct = 5 }
 		},
 		[15] = {
 			power = "Estrela Guia",
 			desc = "[Passivo] +2 Distance, +5% Dano Holy | [Alvo >=4 SQMs] +6% Dano",
 			stats = { distance = 2, holyPct = 5, sniperPct = 6 }
+		},
+		[19] = {
+			power = "Amuleto da Centelha Estelar",
+			desc = "[Passivo] +1 ML, +3% Chance Crítica, +5% Dano Energia",
+			stats = { ml = 1, critChance = 3, energyPct = 5 }
 		}
 	},
 	[2130] = { -- Golden Amulet
@@ -5048,8 +5340,8 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2161] = { -- Strange Talisman
 		[11] = {
 			power = "Talismã Estranho",
-			desc = "[Passivo] +1 ML, +6% Dano Energia, +11% Res. Energia",
-			stats = { ml = 1, energyPct = 6, energyResPct = 11 }
+			desc = "[Passivo] +1 ML, +6% Dano Fogo, +11% Res. Energia",
+			stats = { ml = 1, firePct = 6, energyResPct = 11 }
 		}
 	},
 	-- === MOCHILAS ===
@@ -5104,6 +5396,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Alforje Cinético",
 			desc = "[Passivo] +6 Velocidade, -23% Peso na Backpack | [Cap livre >=700 oz] +11 Velocidade e +2% Esquiva",
 			stats = { speed = 6, bagWeightReductionPct = 23, capSpeedThreshold = 700, capSpeedBonus = 11, capDodgeBonus = 2 }
+		},
+		[19] = {
+			power = "Mochila Energética Voltaica",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +18% Redução Peso | [Ao usar Poção (Recarga 8s)] +90 Mana e +12 Vel. (10.5s)",
+			stats = { ml = 1, energyPct = 4, bagWeightReductionPct = 18, potionExtraMana = 90, potionSpeed = 12 }
 		}
 	},
 	[18393] = { -- Mushroom Backpack
@@ -5247,16 +5544,24 @@ SuperPromotions.AFFINITY_ITEMS = {
 	[2361] = { -- Frozen Starlight
 		[12] = {
 			power = "Estrela do Éter",
-			desc = "[Passivo] +1 ML, +21 Mana/s, +5% Dano Energia | [Ao atacar com Mana <=65%] Restaura +42 Mana (Recarga: 2.4s)",
-			stats = { ml = 1, manaRegen = 21, energyPct = 5 },
+			desc = "[Passivo] +1 ML, +21 Mana/s, +5% Dano Death | [Ao atacar com Mana <=65%] Restaura +42 Mana (Recarga: 2.4s)",
+			stats = { ml = 1, manaRegen = 21, deathPct = 5 },
 			mechanics = {
-				{ kind = "mana_refund", id = "i2361_v12_mrf", trigger = "attack", maxManaBelowPct = 65, refundMana = 42, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+				{ kind = "mana_refund", id = "i2361_v12_mrf", trigger = "attack", maxManaBelowPct = 65, refundMana = 42, icdMs = 2400, effect = CONST_ME_MORTAREA }
 			}
 		},
 		[14] = {
 			power = "Luz Estelar Glacial",
 			desc = "[Passivo] +1 ML, +17 Mana/s, +5% Dano Gelo | [Mana >=70%] +6% Dano",
 			stats = { ml = 1, manaRegen = 17, icePct = 5, highManaDmgPct = 6 }
+		},
+		[19] = {
+			power = "Estrela do Éter Voltaico",
+			desc = "[Passivo] +1 ML, +20 Mana/s, +5% Dano Energia | [Ao atacar com Mana <=65%] Restaura +45 Mana (Recarga: 2.4s)",
+			stats = { ml = 1, manaRegen = 20, energyPct = 5 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i2361_v19_mrf", trigger = "attack", maxManaBelowPct = 65, refundMana = 45, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[21695] = { -- Sun Mirror
@@ -5287,6 +5592,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Centro do Ciclone",
 			desc = "[Passivo] +1 ML, +11 Velocidade, +3% Dano Gelo, +2% Esquiva (Recarga global 1.2s)",
 			stats = { ml = 1, speed = 11, icePct = 3, dodgePct = 2 }
+		},
+		[19] = {
+			power = "Olho do Furacão",
+			desc = "[Passivo] +2 ML, +14 Velocidade, +5% Dano Energia, +2% Esquiva (Recarga global 1.2s)",
+			stats = { ml = 2, speed = 14, energyPct = 5, dodgePct = 2 }
 		}
 	},
 	[22645] = { -- Snow Globe
@@ -5344,6 +5654,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Facho Arcano",
 			desc = "[Passivo] +1 ML, +96 Mana/s, +1% Eficácia de Curas",
 			stats = { ml = 1, manaRegen = 96, healAmpPct = 1 }
+		},
+		[19] = {
+			power = "Varinha de Luz Estática",
+			desc = "[Passivo] +1 ML, +3% Dano Energia, +12 Mana/s | [Ao abater monstro] +60 Mana e +15 Vel. (Recarga: 1.5s)",
+			stats = { ml = 1, energyPct = 3, manaRegen = 12, killHealMana = 60, killHasteSpeed = 15 }
 		}
 	},
 	[2044] = { -- Lamp
@@ -5387,6 +5702,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Diadema do Falcão Glacial",
 			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
 			stats = { ml = 1, icePct = 4, manaRegen = 20 }
+		},
+		[19] = {
+			power = "Diadema Falcon Voltaica",
+			desc = "[Passivo] +3 ML, +5% Dano Energia, +100 HP Máx. | [Distância >=4] +7% Dano",
+			stats = { ml = 3, energyPct = 5, maxHp = 100, sniperPct = 7 }
 		}
 	},
 	[32415] = { -- Falcon Coif
@@ -5495,6 +5815,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Varinha do Falcão Sombrio",
 			desc = "[Passivo] +2 ML, +6% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
 			stats = { ml = 2, deathPct = 6, curseChance = 12, curseDmg = 70 }
+		},
+		[19] = {
+			power = "Cetro Relâmpago Falcon",
+			desc = "[Passivo] +3 ML, +5% Dano Energia | [Distância >=4] +7% Dano | [Alvos sob Marca Voltaica] +25% do golpe + 50 em Energia (50% PvP; Recarga: 1.8s)",
+			stats = { ml = 3, energyPct = 5, sniperPct = 7 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i32417_v19_exp", requires = "volt", pctOfHit = 0.25, baseBonus = 50, maxDmg = 410, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, icdMs = 1800 }
+			}
 		}
 	},
 	[32418] = { -- Falcon Bow
@@ -5561,6 +5889,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Fólio Eldritch Sombrio",
 			desc = "[Passivo] +2 ML, +5% Dano Death, -6% Dano Recebido sob Utamo Vita",
 			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 6 }
+		},
+		[19] = {
+			power = "Fólio Eldritch Voltaico",
+			desc = "[Passivo] +2 ML, +110 HP Máx., +5% Dano Energia | [Ao atacar com Mana <=85%] Restaura +75 Mana (Recarga: 2.4s)",
+			stats = { ml = 2, maxHp = 110, energyPct = 5 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37412_v19_mrf", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[37413] = { -- Eldritch Tome
@@ -5612,6 +5948,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Varinha Eldritch Sombrio",
 			desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
 			stats = { ml = 2, deathPct = 5, curseChance = 12, curseDmg = 70 }
+		},
+		[19] = {
+			power = "Varinha Eldritch Voltaica",
+			desc = "[Passivo] +3 ML, +3% Chance Crítica, +5% Dano Energia | [Ao atacar com Mana <=75%] Restaura +65 Mana (Recarga: 2.3s)",
+			stats = { ml = 3, critChance = 3, energyPct = 5 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37408_v19_mrf", trigger = "attack", maxManaBelowPct = 75, refundMana = 65, icdMs = 2300, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[37414] = { -- Eldritch Rod
@@ -5639,6 +5983,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Capuz Eldritch Sombrio",
 			desc = "[Passivo] +1 ML, +4% Dano Death, +20 Mana/s",
 			stats = { ml = 1, deathPct = 4, manaRegen = 20 }
+		},
+		[19] = {
+			power = "Capuz Eldritch Tempestuoso",
+			desc = "[Passivo] +3 ML, +6% Dano Crítico, +4% Dano Energia | [Ao atacar com Mana <=70%] Restaura +62 Mana (Recarga: 2.4s)",
+			stats = { ml = 3, critDamage = 6, energyPct = 4 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37410_v19_mrf", trigger = "attack", maxManaBelowPct = 70, refundMana = 62, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[37411] = { -- Eldritch Hood
@@ -5673,6 +6025,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Calções Eldritch Glacial",
 			desc = "[Passivo] +1 ML, +3% Dano Gelo, +150 Mana Máx.",
 			stats = { ml = 1, icePct = 3, maxMana = 150 }
+		},
+		[19] = {
+			power = "Calças Eldritch Tempestuosas",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] Ao sofrer golpe restaura +52 Mana (Recarga: 2.5s)",
+			stats = { ml = 2, energyPct = 5, reductionPct = 3 },
+			mechanics = {
+				{ kind = "mana_shield_absorb", id = "i37407_v19_msa", manaRestore = 52, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[37403] = { -- Eldritch Cuirass
@@ -5870,6 +6230,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Varinha da Naja Sombrio",
 			desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
 			stats = { ml = 2, deathPct = 5, curseChance = 12, curseDmg = 70 }
+		},
+		[19] = {
+			power = "Bastão da Tempestade Cobra",
+			desc = "[Passivo] +3 ML, +6% Dano Crítico, +4% Dano Energia | [Ao acertar: 20% chance] Eco após 160ms de 34% do golpe em Energia (máx. 390; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 3, critDamage = 6, energyPct = 4 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i36456_v19_echo", chance = 20, pctOfHit = 0.34, maxDmg = 390, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY }
+			}
 		}
 	},
 	[36454] = { -- Cobra Hood
@@ -5892,6 +6260,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Capuz da Naja Glacial",
 			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
 			stats = { ml = 1, icePct = 4, manaRegen = 20 }
+		},
+		[19] = {
+			power = "Capuz Cobra Relâmpago",
+			desc = "[Passivo] +3 ML, +3% Chance Crítica, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4); na 4ª restaura +5% Mana Máx. (Recarga: 4.5s)",
+			stats = { ml = 3, critChance = 3, energyPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i36454_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "mana_surge", manaPct = 5, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[36136] = { -- Cobra Amulet
@@ -5914,6 +6290,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Amuleto da Naja Glacial",
 			desc = "[Passivo] +1 ML, +4% Dano Gelo, +150 Mana Máx.",
 			stats = { ml = 1, icePct = 4, maxMana = 150 }
+		},
+		[19] = {
+			power = "Amuleto Cobra Tempestuoso",
+			desc = "[Passivo] +2 ML, +5% Dano Crítico, +5% Dano Energia, +90 HP Máx.",
+			stats = { ml = 2, critDamage = 5, energyPct = 5, maxHp = 90 }
 		}
 	},
 	[38319] = { -- Naga Wand
@@ -5926,6 +6307,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Varinha Naga Sombrio",
 			desc = "[Passivo] +1 ML, +4% Dano Death | [Ao acertar Death/Físico: 10% chance] Maldição de 65/s por 3s (50% PvP; Recarga: 1.6s)",
 			stats = { ml = 1, deathPct = 4, curseChance = 10, curseDmg = 65 }
+		},
+		[19] = {
+			power = "Naga Trovejante",
+			desc = "[Passivo] +3 ML, +5% Dano Energia, +15 Velocidade | [Alvos lentos] +7% Dano | [Ao acertar Energia/Físico: 15% chance] Arco em até 2 monstros por 100 Energia (Recarga: 1.6s)",
+			stats = { ml = 3, energyPct = 5, speed = 15, ccAmpPct = 7, chainShockChance = 15, chainShockDmg = 100 }
 		}
 	},
 	[38320] = { -- Naga Rod
@@ -5967,6 +6353,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sarong da Meia-Noite Glacial",
 			desc = "[Passivo] +1 ML, +3% Dano Gelo, +20 Mana/s",
 			stats = { ml = 1, icePct = 3, manaRegen = 20 }
+		},
+		[19] = {
+			power = "Sarongue da Meia-Noite Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +140 Mana Máx. | [Distância >=4] +6% Dano",
+			stats = { ml = 2, energyPct = 5, maxMana = 140, sniperPct = 6 }
 		}
 	},
 	[38315] = { -- Frostflower Boots
@@ -5993,6 +6384,112 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sherwani do Fogo da Aurora",
 			desc = "[Passivo] +1 ML, +4% Dano Fogo, +150 Mana Máx.",
 			stats = { ml = 1, firePct = 4, maxMana = 150 }
+		}
+	},
+	-- === RELIQUIAS EXCLUSIVAS DA TEMPESTADE (NIVEL <= 300) ===
+	[36363] = { -- Lion Wand
+		[19] = {
+			power = "Cetro do Leão Voltaico",
+			desc = "[Passivo] +3 ML, +6% Dano Energia, +4% Chance Crítica | [Ao acertar Energia/Físico: 15% chance] Arco em até 2 monstros por 95 Energia (Recarga: 1.6s)",
+			stats = { ml = 3, energyPct = 6, critChance = 4, chainShockChance = 15, chainShockDmg = 95 }
+		}
+	},
+	[36364] = { -- Lion Spellbook
+		[19] = {
+			power = "Grimório do Leão Carregado",
+			desc = "[Passivo] +3 ML, +5% Dano Energia, -3% Dano Recebido | [Ao atacar com Mana <=75%] Restaura +68 Mana (Recarga: 2.3s)",
+			stats = { ml = 3, energyPct = 5, reductionPct = 3 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i36364_v19_mrf", trigger = "attack", maxManaBelowPct = 75, refundMana = 68, icdMs = 2300, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[34061] = { -- Dream Shroud
+		[19] = {
+			power = "Mortalha dos Sonhos Elétricos",
+			desc = "[Passivo] +3 ML, +6% Dano Energia, +9% Res. Energia | [Alvos sob Marca Voltaica] +24% do golpe + 45 em Energia (50% PvP; Recarga: 1.8s)",
+			stats = { ml = 3, energyPct = 6, energyResPct = 9 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i34061_v19_exp", requires = "volt", pctOfHit = 0.24, baseBonus = 45, maxDmg = 390, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, icdMs = 1800 }
+			}
+		}
+	},
+	[7901] = { -- Lightning Headband
+		[19] = {
+			power = "Diadema do Relâmpago",
+			desc = "[Passivo] +1 ML, +5% Dano Energia, +9% Res. Energia | [Ao acertar] Marca Voltaica (+7% dano Energia, 4s; Recarga: 3.5s)",
+			stats = { ml = 1, energyPct = 5, energyResPct = 9 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "i7901_v19_mrk", markKind = "volt", bonusPct = 7, durationSec = 4, icdMs = 3500, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[7893] = { -- Lightning Boots
+		[19] = {
+			power = "Botas do Relâmpago",
+			desc = "[Passivo] +1 ML, +15 Velocidade, +5% Dano Energia, +8% Res. Energia",
+			stats = { ml = 1, speed = 15, energyPct = 5, energyResPct = 8 }
+		}
+	},
+	[7889] = { -- Lightning Pendant
+		[19] = {
+			power = "Pingente do Relâmpago",
+			desc = "[Passivo] +1 ML, +6% Dano Energia, +11% Res. Energia | [Ao acertar Energia/Físico: 12% chance] Arco em até 2 monstros por 70 Energia (Recarga: 1.6s)",
+			stats = { ml = 1, energyPct = 6, energyResPct = 11, chainShockChance = 12, chainShockDmg = 70 }
+		}
+	},
+	[8900] = { -- Spellbook of Enlightenment
+		[19] = {
+			power = "Tomo do Clarão Arcano",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +15 Mana/s | [Ao atacar com Mana <=60%] Restaura +44 Mana (Recarga: 2.4s)",
+			stats = { ml = 1, energyPct = 4, manaRegen = 15 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i8900_v19_mrf", trigger = "attack", maxManaBelowPct = 60, refundMana = 44, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[8901] = { -- Spellbook of Warding
+		[19] = {
+			power = "Tomo da Salvaguarda Estática",
+			desc = "[Passivo] +2 ML, +4% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] -8% Dano Recebido",
+			stats = { ml = 2, energyPct = 4, reductionPct = 3, manaShieldEffPct = 8 }
+		}
+	},
+	[8903] = { -- Spellbook of Lost Souls
+		[19] = {
+			power = "Tomo das Almas Tempestuosas",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +110 Mana Máx. | [Ao acertar: 20% chance] Eco após 160ms de 25% do golpe em Energia (máx. 280; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 5, maxMana = 110 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i8903_v19_echo", chance = 20, pctOfHit = 0.25, maxDmg = 280, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[2453] = { -- Arcane Staff
+		[19] = {
+			power = "Cajado Arcano da Tormenta",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +10 Velocidade | [Ao acertar: 22% chance] Ricochete de 38% do golpe em até 2 monstros (máx. 310; Recarga: 1.7s)",
+			stats = { ml = 2, energyPct = 5, speed = 10 },
+			mechanics = {
+				{ kind = "ricochet", id = "i2453_v19_ric", chance = 22, pctOfHit = 0.38, maxDmg = 310, radius = 2, maxTargets = 2, icdMs = 1700, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY }
+			}
+		}
+	},
+	[2184] = { -- Crystal Wand
+		[19] = {
+			power = "Varinha de Cristal Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +120 Mana Máx. | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, energyPct = 5, maxMana = 120, highManaDmgPct = 6 }
+		}
+	},
+	[21699] = { -- Trapped Lightning
+		[19] = {
+			power = "Relâmpago Aprisionado",
+			desc = "[Passivo] +2 ML, +6% Dano Energia, +12 Velocidade | [Ao acertar] +1 carga (máx. 4); na 4ª explode Energia 3x3 (120 + 1.4x ML; Recarga: 4.5s)",
+			stats = { ml = 2, energyPct = 6, speed = 12 },
+			mechanics = {
+				{ kind = "charge", id = "i21699_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 120, scaleStat = "ml", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYAREA }
+			}
 		}
 	}
 }
@@ -6317,17 +6814,20 @@ local function isMonsterTarget(target)
 	return target and target:isMonster() and not target:getMaster() and not target:isRemoved() and target:getHealth() > 0
 end
 
-local function safeCombatHealth(casterId, target, combatType, minDmg, maxDmg, effect, distEffect)
+local function safeCombatHealth(casterId, target, combatType, minDmg, maxDmg, effect, distEffect, originOverride, allowSuperImmunity)
 	if not target or target:isRemoved() or target:getHealth() <= 0 then
 		return false
 	end
 	local prevProc = SuperPromotions.procGuard
 	local prevReflect = SuperPromotions.reflectGuard
+	local prevDepth = SuperPromotions.reflectDepth or 0
 	SuperPromotions.procGuard = true
 	SuperPromotions.reflectGuard = true
-	local ok = pcall(doTargetCombatHealth, casterId, target, combatType, minDmg, maxDmg, effect)
+	SuperPromotions.reflectDepth = prevDepth + 1
+	local ok = pcall(doTargetCombatHealth, casterId, target, combatType, minDmg, maxDmg, effect, originOverride or ORIGIN_SPELL, allowSuperImmunity == true)
 	SuperPromotions.procGuard = prevProc
 	SuperPromotions.reflectGuard = prevReflect
+	SuperPromotions.reflectDepth = prevDepth
 	if ok and distEffect then
 		local caster = Player(casterId)
 		if caster and not caster:isRemoved() then
@@ -6339,6 +6839,16 @@ local function safeCombatHealth(casterId, target, combatType, minDmg, maxDmg, ef
 		end
 	end
 	return ok
+end
+
+local function safeReflectCombat(casterId, target, combatType, dmg, effect, distEffect)
+	if not target or target:isRemoved() or target:getHealth() <= 0 or dmg <= 0 then
+		return false
+	end
+	if SuperPromotions.reflectGuard or (SuperPromotions.reflectDepth or 0) > 0 then
+		return false
+	end
+	return safeCombatHealth(casterId, target, combatType, -dmg, -dmg, effect, distEffect, ORIGIN_REFLECT or ORIGIN_NONE, false)
 end
 
 local function applyTempHaste(player, speedBonus, durationMs)
@@ -6473,13 +6983,31 @@ function SuperPromotions.addSeraphSeal(player, target, durationSec)
 		return 0
 	end
 	local tid = target:getId()
+	local pid = player:getId()
 	local now = os.time()
+	local nowMs = os.mtime()
 	local cur = SuperPromotions.activeMarks[tid]
 	local stacks = (cur and cur.kind == "seraph" and cur.untilTs >= now) and (cur.stacks or 1) or 0
 	stacks = math.min(3, stacks + 1)
-	SuperPromotions.activeMarks[tid] = { kind = "seraph", pct = 4 * stacks, stacks = stacks, untilTs = now + (durationSec or 6), ownerId = player:getId() }
+	SuperPromotions.activeMarks[tid] = { kind = "seraph", pct = 4 * stacks, stacks = stacks, untilTs = now + (durationSec or 6), ownerId = pid }
 	target:getPosition():sendMagicEffect(CONST_ME_HOLYDAMAGE)
-	sendAffinityHudBuff(player, { k = "cls:seraph", name = "Selo Serafico", info = string.format("%d/3 Selos", stacks), dur = (durationSec or 6) * 1000, stacks = stacks, maxStacks = 3, cat = "off" })
+	sendAffinityHudBuff(player, { k = "cls:seraph", name = "Selo Seráfico", info = string.format("%d/3 Selos", stacks), dur = (durationSec or 6) * 1000, stacks = stacks, maxStacks = 3, cat = "off" })
+	if stacks == 3 and isOutsidePz(player) then
+		local st = getCombatState(pid)
+		if (st.cds["cls_seraph_rain"] or 0) <= nowMs then
+			st.cds["cls_seraph_rain"] = nowMs + 2500
+			local dist = player:getEffectiveSkillLevel(SKILL_DISTANCE)
+			local ml = player:getMagicLevel()
+			local rainDmg = math.min(420, math.max(90, math.floor(45 + dist * 1.6 + ml * 1.9)))
+			if target:isPlayer() then
+				rainDmg = math.max(1, math.floor(rainDmg * 0.5))
+			end
+			safeCombatHealth(pid, target, COMBAT_HOLYDAMAGE, -rainDmg, -rainDmg, CONST_ME_SERAPH_SMITE, nil, ORIGIN_SPELL, true)
+			local hAmt = math.min(240, math.max(50, math.floor(player:getMaxHealth() * 0.03)))
+			player:addHealth(hAmt)
+			sendAffinityHudBuff(player, { k = "cls:seraph_rain", name = "Cadência Seráfica", info = "+" .. rainDmg .. " Holy", dur = 2500, cat = "off" })
+		end
+	end
 	return stacks
 end
 
@@ -6541,6 +7069,7 @@ function SuperPromotions.pullMonstersToCenter(player, centerPos, radius, maxPull
 	if not specs then
 		return 0
 	end
+	local playerPos = player:getPosition()
 	local pulled = 0
 	for i = 1, #specs do
 		if pulled >= (maxPull or 6) then
@@ -6558,7 +7087,7 @@ function SuperPromotions.pullMonstersToCenter(player, centerPos, radius, maxPull
 					local dy = (centerPos.y > mPos.y) and 1 or ((centerPos.y < mPos.y) and -1 or 0)
 					local stepPos = Position(mPos.x + dx, mPos.y + dy, mPos.z)
 					local stepTile = Tile(stepPos)
-					if stepTile and not stepTile:hasFlag(TILESTATE_PROTECTIONZONE) and not stepTile:hasFlag(TILESTATE_BLOCKSOLID) and not stepTile:getTopCreature() and player:isSightClear(stepPos, true) then
+					if stepTile and not stepTile:hasFlag(TILESTATE_PROTECTIONZONE) and not stepTile:hasFlag(TILESTATE_BLOCKSOLID) and not stepTile:getTopCreature() and playerPos:isSightClear(stepPos, true) then
 						mob:teleportTo(stepPos, true)
 						stepPos:sendMagicEffect(CONST_ME_PURPLESMOKE)
 						pulled = pulled + 1
@@ -6575,6 +7104,15 @@ function SuperPromotions.getEquippedWeaponAttack(player)
 		return 40
 	end
 	local bestAtk = 0
+	local usesAmmo = false
+	local ammoItem = player:getSlotItem(CONST_SLOT_AMMO)
+	local ammoAtk = 0
+	if ammoItem then
+		local aType = ammoItem:getType()
+		if aType and aType:getWeaponType() == WEAPON_AMMO then
+			ammoAtk = math.max(0, aType:getAttack() or 0) + math.max(0, aType:getElementDamage() or 0)
+		end
+	end
 	local slots = {CONST_SLOT_LEFT, CONST_SLOT_RIGHT}
 	for i = 1, #slots do
 		local it = player:getSlotItem(slots[i])
@@ -6583,13 +7121,42 @@ function SuperPromotions.getEquippedWeaponAttack(player)
 			local wType = iType:getWeaponType()
 			if wType ~= WEAPON_NONE and wType ~= WEAPON_SHIELD and wType ~= WEAPON_AMMO then
 				local atk = math.max(0, iType:getAttack() or 0) + math.max(0, iType:getElementDamage() or 0)
+				if wType == WEAPON_DISTANCE and iType.getAmmoType and iType:getAmmoType() ~= 0 then
+					usesAmmo = true
+					atk = atk + ((ammoAtk > 0) and ammoAtk or 35)
+				end
 				if atk > bestAtk then
 					bestAtk = atk
 				end
 			end
 		end
 	end
-	return (bestAtk > 0) and bestAtk or 40
+	if bestAtk == 0 and ammoAtk > 0 and usesAmmo then
+		bestAtk = ammoAtk
+	end
+	bestAtk = (bestAtk > 0) and bestAtk or 40
+	return math.min(85, bestAtk)
+end
+
+function SuperPromotions.getEquippedShieldDefense(player)
+	if not player then
+		return 30
+	end
+	local bestDef = 0
+	local slots = {CONST_SLOT_LEFT, CONST_SLOT_RIGHT}
+	for i = 1, #slots do
+		local it = player:getSlotItem(slots[i])
+		if it then
+			local iType = it:getType()
+			if iType:getWeaponType() == WEAPON_SHIELD then
+				local def = math.max(0, iType:getDefense() or 0) + math.max(0, iType:getExtraDefense() or 0)
+				if def > bestDef then
+					bestDef = def
+				end
+			end
+		end
+	end
+	return math.min(55, (bestDef > 0) and bestDef or 30)
 end
 
 function SuperPromotions.getIronBastionSkill(player)
@@ -6640,6 +7207,147 @@ function SuperPromotions.pullMonstersToPlayer(player, radius, maxPull)
 	return SuperPromotions.pullMonstersToCenter(player, player:getPosition(), radius or 3, maxPull or 5)
 end
 
+local SP_CIRCLE2X2_AREA = createCombatArea({
+	{0, 1, 1, 1, 0},
+	{1, 1, 1, 1, 1},
+	{1, 1, 3, 1, 1},
+	{1, 1, 1, 1, 1},
+	{0, 1, 1, 1, 0}
+})
+local emberArea = SP_CIRCLE2X2_AREA
+local function pulseEmberGround(playerId, centerPos, pulsesLeft)
+	local player = Player(playerId)
+	if not player or player:isRemoved() then
+		return
+	end
+	local tile = Tile(centerPos)
+	if not tile or tile:hasFlag(TILESTATE_PROTECTIONZONE) then
+		return
+	end
+	local ml = player:getMagicLevel()
+	local dmg = math.min(440, math.max(55, math.floor(40 + ml * 1.45)))
+	local prevProc = SuperPromotions.procGuard
+	local prevReflect = SuperPromotions.reflectGuard
+	SuperPromotions.procGuard = true
+	SuperPromotions.reflectGuard = true
+	pcall(doAreaCombatHealth, playerId, COMBAT_FIREDAMAGE, centerPos, emberArea, -dmg, -math.floor(dmg * 1.15), CONST_ME_EMBER_VORTEX or CONST_ME_FIREAREA, ORIGIN_SPELL, true)
+	SuperPromotions.procGuard = prevProc
+	SuperPromotions.reflectGuard = prevReflect
+	if pulsesLeft > 1 then
+		addEvent(pulseEmberGround, 900, playerId, centerPos, pulsesLeft - 1)
+	end
+end
+
+function SuperPromotions.spawnEmberGround(player, centerPos)
+	if not player or player:isRemoved() or not centerPos then
+		return false
+	end
+	local pid = player:getId()
+	local st = getCombatState(pid)
+	local nowMs = os.mtime()
+	if (st.cds["cls_ember_ground"] or 0) > nowMs then
+		return false
+	end
+	local tile = Tile(centerPos)
+	if not tile or tile:hasFlag(TILESTATE_PROTECTIONZONE) then
+		return false
+	end
+	st.cds["cls_ember_ground"] = nowMs + 6000
+	sendAffinityHudBuff(player, { k = "cls:ember_ground", name = "Solo em Brasas", info = "Forja Incandescente", dur = 2800, cat = "off" })
+	addEvent(pulseEmberGround, 250, pid, centerPos, 3)
+	return true
+end
+
+function SuperPromotions.triggerVoltChain(player, primaryTarget, baseDmg)
+	if not player or player:isRemoved() or not primaryTarget or primaryTarget:isRemoved() then
+		return 0
+	end
+	if not isOutsidePz(player) or SuperPromotions.procGuard then
+		return 0
+	end
+	local pid = player:getId()
+	local st = getCombatState(pid)
+	local nowMs = os.mtime()
+	if (st.cds["cls_volt_chain"] or 0) > nowMs then
+		return 0
+	end
+	st.cds["cls_volt_chain"] = nowMs + 1800
+	local isPvP = primaryTarget:isPlayer()
+	local ml = player:getMagicLevel()
+	local maxJumps = isPvP and 1 or 3
+	local capBase = isPvP and 210 or 460
+	local startDmg = math.min(capBase, math.max(50, math.floor((baseDmg or (ml * 2.6 + 65)) * (isPvP and 0.5 or 1.0))))
+	local tPos = primaryTarget:getPosition()
+	local specs = Game.getSpectators(tPos, false, false, 3, 3, 3, 3)
+	if not specs then
+		return 0
+	end
+	local prevPos = tPos
+	local jumps = 0
+	local decay = {0.72, 0.54, 0.40}
+	local primaryId = primaryTarget:getId()
+	for i = 1, #specs do
+		if jumps >= maxJumps then
+			break
+		end
+		local cand = specs[i]
+		if cand and cand:getId() ~= primaryId and cand:getId() ~= pid and not cand:isRemoved() and cand:getHealth() > 0 then
+			local valid = (isPvP and cand:isPlayer() and cand:getTile() and not cand:getTile():hasFlag(TILESTATE_PROTECTIONZONE))
+				or (not isPvP and isMonsterTarget(cand))
+			if valid then
+				jumps = jumps + 1
+				local jDmg = math.max(15, math.floor(startDmg * decay[jumps]))
+				local cPos = cand:getPosition()
+				if prevPos.z == cPos.z then
+					prevPos:sendDistanceEffect(cPos, CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY)
+				end
+				safeCombatHealth(pid, cand, COMBAT_ENERGYDAMAGE, -jDmg, -jDmg, CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, nil, ORIGIN_REFLECT or ORIGIN_SPELL, true)
+				prevPos = cPos
+			end
+		end
+	end
+	if jumps > 0 then
+		sendAffinityHudBuff(player, { k = "cls:volt_chain", name = "Arco em Cadeia", info = jumps .. " Saltos", dur = 1800, cat = "off" })
+	end
+	return jumps
+end
+
+local bastionWaveArea = SP_CIRCLE2X2_AREA
+function SuperPromotions.triggerBastionConcussion(player, centerPos)
+	if not player or player:isRemoved() or not isOutsidePz(player) or SuperPromotions.procGuard then
+		return false
+	end
+	local pid = player:getId()
+	local st = getCombatState(pid)
+	local nowMs = os.mtime()
+	if (st.cds["cls_bastion_wave"] or 0) > nowMs then
+		return false
+	end
+	local stacks = SuperPromotions.getClassResource(player, "bastion")
+	if stacks < 3 then
+		return false
+	end
+	local pos = centerPos or player:getPosition()
+	local tile = Tile(pos)
+	if not tile or tile:hasFlag(TILESTATE_PROTECTIONZONE) then
+		return false
+	end
+	st.cds["cls_bastion_wave"] = nowMs + 2200
+	SuperPromotions.addClassResource(player, "bastion", -1, 4, 15000, "Carga de Bastião", "charge")
+	local bSkill = SuperPromotions.getIronBastionSkill(player)
+	local sDef = SuperPromotions.getEquippedShieldDefense(player)
+	local dmg = math.min(520, math.max(90, math.floor(45 + bSkill * 2.1 + sDef * 2.6)))
+	local prevProc = SuperPromotions.procGuard
+	local prevReflect = SuperPromotions.reflectGuard
+	SuperPromotions.procGuard = true
+	SuperPromotions.reflectGuard = true
+	pcall(doAreaCombatHealth, pid, COMBAT_PHYSICALDAMAGE, pos, bastionWaveArea, -dmg, -math.floor(dmg * 1.15), CONST_ME_BASTION_WAVE or CONST_ME_GROUNDSHAKER, ORIGIN_REFLECT or ORIGIN_NONE, true)
+	SuperPromotions.procGuard = prevProc
+	SuperPromotions.reflectGuard = prevReflect
+	sendAffinityHudBuff(player, { k = "cls:bastion_wave", name = "Onda de Concussão", info = dmg .. " Área", dur = 2200, cat = "def" })
+	return true
+end
+
 function SuperPromotions.addCrystalStack(player, target, gain, durationSec)
 	if not player or not target or target == player or target:isRemoved() then
 		return 0
@@ -6666,12 +7374,11 @@ function SuperPromotions.addCrystalStack(player, target, gain, durationSec)
 			local sMin = math.floor((lvl / 5) + (ml * 2.6) + 65)
 			local sMax = math.floor((lvl / 5) + (ml * 3.6) + 95)
 			local tPos = target:getPosition()
-			local area2 = createCombatArea(AREA_CIRCLE2X2)
 			local prevProc = SuperPromotions.procGuard
 			local prevReflect = SuperPromotions.reflectGuard
 			SuperPromotions.procGuard = true
 			SuperPromotions.reflectGuard = true
-			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, tPos, area2, -sMin, -sMax, CONST_ME_CRYSTAL_SHATTER, ORIGIN_SPELL, true)
+			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, tPos, SP_CIRCLE2X2_AREA, -sMin, -sMax, CONST_ME_CRYSTAL_SHATTER, ORIGIN_SPELL, true)
 			SuperPromotions.procGuard = prevProc
 			SuperPromotions.reflectGuard = prevReflect
 			player:addMana(70)
@@ -7561,7 +8268,21 @@ local function processHealMechanics(player, nowMs)
 		return
 	end
 	local stats, st = ensureSynced(player, nowMs)
-	if not stats or not stats.mechanics then
+	if not stats then
+		return
+	end
+	if player:getVocation():getId() == 13 and (st.cds["cls_terra_overheal"] or 0) <= nowMs then
+		local curHp = player:getHealth()
+		local maxHp = math.max(1, player:getMaxHealth())
+		if curHp >= math.floor(maxHp * 0.85) then
+			st.cds["cls_terra_overheal"] = nowMs + 1800
+			local sapAmt = math.min(380, math.max(85, math.floor(80 + player:getMagicLevel() * 1.65)))
+			grantBarrier(player, sapAmt, 5000)
+			player:setStorageValue(SuperPromotions.config.storages.terraSapShield, os.time() + 6)
+			sendAffinityHudBuff(player, { k = "cls:terra_sap", name = "Simbiose de Espinhos", info = "Seiva +" .. sapAmt, dur = 6000, cat = "def" })
+		end
+	end
+	if not stats.mechanics then
 		return
 	end
 	local firedPulse, firedBarrier = false, false
@@ -7907,6 +8628,18 @@ local ELEM_RESIST_MAP = {
 	[COMBAT_PHYSICALDAMAGE] = "physResPct"
 }
 
+local UNDEF_DAMAGE_COLORS = {
+	[11] = TEXTCOLOR_ORANGE,
+	[12] = TEXTCOLOR_PURPLE,
+	[13] = TEXTCOLOR_LIGHTGREEN,
+	[14] = TEXTCOLOR_SKYBLUE,
+	[15] = TEXTCOLOR_YELLOW,
+	[16] = TEXTCOLOR_YELLOW,
+	[17] = TEXTCOLOR_RED,
+	[18] = TEXTCOLOR_YELLOW,
+	[19] = TEXTCOLOR_LIGHTBLUE
+}
+
 function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary)
 	if not target or not attacker or typePrimary == COMBAT_HEALING then
 		return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
@@ -7918,12 +8651,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 	local isPvP = isPvpCombat(attacker, target)
 
 	if typePrimary == COMBAT_UNDEFINEDDAMAGE and attacker:isPlayer() and target:isMonster() then
-		local undefColors = {
-			[11] = TEXTCOLOR_ORANGE, [12] = TEXTCOLOR_PURPLE, [13] = TEXTCOLOR_LIGHTGREEN,
-			[14] = TEXTCOLOR_SKYBLUE, [15] = TEXTCOLOR_YELLOW, [16] = TEXTCOLOR_YELLOW,
-			[17] = TEXTCOLOR_RED, [18] = TEXTCOLOR_YELLOW
-		}
-		colorPrimary = undefColors[attacker:getVocation():getId()] or TEXTCOLOR_LIGHTGREY
+		colorPrimary = UNDEF_DAMAGE_COLORS[attacker:getVocation():getId()] or TEXTCOLOR_LIGHTGREY
 	end
 
 	-- 1) MODIFICADORES OFENSIVOS (Super Promovido atacando; procGuard impede loops)
@@ -7947,24 +8675,44 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				if heatStacks > 0 and (typePrimary == COMBAT_FIREDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE) then
 					fireBonus = fireBonus + math.floor(heatStacks * 1.5)
 				end
+				if isDirectHit and heatStacks >= 5 and typePrimary == COMBAT_FIREDAMAGE then
+					if SuperPromotions.spawnEmberGround(attacker, target:getPosition()) then
+						SuperPromotions.addClassResource(attacker, "heat", -3, 5, 16000, "Calor Arcano", "charge")
+					end
+				end
 			end
 			local deathBonus = stats.deathPct or 0
 			local energyBonus = stats.energyPct or 0
 			local siphonPct = stats.siphonManaPct or 0
 			if attacker:getStorageValue(stStorage.voidPactUntil) >= now then
-				deathBonus = deathBonus + 10
-				energyBonus = energyBonus + 10
+				deathBonus = deathBonus + 12
 				siphonPct = siphonPct + 4
 			end
-			if isDirectHit and vocId == 12 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) then
-				if attState.lastVoidType and attState.lastVoidType ~= typePrimary and (attState.cds["cls_void_osc"] or 0) <= nowMs then
-					attState.cds["cls_void_osc"] = nowMs + 2000
+			if attacker:getStorageValue(stStorage.tempestSurgeUntil) >= now then
+				energyBonus = energyBonus + 10
+			end
+			if isDirectHit and vocId == 12 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE) then
+				local eStacks = SuperPromotions.getClassResource(attacker, "entropy")
+				if eStacks >= 3 and (target:hasCondition(CONDITION_CURSED) or (SuperPromotions.activeMarks[target:getId()] and SuperPromotions.activeMarks[target:getId()].kind == "entropy")) and (attState.cds["cls_void_osc"] or 0) <= nowMs then
+					attState.cds["cls_void_osc"] = nowMs + 2200
+					SuperPromotions.addClassResource(attacker, "entropy", -2, 4, 15000, "Entropia Abissal", "charge")
 					mult = mult + 0.06
 					local mpGain = math.min(180, math.max(30, math.floor(attacker:getMaxMana() * 0.025)))
 					attacker:addMana(mpGain)
-					sendAffinityHudBuff(attacker, { k = "cls:void_osc", name = "Ressonância do Abismo", info = "+" .. mpGain .. " MP", dur = 2000, cat = "util" })
+					local voidShield = math.min(480, math.max(100, math.floor(attacker:getMaxMana() * 0.04)))
+					grantBarrier(attacker, voidShield, 4500)
+					sendAffinityHudBuff(attacker, { k = "cls:void_osc", name = "Fissura Entrópica", info = "+" .. mpGain .. " MP", dur = 2200, cat = "util" })
 				end
-				attState.lastVoidType = typePrimary
+			elseif isDirectHit and vocId == 19 and target ~= attacker and (typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_FIREDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE) then
+				local vStacks = SuperPromotions.getClassResource(attacker, "volt")
+				if vStacks > 0 then
+					energyBonus = energyBonus + vStacks
+				end
+				if vStacks >= 3 and damagePrimary > 0 then
+					if SuperPromotions.triggerVoltChain(attacker, target, math.floor(damagePrimary * 0.48)) > 0 then
+						SuperPromotions.addClassResource(attacker, "volt", -1, 5, 16000, "Carga Voltaica", "charge")
+					end
+				end
 			end
 			local earthBonus = stats.earthPct or 0
 			if attacker:getStorageValue(stStorage.terraSanctuaryUntil) >= now then
@@ -8006,20 +8754,13 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 					mult = mult + (physBonus / 100)
 				end
 			elseif typePrimary == COMBAT_UNDEFINEDDAMAGE and target:isMonster() then
-				local undefColors = {
-					[11] = TEXTCOLOR_ORANGE, [12] = TEXTCOLOR_PURPLE, [13] = TEXTCOLOR_LIGHTGREEN,
-					[14] = TEXTCOLOR_SKYBLUE, [15] = TEXTCOLOR_YELLOW, [16] = TEXTCOLOR_YELLOW,
-					[17] = TEXTCOLOR_RED, [18] = TEXTCOLOR_YELLOW
-				}
-				colorPrimary = undefColors[vocId] or TEXTCOLOR_LIGHTGREY
+				colorPrimary = UNDEF_DAMAGE_COLORS[vocId] or TEXTCOLOR_LIGHTGREY
 				if vocId == 17 and attacker:getStorageValue(stStorage.bloodFrenzyUntil) >= now then
 					mult = mult + 0.08
 				end
 			end
 
-			if attacker:getStorageValue(stStorage.templarCitadelUntil) >= now then
-				mult = math.max(0.75, mult - 0.12)
-			end
+			-- Templar Radiant Citadel no longer penalizes solo/PvE damage
 
 			if execBonus > 0 and target ~= attacker and target:getHealth() <= math.floor(target:getMaxHealth() * 0.4) then
 				mult = mult + (execBonus / 100)
@@ -8030,6 +8771,8 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				if (mark.kind == "fire" or mark.kind == "scald") and (typePrimary == COMBAT_FIREDAMAGE or (vocId == 11 and (typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE))) then
 					mult = mult + (mark.pct or 8) / 100
 				elseif (mark.kind == "death" or mark.kind == "entropy") and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE) then
+					mult = mult + (mark.pct or 8) / 100
+				elseif (mark.kind == "overload" or mark.kind == "volt") and (typePrimary == COMBAT_ENERGYDAMAGE or (vocId == 19 and (typePrimary == COMBAT_FIREDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE))) then
 					mult = mult + (mark.pct or 8) / 100
 				elseif (mark.kind == "holy" or mark.kind == "seraph") and (typePrimary == COMBAT_HOLYDAMAGE or typePrimary == COMBAT_PHYSICALDAMAGE or typePrimary == COMBAT_FIREDAMAGE or typePrimary == COMBAT_UNDEFINEDDAMAGE) then
 					mult = mult + (mark.pct or 8) / 100
@@ -8094,7 +8837,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 				end
 			end
 
-			if isDirectHit and siphonPct > 0 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE) and damagePrimary > 0 then
+			if isDirectHit and siphonPct > 0 and target ~= attacker and (typePrimary == COMBAT_DEATHDAMAGE or typePrimary == COMBAT_ENERGYDAMAGE or (vocId == 12 and typePrimary == COMBAT_UNDEFINEDDAMAGE)) and damagePrimary > 0 then
 				local effSiphon = isPvP and (siphonPct * 0.5) or siphonPct
 				local manaGain = math.max(1, math.floor(damagePrimary * (effSiphon / 100)))
 				attacker:addMana(manaGain)
@@ -8444,33 +9187,79 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 			if target:getStorageValue(stStorage.bloodFrenzyUntil) >= now then dmgAmpTaken = dmgAmpTaken + 10 end
 
 			local targetVocId = target:getVocation():getId()
-			if targetVocId == 14 and not SuperPromotions.procGuard and attacker ~= target and target:getStorageValue(stStorage.frostMirrorUntil) >= now then
+			local defGuarded = SuperPromotions.procGuard or SuperPromotions.reflectGuard or ((SuperPromotions.reflectDepth or 0) > 0)
+			if targetVocId == 14 and not defGuarded and attacker ~= target and target:getStorageValue(stStorage.frostMirrorUntil) >= now then
+				local charges = math.max(0, target:getStorageValue(stStorage.frostMirrorCharges))
+				if charges <= 0 then
+					charges = 1
+				end
 				local incTotal = math.abs(damagePrimary) + math.abs(damageSecondary)
-				if incTotal >= math.floor(math.max(1, target:getMaxHealth()) * 0.04) then
-					target:setStorageValue(stStorage.frostMirrorUntil, -1)
-					if damagePrimary > 0 then damagePrimary = math.max(1, math.floor(damagePrimary * 0.75)) end
-					if damageSecondary > 0 then damageSecondary = math.max(1, math.floor(damageSecondary * 0.75)) end
-					target:getPosition():sendMagicEffect(CONST_ME_ICEATTACK)
-					sendAffinityHudBuff(target, { k = "cls:frost_mirror", name = "Espelho Permafrost", dur = 0, rem = 0, cat = "def" })
+				if incTotal >= math.floor(math.max(1, target:getMaxHealth()) * 0.03) and (defState.cds["cls_mirror_icd"] or 0) <= nowMs then
+					defState.cds["cls_mirror_icd"] = nowMs + 250
+					local mitRatio = (charges >= 2) and 0.78 or 0.85
+					if damagePrimary > 0 then damagePrimary = math.max(1, math.floor(damagePrimary * mitRatio)) end
+					if damageSecondary > 0 then damageSecondary = math.max(1, math.floor(damageSecondary * mitRatio)) end
+					target:getPosition():sendMagicEffect(CONST_ME_FROST_NOVA or CONST_ME_ICEATTACK)
+					charges = charges - 1
+					if charges <= 0 then
+						target:setStorageValue(stStorage.frostMirrorUntil, -1)
+						target:setStorageValue(stStorage.frostMirrorCharges, -1)
+						sendAffinityHudBuff(target, { k = "cls:frost_mirror", name = "Espelho Permafrost", dur = 0, rem = 0, cat = "def" })
+					else
+						target:setStorageValue(stStorage.frostMirrorCharges, charges)
+						sendAffinityHudBuff(target, { k = "cls:frost_mirror", name = "Espelho Permafrost", info = charges .. "/2 Carga", dur = math.max(1000, (target:getStorageValue(stStorage.frostMirrorUntil) - now) * 1000), cat = "def" })
+					end
 					if attacker:isMonster() and not attacker:getMaster() then
 						applyAffinitySlow(attacker, 35, 3000, CONST_ME_ICEATTACK)
 						SuperPromotions.addCrystalStack(target, attacker, 1, 6)
+					elseif isPvP then
+						applyAffinitySlow(attacker, 25, 1800, CONST_ME_ICEATTACK)
 					end
 				end
 			end
-			if targetVocId == 16 and not SuperPromotions.procGuard and attacker ~= target and isOutsidePz(target) and (defState.cds["cls_bastion_hit"] or 0) <= nowMs then
+			if targetVocId == 13 and not defGuarded and attacker ~= target and isOutsidePz(target) and damagePrimary > 0 then
+				local sapActive = (target:getStorageValue(stStorage.terraSapShield) >= now) or (target:getStorageValue(stStorage.terraSanctuaryUntil) >= now)
+				if sapActive and (defState.cds["cls_terra_thorns"] or 0) <= nowMs then
+					local tPos = target:getPosition()
+					local aPos = attacker:getPosition()
+					if tPos.z == aPos.z and tPos:getDistance(aPos) <= 5 then
+						defState.cds["cls_terra_thorns"] = nowMs + 1400
+						local thornDmg = math.min(340, math.max(55, math.floor(45 + target:getMagicLevel() * 1.9)))
+						if isPvP then
+							thornDmg = math.max(1, math.floor(thornDmg * 0.5))
+						end
+						local thornType = COMBAT_EARTHDAMAGE
+						if attacker:isMonster() and attacker:getType() then
+							-- Respect monster earth immunity cleanly via Physical spines
+							local mInfo = attacker:getType()
+							local ePct = mInfo.getElementList and mInfo:getElementList()[COMBAT_EARTHDAMAGE] or 0
+							if ePct >= 85 or attacker:isImmune(COMBAT_EARTHDAMAGE) then
+								thornType = COMBAT_PHYSICALDAMAGE
+								thornDmg = math.max(1, math.floor(thornDmg * 0.65))
+							end
+						end
+						safeReflectCombat(tid, attacker, thornType, thornDmg, CONST_ME_CARNIPHILA, CONST_ANI_VERDANT_THORN or CONST_ANI_SMALLEARTH)
+						SuperPromotions.activeMarks[attacker:getId()] = { kind = "spores", pct = 8, untilTs = now + 6 }
+						sendAffinityHudBuff(target, { k = "cls:terra_thorns", name = "Espinhos Reativos", info = thornDmg .. " Dano", dur = 1400, cat = "def" })
+					end
+				end
+			end
+			if targetVocId == 16 and not defGuarded and attacker ~= target and isOutsidePz(target) and (defState.cds["cls_bastion_hit"] or 0) <= nowMs then
 				local tPos = target:getPosition()
 				local aPos = attacker:getPosition()
 				if tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
 					defState.cds["cls_bastion_hit"] = nowMs + 2200
-					SuperPromotions.addClassResource(target, "bastion", 1, 4, 15000, "Carga de Bastião", "charge")
+					local bCount = SuperPromotions.addClassResource(target, "bastion", 1, 4, 15000, "Carga de Bastião", "charge")
+					if bCount >= 3 then
+						SuperPromotions.triggerBastionConcussion(target, tPos)
+					end
 				end
 			end
-			if targetVocId == 18 and not SuperPromotions.procGuard and attacker ~= target and isOutsidePz(target) and (defState.cds["cls_templar_fervor"] or 0) <= nowMs then
+			if targetVocId == 18 and not defGuarded and attacker ~= target and isOutsidePz(target) and (defState.cds["cls_templar_fervor"] or 0) <= nowMs then
 				local tPos = target:getPosition()
 				local aPos = attacker:getPosition()
-				if tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
-					defState.cds["cls_templar_fervor"] = nowMs + 1500
+				if tPos.z == aPos.z and tPos:getDistance(aPos) <= 5 then
+					defState.cds["cls_templar_fervor"] = nowMs + 1400
 					SuperPromotions.addClassResource(target, "fervor", 1, 5, 14000, "Fervor da Égide", "charge")
 				end
 			end
@@ -8591,22 +9380,40 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 					end
 				end
 
-				local totalReflect = stats.reflectPct or 0
-				if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReflect = totalReflect + 6 end
-				if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReflect = totalReflect + 8 end
+				if not defGuarded and (SuperPromotions.reflectDepth or 0) == 0 then
+					local totalReflect = stats.reflectPct or 0
+					if target:getStorageValue(stStorage.ironStanceUntil) >= now then totalReflect = totalReflect + 6 end
+					if target:getStorageValue(stStorage.templarCitadelUntil) >= now then totalReflect = totalReflect + 8 end
 
-				if totalReflect > 0 and typePrimary == COMBAT_PHYSICALDAMAGE and damagePrimary > 0 then
-					local effReflect = math.min(caps.reflectTotalMax, totalReflect)
-					local reflectDmg = math.floor(damagePrimary * (effReflect / 100))
-					local reflectCap = math.max(50, math.floor(maxHp * 0.15))
-					reflectDmg = math.min(reflectCap, reflectDmg)
-					if isPvP then
-						reflectDmg = math.max(1, math.floor(reflectDmg * 0.5))
-					end
-					local tPos = target:getPosition()
-					local aPos = attacker:getPosition()
-					if reflectDmg > 0 and tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
-						safeCombatHealth(tid, attacker, COMBAT_HOLYDAMAGE, -reflectDmg, -reflectDmg, CONST_ME_HOLYDAMAGE)
+					if totalReflect > 0 and (damagePrimary + damageSecondary) > 0 then
+						local aidKey = attacker:getId()
+						local refCdKey = "reflect:" .. aidKey
+						if (defState.cds[refCdKey] or 0) <= nowMs then
+							local tPos = target:getPosition()
+							local aPos = attacker:getPosition()
+							if tPos.z == aPos.z then
+								local dist = tPos:getDistance(aPos)
+								local isClosePhys = (typePrimary == COMBAT_PHYSICALDAMAGE and dist <= 2)
+								local isTemplarMagic = (targetVocId == 18 and dist <= 5)
+								if isClosePhys or isTemplarMagic then
+									local effReflect = math.min(caps.reflectTotalMax, totalReflect)
+									local incSum = math.max(0, damagePrimary) + math.max(0, damageSecondary)
+									local rate = isClosePhys and (effReflect / 100) or ((effReflect * 0.5) / 100)
+									local reflectDmg = math.floor(incSum * rate)
+									local reflectCap = math.max(50, math.floor(maxHp * (isClosePhys and 0.15 or 0.10)))
+									reflectDmg = math.min(reflectCap, reflectDmg)
+									if isPvP then
+										reflectDmg = math.min(480, math.max(1, math.floor(reflectDmg * 0.5)))
+									end
+									if reflectDmg > 0 then
+										defState.cds[refCdKey] = nowMs + 450
+										local fx = isClosePhys and CONST_ME_HOLYDAMAGE or (CONST_ME_AEGIS_RETRIBUTION or CONST_ME_HOLYAREA)
+										local dFx = (not isClosePhys and dist > 1) and CONST_ANI_SMALLHOLY or nil
+										safeReflectCombat(tid, attacker, COMBAT_HOLYDAMAGE, reflectDmg, fx, dFx)
+									end
+								end
+							end
+						end
 					end
 				end
 			end
@@ -8639,7 +9446,9 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	end
 
 	local compatNames = {}
-	for id = 11, 18 do
+	local displayOrder = { 11, 12, 19, 13, 14, 15, 16, 17, 18 }
+	for i = 1, #displayOrder do
+		local id = displayOrder[i]
 		if entry[id] and SuperPromotions.CLASSES[id] then
 			compatNames[#compatNames + 1] = SuperPromotions.CLASSES[id].name
 		end
@@ -8688,7 +9497,9 @@ local RESET_STORAGE_KEYS = {
 	650000, 650001, 650002, 650003, 650004, 650005,
 	650011, 650012, 650013, 650014, 650015, 650016,
 	650017, 650018, 650019, 650020, 650021, 650022,
-	650023, 650024, 650025, 650026, 650027, 650028
+	650023, 650024, 650025, 650026, 650027, 650028,
+	650029, 650030, 650031, 650032, 650033,
+	55001, 55002, 55003, 55004, 55005, 55006, 55007, 55008, 55009
 }
 
 function SuperPromotions.adminResetPlayer(targetName, requestedBy)

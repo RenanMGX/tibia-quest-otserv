@@ -22,9 +22,9 @@ function onTargetCreature(creature, target)
 			}
 		end
 		if SuperPromotions and SuperPromotions.safeSecondaryCombat then
-			local eMin = math.floor((player:getMagicLevel() * 1.1) + 20)
-			local eMax = math.floor((player:getMagicLevel() * 1.6) + 32)
-			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_ENERGYDAMAGE, eMin, eMax, CONST_ME_PURPLEENERGY, true)
+			local dMin = math.floor((player:getMagicLevel() * 1.1) + 20)
+			local dMax = math.floor((player:getMagicLevel() * 1.6) + 32)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_DEATHDAMAGE, dMin, dMax, CONST_ME_VOID_SLICE or CONST_ME_MORTAREA, true)
 		end
 	end
 	return true
@@ -32,5 +32,10 @@ end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)
-	return combat:execute(creature, var)
+	local ok = combat:execute(creature, var)
+	local player = creature:getPlayer()
+	if ok and player and SuperPromotions and SuperPromotions.addClassResource then
+		SuperPromotions.addClassResource(player, "entropy", 1, 4, 15000, "Entropia Abissal", "charge")
+	end
+	return ok
 end

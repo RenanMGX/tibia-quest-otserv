@@ -24,7 +24,7 @@ function onCastSpell(cid, var)
 
     local vocationId = player:getVocation():getId()
     local summonName = nil
-    if vocationId == 5 or vocationId == 11 or vocationId == 12 then
+    if vocationId == 5 or vocationId == 11 or vocationId == 12 or vocationId == 19 then
         summonName = "thundergiant"
     elseif vocationId == 6 or vocationId == 13 or vocationId == 14 then
         summonName = "grovebeast"

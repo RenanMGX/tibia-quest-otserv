@@ -191,4 +191,14 @@
 		<skill id="5" multiplier="1.06" />
 		<skill id="6" multiplier="1.1" />
 	</vocation>
+	<vocation id="19" clientid="3" name="Tempest Sorcerer" description="a tempest sorcerer" gaincap="12" gainhp="7" gainmana="36" gainhpticks="1" gainhpamount="35" gainmanaticks="1" gainmanaamount="58" manamultiplier="1.08" attackspeed="1340" basespeed="248" soulmax="250" gainsoulticks="10" fromvoc="19">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.04" armor="1.04" />
+		<skill id="0" multiplier="1.5" />
+		<skill id="1" multiplier="2.0" />
+		<skill id="2" multiplier="2.0" />
+		<skill id="3" multiplier="2.0" />
+		<skill id="4" multiplier="2.0" />
+		<skill id="5" multiplier="1.4" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
 </vocations>

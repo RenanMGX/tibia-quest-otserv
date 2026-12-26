@@ -342,7 +342,7 @@ SuperPromoCard < Panel
       anchors.left: parent.left
       anchors.right: spellsHint.left
       height: 15
-      !text: tr('Arsenal da Ascensão (8 Magias)')
+      !text: tr('Arsenal Exclusivo')
       color: #fbbf24
       font: verdana-11px-rounded
       phantom: true
@@ -354,7 +354,7 @@ SuperPromoCard < Panel
       width: 112
       height: 15
       text-align: right
-      !text: tr('Nv. 400 ao 620')
+      !text: tr('Subs & 400+')
       color: #9aa4b2
       font: verdana-11px-rounded
       phantom: true
@@ -506,6 +506,12 @@ SuperPromotionWindow < MainWindow
       !text: tr('Ficha: Opção B')
       @onClick: modules.game_superpromotion.selectTab('classB')
 
+    SuperPromoTabButton
+      id: tabClassCBtn
+      visible: false
+      !text: tr('Ficha: Opção C')
+      @onClick: modules.game_superpromotion.selectTab('classC')
+
   HorizontalSeparator
     id: tabSep
     anchors.top: tabBar.bottom
@@ -531,6 +537,13 @@ SuperPromotionWindow < MainWindow
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
+
+      SuperPromoCard
+        id: midCard
+        visible: false
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
 
       SuperPromoCard
         id: rightCard
@@ -735,7 +748,7 @@ SuperPromotionWindow < MainWindow
           anchors.left: parent.left
           anchors.right: detailSelectBtn.left
           height: 20
-          !text: tr('Arsenal Completo (8 Magias Exclusivas - Nv. 400 ao 620)')
+          !text: tr('Arsenal Exclusivo (Endgame 400+ & Substituições Temáticas)')
           color: #fbbf24
           font: verdana-11px-rounded
 

@@ -815,7 +815,7 @@ end
 local function onSuperPromoSync(spState, rawData)
   if type(spState) ~= 'table' then return end
   local sid = tonumber(spState.superId) or 0
-  if sid >= 11 and sid <= 18 then
+  if sid >= 11 and sid <= 19 then
     if not isSuperPromoted then
       sendPayload({ action = 'hello' })
     end
@@ -844,7 +844,7 @@ local function onGameStart()
   elseif sp and sp.getEffectivePrimaryVocationId then
     vocId = tonumber(sp.getEffectivePrimaryVocationId()) or 0
   end
-  if vocId >= 11 and vocId <= 18 then
+  if vocId >= 11 and vocId <= 19 then
     sendPayload({ action = 'hello' })
   end
 end
