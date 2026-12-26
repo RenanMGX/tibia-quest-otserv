@@ -5,7 +5,8 @@ if(!defined('INITIALIZED'))
 // Contagem ao vivo de jogadores super promovidos no servidor
 $ascendedCounts = array(
 	11 => 0, 12 => 0, 13 => 0, 14 => 0,
-	15 => 0, 16 => 0, 17 => 0, 18 => 0
+	15 => 0, 16 => 0, 17 => 0, 18 => 0,
+	19 => 0
 );
 $totalAscended = 0;
 if(isset($SQL))
@@ -19,7 +20,7 @@ if(isset($SQL))
 			'SELECT p.vocation, COUNT(*) AS total ' .
 			'FROM players p ' .
 			'JOIN accounts a ON a.id = p.account_id ' .
-			'WHERE p.deleted = 0 AND p.group_id <= 1 AND p.vocation BETWEEN 11 AND 18 ' .
+			'WHERE p.deleted = 0 AND p.group_id <= 1 AND p.vocation BETWEEN 11 AND 19 ' .
 			'AND a.name != ' . $SQL->quote($sampleAcc) . ' AND p.name NOT LIKE \'%Sample%\' ' .
 			'GROUP BY p.vocation'
 		)->fetchAll();
@@ -46,7 +47,7 @@ $lineages = array(
 		'parent' => 'Master Sorcerer',
 		'image' => './images/vocations/sorcerer.png',
 		'accent' => '#b83b1d',
-		'tagline' => 'Escolha entre acumular Calor Arcano e romper imunidades via Plasma Solar ou dominar a dualidade Death/Energy com Salto Dimensional.',
+		'tagline' => 'Linhagem com 3 especializações elementais puras: Fogo & Rastro de Brasas (Inferno), Death & Entropia (Void) ou Energy & Cadeia Voltaica (Tempest).',
 		'arena' => 'Arena Arcana',
 		'boss' => 'Ascension Archon Pyrovox',
 		'arenaDesc' => 'Piso de mármore escuro com 4 pilares arcanos para posicionamento e kiting mágico.',
@@ -55,14 +56,15 @@ $lineages = array(
 				'id' => 11,
 				'name' => 'Inferno Sorcerer',
 				'archetype' => 'Piromante da Forja Solar',
-				'poseTag' => 'Calor Arcano (0–5) • Plasma & Escaldar',
+				'poseTag' => 'Fogo Puro • Calor (0–5) & Rastro de Brasas',
 				'color' => '#b83b1d',
 				'art' => './images/super_promotions/class_art_11.jpg',
 				'previewGif' => './images/superpromotions/preview_11.gif',
 				'outfitName' => 'Inferno Sorcerer (Outfits #1229 M / #1230 F)',
 				'auraName' => 'Aura Solar Incandescente (Anel de Brasas & Chamas)',
 				'artAlt' => 'Concept art do Inferno Sorcerer conjurando plasma e chamas',
-				'summary' => 'Piromante supremo que gera cargas de Calor Arcano (0–5), encadeia Plasma Fogo+Energy com Blazing Tether e detona Thermal Rupture em área.',
+				'summary' => 'Piromante 100% Fogo/Solar que acumula Calor Arcano (0–5), deixa zonas pulsantes de Rastro de Brasas no solo e rompe imunes a Fogo via Plasma Solar.',
+				'extractionLore' => 'Sua chama solar superaquece a têmpera adormecida de varinhas, tomos e relíquias clássicas, extraindo poder ígneo e crítico onde magos comuns só veem brasas frias.',
 				'stats' => array(
 					'Dano Burst' => 95,
 					'Sobrevivência' => 54,
@@ -71,15 +73,16 @@ $lineages = array(
 					'Mobilidade' => 80
 				),
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1380ms &bull; Speed 240 &bull; Mana Regen +55/s &bull; Def 1.04x',
-				'passive' => 'Passiva & Mecânica: +8% Fire, +4% Energy, +3% Crit Chance e +6% dano em DoTs (+1,5% por carga de Calor, +7% em alvos sob Queimadura/Escaldar).',
+				'passive' => 'Passiva & Mecânica: +10% Fire, +3% Crit Chance, Rastro de Brasas em solo e +6% dano em DoTs (+1,5% por carga de Calor, +7% sob Queimadura/Escaldar).',
+				'substitutions' => 'Expurgadas Energy/Death/Ice base -> 9 Solares: Solar Spark, Solar Scorch, Solar Beam, Magma Beam, Pyroclastic Wave, Solar Flare, Ember Brand, Plasma Cataclysm e Pyre Burst.',
 				'immunity' => 'Quebra de Imunidade (Plasma Solar — Magias Exclusivas): Apenas nas novas magias da Super Classe, golpes bloqueados por imunidade/alta resistência a Fogo (>=85%) convertem automaticamente para Energy (~58%) ou Plasma Verdadeiro (~55%). Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exevo ignis', 'title' => 'Ignis Lance', 'meta' => 'Lvl 400 | Mana 210 | CD 4s | Premium', 'desc' => 'Lança solar em linha (4 tiles) aplicando Queimadura contínua e +1 Calor Arcano.'),
-					array('words' => 'exori gran ignis', 'title' => 'Blazing Tether', 'meta' => 'Lvl 420 | Mana 280 | CD 6s | Range 6 | Nova!', 'desc' => 'Elo de plasma Fire+Energy no alvo: gera +1–2 Calor Arcano e garante dano consistente contra alvos resistentes a Fogo.'),
+					array('words' => 'exori gran ignis', 'title' => 'Blazing Tether', 'meta' => 'Lvl 420 | Mana 280 | CD 6s | Range 6 | Nova!', 'desc' => 'Elo Solar 100% Fire no alvo: amplia Queimadura, gera +1–2 Calor Arcano e converte contra alvos resistentes a Fogo.'),
 					array('words' => 'exevo max flam', 'title' => 'Infernal Cataclysm', 'meta' => 'Lvl 440 | Mana 720 | CD 12s | Premium', 'desc' => 'Explosão 3x3 de Fogo (+5% por carga de Calor, até +25%) com Queimadura Solar.'),
 					array('words' => 'utamo gran flam', 'title' => 'Solar Overdrive', 'meta' => 'Lvl 470 | Mana 400 | CD 40s | Premium', 'desc' => 'Postura única (12s): +9 ML, +8% Crit Chance, +12% Crit Damage e dobra geração de Calor (-8% def física).'),
-					array('words' => 'exevo meteor flam', 'title' => 'Cinder Meteor', 'meta' => 'Lvl 515 | Mana 680 | Soul 3 | CD 14s | Range 6', 'desc' => 'Meteoro 2x2 no alvo criando um Campo de Brasas pulsante por 3 segundos.'),
-					array('words' => 'exori detonate flam', 'title' => 'Thermal Rupture', 'meta' => 'Lvl 560 | Mana 500 | Soul 3 | CD 12s | Premium', 'desc' => 'Consome todo Calor Arcano acumulado e explode o plasma em 3x3, aplicando Escaldar (+8% dano vs imunes).'),
+					array('words' => 'exevo meteor flam', 'title' => 'Cinder Meteor', 'meta' => 'Lvl 515 | Mana 680 | Soul 3 | CD 14s | Range 6', 'desc' => 'Meteoro 2x2 no alvo criando Rastro de Brasas pulsante no chão.'),
+					array('words' => 'exori detonate flam', 'title' => 'Thermal Rupture', 'meta' => 'Lvl 560 | Mana 500 | Soul 3 | CD 12s | Premium', 'desc' => 'Consome Calor Arcano (0–5): explode em 3x3, deixa Rastro de Brasas (com 3+ cargas) e aplica Escaldar (+8% vs imunes).'),
 					array('words' => 'exevo ultimas flam', 'title' => 'Supernova Apocalypse', 'meta' => 'Lvl 610 | Mana 1260 | Soul 8 | CD 32s | Premium', 'desc' => 'Cataclismo supremo 5x5 em dupla onda (Fire 5x5 + descarga Energy 3x3; bloqueada em War UE).')
 				)
 			),
@@ -87,14 +90,15 @@ $lineages = array(
 				'id' => 12,
 				'name' => 'Void Sorcerer',
 				'archetype' => 'Tecelão do Vazio',
-				'poseTag' => 'Oscilação Death<->Energy • Salto & Mana Shield',
+				'poseTag' => 'Death Puro • Entropia (0–5) & Mana Shield',
 				'color' => '#6b3fa0',
 				'art' => './images/super_promotions/class_art_12.jpg',
 				'previewGif' => './images/superpromotions/preview_12.gif',
 				'outfitName' => 'Void Sorcerer (Outfits #1231 M / #1232 F)',
 				'auraName' => 'Aura do Horizonte de Eventos (Vórtice Violeta Orbital)',
 				'artAlt' => 'Concept art do Void Sorcerer conjurando singularidade',
-				'summary' => 'Tecelão dimensional que alterna magias Death e Energy (Ressonância), atrai inimigos ao vórtice, salta pelo espaço com Void Step e sustenta seu Mana Shield.',
+				'summary' => 'Tecelão dimensional 100% Death/Vazio que acumula Entropia (0–5), atrai hordas em singularidades, salta pelo espaço e amplifica seu Mana Shield.',
+				'extractionLore' => 'Afinado às fendas entre Death e Energy, lê as fraturas invisíveis de equipamentos antigos para extrair sifão, proteção de mana e ressonância sombria.',
 				'stats' => array(
 					'Dano Burst' => 86,
 					'Sobrevivência' => 84,
@@ -103,16 +107,51 @@ $lineages = array(
 					'Mobilidade' => 84
 				),
 				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1400ms &bull; Speed 235 &bull; Def 1.10x &bull; Armor 1.08x',
-				'passive' => 'Passiva & Mecânica: +7% Death, +5% Energy, +3% Sifão de Mana e +12% eficiência de Mana Shield. Alternar Death<->Energy ativa Oscilação (+6% dano e +2,5% mana).',
+				'passive' => 'Passiva & Mecânica: +10% Death, +3% Sifão de Mana, +12% Mana Shield e acúmulo de Entropia (0–5) amplificando detonações e retorno de mana.',
+				'substitutions' => 'Expurgadas Fire/Energy/Ice base -> 10 Abissais Death: Shadow Spark, Strong Death Strike, Ultimate Death Strike, Shadow Lash, Shadow Wave, Abyssal Wave, Void Beam, Great Void Beam, Abyssal Oblivion e Shadow Blast.',
 				'immunity' => 'Quebra de Imunidade (Ressonância Dual — Magias Exclusivas): Apenas nas novas magias da Super Classe, o motor converte automaticamente Death<->Energy (~58%) ou Vazio (~55%) contra imunes. Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
-					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 400 | Mana 195 | CD 4s | Range 6', 'desc' => 'Projétil Death+Energy que aplica Selo Entrópico (6s), ativa Oscilação e restaura mana.'),
-					array('words' => 'utani umbra', 'title' => 'Void Step', 'meta' => 'Lvl 420 | Mana 260 | CD 14s | Suporte | Nova!', 'desc' => 'Salto dimensional que libera pulso Energy (-25% slow em monstros) e concede Haste breve.'),
+					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 400 | Mana 195 | CD 4s | Range 6', 'desc' => 'Projétil Death puro gerando +1 Entropia, Selo Entrópico (6s) e retorno de mana.'),
+					array('words' => 'utani umbra', 'title' => 'Void Step', 'meta' => 'Lvl 420 | Mana 260 | CD 14s | Suporte | Nova!', 'desc' => 'Salto dimensional com pulso Death (-25% slow PvP / -35% PvE), +1 Entropia e Haste.'),
 					array('words' => 'exevo max mort', 'title' => 'Abyssal Singularity', 'meta' => 'Lvl 445 | Mana 700 | CD 12s | Range 6', 'desc' => 'Vórtice 3x3 que puxa monstros não-boss ao centro, amaldiçoa e aplica Selos Entrópicos.'),
 					array('words' => 'utamo gran vita', 'title' => 'Aegis of the Void', 'meta' => 'Lvl 475 | Mana 420 | CD 40s | Suporte', 'desc' => 'Postura única (12s): -15% dano sofrido, +7% Mana Leech, +60 Speed e Barreira por Mana Máxima.'),
-					array('words' => 'exevo umbra lux', 'title' => 'Entropic Collapse', 'meta' => 'Lvl 515 | Mana 440 | Soul 3 | CD 10s | Direcional', 'desc' => 'Feixe Energy 7-tile que detona Selos Entrópicos em dano Death extra e recupera mana.'),
+					array('words' => 'exevo umbra lux', 'title' => 'Entropic Collapse', 'meta' => 'Lvl 515 | Mana 440 | Soul 3 | CD 10s | Direcional', 'desc' => 'Feixe Death 7-tile que consome Entropia (0–5) para detonar Selos e recuperar mana.'),
 					array('words' => 'exevo drain mort', 'title' => 'Soul Devourer', 'meta' => 'Lvl 560 | Mana 740 | Soul 4 | CD 16s | Range 6', 'desc' => 'Implosão 2x2 drenando até 5 alvos para restaurar Mana e HP com segurança.'),
-					array('words' => 'exevo ultimas mort', 'title' => 'Cosmic Eclipse', 'meta' => 'Lvl 610 | Mana 1260 | Soul 8 | CD 34s | Premium', 'desc' => 'Eclipse 5x5: implosão Death (-35% slow) seguida de onda de choque Energy 3x3.')
+					array('words' => 'exevo ultimas mort', 'title' => 'Cosmic Eclipse', 'meta' => 'Lvl 610 | Mana 1260 | Soul 8 | CD 34s | Premium', 'desc' => 'Eclipse 5x5 duplo 100% Death (-25% PvP / -35% PvE slow) + eco abissal 3x3.')
+				)
+			),
+			array(
+				'id' => 19,
+				'name' => 'Tempest Sorcerer',
+				'archetype' => 'Senhor da Tormenta',
+				'poseTag' => 'Energy Puro • Cargas (0–4) & Cadeia Voltaica',
+				'color' => '#0ea5e9',
+				'art' => './images/super_promotions/class_art_19.jpg',
+				'previewGif' => './images/superpromotions/preview_19.gif',
+				'outfitName' => 'Tempest Sorcerer (Outfits #1245 M / #1246 F)',
+				'auraName' => 'Aura Tempestade Arcana (Anel Ciano & Raios Orbitais)',
+				'artAlt' => 'Concept art do Tempest Sorcerer canalizando relâmpagos em arco',
+				'summary' => 'Nascido para preservar e elevar a maestria elétrica de Master Sorcerer: acumula Cargas Tempestade (0–4), dispara Cadeia Voltaica entre alvos e sobrecarrega escudos.',
+				'extractionLore' => 'Canaliza relâmpagos através de varinhas, spellbooks e relíquias clássicas compatíveis, despertando velocidade de conjuração, crítico elétrico e recarga de mana.',
+				'stats' => array(
+					'Dano Burst' => 92,
+					'Sobrevivência' => 62,
+					'Sustentação' => 80,
+					'Controle' => 76,
+					'Mobilidade' => 96
+				),
+				'gains' => 'HP +7/lvl &bull; Mana +36/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1340ms &bull; Speed 248 &bull; Mana Regen +58/s &bull; Def 1.05x',
+				'passive' => 'Passiva & Mecânica: +10% Energy, +10 Speed base, Cadeia Voltaica saltando entre até 4 inimigos (com teto PvP e sem loops) e acúmulo de Cargas Tempestade (0–4).',
+				'substitutions' => 'Expurgadas Fire/Death/Earth base -> 4 Elétricas: Arc Strike, Stormsurge Wave, Static Coil e Arcana Tempest (mantendo todo o arsenal Energy tradicional).',
+				'immunity' => 'Quebra de Imunidade (Arco Voltaico — Magias Exclusivas): Nas 7 magias endgame (400+) de Tempest Sorcerer, alvos imunes a Energy sofrem conversão automática para Fire/Verdadeiro (~58%). Magias clássicas, runas e ataques básicos seguem imunidades normais.',
+				'spells' => array(
+					array('words' => 'exori fulgur', 'title' => 'Volt Bolt', 'meta' => 'Lvl 400 | Mana 190 | CD 4s | Range 6 | Nova!', 'desc' => 'Raio de precisão que gera +1 Carga Tempestade (máx. 4) e ativa Cadeia Voltaica.'),
+					array('words' => 'utani fulgur', 'title' => 'Gale Step', 'meta' => 'Lvl 420 | Mana 250 | CD 14s | Suporte | Nova!', 'desc' => 'Arranque tempestuoso: libera pulso -25% slow, +Haste e +1 Carga Tempestade.'),
+					array('words' => 'exevo max vis', 'title' => 'Thunderstorm Vortex', 'meta' => 'Lvl 445 | Mana 700 | CD 12s | Range 6 | Nova!', 'desc' => 'Vórtice elétrico 3x3 que atinge o grupo inteiro e concede +1 Carga Tempestade.'),
+					array('words' => 'utamo gran vis', 'title' => 'Static Barrier', 'meta' => 'Lvl 475 | Mana 410 | CD 40s | Suporte | Nova!', 'desc' => 'Postura única (12s): +9 ML, +80 Speed, +7% Crit Dmg e Barreira Estática.'),
+					array('words' => 'exevo fulgur lux', 'title' => 'Ion Railbeam', 'meta' => 'Lvl 515 | Mana 460 | CD 10s | Direcional | Nova!', 'desc' => 'Feixe iônico 7-tile que consome Cargas Tempestade para arcos extras e redução de defesa.'),
+					array('words' => 'exevo chain vis', 'title' => 'Arc Overload', 'meta' => 'Lvl 560 | Mana 750 | Soul 4 | CD 14s | Cadeia | Nova!', 'desc' => 'Dispara Cadeia Voltaica saltando por até 4 alvos próximos com quebra de imunidade.'),
+					array('words' => 'exevo ultimas vis', 'title' => 'Maelstrom Apocalypse', 'meta' => 'Lvl 610 | Mana 1260 | Soul 8 | CD 32s | Premium | Nova!', 'desc' => 'Maelstrom 5x5 duplo de energia pura com descargas em cadeia.')
 				)
 			)
 		)
@@ -139,6 +178,7 @@ $lineages = array(
 				'auraName' => 'Aura Simbiótica de Gaia (Folhas Esmeralda & Pólen)',
 				'artAlt' => 'Concept art do Terra Druid com cajado de esmeralda',
 				'summary' => 'Portador da semente da Árvore-Mundo: planta Brotos de Gaia pulsantes (8s), purifica debuffs em grupo e corrói imunidades a Terra com Esporos.',
+				'extractionLore' => 'Pela simbiose com Gaia, desperta a seiva primordial selada em cajados e vestes clássicas, extraindo vigor, cura amplificada e esporos corrosivos.',
 				'stats' => array(
 					'Dano Burst' => 78,
 					'Sobrevivência' => 86,
@@ -147,7 +187,8 @@ $lineages = array(
 					'Mobilidade' => 78
 				),
 				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +13/lvl &bull; AtkSpeed 1420ms &bull; Speed 235 &bull; Regen 42 HP / 58 Mana &bull; Def 1.12x',
-				'passive' => 'Passiva & Mecânica: +12% potência em Curas, +8% Earth e +15% dano em DoTs. Venenos escalam por ML e Esporos ampliam dano e cura de grupo.',
+				'passive' => 'Passiva & Mecânica (Viabilidade Solo Healer): +14% potência em Curas, +8% Earth e Sobrecura Simbiótica (excesso de cura vira Refluxo Vital: Escudo + Espinhos em monstros).',
+				'substitutions' => 'Expurgadas Ice/Energy base -> 5 Silvestres: Verdant Spark, Briar Strike, Verdant Surge, Rootbind Wave e Pollen Tempest.',
 				'immunity' => 'Quebra de Imunidade (Esporos Corrosivos — Magias Exclusivas): Apenas nas novas magias da Super Classe, alvos imunes a Terra recebem conversão Física/Verdadeira (~58% / ~55%) + Esporos Corrosivos. Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori silva', 'title' => 'Thorn Pierce', 'meta' => 'Lvl 400 | Mana 190 | CD 4s | Range 6', 'desc' => 'Espinhos Earth com veneno escalado por ML, Esporos Corrosivos e autocura no impacto.'),
@@ -171,6 +212,7 @@ $lineages = array(
 				'auraName' => 'Aura Permafrost (Cristais Hexagonais Ciano)',
 				'artAlt' => 'Concept art do Frost Druid conjurando estilhaços glaciais',
 				'summary' => 'Especialista ofensivo de Gelo que acumula Cristalização (1–3), defende-se com Espelho Permafrost reativo e estilhaça presas em dano Físico Cinético.',
+				'extractionLore' => 'Cristaliza a essência latente de relíquias antigas sob frio absoluto, extraindo velocidade, foco glacial e estilhaços inacessíveis a druidas tradicionais.',
 				'stats' => array(
 					'Dano Burst' => 92,
 					'Sobrevivência' => 68,
@@ -179,7 +221,8 @@ $lineages = array(
 					'Mobilidade' => 94
 				),
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1360ms &bull; Speed 245 &bull; Mana Regen +54/s &bull; Def 1.05x',
-				'passive' => 'Passiva & Mecânica: +8% Ice, +10 Speed base, +3% Crit Chance e +7% dano contra alvos lentos. Ao atingir 3 cargas de Cristalização, estoura Estilhaço Cinético + 70 Mana.',
+				'passive' => 'Passiva & Mecânica: +10% Ice, +10 Speed base, Espelho Permafrost (2 cargas reativas / 5s) e Estilhaço Cinético (+70 Mana) ao 3º acúmulo de Cristalização.',
+				'substitutions' => 'Expurgadas Earth/Poison/Fire base -> 7 Criogênicas: Frost Spark, Frostbite Strike, Shatter Spike, Glacial Rupture, Blizzard Wave, Permafrost Wrath e Frostburn.',
 				'immunity' => 'Quebra de Imunidade (Estilhaço Cinético — Magias Exclusivas): Apenas nas novas magias de Frost (e detonações de Cristalização), alvos imunes a Gelo sofrem conversão automática Ice->Physical (~58%). Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 185 | CD 4s | Range 6', 'desc' => 'Lança gélida que acumula Cristalização (estoura ao 3º acúmulo) e aplica -30% slow.'),
@@ -215,6 +258,7 @@ $lineages = array(
 				'auraName' => 'Aura Seráfica Dourada (Estrelas Ascendentes)',
 				'artAlt' => 'Concept art do Holy Paladin disparando flecha radiante',
 				'summary' => 'Atirador sagrado com escala híbrida real (Distance + Ataque de Arma/Munição + ML), Selos Seráficos (1–3) e Aljava Celestial com penetração de armadura.',
+				'extractionLore' => 'Com fé e precisão híbrida, extrai centelhas sagradas adormecidas em arcos, armaduras e amuletos clássicos para potencializar selos e golpes radiantes.',
 				'stats' => array(
 					'Dano Burst' => 94,
 					'Sobrevivência' => 68,
@@ -223,7 +267,8 @@ $lineages = array(
 					'Mobilidade' => 94
 				),
 				'gains' => 'HP +12/lvl &bull; Mana +19/lvl &bull; Cap +24/lvl &bull; AtkSpeed 1320ms &bull; Speed 245 &bull; Dist 1.22x &bull; Def 1.06x',
-				'passive' => 'Passiva & Mecânica: +8% proc Holy físico, +6% dano em magias Holy e Luz Cauterizante (+5% dano contra alvos marcados com Selo Seráfico 1–3).',
+				'passive' => 'Passiva & Mecânica: +8% proc Holy físico, +6% dano Holy, Chuva Seráfica automática ao detonar 3 Selos Seráficos e munição santificada exclusiva.',
+				'substitutions' => 'Expurgadas físicas/spear base -> 3 Sagradas: Hallowed Shot, Piercing Seraph e Conjure Sanctified Arrow (exevo con seraph).',
 				'immunity' => 'Quebra de Imunidade (Luz & Munição — Magias Exclusivas): Apenas nas novas magias da Super Classe, o kit mescla Físico e Holy (Dist+Arma+ML) com conversão automática (~58%) para Fire/Physical/Holy contra imunes. Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori seraph con', 'title' => 'Seraphic Arrow', 'meta' => 'Lvl 400 | Mana 145 | CD 4s | Range 6', 'desc' => 'Flecha híbrida Physical+Holy (Dist+Arma+ML) que aplica +1 Selo Seráfico (máx. 3).'),
@@ -247,6 +292,7 @@ $lineages = array(
 				'auraName' => 'Aura Octagonal do Bastião (Runas Aço & Bronze)',
 				'artAlt' => 'Concept art do Iron Paladin em postura defensiva',
 				'summary' => 'Sentinela off-tank de box com armamento adaptativo (funciona com Arco, Besta ou Escudo+Lança/Arma 1H), puxão 2x2 e Cargas de Bastião (0–4) para o Canhão.',
+				'extractionLore' => 'Sua disciplina de cerco desperta a têmpera oculta de escudos, lanças e peças pesadas, extraindo mitigação, firmeza e sustento que permaneciam selados.',
 				'stats' => array(
 					'Dano Burst' => 82,
 					'Sobrevivência' => 94,
@@ -255,7 +301,8 @@ $lineages = array(
 					'Mobilidade' => 76
 				),
 				'gains' => 'HP +14/lvl &bull; Mana +17/lvl &bull; Cap +26/lvl &bull; AtkSpeed 1380ms &bull; Speed 235 &bull; Dist 1.15x &bull; Def 1.18x &bull; Armor 1.12x',
-				'passive' => 'Passiva & Mecânica: -8% de todo dano recebido e +10% potência em curas próprias. Acumula até 4 Cargas de Bastião para ampliar Bulwark Cannon em até +48%.',
+				'passive' => 'Passiva & Mecânica: -8% dano recebido, +10% autocura, Concussão de Bastião escalada por Shielding e até +48% de dano com 4 Cargas no Bulwark Cannon.',
+				'substitutions' => 'Expurgadas posturas frágeis (Sharpshooter/Swift Foot) -> 3 de Cerco: Bastion Overload, Iron March e Conjure Bastion Bolt (exevo con bastion).',
 				'immunity' => 'Quebra de Imunidade (Cerco Rúnico — Magias Exclusivas): Apenas nas novas magias da Super Classe (Dist+Shield+Arma), o motor alterna/converte automaticamente entre Físico, Holy, Energy e Fire contra imunes. Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exura max san', 'title' => 'Aegis Benediction', 'meta' => 'Lvl 400 | Mana 290 | CD 7s | Cura', 'desc' => 'Cura intensa + 100 mana, limpa debuffs, concede Barreira 6% e +1 Carga de Bastião (máx. 4).'),
@@ -290,6 +337,7 @@ $lineages = array(
 				'auraName' => 'Aura Carmesim Sanguinária (Fendas Espirais)',
 				'artAlt' => 'Concept art do Blood Knight desferindo golpe carmesim',
 				'summary' => 'Carrasco de alto risco que puxa inimigos à distância com Correntes de Sangue, sacrifica frações de HP e estoura sangramentos e alvos abaixo de 40% HP.',
+				'extractionLore' => 'Canaliza a própria fúria carmesim contra a forja de armas e armaduras clássicas, extraindo letalidade, execução e drenagem vital seladas ao aço comum.',
 				'stats' => array(
 					'Dano Burst' => 96,
 					'Sobrevivência' => 70,
@@ -298,7 +346,8 @@ $lineages = array(
 					'Mobilidade' => 88
 				),
 				'gains' => 'HP +18/lvl &bull; Mana +8/lvl &bull; Cap +28/lvl &bull; AtkSpeed 1290ms &bull; Speed 240 &bull; Melee 1.25x &bull; Def 1.10x',
-				'passive' => 'Passiva & Mecânica: +10% Execução (<40% HP) e +5% Life Leech físico natural. Sangramentos escalam por Melee+Level e alimentam a ruptura do Cleave.',
+				'passive' => 'Passiva & Mecânica: +10% Execução (<40% HP), +5% Life Leech físico natural e sacrifício de 5% com dreno seguro (teto PvP 450) mantendo alto risco e retorno justo.',
+				'substitutions' => 'Expurgada postura defensiva Protector -> Crimson Frenzy (utito sanguis tempo).',
 				'immunity' => 'Quebra de Imunidade (Lâmina Espectral — Magias Exclusivas): Apenas nas novas magias de Blood Knight, golpes contra imunes a Físico (fantasmas/espectros) convertem automaticamente para Death (~58%). Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori sanguis', 'title' => 'Hemorrhage Strike', 'meta' => 'Lvl 400 | Mana 150 | CD 4.5s | Range 1', 'desc' => 'Golpe brutal 1x1 com arma aplicando sangramento escalado por Melee + Level.'),
@@ -321,6 +370,7 @@ $lineages = array(
 				'auraName' => 'Aura Santuário Templária (Anel Branco-Dourado & Cruzes)',
 				'artAlt' => 'Concept art do Templar Knight com escudo dourado e martelo sacro',
 				'summary' => 'Muralha suprema de grupo que lê a arma equipada em qualquer mão, acumula Fervor Templário (0–5) para amplificar Justiciar Hammer e projeta barreiras aliadas.',
+				'extractionLore' => 'Pelo juramento da Égide, extrai a aura protetora adormecida em lâminas, elmos e escudos históricos, convertendo sua têmpera em fervor, reflexão e amparo.',
 				'stats' => array(
 					'Dano Burst' => 72,
 					'Sobrevivência' => 100,
@@ -329,7 +379,8 @@ $lineages = array(
 					'Mobilidade' => 72
 				),
 				'gains' => 'HP +21/lvl &bull; Mana +8/lvl &bull; Cap +30/lvl &bull; AtkSpeed 1380ms &bull; Speed 230 &bull; Def 1.25x &bull; Armor 1.14x',
-				'passive' => 'Passiva & Mecânica: -10% de todo dano sofrido e +6% Reflexão Sagrada. Bloquear, provocar ou atacar gera Fervor Templário (0–5), convertido em bônus Holy no Justiciar Hammer.',
+				'passive' => 'Passiva & Mecânica: Sem penalidade de dano (-12% removida), Reflexo Sagrado Universal (ICD 450ms, imune a loops entre Templars, teto PvP 480) e Fervor Templário (0–5).',
+				'substitutions' => 'Expurgadas Blood Rage/Inflict Wound -> Crusader Zeal (utito aegis tempo) e Sacred Censure (utori aegis).',
 				'immunity' => 'Quebra de Imunidade (Luz & Contragolpe — Magias Exclusivas): Apenas nas novas magias de Templar Knight, danos bloqueados convertem automaticamente entre Holy e Físico (~58%). Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori aegis', 'title' => 'Aegis Bash', 'meta' => 'Lvl 400 | Mana 145 | CD 5s | Range 1', 'desc' => 'Escudada Physical+Holy equilibrada que provoca 1x1 e gera +1 Fervor Templário (máx. 5).'),
@@ -383,7 +434,7 @@ $main_content .= '
 }
 .sp-hero-strip {
 	display: grid;
-	grid-template-columns: repeat(4, 48px);
+	grid-template-columns: repeat(3, 48px);
 	gap: 5px;
 	background: rgba(0, 0, 0, 0.34);
 	border: 1px solid #9d7344;
@@ -1007,6 +1058,25 @@ $main_content .= '
 	color: #163a59;
 	margin-top: 6px;
 }
+.sp-lore-intro {
+	background: #fbf2e3;
+	border: 1px solid #c3a47c;
+	border-left: 4px solid #b78916;
+	border-radius: 5px;
+	padding: 8px 11px;
+	margin-bottom: 10px;
+	font-size: 11.5px;
+	color: #4a2d13;
+}
+.sp-lore {
+	background: #f5e6c8;
+	border: 1px solid #caa46a;
+	border-left: 4px solid #9a6b06;
+	border-radius: 4px;
+	padding: 6px 9px;
+	font-size: 11px;
+	color: #3d2814;
+}
 .sp-outfit-aura-box {
 	display: flex;
 	align-items: center;
@@ -1050,7 +1120,7 @@ $main_content .= '
 	.sp-compare-grid { grid-template-columns: 1fr; }
 	.sp-loc-grid { grid-template-columns: 1fr; }
 	.sp-mystery-grid { grid-template-columns: repeat(3, 1fr); }
-	.sp-hero-strip { grid-template-columns: repeat(4, 44px); }
+	.sp-hero-strip { grid-template-columns: repeat(3, 44px); }
 	.sp-hero-thumb { width: 44px; height: 56px; }
 }
 @media screen and (max-width: 560px) {
@@ -1063,10 +1133,10 @@ $main_content .= '
 	<div class="sp-hero">
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
-				<h2>Super Promoções &mdash; Os Oito Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>53 novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e <b>centenas de itens com Afinidade Oculta</b> (549 ressonâncias únicas alinhadas ao novo kit de cada Super Classe).</p>
+				<h2>Super Promoções &mdash; Os Nove Caminhos da Ascensão</h2>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>53 novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e a <b>maestria de extrair o potencial adormecido em equipamentos clássicos</b> (617 ressonâncias únicas em 377 relíquias alinhadas ao novo kit puro de cada Super Classe).</p>
 			</div>
-			<div class="sp-hero-strip" aria-label="Prévia das 8 Super Classes">';
+			<div class="sp-hero-strip" aria-label="Prévia das 9 Super Classes">';
 
 foreach($lineages as $linKey => $linData)
 {
@@ -1084,10 +1154,10 @@ $main_content .= '
 		</div>
 		<div class="sp-badges">
 			<span class="sp-badge sp-badge--gold">Nível 400+</span>
-			<span class="sp-badge">8 Super Classes</span>
-			<span class="sp-badge">53 Magias Exclusivas</span>
+			<span class="sp-badge">9 Super Classes</span>
+			<span class="sp-badge">60 Endgame (400+) &amp; 44 Substitutas</span>
 			<span class="sp-badge">4 Poções Exclusivas (400+)</span>
-			<span class="sp-badge">8 Outfits &amp; 8 Auras Únicas</span>
+			<span class="sp-badge">9 Outfits &amp; 9 Auras Únicas</span>
 			<span class="sp-badge">4 Arenas Instanciadas</span>
 			<span class="sp-badge">Escolha Irreversível</span>
 			<span class="sp-badge">' . (int)$totalAscended . ' Jogadores Ascendidos</span>
@@ -1095,21 +1165,24 @@ $main_content .= '
 	</div>
 
 	<div class="sp-tabs" role="tablist">
-		<button type="button" class="sp-tab-btn active" data-sp-main="classes">1. As 8 Super Classes</button>
+		<button type="button" class="sp-tab-btn active" data-sp-main="classes">1. As 9 Super Classes</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="journey">2. Jornada &amp; Arenas</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="npc">3. Local do NPC (Thais)</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="affinity">4. Afinidade Oculta</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="all">Ver Tudo</button>
 	</div>
 
-	<!-- ABA 1: AS 8 SUPER CLASSES -->
+	<!-- ABA 1: AS 9 SUPER CLASSES -->
 	<div class="sp-section active" data-sp-section="classes">
 		<div class="sp-card">
 			<div class="sp-card-header">
-				<span>Explorador das 8 Super Classes (Comparativo por Linhagem)</span>
+				<span>Explorador das 9 Super Classes (Comparativo por Linhagem)</span>
 				<span style="font-size:11px; color:#ffe299; font-weight:normal;">Clique nas ilustrações para ampliar em tela cheia</span>
 			</div>
 			<div class="sp-card-body">
+				<div class="sp-lore-intro">
+					<b>Maestria de Extração das Super Classes:</b> Além do arsenal de magias e passivas, cada caminho de Ascensão desperta a capacidade única de ressoar com <b>equipamentos clássicos compatíveis</b> (abaixo do patamar de nível 400) e <b>extrair o potencial adormecido em sua forja</b> &mdash; um poder inacessível às vocações tradicionais.
+				</div>
 				<div class="sp-lin-bar">
 					<div class="sp-lin-tabs" role="tablist" aria-label="Filtrar por vocação base">';
 
@@ -1120,14 +1193,14 @@ foreach($lineages as $key => $lin)
 	$main_content .= '
 						<button type="button" class="sp-lin-btn' . $activeCls . '" data-sp-tab="' . htmlspecialchars($key) . '" onclick="spSelectLineage(\'' . htmlspecialchars($key) . '\')">
 							<img src="' . htmlspecialchars($lin['image']) . '" alt="' . htmlspecialchars($lin['label']) . '">
-							<span>' . htmlspecialchars($lin['parent']) . ' (2)</span>
+							<span>' . htmlspecialchars($lin['parent']) . ' (' . count($lin['classes']) . ')</span>
 						</button>';
 	$firstLinTab = false;
 }
 
 $main_content .= '
 						<button type="button" class="sp-lin-btn" data-sp-tab="all" onclick="spSelectLineage(\'all\')">
-							<span>Todas as Classes (8)</span>
+							<span>Todas as Classes (9)</span>
 						</button>
 					</div>
 					<button type="button" class="sp-copy-btn" onclick="spActivateMainTab(\'journey\')">Como Desbloquear &rarr;</button>
@@ -1185,7 +1258,14 @@ foreach($lineages as $key => $lin)
 							</div>
 							<div class="sp-gains"><b>Atributos &amp; Escalabilidade:</b> ' . $cls['gains'] . '</div>
 							<div class="sp-passive">' . htmlspecialchars($cls['passive']) . '</div>
-							<div class="sp-immunity">' . htmlspecialchars($cls['immunity']) . '</div>
+							<div class="sp-immunity">' . htmlspecialchars($cls['immunity']) . '</div>';
+		if(!empty($cls['substitutions']))
+		{
+			$main_content .= '
+							<div class="sp-lore" style="border-left-color:#c48f2c; background:#fff7e6;"><b>Expurgo &amp; Substituições Base:</b> ' . htmlspecialchars($cls['substitutions']) . '</div>';
+		}
+		$main_content .= '
+							<div class="sp-lore" style="border-left-color:' . htmlspecialchars($cls['color']) . ';"><b>Extração de Poder Oculto:</b> ' . htmlspecialchars($cls['extractionLore']) . '</div>
 							<div class="sp-outfit-aura-box">
 								<div class="sp-outfit-gif-wrap" data-sp-full="' . htmlspecialchars($cls['previewGif']) . '" data-sp-pixel="1" data-sp-cap="' . htmlspecialchars($cls['outfitName'] . ' + ' . $cls['auraName']) . '" onclick="spOpenPhotoBox(this)" title="Clique para ampliar Outfit e Aura animada">
 									<img src="' . htmlspecialchars($cls['previewGif']) . '" alt="' . htmlspecialchars($cls['outfitName']) . '" loading="lazy">
@@ -1289,7 +1369,7 @@ $main_content .= '
 					</div>
 					<div class="sp-feature-box">
 						<h4>Decisão Única e Definitiva</h4>
-						<p>A janela gráfica exibida in-game ao dizer <span class="sp-code-pill">choose</span> mostra os retratos, descrições e poderes das suas duas opções. Após confirmar, a troca é <b>permanente</b>.</p>
+						<p>A janela gráfica exibida in-game ao dizer <span class="sp-code-pill">choose</span> mostra os retratos, descrições, substituições e poderes de todas as opções da sua vocação. Após confirmar, a troca é <b>permanente</b>.</p>
 					</div>
 				</div>
 			</div>
@@ -1310,7 +1390,7 @@ $main_content .= '
 							<span>NPC: Archon Aurelius</span>
 							<span class="sp-loc-badge">In-Game</span>
 						</div>
-						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius — Guardião dos Oito Caminhos (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius — Guardião dos Nove Caminhos (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
 							<img src="./images/super_promotions/archon_aurelius.png" alt="NPC Archon Aurelius no terraço de Thais">
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
@@ -1366,22 +1446,22 @@ $main_content .= '
 	<!-- ABA 4: AFINIDADE OCULTA -->
 	<div class="sp-section" data-sp-section="affinity">
 		<div class="sp-card">
-			<div class="sp-card-header">Segredo In-Game &mdash; Sistema de Afinidade Oculta de Itens</div>
+			<div class="sp-card-header">Maestria da Ascensão &mdash; Extração de Poderes Ocultos Adormecidos</div>
 			<div class="sp-card-body">
-				<p style="margin-top:0;"><b>Nem todo poder está visível na superfície dos equipamentos...</b> Diversas peças clássicas e lendárias guardam uma <b>Afinidade Oculta</b> adormecida em todos os slots equipáveis.</p>
+				<p style="margin-top:0;"><b>O Poder Oculto não é um bônus aleatório do item — ele nasce da maestria da sua Super Classe.</b> Diversas armas e relíquias clássicas (forjadas abaixo do patamar de nível 400) guardam uma essência adormecida em sua têmpera. Vocações tradicionais aproveitam apenas sua força física ou mágica superficial; ao transcender, você desenvolve a ressonância necessária para <b>despertar e extrair</b> esse potencial oculto.</p>
 
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
-						<h4>Revelado apenas no Look</h4>
-						<p>Jogadores tradicionais enxergam apenas a descrição comum do equipamento. Somente quem já conquistou uma Super Promoção passa a ver os selos <span class="sp-code-pill">[Afinidade Oculta]</span> despertados no jogo.</p>
+						<h4>Adormecido até a Extração (Look)</h4>
+						<p>Classes comuns enxergam no <b>Look</b> apenas a indicação de que o equipamento sela um potencial adormecido. Somente uma Super Classe compatível consegue extrair sua força real e revelar os selos <span class="sp-code-pill">[Poder Oculto Extraído]</span>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Poderes Exclusivos (Sem Repetição)</h4>
-						<p>Cada uma das 8 Super Classes libera efeitos próprios e únicos — como bônus de atributos, críticos, drenagens, amplificação elemental, execução, cura ou reflexão sagrada.</p>
+						<h4>Habilidade Única por Linhagem</h4>
+						<p>Cada uma das 9 Super Classes extrai efeitos moldados à sua identidade — atributos, críticos, drenagens, amplificação elemental, execução, cura ou reflexão — enquanto artefatos primordiais de <b>nível 400+</b> (<i>Soul</i>, <i>Primal</i> e <i>Sanguine</i>) já manifestam toda a potência na superfície.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Ressonância Dupla</h4>
-						<p>Um mesmo item pode despertar poderes completamente diferentes dependendo de qual Super Classe o equipa.</p>
+						<h4>Ressonância Distinta por Classe</h4>
+						<p>Um mesmo equipamento pode despertar efeitos completamente diferentes conforme a Super Classe que o empunha e canaliza o que dorme em sua forja.</p>
 					</div>
 				</div>
 
@@ -1532,7 +1612,7 @@ function spCloseLightbox() {
 			spActivateMainTab(h);
 		} else if (h.indexOf("class-") === 0) {
 			var cid = parseInt(h.replace("class-", ""), 10);
-			var linMap = {11:"sorcerer",12:"sorcerer",13:"druid",14:"druid",15:"paladin",16:"paladin",17:"knight",18:"knight"};
+			var linMap = {11:"sorcerer",12:"sorcerer",19:"sorcerer",13:"druid",14:"druid",15:"paladin",16:"paladin",17:"knight",18:"knight"};
 			if (linMap[cid]) {
 				spActivateMainTab("classes");
 				spSelectLineage(linMap[cid]);

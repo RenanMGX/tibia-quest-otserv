@@ -611,6 +611,16 @@ MagicEffectNames magicEffectNames = {
 	{"frostmirror",			CONST_ME_FROST_MIRROR},
 	{"celestialquiver",		CONST_ME_CELESTIAL_QUIVER},
 	{"bloodchains",			CONST_ME_BLOOD_CHAINS},
+	{"auratempest",			CONST_ME_AURA_TEMPEST},
+	{"voltchain",			CONST_ME_VOLT_CHAIN},
+	{"stormvortex",			CONST_ME_STORM_VORTEX},
+	{"solarflare",			CONST_ME_SOLAR_FLARE},
+	{"voidslice",			CONST_ME_VOID_SLICE},
+	{"verdantbloom",		CONST_ME_VERDANT_BLOOM},
+	{"frostnova",			CONST_ME_FROST_NOVA},
+	{"seraphsmite",			CONST_ME_SERAPH_SMITE},
+	{"bastionwave",			CONST_ME_BASTION_WAVE},
+	{"aegisretribution",	CONST_ME_AEGIS_RETRIBUTION},
 };
 
 ShootTypeNames shootTypeNames = {
@@ -669,6 +679,9 @@ ShootTypeNames shootTypeNames = {
 	{"seraphbolt",		CONST_ANI_SERAPH_BOLT},
 	{"blazingchain",	CONST_ANI_BLAZING_CHAIN},
 	{"frostlance",		CONST_ANI_FROST_LANCE},
+	{"voltbolt",		CONST_ANI_VOLT_BOLT},
+	{"voiddart",		CONST_ANI_VOID_DART},
+	{"verdantthorn",	CONST_ANI_VERDANT_THORN},
 };
 
 CombatTypeNames combatTypeNames = {

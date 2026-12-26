@@ -37,23 +37,34 @@ local function describePaths(player)
 	local vocId = player:getVocation():getId()
 	if SuperPromotions.isSuperPromoted(player) then
 		local chosen = SuperPromotions.getClassInfo(vocId)
-		local branches = SuperPromotions.BRANCHES[chosen.parentVocId]
-		local otherId = (branches[1] == vocId) and branches[2] or branches[1]
-		local other = SuperPromotions.CLASSES[otherId]
+		local branches = SuperPromotions.BRANCHES[chosen.parentVocId] or {}
+		local others = {}
+		for i = 1, #branches do
+			if branches[i] ~= vocId and SuperPromotions.CLASSES[branches[i]] then
+				others[#others + 1] = SuperPromotions.CLASSES[branches[i]].name
+			end
+		end
 		return string.format(
-			"Você já ascendeu como %s (%s). O caminho alternativo da sua linhagem (%s) era %s. Explore suas novas spells e as {affinities} ocultas ao dar Look em equipamentos poderosos!",
-			chosen.name, chosen.archetype, chosen.parentName, other.name
+			"Você já ascendeu como %s (%s). Outros caminhos da sua linhagem (%s): %s. Canalize suas novas spells e sua maestria de extração: dê Look em relíquias clássicas para despertar suas {affinities} ocultas - apenas uma Super Classe desperta o potencial que nelas dorme.",
+			chosen.name, chosen.archetype, chosen.parentName, table.concat(others, ", ")
 		)
 	end
 	local branches = SuperPromotions.BRANCHES[vocId]
 	if not branches then
-		return "Apenas Master Sorcerers, Elder Druids, Royal Paladins e Elite Knights podem seguir uma das duas ramificações da {super promotion}."
+		return "Apenas Master Sorcerers, Elder Druids, Royal Paladins e Elite Knights podem seguir uma das ramificações da {super promotion}."
 	end
-	local c1 = SuperPromotions.CLASSES[branches[1]]
-	local c2 = SuperPromotions.CLASSES[branches[2]]
+	local parts = {}
+	local parentName = ""
+	for i = 1, #branches do
+		local c = SuperPromotions.CLASSES[branches[i]]
+		if c then
+			parentName = c.parentName
+			parts[#parts + 1] = string.format("%s (%s: %s)", c.name, c.archetype, c.shortDesc)
+		end
+	end
 	return string.format(
-		"Para sua linhagem (%s), existem dois caminhos permanentes: %s (%s: %s) e %s (%s: %s). Diga {mission} para iniciar ou avançar sua jornada.",
-		c1.parentName, c1.name, c1.archetype, c1.shortDesc, c2.name, c2.archetype, c2.shortDesc
+		"Para sua linhagem (%s), existem %d caminhos permanentes: %s. Além das novas magias, a Ascensão desperta a maestria capaz de extrair o potencial adormecido de relíquias clássicas ({affinities}). Diga {mission} para iniciar ou avançar sua jornada.",
+		parentName, #branches, table.concat(parts, "; ")
 	)
 end
 
@@ -68,7 +79,7 @@ local function handleProgression(cid, isConfirm)
 
 	if SuperPromotions.isSuperPromoted(player) then
 		local info = SuperPromotions.getClassInfo(vocId)
-		npcHandler:say("Você já selou seu destino como " .. info.name .. "! Examine seus equipamentos com atenção: itens poderosos revelam {affinities} ocultas apenas para quem concluiu a {super promotion}.", cid)
+		npcHandler:say("Você já selou seu destino como " .. info.name .. "! Sua maestria de Super Classe agora ressoa com relíquias clássicas do continente - examine equipamentos compatíveis no Look para despertar e extrair suas {affinities} ocultas.", cid)
 		return true
 	end
 
@@ -130,7 +141,7 @@ local function handleProgression(cid, isConfirm)
 		player:setStorageValue(st.sentinelKilled, 0)
 		npcHandler:say("Que assim seja! Sua Prova dos Ecos começou: abata 20 criaturas primordiais (Demons, Hellhounds, Juggernauts, Grim Reapers, Furies, Vexclaws, Frazzlemaws, Asuras ou similares) e retorne aqui falando {mission} ou {crystal} para receber o Cristal da Provação!", cid)
 	else
-		npcHandler:say("Para transcender em uma {super promotion}, você deve superar a Prova dos Ecos (20 criaturas de alto escalão) e enfrentar o guardião exclusivo da sua classe em uma arena individual para forjar o {seal}. Aceita iniciar sua {mission} agora? Diga {yes}.", cid)
+		npcHandler:say("Para transcender em uma {super promotion}, você deve superar a Prova dos Ecos (20 criaturas de alto escalão) e enfrentar o guardião exclusivo da sua classe em uma arena individual para forjar o {seal}. Ao ascender, você também desperta a habilidade própria de extrair poderes ocultos adormecidos em certas relíquias ({affinities}). Aceita iniciar sua {mission} agora? Diga {yes}.", cid)
 	end
 	return true
 end
@@ -149,8 +160,8 @@ function creatureSayCallback(cid, type, msg)
 	if hasAnyKeyword(lowerMsg, {"paths", "path", "classes", "details", "options", "caminhos", "opcoes"}) then
 		npcHandler:say(describePaths(player), cid)
 		return true
-	elseif hasAnyKeyword(lowerMsg, {"affinit", "afinidade"}) then
-		npcHandler:say("Diversos equipamentos do continente guardam {affinities} secretas reveladas no Look apenas para personagens com {super promotion}, concedendo poderes únicos conforme sua escolha.", cid)
+	elseif hasAnyKeyword(lowerMsg, {"affinit", "afinidade", "oculto", "ocultos", "extracao", "ressonancia", "potencial", "adormecido"}) then
+		npcHandler:say("Certas armas e equipamentos clássicos (abaixo do patamar de nível 400) guardam em sua forja um potencial adormecido que classes comuns jamais conseguem tocar - elas usam apenas o poder superficial do item. Ao conquistar uma {super promotion}, sua maestria de ressonância permite despertar e extrair esses poderes ocultos compatíveis no Look, enquanto artefatos primordiais de nível 400+ já manifestam toda a sua força na superfície.", cid)
 		return true
 	elseif hasAnyKeyword(lowerMsg, {"yes", "accept", "start", "confirm", "sim", "aceito", "iniciar"}) then
 		return handleProgression(cid, true)
@@ -161,7 +172,7 @@ function creatureSayCallback(cid, type, msg)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Saudações, |PLAYERNAME|. Eu sou Archon Aurelius, guardião dos Oito Caminhos. Busca informações sobre a {super promotion}, deseja conhecer seus {paths} ou iniciar/avançar sua {mission}?")
+npcHandler:setMessage(MESSAGE_GREET, "Saudações, |PLAYERNAME|. Eu sou Archon Aurelius, guardião dos Nove Caminhos. Busca compreender a {super promotion}, conhecer seus {paths}, desvendar as {affinities} ou iniciar/avançar sua {mission}?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Que a chama da Ascensão guie seus passos, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Retorne quando estiver preparado para transcender.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

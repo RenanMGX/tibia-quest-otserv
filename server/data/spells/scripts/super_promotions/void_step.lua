@@ -22,7 +22,7 @@ local function isSafeStepTile(player, pos)
 	if tile:queryAdd(player) ~= RETURNVALUE_NOERROR then
 		return false
 	end
-	return player:isSightClear(pos, true)
+	return player:getPosition():isSightClear(pos, true)
 end
 
 function onCastSpell(creature, var)
@@ -60,7 +60,7 @@ function onCastSpell(creature, var)
 	local lvl = player:getLevel()
 	local dmgMin = math.floor((lvl / 5) + (ml * 3.6) + 40)
 	local dmgMax = math.floor((lvl / 5) + (ml * 5.2) + 65)
-	doAreaCombatHealth(player:getId(), COMBAT_ENERGYDAMAGE, originPos, pulseArea, -dmgMin, -dmgMax, CONST_ME_PURPLEENERGY, ORIGIN_SPELL, true)
+	doAreaCombatHealth(player:getId(), COMBAT_DEATHDAMAGE, originPos, pulseArea, -dmgMin, -dmgMax, CONST_ME_VOID_SLICE or CONST_ME_MORTAREA, ORIGIN_SPELL, true)
 
 	local specs = Game.getSpectators(originPos, false, false, 2, 2, 2, 2)
 	if specs then
@@ -77,6 +77,9 @@ function onCastSpell(creature, var)
 				end
 			end
 		end
+	end
+	if SuperPromotions and SuperPromotions.addClassResource then
+		SuperPromotions.addClassResource(player, "entropy", 1, 4, 15000, "Entropia Abissal", "charge")
 	end
 	return true
 end

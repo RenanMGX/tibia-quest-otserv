@@ -36,5 +36,9 @@ function onCastSpell(creature, var)
 	if player and centerPos.x > 0 and SuperPromotions and SuperPromotions.pullMonstersToCenter then
 		SuperPromotions.pullMonstersToCenter(player, centerPos, 2, 6)
 	end
-	return combat:execute(creature, var)
+	local ok = combat:execute(creature, var)
+	if ok and player and SuperPromotions and SuperPromotions.addClassResource then
+		SuperPromotions.addClassResource(player, "entropy", 1, 4, 15000, "Entropia Abissal", "charge")
+	end
+	return ok
 end

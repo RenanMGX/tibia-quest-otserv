@@ -5,61 +5,130 @@ local currentBranches = nil
 local selectedVocId = nil
 local activeTab = 'compare'
 local isConfirmMode = false
+local lastConfirmAt = 0
 
 local PT_SPELL_DESCS = {
-  ['Ignis Lance'] = 'Lança solar em linha (4 tiles) aplicando Queimadura e +1 Calor Arcano.',
-  ['Blazing Tether'] = 'Elo de Plasma Fogo+Energy que gera +1-2 Calor e converte contra imunes.',
+  -- Inferno Sorcerer (11) - Substitutions + Endgame
+  ['Solar Spark'] = 'Faísca solar rápida contra fogo puro (substitui magias Energy/Ice iniciais).',
+  ['Solar Scorch'] = 'Descarga solar direcionada (substitui Death/Energy Strike).',
+  ['Solar Beam'] = 'Feixe de plasma solar 5-tile (substitui Energy Beam).',
+  ['Magma Beam'] = 'Feixe longo 7-tile de magma concentrado (substitui Great Energy Beam).',
+  ['Pyroclastic Wave'] = 'Onda piroclástica ampla de fogo (substitui Energy Wave).',
+  ['Solar Flare'] = 'Clarão solar de longo alcance (substitui Lightning).',
+  ['Plasma Cataclysm'] = 'Cataclismo ígneo de área média (substitui Rage of the Skies).',
+  ['Ember Brand'] = 'Marca o alvo com brasa solar prolongada (substitui Curse/Electrify).',
+  ['Pyre Burst'] = 'Explosão concentrada de pira em área (cobertura extra Fogo puro).',
+  ['Ignis Lance'] = 'Lança solar 4-tile que aplica Queimadura e +1 Calor Arcano.',
+  ['Blazing Tether'] = 'Elo Solar puro: amplia Queimadura, gera +1-2 Calor e converte contra imunes.',
   ['Infernal Cataclysm'] = 'Explosão 3x3 de Fogo (+5% por Calor Arcano) + Queimadura Solar.',
   ['Solar Overdrive'] = 'Postura 12s: +9 ML, +8% Crit, +12% Crit Dmg, 2x Calor Arcano (-8% def).',
-  ['Cinder Meteor'] = 'Meteoro 2x2 no alvo criando Campo de Brasas pulsante por 3s.',
-  ['Thermal Rupture'] = 'Consome Calor Arcano (0-5), detona plasma em 3x3 e aplica Escaldar.',
-  ['Supernova Apocalypse'] = 'Cataclismo solar 5x5 em dupla onda (Fire + descarga Energy 3x3).',
-  ['Rift Bolt'] = 'Projétil Death+Energy que aplica Selo Entrópico, Ressonância e recupera mana.',
-  ['Void Step'] = 'Salto dimensional que libera pulso Energy (-25% slow) + Haste.',
-  ['Abyssal Singularity'] = 'Vórtice 3x3 que puxa monstros ao centro e aplica Selos Entrópicos.',
+  ['Cinder Meteor'] = 'Meteoro 2x2 no alvo criando Rastro de Brasas pulsante no chão.',
+  ['Thermal Rupture'] = 'Consome Calor Arcano (0-5): detona plasma 3x3, Escaldar e Rastro de Brasas.',
+  ['Supernova Apocalypse'] = 'Cataclismo solar 5x5 em dupla onda Fire pura + Rastro de Brasas.',
+
+  -- Void Sorcerer (12) - Substitutions + Endgame
+  ['Shadow Spark'] = 'Centelha sombria inicial de Death puro (substitui Flame/Energy iniciais).',
+  ['Shadow Wave'] = 'Onda frontal sombria (substitui Fire Wave).',
+  ['Void Beam'] = 'Feixe do Vazio 5-tile (substitui Energy Beam).',
+  ['Great Void Beam'] = 'Feixe abissal 7-tile de Death (substitui Great Energy Beam).',
+  ['Abyssal Wave'] = 'Onda ampla do abismo (substitui Great Fire Wave e Energy Wave).',
+  ['Shadow Blast'] = 'Explosão 2x2 de sombra no alvo (cobertura de área Death).',
+  ['Shadow Lash'] = 'Chicote de Death de longo alcance (substitui Lightning).',
+  ['Abyssal Oblivion'] = 'Colapso 5x5 de Death puro (substitui Hells Core e Rage of the Skies).',
+  ['Strong Death Strike'] = 'Golpe Death concentrado (substitui Strong Flame/Energy Strike).',
+  ['Ultimate Death Strike'] = 'Finalizador Death supremo (substitui Ultimate Flame/Energy Strike).',
+  ['Rift Bolt'] = 'Projétil Death puro gerando +1 Entropia, Selo Entrópico e retorno de mana.',
+  ['Void Step'] = 'Salto dimensional com pulso Death (-25% slow PvP / -35% PvE), +1 Entropia e Haste.',
+  ['Abyssal Singularity'] = 'Vórtice 3x3 que puxa monstros, aplica Selos e acumula Entropia.',
   ['Aegis of the Void'] = 'Postura 12s: -15% dano sofrido, +7% Mana Leech, Speed e Barreira.',
-  ['Entropic Collapse'] = 'Feixe 7-tile Energy que detona Selos Entrópicos e restaura mana.',
-  ['Soul Devourer'] = 'Implosão 2x2 drenando até 5 alvos para restaurar Mana e HP.',
-  ['Cosmic Eclipse'] = 'Eclipse 5x5: implosão Death (-35% slow) seguida de choque Energy.',
+  ['Entropic Collapse'] = 'Feixe 7-tile Death que consome Entropia (até 5) para detonar Selos e mana.',
+  ['Soul Devourer'] = 'Implosão 2x2 drenando até 5 alvos para restaurar Mana e HP com teto seguro.',
+  ['Cosmic Eclipse'] = 'Eclipse 5x5 duplo de Death puro (-25% slow PvP / -35% PvE) + choque abissal.',
+
+  -- Tempest Sorcerer (19) - Substitutions + Endgame
+  ['Arc Strike'] = 'Descarga voltaica instantânea (substitui Flame/Death Strike).',
+  ['Stormsurge Wave'] = 'Onda elétrica de alta tensão (substitui Great Fire Wave).',
+  ['Static Coil'] = 'Bobina estática 5x5 de Energy puro (substitui Hells Core).',
+  ['Arcana Tempest'] = 'Golpe tempestuoso concentrado (substitui Ultimate Flame Strike).',
+  ['Volt Bolt'] = 'Raio de precisão que gera +1 Carga Tempestade (máx 4) e Cadeia Voltaica.',
+  ['Gale Step'] = 'Arranque elétrico que libera pulso -25% slow, Haste e +1 Carga Tempestade.',
+  ['Thunderstorm Vortex'] = 'Vórtice 3x3 de trovões que estaca Cargas Tempestade e atinge em área.',
+  ['Static Barrier'] = 'Postura 12s: +9 ML, +80 Speed, +7% Crit Dmg, Barreira e escudo estático.',
+  ['Ion Railbeam'] = 'Feixe iônico 7-tile que consome Cargas Tempestade para arcos voltaicos extras.',
+  ['Arc Overload'] = 'Salta em Cadeia Voltaica por até 4 inimigos próximos e perfura imunidades.',
+  ['Maelstrom Apocalypse'] = 'Maelstrom 5x5 duplo de tempestade com descarga de arco em cadeias.',
+
+  -- Terra Druid (13) - Substitutions + Endgame
+  ['Verdant Spark'] = 'Fagulha silvestre de Terra pura (substitui Chill Out / Ice inicial).',
+  ['Verdant Surge'] = 'Onda direcional de raízes e terra (substitui Ice Wave).',
+  ['Rootbind Wave'] = 'Onda pesada de vinhas cortantes (substitui Strong Ice Wave).',
+  ['Pollen Tempest'] = 'Tempestade 5x5 de pólen e esporos (substitui Eternal Winter).',
+  ['Briar Strike'] = 'Disparo concentrado de espinhos (substitui Ice/Strong Ice Strike).',
   ['Thorn Pierce'] = 'Espinhos Earth + Esporos Corrosivos (perfura imunes) e autocura.',
-  ['Sanctuary Bloom'] = 'Cura 3x3 em grupo que purifica debuffs e regenera por 6s.',
+  ['Sanctuary Bloom'] = 'Cura 3x3 em grupo (purifica debuffs, 6s regen) e converte excesso em Refluxo.',
   ['Bramble Wave'] = 'Onda frontal de espinhos com -45% slow em monstros e Esporos.',
-  ['Grove Totem'] = 'Invoca Broto de Gaia (8s) pulsando cura 3x3, limpeza e dano em monstros.',
+  ['Grove Totem'] = 'Invoca Broto de Gaia (8s) pulsando cura 3x3, limpeza e dano de área.',
   ['Barkskin Aegis'] = 'Postura 12s: +7 ML, +500 HP, +12% Cura, +10% Earth, regen e Barreira.',
-  ['Gaia Wrath'] = 'Erupção 3x3 Earth que explode venenos/esporos e cura 8% Max HP.',
-  ['Worldtree Cataclysm'] = 'Cataclismo 5x5 Earth + veneno, Esporos e grande onda de cura aliada.',
-  ['Cryo Lance'] = 'Lança gélida que acumula Cristalização (estoura ao 3º acúmulo) e -30% slow.',
-  ['Permafrost Mirror'] = 'Espelho Permafrost (5s): -25% dano sofrido, Barreira e frio reativo em atacantes.',
-  ['Glacial Cone'] = 'Cone amplo congelante aplicando Cristalização e -45% slow.',
+  ['Gaia Wrath'] = 'Erupção 3x3 Earth consumindo Refluxo de Sobrecura em escudo + burst.',
+  ['Worldtree Cataclysm'] = 'Cataclismo 5x5 Earth + Esporos, conversão anti-imune e onda de cura aliada.',
+
+  -- Frost Druid (14) - Substitutions + Endgame
+  ['Frost Spark'] = 'Estilhaço gélido inicial (substitui Mud Attack).',
+  ['Frostbite Strike'] = 'Golpe rápido de queimadura gélida (substitui Terra Strike).',
+  ['Blizzard Wave'] = 'Onda congelante ampla (substitui Terra Wave).',
+  ['Frostburn'] = 'Queimadura criogênica contínua no alvo (substitui Envenom).',
+  ['Permafrost Wrath'] = 'Ira 5x5 de permafrost (substitui Wrath of Nature).',
+  ['Shatter Spike'] = 'Espeto de gelo concentrado (substitui Strong Terra Strike).',
+  ['Glacial Rupture'] = 'Ruptura glacial suprema (substitui Ultimate Terra Strike).',
+  ['Cryo Lance'] = 'Lança gélida que acumula Cristalização (Estilhaço ao 3º) e -25%/-30% slow.',
+  ['Permafrost Mirror'] = 'Espelho de Gelo (2 cargas / 5s): -25% dano sofrido, Barreira e frio reativo.',
+  ['Glacial Cone'] = 'Cone amplo congelante aplicando Cristalização e lentidão severa.',
   ['Permafrost Surge'] = 'Postura 12s: +8 ML, +6% Crit, +10% Crit Dmg, +85 Speed e limpa fogo.',
   ['Glacial Shatter'] = 'Explosão 3x3 que estilhaça Cristalizados em ondas Físicas (+70 mana).',
   ['Rime Cascade'] = 'Feixe glacial 7-tile aplicando Cristalização e -35% slow.',
-  ['Absolute Borealis'] = 'Nevasca 5x5 dupla (-50% slow) com Estilhaço Cinético 3x3.',
+  ['Absolute Borealis'] = 'Nevasca 5x5 dupla (-25% slow PvP / -50% PvE) com Estilhaço Cinético.',
+
+  -- Holy Paladin (15) - Substitutions + Endgame
+  ['Hallowed Shot'] = 'Disparo sagrado abençoado (substitui Ethereal Spear física).',
+  ['Conjure Sanctified Arrow'] = 'Conjura 20 Flechas Santificadas de precisão Holy pura.',
+  ['Piercing Seraph'] = 'Lança perfurante de luz pura (substitui Strong Ethereal Spear).',
   ['Seraphic Arrow'] = 'Flecha híbrida (Dist+Arma+ML) que aplica +1 Selo Seráfico (máx 3).',
-  ['Judgement Volley'] = 'Saraivada 3x3 Holy (Dist+Arma+ML) que detona Selos Seráficos e cura.',
-  ['Celestial Quiver'] = 'Aljava Celestial: repõe munição (ou +75 mana) e dá +8% Pen. Armadura e +6% Crit.',
+  ['Judgement Volley'] = 'Saraivada 3x3 Holy que detona 3 Selos com Chuva Seráfica e cura.',
+  ['Celestial Quiver'] = 'Repõe munição santificada (ou +75 mana), +8% Pen. Armadura e +6% Crit.',
   ['Radiant Focus'] = 'Postura 10s: +16% Dist, +8% Crit, +14% Crit Dmg, Speed (-15% Shield).',
   ['Luminous Cascade'] = 'Onda direcional sagrada que aplica Selos Seráficos e cura o paladino.',
-  ['Divine Lance'] = 'Lança de luz range 6 (Dist+Arma+ML) que detona Selos Seráficos.',
-  ['Heaven Decree'] = 'Decreto 5x5 sagrado que consome Selos e cura aliados próximos.',
+  ['Divine Lance'] = 'Lança de luz range 6 que detona 3 Selos em Chuva Seráfica focalizada.',
+  ['Heaven Decree'] = 'Decreto 5x5 sagrado detonando Selos (Chuva Seráfica) e curando aliados.',
+
+  -- Iron Paladin (16) - Substitutions + Endgame
+  ['Iron March'] = 'Marcha blindada inabalável (substitui Swift Foot).',
+  ['Conjure Bastion Bolt'] = 'Conjura 15 Virotes do Bastião para combo Besta + Escudo.',
+  ['Bastion Overload'] = 'Sobrecarga defensiva de cerco (substitui Sharpshooter).',
   ['Aegis Benediction'] = 'Cura forte + 100 mana, limpa debuffs, Barreira 6% e +1 Bastião (máx 4).',
-  ['Sanctified Spearstorm'] = 'Lança adaptativa Physical+Holy com autocura e +1 Carga de Bastião (máx 4).',
+  ['Sanctified Spearstorm'] = 'Lança adaptativa Shield+Dist, autocura, Concussão de Bastião e +1 carga.',
   ['Sanctified Guard'] = 'Puxa inimigos à box 2x2, provoca (Exeta), +140 mana e +1 Bastião.',
   ['Ironwarden Stance'] = 'Postura 9s: +12% Dist, +28% Shield, +600 HP, Barreira 9% e +1 Bastião.',
-  ['Bulwark Cannon'] = 'Feixe 5-tile (Dist+Shield) que consome Bastião (+12%/carga, até +48%).',
+  ['Bulwark Cannon'] = 'Feixe 5-tile (Dist+Shield) consumindo Bastião (+12%/carga + Concussão).',
   ['Colossus Judgement'] = 'Impacto sísmico 3x3 (-35% slow), Barreira 9%, Warden Ward e +1 Bastião.',
-  ['Hemorrhage Strike'] = 'Golpe brutal 1x1 que aplica sangramento escalado por Melee+Level.',
-  ['Cataclysmic Cleave'] = 'Giro 2x2 sacrificando 4% HP para estourar sangramentos e feridos (<=40% HP).',
+
+  -- Blood Knight (17) - Substitutions + Endgame
+  ['Crimson Frenzy'] = 'Frenesi ofensor carmesim (substitui Protector defensivo).',
+  ['Hemorrhage Strike'] = 'Golpe brutal 1x1 que aplica Hemorragia real escalada por Melee+Level.',
+  ['Cataclysmic Cleave'] = 'Giro 2x2 (5% sacrifício) que explode sangramentos e feridos (<=40% HP).',
   ['Blood Chains'] = 'Correntes de Sangue: puxa alvos à distância para o melee, provoca e sangra.',
   ['Bloodlust Ascendant'] = 'Postura 9s: +26% Melee, +8% Crit, +5% Leech (risco: +10% dano sofrido).',
   ['Savage Leap'] = 'Investida frontal esmagadora com +55 Speed por 3,5s.',
-  ['Carnage Apocalypse'] = 'Corte 3x3 duplo sacrificando 7% HP com drenagem limitada (máx 420 HP).',
-  ['Aegis Bash'] = 'Escudada Física+Holy que provoca 1x1 e gera +1 Fervor Templário (máx 5).',
+  ['Carnage Apocalypse'] = 'Corte 3x3 duplo (5% sacrifício) com drenagem segura limitada.',
+
+  -- Templar Knight (18) - Substitutions + Endgame
+  ['Sacred Censure'] = 'Censura sagrada contínua com dano Holy (substitui Inflict Wound).',
+  ['Crusader Zeal'] = 'Zelo cruzado equilibrado de escudo e fé (substitui Blood Rage).',
+  ['Aegis Bash'] = 'Escudada Weapon+Shield sem penalidade que provoca 1x1 e gera +1 Fervor.',
   ['Templar Decree'] = 'Onda 3x3 sagrada que puxa e provoca monstros (-30% slow) e gera +1 Fervor.',
   ['Radiant Citadel'] = 'Postura 9s: +30% Shield, +650 HP, aura 3x3 de Barreira aliada e +1 Fervor.',
-  ['Consecrated Recovery'] = 'Cura emergencial com teto seguro de HP + limpeza de debuffs.',
-  ['Justiciar Hammer'] = 'Onda frontal que consome Fervor em dano Holy extra, aplica -35% slow e cura aliados.',
-  ['Sovereign Crusade'] = 'Domo 3x3 duplo com taunt, aura de Barreira em grupo, 5s Ward e +1 Fervor.',
+  ['Consecrated Recovery'] = 'Cura emergencial com teto seguro de HP + limpeza total de debuffs.',
+  ['Justiciar Hammer'] = 'Onda frontal consumindo Fervor (dano extra + cura aliada).',
+  ['Sovereign Crusade'] = 'Domo 3x3 duplo com taunt, Barreira de grupo, Reflexo Universal e +1 Fervor.',
 }
 
 local CLASS_CATALOG = {
@@ -71,10 +140,11 @@ local CLASS_CATALOG = {
     accent = '#e65822',
     image = '/images/superpromotion/class_11',
     gains = 'HP +7 | Mana +35 | Cap +12/lvl\nAtkSpeed 1380ms | Speed 240 | Def 1.04x',
-    summary = 'Acumula Calor Arcano (0-5) com magias solares e rompe imunidades a Fogo via Plasma Solar (+Escaldar).',
-    passive = 'Passiva Inata: +8% Fire, +4% Energy, Elo de Plasma (Fire+Energy) e Plasma Solar anti-imunes.',
+    summary = 'Pura maestria de Fogo: acumula Calor Arcano (0-5), deixa Rastro de Brasas no solo e rompe imunidades com Plasma Solar.',
+    passive = 'Passiva Inata: +10% Fire, 9 magias solares substitutas (sem Energy base), Rastro de Brasas e Plasma Solar anti-imunes.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 95, defense = 50, mobility = 74, utility = 66 }
+    extraction = 'Extração Oculta: Sua chama solar superaquece relíquias clássicas compatíveis, extraindo poder ígneo puro, crítico e calor arcano.',
+    bars = { offense = 96, defense = 50, mobility = 74, utility = 66 }
   },
   [12] = {
     id = 12,
@@ -84,10 +154,25 @@ local CLASS_CATALOG = {
     accent = '#9e48e8',
     image = '/images/superpromotion/class_12',
     gains = 'HP +9 | Mana +34 | Cap +12/lvl\nAtkSpeed 1400ms | Speed 235 | Def 1.10x',
-    summary = 'Dualidade Death/Energy (Ressonância), Salto Dimensional e conversão automática contra monstros imunes.',
-    passive = 'Passiva Inata: +7% Death, +5% Energy, Oscilação Death<->Energy (+6% dano / 2,5% mana) e Mana Shield +12%.',
+    summary = 'Maestria pura em Death: acúmulo de Entropia (0-5), 10 magias abissais substitutas, Salto Dimensional e conversão anti-imune.',
+    passive = 'Passiva Inata: +10% Death, Entropia Sombria (+dano e retorno de mana), Mana Shield +12% e Sifão anti-imunes.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 84, defense = 78, mobility = 76, utility = 88 }
+    extraction = 'Extração Oculta: Afinado exclusivamente ao Death e ao Vazio, extrai sifão vital, barreira de mana e ruptura entrópica.',
+    bars = { offense = 86, defense = 78, mobility = 78, utility = 88 }
+  },
+  [19] = {
+    id = 19,
+    name = 'Tempest Sorcerer',
+    parentName = 'Master Sorcerer',
+    archetype = 'Senhor da Tormenta',
+    accent = '#38bdf8',
+    image = '/images/superpromotion/class_19',
+    gains = 'HP +7 | Mana +36 | Cap +12/lvl\nAtkSpeed 1340ms | Speed 248 | Def 1.05x',
+    summary = 'Especialista em Energy/Tempestade: acumula Cargas Tempestade (0-4), dispara Cadeia Voltaica entre alvos e ignora imunidades via Plasma.',
+    passive = 'Passiva Inata: +10% Energy, Cadeia Voltaica em saltos, +10 Speed base e sobrecarga que rompe imunidade Energy.',
+    potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Canaliza relâmpagos em varinhas, spellbooks e relíquias clássicas para acelerar conjurações, crítico e recarga de mana.',
+    bars = { offense = 92, defense = 58, mobility = 94, utility = 76 }
   },
   [13] = {
     id = 13,
@@ -97,10 +182,11 @@ local CLASS_CATALOG = {
     accent = '#2eaf56',
     image = '/images/superpromotion/class_13',
     gains = 'HP +9 | Mana +34 | Cap +13/lvl\nAtkSpeed 1420ms | Speed 235 | Def 1.12x',
-    summary = 'Esporos Corrosivos que perfuram imunes a Terra, Broto de Gaia (8s) e cura de grupo suprema.',
-    passive = 'Passiva Inata: +12% Curas, +8% Earth, +15% DoTs e Esporos Corrosivos contra monstros imunes.',
+    summary = 'Healer Supremo e autossuficiente: converte sobrecura em Refluxo Vital/Escudo, Esporos Corrosivos anti-imunes e Broto de Gaia.',
+    passive = 'Passiva Inata: +14% Curas, Espinhos de Sobrecura (dano solo sustentável sem perder foco healer), +8% Earth e 5 magias silvestres.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 74, defense = 78, mobility = 66, utility = 98 }
+    extraction = 'Extração Oculta: Desperta a seiva primordial de relíquias antigas para sustentar grupo, refletir espinhos e purificar maldições.',
+    bars = { offense = 74, defense = 80, mobility = 68, utility = 99 }
   },
   [14] = {
     id = 14,
@@ -110,10 +196,11 @@ local CLASS_CATALOG = {
     accent = '#2db6e6',
     image = '/images/superpromotion/class_14',
     gains = 'HP +7 | Mana +35 | Cap +12/lvl\nAtkSpeed 1360ms | Speed 245 | Def 1.05x',
-    summary = 'Cristalização (1-3) com Estilhaço Cinético (rompe imunes a Gelo), barreira reativa e lentidão letal.',
-    passive = 'Passiva Inata: +8% Ice, +10 Speed, +7% dano vs lentos e Estilhaço Cinético ao 3º acúmulo.',
+    summary = 'Gelo puro: 7 magias criogênicas substitutas, Cristalização (Estilhaço Físico ao 3º) e Espelho Permafrost (2 cargas reativas).',
+    passive = 'Passiva Inata: +10% Ice, +10 Speed, +7% dano vs lentos, Espelho Permafrost 2 cargas e Estilhaço Cinético anti-imune.',
     potions = 'Poções: Ascended Arcane Phial (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 92, defense = 56, mobility = 92, utility = 72 }
+    extraction = 'Extração Oculta: Cristaliza a têmpera latente de equipamentos clássicos sob frio absoluto, ampliando mobilidade e impacto glacial.',
+    bars = { offense = 92, defense = 58, mobility = 92, utility = 74 }
   },
   [15] = {
     id = 15,
@@ -123,10 +210,11 @@ local CLASS_CATALOG = {
     accent = '#ebc33a',
     image = '/images/superpromotion/class_15',
     gains = 'HP +12 | Mana +19 | Cap +24/lvl\nAtkSpeed 1320ms | Speed 245 | Dist 1.22x',
-    summary = 'Escala híbrida real (Dist+Arma+ML), Selos Seráficos (1-3) e Aljava Celestial com penetração de armadura.',
-    passive = 'Passiva Inata: +8% proc Holy físico, +6% dano Holy e Luz Cauterizante (+5% Dano vs alvos com Selo).',
+    summary = 'Precisão híbrida pura (Dist+Arma+ML): Conjura Flecha Santificada e detona 3 Selos Seráficos em Chuva de Luz.',
+    passive = 'Passiva Inata: +8% proc Holy físico, Chuva Seráfica ao estourar 3 Selos e Luz Cauterizante (+5% Dano vs alvos com Selo).',
     potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 92, defense = 60, mobility = 88, utility = 74 }
+    extraction = 'Extração Oculta: Extrai centelhas sagradas adormecidas em arcos, armaduras e amuletos clássicos sem depender de armas físicas.',
+    bars = { offense = 93, defense = 60, mobility = 88, utility = 76 }
   },
   [16] = {
     id = 16,
@@ -136,10 +224,11 @@ local CLASS_CATALOG = {
     accent = '#ba7e4e',
     image = '/images/superpromotion/class_16',
     gains = 'HP +14 | Mana +17 | Cap +26/lvl\nAtkSpeed 1380ms | Dist 1.15x | Def 1.18x',
-    summary = 'Armamento adaptativo (Arco/Shield), Cargas de Bastião (0-4) e munição rúnica contra imunidades.',
-    passive = 'Passiva Inata: -8% dano recebido, +10% autocura, puxão 2x2 e Canhão de Bastião (+48% em 4 cargas).',
+    summary = 'Cerco e defesa: Conjura Virote do Bastião, Concussão Física/Holy escalada por Shield e Cargas de Bastião (0-4).',
+    passive = 'Passiva Inata: -8% dano recebido, +10% autocura, Concussão de Bastião escalada por Shielding e Canhão de Bastião (+48%).',
     potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 74, defense = 88, mobility = 66, utility = 84 }
+    extraction = 'Extração Oculta: Desperta a têmpera de escudos, bestas e lanças clássicas para ampliar mitigação, provocação e firmeza de bastião.',
+    bars = { offense = 76, defense = 90, mobility = 66, utility = 84 }
   },
   [17] = {
     id = 17,
@@ -149,10 +238,11 @@ local CLASS_CATALOG = {
     accent = '#d73838',
     image = '/images/superpromotion/class_17',
     gains = 'HP +18 | Mana +8 | Cap +28/lvl\nAtkSpeed 1290ms | Speed 240 | Melee 1.25x',
-    summary = 'Correntes de Sangue, sacrifício de HP com Hemorragia real e Lâmina Espectral contra imunes físicos.',
-    passive = 'Passiva Inata: +10% Execução (<40% HP), +5% Life Leech físico e Hemorragia escalada por Level.',
+    summary = 'Berserker de alto risco controlado (5% HP): Correntes de Sangue, Frenesi Carmesim e Execução com Lâmina Espectral.',
+    passive = 'Passiva Inata: +10% Execução (<40% HP), +5% Life Leech físico, Hemorragia escalada e dreno seguro em área.',
     potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 94, defense = 62, mobility = 82, utility = 58 }
+    extraction = 'Extração Oculta: Canaliza a fúria carmesim contra armas pesadas e relíquias antigas para amplificar sangramento e execução.',
+    bars = { offense = 95, defense = 62, mobility = 84, utility = 58 }
   },
   [18] = {
     id = 18,
@@ -162,12 +252,23 @@ local CLASS_CATALOG = {
     accent = '#d4a834',
     image = '/images/superpromotion/class_18',
     gains = 'HP +21 | Mana +8 | Cap +30/lvl\nAtkSpeed 1380ms | Def 1.25x | Armor 1.14x',
-    summary = 'Fervor Templário (0-5) ao defender/provocar, Contragolpe Sacro, aura de Barreira e cura com teto seguro.',
-    passive = 'Passiva Inata: -10% dano sofrido, +6% Reflexão Sagrada, Fervor Templário e aura protetora em grupo.',
+    summary = 'Super Tank sem penalidade de ataque: Reflexo Sagrado Universal (ICD 450ms, teto PvP), Fervor (0-5) e aura protetora.',
+    passive = 'Passiva Inata: -10% dano sofrido, Reflexo Sagrado Universal (escalado por Shield), Zelo Cruzado e Censura Sagrada.',
     potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
-    bars = { offense = 66, defense = 96, mobility = 60, utility = 90 }
+    extraction = 'Extração Oculta: Pelo juramento da Égide, desperta escudos e armaduras clássicas para refletir impactos e amparar aliados.',
+    bars = { offense = 70, defense = 98, mobility = 62, utility = 92 }
   }
 }
+
+local function hasBaseVocation(vocs)
+  if type(vocs) ~= 'table' then return false end
+  for _, v in ipairs(vocs) do
+    if v >= 1 and v <= 8 then
+      return true
+    end
+  end
+  return false
+end
 
 local function getSpellsForVocation(vocId)
   local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
@@ -181,7 +282,7 @@ local function getSpellsForVocation(vocId)
 
   if defaultSpells then
     for spellName, info in pairs(defaultSpells) do
-      if info.vocations and table.find(info.vocations, vocId) then
+      if info.vocations and table.find(info.vocations, vocId) and not hasBaseVocation(info.vocations) then
         local iconEntry = spellIconsRoot and spellIconsRoot[info.icon]
         local iconId = iconEntry and iconEntry[1] or (tonumber(info.icon) or 1)
         local clip = nil
@@ -191,13 +292,15 @@ local function getSpellsForVocation(vocId)
         end
         local cdSec = math.max(1, math.floor((tonumber(info.exhaustion) or 2000) / 1000))
         local soul = tonumber(info.soul) or 0
+        local lvl = tonumber(info.level) or 400
         list[#list + 1] = {
           name = spellName,
           words = info.words or '',
-          level = tonumber(info.level) or 400,
+          level = lvl,
           mana = tonumber(info.mana) or 0,
           soul = soul,
           cooldownSec = cdSec,
+          isEndgame = (lvl >= 400),
           desc = PT_SPELL_DESCS[spellName] or info.description or '',
           iconSource = iconFile,
           iconClip = clip
@@ -207,6 +310,9 @@ local function getSpellsForVocation(vocId)
   end
 
   table.sort(list, function(a, b)
+    if a.isEndgame ~= b.isEndgame then
+      return a.isEndgame
+    end
     if a.level ~= b.level then
       return a.level < b.level
     end
@@ -215,10 +321,23 @@ local function getSpellsForVocation(vocId)
   return list
 end
 
-local function applyBarRow(rowWidget, labelText, pct, accentColor, fallbackTrackWidth)
+local function applyBarRow(rowWidget, labelText, pct, accentColor, fallbackTrackWidth, compactMode)
   if not rowWidget then return end
-  rowWidget:getChildById('barLabel'):setText(labelText)
-  rowWidget:getChildById('barValue'):setText(tostring(pct))
+  local lbl = rowWidget:getChildById('barLabel')
+  lbl:setText(labelText)
+  if compactMode then
+    lbl:setWidth(56)
+  else
+    lbl:setWidth(68)
+  end
+  local val = rowWidget:getChildById('barValue')
+  val:setText(tostring(pct))
+  if compactMode then
+    val:setWidth(20)
+  else
+    val:setWidth(24)
+  end
+
   local track = rowWidget:getChildById('barTrack')
   local fill = track and track:getChildById('barFill')
   if not track or not fill then return end
@@ -255,15 +374,18 @@ local function buildSpellMetaString(sp)
   return string.format('Lvl %d | Mana %d | CD %ds', sp.level, sp.mana, sp.cooldownSec)
 end
 
-local function populateCompactSpells(scrollWidget, scrollBar, vocId)
+local function populateCompactSpells(scrollWidget, scrollBar, vocId, headerLabel)
   if not scrollWidget then return end
   scrollWidget:destroyChildren()
   local spells = getSpellsForVocation(vocId)
+  if headerLabel then
+    headerLabel:setText(string.format('Arsenal Exclusivo (%d Magias)', #spells))
+  end
   for _, sp in ipairs(spells) do
     local row = g_ui.createWidget('SuperPromoCompactSpellRow', scrollWidget)
     applySpellIcon(row:getChildById('spellIcon'), sp)
     row:getChildById('spellTitle'):setText(sp.name)
-    row:getChildById('spellLevelTag'):setText('Lvl ' .. sp.level)
+    row:getChildById('spellLevelTag'):setText((sp.level >= 400 and 'End ' or 'Sub ') .. sp.level)
     row:getChildById('spellSub'):setText(string.format('%s | %d mana | %ds', sp.words, sp.mana, sp.cooldownSec))
     if row.setTooltip then
       pcall(function()
@@ -274,10 +396,13 @@ local function populateCompactSpells(scrollWidget, scrollBar, vocId)
   if scrollBar then pcall(scrollBar.setValue, scrollBar, 0) end
 end
 
-local function populateDetailSpells(scrollWidget, scrollBar, vocId)
+local function populateDetailSpells(scrollWidget, scrollBar, vocId, headerLabel)
   if not scrollWidget then return end
   scrollWidget:destroyChildren()
   local spells = getSpellsForVocation(vocId)
+  if headerLabel then
+    headerLabel:setText(string.format('Arsenal Exclusivo (%d Magias - Endgame 400+ & Substituições Temáticas)', #spells))
+  end
   for _, sp in ipairs(spells) do
     local row = g_ui.createWidget('SuperPromoDetailSpellRow', scrollWidget)
     applySpellIcon(row:getChildById('spellIcon'), sp)
@@ -290,6 +415,7 @@ end
 
 local function updateSelectionVisuals()
   if not spWindow then return end
+  local isThreeCard = (currentBranches and #currentBranches >= 3)
   local topBar = spWindow:getChildById('topInfoBar')
   local choiceStatus = topBar:getChildById('choiceStatusLabel')
   local bottomBar = spWindow:getChildById('bottomBar')
@@ -319,23 +445,31 @@ local function updateSelectionVisuals()
   end
 
   local panelCompare = tabContent:getChildById('panelCompare')
-  for _, cardId in ipairs({ 'leftCard', 'rightCard' }) do
+  for _, cardId in ipairs({ 'leftCard', 'midCard', 'rightCard' }) do
     local card = panelCompare:getChildById(cardId)
     local cvoc = card and card.vocId
     local cinfo = cvoc and CLASS_CATALOG[cvoc]
-    if card and cinfo then
+    if card and card:isVisible() and cinfo then
       local isSelected = (selectedVocId == cvoc)
       card:setOn(isSelected)
       card:setBorderColor(isSelected and cinfo.accent or '#2d3138')
 
       local badge = card:getChildById('headerRow'):getChildById('metaCol'):getChildById('selectedBadge')
       if badge then
-        badge:setText(isSelected and '[SELECIONADA]' or '')
+        if isSelected then
+          badge:setText(isThreeCard and '[ATIVA]' or '[SELECIONADA]')
+        else
+          badge:setText('')
+        end
       end
       local sbtn = card:getChildById('cardActions'):getChildById('selectBtn')
       if sbtn then
         sbtn:setOn(isSelected)
-        sbtn:setText(isSelected and 'Selecionada' or 'Selecionar Classe')
+        if isThreeCard then
+          sbtn:setText(isSelected and 'Selecionada' or 'Selecionar')
+        else
+          sbtn:setText(isSelected and 'Selecionada' or 'Selecionar Classe')
+        end
       end
     end
   end
@@ -361,6 +495,14 @@ local function updateModeVisibility()
   local panelDetail = tabContent:getChildById('panelDetail')
   local panelConfirm = tabContent:getChildById('panelConfirm')
 
+  local hasThree = (currentBranches and #currentBranches >= 3)
+  local tabC = tabBar:getChildById('tabClassCBtn')
+  if tabC then
+    tabC:setVisible(hasThree and true or false)
+    tabC:setOn(hasThree and not isConfirmMode and activeTab == 'classC')
+    tabC:setEnabled(hasThree and not isConfirmMode)
+  end
+
   tabBar:getChildById('tabCompareBtn'):setOn(not isConfirmMode and activeTab == 'compare')
   tabBar:getChildById('tabClassABtn'):setOn(not isConfirmMode and activeTab == 'classA')
   tabBar:getChildById('tabClassBBtn'):setOn(not isConfirmMode and activeTab == 'classB')
@@ -368,8 +510,9 @@ local function updateModeVisibility()
   tabBar:getChildById('tabClassABtn'):setEnabled(not isConfirmMode)
   tabBar:getChildById('tabClassBBtn'):setEnabled(not isConfirmMode)
 
+  local isDetailTab = (activeTab == 'classA' or activeTab == 'classB' or (hasThree and activeTab == 'classC'))
   panelCompare:setVisible(not isConfirmMode and activeTab == 'compare')
-  panelDetail:setVisible(not isConfirmMode and (activeTab == 'classA' or activeTab == 'classB'))
+  panelDetail:setVisible(not isConfirmMode and isDetailTab)
   panelConfirm:setVisible(isConfirmMode)
 
   bottomBar:getChildById('cancelBtn'):setVisible(not isConfirmMode)
@@ -384,10 +527,10 @@ local function updateModeVisibility()
     bottomBar:getChildById('footerHint'):setText('Ao confirmar, a escolha não poderá ser revertida.')
     bottomBar:getChildById('footerHint'):setColor('#fca5a5')
   elseif activeTab == 'compare' then
-    feedbackLabel:setText('Compare os atributos, passivas e as magias exclusivas antes de firmar seu juramento.')
+    feedbackLabel:setText('Compare atributos, passivas, magias exclusivas e a extração de Poderes Ocultos antes de firmar seu juramento.')
     feedbackLabel:setColor('#93c5fd')
   else
-    feedbackLabel:setText('Ficha detalhada: analise cada magia do Nv. 400 ao 620 e as poções exclusivas.')
+    feedbackLabel:setText('Ficha detalhada: analise magias exclusivas, substituições temáticas, poções e extração Oculta.')
     feedbackLabel:setColor('#93c5fd')
   end
 
@@ -401,12 +544,53 @@ function selectClass(vocId)
   updateSelectionVisuals()
 end
 
-local function populateCompareCard(cardWidget, vocId, tabTarget)
+local function configureCompareCardGeometry(cardWidget, isThreeCard)
+  if not cardWidget then return end
+  cardWidget:setWidth(isThreeCard and 270 or 338)
+  local header = cardWidget:getChildById('headerRow')
+  local pFrame = header:getChildById('portraitFrame')
+  if isThreeCard then
+    header:setHeight(70)
+    pFrame:setSize({ width = 66, height = 66 })
+  else
+    header:setHeight(82)
+    pFrame:setSize({ width = 82, height = 82 })
+  end
+  local badge = header:getChildById('metaCol'):getChildById('selectedBadge')
+  if badge then
+    badge:setWidth(isThreeCard and 54 or 88)
+  end
+
+  local barsBox = cardWidget:getChildById('barsBox')
+  barsBox:getChildById('barsLeftCol'):setWidth(isThreeCard and 118 or 150)
+  barsBox:getChildById('barsRightCol'):setWidth(isThreeCard and 118 or 150)
+
+  local passiveBox = cardWidget:getChildById('passiveBox')
+  passiveBox:setHeight(isThreeCard and 54 or 44)
+
+  local spellsBox = cardWidget:getChildById('spellsPreviewBox')
+  local sHint = spellsBox:getChildById('spellsHint')
+  if sHint then
+    sHint:setWidth(isThreeCard and 74 or 112)
+  end
+
+  local actions = cardWidget:getChildById('cardActions')
+  local iBtn = actions:getChildById('inspectBtn')
+  if iBtn then
+    iBtn:setWidth(isThreeCard and 114 or 146)
+    iBtn:setText(isThreeCard and 'Ver Ficha' or 'Ver Ficha Completa')
+  end
+end
+
+local function populateCompareCard(cardWidget, vocId, tabTarget, isThreeCard)
   if not cardWidget then return end
   local info = CLASS_CATALOG[vocId]
   if not info then return end
 
+  cardWidget:setVisible(true)
   cardWidget.vocId = vocId
+  configureCompareCardGeometry(cardWidget, isThreeCard)
+
   local header = cardWidget:getChildById('headerRow')
   header:getChildById('portraitFrame'):getChildById('classImage'):setImageSource(info.image)
 
@@ -418,15 +602,21 @@ local function populateCompareCard(cardWidget, vocId, tabTarget)
   local barsBox = cardWidget:getChildById('barsBox')
   local leftCol = barsBox:getChildById('barsLeftCol')
   local rightCol = barsBox:getChildById('barsRightCol')
-  applyBarRow(leftCol:getChildById('barOffense'), 'Ofensiva', info.bars.offense, info.accent, 52)
-  applyBarRow(rightCol:getChildById('barDefense'), 'Defesa', info.bars.defense, info.accent, 52)
-  applyBarRow(leftCol:getChildById('barMobility'), 'Mobilidade', info.bars.mobility, info.accent, 52)
-  applyBarRow(rightCol:getChildById('barUtility'), 'Utilidade', info.bars.utility, info.accent, 52)
+  local fbWidth = isThreeCard and 36 or 52
+  applyBarRow(leftCol:getChildById('barOffense'), isThreeCard and 'Ofens.' or 'Ofensiva', info.bars.offense, info.accent, fbWidth, isThreeCard)
+  applyBarRow(rightCol:getChildById('barDefense'), 'Defesa', info.bars.defense, info.accent, fbWidth, isThreeCard)
+  applyBarRow(leftCol:getChildById('barMobility'), isThreeCard and 'Mobil.' or 'Mobilidade', info.bars.mobility, info.accent, fbWidth, isThreeCard)
+  applyBarRow(rightCol:getChildById('barUtility'), isThreeCard and 'Utilid.' or 'Utilidade', info.bars.utility, info.accent, fbWidth, isThreeCard)
 
   cardWidget:getChildById('passiveBox'):getChildById('classPassive'):setText(info.passive)
 
   local spellsPreview = cardWidget:getChildById('spellsPreviewBox')
-  populateCompactSpells(spellsPreview:getChildById('cardSpellScroll'), spellsPreview:getChildById('cardSpellScrollBar'), vocId)
+  populateCompactSpells(
+    spellsPreview:getChildById('cardSpellScroll'),
+    spellsPreview:getChildById('cardSpellScrollBar'),
+    vocId,
+    spellsPreview:getChildById('spellsHeader')
+  )
 
   cardWidget.onClick = function()
     selectClass(vocId)
@@ -460,20 +650,30 @@ local function populateDetailTab(vocId)
   meta:getChildById('detailGains'):setText('Escala/Lvl: ' .. info.gains:gsub('\n', ' | '))
 
   local barsBox = topCard:getChildById('detailBarsBox')
-  applyBarRow(barsBox:getChildById('detailBarOffense'), 'Ofensiva', info.bars.offense, info.accent, 80)
-  applyBarRow(barsBox:getChildById('detailBarDefense'), 'Defesa', info.bars.defense, info.accent, 80)
-  applyBarRow(barsBox:getChildById('detailBarMobility'), 'Mobilidade', info.bars.mobility, info.accent, 80)
-  applyBarRow(barsBox:getChildById('detailBarUtility'), 'Utilidade', info.bars.utility, info.accent, 80)
+  applyBarRow(barsBox:getChildById('detailBarOffense'), 'Ofensiva', info.bars.offense, info.accent, 80, false)
+  applyBarRow(barsBox:getChildById('detailBarDefense'), 'Defesa', info.bars.defense, info.accent, 80, false)
+  applyBarRow(barsBox:getChildById('detailBarMobility'), 'Mobilidade', info.bars.mobility, info.accent, 80, false)
+  applyBarRow(barsBox:getChildById('detailBarUtility'), 'Utilidade', info.bars.utility, info.accent, 80, false)
 
   local infoRow = panelDetail:getChildById('detailInfoRow')
   infoRow:getChildById('detailPassiveBox'):getChildById('detailPassive'):setText(info.passive)
   infoRow:getChildById('detailPotionsBox'):getChildById('detailPotions'):setText(info.potions)
 
+  local extractionBox = panelDetail:getChildById('detailExtractionBox')
+  if extractionBox and extractionBox:getChildById('detailExtraction') then
+    extractionBox:getChildById('detailExtraction'):setText(info.extraction or '')
+  end
+
   local spellsBox = panelDetail:getChildById('detailSpellsBox')
   spellsBox:getChildById('detailSelectBtn').onClick = function()
     selectClass(vocId)
   end
-  populateDetailSpells(spellsBox:getChildById('detailSpellScroll'), spellsBox:getChildById('detailSpellScrollBar'), vocId)
+  populateDetailSpells(
+    spellsBox:getChildById('detailSpellScroll'),
+    spellsBox:getChildById('detailSpellScrollBar'),
+    vocId,
+    spellsBox:getChildById('detailSpellsHeader')
+  )
 end
 
 function selectTab(tabKey)
@@ -484,6 +684,9 @@ function selectTab(tabKey)
   elseif tabKey == 'classB' and currentBranches and currentBranches[2] then
     activeTab = 'classB'
     populateDetailTab(tonumber(currentBranches[2]))
+  elseif tabKey == 'classC' and currentBranches and currentBranches[3] then
+    activeTab = 'classC'
+    populateDetailTab(tonumber(currentBranches[3]))
   else
     activeTab = 'compare'
   end
@@ -511,13 +714,15 @@ function showConfirmStep(vocId)
 
   local spellLines = {}
   for _, sp in ipairs(getSpellsForVocation(id)) do
-    spellLines[#spellLines + 1] = string.format('  - [Lvl %d] %s (%s) - %s', sp.level, sp.name, sp.words, sp.desc)
+    local tag = (sp.level >= 400) and ('Lvl ' .. sp.level) or ('Sub ' .. sp.level)
+    spellLines[#spellLines + 1] = string.format('  - [%s] %s (%s) - %s', tag, sp.name, sp.words, sp.desc)
   end
 
   local details = table.concat({
     'Atributos & Escala: ' .. info.gains:gsub('\n', ' | '),
     info.passive,
     info.potions,
+    info.extraction or '',
     '',
     string.format('Arsenal Exclusivo Liberado (%d Magias):', #spellLines),
     table.concat(spellLines, '\n')
@@ -547,6 +752,12 @@ function confirmSelection()
   if not selectedVocId or not g_game or not g_game.isOnline() then
     return
   end
+  local now = (g_clock and g_clock.millis) and g_clock.millis() or 0
+  if now > 0 and (now - lastConfirmAt) < 1200 then
+    return
+  end
+  lastConfirmAt = now
+
   local pg = g_game.getProtocolGame()
   if pg and pg.sendExtendedOpcode then
     pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, string.format('{"action":"choose","vocId":%d,"hasUi":true}', selectedVocId))
@@ -628,7 +839,19 @@ function showSelection(branches)
   if type(branches) ~= 'table' or #branches < 2 then
     return
   end
-  currentBranches = { tonumber(branches[1]), tonumber(branches[2]) }
+
+  currentBranches = {}
+  for i = 1, #branches do
+    local vid = tonumber(branches[i])
+    if vid and CLASS_CATALOG[vid] then
+      currentBranches[#currentBranches + 1] = vid
+    end
+  end
+  if #currentBranches < 2 then
+    return
+  end
+
+  local isThreeCard = (#currentBranches >= 3)
   selectedVocId = nil
   activeTab = 'compare'
   isConfirmMode = false
@@ -639,20 +862,56 @@ function showSelection(branches)
   end
 
   local okRender, renderErr = pcall(function()
+    spWindow:setSize(isThreeCard and { width = 860, height = 588 } or { width = 720, height = 572 })
+
     local infoA = CLASS_CATALOG[currentBranches[1]]
     local infoB = CLASS_CATALOG[currentBranches[2]]
+    local infoC = isThreeCard and CLASS_CATALOG[currentBranches[3]] or nil
     local baseName = infoA and infoA.parentName or 'Vocação Base'
 
     local topBar = spWindow:getChildById('topInfoBar')
     topBar:getChildById('statusLabel'):setText('Ascensão Disponível: ' .. baseName .. ' (Nv. 400+)')
+    local loreBanner = spWindow:getChildById('loreBanner')
+    if loreBanner and loreBanner.setTooltip then
+      loreBanner:setTooltip('Equipamentos clássicos (abaixo do Nv. 400) guardam um potencial adormecido em sua forja.\nVocações comuns usam apenas o poder superficial; somente sua Super Classe consegue despertar e extrair esses Poderes Ocultos no Look.')
+    end
 
     local tabBar = spWindow:getChildById('tabBar')
-    tabBar:getChildById('tabClassABtn'):setText('Ficha: ' .. (infoA and infoA.name or 'Opção A'))
-    tabBar:getChildById('tabClassBBtn'):setText('Ficha: ' .. (infoB and infoB.name or 'Opção B'))
+    local tabCompare = tabBar:getChildById('tabCompareBtn')
+    local tabA = tabBar:getChildById('tabClassABtn')
+    local tabB = tabBar:getChildById('tabClassBBtn')
+    local tabC = tabBar:getChildById('tabClassCBtn')
+
+    tabCompare:setText(isThreeCard and 'Comparar (3 Opções)' or 'Comparar (2 Opções)')
+    tabA:setText('Ficha: ' .. (infoA and infoA.name or 'Opção A'))
+    tabB:setText('Ficha: ' .. (infoB and infoB.name or 'Opção B'))
+    if tabC then
+      tabC:setText('Ficha: ' .. (infoC and infoC.name or 'Opção C'))
+    end
+
+    local tabW = isThreeCard and 166 or 176
+    tabCompare:setWidth(tabW)
+    tabA:setWidth(tabW)
+    tabB:setWidth(tabW)
+    if tabC then tabC:setWidth(tabW) end
 
     local panelCompare = spWindow:getChildById('tabContent'):getChildById('panelCompare')
-    populateCompareCard(panelCompare:getChildById('leftCard'), currentBranches[1], 'classA')
-    populateCompareCard(panelCompare:getChildById('rightCard'), currentBranches[2], 'classB')
+    local leftCard = panelCompare:getChildById('leftCard')
+    local midCard = panelCompare:getChildById('midCard')
+    local rightCard = panelCompare:getChildById('rightCard')
+
+    if isThreeCard then
+      populateCompareCard(leftCard, currentBranches[1], 'classA', true)
+      populateCompareCard(midCard, currentBranches[2], 'classB', true)
+      populateCompareCard(rightCard, currentBranches[3], 'classC', true)
+    else
+      populateCompareCard(leftCard, currentBranches[1], 'classA', false)
+      if midCard then
+        midCard.vocId = nil
+        midCard:setVisible(false)
+      end
+      populateCompareCard(rightCard, currentBranches[2], 'classB', false)
+    end
 
     updateModeVisibility()
 

@@ -1,5 +1,6 @@
 local OPCODE_HIDDEN_POWERS = 55
 local TICK_INTERVAL_MS = 100
+local LORE_TOOLTIP = 'Maestria Exclusiva da Super Classe:\nRelíquias clássicas (abaixo do Nv. 400) guardam um potencial adormecido em sua forja.\nApenas sua Super Classe possui a ressonância para extrair esses Poderes Ocultos compatíveis.'
 
 local hudWindow = nil
 local contentsPanel = nil
@@ -483,14 +484,16 @@ local function rebuildStatsList()
   classLbl:setText((state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe')
   countLbl:setText(string.format('%d %s', #items, #items == 1 and 'item' or 'itens'))
 
+  local clsDisplay = (state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe'
   if #items > 0 then
-    local tipLines = { 'Poderes Ocultos Ativos (' .. #items .. '):' }
+    local tipLines = { 'Extraídos pela Maestria de ' .. clsDisplay .. ' (' .. #items .. '):' }
     for _, it in ipairs(items) do
       tipLines[#tipLines + 1] = string.format('- %s: %s', tostring(it.name or it.id), tostring(it.power or ''))
     end
+    tipLines[#tipLines + 1] = 'Potencial adormecido despertado das relíquias equipadas.'
     statusBar:setTooltip(table.concat(tipLines, '\n'))
   else
-    statusBar:setTooltip('Nenhum equipamento com Poder Oculto equipado.')
+    statusBar:setTooltip('Nenhum poder extraído no momento.\nEquipe relíquias clássicas compatíveis (abaixo do Nv. 400) para despertar o potencial adormecido.')
   end
 
   local statsScroll = contentsPanel:getChildById('tabContent'):getChildById('statsPanel'):getChildById('statsScroll')
@@ -534,15 +537,16 @@ local function rebuildStatsList()
 
   if not anyStat then
     local empty = g_ui.createWidget('Label', statsScroll)
-    empty:setText('Nenhum bônus ativo.')
+    empty:setText('Nenhum poder extraído.\nEquipe relíquias compatíveis.')
     empty:setColor('#9aa4b2')
     empty:setFont('verdana-11px-rounded')
-    empty:setHeight(16)
+    empty:setTextWrap(true)
+    empty:setHeight(28)
   end
 
   if #items > 0 then
     local itemTitle = g_ui.createWidget('HiddenPowerSectionTitle', statsScroll)
-    itemTitle:setText('ITENS DESPERTADOS (' .. #items .. ')')
+    itemTitle:setText('RELÍQUIAS EXTRAÍDAS (' .. #items .. ')')
     itemTitle:setColor('#fde68a')
     for _, it in ipairs(items) do
       local row = g_ui.createWidget('HiddenPowerItemRow', statsScroll)
@@ -811,7 +815,7 @@ end
 local function onSuperPromoSync(spState, rawData)
   if type(spState) ~= 'table' then return end
   local sid = tonumber(spState.superId) or 0
-  if sid >= 11 and sid <= 18 then
+  if sid >= 11 and sid <= 19 then
     if not isSuperPromoted then
       sendPayload({ action = 'hello' })
     end
@@ -840,7 +844,7 @@ local function onGameStart()
   elseif sp and sp.getEffectivePrimaryVocationId then
     vocId = tonumber(sp.getEffectivePrimaryVocationId()) or 0
   end
-  if vocId >= 11 and vocId <= 18 then
+  if vocId >= 11 and vocId <= 19 then
     sendPayload({ action = 'hello' })
   end
 end
@@ -869,6 +873,9 @@ function init()
     )
     if okBtn and btn then
       topMenuButton = btn
+      if topMenuButton.setTooltip then
+        pcall(topMenuButton.setTooltip, topMenuButton, 'Poderes Ocultos - Maestria da Super Classe em extrair potencial adormecido de relíquias.')
+      end
       topMenuButton:setOn(false)
       topMenuButton:hide()
     end
@@ -879,6 +886,10 @@ function init()
   hudWindow:close(true)
 
   contentsPanel = hudWindow:getChildById('contentsPanel')
+  local loreBar = contentsPanel:getChildById('loreBar')
+  if loreBar and loreBar.setTooltip then
+    loreBar:setTooltip(LORE_TOOLTIP)
+  end
   local tabContent = contentsPanel:getChildById('tabContent')
   if tabContent then
     tabContent.onGeometryChange = function()

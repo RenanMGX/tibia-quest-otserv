@@ -224,11 +224,11 @@ local function getDefaultPotionClientIds(vocId, playerLevel)
       mpId = STRONG_MANA_POTION_CLIENT_ID
     end
   -- Mages (1, 2, 5, 6, 11..14)
-  elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and vocId >= 11 and vocId <= 14) then
+  elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and ((vocId >= 11 and vocId <= 14) or vocId == 19)) then
     if lvl >= 50 then
       hpId = STRONG_HEALTH_POTION_CLIENT_ID
     end
-    if vocId >= 11 and vocId <= 14 and lvl >= 400 then
+    if ((vocId >= 11 and vocId <= 14) or vocId == 19) and lvl >= 400 then
       mpId = SUPER_ARCANE_POTION_CLIENT_ID
     elseif lvl >= 130 then
       mpId = ULTIMATE_MANA_POTION_CLIENT_ID

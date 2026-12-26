@@ -63,14 +63,16 @@ $vocations = array(
 	15 => 'Holy Paladin',
 	16 => 'Iron Paladin',
 	17 => 'Blood Knight',
-	18 => 'Templar Knight'
+	18 => 'Templar Knight',
+	19 => 'Tempest Sorcerer'
 );
 
 $superBaseVocMap = array(
 	11 => 5, 12 => 5,
 	13 => 6, 14 => 6,
 	15 => 7, 16 => 7,
-	17 => 8, 18 => 8
+	17 => 8, 18 => 8,
+	19 => 5
 );
 
 $manageCharId = isset($_REQUEST['manage_char']) ? (int)$_REQUEST['manage_char'] : 0;

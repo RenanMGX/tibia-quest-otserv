@@ -1,7 +1,7 @@
 local combat = Combat()
-combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_DEATHDAMAGE)
 combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
-combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_PURPLEENERGY)
+combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_VOID_SLICE or CONST_ME_MORTAREA)
 combat:setArea(createCombatArea(AREA_BEAM7))
 
 function onGetFormulaValues(player, level, maglevel)
@@ -31,5 +31,10 @@ end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)
-	return combat:execute(creature, var)
+	local ok = combat:execute(creature, var)
+	local player = creature:getPlayer()
+	if ok and player and SuperPromotions and SuperPromotions.addClassResource then
+		SuperPromotions.addClassResource(player, "entropy", 1, 4, 15000, "Entropia Abissal", "charge")
+	end
+	return ok
 end

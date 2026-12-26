@@ -8,6 +8,7 @@ local AURA_EFFECTS = {
 	[16] = CONST_ME_AURA_IRON    or 209, -- Iron Paladin
 	[17] = CONST_ME_AURA_BLOOD   or 210, -- Blood Knight
 	[18] = CONST_ME_AURA_TEMPLAR or 211, -- Templar Knight
+	[19] = CONST_ME_AURA_TEMPEST or 217, -- Tempest Sorcerer
 }
 
 function onThink(interval)

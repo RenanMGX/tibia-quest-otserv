@@ -24,9 +24,9 @@
 ## 2. Servidor & Sistemas Customizados (`server/`)
 - **Core & Bootstrap:** `server/config.lua` | `server/data/global.lua` | `server/data/lib/libs.lua`
 - **Vocations & Spells:**
-  - `server/data/XML/vocations.xml` -> Vocs `0..10` base/Rook + `11..18` Super Promoções (`Inferno/Void Sorcerer`, `Terra/Frost Druid`, `Holy/Iron Paladin`, `Blood/Templar Knight`).
-  - `server/data/spells/spells.xml` -> Registro geral (inclui 53 spells de Super Promoções, IDs `198..250`, mais magias clássicas Lv 38–300 completas).
-  - `server/data/spells/scripts/super_promotions/` -> 53 scripts das 8 Super Classes (`blood_*`, `frost_*`, `holy_*`, `inferno_*`, `iron_*`, `templar_*`, `terra_*`, `void_*`).
+  - `server/data/XML/vocations.xml` -> Vocs `0..10` base/Rook + `11..19` Super Promoções (`Inferno/Void/Tempest Sorcerer`, `Terra/Frost Druid`, `Holy/Iron Paladin`, `Blood/Templar Knight`).
+  - `server/data/spells/spells.xml` -> Registro geral (inclui 60 spells endgame 400+ `[198..250, 85, 96..101]` + 44 substitutas/conjures temáticas exclusivas `[34..74, 102..137, 180..190, 251..255]`, mais magias clássicas Lv 38–300 purgadas por tema).
+  - `server/data/spells/scripts/super_promotions/` -> 104 scripts das 9 Super Classes (`blood_*`, `frost_*`, `holy_*`, `inferno_*`, `iron_*`, `templar_*`, `terra_*`, `void_*`, `tempest_*` + `*_sub_*`).
   - `server/data/lib/core/combat.lua` (`ClassicDebuffs`) -> Debuffs clássicos (`Expose Weakness`, `Sap Strength`).
   - `server/data/spells/scripts/custom/` -> Spells custom (`apocalypse`, `combustion`, `drunk`, `magic prison`, `polymorph`).
   - `server/data/spells/scripts/{attack,healing,support,party,summon,house,monster}/` -> Spells padrão agrupadas.
@@ -34,7 +34,7 @@
   - `server/data/lib/super_promotions.lua` -> Core completo: estágios/quests, arena instanciada solo (`storages 650014..650019`), afinidades ocultas por item/classe, recursos de classe, opcodes `54` e `55`.
   - `server/data/npc/Archon Aurelius.xml` + `server/data/npc/scripts/Archon Aurelius.lua` -> NPC de jornada/ascensão.
   - `server/data/actions/scripts/super_promotion_crystal.lua` -> Cristal da Provação (`aid=65001`) e Selo da Ascensão (`aid=65002`).
-  - `server/data/actions/scripts/quests/ascension_outfit_reward.lua` (`aid=55000`, `storages 55001..55008`, outfits `1229..1244`, Lv 400+) + `server/data/globalevents/scripts/ascension_aura.lua` (`AscensionAura` 1500ms, efeitos `204..211`) -> Outfits exclusivas (desbloqueio automático na ascensão/login) e auras animadas únicas das 8 vocações ascendidas (`11..18`).
+  - `server/data/actions/scripts/quests/ascension_outfit_reward.lua` (`aid=55000`, `storages 55001..55009`, outfits `1229..1246`, Lv 400+) + `server/data/globalevents/scripts/ascension_aura.lua` (`AscensionAura` 1500ms, efeitos `204..211, 217`) -> Outfits exclusivas (desbloqueio automático na ascensão/login) e auras animadas únicas das 9 vocações ascendidas (`11..19`).
   - `server/data/creaturescripts/scripts/others/super_promotions.lua` -> Kill, modal, login, logout, death e opcode `54`.
   - `server/data/creaturescripts/scripts/others/hidden_powers_opcode.lua` -> Handler ExtendedOpcode `55` (HUD Poderes Ocultos).
   - `server/data/globalevents/scripts/others/super_promotions.lua` -> `SuperPromoStartup` e `SuperPromoTick` (2s).
@@ -78,14 +78,14 @@
 ## 3. Engine C++ & Extended Opcodes (`sources/`)
 - `sources/CMakeLists.txt` + `sources/cmake/` + `sources/vc14/theforgottenserver.sln` -> Build Linux/Docker (CMake) e Windows (MSVC).
 - `sources/src/` -> Engine OTX 3.7 C++. Hooks críticos:
-  - Combate, Armas & Anti-Imunidade (`sources/src/{const.h,combat.cpp,weapons.h,monster.h,luascript.cpp,tools.cpp}`): conversão de dano contra imunes para Super Classes `11..18`, soma elemental nas fórmulas de `COMBAT_FORMULA_SKILL`, auras customizadas (`CONST_ME_AURA_* = 204..211`), efeitos (`212..216`) e projéteis (`63..64`).
+  - Combate, Armas & Anti-Imunidade (`sources/src/{const.h,enums.h,combat.cpp,creature.{h,cpp},player.{h,cpp},game.cpp,monster.{h,cpp},weapons.h,luascript.cpp,tools.cpp}`): conversão de dano contra imunes para Super Classes `11..19`, `ORIGIN_REFLECT` com bloqueio universal de loops infinitos de reflexão/leech, soma elemental em `COMBAT_FORMULA_SKILL`, auras customizadas (`CONST_ME_AURA_* = 204..211, 217`), efeitos (`212..216, 218..226`) e projéteis (`63..67`).
   - Reward Corpse: `sources/src/actions.cpp` valida recompensa individual do participante; `server/data/creaturescripts/scripts/rewardChest/boss.lua` + `sources/src/monsters.cpp` compartilham o timestamp do corpo para admin/reward. Reward Chest físico em `server/data/globalevents/scripts/startup.lua` (33393,31473,14; 32345,32223,7; 32325,31785,7; 32913,32076,7), abre o baú virtual por jogador. `!clearreward` limpa todas as bolsas da Reward Chest.
   - Bot & Modal Safety + House Spells: `sources/src/player.cpp` (`onCreatureMove` preserva modals de script, aborta só offline training) | `sources/src/spells.cpp` (`alana sio` aceita nome composto sem aspas).
   - Version Gate (`clientAppVersion` / `CLIENT_APP_VERSION_MIN`): `sources/src/{configmanager,protocollogin,protocolgame}.cpp`.
 
 ## 4. Client Desktop & Web (`client/`)
 - **Desktop OTClientV8 (`client/otclientv8/`):**
-  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (fonte única da versão, ex: `1.3.2`), `init.lua` (`APP_VERSION`, `Services`, boot + updater), `data/things/1100/Tibia.{dat,spr}` (outfits `1229..1244`, auras `204..211`, FX `212..216`, mísseis `63..64`) e `data/images/game/spells/defaultspells.png` (ícones `161..165`).
+  - Binários & versão: `otclient_dx.exe`, `otclient_gl.exe`, `VERSION` (`1.3.4`), `init.lua` (`APP_VERSION`, `Services`, boot + updater), `data/things/1100/Tibia.{dat,spr}` (outfits `1229..1246`, auras `204..211, 217`, FX `212..216, 218..226`, mísseis `63..67`), `data/images/superpromotion/class_{11..19}.png` e `data/images/game/spells/defaultspells.png` (`384x640`, ícones `161..216`).
   - Auto-Updater: `client/otclientv8/modules/updater/{updater.lua,updater.otmod,updater.otui}` <-> `web_site/updater_api.php` <-> `manifest.json` + `data.zip` gerados por `docker/client/patch_client.py`.
   - `!hotbar` / `!resethotbar`: interceptado no console client em `client/otclientv8/modules/game_actionbar/actionbar.lua` (+ `*.otui`); reconexão e refresh de perfil destrói/recria a Hotbar para evitar painéis duplicados.
   - Módulos customizados (Extended Opcodes, padrão visual AutoLoot + bot-safe): `game_autoloot/` (`52`), `game_huntanalyser/` (`53`, integrado ao AutoLoot), `game_superpromotion/` (`54`), `game_hiddenpowers/` (`55`), `game_rewardconfirm/` (`56`), `game_tasksystem/` (`57`), `game_mastery/` (`58`), `game_progression/` (`59`), `game_servermodals/` (`60`), `game_layout_saver/` (persistência por personagem de layout, janelas e bags abertas), `game_worldmap/` (botão `Expandir` no minimapa / TopMenu, mapa fullscreen interativo com ~1.002 marcadores de NPCs, busca em tempo real e Rashid/Yasir), `game_minimap/` (minimapa do canto com ícones automáticos de NPCs por andar, toggles `NPC` e `Expandir`).

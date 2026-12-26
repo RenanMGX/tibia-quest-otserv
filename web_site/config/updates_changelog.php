@@ -40,6 +40,37 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-26-tempest-sorcerer-expurgo-endgame',
+			'date' => '2026-12-26',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Tempest Sorcerer (9ª Super Classe), Expurgo Temático de Magias & Novas Mecânicas Endgame (v1.3.4)',
+			'summary' => 'Grande expansão de identidade e gameplay endgame: nasceu a 9ª Super Classe oficial — Tempest Sorcerer (Senhor da Tormenta) para Master Sorcerer — com kit elétrico puro, Cadeia Voltaica, Outfit (#1245/#1246), Aura animada (#217) e 76 Poderes Ocultos. Além disso, todas as 9 Super Classes perderam magias base contraditórias e receberam 44 substitutas temáticas inéditas (pixel art nova), junto de mecânicas endgame e reforço de viabilidade solo segura em PvE e PvP.',
+			'images' => array(
+				array(
+					'src' => './images/super_promotions/class_art_19.jpg',
+					'alt' => 'Tempest Sorcerer — 9ª Super Classe (Master Sorcerer)',
+					'caption' => 'Tempest Sorcerer (Outfits #1245 M / #1246 F & Aura #217): a 9ª Super Classe focada em Energy puro & Cadeia Voltaica.'
+				),
+			),
+			'sprites' => array(
+				array('id' => 21699, 'label' => 'Trapped Lightning (Poder Oculto Tempest)'),
+				array('id' => 36363, 'label' => 'Lion Wand (Poder Oculto Tempest)'),
+				array('id' => 12878, 'label' => 'Ascended Arcane Phial'),
+				array('id' => 9980, 'label' => 'Selo da Ascensão'),
+			),
+			'highlights' => array(
+				'Nova 9ª Super Classe — Tempest Sorcerer (Master Sorcerer Lv. 400+): acumula Cargas Tempestade (0–4), dispara Cadeia Voltaica saltando entre inimigos, 7 magias endgame (Volt Bolt ao Maelstrom Apocalypse) com quebra de imunidade, 4 substitutas elétricas base, 76 Poderes Ocultos, interface de 3 caminhos no cliente e suporte completo no !hotbar.',
+				'Expurgo & 44 Substituições Temáticas 1:1: cada Super Classe agora é fiel ao seu arquétipo (ex.: Inferno é 100% Fogo/Solar sem Energy base; Void é 100% Death/Vazio sem Fire/Energy base; Terra é Earth/Cura sem Ice; Frost é Ice sem Earth; Holy & Iron têm versões e munições exclusivas; Blood & Templar têm posturas dedicadas).',
+				'Novas Mecânicas Endgame & Viabilidade Solo Segura: Rastro de Brasas (Inferno), Entropia 0–5 (Void), Sobrecura Simbiótica com Escudo/Espinhos solo (Terra), Espelho 2 Cargas (Frost), Chuva Seráfica em 3 Selos (Holy), Concussão de Bastião por Shielding (Iron), Sacrifício 5% equilibrado (Blood) e Reflexo Universal Sacro sem penalidade de ataque no Templar (com travas rígidas contra loops infinitos e tetos PvP).',
+				'Sincronização Desktop & WebClient v1.3.4: novo Sprite/DAT com 51 ícones inéditos de magia, novos efeitos visuais em pixel art, Outfit #1245/#1246, Aura #217 e Spell List / !hotbar filtrados exatamente por Super Classe.',
+			),
+			'links' => array(
+				array('label' => 'Explorar as 9 Super Classes', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Codex de Poderes Ocultos (625 Ressonâncias)', 'href' => '?subtopic=hidden_affinities'),
+			),
+		),
+		array(
 			'id' => '2026-12-26-rebalance-super-classes-outfits-auras',
 			'date' => '2026-12-26',
 			'category' => 'balanceamento',

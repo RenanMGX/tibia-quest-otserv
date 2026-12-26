@@ -342,7 +342,7 @@ SuperPromoCard < Panel
       anchors.left: parent.left
       anchors.right: spellsHint.left
       height: 15
-      !text: tr('Arsenal da Ascensão (8 Magias)')
+      !text: tr('Arsenal Exclusivo')
       color: #fbbf24
       font: verdana-11px-rounded
       phantom: true
@@ -354,7 +354,7 @@ SuperPromoCard < Panel
       width: 112
       height: 15
       text-align: right
-      !text: tr('Nv. 400 ao 620')
+      !text: tr('Subs & 400+')
       color: #9aa4b2
       font: verdana-11px-rounded
       phantom: true
@@ -412,7 +412,7 @@ SuperPromoCard < Panel
 SuperPromotionWindow < MainWindow
   id: superPromotionWindow
   !text: tr('Super Promoção - Conselho da Ascensão')
-  size: 720 530
+  size: 720 572
   focusable: false
   auto-focus: none
   draggable: true
@@ -446,14 +446,37 @@ SuperPromotionWindow < MainWindow
       color: #cbd5e1
       font: verdana-11px-rounded
 
-  Label
-    id: feedbackLabel
+  Panel
+    id: loreBanner
     anchors.top: topInfoBar.bottom
     anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 6
+    margin-top: 5
+    height: 32
+    background-color: #14171d
+    border: 1 #4a3b22
+    padding: 4
+    focusable: false
+
+    Label
+      id: loreText
+      anchors.fill: parent
+      text: Maestria de Ascensão: além das novas magias, sua Super Classe extrai o potencial adormecido em relíquias clássicas compatíveis.
+      color: #fde68a
+      font: verdana-11px-rounded
+      text-wrap: true
+      text-align: center
+      phantom: true
+      focusable: false
+
+  Label
+    id: feedbackLabel
+    anchors.top: loreBanner.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
     height: 18
-    text: Compare os atributos, passivas e as 8 magias exclusivas antes de firmar seu juramento.
+    text: Compare os atributos, passivas, magias e a extração de Poderes Ocultos antes de firmar seu juramento.
     color: #93c5fd
     text-align: center
     font: verdana-11px-rounded
@@ -483,6 +506,12 @@ SuperPromotionWindow < MainWindow
       !text: tr('Ficha: Opção B')
       @onClick: modules.game_superpromotion.selectTab('classB')
 
+    SuperPromoTabButton
+      id: tabClassCBtn
+      visible: false
+      !text: tr('Ficha: Opção C')
+      @onClick: modules.game_superpromotion.selectTab('classC')
+
   HorizontalSeparator
     id: tabSep
     anchors.top: tabBar.bottom
@@ -508,6 +537,13 @@ SuperPromotionWindow < MainWindow
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.left: parent.left
+
+      SuperPromoCard
+        id: midCard
+        visible: false
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.horizontalCenter: parent.horizontalCenter
 
       SuperPromoCard
         id: rightCard
@@ -674,12 +710,34 @@ SuperPromotionWindow < MainWindow
             text-align: topLeft
 
       Panel
-        id: detailSpellsBox
+        id: detailExtractionBox
         anchors.top: detailInfoRow.bottom
         anchors.left: parent.left
         anchors.right: parent.right
+        height: 32
+        margin-top: 5
+        background-color: #1a1610
+        border: 1 #7c5b2b
+        padding: 5
+        focusable: false
+
+        Label
+          id: detailExtraction
+          anchors.fill: parent
+          color: #fde68a
+          font: verdana-11px-rounded
+          text-wrap: true
+          text-align: topLeft
+          phantom: true
+          focusable: false
+
+      Panel
+        id: detailSpellsBox
+        anchors.top: detailExtractionBox.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
         anchors.bottom: parent.bottom
-        margin-top: 6
+        margin-top: 5
         background-color: #16181c
         border: 1 #2d3138
         padding: 6
@@ -690,7 +748,7 @@ SuperPromotionWindow < MainWindow
           anchors.left: parent.left
           anchors.right: detailSelectBtn.left
           height: 20
-          !text: tr('Arsenal Completo (8 Magias Exclusivas - Nv. 400 ao 620)')
+          !text: tr('Arsenal Exclusivo (Endgame 400+ & Substituições Temáticas)')
           color: #fbbf24
           font: verdana-11px-rounded
 
@@ -847,7 +905,7 @@ SuperPromotionWindow < MainWindow
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 44
+        height: 46
         background-color: #2c1414
         border: 1 #dc2626
         padding: 7
@@ -855,7 +913,7 @@ SuperPromotionWindow < MainWindow
         Label
           id: confirmWarnText
           anchors.fill: parent
-          !text: tr('ATENÇÃO: Escolha IRREVERSÍVEL! Ao confirmar, você assume esta Super Classe, desbloqueia suas 8 magias, poções exclusivas e desperta Afinidades Ocultas.')
+          !text: tr('ATENÇÃO: Escolha IRREVERSÍVEL! Ao confirmar, você assume esta Super Classe, libera suas magias e poções exclusivas e desperta a maestria de extrair Poderes Ocultos.')
           color: #fca5a5
           font: verdana-11px-rounded
           text-wrap: true

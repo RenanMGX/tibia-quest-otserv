@@ -1,4 +1,4 @@
--- Recompensa de Outfit Exclusiva das 8 Vocações Ascendidas (ActionID 55000, Level 400+)
+-- Recompensa de Outfit Exclusiva das 9 Vocações Ascendidas (ActionID 55000, Level 400+)
 local ASCENSION_OUTFITS = {
 	[11] = {
 		name = "Inferno Sorcerer",
@@ -64,6 +64,14 @@ local ASCENSION_OUTFITS = {
 		female = 1244,
 		colors = { lookHead = 78, lookBody = 0, lookLegs = 76, lookFeet = 77 },
 	},
+	[19] = {
+		name = "Tempest Sorcerer",
+		outfitName = "Tempest Sorcerer",
+		storage = 55009,
+		male = 1245,
+		female = 1246,
+		colors = { lookHead = 85, lookBody = 88, lookLegs = 86, lookFeet = 79 },
+	},
 }
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
@@ -76,7 +84,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local vocId = player:getVocation():getId()
 	local cfg = ASCENSION_OUTFITS[vocId]
 	if not cfg then
-		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Apenas jogadores com uma das 8 vocações ascendidas podem resgatar esta recompensa.")
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Apenas jogadores com uma das 9 vocações ascendidas podem resgatar esta recompensa.")
 		fromPosition:sendMagicEffect(CONST_ME_POFF)
 		return true
 	end

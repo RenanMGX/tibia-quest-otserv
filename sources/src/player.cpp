@@ -1928,7 +1928,7 @@ bool Player::hasShield() const
 }
 
 BlockType_t Player::blockHit(Creature* attacker, CombatType_t combatType, int32_t& damage,
-							 bool checkDefense /* = false*/, bool checkArmor /* = false*/, bool field /* = false*/)
+							 bool checkDefense /* = false*/, bool checkArmor /* = false*/, bool field /* = false*/, bool allowReflect /* = true*/)
 {
 	BlockType_t blockType = Creature::blockHit(attacker, combatType, damage, checkDefense, checkArmor, field);
 
@@ -1974,15 +1974,16 @@ BlockType_t Player::blockHit(Creature* attacker, CombatType_t combatType, int32_
 						}
 					}
 				}
-				if (attacker) {
+				if (allowReflect && attacker && attacker != this) {
 					const int16_t& reflectPercent = it.abilities->reflectPercent[combatTypeToIndex(combatType)];
 					if (reflectPercent != 0) {
 						CombatParams params;
 						params.combatType = combatType;
+						params.origin = ORIGIN_REFLECT;
 						params.impactEffect = CONST_ME_MAGIC_BLUE;
 
 						CombatDamage reflectDamage;
-						reflectDamage.origin = ORIGIN_SPELL;
+						reflectDamage.origin = ORIGIN_REFLECT;
 						reflectDamage.primary.type = combatType;
 						reflectDamage.primary.value = std::round(-damage * (reflectPercent / 100.));
 

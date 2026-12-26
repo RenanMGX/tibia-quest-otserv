@@ -22,6 +22,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -625,6 +626,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -636,6 +638,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -647,6 +650,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -658,6 +662,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -743,6 +748,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -754,6 +760,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -819,6 +826,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -858,6 +866,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -869,6 +878,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -912,6 +922,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -923,6 +934,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -985,6 +997,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="24783" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="24784" slot="head" level="100" function="onEquipItem">
@@ -1030,6 +1043,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1045,6 +1059,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1056,6 +1071,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1067,6 +1083,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1078,6 +1095,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1089,6 +1107,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1100,6 +1119,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1111,6 +1131,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1122,6 +1143,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1144,6 +1166,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1155,6 +1178,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1182,6 +1206,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1193,6 +1218,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1204,6 +1230,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1216,6 +1243,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1329,6 +1357,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25191" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25187" slot="armor" level="200" function="onEquipItem">
@@ -1368,6 +1397,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />	
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25190" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25192" slot="armor" level="200" function="onEquipItem">
@@ -1379,6 +1409,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />	
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25192" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="25186" slot="armor" level="200" function="onEquipItem">
@@ -1453,6 +1484,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />	
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		</movevent>
 	<movevent event="DeEquip" itemid="25193" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="7884" slot="armor" level="50" function="onEquipItem">
@@ -1460,6 +1492,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1471,6 +1504,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1482,6 +1516,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1493,6 +1528,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1504,6 +1540,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1519,6 +1556,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8865" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8866" slot="armor" level="75" function="onEquipItem">
@@ -1533,6 +1571,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8867" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8868" slot="armor" level="75" function="onEquipItem">
@@ -1540,6 +1579,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8868" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8869" slot="armor" level="75" function="onEquipItem">
@@ -1554,6 +1594,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1569,6 +1610,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8871" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8872" slot="armor" function="onEquipItem">
@@ -1690,6 +1732,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8890" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8891" slot="armor" function="onEquipItem">
@@ -1704,6 +1747,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1740,6 +1784,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1762,6 +1807,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1794,6 +1840,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1805,6 +1852,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1829,6 +1877,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 	<vocation name="Elder Druid" showInDescription="0" />
 	<vocation name="Terra Druid" showInDescription="0" />
@@ -1851,6 +1900,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1909,6 +1959,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1920,6 +1971,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1931,6 +1983,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1942,6 +1995,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -1969,6 +2023,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2001,6 +2056,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2019,6 +2075,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2034,6 +2091,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2047,6 +2105,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2190" slot="hand" function="onDeEquipItem" />
 
@@ -2056,6 +2115,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2191" slot="hand" function="onDeEquipItem" />
 
@@ -2065,6 +2125,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2188" slot="hand" function="onDeEquipItem" />
 
@@ -2074,6 +2135,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8921" slot="hand" function="onDeEquipItem" />
 
@@ -2083,6 +2145,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2189" slot="hand" function="onDeEquipItem" />
 
@@ -2092,6 +2155,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="2187" slot="hand" function="onDeEquipItem" />
 
@@ -2101,6 +2165,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13760" slot="hand" function="onDeEquipItem" />
 
@@ -2110,6 +2175,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8920" slot="hand" function="onDeEquipItem" />
 
@@ -2119,6 +2185,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="13880" slot="hand" function="onDeEquipItem" />
 
@@ -2128,6 +2195,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="8922" slot="hand" function="onDeEquipItem" />
 
@@ -2137,6 +2205,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18390" slot="hand" function="onDeEquipItem" />
 
@@ -2146,6 +2215,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="18409" slot="hand" function="onDeEquipItem" />	
 	
@@ -2164,6 +2234,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25887" slot="hand" function="onDeEquipItem" />
 	
@@ -2173,6 +2244,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2186,6 +2258,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="29060" slot="hand" function="onDeEquipItem" />
 	
@@ -2195,6 +2268,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2280,6 +2354,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25991" slot="hand" function="onDeEquipItem" />
 		
@@ -2293,6 +2368,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="23721" slot="hand" function="onDeEquipItem" />
 	
@@ -2491,6 +2567,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25951" slot="hand" function="onDeEquipItem" />
 
@@ -2628,6 +2705,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="32417" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="32418" slot="hand" level="300" function="onEquipItem">
@@ -2849,6 +2927,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25411" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="8905" slot="shield" level="100" function="onEquipItem">
@@ -2891,6 +2970,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2904,6 +2984,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2915,6 +2996,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2926,6 +3008,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2937,6 +3020,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2948,6 +3032,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2966,6 +3051,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2977,6 +3063,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -2995,6 +3082,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -3006,6 +3094,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -3024,6 +3113,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -3035,6 +3125,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -3046,6 +3137,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -3145,6 +3237,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -3677,6 +3770,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="25422" slot="hand" function="onDeEquipItem" />
 	
@@ -3926,6 +4020,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="30692" slot="hand" function="onDeEquipItem" />
 			<!-- rod of destruction -->
@@ -4020,6 +4115,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="36456" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="36457" slot="hand" level="220" function="onEquipItem"> <!-- Cobra Rod -->
@@ -4050,6 +4146,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="36363" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="36364" slot="shield" level="220" function="onEquipItem"> <!-- Lion Spellbook -->
@@ -4057,6 +4154,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4175,6 +4273,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37039" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37040" slot="hand" level="400" function="onEquipItem"> <!-- Soulhexer -->
@@ -4189,6 +4288,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37041" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37042" slot="legs" level="400" function="onEquipItem"> <!-- Soulstrider -->
@@ -4210,6 +4310,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37044" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37045" slot="armor" level="400" function="onEquipItem"> <!-- Soulshroud -->
@@ -4353,6 +4454,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37408" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37409" slot="hand" level="250" function="onEquipItem"> <!-- Gilded Eldritch Wand -->
@@ -4360,6 +4462,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37409" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37410" slot="head" level="250" function="onEquipItem"> <!-- Eldritch Cowl -->
@@ -4367,6 +4470,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37410" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37411" slot="head" level="250" function="onEquipItem"> <!-- Eldritch Hood -->
@@ -4381,6 +4485,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="37412" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="37413" slot="shield" level="300" function="onEquipItem"> <!-- Eldritch Tome -->
@@ -4458,6 +4563,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38319" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38320" slot="hand" level="250" function="onEquipItem"> <!-- Naga Rod -->
@@ -4472,6 +4578,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38321" slot="armor" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38322" slot="armor" level="300" function="onEquipItem"> <!-- Midnight Tunic -->
@@ -4486,6 +4593,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38323" slot="legs" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38324" slot="legs" level="250" function="onEquipItem"> <!-- Midnight Sarong -->
@@ -4550,6 +4658,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38605" slot="head" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38606" slot="shield" level="400" function="onEquipItem"> <!-- Arcanomancer Folio -->
@@ -4557,6 +4666,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38606" slot="shield" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38607" slot="head" level="400" function="onEquipItem"> <!-- Arboreal Crown -->
@@ -4620,6 +4730,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38620" slot="ring" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38621" slot="ring" level="400" function="onEquipItem"> <!-- Charged Arcanomancer Sigil -->
@@ -4627,6 +4738,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38621" slot="ring" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38622" slot="ring" level="400" function="onEquipItem"> <!-- Arcanomancer Sigil -->
@@ -4634,6 +4746,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="38622" slot="ring" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="38623" slot="ring" level="400" function="onEquipItem"> <!-- Charged Arboreal Ring (idle) -->
@@ -4788,6 +4901,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="39163" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="39164" slot="hand" level="600" function="onEquipItem"> <!-- Grand Sanguine Coil -->
@@ -4795,6 +4909,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="39164" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="39165" slot="feet" level="500" function="onEquipItem"> <!-- Sanguine Boots -->
@@ -4802,6 +4917,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="39165" slot="feet" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="39166" slot="hand" level="600" function="onEquipItem"> <!-- Sanguine Rod -->
@@ -4884,6 +5000,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4902,6 +5019,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4934,6 +5052,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4952,6 +5071,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4977,6 +5097,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4988,6 +5109,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -4999,6 +5121,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="34063" slot="hand" function="onDeEquipItem" />
 	<movevent event="Equip" itemid="34064" slot="shield" level="180" function="onEquipItem"> <!-- Brain in a Jar -->
@@ -5006,6 +5129,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -5031,6 +5155,7 @@
 		<vocation name="Master Sorcerer" showInDescription="0" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" showInDescription="0" />
 		<vocation name="Terra Druid" showInDescription="0" />

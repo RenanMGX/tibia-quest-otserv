@@ -282,8 +282,8 @@ function updateSpellInformation(widget)
 
     for i = 1, #info.vocations do
       local vocationId = info.vocations[i]
-      if vocationId <= 4 or not(table.find(info.vocations, (vocationId-4))) then
-        vocation = vocation .. (vocation:len() == 0 and '' or ', ') .. VocationNames[vocationId]
+      if vocationId <= 4 or vocationId > 8 or not(table.find(info.vocations, (vocationId-4))) then
+        vocation = vocation .. (vocation:len() == 0 and '' or ', ') .. (VocationNames[vocationId] or tostring(vocationId))
       end
     end
 

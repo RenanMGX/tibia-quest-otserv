@@ -14,14 +14,19 @@ end
 carnage:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaCarnage")
 
 local totalHealedByCid = {}
+local hasPvpTargetByCid = {}
 
 function onTargetCarnage(creature, target)
 	local player = creature:getPlayer()
 	if player and target and target ~= player then
 		local cid = player:getId()
+		if target:isPlayer() then
+			hasPvpTargetByCid[cid] = true
+		end
+		local healCap = hasPvpTargetByCid[cid] and 450 or 1100
 		local healed = totalHealedByCid[cid] or 0
-		if healed < 420 then
-			local perHit = math.min(420 - healed, math.floor(55 + (player:getLevel() * 0.10)))
+		if healed < healCap then
+			local perHit = math.min(healCap - healed, math.floor(110 + (player:getLevel() * 0.22)))
 			if perHit > 0 then
 				player:addHealth(perHit)
 				totalHealedByCid[cid] = healed + perHit
@@ -48,7 +53,7 @@ slam:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaSlam")
 
 local function runSlam(playerId, var)
 	local player = Player(playerId)
-	if player then
+	if player and not player:isRemoved() then
 		slam:execute(player, var)
 	end
 end
@@ -57,14 +62,21 @@ function onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	local cid = player and player:getId() or 0
 	totalHealedByCid[cid] = 0
+	hasPvpTargetByCid[cid] = false
 	local ok = carnage:execute(creature, var)
 	totalHealedByCid[cid] = nil
+	hasPvpTargetByCid[cid] = nil
 	if not ok then
 		return false
 	end
 	if player then
+		local sacrificed = 0
 		if SuperPromotions and SuperPromotions.consumeHpSacrifice then
-			SuperPromotions.consumeHpSacrifice(player, 7, 25)
+			sacrificed = SuperPromotions.consumeHpSacrifice(player, 5, 25)
+		end
+		if SuperPromotions and SuperPromotions.grantBarrier then
+			local barrierAmt = math.min(480, math.max(280, math.floor(sacrificed * 0.45)))
+			SuperPromotions.grantBarrier(player, barrierAmt, 4500)
 		end
 		addEvent(runSlam, 260, cid, var)
 	end

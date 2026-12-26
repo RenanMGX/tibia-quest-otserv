@@ -170,8 +170,8 @@ HiddenPowerItemRow < Panel
 MiniWindow
   id: hiddenPowersWindow
   !text: tr('Poderes Ocultos')
-  height: 300
-  min-height: 170
+  height: 326
+  min-height: 196
   icon: /images/topbuttons/hiddenpowers
   @onClose: modules.game_hiddenpowers.onMiniWindowClose()
   &save: true
@@ -212,8 +212,33 @@ MiniWindow
         color: #fbbf24
 
     Panel
-      id: tabBar
+      id: loreBar
       anchors.top: statusBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 26
+      margin-top: 3
+      background-color: #14171d
+      border: 1 #2a303a
+      padding-left: 4
+      padding-right: 4
+      padding-top: 2
+      focusable: false
+
+      Label
+        id: loreLabel
+        anchors.fill: parent
+        text: Extrai potencial adormecido de relíquias.
+        font: verdana-11px-rounded
+        color: #9aa4b2
+        text-wrap: true
+        text-align: center
+        phantom: true
+        focusable: false
+
+    Panel
+      id: tabBar
+      anchors.top: loreBar.bottom
       anchors.left: parent.left
       anchors.right: parent.right
       height: 20
