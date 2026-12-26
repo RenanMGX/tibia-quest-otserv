@@ -10,11 +10,10 @@ slow:setFormula(-0.30, 0, -0.30, 0)
 function onGetFormulaValues(player, level, maglevel)
 	local shieldSkill = player:getEffectiveSkillLevel(SKILL_SHIELD)
 	local melee = math.max(player:getEffectiveSkillLevel(SKILL_SWORD), player:getEffectiveSkillLevel(SKILL_AXE), player:getEffectiveSkillLevel(SKILL_CLUB))
-	local weap = player:getSlotItem(CONST_SLOT_LEFT)
-	local atk = (weap and weap:getType():getAttack() > 0) and weap:getType():getAttack() or 40
+	local atk = (SuperPromotions and SuperPromotions.getEquippedWeaponAttack) and SuperPromotions.getEquippedWeaponAttack(player) or 40
 	local skillTotal = melee * atk
-	local min = (level / 4) + (skillTotal * 0.10) + (shieldSkill * 2.6) + 50
-	local max = (level / 4) + (skillTotal * 0.13) + (shieldSkill * 3.4) + 85
+	local min = (level / 4) + (skillTotal * 0.095) + (shieldSkill * 2.4) + 55
+	local max = (level / 4) + (skillTotal * 0.122) + (shieldSkill * 3.1) + 85
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
@@ -30,5 +29,15 @@ end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)
-	return combat:execute(creature, var)
+	local player = creature:getPlayer()
+	if player and SuperPromotions and SuperPromotions.pullMonstersToPlayer then
+		SuperPromotions.pullMonstersToPlayer(player, 4, 3)
+	end
+	if not combat:execute(creature, var) then
+		return false
+	end
+	if player and SuperPromotions and SuperPromotions.addClassResource then
+		SuperPromotions.addClassResource(player, "fervor", 1, 5, 16000, "Fervor Templário", "holy")
+	end
+	return true
 end

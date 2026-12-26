@@ -171,24 +171,74 @@ local function translateVocation(id)
 end
 
 local HEALTH_POTION_CLIENT_ID = 266
-local MANA_POTION_CLIENT_ID = 268
+local STRONG_HEALTH_POTION_CLIENT_ID = 236
+local GREAT_HEALTH_POTION_CLIENT_ID = 239
+local ULTIMATE_HEALTH_POTION_CLIENT_ID = 7643
+local SUPREME_HEALTH_POTION_CLIENT_ID = 23375
 
-local SUPER_CRIMSON_POTION_CLIENT_ID = 31227
-local SUPER_ARCANE_POTION_CLIENT_ID = 31228
-local SUPER_SPIRIT_POTION_CLIENT_ID = 31229
+local MANA_POTION_CLIENT_ID = 268
+local STRONG_MANA_POTION_CLIENT_ID = 237
+local GREAT_MANA_POTION_CLIENT_ID = 238
+local ULTIMATE_MANA_POTION_CLIENT_ID = 23373
+
+local GREAT_SPIRIT_POTION_CLIENT_ID = 7642
+local ULTIMATE_SPIRIT_POTION_CLIENT_ID = 23374
+
+local SUPER_CRIMSON_POTION_CLIENT_ID = 12850 -- server 31227
+local SUPER_ARCANE_POTION_CLIENT_ID = 12878  -- server 31228
+local SUPER_SPIRIT_POTION_CLIENT_ID = 12879  -- server 31229
 
 local function getDefaultPotionClientIds(vocId, playerLevel)
+  local lvl = tonumber(playerLevel) or 0
   local hpId = HEALTH_POTION_CLIENT_ID
   local mpId = MANA_POTION_CLIENT_ID
-  if vocId and vocId >= 11 and vocId <= 18 and (playerLevel or 0) >= 400 then
-    if vocId == 17 or vocId == 18 then
+
+  -- Knights (4, 8, 17, 18)
+  if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 then
+    if vocId >= 17 and lvl >= 400 then
       hpId = SUPER_CRIMSON_POTION_CLIENT_ID
-    elseif vocId >= 11 and vocId <= 14 then
-      mpId = SUPER_ARCANE_POTION_CLIENT_ID
-    elseif vocId == 15 or vocId == 16 then
+    elseif lvl >= 200 then
+      hpId = SUPREME_HEALTH_POTION_CLIENT_ID
+    elseif lvl >= 130 then
+      hpId = ULTIMATE_HEALTH_POTION_CLIENT_ID
+    elseif lvl >= 80 then
+      hpId = GREAT_HEALTH_POTION_CLIENT_ID
+    elseif lvl >= 50 then
+      hpId = STRONG_HEALTH_POTION_CLIENT_ID
+    end
+    if lvl >= 50 then
+      mpId = STRONG_MANA_POTION_CLIENT_ID
+    end
+  -- Paladins (3, 7, 15, 16)
+  elseif vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16 then
+    if (vocId == 15 or vocId == 16) and lvl >= 400 then
       hpId = SUPER_SPIRIT_POTION_CLIENT_ID
+    elseif lvl >= 130 then
+      hpId = ULTIMATE_SPIRIT_POTION_CLIENT_ID
+    elseif lvl >= 80 then
+      hpId = GREAT_SPIRIT_POTION_CLIENT_ID
+    elseif lvl >= 50 then
+      hpId = STRONG_HEALTH_POTION_CLIENT_ID
+    end
+    if lvl >= 50 then
+      mpId = STRONG_MANA_POTION_CLIENT_ID
+    end
+  -- Mages (1, 2, 5, 6, 11..14)
+  elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and vocId >= 11 and vocId <= 14) then
+    if lvl >= 50 then
+      hpId = STRONG_HEALTH_POTION_CLIENT_ID
+    end
+    if vocId >= 11 and vocId <= 14 and lvl >= 400 then
+      mpId = SUPER_ARCANE_POTION_CLIENT_ID
+    elseif lvl >= 130 then
+      mpId = ULTIMATE_MANA_POTION_CLIENT_ID
+    elseif lvl >= 80 then
+      mpId = GREAT_MANA_POTION_CLIENT_ID
+    elseif lvl >= 50 then
+      mpId = STRONG_MANA_POTION_CLIENT_ID
     end
   end
+
   return hpId, mpId
 end
 

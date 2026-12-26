@@ -184,6 +184,10 @@ class Monster final : public Creature
 		bool getIgnoreFieldDamage() const {
 			return ignoreFieldDamage;
 		}
+		int32_t getElementPercent(CombatType_t combatType) const {
+			auto it = mType->info.elementMap.find(combatType);
+			return (it != mType->info.elementMap.end()) ? it->second : 0;
+		}
 
 		BlockType_t blockHit(Creature* attacker, CombatType_t combatType, int32_t& damage,
 							 bool checkDefense = false, bool checkArmor = false, bool field = false);

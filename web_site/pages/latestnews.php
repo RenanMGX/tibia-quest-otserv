@@ -855,7 +855,7 @@ $news_content .= '
 				</div>
 				<div class="home-sp-grid">' . $homeCardsHtml . '</div>
 				<div class="home-sp-footer">
-					<span>Escolha permanente &bull; 8 Super Classes &bull; 48 Magias Exclusivas &bull; 4 Po&ccedil;&otilde;es</span>
+					<span>Escolha permanente &bull; 8 Super Classes &bull; 53 Magias Exclusivas &bull; Outfits &amp; Auras &Uacute;nicas &bull; 4 Po&ccedil;&otilde;es</span>
 					<div class="home-sp-actions">
 						<a href="index.php?subtopic=hidden_affinities" class="home-sp-sublink">Cat&aacute;logo de Afinidade Oculta</a>
 						<a href="index.php?subtopic=super_promotions" class="home-sp-btn">Conhecer os Oito Caminhos &rarr;</a>

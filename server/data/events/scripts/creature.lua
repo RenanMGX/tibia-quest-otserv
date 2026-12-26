@@ -171,7 +171,7 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 							if typeSecondary == COMBAT_FIREDAMAGE then
 								reductSecondary = true
 							end
-						elseif (typeEnchant == "absorbPercentEarth" and typePrimary == COMBAT_EARTHDAMAGE) then
+						elseif (typeEnchant == "absorbPercentEarth") then
 							-- reduct earth damage
 							if typePrimary == COMBAT_EARTHDAMAGE then
 								reductPrimary = true
@@ -180,7 +180,7 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 							if typeSecondary == COMBAT_EARTHDAMAGE then
 								reductSecondary = true
 							end
-						elseif (typeEnchant == "absorbPercentIce" and typePrimary == COMBAT_ICEDAMAGE) then
+						elseif (typeEnchant == "absorbPercentIce") then
 							-- reduct ice damage
 							if typePrimary == COMBAT_ICEDAMAGE then
 								reductPrimary = true
@@ -189,7 +189,7 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 							if typeSecondary == COMBAT_ICEDAMAGE then
 								reductSecondary = true
 							end
-						elseif (typeEnchant == "absorbPercentEnergy" and typePrimary == COMBAT_ENERGYDAMAGE) then
+						elseif (typeEnchant == "absorbPercentEnergy") then
 							-- reduct energy damage
 							if typePrimary == COMBAT_ENERGYDAMAGE then
 								reductPrimary = true
@@ -198,7 +198,7 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 							if typeSecondary == COMBAT_ENERGYDAMAGE then
 								reductSecondary = true
 							end
-						elseif (typeEnchant == "absorbPercentDeath" and typePrimary == COMBAT_DEATHDAMAGE) then
+						elseif (typeEnchant == "absorbPercentDeath") then
 							-- reduct death damage
 							if typePrimary == COMBAT_DEATHDAMAGE then
 								reductPrimary = true
@@ -217,7 +217,7 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 							damageSecondary = damageSecondary - (damageSecondary * enchantPercent/100)
 						end
 
-						if (typeEnchant ~= "" and typeEnchant == "skillShield" or typeEnchant:find("absorb") and (reductPrimary or reductSecondary)) then
+						if (typeEnchant ~= "" and (typeEnchant == "skillShield" or (typeEnchant:find("absorb") and (reductPrimary or reductSecondary)))) then
 							useStaminaImbuing(self:getId(), item:getUniqueId())
 						end
 					end
@@ -228,6 +228,14 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 
 	if (attacker:isPlayer()) then
 		if (self:isMonster() and not self:getMaster()) then
+			if ClassicDebuffs and ClassicDebuffs.hasExposeWeakness and ClassicDebuffs.hasExposeWeakness(self:getId()) then
+				if damagePrimary < 0 then
+					damagePrimary = math.floor(damagePrimary * 1.06)
+				end
+				if damageSecondary < 0 then
+					damageSecondary = math.floor(damageSecondary * 1.06)
+				end
+			end
 			for i = 1, 3 do
 				if (attacker:isActive(i-1)) then
 					local bonusInfo = attacker:getBonusInfo(i-1)
@@ -240,6 +248,14 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 		end
 	elseif (attacker:isMonster()) then
 		if (self:isPlayer()) then
+			if ClassicDebuffs and ClassicDebuffs.hasSapStrength and ClassicDebuffs.hasSapStrength(attacker:getId()) then
+				if damagePrimary < 0 then
+					damagePrimary = math.ceil(damagePrimary * 0.92)
+				end
+				if damageSecondary < 0 then
+					damageSecondary = math.ceil(damageSecondary * 0.92)
+				end
+			end
 			for i = 1, 3 do
 				if (self:isActive(i-1)) then
 					local bonusInfo = self:getBonusInfo(i-1)

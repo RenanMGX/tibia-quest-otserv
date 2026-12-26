@@ -22,6 +22,7 @@
 #include "combat.h"
 
 #include "game.h"
+#include "monster.h"
 #include "weapons.h"
 #include "configmanager.h"
 #include "events.h"
@@ -30,6 +31,137 @@ extern Game g_game;
 extern Weapons* g_weapons;
 extern ConfigManager g_config;
 extern Events* g_events;
+
+namespace {
+
+bool isMeleeWeaponType(WeaponType_t wType)
+{
+	return wType == WEAPON_SWORD || wType == WEAPON_CLUB || wType == WEAPON_AXE;
+}
+
+bool isMonsterAllElementImmune(const Monster* monster)
+{
+	static constexpr CombatType_t kAllTypes[] = {
+		COMBAT_PHYSICALDAMAGE, COMBAT_ENERGYDAMAGE, COMBAT_EARTHDAMAGE,
+		COMBAT_FIREDAMAGE, COMBAT_ICEDAMAGE, COMBAT_HOLYDAMAGE, COMBAT_DEATHDAMAGE
+	};
+	for (CombatType_t t : kAllTypes) {
+		if (!monster->isImmune(t) && monster->getElementPercent(t) < 100) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool isElementBlockedForSuper(const Monster* monster, CombatType_t combatType)
+{
+	return monster->isImmune(combatType) || monster->getElementPercent(combatType) >= 85;
+}
+
+void resolveSuperFallbackChain(uint16_t vocId, CombatType_t origType, CombatType_t outChain[2], size_t& outCount)
+{
+	outCount = 0;
+	switch (vocId) {
+		case 11: // Inferno Sorcerer: Fire -> Energy (Solar Plasma)
+			outChain[outCount++] = COMBAT_ENERGYDAMAGE;
+			break;
+		case 12: // Void Sorcerer: Death <-> Energy
+			outChain[outCount++] = (origType == COMBAT_DEATHDAMAGE) ? COMBAT_ENERGYDAMAGE : COMBAT_DEATHDAMAGE;
+			break;
+		case 13: // Terra Druid: Earth -> Physical (Corrosive Spines)
+			outChain[outCount++] = COMBAT_PHYSICALDAMAGE;
+			break;
+		case 14: // Frost Druid: Ice -> Physical (Kinetic Shatter)
+			outChain[outCount++] = COMBAT_PHYSICALDAMAGE;
+			break;
+		case 15: // Holy Paladin: Holy <-> Fire/Physical
+			if (origType == COMBAT_HOLYDAMAGE) {
+				outChain[outCount++] = COMBAT_FIREDAMAGE;
+				outChain[outCount++] = COMBAT_PHYSICALDAMAGE;
+			} else {
+				outChain[outCount++] = COMBAT_HOLYDAMAGE;
+			}
+			break;
+		case 16: // Iron Paladin: Physical/Holy -> Energy -> Fire (Siege Ordinance)
+			outChain[outCount++] = COMBAT_ENERGYDAMAGE;
+			outChain[outCount++] = COMBAT_FIREDAMAGE;
+			break;
+		case 17: // Blood Knight: Physical/Elem -> Death (Spectral Hemorrhage)
+			outChain[outCount++] = COMBAT_DEATHDAMAGE;
+			break;
+		case 18: // Templar Knight: Physical <-> Holy (Aegis Judgment)
+			outChain[outCount++] = (origType == COMBAT_HOLYDAMAGE) ? COMBAT_PHYSICALDAMAGE : COMBAT_HOLYDAMAGE;
+			break;
+		default:
+			break;
+	}
+}
+
+void convertBlockedSuperComponent(uint16_t vocId, const Monster* targetMonster, CombatType_t& type, int32_t& value)
+{
+	if (value >= 0) {
+		return;
+	}
+	switch (type) {
+		case COMBAT_PHYSICALDAMAGE:
+		case COMBAT_ENERGYDAMAGE:
+		case COMBAT_EARTHDAMAGE:
+		case COMBAT_FIREDAMAGE:
+		case COMBAT_ICEDAMAGE:
+		case COMBAT_HOLYDAMAGE:
+		case COMBAT_DEATHDAMAGE:
+			break;
+		default:
+			return;
+	}
+
+	if (!isElementBlockedForSuper(targetMonster, type)) {
+		return;
+	}
+
+	CombatType_t chain[2] = {COMBAT_NONE, COMBAT_NONE};
+	size_t chainCount = 0;
+	resolveSuperFallbackChain(vocId, type, chain, chainCount);
+
+	for (size_t i = 0; i < chainCount; ++i) {
+		CombatType_t candidate = chain[i];
+		if (!isElementBlockedForSuper(targetMonster, candidate)) {
+			// Cap conversion around ~58% vs neutral and prevent weakness >100% double-dipping
+			int32_t fbPct = targetMonster->getElementPercent(candidate);
+			double targetFactor = std::max(1.0, (100.0 - static_cast<double>(fbPct)) / 100.0);
+			int32_t converted = static_cast<int32_t>(std::round((static_cast<double>(value) * 0.58) / targetFactor));
+			if (converted >= 0) {
+				converted = -1;
+			}
+			type = candidate;
+			value = converted;
+			return;
+		}
+	}
+
+	// Dual/all-fallback blocked (e.g. Death+Energy or Phys+Holy): controlled true void/ash/aegis damage capped at 55%
+	int32_t trueVal = static_cast<int32_t>(std::round(static_cast<double>(value) * 0.55));
+	type = COMBAT_UNDEFINEDDAMAGE;
+	value = (trueVal < 0) ? trueVal : -1;
+}
+
+void applySuperImmunityConversion(Player* casterPlayer, Monster* targetMonster, CombatDamage& damage)
+{
+	if (!casterPlayer || !targetMonster || !casterPlayer->getVocation()) {
+		return;
+	}
+	uint16_t vocId = casterPlayer->getVocation()->getId();
+	if (vocId < 11 || vocId > 18) {
+		return;
+	}
+	if (isMonsterAllElementImmune(targetMonster)) {
+		return;
+	}
+	convertBlockedSuperComponent(vocId, targetMonster, damage.primary.type, damage.primary.value);
+	convertBlockedSuperComponent(vocId, targetMonster, damage.secondary.type, damage.secondary.value);
+}
+
+} // namespace
 
 CombatDamage Combat::getCombatDamage(Creature* creature, Creature* target) const
 {
@@ -58,13 +190,34 @@ CombatDamage Combat::getCombatDamage(Creature* creature, Creature* target) const
 				Item* tool = player->getWeapon();
 				const Weapon* weapon = g_weapons->getWeapon(tool);
 				if (weapon) {
-					damage.primary.value = normal_random(
-						static_cast<int32_t>(minb),
-						static_cast<int32_t>(weapon->getWeaponDamage(player, target, tool, true) * maxa + maxb)
-					);
+					int32_t physMax = weapon->getWeaponDamage(player, target, tool, true);
+					int32_t physAttack = std::max<int32_t>(0, tool->getAttack());
+					uint16_t elemAttack = weapon->getElementDamageValue();
+					WeaponType_t wType = tool->getWeaponType();
+					if (isMeleeWeaponType(wType) && weapon->getElementType() != COMBAT_NONE && elemAttack > 0 && physAttack > 0) {
+						int32_t totalAttack = physAttack + elemAttack;
+						int32_t scaledTotalMax = static_cast<int32_t>(std::round((static_cast<double>(physMax) * totalAttack) / physAttack));
+						int32_t totalRoll = normal_random(
+							static_cast<int32_t>(minb),
+							static_cast<int32_t>(scaledTotalMax * maxa + maxb)
+						);
+						if (damage.primary.type == COMBAT_PHYSICALDAMAGE) {
+							int32_t physPart = static_cast<int32_t>(std::round((static_cast<double>(totalRoll) * physAttack) / totalAttack));
+							damage.primary.value = physPart;
+							damage.secondary.type = weapon->getElementType();
+							damage.secondary.value = totalRoll - physPart;
+						} else {
+							damage.primary.value = totalRoll;
+						}
+					} else {
+						damage.primary.value = normal_random(
+							static_cast<int32_t>(minb),
+							static_cast<int32_t>(physMax * maxa + maxb)
+						);
 
-					damage.secondary.type = weapon->getElementType();
-					damage.secondary.value = weapon->getElementDamage(player, target, tool);
+						damage.secondary.type = weapon->getElementType();
+						damage.secondary.value = weapon->getElementDamage(player, target, tool);
+					}
 					if (params.useCharges) {
 						uint16_t charges = tool->getCharges();
 						if (charges != 0) {
@@ -498,6 +651,10 @@ void Combat::CombatHealthFunc(Creature* caster, Creature* target, const CombatPa
 			damage.secondary.type = imbuingCombat;
 			damage.secondary.value = weapon->getElementDamage(caster->getPlayer(), target, tool, imbuingDamage, imbuingCombat);
 		}
+	}
+
+	if (caster && target) {
+		applySuperImmunityConversion(caster->getPlayer(), target->getMonster(), damage);
 	}
 
 	if (g_game.combatBlockHit(damage, caster, target, params.blockedByShield, params.blockedByArmor, params.itemId != 0)) {
@@ -958,17 +1115,34 @@ void ValueCallback::getMinMaxValues(Player* player, CombatDamage& damage, bool u
 			const Weapon* weapon = g_weapons->getWeapon(tool);
 
 			int32_t attackValue = 7;
+			int32_t physAttack = 0;
+			uint16_t elemAttack = 0;
+			bool splitElementalMelee = false;
 			if (weapon) {
-				attackValue = tool->getAttack();
+				physAttack = std::max<int32_t>(0, tool->getAttack());
+				attackValue = physAttack;
 				if (tool->getWeaponType() == WEAPON_AMMO) {
 					Item* item = player->getWeapon(true);
 					if (item) {
 						attackValue += item->getAttack();
 					}
+					damage.secondary.type = weapon->getElementType();
+					damage.secondary.value = weapon->getElementDamage(player, nullptr, tool);
+				} else {
+					WeaponType_t wType = tool->getWeaponType();
+					if (isMeleeWeaponType(wType) && weapon->getElementType() != COMBAT_NONE) {
+						elemAttack = weapon->getElementDamageValue();
+						if (elemAttack > 0) {
+							attackValue += elemAttack;
+							splitElementalMelee = true;
+						}
+					}
+					if (!splitElementalMelee) {
+						damage.secondary.type = weapon->getElementType();
+						damage.secondary.value = weapon->getElementDamage(player, nullptr, tool);
+					}
 				}
 
-				damage.secondary.type = weapon->getElementType();
-				damage.secondary.value = weapon->getElementDamage(player, nullptr, tool);
 				if (useCharges) {
 					uint16_t charges = tool->getCharges();
 					if (charges != 0) {
@@ -981,7 +1155,35 @@ void ValueCallback::getMinMaxValues(Player* player, CombatDamage& damage, bool u
 			lua_pushnumber(L, attackValue);
 			lua_pushnumber(L, player->getAttackFactor());
 			parameters += 3;
-			break;
+
+			int size0 = lua_gettop(L);
+			if (lua_pcall(L, parameters, 2, 0) != 0) {
+				LuaScriptInterface::reportError(nullptr, LuaScriptInterface::popString(L));
+			} else {
+				damage.primary.value = normal_random(
+					LuaScriptInterface::getNumber<int32_t>(L, -2),
+					LuaScriptInterface::getNumber<int32_t>(L, -1)
+				);
+				lua_pop(L, 2);
+				if (splitElementalMelee && attackValue > 0 && damage.primary.value < 0) {
+					if (damage.primary.type == COMBAT_PHYSICALDAMAGE) {
+						int32_t totalRoll = damage.primary.value;
+						int32_t physPart = static_cast<int32_t>(std::round((static_cast<double>(totalRoll) * physAttack) / attackValue));
+						damage.primary.value = physPart;
+						damage.secondary.type = weapon->getElementType();
+						damage.secondary.value = totalRoll - physPart;
+					} else {
+						damage.secondary.type = COMBAT_NONE;
+						damage.secondary.value = 0;
+					}
+				}
+			}
+
+			if ((lua_gettop(L) + parameters + 1) != size0) {
+				LuaScriptInterface::reportError(nullptr, "Call stack corrupted.");
+			}
+			scriptInterface->resetScriptEnv();
+			return;
 		}
 
 		default: {

@@ -2,12 +2,13 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local borealis = Combat()
 borealis:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
-borealis:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_CRYSTAL_SHATTER)
+borealis:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ICETORNADO)
 borealis:setArea(createCombatArea(AREA_CROSS5X5))
 
-local deepChill = Condition(CONDITION_PARALYZE)
-deepChill:setParameter(CONDITION_PARAM_TICKS, 4000)
-deepChill:setFormula(-0.50, 0, -0.50, 0)
+local slow = Condition(CONDITION_PARALYZE)
+slow:setParameter(CONDITION_PARAM_TICKS, 4500)
+slow:setFormula(-0.50, 0, -0.50, 0)
+borealis:setCondition(slow)
 
 function onGetFormulaBorealis(player, level, maglevel)
 	local min = (level / 5) + (maglevel * 6.8) + 75
@@ -16,48 +17,35 @@ function onGetFormulaBorealis(player, level, maglevel)
 end
 borealis:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaBorealis")
 
-local shatterArea = createCombatArea(AREA_CIRCLE2X2)
-local shattersFired = 0
-
 function onTargetBorealis(creature, target)
 	local player = creature:getPlayer()
-	if target and target:isMonster() and not target:getMaster() then
-		target:addCondition(deepChill)
-	end
-	if player and target and target ~= player and shattersFired < 4 and SuperPromotions and SuperPromotions.activeMarks then
-		local tid = target:getId()
-		local m = SuperPromotions.activeMarks[tid]
-		if m and m.kind == "crystal" and m.untilTs >= os.time() then
-			SuperPromotions.activeMarks[tid] = nil
-			shattersFired = shattersFired + 1
-			local bonus = math.floor((player:getMagicLevel() * 2.4) + 45)
-			if target:isPlayer() then bonus = math.max(1, math.floor(bonus * 0.5)) end
-			local prevGuard = SuperPromotions.procGuard
-			SuperPromotions.procGuard = true
-			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, target:getPosition(), shatterArea, -bonus, -math.floor(bonus * 1.15), CONST_ME_ICEATTACK)
-			SuperPromotions.procGuard = prevGuard
+	if player and target and target ~= player and SuperPromotions and SuperPromotions.detonateCrystal then
+		local stacks = SuperPromotions.detonateCrystal(player, target)
+		if stacks > 0 and SuperPromotions.safeSecondaryCombat then
+			local bDmg = math.floor((player:getMagicLevel() * (1.8 + 0.6 * stacks)) + 45)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_ICEDAMAGE, bDmg, math.floor(bDmg * 1.15), CONST_ME_CRYSTAL_SHATTER)
 		end
 	end
 	return true
 end
 borealis:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetBorealis")
 
-local shatter = Combat()
-shatter:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
-shatter:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_GIANTICE)
-shatter:setArea(createCombatArea(AREA_CIRCLE3X3))
+local innerShatter = Combat()
+innerShatter:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
+innerShatter:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_CRYSTAL_SHATTER)
+innerShatter:setArea(createCombatArea(AREA_CIRCLE3X3))
 
-function onGetFormulaShatter(player, level, maglevel)
+function onGetFormulaInner(player, level, maglevel)
 	local min = (level / 5) + (maglevel * 3.6) + 40
 	local max = (level / 5) + (maglevel * 5.4) + 70
 	return -min, -max
 end
-shatter:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaShatter")
+innerShatter:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaInner")
 
-local function runShatter(playerId, var)
+local function runInner(playerId, var)
 	local player = Player(playerId)
-	if player then
-		shatter:execute(player, var)
+	if player and not player:isRemoved() then
+		innerShatter:execute(player, var)
 	end
 end
 
@@ -65,15 +53,12 @@ function onCastSpell(creature, var)
 	if creature:getStorageValue(warPrivate_UE) > 0 then
 		return false
 	end
-	shattersFired = 0
 	if not borealis:execute(creature, var) then
-		shattersFired = 0
 		return false
 	end
-	shattersFired = 0
 	local player = creature:getPlayer()
 	if player then
-		addEvent(runShatter, 350, player:getId(), var)
+		addEvent(runInner, 300, player:getId(), var)
 	end
 	return true
 end

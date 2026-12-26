@@ -15,22 +15,23 @@ local shattersFired = 0
 
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
-	if player and target and target ~= player and shattersFired < 3 and SuperPromotions and SuperPromotions.activeMarks then
-		local tid = target:getId()
-		local m = SuperPromotions.activeMarks[tid]
-		if m and m.kind == "crystal" and m.untilTs >= os.time() then
-			SuperPromotions.activeMarks[tid] = nil
+	if player and target and target ~= player and shattersFired < 4 and SuperPromotions and SuperPromotions.detonateCrystal then
+		local stacks = SuperPromotions.detonateCrystal(player, target)
+		if stacks > 0 then
 			shattersFired = shattersFired + 1
-			local sMin = math.floor((player:getMagicLevel() * 2.2) + 40)
-			local sMax = math.floor((player:getMagicLevel() * 2.7) + 60)
+			local sMin = math.floor((player:getMagicLevel() * (1.8 + 0.6 * stacks)) + 45)
+			local sMax = math.floor((player:getMagicLevel() * (2.3 + 0.7 * stacks)) + 65)
 			if target:isPlayer() then
 				sMin = math.max(1, math.floor(sMin * 0.5))
 				sMax = math.max(1, math.floor(sMax * 0.5))
 			end
-			local prevGuard = SuperPromotions.procGuard
+			local prevProc = SuperPromotions.procGuard
+			local prevReflect = SuperPromotions.reflectGuard
 			SuperPromotions.procGuard = true
+			SuperPromotions.reflectGuard = true
 			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, target:getPosition(), shatterArea, -sMin, -sMax, CONST_ME_ICEATTACK)
-			SuperPromotions.procGuard = prevGuard
+			SuperPromotions.procGuard = prevProc
+			SuperPromotions.reflectGuard = prevReflect
 		end
 	end
 	return true
@@ -40,6 +41,10 @@ combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 function onCastSpell(creature, var)
 	shattersFired = 0
 	local ok = combat:execute(creature, var)
+	local player = creature:getPlayer()
+	if ok and player and shattersFired > 0 then
+		player:addMana(math.min(140, shattersFired * 35))
+	end
 	shattersFired = 0
 	return ok
 end

@@ -38768,7 +38768,6 @@
 		<attribute key="weaponType" value="distance" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="attack" value="5" />
-		<attribute key="HitChance" value="6" />
 		<attribute key="ammoType" value="arrow" />
 		<attribute key="range" value="6" />
 		<attribute key="imbuingSlots" value="3" />
@@ -38779,7 +38778,6 @@
 		<attribute key="weaponType" value="distance" />
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="attack" value="6" />
-		<attribute key="HitChance" value="6" />
 		<attribute key="ammoType" value="bolt" />
 		<attribute key="range" value="5" />
 		<attribute key="imbuingSlots" value="3" />
@@ -39882,7 +39880,6 @@
 		<attribute key="weaponType" value="wand" />
 		<attribute key="range" value="6" />
 		<attribute key="shootType" value="smallice" />
-		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="absorbPercentEarth" value="5" />
 		<attribute key="weight" value="3200" />
 		<attribute key="imbuingSlots" value="2" />
@@ -39892,7 +39889,6 @@
 		<attribute key="weaponType" value="wand" />
 		<attribute key="range" value="5" />
 		<attribute key="shootType" value="smallice" />
-		<attribute key="magiclevelpoints" value="3" />
 		<attribute key="absorbPercentHoly" value="8" />
 		<attribute key="weight" value="3300" />
 		<attribute key="imbuingSlots" value="2" />
@@ -40835,7 +40831,6 @@
 		<attribute key="slotType" value="two-handed" />
 		<attribute key="range" value="6" />
 		<attribute key="attack" value="5" />
-		<attribute key="HitChance" value="4" />
 		<attribute key="skillDist" value="1" />
 		<attribute key="absorbPercentEarth" value="4" />
 		<attribute key="ammoType" value="arrow" />
@@ -40913,7 +40908,6 @@
 		<attribute key="weaponType" value="wand" />
 		<attribute key="range" value="4" />
 		<attribute key="shootType" value="fire" />
-		<attribute key="magiclevelpoints" value="2" />
 		<attribute key="absorbPercentEnergy" value="10" />
 		<attribute key="weight" value="2700" />
 		<attribute key="imbuingSlots" value="2" />
@@ -43552,7 +43546,6 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="1900" />
 		<attribute key="showattributes" value="1" />
-		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37040" article="a" name="soulhexer">
 		<attribute key="weaponType" value="wand" />
@@ -43568,7 +43561,6 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2500" />
 		<attribute key="showattributes" value="1" />
-		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="37041" name="soulshanks">
 		<attribute key="armor" value="10" />
@@ -47836,7 +47828,6 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2200" />
 		<attribute key="showattributes" value="1" />
-		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39164" article="a" name="grand sanguine coil">
 		<attribute key="description" value="Enhanced Grand Sanguine weapon forged with Bakragore's essence." />
@@ -47855,7 +47846,6 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2100" />
 		<attribute key="showattributes" value="1" />
-		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39165" name="sanguine boots">
 		<attribute key="armor" value="3" />
@@ -47885,7 +47875,6 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2500" />
 		<attribute key="showattributes" value="1" />
-		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39167" article="a" name="grand sanguine rod">
 		<attribute key="description" value="Enhanced Grand Sanguine weapon forged with Bakragore's essence." />
@@ -47904,7 +47893,6 @@
 		<attribute key="imbuingSlots" value="2" />
 		<attribute key="weight" value="2400" />
 		<attribute key="showattributes" value="1" />
-		<attribute key="magicLevelPoints" value="4" />
 	</item>
 	<item id="39168" name="sanguine galoshes">
 		<attribute key="armor" value="3" />

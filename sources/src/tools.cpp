@@ -590,6 +590,27 @@ MagicEffectNames magicEffectNames = {
 	{"ragiazbonecapsule",		CONST_ME_RAGIAZ_BONECAPSULE},
 	{"criticaldagame",		CONST_ME_CRITICAL_DAMAGE},
 	{"plugingfish",		CONST_ME_PLUNGING_FISH},
+	{"solarsupernova",		CONST_ME_SOLAR_SUPERNOVA},
+	{"embervortex",			CONST_ME_EMBER_VORTEX},
+	{"voidsingularity",		CONST_ME_VOID_SINGULARITY},
+	{"gaiabloom",			CONST_ME_GAIA_BLOOM},
+	{"crystalshatter",		CONST_ME_CRYSTAL_SHATTER},
+	{"seraphdecree",		CONST_ME_SERAPH_DECREE},
+	{"ironaegis",			CONST_ME_IRON_AEGIS},
+	{"crimsonrend",			CONST_ME_CRIMSON_REND},
+	{"aurainferno",			CONST_ME_AURA_INFERNO},
+	{"auravoid",			CONST_ME_AURA_VOID},
+	{"auraterra",			CONST_ME_AURA_TERRA},
+	{"aurafrost",			CONST_ME_AURA_FROST},
+	{"auraholy",			CONST_ME_AURA_HOLY},
+	{"aurairon",			CONST_ME_AURA_IRON},
+	{"aurablood",			CONST_ME_AURA_BLOOD},
+	{"auratemplar",			CONST_ME_AURA_TEMPLAR},
+	{"blazingtether",		CONST_ME_BLAZING_TETHER},
+	{"voidrift",			CONST_ME_VOID_RIFT},
+	{"frostmirror",			CONST_ME_FROST_MIRROR},
+	{"celestialquiver",		CONST_ME_CELESTIAL_QUIVER},
+	{"bloodchains",			CONST_ME_BLOOD_CHAINS},
 };
 
 ShootTypeNames shootTypeNames = {
@@ -643,6 +664,11 @@ ShootTypeNames shootTypeNames = {
 	{"envenomedarrow",	CONST_ANI_ENVENOMEDARROW},
 	{"gloothspear",		CONST_ANI_GLOOTHSPEAR},
 	{"simplearrow",		CONST_ANI_SIMPLEARROW},
+	{"solarlance",		CONST_ANI_SOLAR_LANCE},
+	{"voidorb",		CONST_ANI_VOID_ORB},
+	{"seraphbolt",		CONST_ANI_SERAPH_BOLT},
+	{"blazingchain",	CONST_ANI_BLAZING_CHAIN},
+	{"frostlance",		CONST_ANI_FROST_LANCE},
 };
 
 CombatTypeNames combatTypeNames = {

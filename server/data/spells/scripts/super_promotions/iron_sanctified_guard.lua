@@ -5,11 +5,10 @@ combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 combat:setArea(createCombatArea(AREA_CIRCLE2X2))
 
 function onGetFormulaValues(player, skill, attack, factor)
-	local distSkill = player:getEffectiveSkillLevel(SKILL_DISTANCE)
-	local shieldSkill = player:getEffectiveSkillLevel(SKILL_SHIELD)
+	local bSkill = (SuperPromotions and SuperPromotions.getIronBastionSkill) and SuperPromotions.getIronBastionSkill(player) or player:getEffectiveSkillLevel(SKILL_DISTANCE)
 	local lvl = player:getLevel() / 4
-	local min = (distSkill * 1.40) + (shieldSkill * 1.1) + lvl + 40
-	local max = (distSkill * 1.90) + (shieldSkill * 1.5) + lvl + 70
+	local min = (bSkill * 2.90) + lvl + 65
+	local max = (bSkill * 3.80) + lvl + 100
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
@@ -24,12 +23,18 @@ end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)
+	local player = creature:getPlayer()
+	if player and SuperPromotions and SuperPromotions.pullMonstersToPlayer then
+		SuperPromotions.pullMonstersToPlayer(player, 4, 4)
+	end
 	if not combat:execute(creature, var) then
 		return false
 	end
-	local player = creature:getPlayer()
 	if player then
-		player:addMana(150)
+		player:addMana(140)
+		if SuperPromotions and SuperPromotions.addClassResource then
+			SuperPromotions.addClassResource(player, "bastion", 1, 4, 15000, "Carga de Bastião", "charge")
+		end
 	end
 	return true
 end
