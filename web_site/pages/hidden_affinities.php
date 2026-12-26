@@ -140,7 +140,7 @@ if($luaRaw)
 				);
 				continue;
 			}
-			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-8])\]\s*=\s*\{/', $line, $mVoc))
+			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-9])\]\s*=\s*\{/', $line, $mVoc))
 			{
 				$vocId = (int)$mVoc[1];
 				if(isset($superClasses[$vocId]))

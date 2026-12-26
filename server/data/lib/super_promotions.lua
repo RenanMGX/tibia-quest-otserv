@@ -2026,7 +2026,7 @@ SuperPromotions.CLASS_PASSIVES = {
 	[19] = { energyPct = 8, critChance = 4, manaRegen = 25, highManaDmgPct = 5 }   -- Tempest Sorcerer
 }
 
--- Tabela modular de Afinidade Oculta (320 itens equipaveis, 448 pares, 56 poderes por Super Classe).
+-- Tabela modular de Afinidade Oculta (itens equipaveis <= Lv300, 100% obtiveis in-game).
 -- Cada poder respeita o tema da classe (elemento, estilo e papel); descricoes geradas a partir de stats/mechanics.
 SuperPromotions.AFFINITY_ITEMS = {
 	-- === WANDS & RODS ===
@@ -2398,6 +2398,30 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "charge", id = "i7410_v14_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_slow", baseDmg = 86, scaleStat = "ml", scaleMult = 1.5, slowPct = 30, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICETORNADO }
 			}
+		}
+	},
+	[36363] = { -- Lion Wand
+		[19] = {
+			power = "Cetro do Leão Voltaico",
+			desc = "[Passivo] +3 ML, +6% Dano Energia, +4% Chance Crítica | [Ao acertar Energia/Físico: 15% chance] Arco em até 2 monstros por 95 Energia (Recarga: 1.6s)",
+			stats = { ml = 3, energyPct = 6, critChance = 4, chainShockChance = 15, chainShockDmg = 95 }
+		}
+	},
+	[2453] = { -- Arcane Staff
+		[19] = {
+			power = "Cajado Arcano da Tormenta",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +10 Velocidade | [Ao acertar: 22% chance] Ricochete de 38% do golpe em até 2 monstros (máx. 310; Recarga: 1.7s)",
+			stats = { ml = 2, energyPct = 5, speed = 10 },
+			mechanics = {
+				{ kind = "ricochet", id = "i2453_v19_ric", chance = 22, pctOfHit = 0.38, maxDmg = 310, radius = 2, maxTargets = 2, icdMs = 1700, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY }
+			}
+		}
+	},
+	[2184] = { -- Crystal Wand
+		[19] = {
+			power = "Varinha de Cristal Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +120 Mana Máx. | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, energyPct = 5, maxMana = 120, highManaDmgPct = 6 }
 		}
 	},
 	-- === ARMAS MELEE ===
@@ -3608,6 +3632,43 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, icePct = 5, lowHpDefPct = 7, iceResPct = 8 }
 		}
 	},
+	[36364] = { -- Lion Spellbook
+		[19] = {
+			power = "Grimório do Leão Carregado",
+			desc = "[Passivo] +3 ML, +5% Dano Energia, -3% Dano Recebido | [Ao atacar com Mana <=75%] Restaura +68 Mana (Recarga: 2.3s)",
+			stats = { ml = 3, energyPct = 5, reductionPct = 3 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i36364_v19_mrf", trigger = "attack", maxManaBelowPct = 75, refundMana = 68, icdMs = 2300, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[8900] = { -- Spellbook of Enlightenment
+		[19] = {
+			power = "Tomo do Clarão Arcano",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +15 Mana/s | [Ao atacar com Mana <=60%] Restaura +44 Mana (Recarga: 2.4s)",
+			stats = { ml = 1, energyPct = 4, manaRegen = 15 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i8900_v19_mrf", trigger = "attack", maxManaBelowPct = 60, refundMana = 44, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[8901] = { -- Spellbook of Warding
+		[19] = {
+			power = "Tomo da Salvaguarda Estática",
+			desc = "[Passivo] +2 ML, +4% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] -8% Dano Recebido",
+			stats = { ml = 2, energyPct = 4, reductionPct = 3, manaShieldEffPct = 8 }
+		}
+	},
+	[8903] = { -- Spellbook of Lost Souls
+		[19] = {
+			power = "Tomo das Almas Tempestuosas",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +110 Mana Máx. | [Ao acertar: 20% chance] Eco após 160ms de 25% do golpe em Energia (máx. 280; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 5, maxMana = 110 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i8903_v19_echo", chance = 20, pctOfHit = 0.25, maxDmg = 280, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
 	-- === ELMOS ===
 	[9778] = { -- Yalahari Mask
 		[11] = {
@@ -3690,6 +3751,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 2, deathPct = 5 },
 			mechanics = {
 				{ kind = "mana_shield_absorb", id = "i18398_v12_msa", convertBarrierPct = 6, icdMs = 3000, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[19] = {
+			power = "Capuz da Tempestade",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar] Marca Voltaica (+8% dano Energia no alvo, dura 4s; Recarga: 3.5s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "i18398_v19_mrk", markKind = "volt", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_ENERGYHIT }
 			}
 		}
 	},
@@ -3906,6 +3975,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Coroa Venenosa",
 			desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao acertar Terra/Físico: 15% chance] Veneno de 80/s por 3s (50% PvP; Recarga: 1.6s)",
 			stats = { ml = 2, earthPct = 5, poisonChance = 15, poisonDmg = 80 }
+		},
+		[19] = {
+			power = "Coroa da Tormenta",
+			desc = "[Passivo] +2 ML, +3% Chance Crítica, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4); na 4ª restaura +5% Mana Máx. (Recarga: 4.5s)",
+			stats = { ml = 2, critChance = 3, energyPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i12630_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "mana_surge", manaPct = 5, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[7900] = { -- Magma Monocle
@@ -3939,6 +4016,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Quepe Criogênico",
 			desc = "[Passivo] +2 ML, +26 Mana/s, +4% Dano Gelo",
 			stats = { ml = 2, manaRegen = 26, icePct = 4 }
+		},
+		[19] = {
+			power = "Quepe Tempestuoso",
+			desc = "[Passivo] +2 ML, +26 Mana/s, +5% Dano Energia",
+			stats = { ml = 2, manaRegen = 26, energyPct = 5 }
 		}
 	},
 	[11368] = { -- Jade Hat
@@ -3979,6 +4061,16 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Gorro Ártico",
 			desc = "[Passivo] +1 ML, +6% Dano Gelo, +11% Res. Gelo",
 			stats = { ml = 1, icePct = 6, iceResPct = 11 }
+		}
+	},
+	[7901] = { -- Lightning Headband
+		[19] = {
+			power = "Diadema do Relâmpago",
+			desc = "[Passivo] +1 ML, +5% Dano Energia, +9% Res. Energia | [Ao acertar] Marca Voltaica (+7% dano Energia, 4s; Recarga: 3.5s)",
+			stats = { ml = 1, energyPct = 5, energyResPct = 9 },
+			mechanics = {
+				{ kind = "elemental_mark", id = "i7901_v19_mrk", markKind = "volt", bonusPct = 7, durationSec = 4, icdMs = 3500, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	-- === ARMADURAS ===
@@ -4322,6 +4414,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Capa do Lorde Sombrio",
 			desc = "[Passivo] +2 ML, +6% Dano Death | [Ao acertar Death/Energia/Físico: 14% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
 			stats = { ml = 2, deathPct = 6, curseChance = 14, curseDmg = 70 }
+		},
+		[19] = {
+			power = "Capa do Lorde da Tempestade",
+			desc = "[Passivo] +2 ML, +6% Dano Energia | [Ao acertar Energia/Físico: 14% chance] Arco em até 2 monstros por 75 Energia (Recarga: 1.6s)",
+			stats = { ml = 2, energyPct = 6, chainShockChance = 14, chainShockDmg = 75 }
 		}
 	},
 	[8878] = { -- Crystalline Armor
@@ -4417,6 +4514,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Manto de Zao",
 			desc = "[Passivo] +2 ML, +14 Velocidade, +5% Dano Fogo",
 			stats = { ml = 2, speed = 14, firePct = 5 }
+		},
+		[19] = {
+			power = "Veste Trovejante de Zao",
+			desc = "[Passivo] +2 ML, +14 Velocidade, +5% Dano Energia",
+			stats = { ml = 2, speed = 14, energyPct = 5 }
 		}
 	},
 	[21725] = { -- Furious Frock
@@ -4507,6 +4609,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "dodge_react", id = "i18400_v14_ddg", counterDmg = 67, scaleStat = "ml", scaleMult = 1, icdMs = 2000, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_SMALLICE }
 			}
+		},
+		[19] = {
+			power = "Grevas Voltaicas",
+			desc = "[Passivo] +1 ML, +5% Dano Energia | [Sob Utamo Vita] -9% Dano Recebido",
+			stats = { ml = 1, energyPct = 5, manaShieldEffPct = 9 }
 		}
 	},
 	[2504] = { -- Dwarven Legs
@@ -4570,6 +4677,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { speed = 14, dodgePct = 2 },
 			mechanics = {
 				{ kind = "dodge_react", id = "i15490_v15_ddg", manaGainPct = 7, hasteSpeed = 22, hasteMs = 7500, icdMs = 2200 }
+			}
+		},
+		[19] = {
+			power = "Passada Relâmpago",
+			desc = "[Passivo] +16 Velocidade, +5% Dano Energia, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2.2s)",
+			stats = { speed = 16, energyPct = 5, dodgePct = 3 },
+			mechanics = {
+				{ kind = "dodge_react", id = "i15490_v19_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2200 }
 			}
 		}
 	},
@@ -4699,11 +4814,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "barrier", id = "i18406_v16_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 12, icdMs = 7000, effect = CONST_ME_MAGIC_BLUE }
 			}
-		},
-		[19] = {
-			power = "Botas Prismáticas Carregadas",
-			desc = "[Passivo] +1 ML, +15 Velocidade, -3% Dano Recebido, +4% Dano Energia",
-			stats = { ml = 1, speed = 15, reductionPct = 3, energyPct = 4 }
 		}
 	},
 	[15410] = { -- Depth Calcei
@@ -4817,6 +4927,13 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, speed = 14, energyPct = 4, manaRegen = 12 }
 		}
 	},
+	[7893] = { -- Lightning Boots
+		[19] = {
+			power = "Botas do Relâmpago",
+			desc = "[Passivo] +1 ML, +15 Velocidade, +5% Dano Energia, +8% Res. Energia",
+			stats = { ml = 1, speed = 15, energyPct = 5, energyResPct = 8 }
+		}
+	},
 	-- === ANEIS ===
 	[2123] = { -- Ring of the Sky
 		[11] = {
@@ -4872,6 +4989,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "echo_strike", id = "i2169_v15_echo", chance = 20, pctOfHit = 0.34, maxDmg = 409, delayMs = 160, icdMs = 2300, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
 			}
+		},
+		[19] = {
+			power = "Anel do Clarão Temporal",
+			desc = "[Passivo] +16 Velocidade, +5% Dano Energia, +3% Esquiva (Recarga global 1.2s) | [Ao acertar: 20% chance] Eco após 160ms de 31% do golpe em Energia (máx. 350; 50% PvP; Recarga: 2.3s)",
+			stats = { speed = 16, energyPct = 5, dodgePct = 3 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i2169_v19_echo", chance = 20, pctOfHit = 0.31, maxDmg = 350, delayMs = 160, icdMs = 2300, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[18408] = { -- Prismatic Ring
@@ -4896,11 +5021,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sinete do Baluarte Azul",
 			desc = "[Passivo] +2 Distance, +16 Mana/s, -3% Dano Recebido",
 			stats = { distance = 2, manaRegen = 16, reductionPct = 3 }
-		},
-		[19] = {
-			power = "Anel de Plasma Azul Voltaico",
-			desc = "[Passivo] +2 ML, +3% Chance Crítica, +5% Dano Energia | [Mana >=70%] +6% Dano",
-			stats = { ml = 2, critChance = 3, energyPct = 5, highManaDmgPct = 6 }
 		}
 	},
 	[26187] = { -- Ring of Green Plasma
@@ -4911,6 +5031,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			mechanics = {
 				{ kind = "ally_pulse", id = "i26187_v13_pls", trigger = "hit", healBase = 180, scaleStat = "ml", scaleMult = 1.3, soloFactor = 0.5, radius = 4, icdMs = 4500, effect = CONST_ME_MAGIC_GREEN }
 			}
+		},
+		[19] = {
+			power = "Anel de Plasma Esmeralda Voltaico",
+			desc = "[Passivo] +2 ML, +3% Chance Crítica, +5% Dano Energia | [Mana >=70%] +6% Dano",
+			stats = { ml = 2, critChance = 3, energyPct = 5, highManaDmgPct = 6 }
 		}
 	},
 	[26189] = { -- Ring of Red Plasma
@@ -5053,11 +5178,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Colar do Bastião",
 			desc = "[Passivo] +2 Distance, +200 Max HP, +10% Cura/Mana de Poções | [Ao usar poção] Barreira de 6% Max HP fora de PZ (máx. 750, dura 4.5s) (Recarga: 8s)",
 			stats = { distance = 2, maxHp = 200, potionAmpPct = 10, potionBarrierPct = 6 }
-		},
-		[19] = {
-			power = "Colar de Plasma Azul Voltaico",
-			desc = "[Passivo] +2 ML, +6% Dano Crítico, +5% Dano Energia, -3% Dano Recebido",
-			stats = { ml = 2, critDamage = 6, energyPct = 5, reductionPct = 3 }
 		}
 	},
 	[26199] = { -- Collar of Green Plasma
@@ -5070,6 +5190,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Colar Boreal",
 			desc = "[Passivo] +2 ML, +10% Cura/Mana de Poções, +5% Dano Gelo | [Ao usar poção] +137 Mana (Recarga: 8s)",
 			stats = { ml = 2, potionAmpPct = 10, icePct = 5, potionExtraMana = 137 }
+		},
+		[19] = {
+			power = "Colar de Plasma Voltaico",
+			desc = "[Passivo] +2 ML, +6% Dano Crítico, +5% Dano Energia, +10% Cura/Mana de Poções | [Ao usar poção] +135 Mana (Recarga: 8s)",
+			stats = { ml = 2, critDamage = 6, energyPct = 5, potionAmpPct = 10, potionExtraMana = 135 }
 		}
 	},
 	[10221] = { -- Shockwave Amulet
@@ -5158,6 +5283,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Talismã Sentinela",
 			desc = "[Passivo] +7% Cura/Mana de Poções, -3% Dano Recebido | [HP <=45%] -6% Dano Recebido | [Ao usar poção] Barreira de 4% Max HP fora de PZ (máx. 750, dura 4.5s) (Recarga: 8s)",
 			stats = { potionAmpPct = 7, reductionPct = 3, lowHpDefPct = 6, potionBarrierPct = 4 }
+		},
+		[19] = {
+			power = "Talismã Prismático Voltaico",
+			desc = "[Passivo] +1 ML, +10 Velocidade, -3% Dano Recebido, +8% Res. Energia | [Ao esquivar] Barreira de 5% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
+			stats = { ml = 1, speed = 10, reductionPct = 3, energyResPct = 8 },
+			mechanics = {
+				{ kind = "barrier", id = "i18407_v19_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 5, icdMs = 7000, effect = CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[10219] = { -- Sacred Tree Amulet
@@ -5344,6 +5477,13 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, firePct = 6, energyResPct = 11 }
 		}
 	},
+	[7889] = { -- Lightning Pendant
+		[19] = {
+			power = "Pingente do Relâmpago",
+			desc = "[Passivo] +1 ML, +6% Dano Energia, +11% Res. Energia | [Ao acertar Energia/Físico: 12% chance] Arco em até 2 monstros por 70 Energia (Recarga: 1.6s)",
+			stats = { ml = 1, energyPct = 6, energyResPct = 11, chainShockChance = 12, chainShockDmg = 70 }
+		}
+	},
 	-- === MOCHILAS ===
 	[10521] = { -- Moon Backpack
 		[12] = {
@@ -5360,6 +5500,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Bolsa do Plenilúnio",
 			desc = "[Passivo] +20 Mana/s, -31% Peso na Backpack | [Cap livre >=500 oz] +18 Velocidade",
 			stats = { manaRegen = 20, bagWeightReductionPct = 31, capSpeedThreshold = 500, capSpeedBonus = 18 }
+		},
+		[19] = {
+			power = "Mochila do Relâmpago Lunar",
+			desc = "[Passivo] +24 Mana/s, -30% Peso na Backpack | [Ao abater monstro] +160 Mana (Recarga: 1.5s) | [Ao abater monstro: 30% chance] +1 Soul (Recarga: 12s)",
+			stats = { manaRegen = 24, bagWeightReductionPct = 30, killHealMana = 160, killSoulChance = 30 }
 		}
 	},
 	[2365] = { -- Backpack of Holding
@@ -5372,6 +5517,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Bolsa de Provisões",
 			desc = "[Passivo] -26% Peso na Backpack, +10% Cura/Mana de Poções | [Ao usar poção] +190 HP, limpa 1 debuff (DoT/Slow) (Recarga: 8s)",
 			stats = { bagWeightReductionPct = 26, potionAmpPct = 10, potionExtraHp = 190, potionCleanse = true }
+		},
+		[19] = {
+			power = "Mochila Dimensional Voltaica",
+			desc = "[Passivo] +200 Max Mana, -38% Peso na Backpack, +10% Cura/Mana de Poções | [Ao usar poção] +18 Velocidade (10.5s) (Recarga: 8s)",
+			stats = { maxMana = 200, bagWeightReductionPct = 38, potionAmpPct = 10, potionSpeed = 18 }
 		}
 	},
 	[10518] = { -- Demon Backpack
@@ -5396,11 +5546,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Alforje Cinético",
 			desc = "[Passivo] +6 Velocidade, -23% Peso na Backpack | [Cap livre >=700 oz] +11 Velocidade e +2% Esquiva",
 			stats = { speed = 6, bagWeightReductionPct = 23, capSpeedThreshold = 700, capSpeedBonus = 11, capDodgeBonus = 2 }
-		},
-		[19] = {
-			power = "Mochila Energética Voltaica",
-			desc = "[Passivo] +1 ML, +4% Dano Energia, +18% Redução Peso | [Ao usar Poção (Recarga 8s)] +90 Mana e +12 Vel. (10.5s)",
-			stats = { ml = 1, energyPct = 4, bagWeightReductionPct = 18, potionExtraMana = 90, potionSpeed = 12 }
 		}
 	},
 	[18393] = { -- Mushroom Backpack
@@ -5446,6 +5591,11 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Cofre de Gemas",
 			desc = "[Passivo] +210 Max Mana, -27% Peso na Backpack, +12% Cura/Mana de Poções",
 			stats = { maxMana = 210, bagWeightReductionPct = 27, potionAmpPct = 12 }
+		},
+		[19] = {
+			power = "Mochila Cravejada da Tormenta",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, -35% Peso na Backpack | [Ao usar poção] +180 Mana (Recarga: 8s)",
+			stats = { ml = 1, energyPct = 4, bagWeightReductionPct = 35, potionExtraMana = 180 }
 		}
 	},
 	[11243] = { -- Dragon Backpack
@@ -5936,6 +6086,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Calças da Aurora Verdejante",
 			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
 			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
+		},
+		[19] = {
+			power = "Calças da Aurora Voltaica",
+			desc = "[Passivo] +2 ML, +6% Dano Energia | [Ao acertar: 20% chance] Eco após 160ms de 34% do golpe em Energia (máx. 390; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 6 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i38323_v19_echo", chance = 20, pctOfHit = 0.34, maxDmg = 390, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
 		}
 	},
 	[37408] = { -- Eldritch Wand
@@ -6025,14 +6183,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Calções Eldritch Glacial",
 			desc = "[Passivo] +1 ML, +3% Dano Gelo, +150 Mana Máx.",
 			stats = { ml = 1, icePct = 3, maxMana = 150 }
-		},
-		[19] = {
-			power = "Calças Eldritch Tempestuosas",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] Ao sofrer golpe restaura +52 Mana (Recarga: 2.5s)",
-			stats = { ml = 2, energyPct = 5, reductionPct = 3 },
-			mechanics = {
-				{ kind = "mana_shield_absorb", id = "i37407_v19_msa", manaRestore = 52, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
-			}
 		}
 	},
 	[37403] = { -- Eldritch Cuirass
@@ -6260,14 +6410,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Capuz da Naja Glacial",
 			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
 			stats = { ml = 1, icePct = 4, manaRegen = 20 }
-		},
-		[19] = {
-			power = "Capuz Cobra Relâmpago",
-			desc = "[Passivo] +3 ML, +3% Chance Crítica, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4); na 4ª restaura +5% Mana Máx. (Recarga: 4.5s)",
-			stats = { ml = 3, critChance = 3, energyPct = 5 },
-			mechanics = {
-				{ kind = "charge", id = "i36454_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "mana_surge", manaPct = 5, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
-			}
 		}
 	},
 	[36136] = { -- Cobra Amulet
@@ -6353,11 +6495,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sarong da Meia-Noite Glacial",
 			desc = "[Passivo] +1 ML, +3% Dano Gelo, +20 Mana/s",
 			stats = { ml = 1, icePct = 3, manaRegen = 20 }
-		},
-		[19] = {
-			power = "Sarongue da Meia-Noite Voltaica",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, +140 Mana Máx. | [Distância >=4] +6% Dano",
-			stats = { ml = 2, energyPct = 5, maxMana = 140, sniperPct = 6 }
 		}
 	},
 	[38315] = { -- Frostflower Boots
@@ -6384,102 +6521,14 @@ SuperPromotions.AFFINITY_ITEMS = {
 			power = "Sherwani do Fogo da Aurora",
 			desc = "[Passivo] +1 ML, +4% Dano Fogo, +150 Mana Máx.",
 			stats = { ml = 1, firePct = 4, maxMana = 150 }
-		}
-	},
-	-- === RELIQUIAS EXCLUSIVAS DA TEMPESTADE (NIVEL <= 300) ===
-	[36363] = { -- Lion Wand
+		},
 		[19] = {
-			power = "Cetro do Leão Voltaico",
-			desc = "[Passivo] +3 ML, +6% Dano Energia, +4% Chance Crítica | [Ao acertar Energia/Físico: 15% chance] Arco em até 2 monstros por 95 Energia (Recarga: 1.6s)",
-			stats = { ml = 3, energyPct = 6, critChance = 4, chainShockChance = 15, chainShockDmg = 95 }
-		}
-	},
-	[36364] = { -- Lion Spellbook
-		[19] = {
-			power = "Grimório do Leão Carregado",
-			desc = "[Passivo] +3 ML, +5% Dano Energia, -3% Dano Recebido | [Ao atacar com Mana <=75%] Restaura +68 Mana (Recarga: 2.3s)",
-			stats = { ml = 3, energyPct = 5, reductionPct = 3 },
+			power = "Manto da Aurora Voltaica",
+			desc = "[Passivo] +3 ML, +6% Dano Energia, +150 Mana Máx. | [Alvos sob Marca Voltaica] +22% do golpe + 45 em Energia (50% PvP; Recarga: 1.8s)",
+			stats = { ml = 3, energyPct = 6, maxMana = 150 },
 			mechanics = {
-				{ kind = "mana_refund", id = "i36364_v19_mrf", trigger = "attack", maxManaBelowPct = 75, refundMana = 68, icdMs = 2300, effect = CONST_ME_ENERGYHIT }
+				{ kind = "cond_exploit", id = "i38321_v19_exp", requires = "volt", pctOfHit = 0.22, baseBonus = 45, maxDmg = 390, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, icdMs = 1800 }
 			}
-		}
-	},
-	[34061] = { -- Dream Shroud
-		[19] = {
-			power = "Mortalha dos Sonhos Elétricos",
-			desc = "[Passivo] +3 ML, +6% Dano Energia, +9% Res. Energia | [Alvos sob Marca Voltaica] +24% do golpe + 45 em Energia (50% PvP; Recarga: 1.8s)",
-			stats = { ml = 3, energyPct = 6, energyResPct = 9 },
-			mechanics = {
-				{ kind = "cond_exploit", id = "i34061_v19_exp", requires = "volt", pctOfHit = 0.24, baseBonus = 45, maxDmg = 390, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, icdMs = 1800 }
-			}
-		}
-	},
-	[7901] = { -- Lightning Headband
-		[19] = {
-			power = "Diadema do Relâmpago",
-			desc = "[Passivo] +1 ML, +5% Dano Energia, +9% Res. Energia | [Ao acertar] Marca Voltaica (+7% dano Energia, 4s; Recarga: 3.5s)",
-			stats = { ml = 1, energyPct = 5, energyResPct = 9 },
-			mechanics = {
-				{ kind = "elemental_mark", id = "i7901_v19_mrk", markKind = "volt", bonusPct = 7, durationSec = 4, icdMs = 3500, effect = CONST_ME_ENERGYHIT }
-			}
-		}
-	},
-	[7893] = { -- Lightning Boots
-		[19] = {
-			power = "Botas do Relâmpago",
-			desc = "[Passivo] +1 ML, +15 Velocidade, +5% Dano Energia, +8% Res. Energia",
-			stats = { ml = 1, speed = 15, energyPct = 5, energyResPct = 8 }
-		}
-	},
-	[7889] = { -- Lightning Pendant
-		[19] = {
-			power = "Pingente do Relâmpago",
-			desc = "[Passivo] +1 ML, +6% Dano Energia, +11% Res. Energia | [Ao acertar Energia/Físico: 12% chance] Arco em até 2 monstros por 70 Energia (Recarga: 1.6s)",
-			stats = { ml = 1, energyPct = 6, energyResPct = 11, chainShockChance = 12, chainShockDmg = 70 }
-		}
-	},
-	[8900] = { -- Spellbook of Enlightenment
-		[19] = {
-			power = "Tomo do Clarão Arcano",
-			desc = "[Passivo] +1 ML, +4% Dano Energia, +15 Mana/s | [Ao atacar com Mana <=60%] Restaura +44 Mana (Recarga: 2.4s)",
-			stats = { ml = 1, energyPct = 4, manaRegen = 15 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i8900_v19_mrf", trigger = "attack", maxManaBelowPct = 60, refundMana = 44, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
-			}
-		}
-	},
-	[8901] = { -- Spellbook of Warding
-		[19] = {
-			power = "Tomo da Salvaguarda Estática",
-			desc = "[Passivo] +2 ML, +4% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] -8% Dano Recebido",
-			stats = { ml = 2, energyPct = 4, reductionPct = 3, manaShieldEffPct = 8 }
-		}
-	},
-	[8903] = { -- Spellbook of Lost Souls
-		[19] = {
-			power = "Tomo das Almas Tempestuosas",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, +110 Mana Máx. | [Ao acertar: 20% chance] Eco após 160ms de 25% do golpe em Energia (máx. 280; 50% PvP; Recarga: 2.4s)",
-			stats = { ml = 2, energyPct = 5, maxMana = 110 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i8903_v19_echo", chance = 20, pctOfHit = 0.25, maxDmg = 280, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
-			}
-		}
-	},
-	[2453] = { -- Arcane Staff
-		[19] = {
-			power = "Cajado Arcano da Tormenta",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, +10 Velocidade | [Ao acertar: 22% chance] Ricochete de 38% do golpe em até 2 monstros (máx. 310; Recarga: 1.7s)",
-			stats = { ml = 2, energyPct = 5, speed = 10 },
-			mechanics = {
-				{ kind = "ricochet", id = "i2453_v19_ric", chance = 22, pctOfHit = 0.38, maxDmg = 310, radius = 2, maxTargets = 2, icdMs = 1700, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_VOLT_BOLT or CONST_ANI_ENERGY }
-			}
-		}
-	},
-	[2184] = { -- Crystal Wand
-		[19] = {
-			power = "Varinha de Cristal Voltaica",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, +120 Mana Máx. | [Mana >=70%] +6% Dano",
-			stats = { ml = 2, energyPct = 5, maxMana = 120, highManaDmgPct = 6 }
 		}
 	},
 	[21699] = { -- Trapped Lightning
