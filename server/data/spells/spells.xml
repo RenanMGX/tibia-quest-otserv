@@ -29,19 +29,19 @@
 		<vocation name="Frost Druid" showInDescription="0" />
 	</instant>
 	<!-- under construction -->
-	<conjure group="support" spellid="176" name="Conjure Diamond Arrow" words="exevo gran con hur" lvl="150" mana="1000" soul="0" prem="1" conjureId="29057" conjureCount="100" exhaustion="600000" groupcooldown="2000" needlearn="0" function="conjureItem">
+	<conjure group="support" spellid="176" name="Conjure Diamond Arrow" words="exevo gran con hur" lvl="150" mana="1000" soul="0" prem="1" conjureId="29057" conjureCount="100" exhaustion="120000" groupcooldown="2000" needlearn="0" function="conjureItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 	</conjure>
-	<conjure group="support" spellid="192" name="Conjure Spectral Bolt" words="exevo gran con vis" lvl="150" mana="1000" soul="0" prem="1" conjureId="29058" conjureCount="100" exhaustion="600000" groupcooldown="2000" needlearn="0" function="conjureItem">
+	<conjure group="support" spellid="192" name="Conjure Spectral Bolt" words="exevo gran con vis" lvl="150" mana="1000" soul="0" prem="1" conjureId="29058" conjureCount="100" exhaustion="120000" groupcooldown="2000" needlearn="0" function="conjureItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 	</conjure>
-	<conjure group="support" spellid="191" name="Conjure Royal Star" words="exevo gran con grav" lvl="150" mana="1000" soul="0" prem="1" conjureId="29059" conjureCount="30" exhaustion="600000" groupcooldown="2000" needlearn="0" function="conjureItem">
+	<conjure group="support" spellid="191" name="Conjure Royal Star" words="exevo gran con grav" lvl="150" mana="1000" soul="0" prem="1" conjureId="29059" conjureCount="30" exhaustion="120000" groupcooldown="2000" needlearn="0" function="conjureItem">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 		<vocation name="Holy Paladin" showInDescription="0" />
@@ -55,157 +55,221 @@
 	</conjure>
 	<!-- end of under construction -->
 
-	<!-- Super Promotions Exclusive Spells (48 Reformuladas) -->
+	<!-- Classic Missing Client-Synced Spells -->
+	<instant group="attack" spellid="163" name="Great Fire Wave" words="exevo gran flam hur" lvl="38" mana="120" prem="1" direction="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="attack/great fire wave.lua">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</instant>
+	<instant group="healing" spellid="161" name="Fair Wound Cleansing" words="exura med ico" lvl="300" mana="90" prem="1" selftarget="1" aggressive="0" exhaustion="1000" groupcooldown="1000" needlearn="0" script="healing/fair wound cleansing.lua">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</instant>
+	<instant group="healing" spellid="162" name="Restoration" words="exura max vita" lvl="300" mana="260" prem="1" selftarget="1" aggressive="0" exhaustion="6000" groupcooldown="1000" needlearn="0" script="healing/restoration.lua">
+		<vocation name="Sorcerer" />
+		<vocation name="Druid" />
+		<vocation name="Master Sorcerer" />
+		<vocation name="Elder Druid" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</instant>
+	<instant group="healing" spellid="164" name="Nature's Embrace" words="exura gran sio" lvl="300" mana="400" prem="1" aggressive="0" params="1" exhaustion="60000" groupcooldown="1000" needlearn="0" script="healing/natures embrace.lua">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="165" name="Chivalrous Challenge" words="exeta amp res" lvl="150" mana="80" prem="1" aggressive="0" exhaustion="2000" groupcooldown="2000" needlearn="0" script="support/chivalrous challenge.lua">
+		<vocation name="Elite Knight" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="168" name="Divine Dazzle" words="exana amp res" lvl="250" mana="80" prem="1" aggressive="0" exhaustion="16000" groupcooldown="2000" needlearn="0" script="support/divine dazzle.lua">
+		<vocation name="Royal Paladin" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="175" name="Expose Weakness" words="exori moe" lvl="275" mana="400" prem="1" selftarget="1" exhaustion="12000" groupcooldown="2000" needlearn="0" script="attack/expose weakness.lua">
+		<vocation name="Master Sorcerer" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="179" name="Sap Strenght" words="exori kor" lvl="175" mana="300" prem="1" selftarget="1" exhaustion="12000" groupcooldown="2000" needlearn="0" script="attack/sap strength.lua">
+		<vocation name="Master Sorcerer" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+	</instant>
+	<!-- Super Promotions Exclusive Spells (53 Assimetricas Balanceadas: IDs 198..250) -->
 	<!-- Inferno Sorcerer (11) -->
-	<instant group="attack" spellid="198" name="Ignis Lance" words="exevo ignis" lvl="400" mana="220" prem="1" direction="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_ignis_lance.lua">
+	<instant group="attack" spellid="198" name="Ignis Lance" words="exevo ignis" lvl="400" mana="210" prem="1" direction="1" cooldown="4000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_ignis_lance.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="199" name="Infernal Cataclysm" words="exevo max flam" lvl="430" mana="780" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cataclysm.lua">
+	<instant group="attack" spellid="199" name="Blazing Tether" words="exori gran ignis" lvl="420" mana="280" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="6000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_blazing_tether.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="support" spellid="200" name="Solar Overdrive" words="utamo gran flam" lvl="470" mana="420" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_solar_overdrive.lua">
+	<instant group="attack" spellid="200" name="Infernal Cataclysm" words="exevo max flam" lvl="440" mana="720" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cataclysm.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="201" name="Cinder Meteor" words="exevo meteor flam" lvl="515" mana="720" soul="4" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cinder_meteor.lua">
+	<instant group="support" spellid="201" name="Solar Overdrive" words="utamo gran flam" lvl="470" mana="400" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_solar_overdrive.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="202" name="Thermal Rupture" words="exori detonate flam" lvl="560" mana="540" soul="4" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_thermal_rupture.lua">
+	<instant group="attack" spellid="202" name="Cinder Meteor" words="exevo meteor flam" lvl="515" mana="680" soul="3" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_cinder_meteor.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="203" name="Supernova Apocalypse" words="exevo ultimas flam" lvl="610" mana="1350" soul="10" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_supernova_apocalypse.lua">
+	<instant group="attack" spellid="203" name="Thermal Rupture" words="exori detonate flam" lvl="560" mana="500" soul="3" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_thermal_rupture.lua">
+		<vocation name="Inferno Sorcerer" />
+	</instant>
+	<instant group="attack" spellid="204" name="Supernova Apocalypse" words="exevo ultimas flam" lvl="610" mana="1260" soul="8" prem="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/inferno_supernova_apocalypse.lua">
 		<vocation name="Inferno Sorcerer" />
 	</instant>
 	<!-- Void Sorcerer (12) -->
-	<instant group="attack" spellid="204" name="Rift Bolt" words="exori umbra" lvl="400" mana="210" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/void_rift_bolt.lua">
+	<instant group="attack" spellid="205" name="Rift Bolt" words="exori umbra" lvl="400" mana="195" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="4000" groupcooldown="2000" needlearn="0" script="super_promotions/void_rift_bolt.lua">
 		<vocation name="Void Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="205" name="Abyssal Singularity" words="exevo max mort" lvl="430" mana="760" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/void_abyssal_singularity.lua">
+	<instant group="support" spellid="206" name="Void Step" words="utani umbra" lvl="420" mana="260" prem="1" aggressive="0" selftarget="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/void_step.lua">
 		<vocation name="Void Sorcerer" />
 	</instant>
-	<instant group="support" spellid="206" name="Aegis of the Void" words="utamo gran vita" lvl="470" mana="450" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/void_aegis_of_void.lua">
+	<instant group="attack" spellid="207" name="Abyssal Singularity" words="exevo max mort" lvl="445" mana="700" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/void_abyssal_singularity.lua">
 		<vocation name="Void Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="207" name="Entropic Collapse" words="exevo umbra lux" lvl="515" mana="460" soul="3" prem="1" direction="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/void_entropic_collapse.lua">
+	<instant group="support" spellid="208" name="Aegis of the Void" words="utamo gran vita" lvl="475" mana="420" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/void_aegis_of_void.lua">
 		<vocation name="Void Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="208" name="Soul Devourer" words="exevo drain mort" lvl="560" mana="780" soul="5" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="18000" groupcooldown="2000" needlearn="0" script="super_promotions/void_soul_devourer.lua">
+	<instant group="attack" spellid="209" name="Entropic Collapse" words="exevo umbra lux" lvl="515" mana="440" soul="3" prem="1" direction="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/void_entropic_collapse.lua">
 		<vocation name="Void Sorcerer" />
 	</instant>
-	<instant group="attack" spellid="209" name="Cosmic Eclipse" words="exevo ultimas mort" lvl="610" mana="1320" soul="10" prem="1" selftarget="1" cooldown="36000" groupcooldown="2000" needlearn="0" script="super_promotions/void_cosmic_eclipse.lua">
+	<instant group="attack" spellid="210" name="Soul Devourer" words="exevo drain mort" lvl="560" mana="740" soul="4" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/void_soul_devourer.lua">
+		<vocation name="Void Sorcerer" />
+	</instant>
+	<instant group="attack" spellid="211" name="Cosmic Eclipse" words="exevo ultimas mort" lvl="610" mana="1260" soul="8" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/void_cosmic_eclipse.lua">
 		<vocation name="Void Sorcerer" />
 	</instant>
 	<!-- Terra Druid (13) -->
-	<instant group="attack" spellid="210" name="Thorn Pierce" words="exori silva" lvl="400" mana="200" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_thorn_pierce.lua">
+	<instant group="attack" spellid="212" name="Thorn Pierce" words="exori silva" lvl="400" mana="190" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="4000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_thorn_pierce.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="healing" spellid="211" name="Sanctuary Bloom" words="exura max sio" lvl="425" mana="600" prem="1" aggressive="0" selftarget="1" cooldown="12000" groupcooldown="1000" needlearn="0" script="super_promotions/terra_sanctuary_bloom.lua">
+	<instant group="healing" spellid="213" name="Sanctuary Bloom" words="exura max sio" lvl="425" mana="560" prem="1" aggressive="0" selftarget="1" cooldown="11000" groupcooldown="1000" needlearn="0" script="super_promotions/terra_sanctuary_bloom.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="attack" spellid="212" name="Bramble Wave" words="exevo silva hur" lvl="460" mana="390" prem="1" direction="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_bramble_wave.lua">
+	<instant group="attack" spellid="214" name="Bramble Wave" words="exevo silva hur" lvl="460" mana="370" prem="1" direction="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_bramble_wave.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="support" spellid="213" name="Grove Totem" words="utevo silva" lvl="495" mana="540" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="22000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_grove_totem.lua">
+	<instant group="support" spellid="215" name="Grove Totem" words="utevo silva" lvl="495" mana="520" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="22000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_grove_totem.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="support" spellid="214" name="Barkskin Aegis" words="utamo silva" lvl="530" mana="480" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="42000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_barkskin_aegis.lua">
+	<instant group="support" spellid="216" name="Barkskin Aegis" words="utamo silva" lvl="530" mana="460" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_barkskin_aegis.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="attack" spellid="215" name="Gaia Wrath" words="exevo gran silva" lvl="570" mana="820" soul="6" prem="1" selftarget="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_gaia_wrath.lua">
+	<instant group="attack" spellid="217" name="Gaia Wrath" words="exevo gran silva" lvl="570" mana="780" soul="5" prem="1" selftarget="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_gaia_wrath.lua">
 		<vocation name="Terra Druid" />
 	</instant>
-	<instant group="attack" spellid="216" name="Worldtree Cataclysm" words="exevo ultimas tera" lvl="610" mana="1300" soul="10" prem="1" selftarget="1" cooldown="36000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_worldtree_cataclysm.lua">
+	<instant group="attack" spellid="218" name="Worldtree Cataclysm" words="exevo ultimas tera" lvl="610" mana="1250" soul="8" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/terra_worldtree_cataclysm.lua">
 		<vocation name="Terra Druid" />
 	</instant>
 	<!-- Frost Druid (14) -->
-	<instant group="attack" spellid="217" name="Cryo Lance" words="exori glacies" lvl="400" mana="195" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_cryo_lance.lua">
+	<instant group="attack" spellid="219" name="Cryo Lance" words="exori glacies" lvl="400" mana="185" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="4000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_cryo_lance.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="attack" spellid="218" name="Glacial Cone" words="exevo glacies hur" lvl="440" mana="400" prem="1" direction="1" cooldown="11000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_cone.lua">
+	<instant group="support" spellid="220" name="Permafrost Mirror" words="utamo glacies" lvl="425" mana="340" prem="1" aggressive="0" selftarget="1" cooldown="18000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_permafrost_mirror.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="support" spellid="219" name="Permafrost Surge" words="utani gran frigo" lvl="475" mana="400" prem="1" aggressive="0" selftarget="1" cooldown="38000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_permafrost_surge.lua">
+	<instant group="attack" spellid="221" name="Glacial Cone" words="exevo glacies hur" lvl="450" mana="380" prem="1" direction="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_cone.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="attack" spellid="220" name="Glacial Shatter" words="exevo max frigo" lvl="515" mana="820" soul="4" prem="1" selftarget="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_shatter.lua">
+	<instant group="support" spellid="222" name="Permafrost Surge" words="utani gran frigo" lvl="480" mana="390" prem="1" aggressive="0" selftarget="1" cooldown="38000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_permafrost_surge.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="attack" spellid="221" name="Rime Cascade" words="exevo gran glacies" lvl="560" mana="840" soul="6" prem="1" direction="1" cooldown="17000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_rime_cascade.lua">
+	<instant group="attack" spellid="223" name="Glacial Shatter" words="exevo max frigo" lvl="520" mana="740" soul="4" prem="1" selftarget="1" cooldown="13000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_glacial_shatter.lua">
 		<vocation name="Frost Druid" />
 	</instant>
-	<instant group="attack" spellid="222" name="Absolute Borealis" words="exevo ultimas frigo" lvl="610" mana="1340" soul="10" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_absolute_borealis.lua">
+	<instant group="attack" spellid="224" name="Rime Cascade" words="exevo gran glacies" lvl="565" mana="790" soul="5" prem="1" direction="1" cooldown="15000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_rime_cascade.lua">
+		<vocation name="Frost Druid" />
+	</instant>
+	<instant group="attack" spellid="225" name="Absolute Borealis" words="exevo ultimas frigo" lvl="610" mana="1280" soul="8" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/frost_absolute_borealis.lua">
 		<vocation name="Frost Druid" />
 	</instant>
 	<!-- Holy Paladin (15) -->
-	<instant group="attack" spellid="223" name="Seraphic Arrow" words="exori seraph con" lvl="400" mana="155" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_seraphic_arrow.lua">
+	<instant group="attack" spellid="226" name="Seraphic Arrow" words="exori seraph con" lvl="400" mana="145" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="4000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_seraphic_arrow.lua">
 		<vocation name="Holy Paladin" />
 	</instant>
-	<instant group="attack" spellid="224" name="Judgement Volley" words="exevo max san" lvl="435" mana="390" prem="1" selftarget="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_judgement_volley.lua">
+	<instant group="attack" spellid="227" name="Judgement Volley" words="exevo max san" lvl="430" mana="360" prem="1" selftarget="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_judgement_volley.lua">
 		<vocation name="Holy Paladin" />
 	</instant>
-	<instant group="support" spellid="225" name="Radiant Focus" words="utito gran san" lvl="475" mana="360" prem="1" aggressive="0" selftarget="1" cooldown="42000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_radiant_focus.lua">
+	<instant group="support" spellid="228" name="Celestial Quiver" words="exeta gran con" lvl="455" mana="220" prem="1" aggressive="0" selftarget="1" cooldown="24000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_celestial_quiver.lua">
 		<vocation name="Holy Paladin" />
 	</instant>
-	<instant group="attack" spellid="226" name="Luminous Cascade" words="exevo lux san" lvl="515" mana="310" soul="3" prem="1" direction="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_luminous_cascade.lua">
+	<instant group="support" spellid="229" name="Radiant Focus" words="utito gran san" lvl="480" mana="340" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_radiant_focus.lua">
 		<vocation name="Holy Paladin" />
 	</instant>
-	<instant group="attack" spellid="227" name="Divine Lance" words="exori gran san" lvl="560" mana="350" soul="4" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_divine_lance.lua">
+	<instant group="attack" spellid="230" name="Luminous Cascade" words="exevo lux san" lvl="515" mana="290" prem="1" direction="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_luminous_cascade.lua">
 		<vocation name="Holy Paladin" />
 	</instant>
-	<instant group="attack" spellid="228" name="Heaven Decree" words="exevo ultimas san" lvl="610" mana="840" soul="8" prem="1" selftarget="1" cooldown="34000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_heaven_decree.lua">
+	<instant group="attack" spellid="231" name="Divine Lance" words="exori gran san" lvl="560" mana="330" soul="3" prem="1" range="6" needtarget="1" blockwalls="1" cooldown="11000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_divine_lance.lua">
+		<vocation name="Holy Paladin" />
+	</instant>
+	<instant group="attack" spellid="232" name="Heaven Decree" words="exevo ultimas san" lvl="610" mana="780" soul="7" prem="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/holy_heaven_decree.lua">
 		<vocation name="Holy Paladin" />
 	</instant>
 	<!-- Iron Paladin (16) -->
-	<instant group="healing" spellid="229" name="Aegis Benediction" words="exura max san" lvl="400" mana="310" prem="1" aggressive="0" selftarget="1" cooldown="8000" groupcooldown="1000" needlearn="0" script="super_promotions/iron_aegis_benediction.lua">
+	<instant group="healing" spellid="233" name="Aegis Benediction" words="exura max san" lvl="400" mana="290" prem="1" aggressive="0" selftarget="1" cooldown="7000" groupcooldown="1000" needlearn="0" script="super_promotions/iron_aegis_benediction.lua">
 		<vocation name="Iron Paladin" />
 	</instant>
-	<instant group="attack" spellid="230" name="Sanctified Spearstorm" words="exori max con" lvl="435" mana="210" prem="1" range="5" needtarget="1" blockwalls="1" cooldown="7000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_spearstorm.lua">
+	<instant group="attack" spellid="234" name="Sanctified Spearstorm" words="exori max con" lvl="435" mana="195" prem="1" range="5" needtarget="1" blockwalls="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_spearstorm.lua">
 		<vocation name="Iron Paladin" />
 	</instant>
-	<instant group="attack" spellid="231" name="Sanctified Guard" words="exeta sentinel res" lvl="475" mana="240" prem="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_sanctified_guard.lua">
+	<instant group="attack" spellid="235" name="Sanctified Guard" words="exeta sentinel res" lvl="470" mana="220" prem="1" selftarget="1" cooldown="11000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_sanctified_guard.lua">
 		<vocation name="Iron Paladin" />
 	</instant>
-	<instant group="support" spellid="232" name="Ironwarden Stance" words="utamo sentinel" lvl="510" mana="370" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_warden_stance.lua">
+	<instant group="support" spellid="236" name="Ironwarden Stance" words="utamo sentinel" lvl="510" mana="350" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_warden_stance.lua">
 		<vocation name="Iron Paladin" />
 	</instant>
-	<instant group="attack" spellid="233" name="Bulwark Cannon" words="exori bastion con" lvl="555" mana="430" soul="5" prem="1" direction="1" cooldown="16000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_bulwark_cannon.lua">
+	<instant group="attack" spellid="237" name="Bulwark Cannon" words="exori bastion con" lvl="555" mana="390" soul="4" prem="1" direction="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_bulwark_cannon.lua">
 		<vocation name="Iron Paladin" />
 	</instant>
-	<instant group="attack" spellid="234" name="Colossus Judgement" words="exevo ultimas warden" lvl="605" mana="680" soul="8" prem="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_colossus_judgement.lua">
+	<instant group="attack" spellid="238" name="Colossus Judgement" words="exevo ultimas warden" lvl="605" mana="650" soul="7" prem="1" selftarget="1" cooldown="30000" groupcooldown="2000" needlearn="0" script="super_promotions/iron_colossus_judgement.lua">
 		<vocation name="Iron Paladin" />
 	</instant>
 	<!-- Blood Knight (17) -->
-	<instant group="attack" spellid="235" name="Hemorrhage Strike" words="exori sanguis" lvl="400" mana="160" prem="1" range="1" needtarget="1" blockwalls="1" needweapon="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_hemorrhage_strike.lua">
+	<instant group="attack" spellid="239" name="Hemorrhage Strike" words="exori sanguis" lvl="400" mana="150" prem="1" range="1" needtarget="1" blockwalls="1" needweapon="1" cooldown="4500" groupcooldown="2000" needlearn="0" script="super_promotions/blood_hemorrhage_strike.lua">
 		<vocation name="Blood Knight" />
 	</instant>
-	<instant group="attack" spellid="236" name="Cataclysmic Cleave" words="exori max" lvl="445" mana="320" prem="1" needweapon="1" selftarget="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_cataclysmic_cleave.lua">
+	<instant group="attack" spellid="240" name="Cataclysmic Cleave" words="exori max" lvl="440" mana="300" prem="1" needweapon="1" selftarget="1" cooldown="8000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_cataclysmic_cleave.lua">
 		<vocation name="Blood Knight" />
 	</instant>
-	<instant group="support" spellid="237" name="Bloodlust Ascendant" words="utito sanguis" lvl="490" mana="340" soul="5" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_ascendant.lua">
+	<instant group="attack" spellid="241" name="Blood Chains" words="exori sanguis res" lvl="465" mana="210" prem="1" needweapon="1" selftarget="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_chains.lua">
 		<vocation name="Blood Knight" />
 	</instant>
-	<instant group="attack" spellid="238" name="Savage Leap" words="exori rush" lvl="540" mana="250" soul="3" prem="1" needweapon="1" direction="1" cooldown="12000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_savage_leap.lua">
+	<instant group="support" spellid="242" name="Bloodlust Ascendant" words="utito sanguis" lvl="495" mana="330" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_ascendant.lua">
 		<vocation name="Blood Knight" />
 	</instant>
-	<instant group="attack" spellid="239" name="Carnage Apocalypse" words="exori ultimas gore" lvl="600" mana="620" soul="8" prem="1" needweapon="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_carnage_apocalypse.lua">
+	<instant group="attack" spellid="243" name="Savage Leap" words="exori rush" lvl="540" mana="240" soul="3" prem="1" needweapon="1" direction="1" cooldown="11000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_savage_leap.lua">
+		<vocation name="Blood Knight" />
+	</instant>
+	<instant group="attack" spellid="244" name="Carnage Apocalypse" words="exori ultimas gore" lvl="600" mana="580" soul="7" prem="1" needweapon="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/blood_carnage_apocalypse.lua">
 		<vocation name="Blood Knight" />
 	</instant>
 	<!-- Templar Knight (18) -->
-	<instant group="attack" spellid="240" name="Aegis Bash" words="exori aegis" lvl="400" mana="140" prem="1" range="1" needtarget="1" blockwalls="1" needweapon="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_aegis_bash.lua">
+	<instant group="attack" spellid="245" name="Aegis Bash" words="exori aegis" lvl="400" mana="145" prem="1" range="1" needtarget="1" blockwalls="1" needweapon="1" cooldown="5000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_aegis_bash.lua">
 		<vocation name="Templar Knight" />
 	</instant>
-	<instant group="attack" spellid="241" name="Templar Decree" words="exeta max res" lvl="435" mana="230" prem="1" selftarget="1" cooldown="10000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_decree.lua">
+	<instant group="attack" spellid="246" name="Templar Decree" words="exeta max res" lvl="435" mana="225" prem="1" selftarget="1" cooldown="9000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_decree.lua">
 		<vocation name="Templar Knight" />
 	</instant>
-	<instant group="support" spellid="242" name="Radiant Citadel" words="utamo citadel" lvl="480" mana="330" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_radiant_citadel.lua">
+	<instant group="support" spellid="247" name="Radiant Citadel" words="utamo citadel" lvl="480" mana="320" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="40000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_radiant_citadel.lua">
 		<vocation name="Templar Knight" />
 	</instant>
-	<instant group="healing" spellid="243" name="Consecrated Recovery" words="exura citadel ico" lvl="525" mana="290" soul="4" prem="1" aggressive="0" selftarget="1" cooldown="14000" groupcooldown="1000" needlearn="0" script="super_promotions/templar_consecrated_recovery.lua">
+	<instant group="healing" spellid="248" name="Consecrated Recovery" words="exura citadel ico" lvl="525" mana="290" prem="1" aggressive="0" selftarget="1" cooldown="14000" groupcooldown="1000" needlearn="0" script="super_promotions/templar_consecrated_recovery.lua">
 		<vocation name="Templar Knight" />
 	</instant>
-	<instant group="attack" spellid="244" name="Justiciar Hammer" words="exori justiciar" lvl="565" mana="360" soul="5" prem="1" needweapon="1" direction="1" cooldown="14000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_justiciar_hammer.lua">
+	<instant group="attack" spellid="249" name="Justiciar Hammer" words="exori justiciar" lvl="565" mana="340" soul="3" prem="1" needweapon="1" direction="1" cooldown="13000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_justiciar_hammer.lua">
 		<vocation name="Templar Knight" />
 	</instant>
-	<instant group="attack" spellid="245" name="Sovereign Crusade" words="exori ultimas aegis" lvl="610" mana="600" soul="8" prem="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_sovereign_crusade.lua">
+	<instant group="attack" spellid="250" name="Sovereign Crusade" words="exori ultimas aegis" lvl="610" mana="580" soul="7" prem="1" selftarget="1" cooldown="32000" groupcooldown="2000" needlearn="0" script="super_promotions/templar_sovereign_crusade.lua">
 		<vocation name="Templar Knight" />
 	</instant>
 	<!-- End Super Promotions Exclusive Spells -->
@@ -226,7 +290,7 @@
 		<vocation name="Terra Druid" showInDescription="0" />
 		<vocation name="Frost Druid" showInDescription="0" />
 	</instant>
-	<instant group="attack" spellid="80" name="Berserk" words="exori" lvl="35" mana="115" prem="1" needweapon="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="attack/berserk.lua">
+	<instant group="attack" spellid="80" name="Berserk" words="exori" lvl="35" mana="105" prem="1" needweapon="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="attack/berserk.lua">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" />
 		<vocation name="Blood Knight" showInDescription="0" />
@@ -335,7 +399,7 @@
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 	</instant>
-	<instant group="healing" spellid="125" name="Divine Healing" words="exura san" lvl="35" mana="160" prem="0" selftarget="1" aggressive="0" exhaustion="1000" groupcooldown="1000" needlearn="0" script="healing/divine healing.lua">
+	<instant group="healing" spellid="125" name="Divine Healing" words="exura san" lvl="35" mana="135" prem="0" selftarget="1" aggressive="0" exhaustion="1000" groupcooldown="1000" needlearn="0" script="healing/divine healing.lua">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 		<vocation name="Holy Paladin" showInDescription="0" />
@@ -405,7 +469,7 @@
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 	</instant>
-	<instant group="attack" spellid="105" name="Fierce Berserk" words="exori gran" lvl="90" mana="340" prem="1" needweapon="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="attack/fierce berserk.lua">
+	<instant group="attack" spellid="105" name="Fierce Berserk" words="exori gran" lvl="90" mana="270" prem="1" needweapon="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="attack/fierce berserk.lua">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" />
 		<vocation name="Blood Knight" showInDescription="0" />
@@ -587,7 +651,7 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 	</instant>
-	<instant group="healing" spellid="158" name="Intense Wound Cleansing" words="exura gran ico" lvl="80" mana="200" prem="1" selftarget="1" aggressive="0" exhaustion="600000" groupcooldown="1000" needlearn="0" script="healing/intense wound cleansing.lua">
+	<instant group="healing" spellid="158" name="Intense Wound Cleansing" words="exura gran ico" lvl="80" mana="200" prem="1" selftarget="1" aggressive="0" exhaustion="300000" groupcooldown="1000" needlearn="0" script="healing/intense wound cleansing.lua">
 		<vocation name="Knight" />
 		<vocation name="Elite Knight" />
 		<vocation name="Blood Knight" showInDescription="0" />
@@ -815,7 +879,7 @@
 		<vocation name="Terra Druid" showInDescription="0" />
 		<vocation name="Frost Druid" showInDescription="0" />
 	</instant>
-	<instant group="support" spellid="134" name="Swift Foot" words="utamo tempo san" lvl="55" mana="400" prem="1" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="support/swift foot.lua">
+	<instant group="support" spellid="134" name="Swift Foot" words="utamo tempo san" lvl="55" mana="240" prem="1" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="support/swift foot.lua">
 		<vocation name="Paladin" />
 		<vocation name="Royal Paladin" />
 		<vocation name="Holy Paladin" showInDescription="0" />
@@ -849,13 +913,13 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 	</instant>
-	<instant group="attack" spellid="155" name="Ultimate Energy Strike" words="exori max vis" lvl="100" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="4000" needlearn="0" script="attack/ultimate energy strike.lua">
+	<instant group="attack" spellid="155" name="Ultimate Energy Strike" words="exori max vis" lvl="100" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="2000" needlearn="0" script="attack/ultimate energy strike.lua">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
 		<vocation name="Void Sorcerer" showInDescription="0" />
 	</instant>
-	<instant group="attack" spellid="154" name="Ultimate Flame Strike" words="exori max flam" lvl="90" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="4000" needlearn="0" script="attack/ultimate flame strike.lua">
+	<instant group="attack" spellid="154" name="Ultimate Flame Strike" words="exori max flam" lvl="90" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="2000" needlearn="0" script="attack/ultimate flame strike.lua">
 		<vocation name="Sorcerer" />
 		<vocation name="Master Sorcerer" />
 		<vocation name="Inferno Sorcerer" showInDescription="0" />
@@ -871,7 +935,7 @@
 		<vocation name="Terra Druid" showInDescription="0" />
 		<vocation name="Frost Druid" showInDescription="0" />
 	</instant>
-	<instant group="attack" spellid="156" name="Ultimate Ice Strike" words="exori max frigo" lvl="100" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="4000" needlearn="0" script="attack/ultimate ice strike.lua">
+	<instant group="attack" spellid="156" name="Ultimate Ice Strike" words="exori max frigo" lvl="100" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="2000" needlearn="0" script="attack/ultimate ice strike.lua">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -887,7 +951,7 @@
 		<vocation name="Terra Druid" showInDescription="0" />
 		<vocation name="Frost Druid" showInDescription="0" />
 	</instant>
-	<instant group="attack" spellid="157" name="Ultimate Terra Strike" words="exori max tera" lvl="90" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="4000" needlearn="0" script="attack/ultimate terra strike.lua">
+	<instant group="attack" spellid="157" name="Ultimate Terra Strike" words="exori max tera" lvl="90" mana="100" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="30000" groupcooldown="2000" needlearn="0" script="attack/ultimate terra strike.lua">
 		<vocation name="Druid" />
 		<vocation name="Elder Druid" />
 		<vocation name="Terra Druid" showInDescription="0" />
@@ -947,8 +1011,8 @@
 		<vocation name="Iron Paladin" showInDescription="0" />
 	</rune>
 	<rune group="attack" spellid="86" name="Magic Wall" id="2293" allowfaruse="1" charges="3" lvl="32" maglv="9" exhaustion="2000" groupcooldown="2000" blocktype="all" script="support/magic wall rune.lua" />
-	<rune group="attack" spellid="116" name="Light Stone Shower" id="23722" allowfaruse="1" charges="4" lvl="1" maglv="0" cooldown="2000" groupcooldown="2000" script="attack/light stone shower.lua" />
-	<rune group="attack" spellid="7" name="Lightest Missile" id="23723" allowfaruse="1" charges="10" lvl="1" cooldown="2000" groupcooldown="2000" maglv="0" needtarget="1" blocktype="solid" script="attack/lightest magic missile.lua" />
+	<rune group="attack" spellid="181" name="Light Stone Shower" id="23722" allowfaruse="1" charges="4" lvl="1" maglv="0" cooldown="2000" groupcooldown="2000" script="attack/light stone shower.lua" />
+	<rune group="attack" spellid="180" name="Lightest Missile" id="23723" allowfaruse="1" charges="10" lvl="1" cooldown="2000" groupcooldown="2000" maglv="0" needtarget="1" blocktype="solid" script="attack/lightest magic missile.lua" />
 
 	<!-- Healing Runes -->
 	<rune group="healing" spellid="31" name="Antidote Rune" id="2266" allowfaruse="1" charges="1" lvl="15" maglv="0" exhaustion="2000" groupcooldown="2000" aggressive="0" needtarget="1" blocktype="solid" script="healing/antidote rune.lua" />

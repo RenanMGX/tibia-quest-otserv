@@ -4,8 +4,9 @@ combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_HOLYAREA)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
 function onGetFormulaValues(player, level, maglevel)
-	local min = (level / 5) + (maglevel * 5) + 25
-	local max = (level / 5) + (maglevel * 6.2) + 45
+	local distSkill = player:getEffectiveSkillLevel(SKILL_DISTANCE)
+	local min = (level / 5) + (maglevel * 4.4) + (distSkill * 1.15) + 28
+	local max = (level / 5) + (maglevel * 5.6) + (distSkill * 1.55) + 48
 	return -min, -max
 end
 

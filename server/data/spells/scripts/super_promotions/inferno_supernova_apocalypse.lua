@@ -2,6 +2,7 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local nova = Combat()
 nova:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
+nova:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 nova:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SOLAR_SUPERNOVA)
 nova:setArea(createCombatArea(AREA_CROSS5X5))
 
@@ -13,7 +14,8 @@ end
 nova:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaNova")
 
 local flare = Combat()
-flare:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
+flare:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+flare:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 flare:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EMBER_VORTEX)
 flare:setArea(createCombatArea(AREA_CIRCLE3X3))
 
@@ -26,7 +28,7 @@ flare:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaFlare")
 
 local function runFlare(playerId, var)
 	local player = Player(playerId)
-	if player then
+	if player and not player:isRemoved() then
 		flare:execute(player, var)
 	end
 end
@@ -40,7 +42,7 @@ function onCastSpell(creature, var)
 	end
 	local player = creature:getPlayer()
 	if player then
-		addEvent(runFlare, 320, player:getId(), var)
+		addEvent(runFlare, 300, player:getId(), var)
 	end
 	return true
 end

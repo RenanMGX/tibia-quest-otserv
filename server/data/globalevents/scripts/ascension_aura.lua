@@ -1,13 +1,13 @@
--- Aura Visual Leve das 8 Vocacoes Ascendidas (Lv 400+)
+-- Aura Exclusiva Animada das 8 Super Classes (Sprites Customizadas 204..211)
 local AURA_EFFECTS = {
-	[11] = CONST_ME_HITBYFIRE,      -- Inferno Sorcerer
-	[12] = CONST_ME_PURPLEENERGY,   -- Void Sorcerer
-	[13] = CONST_ME_SMALLPLANTS,    -- Terra Druid
-	[14] = CONST_ME_ICEATTACK,      -- Frost Druid
-	[15] = CONST_ME_HOLYDAMAGE,     -- Holy Paladin
-	[16] = CONST_ME_MAGIC_BLUE,     -- Iron Paladin
-	[17] = CONST_ME_DRAWBLOOD,      -- Blood Knight
-	[18] = CONST_ME_YELLOWENERGY,   -- Templar Knight
+	[11] = CONST_ME_AURA_INFERNO or 204, -- Inferno Sorcerer
+	[12] = CONST_ME_AURA_VOID    or 205, -- Void Sorcerer
+	[13] = CONST_ME_AURA_TERRA   or 206, -- Terra Druid
+	[14] = CONST_ME_AURA_FROST   or 207, -- Frost Druid
+	[15] = CONST_ME_AURA_HOLY    or 208, -- Holy Paladin
+	[16] = CONST_ME_AURA_IRON    or 209, -- Iron Paladin
+	[17] = CONST_ME_AURA_BLOOD   or 210, -- Blood Knight
+	[18] = CONST_ME_AURA_TEMPLAR or 211, -- Templar Knight
 }
 
 function onThink(interval)

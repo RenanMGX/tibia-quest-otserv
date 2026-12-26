@@ -40,10 +40,34 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-26-rebalance-super-classes-outfits-auras',
+			'date' => '2026-12-26',
+			'category' => 'balanceamento',
+			'featured_home' => true,
+			'title' => 'Grande Rebalanceamento das Classes, Reformulação das 8 Super Promoções, Outfits & Auras Únicas (v1.3.1)',
+			'summary' => 'Auditoria completa aplicada a todas as vocações tradicionais, familiares Lv 200+, armas elementais e as 8 Super Classes! Foram adicionadas 5 novas magias exclusivas (53 no total), soluções de quebra/conversão de imunidades para que nenhuma Super Promoção fique inutilizada em hunts ou bosses, 8 auras exclusivas animadas em sprite art, 8 pares inéditos de outfits masculinas e femininas completas e novos efeitos de magia no Desktop e WebClient (v1.3.1).',
+			'sprites' => array(
+				array('id' => 9980, 'label' => 'Ascensão (Outfits & Auras)'),
+				array('id' => 39163, 'label' => 'Correção Soul/Sanguine ML'),
+				array('id' => 29057, 'label' => 'Aljava & Paladinos'),
+				array('id' => 31227, 'label' => 'Poções & !hotbar'),
+			),
+			'highlights' => array(
+				'Quebra e Conversão de Imunidades Exclusiva das Novas Magias: apenas as 53 magias exclusivas das 8 Super Classes convertem automaticamente dano bloqueado em elemento secundário balanceado (~58%): Plasma Solar no Inferno, Ressonância Death<->Energy no Void, Esporos Corrosivos no Terra, Estilhaço Cinético no Frost, Luz/Arma no Holy & Iron e Hemorragia/Fervor no Blood & Templar — mantendo ataques básicos, runas e magias clássicas sob as imunidades normais.',
+				'5 Novas Magias Exclusivas (Total de 53 Spells): Blazing Tether (Inferno), Void Step (Void), Permafrost Mirror (Frost), Celestial Quiver (Holy Paladin) e Blood Chains (Blood Knight), além de reequilíbrio geral de dano, cooldowns, cura segura no Templar e escala híbrida (Dist+Arma+ML) nos Super Paladinos.',
+				'8 Outfits Exclusivas (Masculino & Feminino) + 8 Auras Animadas Inéditas: ao ascender (ou ao relogar já ascendido), você desbloqueia automaticamente a outfit exclusiva completa com Addons 1 & 2 (LookTypes 1229–1244) e exibe a nova aura animada exclusiva da classe — sincronizadas no !hotbar e no Cliente v1.3.1.',
+				'Classes Tradicionais & Correções Críticas: restaurado o dano completo das armas elementais corpo-a-corpo (Soul/Sanguine/Falcon/Lion/Naga), corrigido +ML perdido em wands/rods End-Game, ajustados Knights/Familiares/Poções e implementadas magias clássicas sincronizadas.',
+			),
+			'links' => array(
+				array('label' => 'Guia das 8 Super Classes', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Codex de Afinidades Ocultas', 'href' => '?subtopic=hidden_affinities'),
+			),
+		),
+		array(
 			'id' => '2026-12-25-motor-grafico-shaders-flamefury',
 			'date' => '2026-12-25',
 			'category' => 'sistema',
-			'featured_home' => true,
+			'featured_home' => false,
 			'title' => 'Motor Gráfico GLSL (Shaders / 60+ FPS), Outfit Flamefury Mage 64x64 & Estabilidade (v1.2.18)',
 			'summary' => 'O cliente Desktop (v1.2.18) traz atualização completa do pipeline gráfico em OpenGL/GLSL (Ctrl+O -> Graphics), suporte a 60–240 FPS sem desfoque de pixel art, suavização de caminhada/transições (g_effects) e a nova arte 64x64 animada (8 frames) da outfit Flamefury Mage (Inferno Sorcerer).',
 			'sprites' => array(
@@ -58,7 +82,7 @@ function getServerUpdatesFeed()
 				'Estabilidade Desktop: correção no encerramento da Action Bar e das caixas/menus pop-up, mantendo todas as novidades do Mapa Interativo, Task Solo Arenas, Async Save e Reward Chest.',
 			),
 			'links' => array(
-				array('label' => 'Baixar Cliente v1.2.18', 'href' => '?subtopic=downloads'),
+				array('label' => 'Baixar Cliente v1.3.1', 'href' => '?subtopic=downloads'),
 				array('label' => 'Histórico de atualizações', 'href' => '?subtopic=updates'),
 			),
 		),

@@ -15,22 +15,22 @@
 		<flag canpushcreatures="1" />
 		<flag staticattack="98" />
 		<flag targetdistance="2" />
-		<flag runonhealth="9000" />
+		<flag runonhealth="0" />
 	</flags>
 	<attacks>
-		<attack name="holy" interval="200" chance="25" skill="153" min="-100" max="-190" />
-		<attack name="Divine Caldera" interval="500" chance="15" length="10" spread="10" target="1" min="-200" max="-500">
+		<attack name="holy" interval="2000" chance="45" skill="120" min="-85" max="-170" />
+		<attack name="Divine Caldera" interval="3000" chance="30" length="10" spread="10" target="1" min="-120" max="-280">
 			<attribute key="areaEffect" value="exevo mas san" />
 		</attack>
-		<attack name="Great Fireball" interval="500" chance="16" radius="7" min="-50" max="-500">
+		<attack name="Great Fireball" interval="3000" chance="25" radius="5" min="-90" max="-260">
 			<attribute key="areaEffect" value="firearea" />
 		</attack>
-		<attack name="Divine Caldera" interval="2000" chance="30" target="1" radius="4" min="-100" max="-240">
+		<attack name="Divine Caldera" interval="4000" chance="25" target="1" radius="4" min="-100" max="-240">
 			<attribute key="areaEffect" value="exevo mas san" />
 		</attack>
 	</attacks>
 	<defenses armor="55" defense="95">
-		<defense name="healing" interval="3000" chance="35" min="80" max="400">
+		<defense name="healing" interval="3000" chance="30" min="90" max="240">
 			<attribute key="areaEffect" value="blueshimmer" />
 		</defense>
 	</defenses>

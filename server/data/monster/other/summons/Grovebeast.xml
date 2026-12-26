@@ -15,28 +15,25 @@
 		<flag canpushcreatures="1" />
 		<flag staticattack="98" />
 		<flag targetdistance="0" />
-		<flag runonhealth="9000" />
+		<flag runonhealth="0" />
 	</flags>
 	<attacks>
-		<attack name="melee" interval="200" chance="45" skill="153" min="-100" max="-300" />
-		<attack name="earth" interval="1000" chance="10" target="1" spread="0" min="0" max="-800">
+		<attack name="melee" interval="2000" chance="55" skill="120" min="-95" max="-200" />
+		<attack name="earth" interval="3000" chance="30" target="1" spread="0" min="-90" max="-290">
 			<attribute key="areaEffect" value="stones" />
 		</attack>
-		<attack name="lifedrain" interval="2000" chance="20" target="1" range="1" min="-50" max="-200">
+		<attack name="lifedrain" interval="3000" chance="25" target="1" range="1" min="-60" max="-170">
 			<attribute key="areaEffect" value="redshimmer" />
 		</attack>
-		<attack name="earth" interval="2000" chance="15" length="2" spread="3" min="-250" max="-500">
+		<attack name="earth" interval="4000" chance="25" length="2" spread="3" min="-120" max="-290">
 			<attribute key="areaEffect" value="carniphila" />
-		</attack>
-		<attack name="Challenge" interval="500" chance="3" radius="8">
-			<attribute key="areaEffect" value="exeta res" />
 		</attack>
 	</attacks>
 	<defenses armor="78" defense="95">
-		<defense name="healing" interval="3000" chance="16" min="80" max="600">
+		<defense name="healing" interval="3000" chance="25" min="110" max="290">
 			<attribute key="areaEffect" value="blueshimmer" />
 		</defense>
-		<defense name="Challenge" interval="100" chance="15">
+		<defense name="Challenge" interval="4000" chance="20">
 			<attribute key="areaEffect" value="exeta res" />
 		</defense>
 	</defenses>

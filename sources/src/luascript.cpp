@@ -1129,6 +1129,7 @@ void LuaScriptInterface::registerFunctions()
 	registerEnum(COMBAT_PARAM_AGGRESSIVE)
 	registerEnum(COMBAT_PARAM_DISPEL)
 	registerEnum(COMBAT_PARAM_USECHARGES)
+	registerEnum(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION)
 
 	registerEnum(CONDITION_NONE)
 	registerEnum(CONDITION_POISON)
@@ -1324,6 +1325,19 @@ void LuaScriptInterface::registerFunctions()
 	registerEnum(CONST_ME_SERAPH_DECREE)
 	registerEnum(CONST_ME_IRON_AEGIS)
 	registerEnum(CONST_ME_CRIMSON_REND)
+	registerEnum(CONST_ME_AURA_INFERNO)
+	registerEnum(CONST_ME_AURA_VOID)
+	registerEnum(CONST_ME_AURA_TERRA)
+	registerEnum(CONST_ME_AURA_FROST)
+	registerEnum(CONST_ME_AURA_HOLY)
+	registerEnum(CONST_ME_AURA_IRON)
+	registerEnum(CONST_ME_AURA_BLOOD)
+	registerEnum(CONST_ME_AURA_TEMPLAR)
+	registerEnum(CONST_ME_BLAZING_TETHER)
+	registerEnum(CONST_ME_VOID_RIFT)
+	registerEnum(CONST_ME_FROST_MIRROR)
+	registerEnum(CONST_ME_CELESTIAL_QUIVER)
+	registerEnum(CONST_ME_BLOOD_CHAINS)
 
 	registerEnum(CONST_ANI_NONE)
 	registerEnum(CONST_ANI_SPEAR)
@@ -1379,6 +1393,8 @@ void LuaScriptInterface::registerFunctions()
 	registerEnum(CONST_ANI_SOLAR_LANCE)
 	registerEnum(CONST_ANI_VOID_ORB)
 	registerEnum(CONST_ANI_SERAPH_BOLT)
+	registerEnum(CONST_ANI_BLAZING_CHAIN)
+	registerEnum(CONST_ANI_FROST_LANCE)
 	registerEnum(CONST_ANI_WEAPONTYPE)
 
 	registerEnum(CONST_PROP_BLOCKSOLID)
@@ -3138,7 +3154,7 @@ int LuaScriptInterface::luaCreateCombatArea(lua_State* L)
 
 int LuaScriptInterface::luaDoAreaCombatHealth(lua_State* L)
 {
-	//doAreaCombatHealth(cid, type, pos, area, min, max, effect[, origin = ORIGIN_SPELL])
+	//doAreaCombatHealth(cid, type, pos, area, min, max, effect[, origin = ORIGIN_SPELL[, superImmunityConversion = false]])
 	Creature* creature = getCreature(L, 1);
 	if (!creature && (!isNumber(L, 1) || getNumber<uint32_t>(L, 1) != 0)) {
 		reportErrorFunc(getErrorDesc(LUA_ERROR_CREATURE_NOT_FOUND));
@@ -3154,6 +3170,7 @@ int LuaScriptInterface::luaDoAreaCombatHealth(lua_State* L)
 		CombatParams params;
 		params.combatType = combatType;
 		params.impactEffect = getNumber<uint8_t>(L, 7);
+		params.superImmunityConversion = getBoolean(L, 9, false);
 
 		CombatDamage damage;
 		damage.origin = getNumber<CombatOrigin>(L, 8, ORIGIN_SPELL);
@@ -3171,7 +3188,7 @@ int LuaScriptInterface::luaDoAreaCombatHealth(lua_State* L)
 
 int LuaScriptInterface::luaDoTargetCombatHealth(lua_State* L)
 {
-	//doTargetCombatHealth(cid, target, type, min, max, effect[, origin = ORIGIN_SPELL])
+	//doTargetCombatHealth(cid, target, type, min, max, effect[, origin = ORIGIN_SPELL[, superImmunityConversion = false]])
 	Creature* creature = getCreature(L, 1);
 	if (!creature && (!isNumber(L, 1) || getNumber<uint32_t>(L, 1) != 0)) {
 		reportErrorFunc(getErrorDesc(LUA_ERROR_CREATURE_NOT_FOUND));
@@ -3191,6 +3208,7 @@ int LuaScriptInterface::luaDoTargetCombatHealth(lua_State* L)
 	CombatParams params;
 	params.combatType = combatType;
 	params.impactEffect = getNumber<uint8_t>(L, 6);
+	params.superImmunityConversion = getBoolean(L, 8, false);
 
 	CombatDamage damage;
 	damage.origin = getNumber<CombatOrigin>(L, 7, ORIGIN_SPELL);
