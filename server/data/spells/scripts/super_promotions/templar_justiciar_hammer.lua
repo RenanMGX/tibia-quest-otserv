@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_HOLYAREA)
 combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 combat:setParameter(COMBAT_PARAM_USECHARGES, 1)
@@ -34,7 +35,7 @@ function onTargetCreature(creature, target)
 	if stacks > 0 and SuperPromotions and SuperPromotions.safeSecondaryCombat then
 		local bonusMin = math.floor(((player:getLevel() * 0.14) + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 0.55)) * stacks)
 		local bonusMax = math.floor(bonusMin * 1.25)
-		SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, bonusMin, bonusMax, CONST_ME_HOLYDAMAGE)
+		SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, bonusMin, bonusMax, CONST_ME_HOLYDAMAGE, true)
 	end
 	return true
 end

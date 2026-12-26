@@ -72,7 +72,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1380ms &bull; Speed 240 &bull; Mana Regen +55/s &bull; Def 1.04x',
 				'passive' => 'Passiva & Mecânica: +8% Fire, +4% Energy, +3% Crit Chance e +6% dano em DoTs (+1,5% por carga de Calor, +7% em alvos sob Queimadura/Escaldar).',
-				'immunity' => 'Quebra de Imunidade (Plasma Solar): Contra criaturas imunes/altamente resistentes a Fogo (>=85%), o motor converte o golpe em Energy (~58%) ou Plasma Verdadeiro (~55%), além de Blazing Tether + Escaldar aplicarem descarga dupla.',
+				'immunity' => 'Quebra de Imunidade (Plasma Solar — Magias Exclusivas): Apenas nas novas magias da Super Classe, golpes bloqueados por imunidade/alta resistência a Fogo (>=85%) convertem automaticamente para Energy (~58%) ou Plasma Verdadeiro (~55%). Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exevo ignis', 'title' => 'Ignis Lance', 'meta' => 'Lvl 400 | Mana 210 | CD 4s | Premium', 'desc' => 'Lança solar em linha (4 tiles) aplicando Queimadura contínua e +1 Calor Arcano.'),
 					array('words' => 'exori gran ignis', 'title' => 'Blazing Tether', 'meta' => 'Lvl 420 | Mana 280 | CD 6s | Range 6 | Nova!', 'desc' => 'Elo de plasma Fire+Energy no alvo: gera +1–2 Calor Arcano e garante dano consistente contra alvos resistentes a Fogo.'),
@@ -104,7 +104,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1400ms &bull; Speed 235 &bull; Def 1.10x &bull; Armor 1.08x',
 				'passive' => 'Passiva & Mecânica: +7% Death, +5% Energy, +3% Sifão de Mana e +12% eficiência de Mana Shield. Alternar Death<->Energy ativa Oscilação (+6% dano e +2,5% mana).',
-				'immunity' => 'Quebra de Imunidade (Ressonância Dual): Alternância natural entre Death e Energy + conversão automática Death<->Energy (~58%) contra monstros imunes a um dos elementos.',
+				'immunity' => 'Quebra de Imunidade (Ressonância Dual — Magias Exclusivas): Apenas nas novas magias da Super Classe, o motor converte automaticamente Death<->Energy (~58%) ou Vazio (~55%) contra imunes. Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori umbra', 'title' => 'Rift Bolt', 'meta' => 'Lvl 400 | Mana 195 | CD 4s | Range 6', 'desc' => 'Projétil Death+Energy que aplica Selo Entrópico (6s), ativa Oscilação e restaura mana.'),
 					array('words' => 'utani umbra', 'title' => 'Void Step', 'meta' => 'Lvl 420 | Mana 260 | CD 14s | Suporte | Nova!', 'desc' => 'Salto dimensional que libera pulso Energy (-25% slow em monstros) e concede Haste breve.'),
@@ -148,7 +148,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +9/lvl &bull; Mana +34/lvl &bull; Cap +13/lvl &bull; AtkSpeed 1420ms &bull; Speed 235 &bull; Regen 42 HP / 58 Mana &bull; Def 1.12x',
 				'passive' => 'Passiva & Mecânica: +12% potência em Curas, +8% Earth e +15% dano em DoTs. Venenos escalam por ML e Esporos ampliam dano e cura de grupo.',
-				'immunity' => 'Quebra de Imunidade (Esporos Corrosivos): Criaturas imunes a Terra recebem conversão Física/Verdadeira (~58%) + Esporos Corrosivos que reduzem resistência.',
+				'immunity' => 'Quebra de Imunidade (Esporos Corrosivos — Magias Exclusivas): Apenas nas novas magias da Super Classe, alvos imunes a Terra recebem conversão Física/Verdadeira (~58% / ~55%) + Esporos Corrosivos. Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori silva', 'title' => 'Thorn Pierce', 'meta' => 'Lvl 400 | Mana 190 | CD 4s | Range 6', 'desc' => 'Espinhos Earth com veneno escalado por ML, Esporos Corrosivos e autocura no impacto.'),
 					array('words' => 'exura max sio', 'title' => 'Sanctuary Bloom', 'meta' => 'Lvl 425 | Mana 560 | CD 11s | Cura', 'desc' => 'Cura 3x3 em grupo que purifica veneno, fogo, energia, sangramento, maldição e paralisia + HoT 6s.'),
@@ -180,7 +180,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +7/lvl &bull; Mana +35/lvl &bull; Cap +12/lvl &bull; AtkSpeed 1360ms &bull; Speed 245 &bull; Mana Regen +54/s &bull; Def 1.05x',
 				'passive' => 'Passiva & Mecânica: +8% Ice, +10 Speed base, +3% Crit Chance e +7% dano contra alvos lentos. Ao atingir 3 cargas de Cristalização, estoura Estilhaço Cinético + 70 Mana.',
-				'immunity' => 'Quebra de Imunidade (Estilhaço Cinético): Explosões de Cristalização causam dano Físico (ou Neutro) perfurante + conversão automática Ice->Physical (~58%) em monstros imunes a Gelo.',
+				'immunity' => 'Quebra de Imunidade (Estilhaço Cinético — Magias Exclusivas): Apenas nas novas magias de Frost (e detonações de Cristalização), alvos imunes a Gelo sofrem conversão automática Ice->Physical (~58%). Magias clássicas, runas e ataques básicos seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori glacies', 'title' => 'Cryo Lance', 'meta' => 'Lvl 400 | Mana 185 | CD 4s | Range 6', 'desc' => 'Lança gélida que acumula Cristalização (estoura ao 3º acúmulo) e aplica -30% slow.'),
 					array('words' => 'utamo glacies', 'title' => 'Permafrost Mirror', 'meta' => 'Lvl 425 | Mana 340 | CD 18s | Suporte | Nova!', 'desc' => 'Espelho gélido (5s): reduz -25% do dano sofrido, concede Barreira e gela atacantes próximos.'),
@@ -224,7 +224,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +12/lvl &bull; Mana +19/lvl &bull; Cap +24/lvl &bull; AtkSpeed 1320ms &bull; Speed 245 &bull; Dist 1.22x &bull; Def 1.06x',
 				'passive' => 'Passiva & Mecânica: +8% proc Holy físico, +6% dano em magias Holy e Luz Cauterizante (+5% dano contra alvos marcados com Selo Seráfico 1–3).',
-				'immunity' => 'Quebra de Imunidade (Luz & Munição): O kit mescla dano Físico e Holy em escala real (Dist+Arma+ML); alvos imunes a um deles sofrem conversão automática (~58%) para Fire/Physical/Holy.',
+				'immunity' => 'Quebra de Imunidade (Luz & Munição — Magias Exclusivas): Apenas nas novas magias da Super Classe, o kit mescla Físico e Holy (Dist+Arma+ML) com conversão automática (~58%) para Fire/Physical/Holy contra imunes. Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori seraph con', 'title' => 'Seraphic Arrow', 'meta' => 'Lvl 400 | Mana 145 | CD 4s | Range 6', 'desc' => 'Flecha híbrida Physical+Holy (Dist+Arma+ML) que aplica +1 Selo Seráfico (máx. 3).'),
 					array('words' => 'exevo max san', 'title' => 'Judgement Volley', 'meta' => 'Lvl 430 | Mana 360 | CD 9s | Premium', 'desc' => 'Saraivada 3x3 Holy que detona Selos Seráficos com burst adicional e autocura.'),
@@ -256,7 +256,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +14/lvl &bull; Mana +17/lvl &bull; Cap +26/lvl &bull; AtkSpeed 1380ms &bull; Speed 235 &bull; Dist 1.15x &bull; Def 1.18x &bull; Armor 1.12x',
 				'passive' => 'Passiva & Mecânica: -8% de todo dano recebido e +10% potência em curas próprias. Acumula até 4 Cargas de Bastião para ampliar Bulwark Cannon em até +48%.',
-				'immunity' => 'Quebra de Imunidade (Cerco Rúnico): Habilidades somam Distance, Shielding e ataque equipado e alternam/convertem entre Físico, Holy e Energy/Fire contra imunes.',
+				'immunity' => 'Quebra de Imunidade (Cerco Rúnico — Magias Exclusivas): Apenas nas novas magias da Super Classe (Dist+Shield+Arma), o motor alterna/converte automaticamente entre Físico, Holy, Energy e Fire contra imunes. Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exura max san', 'title' => 'Aegis Benediction', 'meta' => 'Lvl 400 | Mana 290 | CD 7s | Cura', 'desc' => 'Cura intensa + 100 mana, limpa debuffs, concede Barreira 6% e +1 Carga de Bastião (máx. 4).'),
 					array('words' => 'exori max con', 'title' => 'Sanctified Spearstorm', 'meta' => 'Lvl 435 | Mana 195 | CD 5s | Range 5', 'desc' => 'Golpe adaptativo Physical+Holy com autocura no impacto e +1 Carga de Bastião (máx. 4).'),
@@ -299,7 +299,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +18/lvl &bull; Mana +8/lvl &bull; Cap +28/lvl &bull; AtkSpeed 1290ms &bull; Speed 240 &bull; Melee 1.25x &bull; Def 1.10x',
 				'passive' => 'Passiva & Mecânica: +10% Execução (<40% HP) e +5% Life Leech físico natural. Sangramentos escalam por Melee+Level e alimentam a ruptura do Cleave.',
-				'immunity' => 'Quebra de Imunidade (Lâmina Espectral): Contra criaturas imunes a Físico (fantasmas/espectros), ataques e skills de Super Knight convertem automaticamente para Death (~58%) + Hemorragia contínua.',
+				'immunity' => 'Quebra de Imunidade (Lâmina Espectral — Magias Exclusivas): Apenas nas novas magias de Blood Knight, golpes contra imunes a Físico (fantasmas/espectros) convertem automaticamente para Death (~58%). Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori sanguis', 'title' => 'Hemorrhage Strike', 'meta' => 'Lvl 400 | Mana 150 | CD 4.5s | Range 1', 'desc' => 'Golpe brutal 1x1 com arma aplicando sangramento escalado por Melee + Level.'),
 					array('words' => 'exori max', 'title' => 'Cataclysmic Cleave', 'meta' => 'Lvl 440 | Mana 300 | CD 8s | Premium', 'desc' => 'Giro 2x2 que sacrifica 4% do HP atual e detona dano extra em alvos sangrando ou <=40% HP.'),
@@ -330,7 +330,7 @@ $lineages = array(
 				),
 				'gains' => 'HP +21/lvl &bull; Mana +8/lvl &bull; Cap +30/lvl &bull; AtkSpeed 1380ms &bull; Speed 230 &bull; Def 1.25x &bull; Armor 1.14x',
 				'passive' => 'Passiva & Mecânica: -10% de todo dano sofrido e +6% Reflexão Sagrada. Bloquear, provocar ou atacar gera Fervor Templário (0–5), convertido em bônus Holy no Justiciar Hammer.',
-				'immunity' => 'Quebra de Imunidade (Luz & Contragolpe): Combina dano Físico e Holy em escala real (ambas as mãos); se o alvo for imune, converte automaticamente para Holy ou Físico (~58%).',
+				'immunity' => 'Quebra de Imunidade (Luz & Contragolpe — Magias Exclusivas): Apenas nas novas magias de Templar Knight, danos bloqueados convertem automaticamente entre Holy e Físico (~58%). Ataques básicos, runas e magias clássicas seguem as imunidades normais.',
 				'spells' => array(
 					array('words' => 'exori aegis', 'title' => 'Aegis Bash', 'meta' => 'Lvl 400 | Mana 145 | CD 5s | Range 1', 'desc' => 'Escudada Physical+Holy equilibrada que provoca 1x1 e gera +1 Fervor Templário (máx. 5).'),
 					array('words' => 'exeta max res', 'title' => 'Templar Decree', 'meta' => 'Lvl 435 | Mana 225 | CD 9s | Premium', 'desc' => 'Onda 3x3 sagrada que puxa e provoca hordas, aplica -30% slow e gera +1 Fervor.'),

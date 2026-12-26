@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_HOLYDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SERAPH_DECREE)
 combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_SERAPH_BOLT)
 
@@ -20,7 +21,7 @@ function onTargetCreature(creature, target)
 		if stacks > 0 then
 			local bonus = math.floor(((player:getMagicLevel() * 2.5) + (player:getEffectiveSkillLevel(SKILL_DISTANCE) * 1.1)) * stacks)
 			if SuperPromotions.safeSecondaryCombat then
-				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, bonus, math.floor(bonus * 1.15), CONST_ME_HOLYDAMAGE)
+				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, bonus, math.floor(bonus * 1.15), CONST_ME_HOLYDAMAGE, true)
 			end
 		end
 	end

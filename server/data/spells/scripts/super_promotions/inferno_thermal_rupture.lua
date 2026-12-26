@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SOLAR_SUPERNOVA)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
@@ -28,7 +29,7 @@ function onTargetCreature(creature, target)
 			SuperPromotions.activeMarks[tid] = nil
 		end
 		if SuperPromotions and SuperPromotions.safeSecondaryCombat then
-			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_FIREDAMAGE, bonus, math.floor(bonus * 1.15), CONST_ME_EXPLOSIONHIT)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_FIREDAMAGE, bonus, math.floor(bonus * 1.15), CONST_ME_EXPLOSIONHIT, true)
 		end
 	end
 	return true

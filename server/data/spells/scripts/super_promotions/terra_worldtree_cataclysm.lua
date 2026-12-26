@@ -2,6 +2,7 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_EARTHDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_GAIA_BLOOM)
 combat:setArea(createCombatArea(AREA_CROSS5X5))
 

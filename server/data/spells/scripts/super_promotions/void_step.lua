@@ -60,7 +60,7 @@ function onCastSpell(creature, var)
 	local lvl = player:getLevel()
 	local dmgMin = math.floor((lvl / 5) + (ml * 3.6) + 40)
 	local dmgMax = math.floor((lvl / 5) + (ml * 5.2) + 65)
-	doAreaCombatHealth(player:getId(), COMBAT_ENERGYDAMAGE, originPos, pulseArea, -dmgMin, -dmgMax, CONST_ME_PURPLEENERGY)
+	doAreaCombatHealth(player:getId(), COMBAT_ENERGYDAMAGE, originPos, pulseArea, -dmgMin, -dmgMax, CONST_ME_PURPLEENERGY, ORIGIN_SPELL, true)
 
 	local specs = Game.getSpectators(originPos, false, false, 2, 2, 2, 2)
 	if specs then

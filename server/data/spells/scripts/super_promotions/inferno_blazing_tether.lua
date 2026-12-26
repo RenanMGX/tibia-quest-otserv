@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, (CONST_ME_BLAZING_TETHER or 212))
 combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, (CONST_ANI_BLAZING_CHAIN or 63))
 

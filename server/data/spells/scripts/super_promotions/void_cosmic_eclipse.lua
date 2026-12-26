@@ -2,6 +2,7 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local eclipse = Combat()
 eclipse:setParameter(COMBAT_PARAM_TYPE, COMBAT_DEATHDAMAGE)
+eclipse:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 eclipse:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_VOID_SINGULARITY)
 eclipse:setArea(createCombatArea(AREA_CROSS5X5))
 
@@ -19,6 +20,7 @@ eclipse:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaEclipse")
 
 local shockwave = Combat()
 shockwave:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+shockwave:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 shockwave:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_PURPLEENERGY)
 shockwave:setArea(createCombatArea(AREA_CIRCLE3X3))
 

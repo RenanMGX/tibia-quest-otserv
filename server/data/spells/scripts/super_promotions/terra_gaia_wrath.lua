@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_EARTHDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_GAIA_BLOOM)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
@@ -25,7 +26,7 @@ function onTargetCreature(creature, target)
 		end
 		local burst = math.floor((player:getMagicLevel() * 2.5) + 55)
 		if SuperPromotions and SuperPromotions.safeSecondaryCombat then
-			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_EARTHDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_CARNIPHILA)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_EARTHDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_CARNIPHILA, true)
 		end
 	end
 	return true
