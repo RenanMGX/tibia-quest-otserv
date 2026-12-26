@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_HOLYDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SERAPH_DECREE)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
@@ -20,7 +21,7 @@ function onTargetCreature(creature, target)
 		if stacks > 0 then
 			local burst = math.floor(((player:getMagicLevel() * 2.4) + (player:getEffectiveSkillLevel(SKILL_DISTANCE) * 1.05)) * stacks)
 			if SuperPromotions.safeSecondaryCombat then
-				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_HOLYDAMAGE)
+				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_HOLYDAMAGE, true)
 			end
 			player:addHealth(60 * stacks)
 		end

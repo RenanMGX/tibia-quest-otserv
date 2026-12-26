@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_CRIMSON_REND)
 combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 combat:setParameter(COMBAT_PARAM_USECHARGES, 1)
@@ -22,7 +23,7 @@ function onTargetCreature(creature, target)
 		local melee = math.max(player:getEffectiveSkillLevel(SKILL_SWORD), player:getEffectiveSkillLevel(SKILL_AXE), player:getEffectiveSkillLevel(SKILL_CLUB))
 		local burst = math.floor((melee * 2.1) + 55)
 		if SuperPromotions and SuperPromotions.safeSecondaryCombat then
-			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_PHYSICALDAMAGE, burst, math.floor(burst * 1.18), CONST_ME_DRAWBLOOD)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_PHYSICALDAMAGE, burst, math.floor(burst * 1.18), CONST_ME_DRAWBLOOD, true)
 		end
 	end
 	return true

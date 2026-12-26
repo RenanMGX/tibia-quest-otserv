@@ -40,7 +40,7 @@ local function pulseGroveTotem(playerId, totemPos, pulsesLeft, token)
 	local dmgMax = math.floor((lvl / 5) + (ml * 4.3) + 75)
 	local prevGuard = SuperPromotions and SuperPromotions.procGuard
 	if SuperPromotions then SuperPromotions.procGuard = true end
-	doAreaCombatHealth(playerId, COMBAT_EARTHDAMAGE, totemPos, totemArea, -dmgMin, -dmgMax, CONST_ME_SMALLPLANTS)
+	doAreaCombatHealth(playerId, COMBAT_EARTHDAMAGE, totemPos, totemArea, -dmgMin, -dmgMax, CONST_ME_SMALLPLANTS, ORIGIN_SPELL, true)
 	if SuperPromotions then SuperPromotions.procGuard = prevGuard end
 
 	if pulsesLeft > 1 then

@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_IRON_AEGIS)
 combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 combat:setArea(createCombatArea(AREA_CIRCLE2X2))

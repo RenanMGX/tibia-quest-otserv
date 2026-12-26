@@ -1,5 +1,6 @@
 local impact = Combat()
 impact:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
+impact:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 impact:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EXPLOSIONHIT)
 impact:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_SOLAR_LANCE)
 impact:setArea(createCombatArea(AREA_CIRCLE2X2))
@@ -35,7 +36,7 @@ local function pulseEmberField(playerId, centerPos)
 	local dmgMax = math.floor((player:getLevel() / 10) + (player:getMagicLevel() * 2.0) + 40)
 	local prevGuard = SuperPromotions and SuperPromotions.procGuard
 	if SuperPromotions then SuperPromotions.procGuard = true end
-	doAreaCombatHealth(playerId, COMBAT_FIREDAMAGE, centerPos, emberArea, -dmgMin, -dmgMax, CONST_ME_HITBYFIRE)
+	doAreaCombatHealth(playerId, COMBAT_FIREDAMAGE, centerPos, emberArea, -dmgMin, -dmgMax, CONST_ME_HITBYFIRE, ORIGIN_SPELL, true)
 	if SuperPromotions then SuperPromotions.procGuard = prevGuard end
 end
 

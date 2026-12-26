@@ -2,6 +2,7 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local borealis = Combat()
 borealis:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
+borealis:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 borealis:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ICETORNADO)
 borealis:setArea(createCombatArea(AREA_CROSS5X5))
 
@@ -23,7 +24,7 @@ function onTargetBorealis(creature, target)
 		local stacks = SuperPromotions.detonateCrystal(player, target)
 		if stacks > 0 and SuperPromotions.safeSecondaryCombat then
 			local bDmg = math.floor((player:getMagicLevel() * (1.8 + 0.6 * stacks)) + 45)
-			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_ICEDAMAGE, bDmg, math.floor(bDmg * 1.15), CONST_ME_CRYSTAL_SHATTER)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_ICEDAMAGE, bDmg, math.floor(bDmg * 1.15), CONST_ME_CRYSTAL_SHATTER, true)
 		end
 	end
 	return true
@@ -32,6 +33,7 @@ borealis:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetBorealis")
 
 local innerShatter = Combat()
 innerShatter:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
+innerShatter:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 innerShatter:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_CRYSTAL_SHATTER)
 innerShatter:setArea(createCombatArea(AREA_CIRCLE3X3))
 

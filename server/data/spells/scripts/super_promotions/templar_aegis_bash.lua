@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_HOLYDAMAGE)
 combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 combat:setParameter(COMBAT_PARAM_USECHARGES, 1)
@@ -26,7 +27,7 @@ function onTargetCreature(creature, target)
 	local holyMin = math.floor((player:getLevel() / 6) + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.6) + 30)
 	local holyMax = math.floor((player:getLevel() / 6) + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 2.2) + 55)
 	if SuperPromotions and SuperPromotions.safeSecondaryCombat then
-		SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, holyMin, holyMax, CONST_ME_HOLYDAMAGE)
+		SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, holyMin, holyMax, CONST_ME_HOLYDAMAGE, true)
 	end
 	if SuperPromotions and SuperPromotions.addClassResource then
 		SuperPromotions.addClassResource(player, "fervor", 1, 5, 16000, "Fervor Templário", "holy")

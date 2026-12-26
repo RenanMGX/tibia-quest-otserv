@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_DEATHDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_MORTAREA)
 combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_VOID_ORB)
 
@@ -23,7 +24,7 @@ function onTargetCreature(creature, target)
 		if SuperPromotions and SuperPromotions.safeSecondaryCombat then
 			local eMin = math.floor((player:getMagicLevel() * 1.1) + 20)
 			local eMax = math.floor((player:getMagicLevel() * 1.6) + 32)
-			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_ENERGYDAMAGE, eMin, eMax, CONST_ME_PURPLEENERGY)
+			SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_ENERGYDAMAGE, eMin, eMax, CONST_ME_PURPLEENERGY, true)
 		end
 	end
 	return true

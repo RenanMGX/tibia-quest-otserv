@@ -1,10 +1,12 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_HOLYDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_IRON_AEGIS)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
 local pulseCombat = Combat()
 pulseCombat:setParameter(COMBAT_PARAM_TYPE, COMBAT_HOLYDAMAGE)
+pulseCombat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 pulseCombat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_HOLYAREA)
 pulseCombat:setArea(createCombatArea(AREA_CIRCLE2X2))
 

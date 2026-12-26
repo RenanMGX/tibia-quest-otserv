@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_CRYSTAL_SHATTER)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
@@ -29,7 +30,7 @@ function onTargetCreature(creature, target)
 			local prevReflect = SuperPromotions.reflectGuard
 			SuperPromotions.procGuard = true
 			SuperPromotions.reflectGuard = true
-			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, target:getPosition(), shatterArea, -sMin, -sMax, CONST_ME_ICEATTACK)
+			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, target:getPosition(), shatterArea, -sMin, -sMax, CONST_ME_ICEATTACK, ORIGIN_SPELL, true)
 			SuperPromotions.procGuard = prevProc
 			SuperPromotions.reflectGuard = prevReflect
 		end

@@ -586,6 +586,11 @@ bool Combat::setParam(CombatParam_t param, uint32_t value)
 			params.useCharges = (value != 0);
 			return true;
 		}
+
+		case COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION: {
+			params.superImmunityConversion = (value != 0);
+			return true;
+		}
 	}
 	return false;
 }
@@ -653,7 +658,7 @@ void Combat::CombatHealthFunc(Creature* caster, Creature* target, const CombatPa
 		}
 	}
 
-	if (caster && target) {
+	if (params.superImmunityConversion && caster && target) {
 		applySuperImmunityConversion(caster->getPlayer(), target->getMonster(), damage);
 	}
 

@@ -1,5 +1,6 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_PURPLEENERGY)
 combat:setArea(createCombatArea(AREA_BEAM7))
 
@@ -19,7 +20,7 @@ function onTargetCreature(creature, target)
 			SuperPromotions.activeMarks[tid] = nil
 			local burst = math.floor((player:getMagicLevel() * 2.5) + 45)
 			if SuperPromotions.safeSecondaryCombat then
-				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_DEATHDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_VOID_SINGULARITY)
+				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_DEATHDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_VOID_SINGULARITY, true)
 			end
 			local mpGain = player:hasCondition(CONDITION_MANASHIELD) and 105 or 65
 			player:addMana(mpGain)

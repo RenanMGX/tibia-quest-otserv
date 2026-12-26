@@ -2,6 +2,7 @@ dofile('data/lib/miscellaneous/warPrivate_lib.lua')
 
 local nova = Combat()
 nova:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
+nova:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 nova:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SOLAR_SUPERNOVA)
 nova:setArea(createCombatArea(AREA_CROSS5X5))
 
@@ -14,6 +15,7 @@ nova:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaNova")
 
 local flare = Combat()
 flare:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+flare:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
 flare:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EMBER_VORTEX)
 flare:setArea(createCombatArea(AREA_CIRCLE3X3))
 

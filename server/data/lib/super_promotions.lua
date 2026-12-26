@@ -6611,7 +6611,7 @@ function SuperPromotions.getIronBastionSkill(player)
 	return math.max(shieldSkill, math.floor(distSkill * 0.72))
 end
 
-function SuperPromotions.safeSecondaryCombat(casterId, target, combatType, minDmg, maxDmg, effect)
+function SuperPromotions.safeSecondaryCombat(casterId, target, combatType, minDmg, maxDmg, effect, allowSuperImmunity)
 	if not target or target:isRemoved() then
 		return false
 	end
@@ -6625,7 +6625,7 @@ function SuperPromotions.safeSecondaryCombat(casterId, target, combatType, minDm
 	local prevReflect = SuperPromotions.reflectGuard
 	SuperPromotions.procGuard = true
 	SuperPromotions.reflectGuard = true
-	local ok = doTargetCombatHealth(casterId, target, combatType, -mn, -mx, effect or CONST_ME_NONE)
+	local ok = doTargetCombatHealth(casterId, target, combatType, -mn, -mx, effect or CONST_ME_NONE, ORIGIN_SPELL, allowSuperImmunity == true)
 	SuperPromotions.procGuard = prevProc
 	SuperPromotions.reflectGuard = prevReflect
 	return ok
@@ -6669,7 +6669,7 @@ function SuperPromotions.addCrystalStack(player, target, gain, durationSec)
 			local prevReflect = SuperPromotions.reflectGuard
 			SuperPromotions.procGuard = true
 			SuperPromotions.reflectGuard = true
-			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, tPos, area2, -sMin, -sMax, CONST_ME_CRYSTAL_SHATTER)
+			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, tPos, area2, -sMin, -sMax, CONST_ME_CRYSTAL_SHATTER, ORIGIN_SPELL, true)
 			SuperPromotions.procGuard = prevProc
 			SuperPromotions.reflectGuard = prevReflect
 			player:addMana(70)
