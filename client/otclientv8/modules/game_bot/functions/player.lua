@@ -114,14 +114,26 @@ context.setSpellTimeout = function()
 end
 
 context.use = function(thing, subtype)
+  if not thing or not g_game.isOnline() then
+    return false
+  end
   if type(thing) == 'number' then  
+    if thing < 100 then return false end
     return g_game.useInventoryItem(thing, subtype)
   else
     return g_game.use(thing)
   end
 end
 context.usewith = function(thing, target, subtype)
+  if not thing or not target or not g_game.isOnline() then
+    return false
+  end
+  if type(target) ~= 'table' then
+    if target.isRemoved and target:isRemoved() then return false end
+    if target.isCreature and target:isCreature() and target.isDead and target:isDead() then return false end
+  end
   if type(thing) == 'number' then  
+    if thing < 100 then return false end
     return g_game.useInventoryItemWith(thing, target, subtype)
   else
     return g_game.useWith(thing, target, subtype)
@@ -129,14 +141,30 @@ context.usewith = function(thing, target, subtype)
 end
 context.useWith = context.usewith
 
+context.hasItem = context.hasItem or function(itemId, subType)
+  if type(itemId) ~= 'number' or itemId < 100 or not g_game.isOnline() then
+    return false
+  end
+  if context.findItem and context.findItem(itemId, subType) ~= nil then
+    return true
+  end
+  if context.itemAmount then
+    return (context.itemAmount(itemId, subType) or 0) > 0
+  end
+  return false
+end
+
 context.useRune = function(itemid, target, lastSpellTimeout)
+  if type(itemid) ~= 'number' or itemid < 100 or not target or not g_game.isOnline() then
+    return false
+  end
   if context.lastRuneUse == nil then
     context.lastRuneUse = 0
   end
-  if not lastRuneTimeout then
-    lastRuneTimeout = 1000
+  if not lastSpellTimeout then
+    lastSpellTimeout = 1000
   end
-  if context.lastRuneUse + lastRuneTimeout > context.now then
+  if context.lastRuneUse + lastSpellTimeout > context.now then
     return false
   end
   context.usewith(itemid, target)

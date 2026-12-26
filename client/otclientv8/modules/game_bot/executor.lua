@@ -169,7 +169,10 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
   end
 
   if context._installClosedBagsHooks then
-    pcall(context._installClosedBagsHooks)
+    local okHooks, hookErr = pcall(context._installClosedBagsHooks)
+    if not okHooks and context.error then
+      context.error("Closed bags hooks error: " .. tostring(hookErr))
+    end
   end
 
   return {

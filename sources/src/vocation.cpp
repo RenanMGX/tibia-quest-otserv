@@ -19,6 +19,8 @@
 
 #include "otpch.h"
 
+#include <cmath>
+
 #include "vocation.h"
 
 #include "pugicast.h"
@@ -204,12 +206,20 @@ uint64_t Vocation::getReqMana(uint32_t magLevel)
 		return it->second;
 	}
 
-	uint64_t reqMana = static_cast<uint64_t>(400 * std::pow<double>(manaMultiplier, static_cast<int32_t>(magLevel) - 1));
+	const double rawReqMana = 400.0 * std::pow<double>(manaMultiplier, static_cast<int32_t>(magLevel) - 1);
+	if (!std::isfinite(rawReqMana) || rawReqMana < 0.0 || rawReqMana >= 18446744073709551616.0) {
+		cacheMana[magLevel] = 0;
+		return 0;
+	}
+
+	uint64_t reqMana = static_cast<uint64_t>(rawReqMana);
 	uint32_t modResult = reqMana % 20;
 	if (modResult < 10) {
 		reqMana -= modResult;
-	} else {
+	} else if (reqMana >= modResult + 20) {
 		reqMana -= modResult + 20;
+	} else {
+		reqMana = 0;
 	}
 
 	cacheMana[magLevel] = reqMana;

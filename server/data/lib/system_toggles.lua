@@ -80,6 +80,20 @@ function SystemToggles.ensureSchema()
 		end
 	end
 
+	-- Garante que players.manaspent suporte valores uint64 (BIGINT UNSIGNED) para MLs altos (ex.: Knight ML 16+)
+	local manaSpentInfo = db.storeQuery(
+		"SELECT `DATA_TYPE`, `COLUMN_TYPE` FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE `TABLE_SCHEMA` = DATABASE() AND `TABLE_NAME` = 'players' AND `COLUMN_NAME` = 'manaspent' LIMIT 1;"
+	)
+	if manaSpentInfo ~= false then
+		local dType = result.getDataString(manaSpentInfo, "DATA_TYPE"):lower()
+		local cType = result.getDataString(manaSpentInfo, "COLUMN_TYPE"):lower()
+		result.free(manaSpentInfo)
+		if dType ~= "bigint" or not cType:find("unsigned", 1, true) then
+			db.query("ALTER TABLE `players` MODIFY COLUMN `manaspent` BIGINT(20) UNSIGNED NOT NULL DEFAULT 0;")
+			print("[SystemToggles] Migrated `players`.`manaspent` to BIGINT(20) UNSIGNED.")
+		end
+	end
+
 	for key, defaultVal in pairs(SystemToggles.defaults) do
 		db.query(string.format(
 			"INSERT IGNORE INTO `server_features` (`feature_key`, `enabled`, `updated_by`) VALUES (%s, %d, 'system');",

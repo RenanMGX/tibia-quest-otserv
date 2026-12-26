@@ -26,10 +26,13 @@ function onTime()
 	captureTheFlag.start()
 	addEvent(captureTheFlag.round, 10 * 60 * 1000)
 
+	removeCaputaTp()
 	local tp = Game.createItem(1387, 1, TP_Capture)
-	if tp then
-		tp:setActionId(15153)
+	if not tp then
+		print("[Capture The Flag] Erro: nao foi possivel criar o portal na Event Room.")
+		return true
 	end
+	tp:setActionId(15153)
 
 	Game.broadcastMessage("[Capture The Flag] O portal abriu na Event Room (Templo de Thais) por 10 minutos! Nível 100+.", MESSAGE_STATUS_WARNING)
 	addEvent(Game.broadcastMessage, 5 * 60 * 1000, "[Capture The Flag] Faltam 5 minutos para o início na Event Room (Templo de Thais)!", MESSAGE_STATUS_WARNING)

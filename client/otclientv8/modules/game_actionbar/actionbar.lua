@@ -58,8 +58,10 @@ local function countPlayerItemTotal(itemId)
     local charCache = store[charName]
     if charCache and type(charCache.containers) == "table" then
       local openKeySet = {}
-      for _, key in pairs(charCache.openPaths or {}) do
-        openKeySet[key] = true
+      for openCid, key in pairs(charCache.openPaths or {}) do
+        if openIds[openCid] then
+          openKeySet[key] = true
+        end
       end
       for key, entry in pairs(charCache.containers) do
         if not openKeySet[key] and type(entry.items) == "table" then
