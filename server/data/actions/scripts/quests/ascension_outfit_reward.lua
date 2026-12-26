@@ -2,15 +2,15 @@
 local ASCENSION_OUTFITS = {
 	[11] = {
 		name = "Inferno Sorcerer",
-		outfitName = "Solar Pyromancer",
+		outfitName = "Inferno Sorcerer",
 		storage = 55001,
 		male = 1229,
 		female = 1230,
-		colors = { lookHead = 79, lookBody = 94, lookLegs = 78, lookFeet = 94 },
+		colors = { lookHead = 114, lookBody = 94, lookLegs = 78, lookFeet = 77 },
 	},
 	[12] = {
 		name = "Void Sorcerer",
-		outfitName = "Abyssal Weaver",
+		outfitName = "Void Sorcerer",
 		storage = 55002,
 		male = 1231,
 		female = 1232,
@@ -18,7 +18,7 @@ local ASCENSION_OUTFITS = {
 	},
 	[13] = {
 		name = "Terra Druid",
-		outfitName = "Symbiotic Archdruid",
+		outfitName = "Terra Druid",
 		storage = 55003,
 		male = 1233,
 		female = 1234,
@@ -26,7 +26,7 @@ local ASCENSION_OUTFITS = {
 	},
 	[14] = {
 		name = "Frost Druid",
-		outfitName = "Cryogenic Sovereign",
+		outfitName = "Frost Druid",
 		storage = 55004,
 		male = 1235,
 		female = 1236,
@@ -34,7 +34,7 @@ local ASCENSION_OUTFITS = {
 	},
 	[15] = {
 		name = "Holy Paladin",
-		outfitName = "Seraphic Inquisitor",
+		outfitName = "Holy Paladin",
 		storage = 55005,
 		male = 1237,
 		female = 1238,
@@ -42,27 +42,27 @@ local ASCENSION_OUTFITS = {
 	},
 	[16] = {
 		name = "Iron Paladin",
-		outfitName = "Bastion Sentinel",
+		outfitName = "Iron Paladin",
 		storage = 55006,
 		male = 1239,
 		female = 1240,
-		colors = { lookHead = 57, lookBody = 77, lookLegs = 114, lookFeet = 76 },
+		colors = { lookHead = 19, lookBody = 78, lookLegs = 0, lookFeet = 77 },
 	},
 	[17] = {
 		name = "Blood Knight",
-		outfitName = "Crimson Executioner",
+		outfitName = "Blood Knight",
 		storage = 55007,
 		male = 1241,
 		female = 1242,
-		colors = { lookHead = 94, lookBody = 113, lookLegs = 114, lookFeet = 94 },
+		colors = { lookHead = 132, lookBody = 113, lookLegs = 94, lookFeet = 114 },
 	},
 	[18] = {
 		name = "Templar Knight",
-		outfitName = "Aegis Crusader",
+		outfitName = "Templar Knight",
 		storage = 55008,
 		male = 1243,
 		female = 1244,
-		colors = { lookHead = 79, lookBody = 0, lookLegs = 76, lookFeet = 78 },
+		colors = { lookHead = 78, lookBody = 0, lookLegs = 76, lookFeet = 77 },
 	},
 }
 
@@ -107,6 +107,6 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	player:setStorageValue(cfg.storage, 1)
 	player:getPosition():sendMagicEffect(CONST_ME_FIREWORK_YELLOW)
-	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Parabéns! Você desbloqueou a outfit exclusiva %s (Addons 1 e 2) de %s!", cfg.outfitName, cfg.name))
+	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Parabéns! Você desbloqueou a outfit exclusiva %s (Addons 1 e 2)!", cfg.outfitName))
 	return true
 end
