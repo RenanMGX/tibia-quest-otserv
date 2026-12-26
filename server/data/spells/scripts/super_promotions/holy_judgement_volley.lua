@@ -5,8 +5,10 @@ combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
 function onGetFormulaValues(player, level, maglevel)
 	local distSkill = player:getEffectiveSkillLevel(SKILL_DISTANCE)
-	local min = (level / 5) + (maglevel * 5.4) + (distSkill * 1.5) + 55
-	local max = (level / 5) + (maglevel * 7.6) + (distSkill * 2.0) + 85
+	local weapAtk = (SuperPromotions and SuperPromotions.getEquippedWeaponAttack) and SuperPromotions.getEquippedWeaponAttack(player) or 45
+	local skillTotal = distSkill * weapAtk
+	local min = (level / 5) + (skillTotal * 0.090) + (maglevel * 6.2) + 75
+	local max = (level / 5) + (skillTotal * 0.116) + (maglevel * 8.4) + 115
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
@@ -16,13 +18,11 @@ function onTargetCreature(creature, target)
 	if player and target and target ~= player and SuperPromotions and SuperPromotions.consumeSeraphSeals then
 		local stacks = SuperPromotions.consumeSeraphSeals(target)
 		if stacks > 0 then
-			local burst = math.floor(((player:getMagicLevel() * 2.0) + (player:getEffectiveSkillLevel(SKILL_DISTANCE) * 0.7)) * stacks)
-			if target:isPlayer() then burst = math.max(1, math.floor(burst * 0.5)) end
-			local prevGuard = SuperPromotions.procGuard
-			SuperPromotions.procGuard = true
-			doTargetCombatHealth(player:getId(), target, COMBAT_HOLYDAMAGE, -burst, -math.floor(burst * 1.15), CONST_ME_HOLYDAMAGE)
-			SuperPromotions.procGuard = prevGuard
-			player:addHealth(55 * stacks)
+			local burst = math.floor(((player:getMagicLevel() * 2.4) + (player:getEffectiveSkillLevel(SKILL_DISTANCE) * 1.05)) * stacks)
+			if SuperPromotions.safeSecondaryCombat then
+				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, burst, math.floor(burst * 1.15), CONST_ME_HOLYDAMAGE)
+			end
+			player:addHealth(60 * stacks)
 		end
 	end
 	return true

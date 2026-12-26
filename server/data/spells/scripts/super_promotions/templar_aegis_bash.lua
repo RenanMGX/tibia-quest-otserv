@@ -1,15 +1,16 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_PHYSICALDAMAGE)
-combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_BLOCKHIT)
+combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_HOLYDAMAGE)
 combat:setParameter(COMBAT_PARAM_BLOCKARMOR, 1)
 combat:setParameter(COMBAT_PARAM_USECHARGES, 1)
 
 function onGetFormulaValues(player, skill, attack, factor)
 	local shieldSkill = player:getEffectiveSkillLevel(SKILL_SHIELD)
-	local skillTotal = skill * attack
-	local levelTotal = player:getLevel() / 4
-	local min = (skillTotal * 0.115) + (shieldSkill * 2.0) + levelTotal + 35
-	local max = (skillTotal * 0.150) + (shieldSkill * 2.7) + levelTotal + 60
+	local lvl = player:getLevel() / 4
+	local weapAtk = (SuperPromotions and SuperPromotions.getEquippedWeaponAttack) and SuperPromotions.getEquippedWeaponAttack(player) or math.max(35, attack or 0)
+	local skillTotal = skill * weapAtk
+	local min = (skillTotal * 0.105) + (shieldSkill * 2.2) + lvl + 55
+	local max = (skillTotal * 0.135) + (shieldSkill * 2.9) + lvl + 90
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
@@ -22,16 +23,14 @@ function onTargetCreature(creature, target)
 	if target:isMonster() and not target:getMaster() then
 		doChallengeCreature(player, target)
 	end
-	local hMin = math.floor(110 + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.2))
-	local hMax = math.floor(165 + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.6))
-	if target:isPlayer() then
-		hMin = math.max(1, math.floor(hMin * 0.5))
-		hMax = math.max(1, math.floor(hMax * 0.5))
+	local holyMin = math.floor((player:getLevel() / 6) + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 1.6) + 30)
+	local holyMax = math.floor((player:getLevel() / 6) + (player:getEffectiveSkillLevel(SKILL_SHIELD) * 2.2) + 55)
+	if SuperPromotions and SuperPromotions.safeSecondaryCombat then
+		SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, holyMin, holyMax, CONST_ME_HOLYDAMAGE)
 	end
-	local prevGuard = SuperPromotions and SuperPromotions.procGuard
-	if SuperPromotions then SuperPromotions.procGuard = true end
-	doTargetCombatHealth(player:getId(), target, COMBAT_HOLYDAMAGE, -hMin, -hMax, CONST_ME_HOLYDAMAGE)
-	if SuperPromotions then SuperPromotions.procGuard = prevGuard end
+	if SuperPromotions and SuperPromotions.addClassResource then
+		SuperPromotions.addClassResource(player, "fervor", 1, 5, 16000, "Fervor Templário", "holy")
+	end
 	return true
 end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")

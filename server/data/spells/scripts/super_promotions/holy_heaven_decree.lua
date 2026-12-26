@@ -7,8 +7,10 @@ combat:setArea(createCombatArea(AREA_CROSS5X5))
 
 function onGetFormulaValues(player, level, maglevel)
 	local distSkill = player:getEffectiveSkillLevel(SKILL_DISTANCE)
-	local min = (level / 5) + (maglevel * 6.8) + (distSkill * 2.0) + 80
-	local max = (level / 5) + (maglevel * 9.8) + (distSkill * 2.6) + 130
+	local weapAtk = (SuperPromotions and SuperPromotions.getEquippedWeaponAttack) and SuperPromotions.getEquippedWeaponAttack(player) or 45
+	local skillTotal = distSkill * weapAtk
+	local min = (level / 5) + (skillTotal * 0.115) + (maglevel * 7.8) + 110
+	local max = (level / 5) + (skillTotal * 0.148) + (maglevel * 10.6) + 165
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
@@ -18,12 +20,10 @@ function onTargetCreature(creature, target)
 	if player and target and target ~= player and SuperPromotions and SuperPromotions.consumeSeraphSeals then
 		local stacks = SuperPromotions.consumeSeraphSeals(target)
 		if stacks > 0 then
-			local bonus = math.floor(((player:getMagicLevel() * 2.2) + (player:getEffectiveSkillLevel(SKILL_DISTANCE) * 0.7)) * stacks)
-			if target:isPlayer() then bonus = math.max(1, math.floor(bonus * 0.5)) end
-			local prevGuard = SuperPromotions.procGuard
-			SuperPromotions.procGuard = true
-			doTargetCombatHealth(player:getId(), target, COMBAT_HOLYDAMAGE, -bonus, -math.floor(bonus * 1.15), CONST_ME_HOLYDAMAGE)
-			SuperPromotions.procGuard = prevGuard
+			local bonus = math.floor(((player:getMagicLevel() * 2.5) + (player:getEffectiveSkillLevel(SKILL_DISTANCE) * 1.1)) * stacks)
+			if SuperPromotions.safeSecondaryCombat then
+				SuperPromotions.safeSecondaryCombat(player:getId(), target, COMBAT_HOLYDAMAGE, bonus, math.floor(bonus * 1.15), CONST_ME_HOLYDAMAGE)
+			end
 		end
 	end
 	return true
@@ -40,8 +40,8 @@ function onCastSpell(creature, var)
 	local player = creature:getPlayer()
 	if player then
 		local specs = Game.getSpectators(player:getPosition(), false, true, 3, 3, 3, 3)
-		local hMin = math.floor((player:getLevel() / 5) + (player:getMagicLevel() * 8.0) + 140)
-		local hMax = math.floor((player:getLevel() / 5) + (player:getMagicLevel() * 11.0) + 210)
+		local hMin = math.floor((player:getLevel() / 5) + (player:getMagicLevel() * 8.5) + 150)
+		local hMax = math.floor((player:getLevel() / 5) + (player:getMagicLevel() * 11.5) + 220)
 		local party = player:getParty()
 		for _, ally in ipairs(specs) do
 			if ally and ally:isPlayer() and (ally == player or (party and ally:getParty() == party)) then

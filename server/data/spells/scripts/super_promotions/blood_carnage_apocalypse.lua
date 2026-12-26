@@ -12,15 +12,19 @@ function onGetFormulaCarnage(player, skill, attack, factor)
 end
 carnage:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaCarnage")
 
-local totalHealed = 0
+local totalHealedByCid = {}
 
 function onTargetCarnage(creature, target)
 	local player = creature:getPlayer()
-	if player and target and target ~= player and totalHealed < 450 then
-		local perHit = math.min(450 - totalHealed, math.floor(60 + (player:getLevel() * 0.10)))
-		if perHit > 0 then
-			player:addHealth(perHit)
-			totalHealed = totalHealed + perHit
+	if player and target and target ~= player then
+		local cid = player:getId()
+		local healed = totalHealedByCid[cid] or 0
+		if healed < 420 then
+			local perHit = math.min(420 - healed, math.floor(55 + (player:getLevel() * 0.10)))
+			if perHit > 0 then
+				player:addHealth(perHit)
+				totalHealedByCid[cid] = healed + perHit
+			end
 		end
 	end
 	return true
@@ -36,7 +40,7 @@ slam:setArea(createCombatArea(AREA_CIRCLE2X2))
 function onGetFormulaSlam(player, skill, attack, factor)
 	local skillTotal = skill * attack
 	local levelTotal = player:getLevel() / 4
-	return -(((skillTotal * 0.085) + 25) + levelTotal), -(((skillTotal * 0.115) + 45) + levelTotal)
+	return -(((skillTotal * 0.088) + 30) + levelTotal), -(((skillTotal * 0.118) + 50) + levelTotal)
 end
 slam:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaSlam")
 
@@ -49,17 +53,18 @@ end
 
 function onCastSpell(creature, var)
 	local player = creature:getPlayer()
-	if player and SuperPromotions and SuperPromotions.consumeHpSacrifice then
-		SuperPromotions.consumeHpSacrifice(player, 8, 25)
-	end
-	totalHealed = 0
-	if not carnage:execute(creature, var) then
-		totalHealed = 0
+	local cid = player and player:getId() or 0
+	totalHealedByCid[cid] = 0
+	local ok = carnage:execute(creature, var)
+	totalHealedByCid[cid] = nil
+	if not ok then
 		return false
 	end
-	totalHealed = 0
 	if player then
-		addEvent(runSlam, 260, player:getId(), var)
+		if SuperPromotions and SuperPromotions.consumeHpSacrifice then
+			SuperPromotions.consumeHpSacrifice(player, 7, 25)
+		end
+		addEvent(runSlam, 260, cid, var)
 	end
 	return true
 end

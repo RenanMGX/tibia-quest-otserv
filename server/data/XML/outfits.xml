@@ -82,6 +82,15 @@
 	<outfit type="0" looktype="1199" name="Fire-Fighter" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="0" looktype="1220" name="Decaying Defender" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="0" looktype="1228" name="Flamefury Mage" premium="yes" unlocked="no" enabled="yes" />
+	<!-- Super Promotions Exclusive Outfits (Tibia 15.40 Genuine Male & Female) -->
+	<outfit type="0" looktype="1230" name="Solar Pyromancer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1232" name="Abyssal Weaver" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1234" name="Symbiotic Archdruid" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1236" name="Cryogenic Sovereign" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1238" name="Seraphic Inquisitor" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1240" name="Bastion Sentinel" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1242" name="Crimson Executioner" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1244" name="Aegis Crusader" premium="yes" unlocked="no" enabled="yes" />
 
 	<!-- Male outfits -->
 	<outfit type="1" looktype="128" name="Citizen" premium="no" unlocked="yes" enabled="yes" />
@@ -166,4 +175,13 @@
 	<outfit type="1" looktype="1198" name="Fire-Fighter" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="1" looktype="1219" name="Decaying Defender" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="1" looktype="1228" name="Flamefury Mage" premium="yes" unlocked="no" enabled="yes" />
+	<!-- Super Promotions Exclusive Outfits (Tibia 15.40 Genuine Male & Female) -->
+	<outfit type="1" looktype="1229" name="Solar Pyromancer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1231" name="Abyssal Weaver" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1233" name="Symbiotic Archdruid" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1235" name="Cryogenic Sovereign" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1237" name="Seraphic Inquisitor" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1239" name="Bastion Sentinel" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1241" name="Crimson Executioner" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1243" name="Aegis Crusader" premium="yes" unlocked="no" enabled="yes" />
 </outfits>

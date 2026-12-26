@@ -5,12 +5,13 @@ combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_SOLAR_LANCE)
 combat:setArea(createCombatArea({
 	{1},
 	{1},
+	{1},
 	{3}
 }))
 
 local burn = Condition(CONDITION_FIRE)
 burn:setParameter(CONDITION_PARAM_DELAYED, true)
-burn:addDamage(4, 1500, -90)
+burn:addDamage(4, 1500, -95)
 combat:setCondition(burn)
 
 function onGetFormulaValues(player, level, maglevel)

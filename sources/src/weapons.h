@@ -80,6 +80,9 @@ class Weapon : public Event
 		virtual int32_t getWeaponDamage(const Player* player, const Creature* target, const Item* item, bool maxDamage = false) const = 0;
 		virtual int32_t getElementDamage(const Player* player, const Creature* target, const Item* item, int32_t imbuingDamage = 0, CombatType_t imbuingType = COMBAT_NONE) const = 0;
 		virtual CombatType_t getElementType() const = 0;
+		virtual uint16_t getElementDamageValue() const {
+			return 0;
+		}
 
 		uint16_t getID() const {
 			return id;
@@ -145,6 +148,7 @@ class WeaponMelee final : public Weapon
 		int32_t getWeaponDamage(const Player* player, const Creature* target, const Item* item, bool maxDamage = false) const final;
 		int32_t getElementDamage(const Player* player, const Creature* target, const Item* item, int32_t imbuingDamage, CombatType_t imbuingType) const final;
 		CombatType_t getElementType() const final { return elementType; }
+		uint16_t getElementDamageValue() const final { return elementDamage; }
 
 	protected:
 		bool getSkillType(const Player* player, const Item* item, skills_t& skill, uint32_t& skillpoint) const final;
@@ -168,6 +172,7 @@ class WeaponDistance final : public Weapon
 		int32_t getWeaponDamage(const Player* player, const Creature* target, const Item* item, bool maxDamage = false) const final;
 		int32_t getElementDamage(const Player* player, const Creature* target, const Item* item, int32_t imbuingDamage, CombatType_t imbuingType) const final;
 		CombatType_t getElementType() const final { return elementType; }
+		uint16_t getElementDamageValue() const final { return elementDamage; }
 
 	protected:
 		bool getSkillType(const Player* player, const Item* item, skills_t& skill, uint32_t& skillpoint) const final;

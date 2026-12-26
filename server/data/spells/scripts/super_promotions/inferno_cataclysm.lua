@@ -1,18 +1,19 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
-combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SOLAR_SUPERNOVA)
+combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_FIREAREA)
 combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
 local burn = Condition(CONDITION_FIRE)
 burn:setParameter(CONDITION_PARAM_DELAYED, true)
-burn:addDamage(4, 1500, -95)
+burn:addDamage(4, 1500, -85)
 combat:setCondition(burn)
 
 function onGetFormulaValues(player, level, maglevel)
-	local stacks = (SuperPromotions and SuperPromotions.getClassResource) and SuperPromotions.getClassResource(player, "heat") or 0
-	local mult = 1 + (math.min(5, stacks) * 0.04)
+	local heat = (SuperPromotions and SuperPromotions.getClassResource)
+		and SuperPromotions.getClassResource(player, "heat") or 0
+	local mult = 1 + (math.min(5, heat) * 0.05)
 	local min = ((level / 5) + (maglevel * 6.6) + 65) * mult
-	local max = ((level / 5) + (maglevel * 9.8) + 110) * mult
+	local max = ((level / 5) + (maglevel * 9.6) + 105) * mult
 	return -min, -max
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")

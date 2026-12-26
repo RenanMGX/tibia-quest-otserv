@@ -1,11 +1,12 @@
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ICEDAMAGE)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_ICEATTACK)
-combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, CONST_ANI_ICE)
+combat:setParameter(COMBAT_PARAM_DISTANCEEFFECT, (CONST_ANI_FROST_LANCE or 64))
 
-local chill = Condition(CONDITION_PARALYZE)
-chill:setParameter(CONDITION_PARAM_TICKS, 3500)
-chill:setFormula(-0.30, 0, -0.30, 0)
+local slow = Condition(CONDITION_PARALYZE)
+slow:setParameter(CONDITION_PARAM_TICKS, 3000)
+slow:setFormula(-0.30, 0, -0.30, 0)
+combat:setCondition(slow)
 
 function onGetFormulaValues(player, level, maglevel)
 	local min = (level / 5) + (maglevel * 4.8) + 45
@@ -16,13 +17,8 @@ combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
 
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
-	if player and target and target ~= player then
-		if target:isMonster() and not target:getMaster() then
-			target:addCondition(chill)
-		end
-		if SuperPromotions and SuperPromotions.activeMarks then
-			SuperPromotions.activeMarks[target:getId()] = { kind = "crystal", pct = 7, untilTs = os.time() + 5 }
-		end
+	if player and target and target ~= player and SuperPromotions and SuperPromotions.addCrystalStack then
+		SuperPromotions.addCrystalStack(player, target, 1, 6)
 	end
 	return true
 end

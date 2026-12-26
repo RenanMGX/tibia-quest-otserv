@@ -2,7 +2,7 @@ local config = {
 	-- strong health potion
 	[7588] = {health = {min = 250, max = 350}, vocations = {3, 4}, text = 'paladins and knights', level = 50, emptyId = 7634},
 	-- strong mana potion
-	[7589] = {mana = {min = 115, max = 185}, vocations = {1, 2, 3, 4}, text = 'sorcerers, druids, paladins and knights', level = 50, emptyId = 7634},
+	[7589] = {mana = {min = 135, max = 210}, vocations = {1, 2, 3, 4}, text = 'sorcerers, druids, paladins and knights', level = 50, emptyId = 7634},
 	-- great mana potion
 	[7590] = {mana = {min = 150, max = 240}, vocations = {1, 2}, text = 'sorcerers and druids', level = 80, emptyId = 7635},
 	-- great health potion

@@ -14,16 +14,20 @@ impact:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaImpact")
 function onTargetImpact(creature, target)
 	local player = creature:getPlayer()
 	if player and target and target ~= player and SuperPromotions and SuperPromotions.activeMarks then
-		SuperPromotions.activeMarks[target:getId()] = { kind = "fire", pct = 8, untilTs = os.time() + 5 }
+		SuperPromotions.activeMarks[target:getId()] = { kind = "scald", pct = 8, untilTs = os.time() + 5 }
 	end
 	return true
 end
 impact:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetImpact")
 
 local emberArea = createCombatArea(AREA_CIRCLE2X2)
-local function pulseEmberField(playerId, centerPos, pulseIndex)
+local function pulseEmberField(playerId, centerPos)
 	local player = Player(playerId)
-	if not player then
+	if not player or player:isRemoved() then
+		return
+	end
+	local tile = Tile(centerPos)
+	if not tile or tile:hasFlag(TILESTATE_PROTECTIONZONE) then
 		return
 	end
 	centerPos:sendMagicEffect(CONST_ME_EMBER_VORTEX)
@@ -48,7 +52,7 @@ function onCastSpell(creature, var)
 		end
 		if centerPos.x > 0 then
 			for tick = 1, 3 do
-				addEvent(pulseEmberField, tick * 1000, player:getId(), centerPos, tick)
+				addEvent(pulseEmberField, tick * 1000, player:getId(), centerPos)
 			end
 		end
 		if SuperPromotions and SuperPromotions.addClassResource then

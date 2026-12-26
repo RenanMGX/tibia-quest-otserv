@@ -1,48 +1,55 @@
-local DISPEL_TYPES = {
-	CONDITION_POISON, CONDITION_FIRE, CONDITION_ENERGY,
-	CONDITION_BLEEDING, CONDITION_CURSED, CONDITION_PARALYZE
-}
+local bloomArea = createCombatArea(AREA_CIRCLE3X3)
 
-local regen = Condition(CONDITION_REGENERATION)
-regen:setParameter(CONDITION_PARAM_SUBID, 503)
-regen:setParameter(CONDITION_PARAM_BUFF_SPELL, true)
-regen:setParameter(CONDITION_PARAM_TICKS, 5000)
-regen:setParameter(CONDITION_PARAM_HEALTHGAIN, 75)
-regen:setParameter(CONDITION_PARAM_HEALTHTICKS, 1000)
+local hotCond = Condition(CONDITION_REGENERATION)
+hotCond:setParameter(CONDITION_PARAM_SUBID, 502)
+hotCond:setParameter(CONDITION_PARAM_TICKS, 6000)
+hotCond:setParameter(CONDITION_PARAM_HEALTHGAIN, 90)
+hotCond:setParameter(CONDITION_PARAM_HEALTHTICKS, 1000)
+hotCond:setParameter(CONDITION_PARAM_BUFF_SPELL, true)
+
+local DISPEL_CONDS = {
+	CONDITION_PARALYZE,
+	CONDITION_POISON,
+	CONDITION_FIRE,
+	CONDITION_ENERGY,
+	CONDITION_BLEEDING,
+	CONDITION_CURSED
+}
 
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
-	if not player or not target then
-		return false
-	end
-	local master = target:getMaster()
-	if target:isMonster() and (not master or master:isMonster()) then
+	if not player or not target or not target:isPlayer() then
 		return true
 	end
-	local min = (player:getLevel() / 5) + (player:getMagicLevel() * 7.2) + 170
-	local max = (player:getLevel() / 5) + (player:getMagicLevel() * 11.0) + 250
+	local party = player:getParty()
+	if target ~= player and (not party or target:getParty() ~= party) then
+		return true
+	end
+
+	local lvl = player:getLevel()
+	local ml = player:getMagicLevel()
+	local minH = (lvl / 5) + (ml * 7.2) + 170
+	local maxH = (lvl / 5) + (ml * 11.0) + 250
 	if SuperPromotions and SuperPromotions.getHealingBonusPct then
-		local bonusPct = SuperPromotions.getHealingBonusPct(player)
-		if bonusPct > 0 then
-			local mult = 1 + (bonusPct / 100)
-			min = math.floor(min * mult)
-			max = math.floor(max * mult)
+		local bonus = SuperPromotions.getHealingBonusPct(player)
+		if bonus > 0 then
+			local mult = 1 + (bonus / 100)
+			minH = math.floor(minH * mult)
+			maxH = math.floor(maxH * mult)
 		end
 	end
-	doTargetCombatHealth(0, target, COMBAT_HEALING, min, max, CONST_ME_GAIA_BLOOM)
-	if target:isPlayer() then
-		for i = 1, #DISPEL_TYPES do
-			target:removeCondition(DISPEL_TYPES[i])
-		end
-		target:addCondition(regen)
+	for i = 1, #DISPEL_CONDS do
+		target:removeCondition(DISPEL_CONDS[i])
 	end
+	target:addCondition(hotCond)
+	doTargetCombatHealth(0, target, COMBAT_HEALING, minH, maxH, CONST_ME_GAIA_BLOOM)
 	return true
 end
 
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_GAIA_BLOOM)
 combat:setParameter(COMBAT_PARAM_AGGRESSIVE, 0)
-combat:setArea(createCombatArea(AREA_CIRCLE3X3))
+combat:setArea(bloomArea)
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)

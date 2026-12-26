@@ -6,7 +6,7 @@ combat:setArea(createCombatArea(AREA_CIRCLE3X3))
 
 local curse = Condition(CONDITION_CURSED)
 curse:setParameter(CONDITION_PARAM_DELAYED, true)
-curse:addDamage(4, 1500, -70)
+curse:addDamage(4, 1500, -75)
 combat:setCondition(curse)
 
 function onGetFormulaValues(player, level, maglevel)
