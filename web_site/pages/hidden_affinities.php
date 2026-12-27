@@ -79,7 +79,10 @@ $categoryLabels = array(
 	'ANEIS'                  => 'Anéis',
 	'AMULETOS'               => 'Amuletos & Colares',
 	'MOCHILAS'               => 'Mochilas',
-	'EXTRAS'                 => 'Relíquias & Trinca Lunar'
+	'EXTRAS'                 => 'Relíquias & Trinca Lunar',
+	'TIER 2: LEVEL 300 (FALCON, ELDRITCH & NAGA)' => 'Tier 2: Nível 300 (Falcon, Eldritch & Naga)',
+	'TIER 2: LEVEL 400 (SOUL WAR & PRIMAL)' => 'Tier 2: Nível 400 (Soul War & Primal)',
+	'TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE)' => 'Tier 2: Nível 500–600 (Sanguine & Grand Sanguine)'
 );
 
 $luaPaths = array(
@@ -99,6 +102,10 @@ foreach($luaPaths as $lp)
 
 $affinityItems = array();
 $totalCatalogPairs = 0;
+$tier1ItemsCount = 0;
+$tier2ItemsCount = 0;
+$tier1PairsCount = 0;
+$tier2PairsCount = 0;
 if($luaRaw)
 {
 	$luaUtf8 = function_exists('mb_convert_encoding')
@@ -120,7 +127,7 @@ if($luaRaw)
 
 		foreach($lines as $line)
 		{
-			if(preg_match('/^\s*--\s*===\s*(.+?)\s*===/', $line, $mCat))
+			if(preg_match('/^\s*--\s*===\s*([^=]+?)\s*===\s*$/', $line, $mCat))
 			{
 				$rawCat = trim($mCat[1]);
 				$currentCat = isset($categoryLabels[$rawCat]) ? $categoryLabels[$rawCat] : $rawCat;
@@ -135,9 +142,15 @@ if($luaRaw)
 					'id' => $currentItemId,
 					'name' => $rawName !== '' ? $rawName : ('Item #' . $currentItemId),
 					'category' => $currentCat,
+					'tier' => 1,
 					'classes' => array(),
 					'entries' => array()
 				);
+				continue;
+			}
+			if($currentItemId !== null && $currentVocId === null && preg_match('/^\t\ttier\s*=\s*(\d+)/', $line, $mTier))
+			{
+				$affinityItems[$currentItemId]['tier'] = (int)$mTier[1];
 				continue;
 			}
 			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-9])\]\s*=\s*\{/', $line, $mVoc))
@@ -192,6 +205,16 @@ $usedCategories = array();
 foreach($affinityItems as $it)
 {
 	$usedCategories[$it['category']] = true;
+	if((int)$it['tier'] === 2)
+	{
+		$tier2ItemsCount++;
+		$tier2PairsCount += count($it['classes']);
+	}
+	else
+	{
+		$tier1ItemsCount++;
+		$tier1PairsCount += count($it['classes']);
+	}
 }
 
 $viewerAccountId = (isset($logged) && $logged && isset($account_logged) && $account_logged && method_exists($account_logged, 'isLoaded') && $account_logged->isLoaded())
@@ -265,6 +288,9 @@ $main_content .= '
 .ha-codex-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #5a2800; color: #ffe08a; border: 1px solid #3a1a00; font-size: 10px; font-weight: bold; }
 .ha-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: linear-gradient(to bottom, #7b614b, #543e2d); border: 1px solid #3d2405; border-radius: 3px; color: #ffe08a !important; font-weight: bold; font-size: 11px; text-decoration: none !important; white-space: nowrap; }
 .ha-back-btn:hover { filter: brightness(1.12); }
+.ha-tutorial-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: linear-gradient(to bottom, #1f6f43, #144d2e); border: 1px solid #0b331d; border-radius: 3px; color: #eafff2 !important; font-weight: bold; font-size: 11px; text-decoration: none !important; white-space: nowrap; }
+.ha-tutorial-btn:hover { filter: brightness(1.12); }
+.ha-intro-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
 .ha-lore-card { background: linear-gradient(135deg, #3b2514 0%, #4e311a 60%, #2d1b0e 100%); border: 1px solid #8c6239; border-radius: 4px; padding: 11px 12px; margin-top: 10px; color: #f4e6cc; box-shadow: 0 2px 6px rgba(45, 27, 14, 0.18); }
 .ha-lore-head { font-size: 12.5px; font-weight: bold; color: #ffe299; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
@@ -292,6 +318,10 @@ $main_content .= '
 .ha-card-body { flex: 1; min-width: 0; }
 .ha-item-name { font-weight: bold; font-size: 12px; color: #4a2100; margin-bottom: 2px; word-break: break-word; }
 .ha-item-meta { font-size: 10px; color: #5f4d41; margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ha-tier-badge { padding: 1px 6px; border-radius: 2px; font-size: 9px; font-weight: bold; border: 1px solid transparent; }
+.ha-tier-badge.is-t1 { background: #e8cfa4; color: #4a2100; border-color: #b48a54; }
+.ha-tier-badge.is-t2 { background: #14532d; color: #bbf7d0; border-color: #064e3b; }
+.ha-tier2-req { font-size: 9.5px; color: #0f5132; background: #d1e7dd; border-left: 2px solid #198754; padding: 2px 6px; border-radius: 2px; margin-bottom: 4px; }
 .ha-dual-tag { background: #5a2800; color: #ffe08a; padding: 1px 5px; border-radius: 2px; font-size: 9px; font-weight: bold; }
 .ha-classes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
 .ha-class-badge { display: inline-block; padding: 2px 7px; border-radius: 2px; font-size: 10px; font-weight: bold; color: #ffffff; }
@@ -353,30 +383,39 @@ else
 
 $main_content .= '
 					</div>
-					<a href="?subtopic=super_promotions" class="ha-back-btn">&larr; Voltar para Super Promoções</a>
+					<div class="ha-intro-actions">
+						<a href="?subtopic=super_promotions&amp;tab=tier2#tier2-quest" class="ha-tutorial-btn">Tutorial: Despertar Primordial (Lv. 800+) &rarr;</a>
+						<a href="?subtopic=super_promotions" class="ha-back-btn">&larr; Voltar para Super Promoções</a>
+					</div>
 				</div>
 				<div class="ha-lore-card">
 					<div class="ha-lore-head">
-						<span>Crônica da Ressonância &mdash; A Habilidade de Extrair Potencial Adormecido</span>
-						<span class="ha-lore-sub">Maestria exclusiva de quem ascendeu ao Nível 400+</span>
+						<span>Crônica da Ressonância &mdash; Despertar Inicial &amp; Despertar Primordial</span>
+						<span class="ha-lore-sub">Classificação Técnica: Tier 1 (&lt; Nv. 300) na Ascensão &bull; Tier 2 (Lv. 300+) no Despertar Primordial Lv. 800+</span>
 					</div>
 					<div class="ha-lore-grid">
 						<div class="ha-lore-pillar">
-							<div class="ha-lore-pillar-title">1. Potencial Adormecido na Forja</div>
-							Diversas armas e relíquias antigas guardam uma essência latente selada sob o aço ou o cristal. Combatentes das vocações tradicionais aproveitam apenas sua força física ou mágica superficial.
+							<div class="ha-lore-pillar-title">1. Despertar Inicial (Tier 1 &bull; &lt; Lv. 300)</div>
+							São <b>' . $tier1ItemsCount . ' equipamentos</b> (' . $tier1PairsCount . ' ressonâncias) forjados abaixo do Nível 300. Ao ascender para uma Super Classe em <b>Archon Aurelius</b>, você desperta o potencial dessas relíquias <b>automaticamente</b> sem quest extra.
 						</div>
 						<div class="ha-lore-pillar">
-							<div class="ha-lore-pillar-title">2. Fruto da Maestria da Super Classe</div>
-							O Poder Oculto não é um bônus aleatório do item: ele nasce da <b>habilidade de ressonância</b> da Super Classe em despertar e canalizar o que estava adormecido na peça — inacessível às classes comuns.
+							<div class="ha-lore-pillar-title">2. Relíquias Primordiais (Tier 2 &bull; Lv. 300+)</div>
+							As <b>' . $tier2ItemsCount . ' peças endgame</b> de Nível 300+ (<i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i> &mdash; ' . $tier2PairsCount . ' ressonâncias) concentram energia primordial e ficam <b>inativas</b> até o despertar supremo.
 						</div>
 						<div class="ha-lore-pillar">
-							<div class="ha-lore-pillar-title">3. Relíquias Clássicas vs. Nível 400+</div>
-							Peças históricas forjadas <b>abaixo do patamar de nível 400</b> (até o grau de nível 300) ainda retêm ecos despertáveis. Já artefatos primordiais de <b>nível 400+</b> (<i>Soul</i>, <i>Primal</i> e <i>Sanguine</i>) manifestam todo o seu poder bruto na superfície.
+							<div class="ha-lore-pillar-title">3. Quest: Despertar Primordial (Nível 800+)</div>
+							Somente uma <b>Super Classe no Nível 800+</b> que concluir o ritual do <b>Despertar Primordial</b> (fale <span style="color:#ffe299;">{primordial}</span> com <b>Archon Aurelius</b> no terraço sul de Thais: <code>32342, 32269, 6</code>) libera os itens 300+! <a href="?subtopic=super_promotions&amp;tab=tier2#tier2-quest" style="color:#86efac; font-weight:bold;">Abrir tutorial ilustrado com mapa e chefes &rarr;</a>
 						</div>
 					</div>
 				</div>
 				<br>
 				<div class="ha-filters">
+					<div class="ha-filter-row">
+						<span class="ha-filter-lbl">Tier:</span>
+						<button type="button" class="ha-pill is-active" data-ha-tier="all" onclick="haSetTier(\'all\')">Todos (' . count($affinityItems) . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="1" onclick="haSetTier(\'1\')">Tier 1 &mdash; &lt; Lv. 300 (' . $tier1ItemsCount . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="2" onclick="haSetTier(\'2\')">Tier 2 &mdash; Lv. 300+ (' . $tier2ItemsCount . ')</button>
+					</div>
 					<div class="ha-filter-row">
 						<span class="ha-filter-lbl">Super Classe:</span>
 						<button type="button" class="ha-pill is-active" data-ha-class="all" onclick="haSetClass(\'all\')">Todas (' . count($affinityItems) . ')</button>';
@@ -467,15 +506,22 @@ foreach($affinityItems as $item)
 	$searchBlobRaw = implode(' ', $searchBlobParts);
 	$searchBlob = function_exists('mb_strtolower') ? mb_strtolower($searchBlobRaw, 'UTF-8') : strtolower($searchBlobRaw);
 
+	$itemTier = isset($item['tier']) ? (int)$item['tier'] : 1;
+	$tierBadgeHtml = $itemTier === 2
+		? '<span class="ha-tier-badge is-t2">TIER 2 &bull; 300+</span>'
+		: '<span class="ha-tier-badge is-t1">TIER 1 &bull; &lt;300</span>';
+
 	$main_content .= '
-					<div class="ha-card' . ($hasAnyDiscovered ? ' is-discovered' : '') . '" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-revealed-classes="' . htmlspecialchars($revealedClsStr, ENT_QUOTES, 'UTF-8') . '" data-state="' . htmlspecialchars($stateAttr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8') . '">
+					<div class="ha-card' . ($hasAnyDiscovered ? ' is-discovered' : '') . '" data-tier="' . $itemTier . '" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-revealed-classes="' . htmlspecialchars($revealedClsStr, ENT_QUOTES, 'UTF-8') . '" data-state="' . htmlspecialchars($stateAttr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8') . '">
 						<div class="ha-sprite"><img src="./images/items/' . (int)$item['id'] . '.gif" width="32" height="32" alt="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"></div>
 						<div class="ha-card-body">
 							<div class="ha-item-name">' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '</div>
 							<div class="ha-item-meta">
+								' . $tierBadgeHtml . '
 								<span>' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '</span>'
 								. ($resLabel !== '' ? '<span class="ha-dual-tag">' . htmlspecialchars($resLabel, ENT_QUOTES, 'UTF-8') . '</span>' : '') . '
-							</div>
+							</div>'
+							. ($itemTier === 2 ? '<div class="ha-tier2-req">Despertar Primordial: Super Classe + Nível 800+ + Provação em Thais.</div>' : '') . '
 							<div class="ha-classes">';
 
 	foreach($item['classes'] as $vocId)
@@ -544,6 +590,19 @@ $main_content .= '
 
 <script type="text/javascript">
 var haSelectedClass = "all";
+var haSelectedTier = "all";
+function haSetTier(val) {
+	haSelectedTier = String(val);
+	var btns = document.querySelectorAll(".ha-pill[data-ha-tier]");
+	for (var i = 0; i < btns.length; i++) {
+		if (btns[i].getAttribute("data-ha-tier") === haSelectedTier) {
+			btns[i].classList.add("is-active");
+		} else {
+			btns[i].classList.remove("is-active");
+		}
+	}
+	haApplyFilters();
+}
 function haSetClass(val) {
 	haSelectedClass = String(val);
 	var btns = document.querySelectorAll(".ha-pill[data-ha-class]");
@@ -567,6 +626,7 @@ function haApplyFilters() {
 	var visible = 0;
 	for (var i = 0; i < cards.length; i++) {
 		var card = cards[i];
+		var itemTier = card.getAttribute("data-tier") || "1";
 		var clsAttr = card.getAttribute("data-classes") || "";
 		var clsArr = clsAttr ? clsAttr.split(",") : [];
 		var revAttr = card.getAttribute("data-revealed-classes") || "";
@@ -574,6 +634,7 @@ function haApplyFilters() {
 		var itemState = card.getAttribute("data-state") || "";
 		var itemCat = card.getAttribute("data-cat") || "";
 		var itemName = card.getAttribute("data-name") || "";
+		var okTier = (haSelectedTier === "all") || (itemTier === haSelectedTier);
 		var okClass = (haSelectedClass === "all") || (clsArr.indexOf(haSelectedClass) !== -1);
 		var okCat = (catVal === "all") || (itemCat === catVal);
 		var okName = (query === "") || (itemName.indexOf(query) !== -1);
@@ -585,7 +646,7 @@ function haApplyFilters() {
 		} else if (stateVal !== "all") {
 			okState = (itemState === stateVal);
 		}
-		if (okClass && okCat && okState && okName) {
+		if (okTier && okClass && okCat && okState && okName) {
 			card.classList.remove("is-hidden");
 			var pBoxes = card.querySelectorAll(".ha-power-box");
 			for (var j = 0; j < pBoxes.length; j++) {

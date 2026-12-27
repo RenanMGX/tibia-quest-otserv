@@ -1455,6 +1455,17 @@
 			<missionstate id="3" description="Ascensao concluida! Voce assumiu sua Super Classe definitiva, liberou suas magias e pocoes exclusivas e desenvolveu a maestria de extrair Poderes Ocultos adormecidos em reliquias compativeis." />
 		</mission>
 	</quest>
+	<quest name="Despertar Primordial (Lv 800+)" startstorageid="650041" startstoragevalue="1">
+		<mission name="Etapa 1: Sintonizacao Primordial" storageid="650042" startvalue="0" endvalue="30" description="Archon Aurelius em Thais (32342, 32269, 6) pediu para abater 30 criaturas de zonas Lv 300+ (Falcons, Cobras, Nagas, Soul War, Gnomprona/Primal ou Rotten Blood).\n\nProgresso: |STATE|/30 abates." />
+		<mission name="Etapa 2: Santuario Primordial" storageid="650043" startvalue="0" endvalue="1">
+			<missionstate id="0" description="Com 30/30 abates, pegue o Catalisador Primordial ({primordial}) com Archon Aurelius e use-o (sem PZ Lock) para derrotar o Eco Primordial da sua linhagem." />
+			<missionstate id="1" description="Eco Primordial derrotado! Seu personagem extraiu o Nucleo Primordial Desperto." />
+		</mission>
+		<mission name="Etapa 3: Selo do Despertar Primordial" storageid="650040" startvalue="0" endvalue="1">
+			<missionstate id="0" description="Entregue o Nucleo Primordial a Archon Aurelius em Thais (diga {primordial} ou use o Nucleo perto dele) tendo Lv 800+ e Super Classe." />
+			<missionstate id="1" description="Despertar Primordial ativo! Todos os Poderes Ocultos Tier 2 (equipamentos Lv 300+) da sua Super Classe estao liberados." />
+		</mission>
+	</quest>
 	<quest name="The Secret Library" startstorageid="63100" startstoragevalue="1">
 		<mission name="The Order of the Falcon: Bastion Access" storageid="63102" startvalue="1" endvalue="2">
 			<missionstate id="1" description="You performed the nocturnal ritual in Edron with the mystic page and chalk bucket, unlocking access to the Falcon Bastion." />
