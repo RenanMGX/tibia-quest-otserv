@@ -68,5 +68,6 @@
 		<item id="2436" chance="13790" /> <!-- skull staff -->
 		<item id="36456" chance="3450" /> <!-- energized limb -->
 		<item id="26406" chance="1500" /> <!-- purple tendril lantern -->
+		<item id="40258" chance="1800" /> <!-- dark vision bandana -->
 	</loot>
 </monster>

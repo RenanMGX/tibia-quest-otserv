@@ -1235,4 +1235,10 @@
 	<action itemid="39169" script="quests/lote4/lote4_actions.lua" />
 	<!-- === END HUNT VAULTS === -->
 	<action actionid="55000" script="quests/ascension_outfit_reward.lua" />
+	<!-- === LOTE 5 EXPANSIONS & WAY OF THE MONK === -->
+	<action fromaid="60001" toaid="60004" script="quests/lote5/lote5_actions.lua" />
+	<action fromaid="60010" toaid="60023" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40390" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40391" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40392" script="quests/lote5/lote5_actions.lua" />
 </actions>

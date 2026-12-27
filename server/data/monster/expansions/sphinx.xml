@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Sphinx" nameDescription="a Sphinx" race="fire" experience="8400" speed="300" manacost="0">
+	<health now="8200" max="8200" />
+	<look type="1300" corpse="40410" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-300" max="-850" />
+		<attack name="fire" interval="2500" chance="30" range="7" radius="4" target="1" min="-250" max="-680">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+	</attacks>
+	<defenses armor="48" defense="50">
+		<defense name="healing" interval="4000" chance="20" min="80" max="220">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2152" countmax="5" chance="60000" />
+		<item id="40264" chance="420" /> <!-- Galea Mortis -->
+		<item id="40063" chance="420" /> <!-- mortal mace -->
+		<item id="40198" chance="420" /> <!-- Toga Mortis -->
+		<item id="40253" chance="420" /> <!-- Antler-Horn Helmet -->
+		<item id="40164" chance="420" /> <!-- Bear Skin -->
+		<item id="40285" chance="420" /> <!-- Sphinx Tiara -->
+	</loot>
+</monster>

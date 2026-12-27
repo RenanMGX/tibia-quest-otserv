@@ -1,6 +1,7 @@
 local effects = {
 
 {position = Position(32365, 32239, 7), text = 'EVENTS ROOM!', effect = CONST_ME_GROUNDSHAKER},
+{position = Position(32372, 32238, 7), text = 'BLUE VALLEY & EXPEDITIONS!', effect = CONST_ME_TELEPORT},
 {position = Position(32353, 32226, 8), text = 'CASSINO!', effect = CONST_ME_GROUNDSHAKER},
 {position = Position(32365, 32236, 7), text = 'TRAINING ISLAND!', effect = CONST_ME_GROUNDSHAKER},
 {position = Position(33559, 31280, 11), text = 'TIME OF BOSSES!', effect = CONST_ME_GROUNDSHAKER},

@@ -3,8 +3,13 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		if(player:getStorageValue(Storage.InServiceofYalahar.Questline) == 53) then
 			player:setStorageValue(Storage.InServiceofYalahar.Questline, 54)
 			player:setStorageValue(Storage.InServiceofYalahar.Mission10, 5) -- StorageValue for Questlog "Mission 10: The Final Battle"
-			player:addItem(9776, 1)
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a yalahari armor.")
+			if player:getVocation():getId() >= 20 then
+				player:addItem(40227, 1)
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found yalahari footwraps.")
+			else
+				player:addItem(9776, 1)
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have found a yalahari armor.")
+			end
 			player:addOutfitAddon(324, 2)
 			player:addOutfitAddon(324, 1)
 			player:addOutfitAddon(325, 1)

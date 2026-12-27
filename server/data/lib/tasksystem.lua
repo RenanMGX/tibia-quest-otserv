@@ -559,7 +559,7 @@ local function allocateArenaSlot()
 end
 
 local function getArenaArchetype(vocId)
-	if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 then
+	if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 or vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23 then
 		return TaskSystem.ARENA_ARCHETYPES.knight
 	end
 	if vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16 then

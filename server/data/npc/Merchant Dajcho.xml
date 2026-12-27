@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Merchant Dajcho" script="default.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1258" head="76" body="94" legs="114" feet="79" addons="2" />
+	<parameters>
+		<parameter key="message_greet" value="Peace, |PLAYERNAME|. Say {trade} for elemental arrows, traditional fist weapons, and Blue Valley arms." />
+		<parameter key="module_shop" value="1" />
+		<parameter key="shop_buyable" value="Boots of Waterwalking,40204,3500;Bounty Talisman,40296,3500;Firestorm Arrow,40321,95;Froststorm Arrow,40322,95;Shatterstorm Arrow,40323,130;Terrastorm Arrow,40324,95;Thunderstorm Arrow,40325,95;Jade Conical Hat,40271,3500;Legs of Wisdom,40240,18000;Light Bandana,40272,3500;Monk Robe,40181,3500;Nunchaku,40344,18000;Pair of Monk Fists,40347,3500;Rainbow Torch,40313,3500;Refined Bow,40083,3500;Spellbook of the Novice,40376,3500;Traditional Sai,40356,3500;Zaoan Monk Robe,40201,18000" />
+	</parameters>
+</npc>

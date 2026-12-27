@@ -163653,4 +163653,76 @@
 	<spawn centerx="24032" centery="2362" centerz="14" radius="2">
 		<monster name="High Voltage Elemental" x="0" y="0" z="14" spawntime="60" />
 	</spawn>
+	<spawn centerx="32371" centery="32237" centerz="7" radius="1">
+		<npc name="Navigator Marwen" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="24785" centery="2243" centerz="7" radius="4">
+		<npc name="Navigator Marwen" x="-3" y="0" z="7" spawntime="60" direction="2" />
+		<npc name="Archivist Velorin" x="3" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="24874" centery="2270" centerz="7" radius="3">
+		<npc name="Enpa-Deia Pema" x="-2" y="0" z="7" spawntime="60" direction="2" />
+		<npc name="Merchant Dajcho" x="2" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="33908" centery="32372" centerz="10" radius="8">
+		<monster name="Spellreaper Inferniarch" x="-4" y="-4" z="10" spawntime="75" />
+		<monster name="Hellhunter Inferniarch" x="4" y="-4" z="10" spawntime="75" />
+		<monster name="Brinebrute Inferniarch" x="-4" y="4" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33952" centery="32372" centerz="10" radius="8">
+		<monster name="Sineater Inferniarch" x="-4" y="-4" z="10" spawntime="75" />
+		<monster name="Broodrider Inferniarch" x="4" y="-4" z="10" spawntime="75" />
+		<monster name="Gorger Inferniarch" x="4" y="4" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="25045" centery="2276" centerz="7" radius="8">
+		<monster name="Quara Looter" x="-4" y="-3" z="7" spawntime="75" />
+		<monster name="Quara Plunderer" x="4" y="-3" z="7" spawntime="75" />
+		<monster name="Quara Raider" x="0" y="4" z="7" spawntime="75" />
+		<monster name="Abyssal Calamary" x="-5" y="4" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25225" centery="2276" centerz="7" radius="8">
+		<monster name="Candy Horror" x="-4" y="-3" z="7" spawntime="60" />
+		<monster name="Angry Sugar Fairy" x="4" y="-3" z="7" spawntime="60" />
+		<monster name="Gingerbread Man" x="0" y="3" z="7" spawntime="60" />
+		<monster name="Chocolate Blob" x="-5" y="3" z="7" spawntime="60" />
+		<monster name="Honey Elemental" x="5" y="3" z="7" spawntime="60" />
+		<monster name="Nibblemaw" x="2" y="-4" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25418" centery="2275" centerz="7" radius="8">
+		<monster name="Dragolisk" x="-4" y="-3" z="7" spawntime="75" />
+		<monster name="Mega Dragon" x="4" y="-3" z="7" spawntime="90" />
+		<monster name="Wardragon" x="0" y="4" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25438" centery="2275" centerz="7" radius="8">
+		<monster name="Iks Aucar" x="-4" y="-3" z="7" spawntime="60" />
+		<monster name="Iks Chuka" x="4" y="-3" z="7" spawntime="60" />
+		<monster name="Iks Pututu" x="-4" y="3" z="7" spawntime="60" />
+		<monster name="Iks Yapunac" x="4" y="3" z="7" spawntime="60" />
+		<monster name="Mitmah Scout" x="0" y="-4" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25455" centery="2275" centerz="7" radius="8">
+		<monster name="Boar Man" x="-3" y="-3" z="7" spawntime="60" />
+		<monster name="Harpy" x="3" y="-3" z="7" spawntime="60" />
+		<monster name="Carnivostrich" x="-3" y="3" z="7" spawntime="60" />
+		<monster name="Rhindeer" x="3" y="3" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25618" centery="2275" centerz="7" radius="8">
+		<monster name="Sphinx" x="-4" y="-3" z="7" spawntime="65" />
+		<monster name="Manticore" x="4" y="-3" z="7" spawntime="65" />
+		<monster name="Lamassu" x="-4" y="3" z="7" spawntime="65" />
+		<monster name="Black Sphinx Acolyte" x="4" y="3" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25648" centery="2275" centerz="7" radius="8">
+		<monster name="Pirat Cutthroat" x="-4" y="-3" z="7" spawntime="60" />
+		<monster name="Pirat Bombardier" x="4" y="-3" z="7" spawntime="60" />
+		<monster name="Pirat Artillerist" x="-4" y="3" z="7" spawntime="60" />
+		<monster name="Pirat Mate" x="4" y="3" z="7" spawntime="60" />
+		<monster name="Pirat Scoundrel" x="0" y="4" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25856" centery="2275" centerz="7" radius="8">
+		<monster name="Varg" x="-4" y="-3" z="7" spawntime="75" />
+		<monster name="Crypt Warden" x="4" y="-3" z="7" spawntime="75" />
+		<monster name="Crypt Fiend" x="0" y="4" z="7" spawntime="70" />
+		<monster name="Greed Monger" x="-5" y="4" z="7" spawntime="70" />
+	</spawn>
 </spawns>

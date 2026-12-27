@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Banner's Nemesis" nameDescription="Banner's Nemesis" race="undead" experience="750000" speed="450" manacost="0" script="boss.lua">
+	<health now="460000" max="460000" />
+	<look type="1295" corpse="40407" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-720" max="-1800" />
+		<attack name="death" interval="2500" chance="35" range="7" radius="4" target="1" min="-960" max="-2100">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="blacksmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="0" />
+		<element icePercent="20" />
+		<element holyPercent="0" />
+		<element deathPercent="30" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40388" countmax="3" chance="80000" /> <!-- Moonsilver Ingot -->
+		<item id="40391" chance="28000" /> <!-- Moonsilver Coffer -->
+		<item id="40231" chance="6800" /> <!-- Corrupted Moonsilver Ashstrider -->
+		<item id="40232" chance="6800" /> <!-- Corrupted Moonsilver Flamestrider -->
+		<item id="40206" chance="6800" /> <!-- Corrupted Moonsilver Footwraps -->
+		<item id="40207" chance="6800" /> <!-- Corrupted Moonsilver Sabatons -->
+		<item id="40208" chance="6800" /> <!-- Corrupted Moonsilver Scorchsteps -->
+	</loot>
+</monster>

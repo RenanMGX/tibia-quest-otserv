@@ -21,6 +21,7 @@ Lote4.PRIMAL_ITEMS = {
 	{ id = 38607, name = "arboreal crown" },
 	{ id = 38608, name = "arboreal tome" },
 	{ id = 38623, name = "charged arboreal ring" },
+	{ id = 40262, name = "Ethereal Coned Hat" },
 }
 
 Lote4.SANGUINE_ITEMS = {
@@ -38,6 +39,8 @@ Lote4.SANGUINE_ITEMS = {
 	{ id = 39165, name = "sanguine boots" },
 	{ id = 39166, name = "sanguine rod" },
 	{ id = 39168, name = "sanguine galoshes" },
+	{ id = 40247, name = "Sanguine Trousers" },
+	{ id = 40351, name = "Sanguine Claws" },
 }
 
 Lote4.GRAND_SANGUINE_ITEMS = {
@@ -51,6 +54,7 @@ Lote4.GRAND_SANGUINE_ITEMS = {
 	{ id = 39161, name = "grand sanguine crossbow" },
 	{ id = 39164, name = "grand sanguine coil" },
 	{ id = 39167, name = "grand sanguine rod" },
+	{ id = 40337, name = "Grand Sanguine Claws" },
 }
 
 Lote4.RB_ENTRANCES = {

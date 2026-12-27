@@ -31,7 +31,11 @@ local ARMOR_SWAPS = {
 	["thunderheart platemail"] = { cost = 100, itemId = 25182 },
 	["thunderheart hauberk"] = { cost = 100, itemId = 25181 },
 	["thunderheart cuirass"] = { cost = 100, itemId = 25180 },
-	["frostmind raiment"] = { cost = 100, itemId = 25193 }
+	["frostmind raiment"] = { cost = 100, itemId = 25193 },
+	["energy robe"] = { cost = 100, itemId = 40170 },
+	["ice robe"] = { cost = 100, itemId = 40175 },
+	["leaf robe"] = { cost = 100, itemId = 40176 },
+	["magma robe"] = { cost = 100, itemId = 40177 }
 }
 
 local function greetCallback(cid)

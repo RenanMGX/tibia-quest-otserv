@@ -48007,4 +48007,3300 @@
 	<item id="39193" name="item 39193" />
 	<item id="39194" name="item 39194" />
 	<item id="39195" name="item 39195" />
+
+	<!-- === PORTED ITEMS + MONK + POST-15.00 CONTENT (40050+) === -->
+	<item id="40050" name="amber bludgeon">
+		<attribute key="defense" value="34" />
+		<attribute key="elementDeath" value="50" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="7300" />
+	</item>
+	<item id="40051" name="amber cudgel">
+		<attribute key="defense" value="32" />
+		<attribute key="elementFire" value="46" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="5800" />
+	</item>
+	<item id="40052" name="crypt breaker">
+		<attribute key="attack" value="58" />
+		<attribute key="defense" value="33" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8000" />
+	</item>
+	<item id="40053" name="draining inferniarch flail">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementDeath" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6500" />
+	</item>
+	<item id="40054" name="draining inferniarch warhammer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementIce" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40055" name="earth cleric mace replica">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="5800" />
+	</item>
+	<item id="40056" name="energy cleric mace replica">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="5800" />
+	</item>
+	<item id="40057" name="energy mace replica">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8000" />
+	</item>
+	<item id="40058" name="hammer of mighty cheating">
+		<attribute key="attack" value="24" />
+		<attribute key="defense" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6800" />
+	</item>
+	<item id="40059" name="icy cranial basher replica">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="7800" />
+	</item>
+	<item id="40060" name="inferniarch flail">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementDeath" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6500" />
+	</item>
+	<item id="40061" name="inferniarch warhammer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementIce" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40062" name="jungle flail">
+		<attribute key="attack" value="52" />
+		<attribute key="defense" value="31" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8900" />
+	</item>
+	<item id="40063" name="mortal mace">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="27" />
+		<attribute key="elementDeath" value="44" />
+		<attribute key="extradef" value="2" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="4100" />
+	</item>
+	<item id="40064" name="rending inferniarch flail">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementDeath" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6500" />
+	</item>
+	<item id="40065" name="rending inferniarch warhammer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementIce" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40066" name="schnitzel meat grinder">
+		<attribute key="attack" value="10" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="343" />
+	</item>
+	<item id="40067" name="siphoning inferniarch flail">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementDeath" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6500" />
+	</item>
+	<item id="40068" name="siphoning inferniarch warhammer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementIce" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillclub" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40069" name="stomper">
+		<attribute key="attack" value="51" />
+		<attribute key="defense" value="20" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="11500" />
+	</item>
+	<item id="40070" name="Amber Bow">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="7" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="3" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="3700" />
+	</item>
+	<item id="40071" name="Amber Crossbow">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="8" />
+		<attribute key="hitChance" value="7" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="3" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="3900" />
+	</item>
+	<item id="40072" name="Bow of Cataclysm">
+		<attribute key="absorbPercentDeath" value="4" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="6" />
+		<attribute key="hitChance" value="4" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="4700" />
+	</item>
+	<item id="40073" name="Broken Iks Spear">
+		<attribute key="attack" value="1" />
+		<attribute key="defense" value="1" />
+		<attribute key="range" value="3" />
+		<attribute key="shootType" value="smallstone" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="1300" />
+	</item>
+	<item id="40074" name="Crypt Spine">
+		<attribute key="absorbPercentIce" value="5" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="8" />
+		<attribute key="hitChance" value="5" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="3" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="4400" />
+	</item>
+	<item id="40075" name="Draining Inferniarch Arbalest">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="8" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5900" />
+	</item>
+	<item id="40076" name="Draining Inferniarch Bow">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="7" />
+		<attribute key="hitChance" value="5" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5600" />
+	</item>
+	<item id="40077" name="Inferniarch Arbalest">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="8" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="8" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="4000" />
+	</item>
+	<item id="40078" name="Inferniarch Bow">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="7" />
+		<attribute key="hitChance" value="5" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5600" />
+	</item>
+	<item id="40079" name="Jungle Bow">
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="6" />
+		<attribute key="hitChance" value="5" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="4700" />
+	</item>
+	<item id="40080" name="Mean Paladin Spear">
+		<attribute key="attack" value="15" />
+		<attribute key="maxHitChance" value="76" />
+		<attribute key="range" value="3" />
+		<attribute key="shootType" value="smallstone" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="40081" name="Moonsilver Bow">
+		<attribute key="absorbPercentFire" value="7" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="10" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillDist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5100" />
+	</item>
+	<item id="40082" name="Moonsilver Crossbow">
+		<attribute key="absorbPercentHoly" value="7" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="11" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillDist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5500" />
+	</item>
+	<item id="40083" name="Refined Bow">
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="hitChance" value="1" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="3250" />
+	</item>
+	<item id="40084" name="Rending Inferniarch Arbalest">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="8" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5900" />
+	</item>
+	<item id="40085" name="Rending Inferniarch Bow">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="7" />
+		<attribute key="hitChance" value="5" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5600" />
+	</item>
+	<item id="40086" name="Siphoning Inferniarch Arbalest">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="8" />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5900" />
+	</item>
+	<item id="40087" name="Siphoning Inferniarch Bow">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="7" />
+		<attribute key="hitChance" value="5" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5600" />
+	</item>
+	<item id="40088" name="Snowball with Ice Shards">
+		<attribute key="attack" value="25" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="snowball" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="94" />
+	</item>
+	<item id="40089" name="Stellar Moonsilver Bow">
+		<attribute key="absorbPercentFire" value="7" />
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="10" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillDist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5200" />
+	</item>
+	<item id="40090" name="Stellar Moonsilver Crossbow">
+		<attribute key="absorbPercentHoly" value="7" />
+		<attribute key="ammoType" value="bolt" />
+		<attribute key="attack" value="11" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="hitChance" value="6" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="range" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillDist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="5600" />
+	</item>
+	<item id="40091" name="Throwing Cake">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="ring" />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40092" name="Throwing Star of Sula">
+		<attribute key="attack" value="35" />
+		<attribute key="maxHitChance" value="100" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="holy" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="distance" />
+		<attribute key="weight" value="200" />
+	</item>
+	<item id="40093" name="Amber Sabre">
+		<attribute key="defense" value="32" />
+		<attribute key="elementEnergy" value="46" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="5000" />
+	</item>
+	<item id="40094" name="Amber Slayer">
+		<attribute key="defense" value="34" />
+		<attribute key="elementDeath" value="50" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="7200" />
+	</item>
+	<item id="40095" name="Broken Macuahuitl">
+		<attribute key="attack" value="1" />
+		<attribute key="defense" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40096" name="Crypt Slicer">
+		<attribute key="attack" value="58" />
+		<attribute key="defense" value="33" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8000" />
+	</item>
+	<item id="40097" name="Draining Inferniarch Blade">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40098" name="Draining Inferniarch Slayer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEnergy" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40099" name="Golden Magic Longsword">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="4300" />
+	</item>
+	<item id="40100" name="Golden Warlord Sword">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40101" name="Inferniarch Blade">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40102" name="Inferniarch Slayer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEnergy" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40103" name="Ink Sword">
+		<attribute key="attack" value="14" />
+		<attribute key="defense" value="12" />
+		<attribute key="extradef" value="1" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="3510" />
+	</item>
+	<item id="40104" name="Mean Knight Sword">
+		<attribute key="attack" value="14" />
+		<attribute key="defense" value="7" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40105" name="Moonsilver Claymore">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="36" />
+		<attribute key="elementFire" value="54" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillSword" value="6" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8700" />
+	</item>
+	<item id="40106" name="Moonsilver Epee">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEarth" value="50" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillSword" value="6" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="6100" />
+	</item>
+	<item id="40107" name="Rending Inferniarch Blade">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40108" name="Rending Inferniarch Slayer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEnergy" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40109" name="Ritual Bone Knife">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="1" />
+		<attribute key="imbuingSlots" value="0" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="20" />
+	</item>
+	<item id="40110" name="Siphoning Inferniarch Blade">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40111" name="Siphoning Inferniarch Slayer">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEnergy" value="48" />
+		<attribute key="extradef" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillsword" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40112" name="Stellar Moonsilver Claymore">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="36" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementFire" value="54" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillSword" value="6" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8900" />
+	</item>
+	<item id="40113" name="Stellar Moonsilver Epee">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="33" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementEarth" value="50" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillSword" value="6" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="6200" />
+	</item>
+	<item id="40114" name="Tagralt Blade">
+		<attribute key="attack" value="7" />
+		<attribute key="defense" value="32" />
+		<attribute key="elementEarth" value="49" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="sword" />
+		<attribute key="weight" value="8100" />
+	</item>
+	<item id="40115" name="Amber Axe">
+		<attribute key="defense" value="32" />
+		<attribute key="elementIce" value="46" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="5300" />
+	</item>
+	<item id="40116" name="Amber Greataxe">
+		<attribute key="defense" value="34" />
+		<attribute key="elementEarth" value="50" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="5900" />
+	</item>
+	<item id="40117" name="Crypt Splitter">
+		<attribute key="attack" value="58" />
+		<attribute key="defense" value="33" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="8000" />
+	</item>
+	<item id="40118" name="Draining Inferniarch Battleaxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="6700" />
+	</item>
+	<item id="40119" name="Draining Inferniarch Greataxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementFire" value="48" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="8500" />
+	</item>
+	<item id="40120" name="Ice Hatchet">
+		<attribute key="attack" value="4" />
+		<attribute key="defense" value="8" />
+		<attribute key="elementIce" value="11" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="3500" />
+	</item>
+	<item id="40121" name="Inferniarch Battleaxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="6700" />
+	</item>
+	<item id="40122" name="Inferniarch Greataxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementFire" value="48" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="8500" />
+	</item>
+	<item id="40123" name="Moonsilver Axe">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEarth" value="50" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillAxe" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="7500" />
+	</item>
+	<item id="40124" name="Moonsilver Chopper">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="36" />
+		<attribute key="elementEnergy" value="54" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillAxe" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="8900" />
+	</item>
+	<item id="40125" name="Phantasmal Axe">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="32" />
+		<attribute key="elementFire" value="49" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="7200" />
+	</item>
+	<item id="40126" name="Rending Inferniarch Battleaxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="6700" />
+	</item>
+	<item id="40127" name="Rending Inferniarch Greataxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementFire" value="48" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="8500" />
+	</item>
+	<item id="40128" name="Siphoning Inferniarch Battleaxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="31" />
+		<attribute key="elementFire" value="44" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="6700" />
+	</item>
+	<item id="40129" name="Siphoning Inferniarch Greataxe">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementFire" value="48" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillaxe" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="8500" />
+	</item>
+	<item id="40130" name="Stellar Moonsilver Axe">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="33" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementEarth" value="50" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillAxe" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="7650" />
+	</item>
+	<item id="40131" name="Stellar Moonsilver Chopper">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="36" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementEnergy" value="54" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillAxe" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="9170" />
+	</item>
+	<item id="40132" name="Throwing Axe">
+		<attribute key="attack" value="51" />
+		<attribute key="defense" value="30" />
+		<attribute key="extradef" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="weaponType" value="axe" />
+		<attribute key="weight" value="4700" />
+	</item>
+	<item id="40133" name="Amber Rod">
+		<attribute key="absorbPercentFire" value="6" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="ice" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40134" name="Crypt Jaw">
+		<attribute key="absorbPercentEnergy" value="6" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="earth" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40135" name="Draining Inferniarch Rod">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="earth" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2200" />
+	</item>
+	<item id="40136" name="Inferniarch Rod">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="earth" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2200" />
+	</item>
+	<item id="40137" name="Jungle Rod">
+		<attribute key="absorbPercentEarth" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="ice" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="3700" />
+	</item>
+	<item id="40138" name="Moonsilver Sceptre">
+		<attribute key="absorbPercentEarth" value="7" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="6" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="smallice" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="14" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2800" />
+	</item>
+	<item id="40139" name="Rending Inferniarch Rod">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="earth" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2200" />
+	</item>
+	<item id="40140" name="Siphoning Inferniarch Rod">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="earth" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2200" />
+	</item>
+	<item id="40141" name="Stellar Moonsilver Sceptre">
+		<attribute key="absorbPercentEarth" value="7" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="6" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="smallice" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="14" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2900" />
+	</item>
+	<item id="40142" name="Amber Wand">
+		<attribute key="absorbPercentIce" value="6" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="energy" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40143" name="Crypt Bile">
+		<attribute key="absorbPercentFire" value="6" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="energy" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40144" name="Draining Inferniarch Wand">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="death" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40145" name="Inferniarch Wand">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="death" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40146" name="Jungle Wand">
+		<attribute key="absorbPercentIce" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="earth" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="3200" />
+	</item>
+	<item id="40147" name="Moonsilver Channeler">
+		<attribute key="absorbPercentEnergy" value="7" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="6" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="death" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="14" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2350" />
+	</item>
+	<item id="40148" name="Rending Inferniarch Wand">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="death" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40149" name="Siphoning Inferniarch Wand">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="range" value="5" />
+		<attribute key="shootType" value="death" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40150" name="Sorcerer and Druid Staff">
+		<attribute key="range" value="3" />
+		<attribute key="shootType" value="energy" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="1900" />
+	</item>
+	<item id="40151" name="Stellar Moonsilver Channeler">
+		<attribute key="absorbPercentEnergy" value="7" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="6" />
+		<attribute key="range" value="4" />
+		<attribute key="shootType" value="energy" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="14" />
+		<attribute key="weaponType" value="wand" />
+		<attribute key="weight" value="2480" />
+	</item>
+	<item id="40152" name="Black Rat Quiver">
+		<attribute key="absorbPercentDeath" value="4" />
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="1" />
+		<attribute key="weight" value="1750" />
+	</item>
+	<item id="40153" name="Blue Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40154" name="Candy-Coated Quiver">
+		<attribute key="absorbPercentFire" value="2" />
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40155" name="Dusk Rat Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="2" />
+		<attribute key="weight" value="1750" />
+	</item>
+	<item id="40156" name="Jungle Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40157" name="Pearl Rat Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="3" />
+		<attribute key="weight" value="1750" />
+	</item>
+	<item id="40158" name="Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40159" name="Red Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40160" name="Rodent Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1850" />
+	</item>
+	<item id="40161" name="Soil Rat Quiver">
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="1" />
+		<attribute key="weight" value="1750" />
+	</item>
+	<item id="40162" name="Verdant Rat Quiver">
+		<attribute key="absorbPercentEarth" value="4" />
+		<attribute key="containerSize" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="1" />
+		<attribute key="weight" value="1750" />
+	</item>
+	<item id="40163" name="Arcane Dragon Robe">
+		<attribute key="absorbPercentFire" value="-6" />
+		<attribute key="absorbPercentIce" value="12" />
+		<attribute key="armor" value="15" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="4300" />
+	</item>
+	<item id="40164" name="Bear Skin">
+		<attribute key="absorbPercentEarth" value="11" />
+		<attribute key="absorbPercentFire" value="-2" />
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="4400" />
+	</item>
+	<item id="40165" name="Broken Iks Cuirass">
+		<attribute key="armor" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="1900" />
+	</item>
+	<item id="40166" name="Burial Shroud">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40167" name="Dauntless Dragon Scale Armor">
+		<attribute key="absorbPercentPhysical" value="8" />
+		<attribute key="armor" value="18" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="15200" />
+	</item>
+	<item id="40168" name="Death Oyoroi">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="description" value="Mantra +16." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="10500" />
+	</item>
+	<item id="40169" name="Embrace of Nature">
+		<attribute key="absorbPercentEnergy" value="-3" />
+		<attribute key="absorbPercentIce" value="11" />
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40170" name="Energy Robe">
+		<attribute key="absorbPercentEarth" value="-8" />
+		<attribute key="absorbPercentEnergy" value="8" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="description" value="Mantra +14." />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="7500" />
+	</item>
+	<item id="40171" name="Ghazbaran Oyoroi">
+		<attribute key="absorbPercentEnergy" value="7" />
+		<attribute key="absorbPercentIce" value="-7" />
+		<attribute key="absorbPercentMagic" value="3" />
+		<attribute key="armor" value="8" />
+		<attribute key="description" value="Mantra +12." />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="13500" />
+	</item>
+	<item id="40172" name="Ghost Chestplate">
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="17" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="12300" />
+	</item>
+	<item id="40173" name="Gnomish Cuirass">
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="8" />
+		<attribute key="description" value="Mantra +14." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="10000" />
+	</item>
+	<item id="40174" name="Green Demon Armor">
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="8000" />
+	</item>
+	<item id="40175" name="Ice Robe">
+		<attribute key="absorbPercentEnergy" value="-8" />
+		<attribute key="absorbPercentIce" value="8" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="description" value="Mantra +14." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="7500" />
+	</item>
+	<item id="40176" name="Leaf Robe">
+		<attribute key="absorbPercentEarth" value="8" />
+		<attribute key="absorbPercentFire" value="-8" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="description" value="Mantra +14." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="7500" />
+	</item>
+	<item id="40177" name="Magma Robe">
+		<attribute key="absorbPercentFire" value="8" />
+		<attribute key="absorbPercentIce" value="-8" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="description" value="Mantra +14." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="7500" />
+	</item>
+	<item id="40178" name="Merudri Battle Mail">
+		<attribute key="absorbPercentEarth" value="10" />
+		<attribute key="absorbPercentEnergy" value="-5" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="10" />
+		<attribute key="description" value="Mantra +17." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="2900" />
+	</item>
+	<item id="40179" name="Merudri Nanbando">
+		<attribute key="absorbPercentMagic" value="3" />
+		<attribute key="armor" value="7" />
+		<attribute key="description" value="Mantra +13." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="10600" />
+	</item>
+	<item id="40180" name="Merudri Scale Mail">
+		<attribute key="absorbPercentFire" value="4" />
+		<attribute key="absorbPercentMagic" value="3" />
+		<attribute key="armor" value="7" />
+		<attribute key="description" value="Mantra +13." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="2900" />
+	</item>
+	<item id="40181" name="Monk Robe">
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="armor" value="7" />
+		<attribute key="description" value="Mantra +9." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="7000" />
+	</item>
+	<item id="40182" name="Mutated Skin Armor">
+		<attribute key="absorbPercentEarth" value="8" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="17" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="6300" />
+	</item>
+	<item id="40183" name="Mystical Dragon Robe">
+		<attribute key="absorbPercentFire" value="12" />
+		<attribute key="absorbPercentIce" value="-6" />
+		<attribute key="armor" value="15" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="3800" />
+	</item>
+	<item id="40184" name="Naga Tanko">
+		<attribute key="absorbPercentFire" value="6" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="10" />
+		<attribute key="description" value="Mantra +15." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="9000" />
+	</item>
+	<item id="40185" name="Norcferatu Bloodhide">
+		<attribute key="absorbPercentEarth" value="8" />
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="3900" />
+	</item>
+	<item id="40186" name="Norcferatu Bonecloak">
+		<attribute key="absorbPercentIce" value="8" />
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="4200" />
+	</item>
+	<item id="40187" name="Norcferatu Tuskplate">
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="22" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="14800" />
+	</item>
+	<item id="40188" name="Pair of Old Bracers">
+		<attribute key="armor" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="200" />
+	</item>
+	<item id="40189" name="Plain Monk Robe">
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="armor" value="6" />
+		<attribute key="description" value="Mantra +7." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="6500" />
+	</item>
+	<item id="40190" name="Robe of Enlightenment">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="armor" value="8" />
+		<attribute key="description" value="Mantra +15." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40191" name="Soulgarb">
+		<attribute key="absorbPercentIce" value="8" />
+		<attribute key="absorbPercentMagic" value="5" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="11" />
+		<attribute key="description" value="Mantra +19." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="10700" />
+	</item>
+	<item id="40192" name="Spirit Bind">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="absorbPercentIce" value="-5" />
+		<attribute key="absorbPercentMagic" value="3" />
+		<attribute key="armor" value="8" />
+		<attribute key="description" value="Mantra +12." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="13500" />
+	</item>
+	<item id="40193" name="Stag Plate">
+		<attribute key="absorbPercentPhysical" value="6" />
+		<attribute key="armor" value="17" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="3" />
+		<attribute key="skillshield" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="13000" />
+	</item>
+	<item id="40194" name="Stag Robe">
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="10" />
+		<attribute key="description" value="Mantra +17." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="8000" />
+	</item>
+	<item id="40195" name="Stoic Iks Chestplate">
+		<attribute key="absorbPercentPhysical" value="8" />
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillshield" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="14200" />
+	</item>
+	<item id="40196" name="Stoic Iks Cuirass">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="armor" value="15" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="4400" />
+	</item>
+	<item id="40197" name="Stoic Iks Robe">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="absorbPercentMagic" value="4" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="9" />
+		<attribute key="description" value="Mantra +16." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="128000" />
+	</item>
+	<item id="40198" name="Toga Mortis">
+		<attribute key="absorbPercentDeath" value="6" />
+		<attribute key="armor" value="16" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="5200" />
+	</item>
+	<item id="40199" name="Traditional Shirt">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="400" />
+	</item>
+	<item id="40200" name="Unerring Dragon Scale Armor">
+		<attribute key="absorbPercentEarth" value="-5" />
+		<attribute key="absorbPercentEnergy" value="10" />
+		<attribute key="armor" value="17" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="3" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="13500" />
+	</item>
+	<item id="40201" name="Zaoan Monk Robe">
+		<attribute key="absorbPercentMagic" value="3" />
+		<attribute key="armor" value="7" />
+		<attribute key="description" value="Mantra +11." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="body" />
+		<attribute key="weight" value="110000" />
+	</item>
+	<item id="40202" name="Alchemist's Boots">
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1600" />
+	</item>
+	<item id="40203" name="Boots of Enlightenment">
+		<attribute key="armor" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="900" />
+	</item>
+	<item id="40204" name="Boots of Waterwalking">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="770" />
+	</item>
+	<item id="40205" name="Broken Iks Sandals">
+		<attribute key="armor" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="380" />
+	</item>
+	<item id="40206" name="Corrupted Moonsilver Footwraps">
+		<attribute key="absorbPercentHoly" value="4" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillFist" value="4" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="20" />
+		<attribute key="weight" value="1570" />
+	</item>
+	<item id="40207" name="Corrupted Moonsilver Sabatons">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="absorbPercentHoly" value="4" />
+		<attribute key="absorbPercentPhysical" value="7" />
+		<attribute key="armor" value="5" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillAxe" value="2" />
+		<attribute key="skillClub" value="2" />
+		<attribute key="skillSword" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="20" />
+		<attribute key="weight" value="1820" />
+	</item>
+	<item id="40208" name="Corrupted Moonsilver Scorchsteps">
+		<attribute key="absorbPercentHoly" value="4" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="armor" value="4" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="20" />
+		<attribute key="weight" value="1639" />
+	</item>
+	<item id="40209" name="Eldritch Monk Boots">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1300" />
+	</item>
+	<item id="40210" name="Gnomish Footwraps">
+		<attribute key="absorbPercentEarth" value="3" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="1" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1100" />
+	</item>
+	<item id="40211" name="Green Demon Slippers">
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="600" />
+	</item>
+	<item id="40212" name="Iks Footwraps">
+		<attribute key="absorbPercentFire" value="4" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="800" />
+	</item>
+	<item id="40213" name="Make-do Boots">
+		<attribute key="absorbPercentIce" value="6" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1450" />
+	</item>
+	<item id="40214" name="Makeshift Boots">
+		<attribute key="absorbPercentFire" value="6" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1450" />
+	</item>
+	<item id="40215" name="Mutant Bone Boots">
+		<attribute key="absorbPercentDeath" value="3" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1100" />
+	</item>
+	<item id="40216" name="Norcferatu Fangstompers">
+		<attribute key="absorbPercentDeath" value="3" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="15" />
+		<attribute key="weight" value="1250" />
+	</item>
+	<item id="40217" name="Norcferatu Goretrampers">
+		<attribute key="absorbPercentEarth" value="3" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="armor" value="3" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="15" />
+		<attribute key="weight" value="1250" />
+	</item>
+	<item id="40218" name="Pair of Nightmare Boots">
+		<attribute key="absorbPercentEnergy" value="6" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1300" />
+	</item>
+	<item id="40219" name="Soulsoles">
+		<attribute key="absorbPercentIce" value="6" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1300" />
+	</item>
+	<item id="40220" name="Stag Boots">
+		<attribute key="absorbPercentEnergy" value="8" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1400" />
+	</item>
+	<item id="40221" name="Stag Footwraps">
+		<attribute key="absorbPercentDeath" value="3" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="1400" />
+	</item>
+	<item id="40222" name="Stag Shinguards">
+		<attribute key="absorbPercentEnergy" value="5" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="10" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40223" name="Stoic Iks Boots">
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="15" />
+		<attribute key="weight" value="1500" />
+	</item>
+	<item id="40224" name="Stoic Iks Sandals">
+		<attribute key="absorbPercentIce" value="6" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="900" />
+	</item>
+	<item id="40225" name="Traditional Leather Shoes">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40226" name="Winged Boots">
+		<attribute key="absorbPercentEarth" value="7" />
+		<attribute key="armor" value="2" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="speed" value="15" />
+		<attribute key="weight" value="1200" />
+	</item>
+	<item id="40227" name="Yalahari Footwraps">
+		<attribute key="absorbPercentIce" value="6" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="1" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="700" />
+	</item>
+	<item id="40228" name="Yetislippers">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="740" />
+	</item>
+	<item id="40229" name="Bast Legs">
+		<attribute key="absorbPercentEnergy" value="4" />
+		<attribute key="armor" value="8" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40230" name="Broken Iks Faulds">
+		<attribute key="armor" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="1500" />
+	</item>
+	<item id="40231" name="Corrupted Moonsilver Ashstrider">
+		<attribute key="absorbPercentEarth" value="9" />
+		<attribute key="absorbPercentHoly" value="4" />
+		<attribute key="armor" value="12" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3579" />
+	</item>
+	<item id="40232" name="Corrupted Moonsilver Flamestrider">
+		<attribute key="absorbPercentHoly" value="4" />
+		<attribute key="absorbPercentIce" value="9" />
+		<attribute key="armor" value="12" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3520" />
+	</item>
+	<item id="40233" name="Exotic Legs">
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="8" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="7200" />
+	</item>
+	<item id="40234" name="Fabulous Legs">
+		<attribute key="absorbPercentFire" value="2" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="skillsword" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="5500" />
+	</item>
+	<item id="40235" name="Green Demon Legs">
+		<attribute key="armor" value="9" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="7000" />
+	</item>
+	<item id="40236" name="Jade Legs">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="armor" value="5" />
+		<attribute key="description" value="Mantra +6." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3700" />
+	</item>
+	<item id="40237" name="Jungle Survivor Legs">
+		<attribute key="absorbPercentFire" value="4" />
+		<attribute key="absorbPercentMagic" value="1" />
+		<attribute key="armor" value="5" />
+		<attribute key="description" value="Mantra +5." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="5100" />
+	</item>
+	<item id="40238" name="Lederhosen">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="800" />
+	</item>
+	<item id="40239" name="Legs of Enlightenment">
+		<attribute key="absorbPercentEarth" value="3" />
+		<attribute key="absorbPercentMagic" value="1" />
+		<attribute key="armor" value="4" />
+		<attribute key="description" value="Mantra +3." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="2100" />
+	</item>
+	<item id="40240" name="Legs of Wisdom">
+		<attribute key="absorbPercentEnergy" value="3" />
+		<attribute key="absorbPercentMagic" value="1" />
+		<attribute key="armor" value="4" />
+		<attribute key="description" value="Mantra +5." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="2600" />
+	</item>
+	<item id="40241" name="Mutant Bone Kilt">
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="8" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3500" />
+	</item>
+	<item id="40242" name="Mutant Hide Trousers">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="6" />
+		<attribute key="description" value="Mantra +8." />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3300" />
+	</item>
+	<item id="40243" name="Mutated Skin Legs">
+		<attribute key="absorbPercentEarth" value="4" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="5200" />
+	</item>
+	<item id="40244" name="Norcferatu Bloodstrider">
+		<attribute key="absorbPercentDeath" value="4" />
+		<attribute key="armor" value="8" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="1150" />
+	</item>
+	<item id="40245" name="Norcferatu Fleshguards">
+		<attribute key="absorbPercentDeath" value="4" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="armor" value="5" />
+		<attribute key="description" value="Mantra +6." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="1150" />
+	</item>
+	<item id="40246" name="Norcferatu Thornwraps">
+		<attribute key="absorbPercentDeath" value="4" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="1150" />
+	</item>
+	<item id="40247" name="Sanguine Trousers">
+		<attribute key="absorbPercentEnergy" value="8" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="6" />
+		<attribute key="description" value="Mantra +10." />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3500" />
+	</item>
+	<item id="40248" name="Soulful Legs">
+		<attribute key="absorbPercentHoly" value="8" />
+		<attribute key="armor" value="8" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3800" />
+	</item>
+	<item id="40249" name="Stag Legs">
+		<attribute key="absorbPercentFire" value="7" />
+		<attribute key="absorbPercentPhysical" value="7" />
+		<attribute key="armor" value="10" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="3" />
+		<attribute key="skillclub" value="3" />
+		<attribute key="skillshield" value="2" />
+		<attribute key="skillsword" value="3" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="1150" />
+	</item>
+	<item id="40250" name="Stitched Mutant Hide Legs">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="armor" value="9" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="skillsword" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3400" />
+	</item>
+	<item id="40251" name="Stoic Iks Culet">
+		<attribute key="absorbPercentEnergy" value="2" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="9" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="skillsword" value="2" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="5100" />
+	</item>
+	<item id="40252" name="Stoic Iks Faulds">
+		<attribute key="absorbPercentFire" value="6" />
+		<attribute key="armor" value="8" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="legs" />
+		<attribute key="weight" value="3400" />
+	</item>
+	<item id="40253" name="Antler-Horn Helmet">
+		<attribute key="absorbPercentIce" value="7" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="9" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="1" />
+		<attribute key="skillclub" value="1" />
+		<attribute key="skillsword" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2200" />
+	</item>
+	<item id="40254" name="Bridal Wreath">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="100" />
+	</item>
+	<item id="40255" name="Broken Iks Headpiece">
+		<attribute key="armor" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="900" />
+	</item>
+	<item id="40256" name="Charred Mask">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="800" />
+	</item>
+	<item id="40257" name="Coned Hat of Enlightenment">
+		<attribute key="absorbPercentMagic" value="1" />
+		<attribute key="armor" value="4" />
+		<attribute key="description" value="Mantra +4." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="40258" name="Dark Vision Bandana">
+		<attribute key="absorbPercentEnergy" value="4" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="armor" value="5" />
+		<attribute key="description" value="Mantra +8." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1100" />
+	</item>
+	<item id="40259" name="Demon Mengu">
+		<attribute key="absorbPercentDeath" value="6" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="6" />
+		<attribute key="description" value="Mantra +10." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1900" />
+	</item>
+	<item id="40260" name="Demonfang Mask">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="8" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1500" />
+	</item>
+	<item id="40261" name="Dreadfire Headpiece">
+		<attribute key="absorbPercentDeath" value="6" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="8" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1600" />
+	</item>
+	<item id="40262" name="Ethereal Coned Hat">
+		<attribute key="absorbPercentFire" value="8" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="armor" value="7" />
+		<attribute key="description" value="Mantra +10." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1200" />
+	</item>
+	<item id="40263" name="Full Helmet of the Ancients">
+		<attribute key="armor" value="11" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2760" />
+	</item>
+	<item id="40264" name="Galea Mortis">
+		<attribute key="absorbPercentDeath" value="6" />
+		<attribute key="absorbPercentHoly" value="-3" />
+		<attribute key="armor" value="7" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2300" />
+	</item>
+	<item id="40265" name="Golden Crown">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40266" name="Golden Horned Helmet">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="5100" />
+	</item>
+	<item id="40267" name="Green Demon Helmet">
+		<attribute key="armor" value="10" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2950" />
+	</item>
+	<item id="40268" name="Gryphon Mask">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40269" name="Hellstalker Visor">
+		<attribute key="absorbPercentDeath" value="6" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="10" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="3600" />
+	</item>
+	<item id="40270" name="Ivory Mask">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40271" name="Jade Conical Hat">
+		<attribute key="absorbPercentIce" value="4" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="armor" value="5" />
+		<attribute key="description" value="Mantra +6." />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2100" />
+	</item>
+	<item id="40272" name="Light Bandana">
+		<attribute key="absorbPercentMagic" value="1" />
+		<attribute key="armor" value="3" />
+		<attribute key="description" value="Mantra +2." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="900" />
+	</item>
+	<item id="40273" name="Maliceforged Helmet">
+		<attribute key="absorbPercentDeath" value="6" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="10" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="skillsword" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2400" />
+	</item>
+	<item id="40274" name="Mirror Mask">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1600" />
+	</item>
+	<item id="40275" name="Moonsilver Battle Visor">
+		<attribute key="absorbPercentFire" value="10" />
+		<attribute key="absorbPercentPhysical" value="8" />
+		<attribute key="armor" value="14" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillAxe" value="4" />
+		<attribute key="skillClub" value="4" />
+		<attribute key="skillSword" value="4" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1450" />
+	</item>
+	<item id="40276" name="Moonsilver Nimbus Hat">
+		<attribute key="absorbPercentIce" value="8" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="10" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1300" />
+	</item>
+	<item id="40277" name="Moonsilver Spirit Mask">
+		<attribute key="absorbPercentEnergy" value="8" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="10" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="3800" />
+	</item>
+	<item id="40278" name="Moonsilver Strike Helm">
+		<attribute key="absorbPercentEarth" value="8" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="armor" value="8" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillFist" value="4" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="4100" />
+	</item>
+	<item id="40279" name="Moonsilver Trail Hood">
+		<attribute key="absorbPercentEarth" value="10" />
+		<attribute key="absorbPercentPhysical" value="6" />
+		<attribute key="armor" value="12" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillDist" value="4" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1200" />
+	</item>
+	<item id="40280" name="Norcferatu Bonehood">
+		<attribute key="absorbPercentIce" value="5" />
+		<attribute key="absorbPercentMagic" value="2" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="5" />
+		<attribute key="description" value="Mantra +8." />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1400" />
+	</item>
+	<item id="40281" name="Norcferatu Skullguard">
+		<attribute key="absorbPercentIce" value="6" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="9" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="3200" />
+	</item>
+	<item id="40282" name="Piece of Ratwear">
+		<attribute key="armor" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="666" />
+	</item>
+	<item id="40283" name="Sensing Crown">
+		<attribute key="armor" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1000" />
+	</item>
+	<item id="40284" name="Silver Mask">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="3200" />
+	</item>
+	<item id="40285" name="Sphinx Tiara">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="350" />
+	</item>
+	<item id="40286" name="Spooky Hood">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1250" />
+	</item>
+	<item id="40287" name="Stag Helmet">
+		<attribute key="absorbPercentEnergy" value="8" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="armor" value="8" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1400" />
+	</item>
+	<item id="40288" name="Stoic Iks Casque">
+		<attribute key="absorbPercentEnergy" value="6" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="armor" value="8" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skilldist" value="2" />
+		<attribute key="slotType" value="feet" />
+		<attribute key="weight" value="3500" />
+	</item>
+	<item id="40289" name="Stoic Iks Headpiece">
+		<attribute key="absorbPercentDeath" value="3" />
+		<attribute key="armor" value="8" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="2100" />
+	</item>
+	<item id="40290" name="Terra Helmet">
+		<attribute key="absorbPercentEarth" value="5" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="armor" value="9" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="skillsword" value="2" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="3100" />
+	</item>
+	<item id="40291" name="The Crown of the Percht Queen (Fire)">
+		<attribute key="absorbPercentFire" value="5" />
+		<attribute key="armor" value="8" />
+		<attribute key="description" value="Blessed by the embers of Percht Queen." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1900" />
+	</item>
+	<item id="40292" name="The Crown of the Percht Queen (Ice)">
+		<attribute key="absorbPercentIce" value="5" />
+		<attribute key="armor" value="8" />
+		<attribute key="description" value="Cooled by the frost of Percht Queen." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="1900" />
+	</item>
+	<item id="40293" name="Traditional Gamsbart Hat">
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="head" />
+		<attribute key="weight" value="250" />
+	</item>
+	<item id="40294" name="Asuri Talisman">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="450" />
+	</item>
+	<item id="40295" name="Baby Munster">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1703" />
+	</item>
+	<item id="40296" name="Bounty Talisman">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="75" />
+	</item>
+	<item id="40297" name="Canary Feather">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="36" />
+	</item>
+	<item id="40298" name="Celestial Torch">
+		<attribute key="showattributes" value="1" />
+		<attribute key="speed" value="25" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40299" name="Conch Shell Horn">
+		<attribute key="absorbPercentIce" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="150" />
+	</item>
+	<item id="40300" name="Cursed Coin">
+		<attribute key="description" value="A coin gleaming with cursed silver." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="150" />
+	</item>
+	<item id="40301" name="Golden Bell">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="155" />
+	</item>
+	<item id="40302" name="Golden Fafnar Trophy">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="900" />
+	</item>
+	<item id="40303" name="Ink Blade">
+		<attribute key="absorbPercentEnergy" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="350" />
+	</item>
+	<item id="40304" name="Ink Brush">
+		<attribute key="absorbPercentEnergy" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="280" />
+	</item>
+	<item id="40305" name="Ink Claw">
+		<attribute key="absorbPercentEnergy" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="310" />
+	</item>
+	<item id="40306" name="Ink Quill">
+		<attribute key="absorbPercentEnergy" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="220" />
+	</item>
+	<item id="40307" name="Ink Vine">
+		<attribute key="absorbPercentEnergy" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="229" />
+	</item>
+	<item id="40308" name="Mariner's Anchor">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="250" />
+	</item>
+	<item id="40309" name="Moon Mirror">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="200" />
+	</item>
+	<item id="40310" name="Moonlight Ipomea's Stamen">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="50" />
+	</item>
+	<item id="40311" name="Morshabaal's Extract">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="2500" />
+	</item>
+	<item id="40312" name="Percht-Warding Torch">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="400" />
+	</item>
+	<item id="40313" name="Rainbow Torch">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40314" name="Scarab Ocarina">
+		<attribute key="absorbPercentEarth" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="120" />
+	</item>
+	<item id="40315" name="Silver Fafnar Trophy">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="2500" />
+	</item>
+	<item id="40316" name="Soulforged Lantern">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="3000" />
+	</item>
+	<item id="40317" name="Starlight Vial">
+		<attribute key="absorbPercentManaDrain" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="200" />
+	</item>
+	<item id="40318" name="Sun Catcher">
+		<attribute key="absorbPercentFire" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="200" />
+	</item>
+	<item id="40319" name="The Broken Sword of Eldoran Etzel">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="3000" />
+	</item>
+	<item id="40320" name="The Mariner's Compass from the Antoinette">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="3000" />
+	</item>
+	<item id="40321" name="Firestorm Arrow">
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="21" />
+		<attribute key="maxHitChance" value="100" />
+		<attribute key="shootType" value="flammingarrow" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="ammunition" />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40322" name="Froststorm Arrow">
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="21" />
+		<attribute key="maxHitChance" value="100" />
+		<attribute key="shootType" value="shiverarrow" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="ammunition" />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40323" name="Shatterstorm Arrow">
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="27" />
+		<attribute key="maxHitChance" value="100" />
+		<attribute key="shootType" value="shatterstormarrow" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="ammunition" />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40324" name="Terrastorm Arrow">
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="21" />
+		<attribute key="maxHitChance" value="100" />
+		<attribute key="shootType" value="eartharrow" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="ammunition" />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40325" name="Thunderstorm Arrow">
+		<attribute key="ammoType" value="arrow" />
+		<attribute key="attack" value="21" />
+		<attribute key="maxHitChance" value="100" />
+		<attribute key="shootType" value="flasharrow" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="ammunition" />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40326" name="Amber Kusarigama">
+		<attribute key="attack" value="46" />
+		<attribute key="defense" value="20" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8600" />
+	</item>
+	<item id="40327" name="Bambus Jo">
+		<attribute key="attack" value="10" />
+		<attribute key="defense" value="19" />
+		<attribute key="elementEarth" value="32" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="3800" />
+	</item>
+	<item id="40328" name="Cobra Bo">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="20" />
+		<attribute key="elementEarth" value="33" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="5600" />
+	</item>
+	<item id="40329" name="Crude Umbral Katar">
+		<attribute key="attack" value="41" />
+		<attribute key="defense" value="16" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7900" />
+	</item>
+	<item id="40330" name="Crypt Strike">
+		<attribute key="absorbPercentMagic" value="12" />
+		<attribute key="attack" value="45" />
+		<attribute key="defense" value="33" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="3500" />
+	</item>
+	<item id="40331" name="Depth Claws">
+		<attribute key="attack" value="10" />
+		<attribute key="defense" value="18" />
+		<attribute key="elementEnergy" value="32" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40332" name="Draining Inferniarch Claws">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEnergy" value="34" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8400" />
+	</item>
+	<item id="40333" name="Eldritch Crescent Moon Spade">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="20" />
+		<attribute key="elementEnergy" value="33" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8800" />
+	</item>
+	<item id="40334" name="Falcon Sai">
+		<attribute key="attack" value="45" />
+		<attribute key="defense" value="20" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="14" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8200" />
+	</item>
+	<item id="40335" name="Fists of Enlightenment">
+		<attribute key="attack" value="24" />
+		<attribute key="defense" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40336" name="Gilded Eldritch Crescent Moon Spade">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="20" />
+		<attribute key="elementEnergy" value="33" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8800" />
+	</item>
+	<item id="40337" name="Grand Sanguine Claws">
+		<attribute key="attack" value="12" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEarth" value="35" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillfist" value="6" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="6900" />
+	</item>
+	<item id="40338" name="Inferniarch Claws">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEnergy" value="34" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8400" />
+	</item>
+	<item id="40339" name="Jo Staff">
+		<attribute key="attack" value="18" />
+		<attribute key="defense" value="12" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="2100" />
+	</item>
+	<item id="40340" name="Light Jo Staff">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="6" />
+		<attribute key="elementEnergy" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillFist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40341" name="Lion Claws">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="19" />
+		<attribute key="elementEnergy" value="34" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="29" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7800" />
+	</item>
+	<item id="40342" name="Moonsilver Katar">
+		<attribute key="attack" value="12" />
+		<attribute key="defense" value="22" />
+		<attribute key="elementEarth" value="36" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillFist" value="6" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7200" />
+	</item>
+	<item id="40343" name="Naga Katar">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEarth" value="33" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="6000" />
+	</item>
+	<item id="40344" name="Nunchaku">
+		<attribute key="attack" value="8" />
+		<attribute key="defense" value="15" />
+		<attribute key="elementEarth" value="24" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="2500" />
+	</item>
+	<item id="40345" name="Nunchaku of Destruction">
+		<attribute key="attack" value="42" />
+		<attribute key="defense" value="17" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7000" />
+	</item>
+	<item id="40346" name="Nunchaku of Enlightenment">
+		<attribute key="attack" value="34" />
+		<attribute key="defense" value="15" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="2900" />
+	</item>
+	<item id="40347" name="Pair of Monk Fists">
+		<attribute key="attack" value="22" />
+		<attribute key="defense" value="14" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="1200" />
+	</item>
+	<item id="40348" name="Rat Claws">
+		<attribute key="attack" value="40" />
+		<attribute key="defense" value="16" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="6400" />
+	</item>
+	<item id="40349" name="Rending Inferniarch Claws">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEnergy" value="34" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="35" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8400" />
+	</item>
+	<item id="40350" name="Sai of Enlightenment">
+		<attribute key="attack" value="10" />
+		<attribute key="defense" value="16" />
+		<attribute key="elementEarth" value="32" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="5900" />
+	</item>
+	<item id="40351" name="Sanguine Claws">
+		<attribute key="attack" value="12" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEarth" value="35" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="12" />
+		<attribute key="skillfist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7100" />
+	</item>
+	<item id="40352" name="Simple Jo Staff">
+		<attribute key="attack" value="10" />
+		<attribute key="defense" value="6" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40353" name="Siphoning Inferniarch Claws">
+		<attribute key="attack" value="11" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEnergy" value="34" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillManaAmount" value="8" />
+		<attribute key="skillManaChance" value="100" />
+		<attribute key="skillfist" value="4" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8400" />
+	</item>
+	<item id="40354" name="Soulkamas">
+		<attribute key="attack" value="12" />
+		<attribute key="defense" value="21" />
+		<attribute key="elementEnergy" value="34" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="10" />
+		<attribute key="skillfist" value="5" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="8400" />
+	</item>
+	<item id="40355" name="Stellar Moonsilver Katar">
+		<attribute key="attack" value="12" />
+		<attribute key="defense" value="22" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementEnergy" value="36" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="skillFist" value="6" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7300" />
+	</item>
+	<item id="40356" name="Traditional Sai">
+		<attribute key="attack" value="28" />
+		<attribute key="defense" value="15" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="5000" />
+	</item>
+	<item id="40357" name="Umbral Katar">
+		<attribute key="attack" value="42" />
+		<attribute key="defense" value="17" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="2" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="7400" />
+	</item>
+	<item id="40358" name="Umbral Master Katar">
+		<attribute key="attack" value="43" />
+		<attribute key="defense" value="18" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillfist" value="3" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="fist" />
+		<attribute key="weight" value="6900" />
+	</item>
+	<item id="40359" name="Adamant Shield">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="9100" />
+	</item>
+	<item id="40360" name="Biscuit Barrier">
+		<attribute key="absorbPercentFire" value="5" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="defense" value="36" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillLifeAmount" value="2" />
+		<attribute key="skillLifeChance" value="100" />
+		<attribute key="skillshield" value="2" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="5200" />
+	</item>
+	<item id="40361" name="Broken Wooden Shield">
+		<attribute key="defense" value="11" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="4000" />
+	</item>
+	<item id="40362" name="Demon Powered Shield">
+		<attribute key="attack" value="5" />
+		<attribute key="defense" value="25" />
+		<attribute key="description" value="An ancient relic of forgotten demonic smiths." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="5000" />
+	</item>
+	<item id="40363" name="Golden Blessed Shield">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="6800" />
+	</item>
+	<item id="40364" name="Journal Shield">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="2500" />
+	</item>
+	<item id="40365" name="Mercenary Shield">
+		<attribute key="defense" value="24" />
+		<attribute key="description" value="Carried by veteran sell-swords of the Old Realm." />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="5200" />
+	</item>
+	<item id="40366" name="Morshabaal's Mask">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="4100" />
+	</item>
+	<item id="40367" name="Ratguard">
+		<attribute key="absorbPercentDeath" value="3" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="defense" value="50" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="6200" />
+	</item>
+	<item id="40368" name="Refined Stag Shield">
+		<attribute key="absorbPercentIce" value="12" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="defense" value="54" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillaxe" value="2" />
+		<attribute key="skillclub" value="2" />
+		<attribute key="skillsword" value="2" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="6200" />
+	</item>
+	<item id="40369" name="Shield of Endless Search">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="1100" />
+	</item>
+	<item id="40370" name="Stag Shield">
+		<attribute key="absorbPercentIce" value="10" />
+		<attribute key="absorbPercentPhysical" value="5" />
+		<attribute key="defense" value="52" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="6000" />
+	</item>
+	<item id="40371" name="The Dragon Spirit">
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="2602" />
+	</item>
+	<item id="40372" name="Alchemist's Notepad">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="defense" value="20" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="1300" />
+	</item>
+	<item id="40373" name="Arcane Ratbook">
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="defense" value="30" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40374" name="Cocoa Grimoire">
+		<attribute key="defense" value="19" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1500" />
+	</item>
+	<item id="40375" name="Creamy Grimoire">
+		<attribute key="absorbPercentFire" value="5" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="defense" value="19" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1700" />
+	</item>
+	<item id="40376" name="Spellbook of the Novice">
+		<attribute key="defense" value="8" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weight" value="1400" />
+	</item>
+	<item id="40377" name="Stag Scrolls">
+		<attribute key="absorbPercentDeath" value="5" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="defense" value="34" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40378" name="Stag Spellbook">
+		<attribute key="absorbPercentEnergy" value="6" />
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="defense" value="34" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="5" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40379" name="Verdant Ratbook">
+		<attribute key="absorbPercentPhysical" value="2" />
+		<attribute key="defense" value="30" />
+		<attribute key="imbuingSlots" value="1" />
+		<attribute key="magicLevelPoints" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="weaponType" value="shield" />
+		<attribute key="weight" value="1800" />
+	</item>
+	<item id="40380" name="Dormant Merudri Shrine">
+		<attribute key="description" value="An ancient stone shrine dedicated to the Three-Fold Path." />
+	</item>
+	<item id="40381" name="Awakened Merudri Shrine">
+		<attribute key="description" value="This Merudri shrine hums with awakened harmony." />
+	</item>
+	<item id="40382" name="Fiery Crypt Rune">
+		<attribute key="description" value="Offers a piece of fiery crypt power toward Roost of the Graveborn relics." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40383" name="Icy Crypt Rune">
+		<attribute key="description" value="Offers a piece of icy crypt power toward Roost of the Graveborn relics." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40384" name="Deathly Crypt Rune">
+		<attribute key="description" value="Offers a piece of deathly crypt power toward Roost of the Graveborn relics." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40385" name="Ancient Crypt Rune">
+		<attribute key="description" value="Offers a piece of ancient crypt power toward Roost of the Graveborn relics." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40386" name="Necromantic Crypt Rune">
+		<attribute key="description" value="Offers a piece of necromantic crypt power toward Roost of the Graveborn relics." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40387" name="Doomforged Ember">
+		<attribute key="description" value="Inferniarch metalworking ember forged in Azzilon Castle." />
+		<attribute key="weight" value="250" />
+	</item>
+	<item id="40388" name="Moonsilver Ingot">
+		<attribute key="description" value="Radiant moonsilver bar used by Phosphorus and Merudri smiths." />
+		<attribute key="weight" value="350" />
+	</item>
+	<item id="40389" name="Gilded Rat Coin">
+		<attribute key="description" value="Trophy token dropped by The Greedking on the Isle of Ada." />
+		<attribute key="weight" value="100" />
+	</item>
+	<item id="40390" name="Coffret of the Inferniarch">
+		<attribute key="description" value="Use to claim an Inferniarch, Rootkraken, or Sugar relic." />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40391" name="Moonsilver Coffer">
+		<attribute key="description" value="Use to claim a Moonsilver or Corrupted Moonsilver relic." />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40392" name="Graveborn Vault Chest">
+		<attribute key="description" value="Use to claim a Norcferatu, Crypt, or Stag relic." />
+		<attribute key="weight" value="2000" />
+	</item>
+	<item id="40393" name="dead Arbaziloth">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40394" name="dead The Rootkraken">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40395" name="dead Sugar Daddy">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40396" name="dead Sugar Mommy">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40397" name="dead Inferniarch Fiend">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40398" name="dead Dragolisk">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40399" name="dead Mega Dragon">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40400" name="dead Mitmah Vanguard">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40401" name="dead Ahau">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40402" name="dead Iks Warrior">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40403" name="dead The Monster">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40404" name="dead Ingol Beast">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40405" name="dead Pirat">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40406" name="dead Ratmiral Blackwhiskers">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40407" name="dead Pale Worm">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40408" name="dead Fear Feaster">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40409" name="dead Urmahlullu">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40410" name="dead Kilmaresh Guardian">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40411" name="dead Quara Looter">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40412" name="dead Crypt Fiend">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
 </items>

@@ -4,7 +4,7 @@ SpelllistSettings = {
     iconSize = {width = 32, height = 32},
     spellListWidth = 210,
     spellWindowWidth = 550,
-    spellOrder = {'Absolute Borealis', 'Abyssal Oblivion', 'Abyssal Singularity', 'Abyssal Wave', 'Aegis Bash', 'Aegis Benediction', 'Aegis of the Void', 'Animate Dead', 'Annihilation', "Apprentice's Strike", 'Arc Overload', 'Arc Strike', 'Arcana Tempest', 'Arrow Call', 'Avalanche', 'Barkskin Aegis', 'Bastion Overload', 'Berserk', 'Blazing Tether', 'Blizzard Wave', 'Blood Chains', 'Blood Rage', 'Bloodlust Ascendant', 'Bramble Wave', 'Briar Strike', 'Bruise Bane', 'Brutal Strike', 'Bulwark Cannon', 'Buzz', 'Cancel Invisibility', 'Carnage Apocalypse', 'Cataclysmic Cleave', 'Celestial Quiver', 'Challenge', 'Chameleon', 'Charge', 'Chill Out', 'Chivalrous Challenge', 'Cinder Meteor', 'Colossus Judgement', 'Conjure Arrow', 'Conjure Bastion Bolt', 'Conjure Bolt', 'Conjure Diamond Arrow', 'Conjure Explosive Arrow', 'Conjure Piercing Bolt', 'Conjure Poisoned Arrow', 'Conjure Power Bolt', 'Conjure Royal Star', 'Conjure Sanctified Arrow', 'Conjure Sniper Arrow', 'Conjure Spectral Bolt', 'Conjure Wand of Darkness', 'Consecrated Recovery', 'Convince Creature', 'Cosmic Eclipse', 'Creature Illusion', 'Crimson Frenzy', 'Crusader Zeal', 'Cryo Lance', 'Cure Bleeding', 'Cure Burning', 'Cure Curse', 'Cure Electrification', 'Cure Poison', 'Cure Poison Rune', 'Curse', 'Death Strike', 'Desintegrate', 'Destroy Field', 'Divine Caldera', 'Divine Dazzle', 'Divine Healing', 'Divine Lance', 'Divine Missile', 'Electrify', 'Ember Brand', 'Enchant Party', 'Enchant Spear', 'Enchant Staff', 'Energy Beam', 'Energy Field', 'Energy Strike', 'Energy Wall', 'Energy Wave', 'Energybomb', 'Entropic Collapse', 'Envenom', 'Eternal Winter', 'Ethereal Spear', 'Explosion', 'Expose Weakness', 'Fair Wound Cleansing', 'Fierce Berserk', 'Find Person', 'Fire Field', 'Fire Wall', 'Fire Wave', 'Fireball', 'Firebomb', 'Flame Strike', 'Food', 'Front Sweep', 'Frost Spark', 'Frostbite Strike', 'Frostburn', 'Gaia Wrath', 'Gale Step', 'Glacial Cone', 'Glacial Rupture', 'Glacial Shatter', 'Great Energy Beam', 'Great Fire Wave', 'Great Fireball', 'Great Light', 'Great Void Beam', 'Groundshaker', 'Grove Totem', 'Hallowed Shot', 'Haste', 'Heal Friend', 'Heal Party', 'Heaven Decree', 'Heavy Magic Missile', 'Hells Core', 'Hemorrhage Strike', 'Holy Flash', 'Holy Missile', 'Ice Strike', 'Ice Wave', 'Icicle', 'Ignis Lance', 'Ignite', 'Infernal Cataclysm', 'Inflict Wound', 'Intense Healing', 'Intense Healing Rune', 'Intense Recovery', 'Intense Wound Cleansing', 'Invisibility', 'Ion Railbeam', 'Iron March', 'Ironwarden Stance', 'Judgement Volley', 'Justiciar Hammer', 'Levitate', 'Light', 'Light Healing', 'Light Magic Missile', 'Lightning', 'Luminous Cascade', 'Maelstrom Apocalypse', 'Magic Patch', 'Magic Rope', 'Magic Shield', 'Magic Wall', 'Magma Beam', 'Mass Healing', 'Mud Attack', "Nature's Embrace", 'Paralyze', 'Permafrost Mirror', 'Permafrost Surge', 'Permafrost Wrath', 'Physical Strike', 'Piercing Seraph', 'Plasma Cataclysm', 'Poison Bomb', 'Poison Field', 'Poison Wall', 'Pollen Tempest', 'Protect Party', 'Protector', 'Pyre Burst', 'Pyroclastic Wave', 'Radiant Citadel', 'Radiant Focus', 'Rage of the Skies', 'Recovery', 'Restoration', 'Rift Bolt', 'Rime Cascade', 'Rootbind Wave', 'Sacred Censure', 'Salvation', 'Sanctified Guard', 'Sanctified Spearstorm', 'Sanctuary Bloom', 'Sap Strenght', 'Savage Leap', 'scorch', 'Seraphic Arrow', 'Shadow Blast', 'Shadow Lash', 'Shadow Spark', 'Shadow Wave', 'Sharpshooter', 'Shatter Spike', 'Solar Beam', 'Solar Flare', 'Solar Overdrive', 'Solar Scorch', 'Solar Spark', 'Soul Devourer', 'Soulfire', 'Sovereign Crusade', 'Stalagmite', 'Static Barrier', 'Static Coil', 'Stone Shower', 'Stormsurge Wave', 'Strong Death Strike', 'Strong Energy Strike', 'Strong Ethereal Spear', 'Strong Flame Strike', 'Strong Haste', 'Strong Ice Strike', 'Strong Ice Wave', 'Strong Terra Strike', 'Sudden Death', 'Summon Creature', 'Summon Druid Familiar', 'Summon Knight Familiar', 'Summon Paladin Familiar', 'Summon Sorcerer Familiar', 'Supernova Apocalypse', 'Swift Foot', 'Templar Decree', 'Terra Strike', 'Terra Wave', 'Thermal Rupture', 'Thorn Pierce', 'Thunderstorm', 'Thunderstorm Vortex', 'Train Party', 'Ultimate Death Strike', 'Ultimate Energy Strike', 'Ultimate Flame Strike', 'Ultimate Healing', 'Ultimate Healing Rune', 'Ultimate Ice Strike', 'Ultimate Light', 'Ultimate Terra Strike', 'Verdant Spark', 'Verdant Surge', 'Void Beam', 'Void Step', 'Volt Bolt', 'Whirlwind Throw', 'Wild Growth', 'Worldtree Cataclysm', 'Wound Cleansing', 'Wrath of Nature'}
+    spellOrder = {'Absolute Borealis', 'Abyssal Oblivion', 'Abyssal Singularity', 'Abyssal Wave', 'Aegis Bash', 'Aegis Benediction', 'Aegis of the Void', 'Animate Dead', 'Annihilation', "Apprentice's Strike", 'Arc Overload', 'Arc Strike', 'Arcana Tempest', 'Arrow Call', 'Avalanche', 'Avatar of Balance', 'Balanced Brawl', 'Barkskin Aegis', 'Bastion Overload', 'Berserk', 'Blazing Tether', 'Blizzard Wave', 'Blood Chains', 'Blood Rage', 'Bloodlust Ascendant', 'Bramble Wave', 'Briar Strike', 'Bruise Bane', 'Brutal Strike', 'Bulwark Cannon', 'Buzz', 'Cancel Invisibility', 'Carnage Apocalypse', 'Cataclysm Tempest', 'Cataclysmic Cleave', 'Celestial Quiver', 'Chained Penance', 'Challenge', 'Chameleon', 'Charge', 'Chill Out', 'Chivalrous Challenge', 'Cinder Meteor', 'Colossus Judgement', 'Conjure Arrow', 'Conjure Bastion Bolt', 'Conjure Bolt', 'Conjure Diamond Arrow', 'Conjure Explosive Arrow', 'Conjure Piercing Bolt', 'Conjure Poisoned Arrow', 'Conjure Power Bolt', 'Conjure Royal Star', 'Conjure Sanctified Arrow', 'Conjure Sniper Arrow', 'Conjure Spectral Bolt', 'Conjure Wand of Darkness', 'Consecrated Recovery', 'Convince Creature', 'Cosmic Eclipse', 'Creature Illusion', 'Crimson Frenzy', 'Crusader Zeal', 'Cryo Lance', 'Cure Bleeding', 'Cure Burning', 'Cure Curse', 'Cure Electrification', 'Cure Poison', 'Cure Poison Rune', 'Curse', 'Death Strike', 'Desintegrate', 'Destroy Field', 'Devastating Knockout', 'Divine Caldera', 'Divine Dazzle', 'Divine Healing', 'Divine Lance', 'Divine Missile', 'Double Jab', 'Electrify', 'Ember Brand', 'Emerald Cataclysm', 'Enchant Party', 'Enchant Spear', 'Enchant Staff', 'Energy Beam', 'Energy Field', 'Energy Strike', 'Energy Wall', 'Energy Wave', 'Energybomb', 'Enlighten Party', 'Entropic Collapse', 'Envenom', 'Eternal Winter', 'Ethereal Spear', 'Explosion', 'Expose Weakness', 'Fair Wound Cleansing', 'Fierce Berserk', 'Find Person', 'Fire Field', 'Fire Wall', 'Fire Wave', 'Fireball', 'Firebomb', 'Flame Strike', 'Flurry of Blows', 'Focus Harmony', 'Focus Serenity', 'Food', 'Forceful Uppercut', 'Front Sweep', 'Frost Spark', 'Frostbite Strike', 'Frostburn', 'Gaia Wrath', 'Gale Pierce', 'Gale Step', 'Glacial Cone', 'Glacial Rupture', 'Glacial Shatter', 'Great Energy Beam', 'Great Fire Wave', 'Great Fireball', 'Great Light', 'Great Void Beam', 'Greater Flurry of Blows', 'Greater Tiger Clash', 'Groundshaker', 'Grove Totem', 'Hallowed Shot', 'Haste', 'Heal Friend', 'Heal Party', 'Heaven Decree', 'Heavy Magic Missile', 'Hells Core', 'Hemorrhage Strike', 'Holy Flash', 'Holy Missile', 'Ice Strike', 'Ice Wave', 'Icicle', 'Ignis Lance', 'Ignite', 'Infernal Cataclysm', 'Inflict Wound', 'Intense Healing', 'Intense Healing Rune', 'Intense Recovery', 'Intense Wound Cleansing', 'Invisibility', 'Ion Railbeam', 'Iron Bamboo Shield', 'Iron March', 'Ironwarden Stance', 'Jade Mantra', 'Jade Palm', 'Judgement Volley', 'Justiciar Hammer', 'Levitate', 'Light', 'Light Healing', 'Light Magic Missile', 'Lightning', 'Lightning Ascension', 'Lotus Wave', 'Luminous Cascade', 'Maelstrom Apocalypse', 'Magic Patch', 'Magic Rope', 'Magic Shield', 'Magic Wall', 'Magma Beam', 'Mass Healing', 'Mass Spirit Mend', 'Mentor Other', 'Mud Attack', 'Mystic Repulse', "Nature's Embrace", 'Paralyze', 'Permafrost Mirror', 'Permafrost Surge', 'Permafrost Wrath', 'Physical Strike', 'Piercing Seraph', 'Plasma Cataclysm', 'Poison Bomb', 'Poison Field', 'Poison Wall', 'Pollen Tempest', 'Protect Party', 'Protector', 'Pyre Burst', 'Pyroclastic Wave', 'Radiant Citadel', 'Radiant Focus', 'Rage of the Skies', 'Recovery', 'Restoration', 'Restore Balance', 'Rift Bolt', 'Rime Cascade', 'Rootbind Wave', 'Sacred Censure', 'Salvation', 'Sanctified Guard', 'Sanctified Spearstorm', 'Sanctuary Bloom', 'Sap Strenght', 'Savage Leap', 'scorch', 'Seraphic Arrow', 'Serenity Bloom', 'Shadow Blast', 'Shadow Lash', 'Shadow Spark', 'Shadow Wave', 'Sharpshooter', 'Shatter Spike', 'Solar Beam', 'Solar Flare', 'Solar Overdrive', 'Solar Scorch', 'Solar Spark', 'Soul Devourer', 'Soulfire', 'Sovereign Crusade', 'Spirit Mend', 'Spiritual Outburst', 'Stalagmite', 'Static Barrier', 'Static Coil', 'Stone Shower', 'Storm Palm', 'Storm Step', 'Stormsurge Wave', 'Strong Death Strike', 'Strong Energy Strike', 'Strong Ethereal Spear', 'Strong Flame Strike', 'Strong Haste', 'Strong Ice Strike', 'Strong Ice Wave', 'Strong Terra Strike', 'Sudden Death', 'Summon Creature', 'Summon Druid Familiar', 'Summon Knight Familiar', 'Summon Monk Familiar', 'Summon Paladin Familiar', 'Summon Sorcerer Familiar', 'Supernova Apocalypse', 'Sweeping Takedown', 'Swift Foot', 'Swift Jab', 'Tempest Cyclone', 'Templar Decree', 'Terra Strike', 'Terra Wave', 'Thermal Rupture', 'Thorn Pierce', 'Thunder Kick', 'Thunderstorm', 'Thunderstorm Vortex', 'Tiger Clash', 'Train Party', 'Tranquil Strike', 'Ultimate Death Strike', 'Ultimate Energy Strike', 'Ultimate Flame Strike', 'Ultimate Healing', 'Ultimate Healing Rune', 'Ultimate Ice Strike', 'Ultimate Light', 'Ultimate Terra Strike', 'Verdant Sanctuary', 'Verdant Spark', 'Verdant Surge', 'Virtue of Harmony', 'Virtue of Justice', 'Virtue of Sustain', 'Void Beam', 'Void Step', 'Volt Bolt', 'Voltaic Mantra', 'Whirlwind Throw', 'Wild Growth', 'Worldtree Cataclysm', 'Wound Cleansing', 'Wrath of Nature'}
   }--[[,
 
   ['Sample'] =  {
@@ -16,6 +16,47 @@ SpelllistSettings = {
 
 SpellInfo = {
   ['Default'] = {
+  ['Swift Jab'] = {id = 256, words = 'exori monk', exhaustion = 2000, premium = false, type = 'Instant', icon = 'swiftjab', mana = 25, level = 8, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Fast martial palm strike generating +1 Harmony.'},
+  ['Spirit Mend'] = {id = 259, words = 'exura monk', exhaustion = 1000, premium = false, type = 'Instant', icon = 'spiritmend', mana = 45, level = 18, soul = 0, group = {[2] = 1000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Spirit healing amplified by Harmony & Serenity.'},
+  ['Double Jab'] = {id = 257, words = 'exori gran monk', exhaustion = 4000, premium = false, type = 'Instant', icon = 'doublejab', mana = 45, level = 20, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Twin unarmed/fist strike generating +1 Harmony.'},
+  ['Tiger Clash'] = {id = 258, words = 'exori tiger', exhaustion = 4000, premium = false, type = 'Instant', icon = 'tigerclash', mana = 55, level = 30, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Rushing tiger strike up to 3 SQM generating +1 Harmony.'},
+  ['Enlighten Party'] = {id = 270, words = 'utora mas zen', exhaustion = 2000, premium = false, type = 'Instant', icon = 'enlightenparty', mana = 120, level = 32, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Inspires nearby party allies (+2 Fist Fighting, +1 ML).'},
+  ['Flurry of Blows'] = {id = 261, words = 'exevo monk hur', exhaustion = 4000, premium = false, type = 'Instant', icon = 'flurryofblows', mana = 75, level = 45, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Rapid frontal martial cone wave (+1 Harmony).'},
+  ['Focus Harmony'] = {id = 263, words = 'utura harmonia', exhaustion = 10000, premium = false, type = 'Instant', icon = 'focusharmony', mana = 80, level = 50, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Channels +3 Harmony immediately.'},
+  ['Mystic Repulse'] = {id = 260, words = 'exori zen', exhaustion = 6000, premium = false, type = 'Instant', icon = 'mysticrepulse', mana = 95, level = 55, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: 2x2 ki energy pulse slowing monsters (+1 Harmony).'},
+  ['Chained Penance'] = {id = 262, words = 'exori mas monk', exhaustion = 6000, premium = false, type = 'Instant', icon = 'chainedpenance', mana = 110, level = 65, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Energy burst striking nearby foes (+1 Harmony).'},
+  ['Forceful Uppercut'] = {id = 264, words = 'exori ico monk', exhaustion = 6000, premium = false, type = 'Instant', icon = 'forcefuluppercut', mana = 120, level = 80, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Heavy rising punch generating +1 Harmony.'},
+  ['Mass Spirit Mend'] = {id = 265, words = 'exura gran mas monk', exhaustion = 2000, premium = false, type = 'Instant', icon = 'massspiritmend', mana = 190, level = 85, soul = 0, group = {[2] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: 3x3 spiritual wave healing allies.'},
+  ['Sweeping Takedown'] = {id = 266, words = 'exevo mas monk', exhaustion = 6000, premium = false, type = 'Instant', icon = 'sweepingtakedown', mana = 160, level = 90, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Monk Spender: 3x3 whirlwind consuming Harmony (+8-10% dmg/stack).'},
+  ['Virtue of Harmony'] = {id = 267, words = 'utito harmonia', exhaustion = 2000, premium = false, type = 'Instant', icon = 'virtueofharmony', mana = 120, level = 100, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Monk Virtue: Empowers Harmony Spenders (+10% per stack).'},
+  ['Virtue of Justice'] = {id = 268, words = 'utito justica', exhaustion = 2000, premium = false, type = 'Instant', icon = 'virtueofjustice', mana = 120, level = 100, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Monk Virtue: Grants +6% Crit Chance and +8% Combo Damage.'},
+  ['Virtue of Sustain'] = {id = 269, words = 'utamo sustento', exhaustion = 2000, premium = false, type = 'Instant', icon = 'virtueofsustain', mana = 120, level = 100, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Monk Virtue: Grants +8% Mitigation and +12% Spirit Healing.'},
+  ['Greater Flurry of Blows'] = {id = 272, words = 'exevo gran monk hur', exhaustion = 6000, premium = false, type = 'Instant', icon = 'greaterflurry', mana = 170, level = 110, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Wide 4-tile martial flurry (+1 Harmony).'},
+  ['Mentor Other'] = {id = 271, words = 'exura mentor', exhaustion = 10000, premium = false, type = 'Instant', icon = 'mentorother', mana = 160, level = 110, soul = 0, group = {[3] = 2000}, parameter = true, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Empowers an ally (+2 All Combat Skills & ML for 30s).'},
+  ['Balanced Brawl'] = {id = 273, words = 'utito mas monk', exhaustion = 8000, premium = false, type = 'Instant', icon = 'balancedbrawl', mana = 180, level = 120, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Taunts nearby foes and reinforces Fist/Shielding.'},
+  ['Restore Balance'] = {id = 274, words = 'exura balance', exhaustion = 4000, premium = false, type = 'Instant', icon = 'restorebalance', mana = 220, level = 130, soul = 0, group = {[2] = 1000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk Spender: Heals self and lowest-HP nearby party ally.'},
+  ['Devastating Knockout'] = {id = 275, words = 'exori ultimas monk', exhaustion = 8000, premium = false, type = 'Instant', icon = 'devastatingknockout', mana = 240, level = 140, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk Spender: Heavy single-target finisher consuming Harmony.'},
+  ['Greater Tiger Clash'] = {id = 276, words = 'exori gran tiger', exhaustion = 6000, premium = false, type = 'Instant', icon = 'greatertiger', mana = 230, level = 150, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Explosive 2x2 tiger impact (+1 Harmony).'},
+  ['Focus Serenity'] = {id = 277, words = 'utura serena', exhaustion = 45000, premium = false, type = 'Instant', icon = 'focusserenity', mana = 250, level = 175, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Fills 5/5 Harmony and activates Serenity (8s).'},
+  ['Summon Monk Familiar'] = {id = 278, words = 'utevo gran res monk', exhaustion = 1800000, premium = false, type = 'Instant', icon = 'monkfamiliar', mana = 2000, level = 200, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Summons Omniphant or Moonhunter familiar.'},
+  ['Spiritual Outburst'] = {id = 279, words = 'exevo gran mas monk', exhaustion = 16000, premium = false, type = 'Instant', icon = 'spiritualoutburst', mana = 550, level = 220, soul = 0, group = {[1] = 4000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk Spender: Massive 5x5 ki detonation consuming Harmony.'},
+  ['Avatar of Balance'] = {id = 280, words = 'uteta avatar zen', exhaustion = 600000, premium = false, type = 'Instant', icon = 'avatarofbalance', mana = 800, level = 300, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {21, 22, 23}, description = 'Official Exalted Monk: Transforms into Avatar of Balance for 15s.'},
+  ['Storm Palm'] = {id = 281, words = 'exori storm', exhaustion = 2000, premium = false, type = 'Instant', icon = 'stormpalm', mana = 220, level = 400, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): Energy+Physical thrust (+1 Harmony, +1 Storm Charge, Voltaic Chain).'},
+  ['Storm Step'] = {id = 282, words = 'utani storm', exhaustion = 6000, premium = false, type = 'Instant', icon = 'stormstep', mana = 260, level = 420, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): Kinetic dash up to 3 tiles + arrival shockwave & +55 Speed.'},
+  ['Tempest Cyclone'] = {id = 283, words = 'exevo max storm', exhaustion = 5000, premium = false, type = 'Instant', icon = 'tempestcyclone', mana = 390, level = 445, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): 2x2 lightning cyclone consuming Harmony.'},
+  ['Voltaic Mantra'] = {id = 284, words = 'utamo storm', exhaustion = 22000, premium = false, type = 'Instant', icon = 'voltaicmantra', mana = 420, level = 475, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): 10s Stance (+6% Crit, +12% Crit Dmg, Barrier, Lightning Reflect).'},
+  ['Gale Pierce'] = {id = 285, words = 'exevo storm lux', exhaustion = 6000, premium = false, type = 'Instant', icon = 'galepierce', mana = 480, level = 515, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): 7-tile lightning ki beam consuming Harmony & Storm Charges.'},
+  ['Thunder Kick'] = {id = 286, words = 'exori gran storm', exhaustion = 6000, premium = false, type = 'Instant', icon = 'thunderkick', mana = 540, level = 550, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): Heavy lightning martial kick (+2 Harmony, stun slow + secondary burst).'},
+  ['Lightning Ascension'] = {id = 287, words = 'utito gran storm', exhaustion = 30000, premium = false, type = 'Instant', icon = 'lightningascension', mana = 680, level = 575, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): 10s Overcharge (5 Harmony, Serenity, +8% Crit, +65 Speed).'},
+  ['Cataclysm Tempest'] = {id = 288, words = 'exevo ultimas storm', exhaustion = 36000, premium = false, type = 'Instant', icon = 'cataclysmtempest', mana = 980, level = 610, soul = 0, group = {[1] = 4000}, parameter = false, vocations = {22}, description = 'Super Promotion (Storm Monk): Ultimate 5x5 Energy+Physical tempest breaking immunities.'},
+  ['Jade Palm'] = {id = 289, words = 'exori jade', exhaustion = 2000, premium = false, type = 'Instant', icon = 'jadepalm', mana = 210, level = 400, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): Earth+Physical strike piercing Earth immunity (+1 Harmony, +1 Jade Seal).'},
+  ['Tranquil Strike'] = {id = 290, words = 'exori gran jade', exhaustion = 4000, premium = false, type = 'Instant', icon = 'tranquilstrike', mana = 280, level = 425, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): Martial strike healing 3% MaxHP + ML and generating +1 Harmony.'},
+  ['Lotus Wave'] = {id = 291, words = 'exevo jade hur', exhaustion = 5000, premium = false, type = 'Instant', icon = 'lotuswave', mana = 380, level = 455, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): Frontal jade lotus wave damaging foes while healing caster & party.'},
+  ['Iron Bamboo Shield'] = {id = 292, words = 'utamo jade', exhaustion = 24000, premium = false, type = 'Instant', icon = 'ironbambooshield', mana = 440, level = 485, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): 10s Stance consuming Jade Seals for up to 15% Barrier, +12% Mitigation & Taunt.'},
+  ['Jade Mantra'] = {id = 293, words = 'exeta jade res', exhaustion = 8000, premium = false, type = 'Instant', icon = 'jademantra', mana = 460, level = 515, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): 3x3 protective taunt granting party Barrier & self defense.'},
+  ['Verdant Sanctuary'] = {id = 294, words = 'exura gran mas jade', exhaustion = 14000, premium = false, type = 'Instant', icon = 'verdantsanctuary', mana = 540, level = 545, soul = 0, group = {[2] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): 3x3 sanctuary burst healing allies and cleansing debuffs.'},
+  ['Serenity Bloom'] = {id = 295, words = 'utura gran jade', exhaustion = 35000, premium = false, type = 'Instant', icon = 'serenitybloom', mana = 620, level = 575, soul = 0, group = {[3] = 2000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): Awakens 10s Serenity, 4 Jade Seals & rapid HP/MP regeneration.'},
+  ['Emerald Cataclysm'] = {id = 296, words = 'exevo ultimas jade', exhaustion = 36000, premium = false, type = 'Instant', icon = 'emeraldcataclysm', mana = 960, level = 610, soul = 0, group = {[1] = 4000}, parameter = false, vocations = {23}, description = 'Super Promotion (Jade Monk): Ultimate 5x5 Earth+Physical dragon stomp + 10% Barrier.'},
     ['Death Strike'] =             {id = 87,  words = 'exori mort',            exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'deathstrike',            mana = 20,     level = 16, soul = 0, group = {[1] = 2000},               vocations = {1, 5, 12}},
     ['Flame Strike'] =             {id = 89,  words = 'exori flam',            exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'flamestrike',            mana = 20,     level = 14, soul = 0, group = {[1] = 2000},               vocations = {1, 2, 5, 11, 6}},
     ['Strong Flame Strike'] =      {id = 150, words = 'exori gran flam',       exhaustion = 8000,  premium = true,  type = 'Instant', icon = 'strongflamestrike',      mana = 60,     level = 70, soul = 0, group = {[1] = 2000, [4] = 8000},   vocations = {1, 5, 11}},
@@ -59,33 +100,33 @@ SpellInfo = {
     ['Ultimate Terra Strike'] =    {id = 157, words = 'exori max tera',        exhaustion = 30000, premium = true,  type = 'Instant', icon = 'ultimateterrastrike',    mana = 100,    level = 90, soul = 0, group = {[1] = 2000},               vocations = {2, 6, 13}},
     ['Terra Wave'] =               {id = 120, words = 'exevo tera hur',        exhaustion = 4000,  premium = false, type = 'Instant', icon = 'terrawave',              mana = 170,    level = 38, soul = 0, group = {[1] = 2000},               vocations = {2, 6, 13}},
     ['Wrath of Nature'] =          {id = 56,  words = 'exevo gran mas tera',   exhaustion = 40000, premium = true,  type = 'Instant', icon = 'wrathofnature',          mana = 700,    level = 55, soul = 0, group = {[1] = 4000},               vocations = {2, 6, 13}},
-    ['Light Healing'] =            {id = 1,   words = 'exura',                 exhaustion = 1000,  premium = false, type = 'Instant', icon = 'lighthealing',           mana = 20,     level = 8,  soul = 0, group = {[2] = 1000},               vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19}},
+    ['Light Healing'] =            {id = 1,   words = 'exura',                 exhaustion = 1000,  premium = false, type = 'Instant', icon = 'lighthealing',           mana = 20,     level = 8,  soul = 0, group = {[2] = 1000},               vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19, 20, 21, 22, 23}},
     ['Wound Cleansing'] =          {id = 123, words = 'exura ico',             exhaustion = 1000,  premium = false, type = 'Instant', icon = 'woundcleansing',         mana = 40,     level = 10, soul = 0, group = {[2] = 1000},               vocations = {4, 8, 17, 18}},
     ['Intense Wound Cleansing'] =  {id = 158, words = 'exura gran ico',        exhaustion = 300000,premium = true,  type = 'Instant', icon = 'intensewoundcleansing',  mana = 200,    level = 80, soul = 0, group = {[2] = 1000},               vocations = {4, 8, 17, 18}},
     ['Cure Bleeding'] =            {id = 144, words = 'exana kor',             exhaustion = 6000,  premium = true,  type = 'Instant', icon = 'curebleeding',           mana = 30,     level = 45, soul = 0, group = {[2] = 1000},               vocations = {2, 4, 6, 13, 14, 8, 17, 18}},
     ['Cure Electrification'] =     {id = 146, words = 'exana vis',             exhaustion = 6000,  premium = true,  type = 'Instant', icon = 'curseelectrification',   mana = 30,     level = 22, soul = 0, group = {[2] = 1000},               vocations = {2, 6, 13, 14}},
-    ['Cure Poison'] =              {id = 29,  words = 'exana pox',             exhaustion = 6000,  premium = false, type = 'Instant', icon = 'curepoison',             mana = 30,     level = 10, soul = 0, group = {[2] = 1000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}},
+    ['Cure Poison'] =              {id = 29,  words = 'exana pox',             exhaustion = 6000,  premium = false, type = 'Instant', icon = 'curepoison',             mana = 30,     level = 10, soul = 0, group = {[2] = 1000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}},
     ['Cure Burning'] =             {id = 145, words = 'exana flam',            exhaustion = 6000,  premium = true,  type = 'Instant', icon = 'cureburning',            mana = 30,     level = 30, soul = 0, group = {[2] = 1000},               vocations = {2, 6, 13, 14}},
     ['Cure Curse'] =               {id = 147, words = 'exana mort',            exhaustion = 6000,  premium = true,  type = 'Instant', icon = 'curecurse',              mana = 40,     level = 80, soul = 0, group = {[2] = 1000},               vocations = {3, 7, 15, 16}},
     ['Recovery'] =                 {id = 159, words = 'utura',                 exhaustion = 60000, premium = true,  type = 'Instant', icon = 'recovery',               mana = 75,     level = 50, soul = 0, group = {[2] = 1000},               vocations = {3, 4, 7, 15, 16, 8, 17, 18}},
     ['Intense Recovery'] =         {id = 160, words = 'utura gran',            exhaustion = 60000, premium = true,  type = 'Instant', icon = 'intenserecovery',        mana = 165,    level = 100,soul = 0, group = {[2] = 1000},               vocations = {3, 4, 7, 15, 16, 8, 17, 18}},
     ['Salvation'] =                {id = 36,  words = 'exura gran san',        exhaustion = 1000,  premium = true,  type = 'Instant', icon = 'salvation',              mana = 210,    level = 60, soul = 0, group = {[2] = 1000},               vocations = {3, 7, 15, 16}},
-    ['Intense Healing'] =          {id = 2,   words = 'exura gran',            exhaustion = 1000,  premium = false, type = 'Instant', icon = 'intensehealing',         mana = 70,     level = 20, soul = 0, group = {[2] = 1000},               vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19}},
+    ['Intense Healing'] =          {id = 2,   words = 'exura gran',            exhaustion = 1000,  premium = false, type = 'Instant', icon = 'intensehealing',         mana = 70,     level = 20, soul = 0, group = {[2] = 1000},               vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19, 20, 21, 22, 23}},
     ['Heal Friend'] =              {id = 84,  words = 'exura sio',             exhaustion = 1000,  premium = true,  type = 'Instant', icon = 'healfriend',             mana = 140,    level = 18, soul = 0, group = {[2] = 1000},               vocations = {2, 6, 13, 14}, parameter = true},
     ['Ultimate Healing'] =         {id = 3,   words = 'exura vita',            exhaustion = 1000,  premium = false, type = 'Instant', icon = 'ultimatehealing',        mana = 160,    level = 30, soul = 0, group = {[2] = 1000},               vocations = {1, 2, 5, 11, 12, 6, 13, 14, 19}},
     ['Mass Healing'] =             {id = 82,  words = 'exura gran mas res',    exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'masshealing',            mana = 150,    level = 36, soul = 0, group = {[2] = 1000},               vocations = {2, 6, 13, 14}},
     ['Divine Healing'] =           {id = 125, words = 'exura san',             exhaustion = 1000,  premium = false, type = 'Instant', icon = 'divinehealing',          mana = 135,    level = 35, soul = 0, group = {[2] = 1000},               vocations = {3, 7, 15, 16}},
-    ['Light'] =                    {id = 10,  words = 'utevo lux',             exhaustion = 2000,  premium = false, type = 'Instant', icon = 'light',                  mana = 20,     level = 8,  soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}},
-    ['Find Person'] =              {id = 20,  words = 'exiva',                 exhaustion = 2000,  premium = false, type = 'Instant', icon = 'findperson',             mana = 20,     level = 8,  soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}, parameter = true},
-    ['Magic Rope'] =               {id = 76,  words = 'exani tera',            exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'magicrope',              mana = 20,     level = 9,  soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}},
-    ['Levitate'] =                 {id = 81,  words = 'exani hur',             exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'levitate',               mana = 50,     level = 12, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}, parameter = true},
-    ['Great Light'] =              {id = 11,  words = 'utevo gran lux',        exhaustion = 2000,  premium = false, type = 'Instant', icon = 'greatlight',             mana = 60,     level = 13, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}},
+    ['Light'] =                    {id = 10,  words = 'utevo lux',             exhaustion = 2000,  premium = false, type = 'Instant', icon = 'light',                  mana = 20,     level = 8,  soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}},
+    ['Find Person'] =              {id = 20,  words = 'exiva',                 exhaustion = 2000,  premium = false, type = 'Instant', icon = 'findperson',             mana = 20,     level = 8,  soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, parameter = true},
+    ['Magic Rope'] =               {id = 76,  words = 'exani tera',            exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'magicrope',              mana = 20,     level = 9,  soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}},
+    ['Levitate'] =                 {id = 81,  words = 'exani hur',             exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'levitate',               mana = 50,     level = 12, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, parameter = true},
+    ['Great Light'] =              {id = 11,  words = 'utevo gran lux',        exhaustion = 2000,  premium = false, type = 'Instant', icon = 'greatlight',             mana = 60,     level = 13, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}},
     ['Magic Shield'] =             {id = 44,  words = 'utamo vita',            exhaustion = 2000,  premium = false, type = 'Instant', icon = 'magicshield',            mana = 50,     level = 14, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 5, 11, 12, 6, 13, 14, 19}},
-    ['Haste'] =                    {id = 6,   words = 'utani hur',             exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'haste',                  mana = 60,     level = 14, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19}},
+    ['Haste'] =                    {id = 6,   words = 'utani hur',             exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'haste',                  mana = 60,     level = 14, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}},
     ['Charge'] =                   {id = 131, words = 'utani tempo hur',       exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'charge',                 mana = 100,    level = 25, soul = 0, group = {[3] = 2000},               vocations = {4, 8, 17, 18}},
     ['Swift Foot'] =               {id = 134, words = 'utamo tempo san',       exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'swiftfoot',              mana = 240,    level = 55, soul = 0, group = {[1] = 6000, [3] = 2000},   vocations = {3, 7, 15}},
     ['Challenge'] =                {id = 93,  words = 'exeta res',             exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'challenge',              mana = 30,     level = 20, soul = 0, group = {[3] = 2000},               vocations = {8, 17, 18}},
-    ['Strong Haste'] =             {id = 39,  words = 'utani gran hur',        exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'stronghaste',            mana = 100,    level = 20, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 5, 11, 12, 6, 13, 14, 19}},
+    ['Strong Haste'] =             {id = 39,  words = 'utani gran hur',        exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'stronghaste',            mana = 100,    level = 20, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 5, 11, 12, 6, 13, 14, 19, 20, 21, 22, 23}},
     ['Creature Illusion'] =        {id = 38,  words = 'utevo res ina',         exhaustion = 2000,  premium = false, type = 'Instant', icon = 'creatureillusion',       mana = 100,    level = 23, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 5, 11, 12, 6, 13, 14, 19}, parameter = true},
     ['Ultimate Light'] =           {id = 75,  words = 'utevo vis lux',         exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'ultimatelight',          mana = 140,    level = 26, soul = 0, group = {[3] = 2000},               vocations = {1, 2, 5, 11, 12, 6, 13, 14, 19}},
     ['Cancel Invisibility'] =      {id = 90,  words = 'exana ina',             exhaustion = 2000,  premium = true,  type = 'Instant', icon = 'cancelinvisibility',     mana = 200,    level = 26, soul = 0, group = {[3] = 2000},               vocations = {3, 7, 15, 16}},
@@ -214,7 +255,7 @@ SpellInfo = {
     ['Buzz'] = {id = 177, words = 'exori infir vis', exhaustion = 2000, premium = false, type = 'Instant', icon = 'energystrike', mana = 6, level = 1, soul = 0, group = {[1] = 2000}, vocations = {1, 5, 19}},
     ['scorch'] = {id = 178, words = 'exevo infir flam hur', exhaustion = 4000, premium = false, type = 'Instant', icon = 'firewave', mana = 8, level = 1, soul = 0, group = {[1] = 2000}, vocations = {1, 5, 11}},
     ['Chill Out'] = {id = 173, words = 'exevo infir frigo hur', exhaustion = 4000, premium = false, type = 'Instant', icon = 'icewave', mana = 8, level = 1, soul = 0, group = {[1] = 2000}, vocations = {2, 6, 14}},
-    ['Magic Patch'] = {id = 172, words = 'exura infir', exhaustion = 1000, premium = false, type = 'Instant', icon = 'lighthealing', mana = 6, level = 1, soul = 0, group = {[2] = 1000}, vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19}},
+    ['Magic Patch'] = {id = 172, words = 'exura infir', exhaustion = 1000, premium = false, type = 'Instant', icon = 'lighthealing', mana = 6, level = 1, soul = 0, group = {[2] = 1000}, vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19, 20, 21, 22, 23}},
     ['Mud Attack'] = {id = 174, words = 'exori infir tera', exhaustion = 2000, premium = false, type = 'Instant', icon = 'terrastrike', mana = 6, level = 1, soul = 0, group = {[1] = 2000}, vocations = {2, 6, 13}},
     ['Bruise Bane'] = {id = 170, words = 'exura infir ico', exhaustion = 1000, premium = false, type = 'Instant', icon = 'woundcleansing', mana = 10, level = 1, soul = 0, group = {[2] = 1000}, vocations = {4, 8, 17, 18}},
     ['Arrow Call'] = {id = 171, words = 'exevo infir con', exhaustion = 2000, premium = false, type = 'Conjure', icon = 'conjurearrow', mana = 10, level = 1, soul = 1, group = {[3] = 2000}, vocations = {3, 7, 15, 16}},
@@ -287,6 +328,47 @@ SpellInfo = {
 -- ['const_name'] =       {client_id, TFS_id}
 -- Conversion from TFS icon id to the id used by client (icons.png order)  
 SpellIcons = {
+  ['swiftjab'] = {241, 256},
+  ['spiritmend'] = {259, 259},
+  ['doublejab'] = {242, 257},
+  ['tigerclash'] = {245, 258},
+  ['enlightenparty'] = {262, 270},
+  ['flurryofblows'] = {243, 261},
+  ['focusharmony'] = {254, 263},
+  ['mysticrepulse'] = {248, 260},
+  ['chainedpenance'] = {247, 262},
+  ['forcefuluppercut'] = {249, 264},
+  ['massspiritmend'] = {260, 265},
+  ['sweepingtakedown'] = {250, 266},
+  ['virtueofharmony'] = {256, 267},
+  ['virtueofjustice'] = {257, 268},
+  ['virtueofsustain'] = {258, 269},
+  ['greaterflurry'] = {244, 272},
+  ['mentorother'] = {263, 271},
+  ['balancedbrawl'] = {253, 273},
+  ['restorebalance'] = {261, 274},
+  ['devastatingknockout'] = {251, 275},
+  ['greatertiger'] = {246, 276},
+  ['focusserenity'] = {255, 277},
+  ['monkfamiliar'] = {265, 278},
+  ['spiritualoutburst'] = {252, 279},
+  ['avatarofbalance'] = {264, 280},
+  ['stormpalm'] = {266, 281},
+  ['stormstep'] = {273, 282},
+  ['tempestcyclone'] = {267, 283},
+  ['voltaicmantra'] = {269, 284},
+  ['galepierce'] = {272, 285},
+  ['thunderkick'] = {268, 286},
+  ['lightningascension'] = {270, 287},
+  ['cataclysmtempest'] = {271, 288},
+  ['jadepalm'] = {274, 289},
+  ['tranquilstrike'] = {281, 290},
+  ['lotuswave'] = {276, 291},
+  ['ironbambooshield'] = {277, 292},
+  ['jademantra'] = {280, 293},
+  ['verdantsanctuary'] = {275, 294},
+  ['serenitybloom'] = {278, 295},
+  ['emeraldcataclysm'] = {279, 296},
   -- Base Substitutions & Tempest Sorcerer bespoke icons (slots 166..216 in 384x640 sheet)
   ['solarspark'] = {166, 34},
   ['solarbeam'] = {167, 35},
@@ -564,7 +646,11 @@ VocationNames = {
   [16] = 'Iron Paladin',
   [17] = 'Blood Knight',
   [18] = 'Templar Knight',
-  [19] = 'Tempest Sorcerer'
+  [19] = 'Tempest Sorcerer',
+  [20] = 'Monk',
+  [21] = 'Exalted Monk',
+  [22] = 'Storm Monk',
+  [23] = 'Jade Monk'
 }
 
 SpellGroups = {
@@ -720,6 +806,7 @@ local LINEAGE_VOC_SETS = {
   [2] = {2, 6, 13, 14}, -- Druid
   [3] = {3, 7, 15, 16}, -- Paladin
   [4] = {4, 8, 17, 18}, -- Knight
+  [5] = {20, 21, 22, 23}, -- Monk
 }
 
 local SUPER_ALLOWED_VOCS = {
@@ -732,6 +819,8 @@ local SUPER_ALLOWED_VOCS = {
   [17] = {17},
   [18] = {18},
   [19] = {19},
+  [22] = {22},
+  [23] = {23},
 }
 
 local CLIENT_VOC_ALLOWED = {
@@ -739,6 +828,7 @@ local CLIENT_VOC_ALLOWED = {
   [2] = {3, 7},  [12] = {3, 7},
   [3] = {1, 5},  [13] = {1, 5},
   [4] = {2, 6},  [14] = {2, 6},
+  [5] = {20, 21}, [15] = {20, 21},
 }
 
 function Spells.getSuperPromotionState()
@@ -747,11 +837,11 @@ end
 
 function Spells.getEffectivePrimaryVocationId(player)
   local sid = tonumber(superPromoState.superId) or 0
-  if sid >= 11 and sid <= 19 then
+  if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 then
     return sid
   end
   local sv = tonumber(superPromoState.vocationId) or 0
-  if sv >= 1 and sv <= 19 then
+  if sv >= 1 and sv <= 23 then
     return sv
   end
   local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())
@@ -760,13 +850,14 @@ function Spells.getEffectivePrimaryVocationId(player)
   elseif raw == 2 or raw == 12 then return 7
   elseif raw == 3 or raw == 13 then return 5
   elseif raw == 4 or raw == 14 then return 6
+  elseif raw == 5 or raw == 15 then return 20
   end
   return 0
 end
 
 function Spells.getPlayerAllowedVocations(player)
   local sid = tonumber(superPromoState.superId) or 0
-  if sid >= 11 and sid <= 19 and SUPER_ALLOWED_VOCS[sid] then
+  if ((sid >= 11 and sid <= 19) or sid == 22 or sid == 23) and SUPER_ALLOWED_VOCS[sid] then
     return SUPER_ALLOWED_VOCS[sid]
   end
   local sv = tonumber(superPromoState.vocationId) or 0
@@ -774,6 +865,7 @@ function Spells.getPlayerAllowedVocations(player)
   elseif sv == 2 or sv == 6 then return {2, 6}
   elseif sv == 3 or sv == 7 then return {3, 7}
   elseif sv == 4 or sv == 8 then return {4, 8}
+  elseif sv == 20 or sv == 21 then return {20, 21}
   end
   local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())
   local raw = p and p:getVocation() or 0
@@ -877,6 +969,19 @@ if ProtocolGame and ProtocolGame.registerExtendedOpcode then
     end
     local ok, data = pcall(function() return json.decode(buffer) end)
     if ok and type(data) == 'table' then
+      if data.action == 'spellCooldown' then
+        local sid = tonumber(data.spellId) or 0
+        local dur = tonumber(data.duration) or 0
+        if sid > 0 and dur > 0 then
+          if modules and modules.game_cooldown and modules.game_cooldown.onSpellCooldown then
+            pcall(modules.game_cooldown.onSpellCooldown, sid, dur)
+          end
+          if modules and modules.game_actionbar and modules.game_actionbar.onSpellCooldown then
+            pcall(modules.game_actionbar.onSpellCooldown, sid, dur)
+          end
+        end
+        return
+      end
       if data.action == 'sync' or data.vocationId ~= nil then
         superPromoState.vocationId = tonumber(data.vocationId) or 0
         superPromoState.superId = tonumber(data.superId) or 0

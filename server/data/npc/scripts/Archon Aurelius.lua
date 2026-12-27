@@ -51,7 +51,7 @@ local function describePaths(player)
 	end
 	local branches = SuperPromotions.BRANCHES[vocId]
 	if not branches then
-		return "Apenas Master Sorcerers, Elder Druids, Royal Paladins e Elite Knights podem seguir uma das ramificações da {super promotion}."
+		return "Apenas Master Sorcerers, Elder Druids, Royal Paladins, Elite Knights e Exalted Monks podem seguir uma das ramificações da {super promotion}."
 	end
 	local parts = {}
 	local parentName = ""
@@ -275,7 +275,7 @@ function creatureSayCallback(cid, type, msg)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Saudações, |PLAYERNAME|. Eu sou Archon Aurelius, guardião dos Nove Caminhos. Busca compreender a {super promotion}, conhecer seus {paths}, desvendar as {affinities}, iniciar sua {mission} ou buscar o Despertar {primordial} (Lv 800+)?")
+npcHandler:setMessage(MESSAGE_GREET, "Saudações, |PLAYERNAME|. Eu sou Archon Aurelius, guardião dos Onze Caminhos. Busca compreender a {super promotion}, conhecer seus {paths}, desvendar as {affinities}, iniciar sua {mission} ou buscar o Despertar {primordial} (Lv 800+)?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Que a chama da Ascensão guie seus passos, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Retorne quando estiver preparado para transcender.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

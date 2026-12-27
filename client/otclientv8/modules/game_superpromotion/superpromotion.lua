@@ -129,6 +129,25 @@ local PT_SPELL_DESCS = {
   ['Consecrated Recovery'] = 'Cura emergencial com teto seguro de HP + limpeza total de debuffs.',
   ['Justiciar Hammer'] = 'Onda frontal consumindo Fervor (dano extra + cura aliada).',
   ['Sovereign Crusade'] = 'Domo 3x3 duplo com taunt, Barreira de grupo, Reflexo Universal e +1 Fervor.',
+  -- Storm Monk (22) - Super Class
+  ['Storm Palm'] = 'Golpe Energy+Physical com Carga da Tormenta (0-5) e Arco Voltaico em cadeia.',
+  ['Storm Step'] = 'Arranque cinético instantâneo de 3 SQMs com pulso elétrico e +55 Speed.',
+  ['Tempest Cyclone'] = 'Ciclone 2x2 de relâmpagos que consome Harmonia (+8-10%/carga).',
+  ['Voltaic Mantra'] = 'Postura 10s: +6% Crit, +12% Crit Dmg, Barreira 10% e reflexo Energy.',
+  ['Gale Pierce'] = 'Feixe de ki elétrico de 7 SQMs que consome Harmonia e Cargas da Tormenta.',
+  ['Thunder Kick'] = 'Chute trovejante com +2 Harmonia, lentidão PvE e explosão secundária.',
+  ['Lightning Ascension'] = 'Sobrecarga 10s: 5/5 Harmonia, Serenidade, +8% Crit Chance e +65 Speed.',
+  ['Cataclysm Tempest'] = 'Ultimate 5x5 Energy+Physical com conversão total contra monstros imunes.',
+
+  -- Jade Monk (23) - Super Class
+  ['Jade Palm'] = 'Palma Earth+Physical que rompe imunidade a Terra (+1 Harmonia, +1 Selo de Jade).',
+  ['Tranquil Strike'] = 'Golpe marcial sereno que restaura 3% HP Máx + ML ao acertar (+1 Harmonia).',
+  ['Lotus Wave'] = 'Onda frontal de lótus que fere inimigos enquanto cura o monge e o grupo.',
+  ['Iron Bamboo Shield'] = 'Postura 10s: consome Selos de Jade para Barreira 12-15%, +12% Mitigação e Taunt.',
+  ['Jade Mantra'] = 'Pulso protetor 3x3 que provoca inimigos e aplica Barreira aos aliados.',
+  ['Verdant Sanctuary'] = 'Explosão curativa 3x3 para si e aliados que remove debuffs elementais.',
+  ['Serenity Bloom'] = 'Desperta Serenidade 10s, 4 Selos de Jade e regeneração intensa de HP/MP.',
+  ['Emerald Cataclysm'] = 'Ultimate 5x5 Earth+Physical quebrando imunidades e erguendo Barreira de 10%.',
 }
 
 local CLASS_CATALOG = {
@@ -257,13 +276,41 @@ local CLASS_CATALOG = {
     potions = 'Poções: Ascended Crimson Elixir (400+) & Sovereign Elixir (450+).',
     extraction = 'Extração Oculta: Pelo juramento da Égide, desperta escudos e armaduras clássicas para refletir impactos e amparar aliados.',
     bars = { offense = 70, defense = 98, mobility = 62, utility = 92 }
+  },
+  [22] = {
+    id = 22,
+    name = 'Storm Monk',
+    parentName = 'Exalted Monk',
+    archetype = 'Punho da Tormenta Voltaica',
+    accent = '#38bdf8',
+    image = '/images/superpromotion/class_22',
+    gains = 'HP +11 | Mana +13 | Cap +26/lvl\nAtkSpeed 1280ms | Speed 248 | Melee 1.25x',
+    summary = 'Energia + Físico em combos críticos velozes: acumula Harmonia e Cargas da Tormenta (0-5) com Arco Voltaico e mobilidade cinética.',
+    passive = 'Passiva Inata: +8% Energy, +4% Crit, +6% Crit Dmg, +15 Speed, +2 Fist Fighting e reflexo elétrico em Mantra Voltaico.',
+    potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Infunde garras, bastões, botas e relíquias com centelhas voltaicas para acelerar críticos e combos de Harmonia.',
+    bars = { offense = 94, defense = 66, mobility = 96, utility = 76 }
+  },
+  [23] = {
+    id = 23,
+    name = 'Jade Monk',
+    parentName = 'Exalted Monk',
+    archetype = 'Guardião do Santuário de Jade',
+    accent = '#34d399',
+    image = '/images/superpromotion/class_23',
+    gains = 'HP +14 | Mana +12 | Cap +28/lvl\nAtkSpeed 1360ms | Def 1.22x | Armor 1.12x',
+    summary = 'Terra + Físico de linha de frente: ergue Escudo de Bambu, cura o grupo dentro das Ondas de Lótus e reflete ataques próximos.',
+    passive = 'Passiva Inata: -7% dano recebido, +8% Earth, +12% eficácia cura, +5% reflexão, +2 Fist e Selos de Jade defensivos.',
+    potions = 'Poções: Ascended Spirit Draught (400+) & Sovereign Elixir (450+).',
+    extraction = 'Extração Oculta: Desperta a resiliência ancestral de equipamentos para ampliar barreiras, sustento espiritual e cura de equipe.',
+    bars = { offense = 78, defense = 92, mobility = 78, utility = 94 }
   }
 }
 
 local function hasBaseVocation(vocs)
   if type(vocs) ~= 'table' then return false end
   for _, v in ipairs(vocs) do
-    if v >= 1 and v <= 8 then
+    if (v >= 1 and v <= 8) or v == 20 or v == 21 then
       return true
     end
   end

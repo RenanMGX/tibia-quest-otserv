@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The Forgotten Server - a free and open-source MMORPG server emulator
  * Copyright (C) 2017  Mark Samman <mark.samman@gmail.com>
  *
@@ -539,6 +539,8 @@ void Items::parseItemNode(const pugi::xml_node& itemNode, uint16_t id)
 				it.weaponType = WEAPON_WAND;
 			} else if (tmpStrValue == "ammunition") {
 				it.weaponType = WEAPON_AMMO;
+			} else if (tmpStrValue == "fist") {
+				it.weaponType = WEAPON_FIST;
 			} else {
 				std::cout << "[Warning - Items::parseItemNode] Unknown weaponType: " << valueAttribute.as_string() << std::endl;
 			}
@@ -554,7 +556,7 @@ void Items::parseItemNode(const pugi::xml_node& itemNode, uint16_t id)
 				it.slotPosition |= SLOTP_FEET;
 			} else if (tmpStrValue == "backpack") {
 				it.slotPosition |= SLOTP_BACKPACK;
-			} else if (tmpStrValue == "two-handed") {
+			} else if (tmpStrValue == "two-handed" || tmpStrValue == "dualwielding") {
 				it.slotPosition |= SLOTP_TWO_HAND;
 			} else if (tmpStrValue == "right-hand") {
 				it.slotPosition &= ~SLOTP_LEFT;

@@ -49,6 +49,7 @@ local STAT_GROUPS = {
       { key = 'sword', label = 'Sword Fighting', fmt = '+%d' },
       { key = 'axe', label = 'Axe Fighting', fmt = '+%d' },
       { key = 'club', label = 'Club Fighting', fmt = '+%d' },
+      { key = 'fist', label = 'Fist Fighting', fmt = '+%d' },
       { key = 'distance', label = 'Distance Fighting', fmt = '+%d' },
       { key = 'critChance', label = 'Chance Crítica', fmt = '+%d%%' },
       { key = 'critDamage', label = 'Dano Crítico', fmt = '+%d%%' },

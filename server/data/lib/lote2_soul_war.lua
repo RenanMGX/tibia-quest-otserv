@@ -54,6 +54,9 @@ SoulWar.FINAL_REWARDS = {
 	{ id = 37046, name = "pair of soulwalkers" },
 	{ id = 37047, name = "pair of soulstalkers" },
 	{ id = 37048, name = "soulbastion" },
+	{ id = 40354, name = "Soulkamas" },
+	{ id = 40191, name = "Soulgarb" },
+	{ id = 40219, name = "Soulsoles" },
 }
 
 SoulWar.MINI_BOSSES = {

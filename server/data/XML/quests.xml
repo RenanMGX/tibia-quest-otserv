@@ -1525,4 +1525,17 @@
 		<mission name="The Primal Menace" storageid="63323" startvalue="1" endvalue="1" description="Defeat The Primal Menace and report back to Gnomadness." />
 	</quest>
 	<!-- === END LOTE 4 === -->
+	<!-- === WAY OF THE MONK & EXPANSION REALMS === -->
+	<quest name="The Way of the Monk" startstorageid="63400" startstoragevalue="1">
+		<mission name="Three-Fold Path Shrines" storageid="63401" startvalue="1" endvalue="10" description="Visit and honour all 10 Merudri Shrines in Blue Valley Sanctum." />
+	</quest>
+	<quest name="Chartered Expansions" startstorageid="63410" startstoragevalue="1">
+		<mission name="Arbaziloth (Azzilon)" storageid="63412" startvalue="1" endvalue="1" description="Defeat Arbaziloth deep inside Azzilon Castle." />
+		<mission name="The Rootkraken (Podzilla)" storageid="63414" startvalue="1" endvalue="1" description="Defeat The Rootkraken in Podzilla." />
+		<mission name="Sugar Twins (Candia)" storageid="63416" startvalue="1" endvalue="1" description="Defeat Sugar Daddy and Sugar Mommy in Candia." />
+		<mission name="Guardians of Iksupan &amp; Ingol" storageid="63420" startvalue="1" endvalue="1" description="Slay Ahau, Mitmah Vanguard, or The Monster." />
+		<mission name="Kilmaresh &amp; Feaster of Souls" storageid="63426" startvalue="1" endvalue="1" description="Defeat Urmahlullu, Ratmiral Blackwhiskers, or The Pale Worm." />
+		<mission name="Vladrukh &amp; The Greedking" storageid="63430" startvalue="1" endvalue="1" description="Conquer Vladrukh in Bloody Tusks and The Greedking on Isle of Ada." />
+		<mission name="Phosphorus &amp; Banner's Nemesis" storageid="63436" startvalue="1" endvalue="1" description="Defeat Phosphorus and Banner's Nemesis inside the Moonsilver Sanctum." />
+	</quest>
 </quests>

@@ -3,12 +3,12 @@
 // Formato: array(points, itemid1, count1, offer_type, offer_description, offer_name, offer_category, offer_new)
 
 function getDefaultShopCatalogVersion() {
-	return 'v13_unrealized_dream_2026_12_23';
+	return 'v14_monk_expansions_2026_12_27';
 }
 
 function getDefaultShopCatalogOffers() {
 	return array(
-		// === CATEGORIA 1: ITEMS VIPS (Balanceado para Knight, Paladin, Sorcerer e Druid) ===
+		// === CATEGORIA 1: ITEMS VIPS (Balanceado para Knight, Paladin, Sorcerer, Druid e Monk) ===
 		array(4500, 22400, 1, 'item', 'Espada de uma mao lendaria (+2 Sword, +1 Shielding). O apice para Knights.', 'Umbral Masterblade', 1, 1),
 		array(5000, 22403, 1, 'item', 'Espada de duas maos devastadora (+3 Sword) para hunts de altissimo nivel e PvP.', 'Umbral Master Slayer', 1, 1),
 		array(4500, 22406, 1, 'item', 'Machado de uma mao lendario (+2 Axe, +1 Shielding) com dano brutal.', 'Umbral Master Axe', 1, 1),
@@ -41,6 +41,7 @@ function getDefaultShopCatalogOffers() {
 		array(3800, 25193, 1, 'item', 'Manto arcano de elite para Mages (Arm 15, +4 Magic Level e protecao Ice).', 'Frostmind Raiment', 1, 1),
 		array(2800, 16112, 1, 'item', 'Spellbook de elite com +4 Magic Level para explosoes de dano magico.', 'Spellbook of Ancient Arcana', 1, 0),
 		array(2600, 12647, 1, 'item', 'Spellbook raro com +3 Magic Level e defesa solida para Sorcerers e Druids.', 'Snake Gods Wristguard', 1, 0),
+		array(4800, 40358, 1, 'item', 'Katar lendario Lv 250 para Monks (Atk 43, Def 18, +3 Fist Fighting, 2 imbuements). Forjado por Eruaran.', 'Umbral Master Katar', 1, 1),
 		array(5500, 5903, 1, 'item', 'O chapeu mais cobicado do Tibia! Desbloqueia o lendario Mage Addon completo.', 'Ferumbras Hat', 1, 1),
 		array(3500, 2646, 1, 'item', 'Botas douradas rarissimas, simbolo maximo de poder, defesa e ostentacao.', 'Golden Boots', 1, 1),
 		array(2000, 6132, 1, 'item', 'Regeneracao acelerada de vida e mana. Indispensavel para todas as vocacoes.', 'Pair of Soft Boots', 1, 1),
@@ -51,6 +52,9 @@ function getDefaultShopCatalogOffers() {
 		array(5800, 37049, 1, 'item', 'Bag rara da Soul War. Ao usar, entrega 1 equipamento Soul oficial aleatorio (Lv 400).', 'Bag You Desire', 1, 1),
 		array(6200, 38768, 1, 'item', 'Bag rara de Gnomprona. Ao usar, entrega 1 equipamento Primal oficial aleatorio (Lv 400).', 'Primal Bag', 1, 1),
 		array(9500, 39170, 1, 'item', 'Bag maxima de Rotten Blood. Ao usar, entrega 1 equipamento Sanguine oficial aleatorio (Lv 500-600).', 'Bag You Covet', 1, 1),
+		array(4800, 40390, 1, 'item', 'Cofre demonico Inferniarch. Ao usar, entrega 1 equipamento aleatorio Inferniarch, Amber, Merudri ou Candia.', 'Coffret of the Inferniarch', 1, 1),
+		array(6400, 40392, 1, 'item', 'Bau da Tumba Graveborn. Ao usar, entrega 1 equipamento aleatorio Crypt (Lv 450), Stag (Lv 400+) ou Norcferatu.', 'Graveborn Vault Chest', 1, 1),
+		array(9200, 40391, 1, 'item', 'Cofre lunar Moonsilver. Ao usar, entrega 1 item aleatorio Moonsilver (Lv 1000) ou Corrupted Moonsilver.', 'Moonsilver Coffer', 1, 1),
 
 		// --- Set Soul War (Lv 400) ---
 		array(7600, 37031, 1, 'item', 'Espada 1 mao Lv 400 para Knights (Atk 7 +45 Death, Def 32 +3, +5 Sword, Life/Mana Leech, 2 imbuements).', 'Soulcutter', 1, 1),
@@ -71,6 +75,9 @@ function getDefaultShopCatalogOffers() {
 		array(7400, 37046, 1, 'item', 'Botas Lv 400 para Knights (Arm 4, +30 Speed, +1 Sword/Axe/Club, +7% Phys, +5% Fire, 1 imbuement).', 'Pair of Soulwalkers', 1, 1),
 		array(7400, 37047, 1, 'item', 'Botas Lv 400 para Paladins (Arm 3, +40 Speed, +1 Dist, +5% protecao Phys, 1 imbuement).', 'Pair of Soulstalkers', 1, 1),
 		array(7800, 37048, 1, 'item', 'Escudo Lv 400 para Knights (Def 55, +10% Phys, +10% Death, 1 imbuement).', 'Soulbastion', 1, 1),
+		array(8200, 40354, 1, 'item', 'Armas duplas Lv 400 para Monks (Atk 12 +34 Energy, Def 21, +5 Fist, +1 ML, Crit 10%/10%, 3 imbuements).', 'Soulkamas', 1, 1),
+		array(7800, 40191, 1, 'item', 'Tunica Soul War para Monks (Arm 11, +4 Fist, +2 ML, +8% Ice, +5% Magic, +4% Phys, 2 imbuements).', 'Soulgarb', 1, 1),
+		array(7400, 40219, 1, 'item', 'Botas Soul War para Monks (Arm 2, +3 Fist, +6% Ice, +3% Phys, 1 imbuement).', 'Soulsoles', 1, 1),
 
 		// --- Set Primal Ordeal — Gnomprona (Lv 400) ---
 		array(9200, 38601, 1, 'item', 'Armadura Primal Lv 400 para Knights (Arm 20, +13% Phys, +4 Sword/Axe/Club, 2 imbuements).', 'Spiritthorn Armor', 1, 1),
@@ -85,6 +92,7 @@ function getDefaultShopCatalogOffers() {
 		array(5500, 38617, 1, 'item', 'Anel Primal carregado Lv 400 para Paladins (+4% Elem/Holy/Death, +1 ML, +3 Dist; 3h de carga).', 'Charged Alicorn Ring', 1, 1),
 		array(5500, 38620, 1, 'item', 'Anel Primal carregado Lv 400 para Sorcerers (+4% Elem, +2 ML, +1% Mana Leech; 3h de carga).', 'Charged Arcanomancer Sigil', 1, 1),
 		array(5500, 38623, 1, 'item', 'Anel Primal carregado Lv 400 para Druids (+4% Elem, +2 ML, +1% Mana Leech; 3h de carga).', 'Charged Arboreal Ring', 1, 1),
+		array(8000, 40262, 1, 'item', 'Chapeu mitico de Magma Bubble para Monks (Arm 7, +3 Fist, +2 ML, +8% Fire, +2% Magic, +4% Phys, 2 imbuements).', 'Ethereal Coned Hat', 1, 1),
 
 		// --- Set Sanguine & Grand Sanguine — Rotten Blood (Lv 500-600) ---
 		array(10800, 39157, 1, 'item', 'Calca Sanguine Lv 500 para Knights (Arm 12, +9% Phys, +6% Death, +4 Sword/Club/Axe).', 'Sanguine Legs', 1, 1),
@@ -111,8 +119,25 @@ function getDefaultShopCatalogOffers() {
 		array(14600, 39164, 1, 'item', 'Wand Grand Sanguine Lv 600 para Sorcerers (ML +6, +7% Earth, Leech, Crit 10%/15%, 2 imbuements).', 'Grand Sanguine Coil', 1, 1),
 		array(12000, 39166, 1, 'item', 'Rod Sanguine Lv 600 para Druids (ML +5, +7% Death, Leech, Crit 10%/5%, 2 imbuements).', 'Sanguine Rod', 1, 1),
 		array(14600, 39167, 1, 'item', 'Rod Grand Sanguine Lv 600 para Druids (ML +6, +7% Death, Leech, Crit 10%/10%, 2 imbuements).', 'Grand Sanguine Rod', 1, 1),
+		array(10800, 40247, 1, 'item', 'Calca Sanguine de Rotten Blood para Monks (Arm 6, +4 Fist, +2 ML, +8% Energy, +2% Magic, +4% Phys).', 'Sanguine Trousers', 1, 1),
+		array(12200, 40351, 1, 'item', 'Garras Sanguine Lv 600 para Monks (Atk 12 +35 Earth, Def 21, +5 Fist, +2 ML, Crit 10%/12%, 3 imbuements).', 'Sanguine Claws', 1, 1),
+		array(14800, 40337, 1, 'item', 'Garras Grand Sanguine Lv 600 para Monks (+6 Fist, +2 ML, Crit 10%/15%, Atk 12 +35 Earth, 3 imbuements).', 'Grand Sanguine Claws', 1, 1),
 
-		// === CATEGORIA 2: ITENS (Sets Endgame e Armas Top-Tier para todas as 4 vocacoes) ===
+		// --- Arsenal Graveborn & Inferniarch (Expansoes Recentes) ---
+		array(9200, 40330, 1, 'item', 'Arma 2 maos Crypt Lv 450 para Monks (Atk 45, Def 33, +4 Fist, +2 ML, +12% Magic, 3 imbuements).', 'Crypt Strike', 1, 1),
+		array(9200, 40074, 1, 'item', 'Arco Crypt Lv 450 para Paladins (Atk +8, Hit +5%, Alcance 6, +3 Dist, +5% Ice, 3 imbuements).', 'Crypt Spine', 1, 1),
+		array(9200, 40096, 1, 'item', 'Espada 2 maos Crypt Lv 450 para Knights (Atk 58, Def 33, +4 Sword, 3 imbuements).', 'Crypt Slicer', 1, 1),
+		array(9200, 40117, 1, 'item', 'Machado 2 maos Crypt Lv 450 para Knights (Atk 58, Def 33, +4 Axe, 3 imbuements).', 'Crypt Splitter', 1, 1),
+		array(9200, 40052, 1, 'item', 'Clava 2 maos Crypt Lv 450 para Knights (Atk 58, Def 33, +4 Club, 3 imbuements).', 'Crypt Breaker', 1, 1),
+		array(9000, 40143, 1, 'item', 'Wand Crypt Lv 450 para Sorcerers (ML +4, +6% Fire, Alcance 5, 2 imbuements).', 'Crypt Bile', 1, 1),
+		array(9000, 40134, 1, 'item', 'Rod Crypt Lv 450 para Druids (ML +4, +6% Energy, Alcance 5, 2 imbuements).', 'Crypt Jaw', 1, 1),
+		array(6800, 40349, 1, 'item', 'Garras Inferniarch forjadas Lv 330 para Monks (Atk 11 +34 Energy, Def 21, +4 Fist, Crit 10%/35%, 1 imbuement).', 'Rending Inferniarch Claws', 1, 1),
+		array(6800, 40085, 1, 'item', 'Arco Inferniarch forjado Lv 300 para Paladins (Atk +7, +2 Dist, +5% Earth, Crit 10%/35%, 2 imbuements).', 'Rending Inferniarch Bow', 1, 1),
+		array(6600, 40098, 1, 'item', 'Espada 2 maos Inferniarch Lv 300 para Knights (Atk 8 +48 Energy, +4 Sword, Life Leech, 1 imbuement).', 'Draining Inferniarch Slayer', 1, 1),
+		array(6600, 40148, 1, 'item', 'Wand Inferniarch forjada Lv 300 para Sorcerers (ML +4, +5% Earth, Crit 10%/35%, 1 imbuement).', 'Rending Inferniarch Wand', 1, 1),
+		array(6600, 40139, 1, 'item', 'Rod Inferniarch forjada Lv 300 para Druids (ML +4, +5% Death, Crit 10%/35%, 1 imbuement).', 'Rending Inferniarch Rod', 1, 1),
+
+		// === CATEGORIA 2: ITENS (Sets Endgame e Armas Top-Tier para todas as 5 vocacoes) ===
 		array(2200, 15406, 1, 'item', 'Armadura top-tier para Knights com protecao fisica superior.', 'Ornate Chestplate', 2, 1),
 		array(1600, 15412, 1, 'item', 'Calca de elite para Knights com excelente reducao de dano fisico.', 'Ornate Legs', 2, 0),
 		array(1500, 15413, 1, 'item', 'Escudo pesado de elite com protecao fisica para tanques de linha de frente.', 'Ornate Shield', 2, 0),
@@ -221,6 +246,40 @@ function getDefaultShopCatalogOffers() {
 		array(4500, 38323, 1, 'item', 'Calca Naga Lv 300 para Sorcerers (Arm 8, +2 ML, +3% Phys).', 'Dawnfire Pantaloons', 2, 1),
 		array(4400, 38324, 1, 'item', 'Calca Naga Lv 250 para Druids (Arm 8, +2 ML, +7% Ice).', 'Midnight Sarong', 2, 1),
 
+		// --- Arsenal & Sets do Monk (Progressao Oficial) ---
+		array(1800, 40331, 1, 'item', 'Garras Deepling Lv 135 para Monks (Atk 10 +32 Energy, Def 18, +2 Fist, +1 ML, 2 imbuements).', 'Depth Claws', 2, 1),
+		array(2000, 40227, 1, 'item', 'Botas classicas para Monks (Arm 1, +2 Fist, +6% Ice, +3% Phys, 1 imbuement).', 'Yalahari Footwraps', 2, 1),
+		array(2400, 40327, 1, 'item', 'Bastao Bambus Jo Lv 150 para Monks (Atk 10 +32 Earth, Def 19, +2 Fist, 2 imbuements).', 'Bambus Jo', 2, 1),
+		array(3200, 40328, 1, 'item', 'Bastao Cobra Lv 250 para Monks (Atk 11 +33 Earth, Def 20, +4 Fist, Life Leech, 2 imbuements).', 'Cobra Bo', 2, 1),
+		array(3400, 40334, 1, 'item', 'Sai Falcon Lv 300 para Monks (Atk 45, Def 20, +4 Fist, Life Leech, 2 imbuements).', 'Falcon Sai', 2, 1),
+		array(3600, 40341, 1, 'item', 'Garras Lion Lv 270 para Monks (Atk 11 +34 Energy, Def 19, +4 Fist, Crit 10%/29%, 2 imbuements).', 'Lion Claws', 2, 1),
+		array(3600, 40345, 1, 'item', 'Nunchaku of Destruction Lv 200 para Monks (Atk 42, Def 17, 3 imbuements).', 'Nunchaku of Destruction', 2, 1),
+		array(4400, 40333, 1, 'item', 'Arma Eldritch Lv 250 para Monks (Atk 11 +33 Energy, Def 20, +2 Fist, +2 ML, 2 imbuements).', 'Eldritch Crescent Moon Spade', 2, 1),
+		array(5400, 40336, 1, 'item', 'Versao dourada refinada da Eldritch Crescent Moon Spade (Lv 250, 2 imbuements).', 'Gilded Eldritch Crescent Moon Spade', 2, 1),
+		array(3800, 40209, 1, 'item', 'Botas Eldritch para Monks (Arm 2, +2 Fist, +1 ML, +5% Energy, 1 imbuement).', 'Eldritch Monk Boots', 2, 1),
+		array(4400, 40343, 1, 'item', 'Katar Naga Lv 300 para Monks (Atk 11 +33 Earth, Def 21, +3 Fist, +1 ML, 2 imbuements).', 'Naga Katar', 2, 1),
+		array(4800, 40184, 1, 'item', 'Armadura Naga para Monks (Arm 10, +3 Fist, +2 ML, +6% Fire, +4% Magic, +2% Phys, 2 imbuements).', 'Naga Tanko', 2, 1),
+		array(4600, 40326, 1, 'item', 'Kusarigama Amber Lv 330 para Monks (Atk 46, Def 20, +5 Fist, +1 ML, 2 imbuements).', 'Amber Kusarigama', 2, 1),
+		array(3800, 40178, 1, 'item', 'Armadura Merudri para Monks (Arm 10, +4 Fist, +1 ML, +10% Earth, +4% Magic, 2 imbuements).', 'Merudri Battle Mail', 2, 1),
+		array(3500, 40170, 1, 'item', 'Tunica elemental de Energia para Monks (Arm 9, +4 Fist, +1 ML, +8% Energy, +4% Magic).', 'Energy Robe', 2, 1),
+		array(3500, 40175, 1, 'item', 'Tunica elemental de Gelo para Monks (Arm 9, +4 Fist, +1 ML, +8% Ice, +4% Magic).', 'Ice Robe', 2, 1),
+		array(3500, 40176, 1, 'item', 'Tunica elemental de Terra para Monks (Arm 9, +4 Fist, +1 ML, +8% Earth, +4% Magic).', 'Leaf Robe', 2, 1),
+		array(3500, 40177, 1, 'item', 'Tunica elemental de Fogo para Monks (Arm 9, +4 Fist, +1 ML, +8% Fire, +4% Magic).', 'Magma Robe', 2, 1),
+
+		// --- Sets Inferniarch, Stag & Norcferatu (Todas as Vocacoes) ---
+		array(4200, 40259, 1, 'item', 'Mascara Inferniarch para Monks (Arm 6, +2 Fist, +1 ML, +6% Death, +2% Magic, 2 imbuements).', 'Demon Mengu', 2, 1),
+		array(4400, 40273, 1, 'item', 'Elmo Inferniarch para Knights (Arm 10, +2 Sword/Axe/Club, +6% Death, +3% Phys, 2 imbuements).', 'Maliceforged Helmet', 2, 1),
+		array(4400, 40269, 1, 'item', 'Visor Inferniarch para Paladins (Arm 10, +2 Dist, +6% Death, +3% Phys, 2 imbuements).', 'Hellstalker Visor', 2, 1),
+		array(4400, 40261, 1, 'item', 'Elmo Inferniarch para Mages (Arm 8, +2 ML, +6% Death, +2% Phys, 2 imbuements).', 'Dreadfire Headpiece', 2, 1),
+		array(4600, 40260, 1, 'item', 'Mascara Demonfang para Mages (Arm 8, +3 ML, +5% Death, +2% Phys, 2 imbuements).', 'Demonfang Mask', 2, 1),
+		array(5200, 40193, 1, 'item', 'Armadura Stag para Paladins (Arm 17, +3 Dist, +3 Shield, +6% Phys, 2 imbuements).', 'Stag Plate', 2, 1),
+		array(5000, 40194, 1, 'item', 'Tunica Stag para Monks (Arm 10, +4 Fist, +4% Magic, +4% Phys, 2 imbuements).', 'Stag Robe', 2, 1),
+		array(5400, 40368, 1, 'item', 'Escudo Stag refinado para Knights (Def 54, +2 Sword/Axe/Club, +12% Ice, +5% Phys, 1 imbuement).', 'Refined Stag Shield', 2, 1),
+		array(5000, 40378, 1, 'item', 'Spellbook Stag para Mages (Def 34, +5 ML, +6% Energy, +2% Phys, 1 imbuement).', 'Stag Spellbook', 2, 1),
+		array(4800, 40187, 1, 'item', 'Armadura Norcferatu para Knights (Arm 22, +3 Sword/Axe/Club, +4% Phys).', 'Norcferatu Tuskplate', 2, 1),
+		array(4800, 40185, 1, 'item', 'Manto Norcferatu para Mages (Arm 16, +4 ML, +8% Earth, 1 imbuement).', 'Norcferatu Bloodhide', 2, 1),
+		array(4800, 40186, 1, 'item', 'Manto Norcferatu de gelo para Mages (Arm 16, +4 ML, +8% Ice, 1 imbuement).', 'Norcferatu Bonecloak', 2, 1),
+
 		// === CATEGORIA 3: UTILITARIOS (Boosts, Conforto, Rings, Runas, Municoes e Kits) ===
 		array(500, 8981, 1, 'item', 'Ativa +30% de Experiencia por 12 horas! Acumula com stamina verde e outros cards.', 'Experience Card (+30% XP / 12h)', 3, 1),
 		array(600, 12544, 1, 'item', 'Restaura sua Stamina instantaneamente para 42 horas completas! Volte a upar com bonus agora.', 'Stamina Refiller (42h Full)', 3, 1),
@@ -255,6 +314,11 @@ function getDefaultShopCatalogOffers() {
 		array(250, 18435, 500, 'item', 'Pacote com 500 Prismatic Bolts de alto dano para Paladins.', 'Pacote 500x Prismatic Bolt', 3, 1),
 		array(300, 6529, 200, 'item', 'Pacote com 200 Infernal Bolts de dano massivo para Paladins.', 'Pacote 200x Infernal Bolt', 3, 1),
 		array(300, 7368, 100, 'item', 'Pacote com 100 Assassin Stars para Paladins usarem com shield.', 'Pacote 100x Assassin Star', 3, 0),
+		array(320, 40321, 500, 'item', 'Pacote com 500 Firestorm Arrows AoE em diamante (Lv 125, Fire) para Paladins.', 'Pacote 500x Firestorm Arrow', 3, 1),
+		array(320, 40322, 500, 'item', 'Pacote com 500 Froststorm Arrows AoE em diamante (Lv 125, Ice) para Paladins.', 'Pacote 500x Froststorm Arrow', 3, 1),
+		array(320, 40324, 500, 'item', 'Pacote com 500 Terrastorm Arrows AoE em diamante (Lv 125, Earth) para Paladins.', 'Pacote 500x Terrastorm Arrow', 3, 1),
+		array(320, 40325, 500, 'item', 'Pacote com 500 Thunderstorm Arrows AoE em diamante (Lv 125, Energy) para Paladins.', 'Pacote 500x Thunderstorm Arrow', 3, 1),
+		array(380, 40323, 500, 'item', 'Pacote com 500 Shatterstorm Arrows AoE de impacto fisico (Lv 150) para Paladins.', 'Pacote 500x Shatterstorm Arrow', 3, 1),
 		array(300, 7440, 20, 'item', 'Kit com 20 Mastermind Potions (+3 Magic Level temporario) para Sorcerers e Druids.', 'Kit 20x Mastermind Potion', 3, 1),
 		array(300, 7439, 20, 'item', 'Kit com 20 Berserk Potions (+5 Melee Skill temporario) para Knights.', 'Kit 20x Berserk Potion', 3, 1),
 

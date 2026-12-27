@@ -80,5 +80,8 @@
 		<item id="37415" chance="60" /> <!-- gilded eldritch rod -->
 		<item id="37405" chance="50" /> <!-- gilded eldritch bow -->
 		<item id="36405" chance="30" /> <!-- eldritch crystal -->
+		<item id="40333" chance="150" /> <!-- eldritch crescent moon spade -->
+		<item id="40336" chance="80" /> <!-- gilded eldritch crescent moon spade -->
+		<item id="40209" chance="180" /> <!-- eldritch monk boots -->
 	</loot>
 </monster>

@@ -4,6 +4,6 @@ window.OTSERVER_WEB_CONFIG = {
   loginPort: 7171,
   clientVersion: 1100,
   gameVersion: "14.12",
-  clientAppVersion: "1.3.5",
-  clientAppVersionCode: 10305
+  clientAppVersion: "1.4.1",
+  clientAppVersionCode: 10401
 };

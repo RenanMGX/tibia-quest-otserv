@@ -87,6 +87,7 @@ HuntVaults.DREAM_REWARDS = {
 	{ id = 34061, name = "dream shroud" },
 	{ id = 34062, name = "pair of dreamwalkers" },
 	{ id = 29005, name = "dream blossom staff" },
+	{ id = 40258, name = "Dark Vision Bandana" },
 }
 
 function HuntVaults.countChargedWards(mask)

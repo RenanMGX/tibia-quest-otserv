@@ -45,5 +45,7 @@
 		<item id="2050" chance="3500" />					<!-- torch -->
 		<item id="2461" chance="1800" />					<!-- leather helmet -->
 		<item id="12429" chance="1800" />				<!-- purple robe -->
+		<item id="40173" chance="900" /> <!-- gnomish cuirass -->
+		<item id="40210" chance="900" /> <!-- gnomish footwraps -->
 	</loot>
 </monster>

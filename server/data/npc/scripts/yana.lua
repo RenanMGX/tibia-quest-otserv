@@ -34,13 +34,13 @@ local function creatureSayCallback(cid, type, msg)
 		npcHandler:say("If you have any {gold} tokens with you, let's have a look! Maybe I can offer you something in exchange.", cid)
 		npcHandler.topic[cid] = 2
 	elseif npcHandler.topic[cid] == 2 and msgcontains(msg, "gold") then
-		npcHandler:say({"Here are my deals. For 50 of your gold tokens, I sell the following weapons of destruction: I can offer you a one-handed weapon: {sword}, {axe} or {club}. ...", "You may also take a two-handed weapon: {slayer}, {chopper} or {hammer}. I also can offer you a {bow}, {crossbow}, {wand} or {rod}. Furthermore I trade {creature products}. What do you choose?"}, cid)
+		npcHandler:say({"Here are my deals. For 50 of your gold tokens, I sell the following weapons of destruction: I can offer you a one-handed weapon: {sword}, {axe} or {club}. ...", "You may also take a two-handed weapon: {slayer}, {chopper} or {hammer}. I also can offer you a {bow}, {crossbow}, {wand}, {rod} or {nunchaku}. Furthermore I trade {creature products}. What do you choose?"}, cid)
 		npcHandler.topic[cid] = 3
 	elseif npcHandler.topic[cid] == 3 and msgcontains(msg, "creature products") then
 		npcHandler:say({"I have creature products for the imbuements {strike}, {vampirism} and {void}. Make your choice, please!"}, cid)
 		npcHandler.topic[cid] = 4
 	elseif msgcontains(msg, "gold") and npcHandler.topic[cid] == 0 then
-		npcHandler:say({"Here are my deals. For 50 of your gold tokens, I sell the following weapons of destruction: I can offer you a one-handed weapon: {sword}, {axe} or {club}. ...", "You may also take a two-handed weapon: {slayer}, {chopper} or {hammer}. I also can offer you a {bow}, {crossbow}, {wand} or {rod}. Furthermore I trade {creature products}. What do you choose?"}, cid)
+		npcHandler:say({"Here are my deals. For 50 of your gold tokens, I sell the following weapons of destruction: I can offer you a one-handed weapon: {sword}, {axe} or {club}. ...", "You may also take a two-handed weapon: {slayer}, {chopper} or {hammer}. I also can offer you a {bow}, {crossbow}, {wand}, {rod} or {nunchaku}. Furthermore I trade {creature products}. What do you choose?"}, cid)
 		npcHandler.topic[cid] = 3
 		
 		-- ARMAS
@@ -171,6 +171,20 @@ local function creatureSayCallback(cid, type, msg)
 			npcHandler.topic[cid] = 0
 		end
 	
+	elseif msgcontains(msg, "nunchaku") and npcHandler.topic[cid] == 3 then
+	if player:getFreeCapacity() < 40 then
+		npcHandler:say("You don\'t have enough cap.", cid)
+		npcHandler.topic[cid] = 3
+		return false
+		end
+	if player:getItemCount(25377) >= 50 then
+	player:addItem(40345, 1)
+	player:removeItem(25377, 50)
+	npcHandler:say({"Very good. Here's your nunchaku of destruction."}, cid)
+		else
+			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
+			npcHandler.topic[cid] = 0
+		end
 	elseif msgcontains(msg, "crossbow") and npcHandler.topic[cid] == 3 then
 	if player:getFreeCapacity() < 65 then
 		npcHandler:say("You don\'t have enough cap.", cid)

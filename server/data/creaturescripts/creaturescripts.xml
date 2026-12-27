@@ -283,4 +283,6 @@
 	<event type="death" name="Lote4BossDeath" script="lote4/lote4_events.lua" />
 	<!-- === END LOTE 4 EVENTS === -->
 	<event type="kill" name="DreamCourtsKill" script="quests/dream_courts_kill.lua" />
+	<!-- === LOTE 5 BOSS DEATH EVENTS === -->
+	<event type="death" name="Lote5BossDeath" script="lote5/lote5_events.lua" />
 </creaturescripts>

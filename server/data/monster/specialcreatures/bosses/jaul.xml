@@ -75,5 +75,6 @@
 		<item id="15410" chance="2285" /><!-- depth calcei -->
 		<item id="15414" chance="4285" /><!-- ornate mace -->
 		<item id="15412" chance="3142" /><!-- ornate legs -->
+		<item id="40331" chance="3000" /> <!-- depth claws -->
 	</loot>
 </monster>

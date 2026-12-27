@@ -55,6 +55,17 @@ SuperPromotions.TIER2_TRIALS = {
 		wallV = 1026,
 		pillarItem = 1515,
 		pillars = { {-5, -5}, {5, -5}, {-5, 5}, {5, 5} }
+	},
+	[21] = {
+		bossName = "Eco Primordial de Kailor",
+		arenaName = "Santuário Primordial do Lótus Eterno",
+		radius = 8,
+		ground = 406,
+		accentGround = 424,
+		wallH = 1025,
+		wallV = 1026,
+		pillarItem = 1515,
+		pillars = { {-4, -4}, {4, -4}, {-4, 4}, {4, 4} }
 	}
 }
 
@@ -62,7 +73,8 @@ SuperPromotions.TIER2_BOSS_NAMES = {
 	["eco primordial de pyre"] = true,
 	["eco primordial de sylvan"] = true,
 	["eco primordial de valkor"] = true,
-	["eco primordial de ferron"] = true
+	["eco primordial de ferron"] = true,
+	["eco primordial de kailor"] = true
 }
 
 SuperPromotions.TIER2_SUMMON_NAME = "Primordial Resonance"

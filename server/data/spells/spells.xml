@@ -533,6 +533,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="attack" spellid="139" name="Curse" words="utori mort" lvl="75" mana="30" range="3" aggressive="1" blockwalls="1" needtarget="1" exhaustion="40000" groupcooldown="2000" needlearn="0" script="attack/curse.lua">
 		<vocation name="Sorcerer" />
@@ -635,6 +639,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="attack" spellid="19" name="Fire Wave" words="exevo flam hur" lvl="18" mana="25" direction="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="attack/fire wave.lua">
 		<vocation name="Sorcerer" />
@@ -682,6 +690,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="attack" spellid="106" name="Groundshaker" words="exori mas" lvl="33" mana="160" prem="1" needweapon="1" exhaustion="8000" groupcooldown="2000" needlearn="0" script="attack/groundshaker.lua">
 		<vocation name="Knight" />
@@ -707,6 +719,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="healing" spellid="84" name="Heal Friend" words="exura sio" lvl="18" mana="140" prem="1" aggressive="0" blockwalls="1" needtarget="1" playernameparam="1" params="1" exhaustion="1000" groupcooldown="1000" needlearn="0" script="healing/heal friend.lua">
 		<vocation name="Druid" />
@@ -772,6 +788,10 @@
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="healing" spellid="160" name="Intense Recovery" words="utura gran" lvl="100" mana="165" aggressive="0" selftarget="1" exhaustion="60000" groupcooldown="1000" needlearn="0" script="healing/intense recovery.lua">
 		<vocation name="Paladin" />
@@ -818,6 +838,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="support" spellid="10" name="Light" words="utevo lux" lvl="8" mana="20" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="support/light.lua">
 		<vocation name="Sorcerer" />
@@ -837,6 +861,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="healing" spellid="1" name="Light Healing" words="exura" lvl="8" mana="20" aggressive="0" selftarget="1" exhaustion="1000" groupcooldown="1000" needlearn="0" script="healing/light healing.lua">
 		<vocation name="Sorcerer" />
@@ -852,6 +880,10 @@
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="healing" spellid="172" name="Magic Patch" words="exura infir" lvl="1" mana="6" aggressive="0" selftarget="1" exhaustion="1000" groupcooldown="1000" needlearn="0" script="healing/magic patch.lua">
 		<vocation name="Sorcerer" />
@@ -867,6 +899,10 @@
 		<vocation name="Holy Paladin" showInDescription="0" />
 		<vocation name="Iron Paladin" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="attack" spellid="149" name="Lightning" words="exori amp vis" lvl="55" mana="60" prem="1" range="4" casterTargetOrDirection="1" blockwalls="1" exhaustion="8000" groupcooldown="2000" needlearn="0" script="attack/lightning.lua">
 		<vocation name="Sorcerer" />
@@ -891,6 +927,10 @@
 		<vocation name="Blood Knight" showInDescription="0" />
 		<vocation name="Templar Knight" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="support" spellid="44" name="Magic Shield" words="utamo vita" lvl="14" mana="50" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="support/magic shield.lua">
 		<vocation name="Sorcerer" />
@@ -983,6 +1023,10 @@
 		<vocation name="Terra Druid" showInDescription="0" />
 		<vocation name="Frost Druid" showInDescription="0" />
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
+			<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
 	</instant>
 	<instant group="attack" spellid="152" name="Strong Ice Strike" words="exori gran frigo" lvl="80" mana="60" prem="1" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="8000" groupcooldown="2000" needlearn="0" script="attack/strong ice strike.lua">
 		<vocation name="Druid" />
@@ -1619,4 +1663,195 @@
 	<instant name="megalomania blue" words="###493" aggressive="1" blockwalls="0" needtarget="0" needlearn="1" script="monster/soul_war/megalomania_blue.lua" />
 	<instant name="megalomania transform elemental" words="###494" direction="1" aggressive="1" blockwalls="1" needtarget="0" needlearn="1" script="monster/soul_war/megalomania_transform_elemental.lua" />
 	<!-- === END LOTE 2 SPELLS === -->
+
+	<!-- Official Monk Spells (SpellIDs 256..280, Client Icons 241..265 via ExtendedOpcode) -->
+	<instant group="attack" spellid="256" name="Swift Jab" words="exori monk" lvl="8" mana="25" range="1" needtarget="1" blockwalls="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="monk/swift_jab.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="healing" spellid="259" name="Spirit Mend" words="exura monk" lvl="18" mana="45" aggressive="0" selftarget="1" exhaustion="1000" groupcooldown="1000" needlearn="0" script="monk/spirit_mend.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="257" name="Double Jab" words="exori gran monk" lvl="20" mana="45" range="1" needtarget="1" blockwalls="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="monk/double_jab.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="258" name="Tiger Clash" words="exori tiger" lvl="30" mana="55" range="3" needtarget="1" blockwalls="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="monk/tiger_clash.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="270" name="Enlighten Party" words="utora mas zen" lvl="32" mana="120" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="monk/enlighten_party.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="261" name="Flurry of Blows" words="exevo monk hur" lvl="45" mana="75" direction="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="monk/flurry_of_blows.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="263" name="Focus Harmony" words="utura harmonia" lvl="50" mana="80" aggressive="0" selftarget="1" exhaustion="10000" groupcooldown="2000" needlearn="0" script="monk/focus_harmony.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="260" name="Mystic Repulse" words="exori zen" lvl="55" mana="95" selftarget="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="monk/mystic_repulse.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="262" name="Chained Penance" words="exori mas monk" lvl="65" mana="110" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="monk/chained_penance.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="264" name="Forceful Uppercut" words="exori ico monk" lvl="80" mana="120" range="1" needtarget="1" blockwalls="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="monk/forceful_uppercut.lua">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="healing" spellid="265" name="Mass Spirit Mend" words="exura gran mas monk" lvl="85" mana="190" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="monk/mass_spirit_mend.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="266" name="Sweeping Takedown" words="exevo mas monk" lvl="90" mana="160" selftarget="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="monk/sweeping_takedown.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="267" name="Virtue of Harmony" words="utito harmonia" lvl="100" mana="120" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="monk/virtue_harmony.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="268" name="Virtue of Justice" words="utito justica" lvl="100" mana="120" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="monk/virtue_justice.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="269" name="Virtue of Sustain" words="utamo sustento" lvl="100" mana="120" aggressive="0" selftarget="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="monk/virtue_sustain.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="272" name="Greater Flurry of Blows" words="exevo gran monk hur" lvl="110" mana="170" direction="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="monk/greater_flurry.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="271" name="Mentor Other" words="exura mentor" lvl="110" mana="160" aggressive="0" playernameparam="1" params="1" exhaustion="10000" groupcooldown="2000" needlearn="0" script="monk/mentor_other.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="273" name="Balanced Brawl" words="utito mas monk" lvl="120" mana="180" aggressive="0" selftarget="1" exhaustion="8000" groupcooldown="2000" needlearn="0" script="monk/balanced_brawl.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="healing" spellid="274" name="Restore Balance" words="exura balance" lvl="130" mana="220" aggressive="0" selftarget="1" exhaustion="4000" groupcooldown="1000" needlearn="0" script="monk/restore_balance.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="275" name="Devastating Knockout" words="exori ultimas monk" lvl="140" mana="240" range="1" needtarget="1" blockwalls="1" exhaustion="8000" groupcooldown="2000" needlearn="0" script="monk/devastating_knockout.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="276" name="Greater Tiger Clash" words="exori gran tiger" lvl="150" mana="230" range="3" casterTargetOrDirection="1" blockwalls="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="monk/greater_tiger.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="277" name="Focus Serenity" words="utura serena" lvl="175" mana="250" aggressive="0" selftarget="1" exhaustion="45000" groupcooldown="2000" needlearn="0" script="monk/focus_serenity.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="278" name="Summon Creature Monk" words="utevo gran res monk" lvl="200" mana="2000" cooldown="1800000" groupcooldown="2000" needlearn="0" script="support/pet.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="attack" spellid="279" name="Spiritual Outburst" words="exevo gran mas monk" lvl="220" mana="550" selftarget="1" exhaustion="16000" groupcooldown="4000" needlearn="0" script="monk/spiritual_outburst.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+	<instant group="support" spellid="280" name="Avatar of Balance" words="uteta avatar zen" lvl="300" mana="800" aggressive="0" selftarget="1" exhaustion="600000" groupcooldown="2000" needlearn="0" script="monk/avatar_of_balance.lua">
+		<vocation name="Exalted Monk" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</instant>
+
+
+	<!-- Storm Monk (Voc 22, SpellIDs 281..288, Icons 266..273) -->
+	<instant group="attack" spellid="281" name="Storm Palm" words="exori storm" lvl="400" mana="220" range="3" needtarget="1" blockwalls="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_palm.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="support" spellid="282" name="Storm Step" words="utani storm" lvl="420" mana="260" aggressive="0" selftarget="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_step.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="attack" spellid="283" name="Tempest Cyclone" words="exevo max storm" lvl="445" mana="390" selftarget="1" exhaustion="5000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_tempest_cyclone.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="support" spellid="284" name="Voltaic Mantra" words="utamo storm" lvl="475" mana="420" aggressive="0" selftarget="1" exhaustion="22000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_voltaic_mantra.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="attack" spellid="285" name="Gale Pierce" words="exevo storm lux" lvl="515" mana="480" direction="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_gale_pierce.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="attack" spellid="286" name="Thunder Kick" words="exori gran storm" lvl="550" mana="540" range="1" needtarget="1" blockwalls="1" exhaustion="6000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_thunder_kick.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="support" spellid="287" name="Lightning Ascension" words="utito gran storm" lvl="575" mana="680" aggressive="0" selftarget="1" exhaustion="30000" groupcooldown="2000" needlearn="0" script="super_promotions/storm_lightning_ascension.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+	<instant group="attack" spellid="288" name="Cataclysm Tempest" words="exevo ultimas storm" lvl="610" mana="980" selftarget="1" exhaustion="36000" groupcooldown="4000" needlearn="0" script="super_promotions/storm_cataclysm_tempest.lua">
+		<vocation name="Storm Monk" />
+	</instant>
+
+	<!-- Jade Monk (Voc 23, SpellIDs 289..296, Icons 274..281) -->
+	<instant group="attack" spellid="289" name="Jade Palm" words="exori jade" lvl="400" mana="210" range="3" needtarget="1" blockwalls="1" exhaustion="2000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_palm.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="attack" spellid="290" name="Tranquil Strike" words="exori gran jade" lvl="425" mana="280" range="1" needtarget="1" blockwalls="1" exhaustion="4000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_tranquil_strike.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="attack" spellid="291" name="Lotus Wave" words="exevo jade hur" lvl="455" mana="380" direction="1" exhaustion="5000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_lotus_wave.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="support" spellid="292" name="Iron Bamboo Shield" words="utamo jade" lvl="485" mana="440" aggressive="0" selftarget="1" exhaustion="24000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_iron_bamboo_shield.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="support" spellid="293" name="Jade Mantra" words="exeta jade res" lvl="515" mana="460" aggressive="0" selftarget="1" exhaustion="8000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_mantra.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="healing" spellid="294" name="Verdant Sanctuary" words="exura gran mas jade" lvl="545" mana="540" aggressive="0" selftarget="1" exhaustion="14000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_verdant_sanctuary.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="support" spellid="295" name="Serenity Bloom" words="utura gran jade" lvl="575" mana="620" aggressive="0" selftarget="1" exhaustion="35000" groupcooldown="2000" needlearn="0" script="super_promotions/jade_serenity_bloom.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+	<instant group="attack" spellid="296" name="Emerald Cataclysm" words="exevo ultimas jade" lvl="610" mana="960" selftarget="1" exhaustion="36000" groupcooldown="4000" needlearn="0" script="super_promotions/jade_emerald_cataclysm.lua">
+		<vocation name="Jade Monk" />
+	</instant>
+
 </spells>

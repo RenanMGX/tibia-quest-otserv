@@ -64,7 +64,8 @@ $config['site']['newchar_vocations'] = array(
 	1 => 'Sorcerer Sample',
 	2 => 'Druid Sample',
 	3 => 'Paladin Sample',
-	4 => 'Knight Sample'
+	4 => 'Knight Sample',
+	20 => 'Monk Sample'
 );
 $config['site']['newchar_towns'] = array(6, 2, 1, 4);
 $config['site']['max_players_per_account'] = max(1, envInt('MAX_CHARACTERS_PER_ACCOUNT', 20));

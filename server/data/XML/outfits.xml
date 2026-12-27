@@ -186,4 +186,14 @@
 	<outfit type="1" looktype="1241" name="Blood Knight" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="1" looktype="1243" name="Templar Knight" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="1" looktype="1245" name="Tempest Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+
+	<!-- === MONK & SUPER MONK OUTFITS === -->
+	<outfit type="1" looktype="1247" name="Monk" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="1248" name="Monk" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="1249" name="Storm Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1250" name="Storm Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1251" name="Jade Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1252" name="Jade Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1253" name="Martial Artist" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1254" name="Martial Artist" premium="yes" unlocked="no" enabled="yes" />
 </outfits>

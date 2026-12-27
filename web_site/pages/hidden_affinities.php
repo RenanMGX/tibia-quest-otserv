@@ -64,7 +64,9 @@ $superClasses = array(
 	16 => array('name' => 'Iron Paladin',     'parent' => 'RP', 'color' => '#6d4c41'),
 	17 => array('name' => 'Blood Knight',   'parent' => 'EK', 'color' => '#a92222'),
 	18 => array('name' => 'Templar Knight',    'parent' => 'EK', 'color' => '#9a6b06'),
-	19 => array('name' => 'Tempest Sorcerer', 'parent' => 'MS', 'color' => '#0ea5e9')
+	19 => array('name' => 'Tempest Sorcerer', 'parent' => 'MS', 'color' => '#0ea5e9'),
+	22 => array('name' => 'Storm Monk',       'parent' => 'EM', 'color' => '#0284c7'),
+	23 => array('name' => 'Jade Monk',        'parent' => 'EM', 'color' => '#059669')
 );
 
 $categoryLabels = array(
@@ -82,7 +84,8 @@ $categoryLabels = array(
 	'EXTRAS'                 => 'Relíquias & Trinca Lunar',
 	'TIER 2: LEVEL 300 (FALCON, ELDRITCH & NAGA)' => 'Tier 2: Nível 300 (Falcon, Eldritch & Naga)',
 	'TIER 2: LEVEL 400 (SOUL WAR & PRIMAL)' => 'Tier 2: Nível 400 (Soul War & Primal)',
-	'TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE)' => 'Tier 2: Nível 500–600 (Sanguine & Grand Sanguine)'
+	'TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE)' => 'Tier 2: Nível 500–600 (Sanguine & Grand Sanguine)',
+	'EXPANSÃO: MONGE & NOVOS SETS (TIER 1 & TIER 2)' => 'Expansão: Monge, Soul War, Primal & Sanguine (Tier 1 & 2)'
 );
 
 $luaPaths = array(
@@ -153,7 +156,7 @@ if($luaRaw)
 				$affinityItems[$currentItemId]['tier'] = (int)$mTier[1];
 				continue;
 			}
-			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-9])\]\s*=\s*\{/', $line, $mVoc))
+			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-9]|2[23])\]\s*=\s*\{/', $line, $mVoc))
 			{
 				$vocId = (int)$mVoc[1];
 				if(isset($superClasses[$vocId]))
@@ -362,7 +365,7 @@ if($isAdminView)
 							<span>Catálogo Completo de Poderes Ocultos</span>
 							<span class="ha-admin-badge">Modo Admin</span>
 						</div>
-						Visualizando integralmente os <b>' . count($affinityItems) . ' equipamentos</b> cujas forjas preservam potencial adormecido e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> extraíveis pela maestria das 9 Super Classes.';
+						Visualizando integralmente os <b>' . count($affinityItems) . ' equipamentos</b> cujas forjas preservam potencial adormecido e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> extraíveis pela maestria das 11 Super Classes.';
 }
 elseif($viewerAccountId > 0)
 {
