@@ -69,6 +69,7 @@ function getServerUpdatesFeed()
 				'Nova Quest "Despertar Primordial" (Nível 800+): fale {primordial} com Archon Aurelius no terraço sul de Thais (32342, 32269, 6), abata 30 criaturas de caçadas Lv. 300+ (Falcons, Cobras, Nagas, Soul War, Gnomprona ou Rotten Blood), conquiste o Núcleo Primordial vencendo o Eco Primordial da sua linhagem no Santuário solo instanciado (Fase 2 aos 50% HP) e sele o despertar.',
 				'Balanceamento Estrito & Transparência no Look: os poderes Tier 2 focam em sinergias táticas, cargas, ecos e mitigação controlada dentro dos tetos do servidor (com ICDs e 50% em PvP). Ao dar Look em itens 300+, personagens sem o Despertar Primordial veem o aviso de requisito.',
 				'HUD In-Game & Codex v1.3.5: janela de Poderes Ocultos atualizada no Desktop (.exe + Auto-Updater) e WebClient com indicador do Despertar Primordial, filtros Tudo | Tier 1 | Tier 2 e seções separadas — além do Codex e tutorial ilustrado passo a passo no site.',
+				'Torre da Ascensão Renovada (Thais Sul): o prédio de Archon Aurelius manteve suas dimensões originais, mas foi reconstruído em mármore branco, tapetes contínuos, vitrais, fontes cristalinas e Observatório Celeste — em Protection Zone em todos os pavimentos e habitado pelos pacíficos Guardião de Mármore (z=7), Cronista Lyra na Biblioteca (z=3) e Centelha Astral no topo (z=0).',
 			),
 			'links' => array(
 				array('label' => 'Tutorial Completo: Despertar Primordial (Lv. 800+)', 'href' => '?subtopic=super_promotions&tab=tier2#tier2-quest'),

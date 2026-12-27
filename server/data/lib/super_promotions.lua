@@ -1978,28 +1978,41 @@ function SuperPromotions.ensureDiscoveryTable()
 	]])
 end
 
-function SuperPromotions.onStartup()
-	SuperPromotions.ensureDiscoveryTable()
-	local pos = SuperPromotions.config.npcPos
+local TOWER_NPCS = {
+	{ xmlName = "Guardiao de Marmore", displayName = "Guardião de Mármore", pos = Position(32341, 32267, 7) },
+	{ xmlName = "Cronista Lyra", displayName = "Cronista Lyra", pos = Position(32346, 32265, 3) },
+	{ xmlName = "Centelha Astral", displayName = "Centelha Astral", pos = Position(32346, 32265, 0) },
+}
+
+local function ensureTowerNpc(xmlName, displayName, pos)
 	local existing = false
 	local specs = Game.getSpectators(pos, false, false, 3, 3, 3, 3)
 	if specs then
 		for i = 1, #specs do
 			local c = specs[i]
-			if c:isNpc() and c:getName() == SuperPromotions.config.npcName then
+			if c:isNpc() and (c:getName() == displayName or c:getName() == xmlName) then
 				existing = true
 				break
 			end
 		end
 	end
 	if not existing then
-		local npc = Game.createNpc(SuperPromotions.config.npcName, pos, false, true)
+		local npc = Game.createNpc(xmlName, pos, false, true)
 		if npc then
 			npc:setMasterPos(pos)
-			print("[SuperPromotions] NPC Archon Aurelius posicionado em Thais (" .. pos.x .. ", " .. pos.y .. ", " .. pos.z .. ").")
+			print("[SuperPromotions] NPC " .. displayName .. " posicionado em Thais (" .. pos.x .. ", " .. pos.y .. ", " .. pos.z .. ").")
 		else
-			print("[SuperPromotions] AVISO: Falha ao criar NPC Archon Aurelius.")
+			print("[SuperPromotions] AVISO: Falha ao criar NPC " .. displayName .. ".")
 		end
+	end
+end
+
+function SuperPromotions.onStartup()
+	SuperPromotions.ensureDiscoveryTable()
+	ensureTowerNpc(SuperPromotions.config.npcName, SuperPromotions.config.npcName, SuperPromotions.config.npcPos)
+	for i = 1, #TOWER_NPCS do
+		local entry = TOWER_NPCS[i]
+		ensureTowerNpc(entry.xmlName, entry.displayName, entry.pos)
 	end
 end
 

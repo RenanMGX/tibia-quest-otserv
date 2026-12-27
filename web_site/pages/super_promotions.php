@@ -1399,12 +1399,12 @@ $main_content .= '
 							<span>NPC: Archon Aurelius</span>
 							<span class="sp-loc-badge">In-Game</span>
 						</div>
-						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius — Guardião dos Nove Caminhos (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
-							<img src="./images/super_promotions/archon_aurelius.png" alt="NPC Archon Aurelius no terraço de Thais">
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius — Guardião dos Nove Caminhos em seu Terraço Real (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
+							<img src="./images/super_promotions/archon_aurelius.png" alt="NPC Archon Aurelius no terraço de mármore de Thais">
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
 						<div style="font-size:11.5px;">
-							Reconhecível pelo traje <b>Mage dourado e negro</b> com chapéu pontudo e cajado arcano sobre a sacada segura (<b>Protection Zone</b>).
+							Reconhecível pelo traje <b>Mage dourado e negro</b> com chapéu pontudo e cajado arcano sobre o tapete real no terraço de mármore (<b>Protection Zone</b>).
 							<div class="sp-kw-row">
 								<button type="button" class="sp-copy-btn" data-copy="hi">Copiar: hi</button>
 								<button type="button" class="sp-copy-btn" data-copy="mission">mission</button>
@@ -1412,24 +1412,25 @@ $main_content .= '
 								<button type="button" class="sp-copy-btn" data-copy="seal">seal</button>
 								<button type="button" class="sp-copy-btn" data-copy="choose">choose</button>
 								<button type="button" class="sp-copy-btn" data-copy="paths">paths</button>
+								<button type="button" class="sp-copy-btn" data-copy="primordial">primordial</button>
 							</div>
 						</div>
 					</div>
 					<div class="sp-loc-card">
 						<div class="sp-loc-title">
-							<span>Terraço Sul de Thais</span>
+							<span>Torre da Ascensão (Thais Sul)</span>
 							<span class="sp-loc-badge">32342, 32269, 6</span>
 						</div>
-						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_local.png" data-sp-pixel="1" data-sp-cap="Local de Archon Aurelius em Thais — Entrada z=7, Escada +1 e Terraço PZ z=6 (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
-							<img src="./images/super_promotions/archon_local.png" alt="Foto do local de Archon Aurelius em Thais (32342, 32269, 6)">
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_local.png" data-sp-pixel="1" data-sp-cap="Torre da Ascensão em Thais — Pórtico de Mármore z=7, Terraço PZ de Archon z=6 e Andares Superiores z=5..0" onclick="spOpenPhotoBox(this)">
+							<img src="./images/super_promotions/archon_local.png" alt="Torre da Ascensão de Archon Aurelius em Thais (32342, 32269, 6)">
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
 						<div style="font-size:11.5px;">
-							Archon Aurelius aguarda na sacada elevada de piso quadriculado (<code>z=6</code>):
+							A torre foi inteiramente erguida em <b>mármore real</b> com 8 pavimentos seguros (<b>PZ</b>):
 							<ol style="margin:4px 0 0 16px; padding:0;">
-								<li>No térreo (<code>z=7</code>), entre pelo <b>arco de pedra</b> próximo à <b>Caixa de Correio (Mailbox)</b>.</li>
-								<li>Suba a escada interna (<code>32344, 32265, 7</code>) para o 2º piso.</li>
-								<li>Atravesse a porta para oeste até a sacada protegida (<code>32342, 32269, 6</code>).</li>
+								<li>No térreo (<code>z=7</code>), entre pela colunata de mármore guardada pelo pacífico <b>Guardião de Mármore</b> (ao lado da Caixa de Correio/Estante).</li>
+								<li>Suba a escadaria interna (<code>32344, 32265, 7</code>) e atravesse a porta dourada aberta até o terraço de mosaico (<code>32342, 32269, 6</code>).</li>
+								<li>Subindo ainda mais pela escada do vestíbulo, visite a <b>Biblioteca</b> (<code>z=3</code>, NPC <b>Cronista Lyra</b>), a <b>Câmara Cristalina</b> (<code>z=2</code>), o <b>Sanctum Real</b> (<code>z=1</code>) e o <b>Observatório Celeste</b> (<code>z=0</code>, com a inofensiva <b>Centelha Astral</b>).</li>
 							</ol>
 						</div>
 					</div>
@@ -1577,9 +1578,9 @@ $main_content .= '
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
 						<div style="font-size:11.5px;">
-							Saia pela porta norte do Templo, siga a oeste até a viela ao sul rumo ao Correio, entre pelo arco no térreo (<code>z=7</code>), suba a escada (<code>32344, 32265, 7</code>) e saia para a sacada oeste (<code>z=6</code>).
+							Saia pela porta norte do Templo, siga a oeste até a viela ao sul rumo ao Correio, entre pela colunata de mármore no térreo (<code>z=7</code>), suba a escada (<code>32344, 32265, 7</code>) e atravesse a porta dourada aberta até o terraço oeste (<code>z=6</code>).
 							<div style="margin-top:6px;">
-								<button type="button" class="sp-copy-btn" data-sp-full="./images/super_promotions/archon_local.png" data-sp-pixel="1" data-sp-cap="Entrada térrea z=7, escada +1 e terraço de Archon Aurelius (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">Ver foto do prédio e escada &rarr;</button>
+								<button type="button" class="sp-copy-btn" data-sp-full="./images/super_promotions/archon_local.png" data-sp-pixel="1" data-sp-cap="Torre da Ascensão renovada: pórtico z=7, terraço PZ de Archon z=6 e andares superiores (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">Ver torre renovada e escada &rarr;</button>
 							</div>
 						</div>
 					</div>
