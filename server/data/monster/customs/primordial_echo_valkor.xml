@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Eco Primordial de Valkor" nameDescription="Eco Primordial de Valkor" race="blood" experience="120000" speed="320" manacost="0">
+	<health now="74000" max="74000" />
+	<look type="1072" head="95" body="77" legs="94" feet="79" addons="2" corpse="6068" />
+	<targetchange interval="3500" chance="18" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="85" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-320" max="-600" />
+		<attack name="holy" interval="2000" chance="26" range="7" radius="2" target="1" min="-320" max="-600">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+		<attack name="physical" interval="2200" chance="24" range="7" target="1" min="-310" max="-580">
+			<attribute key="shootEffect" value="etherealspear" />
+			<attribute key="areaEffect" value="hitarea" />
+		</attack>
+		<attack name="energy" interval="2600" chance="16" range="7" target="1" min="-260" max="-480">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyhit" />
+		</attack>
+	</attacks>
+	<defenses armor="48" defense="48">
+		<defense name="healing" interval="3200" chance="15" min="260" max="440">
+			<attribute key="areaEffect" value="yellowenergy" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-5" />
+		<element holyPercent="-5" />
+		<element energyPercent="5" />
+		<element icePercent="10" />
+		<element firePercent="10" />
+		<element deathPercent="10" />
+		<element earthPercent="10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="Precisão absoluta sob a luz astral ou ruína certa!" />
+		<voice sentence="Prove sua honra para despertar relíquias primordiais!" />
+	</voices>
+</monster>

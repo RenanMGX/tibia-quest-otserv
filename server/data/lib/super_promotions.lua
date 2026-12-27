@@ -55,6 +55,14 @@ SuperPromotions.config = {
 	sealActionId = 65002,
 	summonCooldownSec = 60,
 	sentinelTimeoutMs = 5 * 60 * 1000,
+	tier2RequiredLevel = 800,
+	tier2RequiredKills = 30,
+	tier2CatalystItemId = 9941,
+	tier2CatalystActionId = 65003,
+	tier2CoreItemId = 21401,
+	tier2CoreActionId = 65004,
+	tier2SummonCooldownSec = 60,
+	tier2TrialTimeoutMs = 7 * 60 * 1000,
 	opcode = 54,
 	affinityHudOpcode = 55,
 	modalSelectId = 7950,
@@ -94,7 +102,18 @@ SuperPromotions.config = {
 		holyQuiverUntil = 650030,
 		tempestSurgeUntil = 650031,
 		frostMirrorCharges = 650032,
-		terraSapShield = 650033
+		terraSapShield = 650033,
+		tier2Unlocked = 650040,
+		tier2Stage = 650041,
+		tier2Kills = 650042,
+		tier2BossKilled = 650043,
+		tier2InArena = 650044,
+		tier2ArenaSlot = 650045,
+		tier2TrialFailed = 650046,
+		tier2ReturnX = 650047,
+		tier2ReturnY = 650048,
+		tier2ReturnZ = 650049,
+		tier2Cooldown = 650050
 	}
 }
 
@@ -372,6 +391,49 @@ function SuperPromotions.getClassInfo(vocId)
 	return SuperPromotions.CLASSES[vocId]
 end
 
+function SuperPromotions.getItemTier(canonicalId, entry)
+	local e = entry or (canonicalId and SuperPromotions.AFFINITY_ITEMS[canonicalId]) or nil
+	if e and e.tier == 2 then
+		return 2
+	end
+	return 1
+end
+
+function SuperPromotions.hasTier2Unlocked(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	if not SuperPromotions.isSuperPromoted(player) then
+		return false
+	end
+	if player:getLevel() < (SuperPromotions.config.tier2RequiredLevel or 800) then
+		return false
+	end
+	return player:getStorageValue(SuperPromotions.config.storages.tier2Unlocked) == 1
+end
+
+function SuperPromotions.getTier2Status(player)
+	local cfg = SuperPromotions.config
+	local st = cfg.storages
+	if not player or not player:isPlayer() then
+		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier2RequiredKills, reqLevel = cfg.tier2RequiredLevel, bossKilled = false, levelOk = false }
+	end
+	local lvl = player:getLevel()
+	local stage = math.max(0, player:getStorageValue(st.tier2Stage))
+	local kills = math.max(0, player:getStorageValue(st.tier2Kills))
+	local bossKilled = player:getStorageValue(st.tier2BossKilled) == 1
+	local unlocked = SuperPromotions.hasTier2Unlocked(player)
+	return {
+		unlocked = unlocked,
+		stage = stage,
+		kills = kills,
+		reqKills = cfg.tier2RequiredKills or 30,
+		reqLevel = cfg.tier2RequiredLevel or 800,
+		bossKilled = bossKilled,
+		levelOk = lvl >= (cfg.tier2RequiredLevel or 800)
+	}
+end
+
 local FORBIDDEN_SOULBOUND_CONTAINERS = {
 	[2589] = true,  -- Depot Locker
 	[2590] = true,
@@ -404,7 +466,7 @@ local function isDirectSoulboundItem(item)
 		return false
 	end
 	local aid = item:getActionId()
-	return aid == SuperPromotions.config.crystalActionId or aid == SuperPromotions.config.sealActionId
+	return aid == SuperPromotions.config.crystalActionId or aid == SuperPromotions.config.sealActionId or aid == SuperPromotions.config.tier2CatalystActionId or aid == SuperPromotions.config.tier2CoreActionId
 end
 
 local function collectSoulboundItems(item, outList)
@@ -466,6 +528,10 @@ local function canStampLegacyQuestItem(player, item)
 		return player:getStorageValue(st.stage) == 1 and player:getStorageValue(st.kills) >= SuperPromotions.config.requiredKills and not SuperPromotions.isSuperPromoted(player)
 	elseif aid == SuperPromotions.config.sealActionId then
 		return (player:getStorageValue(st.stage) == 2 or player:getStorageValue(st.sentinelKilled) == 1) and not SuperPromotions.isSuperPromoted(player)
+	elseif aid == SuperPromotions.config.tier2CatalystActionId then
+		return player:getStorageValue(st.tier2Stage) == 2 and player:getStorageValue(st.tier2BossKilled) ~= 1 and player:getStorageValue(st.tier2Unlocked) ~= 1 and SuperPromotions.isSuperPromoted(player)
+	elseif aid == SuperPromotions.config.tier2CoreActionId then
+		return (player:getStorageValue(st.tier2Stage) == 3 or player:getStorageValue(st.tier2BossKilled) == 1) and player:getStorageValue(st.tier2Unlocked) ~= 1 and SuperPromotions.isSuperPromoted(player)
 	end
 	return false
 end
@@ -552,6 +618,10 @@ local function isQuestItemValidForState(player, item)
 		return stage == 1 and kills >= SuperPromotions.config.requiredKills and sentinelKilled ~= 1
 	elseif aid == SuperPromotions.config.sealActionId then
 		return stage == 2 or sentinelKilled == 1
+	elseif aid == SuperPromotions.config.tier2CatalystActionId then
+		return SuperPromotions.isSuperPromoted(player) and player:getStorageValue(st.tier2Unlocked) ~= 1 and player:getStorageValue(st.tier2BossKilled) ~= 1
+	elseif aid == SuperPromotions.config.tier2CoreActionId then
+		return SuperPromotions.isSuperPromoted(player) and player:getStorageValue(st.tier2Unlocked) ~= 1
 	end
 	return false
 end
@@ -588,7 +658,9 @@ function SuperPromotions.sanitizePlayerQuestItems(player)
 	for i = 1, #list do
 		local qItem = list[i]
 		local ownerGuid = SuperPromotions.getQuestItemOwner(qItem)
-		if isAscended or not isQuestItemValidForState(player, qItem) then
+		local qAid = qItem:getActionId()
+		local isTier1Q = (qAid == SuperPromotions.config.crystalActionId or qAid == SuperPromotions.config.sealActionId)
+		if (isTier1Q and isAscended) or not isQuestItemValidForState(player, qItem) then
 			qItem:remove(qItem:getCount())
 		elseif ownerGuid then
 			if ownerGuid ~= guid then
@@ -722,6 +794,7 @@ local function deliverQuestItem(player, itemId, actionId, customName, customDesc
 	item:remove()
 	return false
 end
+SuperPromotions.deliverQuestItem = deliverQuestItem
 
 function SuperPromotions.giveTrialCrystal(player)
 	if SuperPromotions.findQuestItem(player, SuperPromotions.config.crystalItemId, SuperPromotions.config.crystalActionId) then
@@ -809,6 +882,7 @@ local function getSafeTemplePos(player)
 	end
 	return SuperPromotions.config.npcPos
 end
+SuperPromotions.getSafeTemplePos = getSafeTemplePos
 
 local function getSavedReturnPos(player)
 	local st = SuperPromotions.config.storages
@@ -1211,6 +1285,9 @@ function SuperPromotions.onKill(player, target)
 				player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, string.format("[Prova dos Ecos] Progresso: %d/%d criaturas primordiais abatidas.", kills, SuperPromotions.config.requiredKills))
 			end
 		end
+	end
+	if SuperPromotions.onTier2Kill and SuperPromotions.onTier2Kill(player, target) then
+		return
 	end
 	if SuperPromotions.handleAffinityKill then
 		SuperPromotions.handleAffinityKill(player, target)
@@ -1704,7 +1781,8 @@ local function sendAffinityHudBuff(player, evt)
 		name = evt.name,
 		info = evt.info or "",
 		dur = math.max(0, math.floor(tonumber(evt.dur) or 0)),
-		cat = evt.cat or "proc"
+		cat = evt.cat or "proc",
+		tier = tonumber(evt.tier) or 1
 	}
 	if evt.rem ~= nil then payload.rem = math.max(0, math.floor(tonumber(evt.rem) or 0)) end
 	if evt.stacks and evt.stacks > 0 then payload.stacks = evt.stacks end
@@ -1860,6 +1938,9 @@ function SuperPromotions.onLogin(player)
 		SuperPromotions.ensureAccountDiscoveriesLoaded(player:getAccountId())
 		SuperPromotions.grantSuperOutfit(player, player:getVocation():getId(), false)
 	end
+	if SuperPromotions.onTier2Login then
+		SuperPromotions.onTier2Login(player)
+	end
 	if SuperPromotions.sanitizePlayerQuestItems then
 		SuperPromotions.sanitizePlayerQuestItems(player)
 	end
@@ -1945,6 +2026,9 @@ function SuperPromotions.onGlobalTick()
 	end
 	if SuperPromotions.syncAllOnline then
 		SuperPromotions.syncAllOnline()
+	end
+	if SuperPromotions.onTier2Tick then
+		SuperPromotions.onTier2Tick()
 	end
 	if SuperPromotions.onAffinityTick then
 		SuperPromotions.onAffinityTick()
@@ -5832,270 +5916,6 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, healAmpPct = 1, earthPct = 11 }
 		}
 	},
-	[32414] = { -- Falcon Circlet
-		[11] = {
-			power = "Diadema do Falcão Rubro",
-			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
-			stats = { ml = 1, firePct = 4, manaRegen = 20 }
-		},
-		[12] = {
-			power = "Diadema do Falcão Sombrio",
-			desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
-			stats = { ml = 1, deathPct = 4, maxMana = 150 }
-		},
-		[13] = {
-			power = "Diadema do Falcão Verdejante",
-			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
-			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
-		},
-		[14] = {
-			power = "Diadema do Falcão Glacial",
-			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
-			stats = { ml = 1, icePct = 4, manaRegen = 20 }
-		},
-		[19] = {
-			power = "Diadema Falcon Voltaica",
-			desc = "[Passivo] +3 ML, +5% Dano Energia, +100 HP Máx. | [Distância >=4] +7% Dano",
-			stats = { ml = 3, energyPct = 5, maxHp = 100, sniperPct = 7 }
-		}
-	},
-	[32415] = { -- Falcon Coif
-		[15] = {
-			power = "Capuz do Falcão Caçador",
-			desc = "[Passivo] +2 Distance, +2% Esquiva, +6 Velocidade",
-			stats = { distance = 2, dodgePct = 2, speed = 6 }
-		},
-		[16] = {
-			power = "Capuz do Falcão Vigilante",
-			desc = "[Passivo] +1 Distance, +2 Shielding, -2% Dano Recebido",
-			stats = { distance = 1, shielding = 2, reductionPct = 2 }
-		}
-	},
-	[32419] = { -- Falcon Plate
-		[15] = {
-			power = "Couraça do Falcão Ágil",
-			desc = "[Passivo] +1 Distance, +3% Esquiva, +150 HP Máx.",
-			stats = { distance = 1, dodgePct = 3, maxHp = 150 }
-		},
-		[16] = {
-			power = "Couraça do Falcão de Ferro",
-			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +140 HP Máx. | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (85 + 1.2x Shielding; Recarga: 3.5s)",
-			stats = { shielding = 2, reductionPct = 2, maxHp = 140 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i32419_v16_cnt", chance = 18, baseDmg = 85, scaleStat = "shielding", scaleMult = 1.2, icdMs = 3500, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
-			}
-		},
-		[17] = {
-			power = "Couraça do Falcão Sanguinário",
-			desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +220 HP Máx.",
-			stats = { critChance = 1, lifeLeech = 1, maxHp = 220 }
-		},
-		[18] = {
-			power = "Couraça do Falcão Templário",
-			desc = "[Passivo] -3% Dano Recebido, +260 HP Máx., +5% Res. Físico",
-			stats = { reductionPct = 3, maxHp = 260, physResPct = 5 }
-		}
-	},
-	[32420] = { -- Falcon Greaves
-		[15] = {
-			power = "Grevas do Falcão Veloz",
-			desc = "[Passivo] +10 Velocidade, +2% Esquiva",
-			stats = { speed = 10, dodgePct = 2 }
-		},
-		[17] = {
-			power = "Grevas do Falcão Feroz",
-			desc = "[Passivo] +8 Velocidade, +2% Chance Crítica",
-			stats = { speed = 8, critChance = 2 }
-		},
-		[18] = {
-			power = "Grevas do Falcão Guardião",
-			desc = "[Passivo] +6 Velocidade, +1 Shielding, -2% Dano Recebido",
-			stats = { speed = 6, shielding = 1, reductionPct = 2 }
-		}
-	},
-	[32421] = { -- Falcon Shield
-		[16] = {
-			power = "Escudo do Falcão de Ferro",
-			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +5% Defesa Extra",
-			stats = { shielding = 3, reductionPct = 3, boxDefPct = 5 }
-		},
-		[18] = {
-			power = "Escudo do Falcão Templário",
-			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +6% Res. Físico",
-			stats = { shielding = 3, reductionPct = 3, physResPct = 6 }
-		}
-	},
-	[32422] = { -- Falcon Escutcheon
-		[15] = {
-			power = "Brasão do Falcão Santo",
-			desc = "[Passivo] +2 Distance, +3% Esquiva",
-			stats = { distance = 2, dodgePct = 3 }
-		},
-		[16] = {
-			power = "Brasão do Falcão Guardião",
-			desc = "[Passivo] +2 Shielding, +2% Esquiva, -2% Dano Recebido",
-			stats = { shielding = 2, dodgePct = 2, reductionPct = 2 }
-		}
-	},
-	[32416] = { -- Falcon Rod
-		[13] = {
-			power = "Cajado do Falcão Verdejante",
-			desc = "[Passivo] +2 ML, +6% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 75/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { ml = 2, earthPct = 6, poisonChance = 12, poisonDmg = 75 }
-		},
-		[14] = {
-			power = "Cajado do Falcão Glacial",
-			desc = "[Passivo] +2 ML, +5% Dano Gelo | [Ao acertar alvo Cristalizado] Dano extra Gelo (24% do golpe + 50, máx. 410; 50% PvP; Recarga: 1.8s)",
-			stats = { ml = 2, icePct = 5, frostSlowChance = 14, frostSlowPct = 28 },
-			mechanics = {
-				{ kind = "cond_exploit", id = "i32416_v14_exp", requires = "crystal", pctOfHit = 0.24, baseBonus = 50, maxDmg = 410, icdMs = 1800, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
-			}
-		}
-	},
-	[32417] = { -- Falcon Wand
-		[11] = {
-			power = "Varinha do Falcão Rubro",
-			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar Fogo/Físico: 14% chance] Queimadura de 75/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar alvo sob Queimadura] Dano extra Fogo (25% do golpe + 52, máx. 420; 50% PvP; Recarga: 1.8s)",
-			stats = { ml = 2, firePct = 5, burnChance = 14, burnDmg = 75 },
-			mechanics = {
-				{ kind = "cond_exploit", id = "i32417_v11_exp", requires = "fire", pctOfHit = 0.25, baseBonus = 52, maxDmg = 420, icdMs = 1800, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_HITBYFIRE }
-			}
-		},
-		[12] = {
-			power = "Varinha do Falcão Sombrio",
-			desc = "[Passivo] +2 ML, +6% Dano Death | [Ao acertar Death/Físico: 12% chance] Maldição de 70/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { ml = 2, deathPct = 6, curseChance = 12, curseDmg = 70 }
-		},
-		[19] = {
-			power = "Cetro Relâmpago Falcon",
-			desc = "[Passivo] +3 ML, +5% Dano Energia | [Distância >=4] +7% Dano | [Alvos sob Marca Voltaica] +25% do golpe + 50 em Energia (50% PvP; Recarga: 1.8s)",
-			stats = { ml = 3, energyPct = 5, sniperPct = 7 },
-			mechanics = {
-				{ kind = "cond_exploit", id = "i32417_v19_exp", requires = "volt", pctOfHit = 0.25, baseBonus = 50, maxDmg = 410, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, icdMs = 1800 }
-			}
-		}
-	},
-	[32418] = { -- Falcon Bow
-		[15] = {
-			power = "Arco do Falcão Dourado",
-			desc = "[Passivo] +3 Distance, +8% Dano a Longa Distância, +2% Chance Crítica | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Holy 3x3 (118 + 1.5x Distance no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 5s)",
-			stats = { distance = 3, sniperPct = 8, critChance = 2 },
-			mechanics = {
-				{ kind = "charge", id = "i32418_v15_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 118, scaleStat = "distance", scaleMult = 1.5, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
-			}
-		}
-	},
-	[32423] = { -- Falcon Longsword
-		[16] = {
-			power = "Espada do Falcão de Ferro",
-			desc = "[Passivo] +2 Sword, +2 Shielding, -2% Dano Recebido",
-			stats = { sword = 2, shielding = 2, reductionPct = 2 }
-		},
-		[17] = {
-			power = "Espada do Falcão Sanguinário",
-			desc = "[Passivo] +3 Sword, +3% Chance Crítica | [Ao acertar: 12% chance] Sangramento de 90/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { sword = 3, critChance = 3, bleedChance = 12, bleedDmg = 90 }
-		},
-		[18] = {
-			power = "Espada do Falcão Templário",
-			desc = "[Passivo] +2 Sword, +3 Shielding, -2% Dano Recebido",
-			stats = { sword = 2, shielding = 3, reductionPct = 2 }
-		}
-	},
-	[32424] = { -- Falcon Battleaxe
-		[17] = {
-			power = "Machado do Falcão Sanguinário",
-			desc = "[Passivo] +3 Axe, +4% Dano em Alvo com HP baixo | [Ao acertar: 12% chance] Sangramento de 90/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { axe = 3, executePct = 4, bleedChance = 12, bleedDmg = 90 }
-		},
-		[18] = {
-			power = "Machado do Falcão Templário",
-			desc = "[Passivo] +2 Axe, +2 Shielding, +4% Defesa Extra",
-			stats = { axe = 2, shielding = 2, boxDefPct = 4 }
-		}
-	},
-	[32425] = { -- Falcon Mace
-		[17] = {
-			power = "Maça do Falcão Sanguinário",
-			desc = "[Passivo] +3 Club, +2% Life Leech, +2% Chance Crítica",
-			stats = { club = 3, lifeLeech = 2, critChance = 2 }
-		},
-		[18] = {
-			power = "Maça do Falcão Templário",
-			desc = "[Passivo] +3 Club, +2 Shielding, -2% Dano Recebido",
-			stats = { club = 3, shielding = 2, reductionPct = 2 }
-		}
-	},
-	[37412] = { -- Eldritch Folio
-		[11] = {
-			power = "Fólio Eldritch Rubro",
-			desc = "[Passivo] +2 ML, +110 Max HP, +5% Dano Fogo | [Ao atacar com Mana <=85%] Restaura +75 Mana fora de PZ (Recarga: 2.4s)",
-			stats = { ml = 2, maxHp = 110, firePct = 5 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i37412_v11_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_HITBYFIRE }
-			}
-		},
-		[12] = {
-			power = "Fólio Eldritch Sombrio",
-			desc = "[Passivo] +2 ML, +5% Dano Death, -6% Dano Recebido sob Utamo Vita",
-			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 6 }
-		},
-		[19] = {
-			power = "Fólio Eldritch Voltaico",
-			desc = "[Passivo] +2 ML, +110 HP Máx., +5% Dano Energia | [Ao atacar com Mana <=85%] Restaura +75 Mana (Recarga: 2.4s)",
-			stats = { ml = 2, maxHp = 110, energyPct = 5 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i37412_v19_mrf", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
-			}
-		}
-	},
-	[37413] = { -- Eldritch Tome
-		[13] = {
-			power = "Tomo Eldritch Verdejante",
-			desc = "[Passivo] +2 ML, +5% Dano Terra, +4% Cura Recebida/Lançada",
-			stats = { ml = 2, earthPct = 5, healAmpPct = 4 }
-		},
-		[14] = {
-			power = "Tomo Eldritch Glacial",
-			desc = "[Passivo] +2 ML, +110 Max HP, +4% Dano Gelo | [Ao atacar com Mana <=85%] Restaura +75 Mana fora de PZ (Recarga: 2.4s)",
-			stats = { ml = 2, maxHp = 110, icePct = 4, frostSlowChance = 14, frostSlowPct = 28 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i37413_v14_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_MAGIC_BLUE }
-			}
-		}
-	},
-	[38322] = { -- Midnight Tunic
-		[12] = {
-			power = "Túnica da Meia-Noite",
-			desc = "[Passivo] +1 ML, +4% Dano Death, +200 Mana Máx., -5% Dano Recebido sob Utamo Vita",
-			stats = { ml = 1, deathPct = 4, maxMana = 200, manaShieldEffPct = 5 }
-		},
-		[14] = {
-			power = "Túnica do Gelo da Meia-Noite",
-			desc = "[Passivo] +1 ML, +4% Dano Gelo, +25 Mana/s",
-			stats = { ml = 1, icePct = 4, manaRegen = 25 }
-		}
-	},
-	[38323] = { -- Dawnfire Pantaloons
-		[11] = {
-			power = "Calças do Fogo da Aurora",
-			desc = "[Passivo] +1 ML, +4% Dano Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { ml = 1, firePct = 4, burnChance = 12, burnDmg = 70 }
-		},
-		[13] = {
-			power = "Calças da Aurora Verdejante",
-			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
-			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
-		},
-		[19] = {
-			power = "Calças da Aurora Voltaica",
-			desc = "[Passivo] +2 ML, +6% Dano Energia | [Ao acertar: 20% chance] Eco após 160ms de 34% do golpe em Energia (máx. 390; 50% PvP; Recarga: 2.4s)",
-			stats = { ml = 2, energyPct = 6 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i38323_v19_echo", chance = 20, pctOfHit = 0.34, maxDmg = 390, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
-			}
-		}
-	},
 	[37408] = { -- Eldritch Wand
 		[11] = {
 			power = "Varinha Eldritch Rubro",
@@ -6540,7 +6360,1348 @@ SuperPromotions.AFFINITY_ITEMS = {
 				{ kind = "charge", id = "i21699_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 120, scaleStat = "ml", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYAREA }
 			}
 		}
-	}
+	},
+	-- ============================================================================
+	-- TIER 2: DESPERTAR PRIMORDIAL (EQUIPAMENTOS LEVEL 300+ | QUEST LV 800+)
+	-- ============================================================================
+
+	-- === TIER 2: LEVEL 300 (FALCON, ELDRITCH & NAGA) ===
+	[32414] = { -- Falcon Circlet
+		tier = 2,
+		[11] = {
+			power = "Diadema do Falcão Rubro",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
+			stats = { ml = 1, firePct = 4, manaRegen = 20 }
+		},
+		[12] = {
+			power = "Diadema do Falcão Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
+			stats = { ml = 1, deathPct = 4, maxMana = 150 }
+		},
+		[13] = {
+			power = "Diadema do Falcão Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
+			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
+		},
+		[14] = {
+			power = "Diadema do Falcão Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
+			stats = { ml = 1, icePct = 4, manaRegen = 20 }
+		},
+		[19] = {
+			power = "Diadema Falcon Voltaica",
+			desc = "[Passivo] +2 ML, +4% Dano Energia, +100 HP Máx. | [Distância >=4] +6% Dano",
+			stats = { ml = 2, energyPct = 4, maxHp = 100, sniperPct = 6 }
+		}
+	},
+	[32415] = { -- Falcon Coif
+		tier = 2,
+		[15] = {
+			power = "Capuz do Falcão Caçador",
+			desc = "[Passivo] +2 Distance, +2% Esquiva, +6 Velocidade",
+			stats = { distance = 2, dodgePct = 2, speed = 6 }
+		},
+		[16] = {
+			power = "Capuz do Falcão Vigilante",
+			desc = "[Passivo] +1 Distance, +2 Shielding, -2% Dano Recebido",
+			stats = { distance = 1, shielding = 2, reductionPct = 2 }
+		},
+		[17] = {
+			power = "Elmo do Falcão Carmesim",
+			desc = "[Passivo] +2 Melee, +1% Chance Crítica, +120 HP Máx.",
+			stats = { melee = 2, critChance = 1, maxHp = 120 }
+		},
+		[18] = {
+			power = "Elmo do Falcão Templário",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +140 HP Máx.",
+			stats = { shielding = 2, reductionPct = 2, maxHp = 140 }
+		}
+	},
+	[32416] = { -- Falcon Rod
+		tier = 2,
+		[13] = {
+			power = "Cajado do Falcão Verdejante",
+			desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 75/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 2, earthPct = 5, poisonChance = 12, poisonDmg = 75 }
+		},
+		[14] = {
+			power = "Cajado do Falcão Glacial",
+			desc = "[Passivo] +2 ML, +4% Dano Gelo | [Ao acertar Gelo/Físico: 14% chance] Lentidão de -28% por 2.6s | [Ao acertar alvo Cristalizado] Dano extra Gelo (22% do golpe + 50, máx. 390; 50% PvP; Recarga: 1.8s)",
+			stats = { ml = 2, icePct = 4, frostSlowChance = 14, frostSlowPct = 28 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i32416_v14_exp", requires = "crystal", pctOfHit = 0.22, baseBonus = 50, maxDmg = 390, icdMs = 1800, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+			}
+		}
+	},
+	[32417] = { -- Falcon Wand
+		tier = 2,
+		[11] = {
+			power = "Varinha do Falcão Rubro",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar Fogo/Físico: 14% chance] Queimadura de 75/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar: 16% chance] +45 Mana fora de PZ (Recarga: 2.5s)",
+			stats = { ml = 2, firePct = 5, burnChance = 14, burnDmg = 75 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i32417_v11_mp", trigger = "attack", maxManaBelowPct = 90, refundMana = 45, chance = 16, icdMs = 2500, effect = CONST_ME_HITBYFIRE }
+			}
+		},
+		[12] = {
+			power = "Varinha do Falcão Sombrio",
+			desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar: 18% chance] Eco após 160ms de 35% do golpe em Death (máx. 390; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, deathPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i32417_v12_echo", chance = 18, pctOfHit = 0.35, maxDmg = 390, delayMs = 160, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA, distEffect = CONST_ANI_DEATH }
+			}
+		},
+		[19] = {
+			power = "Cetro Relâmpago Falcon",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar: 18% chance] Eco após 160ms de 35% do golpe em Energia (máx. 390; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i32417_v19_echo", chance = 18, pctOfHit = 0.35, maxDmg = 390, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT, distEffect = CONST_ANI_ENERGY }
+			}
+		}
+	},
+	[32418] = { -- Falcon Bow
+		tier = 2,
+		[15] = {
+			power = "Arco do Falcão Dourado",
+			desc = "[Passivo] +2 Distance, +4% Dano Holy, +3% Proc Sagrado | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Holy 3x3 (110 + 1.4x Distance; 75% em até 3 monstros adjacentes; 50% PvP; Recarga: 5s)",
+			stats = { distance = 2, holyPct = 4, holyProcPct = 3 },
+			mechanics = {
+				{ kind = "charge", id = "i32418_v15_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 110, scaleStat = "distance", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		},
+		[16] = {
+			power = "Arco do Falcão de Cerco",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +4% Pen. Armadura | [Ao atacar: 18% chance] Barreira de 260 HP por 4s (Recarga: 5s)",
+			stats = { distance = 2, shielding = 2, armorPenPct = 4 },
+			mechanics = {
+				{ kind = "barrier", id = "i32418_v16_bar", trigger = "on_attack", chance = 18, flatAmount = 260, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[32419] = { -- Falcon Plate
+		tier = 2,
+		[17] = {
+			power = "Couraça do Falcão Sanguinário",
+			desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +220 HP Máx.",
+			stats = { critChance = 1, lifeLeech = 1, maxHp = 220 }
+		},
+		[18] = {
+			power = "Couraça do Falcão Templário",
+			desc = "[Passivo] -3% Dano Recebido, +260 HP Máx., +5% Res. Física",
+			stats = { reductionPct = 3, maxHp = 260, physResPct = 5 }
+		}
+	},
+	[32420] = { -- Falcon Greaves
+		tier = 2,
+		[15] = {
+			power = "Grevas do Falcão Veloz",
+			desc = "[Passivo] +10 Velocidade, +2% Esquiva",
+			stats = { speed = 10, dodgePct = 2 }
+		},
+		[16] = {
+			power = "Grevas do Falcão Blindado",
+			desc = "[Passivo] +6 Velocidade, +2 Shielding, -2% Dano Recebido",
+			stats = { speed = 6, shielding = 2, reductionPct = 2 }
+		},
+		[17] = {
+			power = "Grevas do Falcão Feroz",
+			desc = "[Passivo] +8 Velocidade, +2% Chance Crítica",
+			stats = { speed = 8, critChance = 2 }
+		},
+		[18] = {
+			power = "Grevas do Falcão Guardião",
+			desc = "[Passivo] +6 Velocidade, +1 Shielding, -2% Dano Recebido",
+			stats = { speed = 6, shielding = 1, reductionPct = 2 }
+		}
+	},
+	[32421] = { -- Falcon Shield
+		tier = 2,
+		[15] = {
+			power = "Escudo do Falcão Alado",
+			desc = "[Passivo] +2 Distance, +2% Esquiva, +4% Res. Fogo",
+			stats = { distance = 2, dodgePct = 2, fireResPct = 4 }
+		},
+		[16] = {
+			power = "Escudo do Falcão de Ferro",
+			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +5% Defesa Melee",
+			stats = { shielding = 3, reductionPct = 3, boxDefPct = 5 }
+		},
+		[18] = {
+			power = "Escudo do Falcão Templário",
+			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +6% Res. Física",
+			stats = { shielding = 3, reductionPct = 3, physResPct = 6 }
+		}
+	},
+	[32422] = { -- Falcon Escutcheon
+		tier = 2,
+		[15] = {
+			power = "Brasão do Falcão Santo",
+			desc = "[Passivo] +2 Distance, +3% Esquiva",
+			stats = { distance = 2, dodgePct = 3 }
+		},
+		[16] = {
+			power = "Brasão do Falcão Guardião",
+			desc = "[Passivo] +2 Shielding, +2% Esquiva, -2% Dano Recebido",
+			stats = { shielding = 2, dodgePct = 2, reductionPct = 2 }
+		},
+		[18] = {
+			power = "Brasão do Falcão Inabalável",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +5% Res. Fogo",
+			stats = { shielding = 2, reductionPct = 2, fireResPct = 5 }
+		}
+	},
+	[32423] = { -- Falcon Longsword
+		tier = 2,
+		[17] = {
+			power = "Espada do Falcão Sanguinário",
+			desc = "[Passivo] +3 Sword, +3% Chance Crítica | [Ao acertar: 12% chance] Sangramento de 90/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { sword = 3, critChance = 3, bleedChance = 12, bleedDmg = 90 }
+		},
+		[18] = {
+			power = "Espada do Falcão Templário",
+			desc = "[Passivo] +2 Sword, +3 Shielding, -2% Dano Recebido",
+			stats = { sword = 2, shielding = 3, reductionPct = 2 }
+		}
+	},
+	[32424] = { -- Falcon Battleaxe
+		tier = 2,
+		[17] = {
+			power = "Machado do Falcão Sanguinário",
+			desc = "[Passivo] +3 Axe, +4% Execução (<=40% HP) | [Ao acertar: 12% chance] Sangramento de 90/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { axe = 3, executePct = 4, bleedChance = 12, bleedDmg = 90 }
+		},
+		[18] = {
+			power = "Machado do Falcão Templário",
+			desc = "[Passivo] +2 Axe, +2 Shielding, +4% Defesa Melee",
+			stats = { axe = 2, shielding = 2, boxDefPct = 4 }
+		}
+	},
+	[32425] = { -- Falcon Mace
+		tier = 2,
+		[17] = {
+			power = "Maça do Falcão Sanguinário",
+			desc = "[Passivo] +3 Club, +2% Life Leech, +2% Chance Crítica",
+			stats = { club = 3, lifeLeech = 2, critChance = 2 }
+		},
+		[18] = {
+			power = "Maça do Falcão Templário",
+			desc = "[Passivo] +3 Club, +2 Shielding, -2% Dano Recebido",
+			stats = { club = 3, shielding = 2, reductionPct = 2 }
+		}
+	},
+	[37412] = { -- Eldritch Folio
+		tier = 2,
+		[11] = {
+			power = "Fólio Eldritch Rubro",
+			desc = "[Passivo] +2 ML, +110 HP Máx., +5% Dano Fogo | [Ao atacar com Mana <=85%] Restaura +75 Mana fora de PZ (Recarga: 2.4s)",
+			stats = { ml = 2, maxHp = 110, firePct = 5 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37412_v11_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_HITBYFIRE }
+			}
+		},
+		[12] = {
+			power = "Fólio Eldritch Sombrio",
+			desc = "[Passivo] +2 ML, +5% Dano Death, -6% Dano Recebido sob Utamo Vita",
+			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 6 }
+		},
+		[19] = {
+			power = "Fólio Eldritch Voltaico",
+			desc = "[Passivo] +2 ML, +110 HP Máx., +5% Dano Energia | [Ao atacar com Mana <=85%] Restaura +75 Mana fora de PZ (Recarga: 2.4s)",
+			stats = { ml = 2, maxHp = 110, energyPct = 5 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37412_v19_mrf", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[37413] = { -- Eldritch Tome
+		tier = 2,
+		[13] = {
+			power = "Tomo Eldritch Verdejante",
+			desc = "[Passivo] +2 ML, +5% Dano Terra, +4% Cura Recebida/Lançada",
+			stats = { ml = 2, earthPct = 5, healAmpPct = 4 }
+		},
+		[14] = {
+			power = "Tomo Eldritch Glacial",
+			desc = "[Passivo] +2 ML, +110 HP Máx., +4% Dano Gelo | [Ao acertar Gelo/Físico: 14% chance] Lentidão de -28% por 2.6s | [Ao atacar com Mana <=85%] Restaura +75 Mana fora de PZ (Recarga: 2.4s)",
+			stats = { ml = 2, maxHp = 110, icePct = 4, frostSlowChance = 14, frostSlowPct = 28 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37413_v14_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 75, icdMs = 2400, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[38322] = { -- Midnight Tunic
+		tier = 2,
+		[13] = {
+			power = "Túnica da Meia-Noite Verdejante",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +150 Mana Máx., +4% Cura Recebida/Lançada",
+			stats = { ml = 1, earthPct = 4, maxMana = 150, healAmpPct = 4 }
+		},
+		[14] = {
+			power = "Túnica do Gelo da Meia-Noite",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +25 Mana/s",
+			stats = { ml = 1, icePct = 4, manaRegen = 25 }
+		}
+	},
+	[38323] = { -- Dawnfire Pantaloons
+		tier = 2,
+		[11] = {
+			power = "Calças do Fogo da Aurora",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+			stats = { ml = 1, firePct = 4, burnChance = 12, burnDmg = 70 }
+		},
+		[12] = {
+			power = "Calças da Aurora Sombria",
+			desc = "[Passivo] +1 ML, +4% Dano Death, -5% Dano Recebido sob Utamo Vita",
+			stats = { ml = 1, deathPct = 4, manaShieldEffPct = 5 }
+		},
+		[19] = {
+			power = "Calças da Aurora Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar: 18% chance] Eco após 160ms de 34% do golpe em Energia (máx. 390; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, energyPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i38323_v19_echo", chance = 18, pctOfHit = 0.34, maxDmg = 390, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[38312] = { -- Naga Sword
+		tier = 2,
+		[17] = {
+			power = "Lâmina Naga da Maré Carmesim",
+			desc = "[Passivo] +2 Sword, +3% Execução (<=40% HP), +3% Dano vs Slow | [Ao acertar: 18% chance] Desfere +25% do golpe em Gelo (máx. 380; 50% PvP; Recarga: 2.4s)",
+			stats = { sword = 2, executePct = 3, ccAmpPct = 3, frostSlowChance = 15, frostSlowPct = 25 },
+			mechanics = {
+				{ kind = "hybrid_split", id = "i38312_v17_hyb", chance = 18, pct = 0.25, maxDmg = 380, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+			}
+		},
+		[18] = {
+			power = "Lâmina Naga da Égide Marinha",
+			desc = "[Passivo] +2 Sword, +2 Shielding, +5% Res. Gelo | [Ao sofrer ataque <=2 SQMs: 16% chance] Contragolpe Holy (85 + 1.2x Shielding) + Lentidão (Recarga: 3.5s)",
+			stats = { sword = 2, shielding = 2, iceResPct = 5 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i38312_v18_cnt", chance = 16, baseDmg = 85, scaleStat = "shielding", scaleMult = 1.2, applySlow = true, icdMs = 3500, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[38313] = { -- Naga Axe
+		tier = 2,
+		[17] = {
+			power = "Machado Naga da Correnteza",
+			desc = "[Passivo] +2 Axe, +2% Life Leech, +4% Dano Crítico | [Ao acertar: 18% chance] Respingo Energy em até 2 monstros adjacentes (30% do golpe, máx. 370; Recarga: 2.6s)",
+			stats = { axe = 2, lifeLeech = 2, critDamage = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i38313_v17_clv", chance = 18, pct = 0.30, maxDmg = 370, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+			}
+		},
+		[18] = {
+			power = "Machado Naga do Bastião",
+			desc = "[Passivo] +2 Axe, +2 Shielding, -2% Dano Recebido | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª restaura aliado próximo em 3x3 (140 + 1.4x Shielding; 70% solo; Recarga: 5s)",
+			stats = { axe = 2, shielding = 2, reductionPct = 2 },
+			mechanics = {
+				{ kind = "charge", id = "i38313_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 140, scaleStat = "shielding", scaleMult = 1.4, effect = CONST_ME_MAGIC_GREEN }
+			}
+		}
+	},
+	[38314] = { -- Naga Club
+		tier = 2,
+		[17] = {
+			power = "Clava Naga Esmagadora",
+			desc = "[Passivo] +2 Club, +4% Dano Físico, +3% Pen. Armadura | [Ao acertar: 16% chance] Impacto Físico em até 2 monstros adjacentes (30% do golpe, máx. 370; Recarga: 2.5s)",
+			stats = { club = 2, physicalPct = 4, armorPenPct = 3 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i38314_v17_clv", chance = 16, pct = 0.30, maxDmg = 370, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+			}
+		},
+		[18] = {
+			power = "Clava Naga Protetora",
+			desc = "[Passivo] +2 Club, +2 Shielding, +5% Defesa Melee | [Ao atacar: 18% chance] Barreira de 260 HP por 4s (Recarga: 5s)",
+			stats = { club = 2, shielding = 2, boxDefPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "i38314_v18_bar", trigger = "on_attack", chance = 18, flatAmount = 260, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[38316] = { -- Naga Crossbow
+		tier = 2,
+		[15] = {
+			power = "Besta Naga da Maré Dourada",
+			desc = "[Passivo] +2 Distance, +4% Dano Holy, +4% Dano Sniper (>=4 SQMs) | [Ao acertar: 16% chance] Ricochete Holy em até 2 monstros (45% do golpe, máx. 380; Recarga: 2.6s)",
+			stats = { distance = 2, holyPct = 4, sniperPct = 4 },
+			mechanics = {
+				{ kind = "ricochet", id = "i38316_v15_ric", chance = 16, pctOfHit = 0.45, maxDmg = 380, maxTargets = 2, range = 3, icdMs = 2600, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_SMALLHOLY }
+			}
+		},
+		[16] = {
+			power = "Besta Naga Blindada",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +5% Pen. Armadura | [Ao atacar: 18% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
+			stats = { distance = 2, shielding = 2, armorPenPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "i38316_v16_bar", trigger = "on_attack", chance = 18, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+
+	-- === TIER 2: LEVEL 400 (SOUL WAR & PRIMAL) ===
+	[37031] = { -- Soulcutter
+		tier = 2,
+		[17] = {
+			power = "Lâmina da Alma Dilacerante",
+			desc = "[Passivo] +2 Sword, +4% Execução (<=40% HP), +4% Dano Death | [Alvo sob Sangramento] +20% do golpe + 60 em Death (máx. 420; 50% PvP; Recarga: 2.2s)",
+			stats = { sword = 2, executePct = 4, deathPct = 4 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i37031_v17_exp", requires = "bleed", pctOfHit = 0.20, baseBonus = 60, maxDmg = 420, icdMs = 2200, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[18] = {
+			power = "Lâmina da Alma Consagrada",
+			desc = "[Passivo] +2 Sword, +2 Shielding, +5% Res. Death | [Ao acertar: 18% chance] Pulso aliado 3x3 (120 + 1.2x Shielding; 50% solo; Recarga: 4s)",
+			stats = { sword = 2, shielding = 2, deathResPct = 5 },
+			mechanics = {
+				{ kind = "ally_pulse", id = "i37031_v18_pls", trigger = "hit", chance = 18, radius = 3, healBase = 120, scaleStat = "shielding", scaleMult = 1.2, soloFactor = 0.5, icdMs = 4000, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[37032] = { -- Soulshredder
+		tier = 2,
+		[17] = {
+			power = "Montante das Almas Gélidas",
+			desc = "[Passivo] +2 Sword, +5% Dano vs Slow, +4% Dano Crítico | [Ao acertar: 20% chance] Respingo Ice em até 2 monstros adjacentes (28% do golpe, máx. 390; Recarga: 2.5s)",
+			stats = { sword = 2, ccAmpPct = 5, critDamage = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i37032_v17_clv", chance = 20, pct = 0.28, maxDmg = 390, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+			}
+		},
+		[18] = {
+			power = "Montante da Égide Gélida",
+			desc = "[Passivo] +2 Sword, +3 Shielding, -2% Dano Recebido | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (95 + 1.4x Shielding) + Lentidão (Recarga: 3.2s)",
+			stats = { sword = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i37032_v18_cnt", chance = 18, baseDmg = 95, scaleStat = "shielding", scaleMult = 1.4, applySlow = true, icdMs = 3200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[37033] = { -- Soulbiter
+		tier = 2,
+		[17] = {
+			power = "Machado Morde-Almas",
+			desc = "[Passivo] +2 Axe, +5% Dano vs DoT | [Ao acertar: 15% chance] Sangramento de 100/s por 3s (50% PvP) | [Ao acertar com HP <=65%: 20% chance] Dreno de 3% HP Máx. (Recarga: 3s)",
+			stats = { axe = 2, dotAmpPct = 5, bleedChance = 15, bleedDmg = 100 },
+			mechanics = {
+				{ kind = "vital_leech_proc", id = "i37033_v17_vit", trigger = "hit", chance = 20, hpBelowPct = 65, healPctMaxHp = 3, icdMs = 3000 }
+			}
+		},
+		[18] = {
+			power = "Machado da Sentinela Espectral",
+			desc = "[Passivo] +2 Axe, +2 Shielding, -2% Dano Recebido | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.5s)",
+			stats = { axe = 2, shielding = 2, reductionPct = 2 },
+			mechanics = {
+				{ kind = "barrier", id = "i37033_v18_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[37034] = { -- Souleater
+		tier = 2,
+		[17] = {
+			power = "Devorador de Almas",
+			desc = "[Passivo] +2 Axe, +4% Execução (<=40% HP), +5% Dano Crítico | [Ao acertar: 18% chance] Eco após 160ms de 34% do golpe em Físico (máx. 430; 50% PvP; Recarga: 2.6s)",
+			stats = { axe = 2, executePct = 4, critDamage = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i37034_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 430, delayMs = 160, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_DRAWBLOOD }
+			}
+		},
+		[18] = {
+			power = "Devorador da Fortaleza",
+			desc = "[Passivo] +2 Axe, +3 Shielding, +5% Defesa Melee | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (115 + 1.4x Shielding; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
+			stats = { axe = 2, shielding = 3, boxDefPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i37034_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 115, scaleStat = "shielding", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[37035] = { -- Soulcrusher
+		tier = 2,
+		[17] = {
+			power = "Esmagador de Almas",
+			desc = "[Passivo] +2 Club, +4% Pen. Armadura, +4% Dano Físico | [Ao acertar: 18% chance] Impacto Físico em até 2 monstros adjacentes (30% do golpe, máx. 390; Recarga: 2.5s)",
+			stats = { club = 2, armorPenPct = 4, physicalPct = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i37035_v17_clv", chance = 18, pct = 0.30, maxDmg = 390, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+			}
+		},
+		[18] = {
+			power = "Martelo da Vigília Eterna",
+			desc = "[Passivo] +2 Club, +2 Shielding, +5% Res. Gelo | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (95 + 1.4x Shielding; Recarga: 3.2s)",
+			stats = { club = 2, shielding = 2, iceResPct = 5 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i37035_v18_cnt", chance = 18, baseDmg = 95, scaleStat = "shielding", scaleMult = 1.4, icdMs = 3200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[37036] = { -- Soulmaimer
+		tier = 2,
+		[17] = {
+			power = "Mutilador das Almas",
+			desc = "[Passivo] +2 Club, +5% Dano Físico, +4% Dano HP <=50% | [Ao acertar: 18% chance] Descarga Energy em até 2 monstros adjacentes (30% do golpe, máx. 390; Recarga: 2.5s)",
+			stats = { club = 2, physicalPct = 5, lowHpOffPct = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i37036_v17_clv", chance = 18, pct = 0.30, maxDmg = 390, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+			}
+		},
+		[18] = {
+			power = "Clava do Trovão Consagrado",
+			desc = "[Passivo] +2 Club, +3 Shielding, -2% Dano Recebido | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.5s)",
+			stats = { club = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "barrier", id = "i37036_v18_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[37037] = { -- Soulbleeder
+		tier = 2,
+		[15] = {
+			power = "Arco Sangra-Almas Seráfico",
+			desc = "[Passivo] +2 Distance, +4% Dano Holy, +4% Dano Sniper (>=4 SQMs) | [Alvo com Selo Seráfico] +22% do golpe + 60 em Holy (máx. 430; 50% PvP; Recarga: 2.2s)",
+			stats = { distance = 2, holyPct = 4, sniperPct = 4 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i37037_v15_exp", requires = "seraph", pctOfHit = 0.22, baseBonus = 60, maxDmg = 430, icdMs = 2200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		},
+		[16] = {
+			power = "Arco Sangra-Almas de Cerco",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +4% Pen. Armadura | [Ao acertar: 18% chance] Ricochete Holy em até 2 monstros (45% do golpe, máx. 400; Recarga: 2.6s)",
+			stats = { distance = 2, shielding = 2, armorPenPct = 4 },
+			mechanics = {
+				{ kind = "ricochet", id = "i37037_v16_ric", chance = 18, pctOfHit = 0.45, maxDmg = 400, maxTargets = 2, range = 3, icdMs = 2600, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_SMALLHOLY }
+			}
+		}
+	},
+	[37038] = { -- Soulpiercer
+		tier = 2,
+		[15] = {
+			power = "Besta Perfura-Almas",
+			desc = "[Passivo] +2 Distance, +5% Pen. Armadura, +4% Dano Crítico | [Ao acertar: 18% chance] Eco após 160ms de 35% do golpe em Holy (máx. 430; 50% PvP; Recarga: 2.5s)",
+			stats = { distance = 2, armorPenPct = 5, critDamage = 4 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i37038_v15_echo", chance = 18, pctOfHit = 0.35, maxDmg = 430, delayMs = 160, icdMs = 2500, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_SMALLHOLY }
+			}
+		},
+		[16] = {
+			power = "Besta do Bastião Espectral",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +4% Dano Físico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (115 + 1.4x Shielding; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
+			stats = { distance = 2, shielding = 2, physicalPct = 4 },
+			mechanics = {
+				{ kind = "charge", id = "i37038_v16_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 115, scaleStat = "shielding", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[37039] = { -- Soultainter
+		tier = 2,
+		[11] = {
+			power = "Corruptor da Forja Sombria",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Alvo com Escaldar] +20% do golpe + 60 em Fogo (máx. 420; 50% PvP; Recarga: 2.2s)",
+			stats = { ml = 2, firePct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i37039_v11_exp", requires = "scald", pctOfHit = 0.20, baseBonus = 60, maxDmg = 420, icdMs = 2200, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+			}
+		},
+		[12] = {
+			power = "Corruptor do Abismo",
+			desc = "[Passivo] +2 ML, +5% Dano Death, +2% Sifão de Mana | [Alvo com Entropia] +22% do golpe + 60 em Death (máx. 430; 50% PvP; Recarga: 2.2s)",
+			stats = { ml = 2, deathPct = 5, siphonManaPct = 2 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i37039_v12_exp", requires = "entropy", pctOfHit = 0.22, baseBonus = 60, maxDmg = 430, icdMs = 2200, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[19] = {
+			power = "Corruptor da Tormenta",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +4% Dano Mana >=70% | [Ao acertar: 20% chance] Descarga Energy em até 2 monstros (32% do golpe, máx. 400; Recarga: 2.5s)",
+			stats = { ml = 2, energyPct = 5, highManaDmgPct = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i37039_v19_clv", chance = 20, pct = 0.32, maxDmg = 400, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[37040] = { -- Soulhexer
+		tier = 2,
+		[13] = {
+			power = "Feiticeiro das Raízes",
+			desc = "[Passivo] +2 ML, +5% Dano Terra, +5% Cura Recebida/Lançada | [Alvo com Esporos] +20% do golpe + 60 em Terra (máx. 420; 50% PvP; Recarga: 2.2s)",
+			stats = { ml = 2, earthPct = 5, healAmpPct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i37040_v13_exp", requires = "spores", pctOfHit = 0.20, baseBonus = 60, maxDmg = 420, icdMs = 2200, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
+			}
+		},
+		[14] = {
+			power = "Feiticeiro Criogênico",
+			desc = "[Passivo] +2 ML, +5% Dano Gelo, +5% Dano vs Slow | [Alvo Cristalizado] +22% do golpe + 60 em Gelo (máx. 430; 50% PvP; Recarga: 2.2s)",
+			stats = { ml = 2, icePct = 5, ccAmpPct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i37040_v14_exp", requires = "crystal", pctOfHit = 0.22, baseBonus = 60, maxDmg = 430, icdMs = 2200, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+			}
+		}
+	},
+	[37041] = { -- Soulshanks
+		tier = 2,
+		[11] = {
+			power = "Calças das Brasas Eternas",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +12 Velocidade | [Ao atacar com Mana <=85%] Restaura +80 Mana fora de PZ (Recarga: 2.6s)",
+			stats = { ml = 1, firePct = 4, speed = 12 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37041_v11_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 80, icdMs = 2600, effect = CONST_ME_HITBYFIRE }
+			}
+		},
+		[12] = {
+			power = "Calças do Horizonte Sombrio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, -6% Dano Recebido sob Utamo Vita, +10 Velocidade",
+			stats = { ml = 1, deathPct = 4, manaShieldEffPct = 6, speed = 10 }
+		},
+		[19] = {
+			power = "Calças da Corrente Voltaica",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +15 Velocidade, +25 Mana/s",
+			stats = { ml = 1, energyPct = 4, speed = 15, manaRegen = 25 }
+		}
+	},
+	[37042] = { -- Soulstrider
+		tier = 2,
+		[13] = {
+			power = "Calças do Passo Silvestre",
+			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada, +12 Velocidade",
+			stats = { ml = 1, earthPct = 4, healAmpPct = 4, speed = 12 }
+		},
+		[14] = {
+			power = "Calças da Passada Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +15 Velocidade, +2% Esquiva",
+			stats = { ml = 1, icePct = 4, speed = 15, dodgePct = 2 }
+		}
+	},
+	[37043] = { -- Soulshell
+		tier = 2,
+		[15] = {
+			power = "Armadura Casca-de-Alma",
+			desc = "[Passivo] +2 Distance, +3% Esquiva, +180 HP Máx.",
+			stats = { distance = 2, dodgePct = 3, maxHp = 180 }
+		},
+		[16] = {
+			power = "Couraça Casca-de-Ferro",
+			desc = "[Passivo] +2 Shielding, -3% Dano Recebido, +220 HP Máx., +4% Defesa Melee",
+			stats = { shielding = 2, reductionPct = 3, maxHp = 220, boxDefPct = 4 }
+		}
+	},
+	[37044] = { -- Soulmantle
+		tier = 2,
+		[11] = {
+			power = "Manto Solar das Almas",
+			desc = "[Passivo] +2 ML, +4% Dano Fogo, +140 HP Máx.",
+			stats = { ml = 2, firePct = 4, maxHp = 140 }
+		},
+		[12] = {
+			power = "Manto da Entropia",
+			desc = "[Passivo] +2 ML, +4% Dano Death, +180 Mana Máx., -5% Dano Recebido sob Utamo Vita",
+			stats = { ml = 2, deathPct = 4, maxMana = 180, manaShieldEffPct = 5 }
+		},
+		[19] = {
+			power = "Manto da Tempestade Etérea",
+			desc = "[Passivo] +2 ML, +4% Dano Energia, +25 Mana/s, +120 HP Máx.",
+			stats = { ml = 2, energyPct = 4, manaRegen = 25, maxHp = 120 }
+		}
+	},
+	[37045] = { -- Soulshroud
+		tier = 2,
+		[13] = {
+			power = "Mortalha da Árvore-Mundo",
+			desc = "[Passivo] +2 ML, +5% Cura Recebida/Lançada, +160 HP Máx. | [Ao curar] Restaura +55 Mana fora de PZ (Recarga: 2.8s)",
+			stats = { ml = 2, healAmpPct = 5, maxHp = 160 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i37045_v13_mp", trigger = "heal", refundMana = 55, icdMs = 2800 }
+			}
+		},
+		[14] = {
+			power = "Mortalha do Frio Eterno",
+			desc = "[Passivo] +2 ML, +4% Dano Gelo, +140 HP Máx., +5% Res. Gelo",
+			stats = { ml = 2, icePct = 4, maxHp = 140, iceResPct = 5 }
+		}
+	},
+	[37046] = { -- Pair of Soulwalkers
+		tier = 2,
+		[17] = {
+			power = "Botas dos Passos Carmesins",
+			desc = "[Passivo] +10 Velocidade, +2% Esquiva, +150 HP Máx.",
+			stats = { speed = 10, dodgePct = 2, maxHp = 150 }
+		},
+		[18] = {
+			power = "Botas dos Passos Sagrados",
+			desc = "[Passivo] +10 Velocidade, -2% Dano Recebido, +180 HP Máx.",
+			stats = { speed = 10, reductionPct = 2, maxHp = 180 }
+		}
+	},
+	[37047] = { -- Pair of Soulstalkers
+		tier = 2,
+		[15] = {
+			power = "Botas do Caçador Espectral",
+			desc = "[Passivo] +10 Velocidade, +3% Esquiva, +100 HP Máx.",
+			stats = { speed = 10, dodgePct = 3, maxHp = 100 }
+		},
+		[16] = {
+			power = "Botas do Sentinela Espectral",
+			desc = "[Passivo] +8 Velocidade, +2% Esquiva, -2% Dano Recebido",
+			stats = { speed = 8, dodgePct = 2, reductionPct = 2 }
+		}
+	},
+	[37048] = { -- Soulbastion
+		tier = 2,
+		[17] = {
+			power = "Bastião da Fúria Sombria",
+			desc = "[Passivo] +2 Melee, +4% Dano HP <=50%, +180 HP Máx.",
+			stats = { melee = 2, lowHpOffPct = 4, maxHp = 180 }
+		},
+		[18] = {
+			power = "Bastião da Égide Eterna",
+			desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +3% Reflexão, +200 HP Máx.",
+			stats = { shielding = 3, reductionPct = 3, reflectPct = 3, maxHp = 200 }
+		}
+	},
+	[38601] = { -- Spiritthorn Armor
+		tier = 2,
+		[17] = {
+			power = "Couraça de Espinhos Carmesim",
+			desc = "[Passivo] +1% Chance Crítica, +4% Dano Crítico, +200 HP Máx., +2% Reflexão",
+			stats = { critChance = 1, critDamage = 4, maxHp = 200, reflectPct = 2 }
+		},
+		[18] = {
+			power = "Couraça de Espinhos Templária",
+			desc = "[Passivo] -3% Dano Recebido, +3% Reflexão, +240 HP Máx.",
+			stats = { reductionPct = 3, reflectPct = 3, maxHp = 240 }
+		}
+	},
+	[38602] = { -- Spiritthorn Helmet
+		tier = 2,
+		[17] = {
+			power = "Elmo de Espinhos Feroz",
+			desc = "[Passivo] +2 Melee, +3% Execução (<=40% HP), +140 HP Máx.",
+			stats = { melee = 2, executePct = 3, maxHp = 140 }
+		},
+		[18] = {
+			power = "Elmo de Espinhos Protetor",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +4% Def. HP <=45%",
+			stats = { shielding = 2, reductionPct = 2, lowHpDefPct = 4 }
+		}
+	},
+	[38614] = { -- Charged Spiritthorn Ring
+		tier = 2,
+		[17] = {
+			power = "Anel de Espinhos Sanguinário",
+			desc = "[Passivo] +1 Melee, +3% Dano Curta Distância (<=1 SQM), +120 HP Máx.",
+			stats = { melee = 1, closeRangePct = 3, maxHp = 120 }
+		},
+		[18] = {
+			power = "Anel de Espinhos da Égide",
+			desc = "[Passivo] +2 Shielding, +2% Reflexão, +5% Res. Física",
+			stats = { shielding = 2, reflectPct = 2, physResPct = 5 }
+		}
+	},
+	[38603] = { -- Alicorn Headguard
+		tier = 2,
+		[15] = {
+			power = "Elmo do Alicórnio Solar",
+			desc = "[Passivo] +2 Distance, +4% Dano Holy, +120 HP Máx.",
+			stats = { distance = 2, holyPct = 4, maxHp = 120 }
+		},
+		[16] = {
+			power = "Elmo do Alicórnio Blindado",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +160 HP Máx.",
+			stats = { shielding = 2, reductionPct = 2, maxHp = 160 }
+		}
+	},
+	[38604] = { -- Alicorn Quiver
+		tier = 2,
+		[15] = {
+			power = "Aljava do Alicórnio Seráfico",
+			desc = "[Passivo] +2 Distance, +3% Proc Sagrado | [Ao acertar: 16% chance] +65 Mana fora de PZ (Recarga: 2.6s)",
+			stats = { distance = 2, holyProcPct = 3 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i38604_v15_mp", trigger = "attack", maxManaBelowPct = 90, refundMana = 65, chance = 16, icdMs = 2600, effect = CONST_ME_HOLYDAMAGE }
+			}
+		},
+		[16] = {
+			power = "Aljava do Alicórnio de Cerco",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +4% Pen. Armadura | [Ao atacar: 16% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
+			stats = { distance = 2, shielding = 2, armorPenPct = 4 },
+			mechanics = {
+				{ kind = "barrier", id = "i38604_v16_bar", trigger = "on_attack", chance = 16, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[38617] = { -- Charged Alicorn Ring
+		tier = 2,
+		[15] = {
+			power = "Anel do Alicórnio Veloz",
+			desc = "[Passivo] +1 Distance, +8 Velocidade, +2% Esquiva",
+			stats = { distance = 1, speed = 8, dodgePct = 2 }
+		},
+		[16] = {
+			power = "Anel do Alicórnio Firme",
+			desc = "[Passivo] +2 Shielding, +4% Defesa Melee, +120 HP Máx.",
+			stats = { shielding = 2, boxDefPct = 4, maxHp = 120 }
+		}
+	},
+	[38605] = { -- Arcanomancer Regalia
+		tier = 2,
+		[11] = {
+			power = "Coroa do Arcanomante Solar",
+			desc = "[Passivo] +2 ML, +4% Dano Fogo, +3% Dano Crítico",
+			stats = { ml = 2, firePct = 4, critDamage = 3 }
+		},
+		[12] = {
+			power = "Coroa do Arcanomante Sombrio",
+			desc = "[Passivo] +2 ML, +4% Dano Death, -5% Dano Recebido sob Utamo Vita",
+			stats = { ml = 2, deathPct = 4, manaShieldEffPct = 5 }
+		},
+		[19] = {
+			power = "Coroa do Arcanomante Voltaico",
+			desc = "[Passivo] +2 ML, +4% Dano Energia, +4% Dano Mana >=70%",
+			stats = { ml = 2, energyPct = 4, highManaDmgPct = 4 }
+		}
+	},
+	[38606] = { -- Arcanomancer Folio
+		tier = 2,
+		[11] = {
+			power = "Fólio do Arcanomante Rubro",
+			desc = "[Passivo] +2 ML, +5% Dano vs DoT | [Ao acertar: 18% chance] Pulso Fire em até 2 monstros adjacentes (30% do golpe, máx. 390; Recarga: 2.6s)",
+			stats = { ml = 2, dotAmpPct = 5 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i38606_v11_clv", chance = 18, pct = 0.30, maxDmg = 390, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+			}
+		},
+		[12] = {
+			power = "Fólio do Arcanomante Abissal",
+			desc = "[Passivo] +2 ML, +3% Sifão de Mana, +160 Mana Máx. | [Ao sofrer dano sob Utamo Vita] Absorve 8% via Mana (Recarga: 2.2s)",
+			stats = { ml = 2, siphonManaPct = 3, maxMana = 160 },
+			mechanics = {
+				{ kind = "mana_shield_absorb", id = "i38606_v12_ms", absorbPct = 8, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+			}
+		},
+		[19] = {
+			power = "Fólio do Arcanomante Tempestuoso",
+			desc = "[Passivo] +2 ML, +30 Mana/s, +4% Dano Energia | [Ao atacar com Mana <=85%] Restaura +85 Mana fora de PZ (Recarga: 2.5s)",
+			stats = { ml = 2, manaRegen = 30, energyPct = 4 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i38606_v19_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 85, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[38620] = { -- Charged Arcanomancer Sigil
+		tier = 2,
+		[11] = {
+			power = "Selo do Arcanomancer Ígneo",
+			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
+			stats = { ml = 1, firePct = 4, manaRegen = 20 }
+		},
+		[12] = {
+			power = "Selo do Arcanomancer Vazio",
+			desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
+			stats = { ml = 1, deathPct = 4, maxMana = 150 }
+		},
+		[19] = {
+			power = "Selo do Arcanomancer Estático",
+			desc = "[Passivo] +1 ML, +4% Dano Energia, +8 Velocidade",
+			stats = { ml = 1, energyPct = 4, speed = 8 }
+		}
+	},
+	[38607] = { -- Arboreal Crown
+		tier = 2,
+		[13] = {
+			power = "Coroa Arbórea de Gaia",
+			desc = "[Passivo] +2 ML, +5% Cura Recebida/Lançada, +140 HP Máx.",
+			stats = { ml = 2, healAmpPct = 5, maxHp = 140 }
+		},
+		[14] = {
+			power = "Coroa Arbórea Permafrost",
+			desc = "[Passivo] +2 ML, +4% Dano Gelo, +5% Dano vs Slow",
+			stats = { ml = 2, icePct = 4, ccAmpPct = 5 }
+		}
+	},
+	[38608] = { -- Arboreal Tome
+		tier = 2,
+		[13] = {
+			power = "Tomo Arbóreo Simbiótico",
+			desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao curar] +1 carga (máx. 3, 6.5s); na 3ª pulso aliado 3x3 (120 + 1.5x ML; 70% solo; Recarga: 5s)",
+			stats = { ml = 2, earthPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i38608_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 120, scaleStat = "ml", scaleMult = 1.5, effect = CONST_ME_MAGIC_GREEN }
+			}
+		},
+		[14] = {
+			power = "Tomo Arbóreo Criogênico",
+			desc = "[Passivo] +2 ML, +4% Dano Gelo, +2% Esquiva | [Ao atacar: 18% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
+			stats = { ml = 2, icePct = 4, dodgePct = 2 },
+			mechanics = {
+				{ kind = "barrier", id = "i38608_v14_bar", trigger = "on_attack", chance = 18, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[38623] = { -- Charged Arboreal Ring
+		tier = 2,
+		[13] = {
+			power = "Anel Arbóreo Vital",
+			desc = "[Passivo] +1 ML, +4% Cura Recebida/Lançada, +25 HP/s",
+			stats = { ml = 1, healAmpPct = 4, hpRegen = 25 }
+		},
+		[14] = {
+			power = "Anel Arbóreo Glacial",
+			desc = "[Passivo] +1 ML, +4% Dano Gelo, +8 Velocidade",
+			stats = { ml = 1, icePct = 4, speed = 8 }
+		}
+	},
+
+	-- === TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE) ===
+	[39157] = { -- Sanguine Legs
+		tier = 2,
+		[17] = {
+			power = "Grevas Sanguíneas Carmesins",
+			desc = "[Passivo] +2 Melee, +4% Execução (<=40% HP), +160 HP Máx.",
+			stats = { melee = 2, executePct = 4, maxHp = 160 }
+		},
+		[18] = {
+			power = "Grevas Sanguíneas Consagradas",
+			desc = "[Passivo] +2 Shielding, -3% Dano Recebido, +200 HP Máx.",
+			stats = { shielding = 2, reductionPct = 3, maxHp = 200 }
+		}
+	},
+	[39162] = { -- Sanguine Greaves
+		tier = 2,
+		[15] = {
+			power = "Grevas Sanguíneas Seráficas",
+			desc = "[Passivo] +2 Distance, +4% Dano Holy, +3% Esquiva",
+			stats = { distance = 2, holyPct = 4, dodgePct = 3 }
+		},
+		[16] = {
+			power = "Grevas Sanguíneas de Cerco",
+			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +160 HP Máx., +4% Pen. Armadura",
+			stats = { shielding = 2, reductionPct = 2, maxHp = 160, armorPenPct = 4 }
+		}
+	},
+	[39165] = { -- Sanguine Boots
+		tier = 2,
+		[11] = {
+			power = "Botas Sanguíneas Solares",
+			desc = "[Passivo] +1 ML, +12 Velocidade, +4% Dano Fogo",
+			stats = { ml = 1, speed = 12, firePct = 4 }
+		},
+		[12] = {
+			power = "Botas Sanguíneas do Vazio",
+			desc = "[Passivo] +1 ML, +12 Velocidade, +4% Dano Death, -4% Dano Recebido sob Utamo Vita",
+			stats = { ml = 1, speed = 12, deathPct = 4, manaShieldEffPct = 4 }
+		},
+		[19] = {
+			power = "Botas Sanguíneas Voltaicas",
+			desc = "[Passivo] +1 ML, +15 Velocidade, +4% Dano Energia",
+			stats = { ml = 1, speed = 15, energyPct = 4 }
+		}
+	},
+	[39168] = { -- Sanguine Galoshes
+		tier = 2,
+		[13] = {
+			power = "Galochas Sanguíneas de Gaia",
+			desc = "[Passivo] +1 ML, +12 Velocidade, +5% Cura Recebida/Lançada",
+			stats = { ml = 1, speed = 12, healAmpPct = 5 }
+		},
+		[14] = {
+			power = "Galochas Sanguíneas Glaciais",
+			desc = "[Passivo] +1 ML, +15 Velocidade, +4% Dano Gelo",
+			stats = { ml = 1, speed = 15, icePct = 4 }
+		}
+	},
+	[39145] = { -- Sanguine Blade
+		tier = 2,
+		[17] = {
+			power = "Lâmina Sanguínea Ardente",
+			desc = "[Passivo] +2 Sword, +5% Dano vs DoT | [Ao acertar Fogo/Físico: 16% chance] Queimadura de 105/s por 3s (50% PvP; Recarga: 2s)",
+			stats = { sword = 2, dotAmpPct = 5, burnChance = 16, burnDmg = 105 }
+		},
+		[18] = {
+			power = "Lâmina Sanguínea Purificadora",
+			desc = "[Passivo] +2 Sword, +2 Shielding, +5% Res. Fogo | [Ao atacar: 18% chance] Barreira de 320 HP por 4s (Recarga: 4.5s)",
+			stats = { sword = 2, shielding = 2, fireResPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "i39145_v18_bar", trigger = "on_attack", chance = 18, flatAmount = 320, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[39146] = { -- Grand Sanguine Blade
+		tier = 2,
+		[17] = {
+			power = "Lâmina Grã-Sanguínea Rubra",
+			desc = "[Passivo] +2 Sword, +6% Dano vs DoT, +4% Execução (<=40% HP) | [Ao acertar com HP <=70%: 18% chance] Dreno de 3% HP Máx. (Recarga: 3.5s)",
+			stats = { sword = 2, dotAmpPct = 6, executePct = 4 },
+			mechanics = {
+				{ kind = "vital_leech_proc", id = "i39146_v17_vit", trigger = "hit", chance = 18, hpBelowPct = 70, healPctMaxHp = 3, icdMs = 3500 }
+			}
+		},
+		[18] = {
+			power = "Lâmina Grã-Sanguínea Solar",
+			desc = "[Passivo] +2 Sword, +3 Shielding, -2% Dano Recebido | [Ao acertar: 20% chance] Pulso aliado 3x3 (135 + 1.3x Shielding; 50% solo; Recarga: 4s)",
+			stats = { sword = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "ally_pulse", id = "i39146_v18_pls", trigger = "hit", chance = 20, radius = 3, healBase = 135, scaleStat = "shielding", scaleMult = 1.3, soloFactor = 0.5, icdMs = 4000, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[39147] = { -- Sanguine Cudgel
+		tier = 2,
+		[17] = {
+			power = "Clava Sanguínea Maldita",
+			desc = "[Passivo] +2 Club, +4% Dano Death, +4% Execução (<=40% HP) | [Alvo sob Sangramento] +20% do golpe + 65 em Death (máx. 440; 50% PvP; Recarga: 2.4s)",
+			stats = { club = 2, deathPct = 4, executePct = 4 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39147_v17_exp", requires = "bleed", pctOfHit = 0.20, baseBonus = 65, maxDmg = 440, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[18] = {
+			power = "Clava Sanguínea do Juramento",
+			desc = "[Passivo] +2 Club, +2 Shielding, +5% Res. Death | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (100 + 1.4x Shielding; Recarga: 3.2s)",
+			stats = { club = 2, shielding = 2, deathResPct = 5 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i39147_v18_cnt", chance = 18, baseDmg = 100, scaleStat = "shielding", scaleMult = 1.4, icdMs = 3200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[39148] = { -- Grand Sanguine Cudgel
+		tier = 2,
+		[17] = {
+			power = "Clava Grã-Sanguínea Sombria",
+			desc = "[Passivo] +2 Club, +5% Dano Death, +5% Dano HP <=50% | [Ao acertar: 20% chance] Eco após 160ms de 34% do golpe em Death (máx. 450; 50% PvP; Recarga: 2.6s)",
+			stats = { club = 2, deathPct = 5, lowHpOffPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i39148_v17_echo", chance = 20, pctOfHit = 0.34, maxDmg = 450, delayMs = 160, icdMs = 2600, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[18] = {
+			power = "Clava Grã-Sanguínea da Égide",
+			desc = "[Passivo] +2 Club, +3 Shielding, -2% Dano Recebido | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (120 + 1.4x Shielding; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
+			stats = { club = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "charge", id = "i39148_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 120, scaleStat = "shielding", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[39149] = { -- Sanguine Hatchet
+		tier = 2,
+		[17] = {
+			power = "Machado Sanguíneo das Chamas",
+			desc = "[Passivo] +2 Axe, +5% Dano vs DoT | [Ao acertar: 16% chance] Sangramento de 105/s por 3s (50% PvP; Recarga: 2s)",
+			stats = { axe = 2, dotAmpPct = 5, bleedChance = 16, bleedDmg = 105 }
+		},
+		[18] = {
+			power = "Machado Sanguíneo Guardião",
+			desc = "[Passivo] +2 Axe, +2 Shielding, +5% Defesa Melee | [Ao atacar: 18% chance] Barreira de 320 HP por 4s (Recarga: 4.5s)",
+			stats = { axe = 2, shielding = 2, boxDefPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "i39149_v18_bar", trigger = "on_attack", chance = 18, flatAmount = 320, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[39150] = { -- Grand Sanguine Hatchet
+		tier = 2,
+		[17] = {
+			power = "Machado Grã-Sanguíneo da Pira",
+			desc = "[Passivo] +2 Axe, +6% Dano Curta Distância (<=1 SQM), +4% Execução (<=40% HP) | [Ao acertar: 18% chance] Corte em área 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.5s)",
+			stats = { axe = 2, closeRangePct = 6, executePct = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i39150_v17_clv", chance = 18, pct = 0.30, maxDmg = 410, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+			}
+		},
+		[18] = {
+			power = "Machado Grã-Sanguíneo Consagrado",
+			desc = "[Passivo] +2 Axe, +3 Shielding, -2% Dano Recebido | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (105 + 1.4x Shielding) +120 HP (Recarga: 3.5s)",
+			stats = { axe = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i39150_v18_cnt", chance = 18, baseDmg = 105, scaleStat = "shielding", scaleMult = 1.4, healSelf = 120, icdMs = 3500, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[39151] = { -- Sanguine Razor
+		tier = 2,
+		[17] = {
+			power = "Espada Sanguínea Voltaica",
+			desc = "[Passivo] +2 Sword, +5% Dano Energia, +4% Dano Crítico | [Ao acertar: 18% chance] Descarga Energy em até 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.6s)",
+			stats = { sword = 2, energyPct = 5, critDamage = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i39151_v17_clv", chance = 18, pct = 0.30, maxDmg = 410, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+			}
+		},
+		[18] = {
+			power = "Espada Sanguínea da Citadela",
+			desc = "[Passivo] +2 Sword, +3 Shielding, -2% Dano Recebido | [Ao acertar: 18% chance] Pulso aliado 3x3 (135 + 1.3x Shielding; 50% solo; Recarga: 4.2s)",
+			stats = { sword = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "ally_pulse", id = "i39151_v18_pls", trigger = "hit", chance = 18, radius = 3, healBase = 135, scaleStat = "shielding", scaleMult = 1.3, soloFactor = 0.5, icdMs = 4200, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[39152] = { -- Grand Sanguine Razor
+		tier = 2,
+		[17] = {
+			power = "Espada Grã-Sanguínea Tempestuosa",
+			desc = "[Passivo] +2 Sword, +5% Dano Energia, +5% Pen. Armadura | [Ao acertar: 20% chance] Eco após 160ms de 35% do golpe em Energia (máx. 450; 50% PvP; Recarga: 2.6s)",
+			stats = { sword = 2, energyPct = 5, armorPenPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i39152_v17_echo", chance = 20, pctOfHit = 0.35, maxDmg = 450, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+			}
+		},
+		[18] = {
+			power = "Espada Grã-Sanguínea Soberana",
+			desc = "[Passivo] +2 Sword, +3 Shielding, -3% Dano Recebido | [Último Suspiro: HP <=22%] Mitiga 30% do golpe, cura 18% HP e concede Barreira 450 HP (Recarga: 60s)",
+			stats = { sword = 2, shielding = 3, reductionPct = 3 },
+			mechanics = {
+				{ kind = "last_stand", id = "i39152_v18_ls", triggerHpPct = 22, hitMitigatePct = 30, healPct = 18, barrierAmount = 450, barrierMs = 5000, icdMs = 60000, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[39153] = { -- Sanguine Bludgeon
+		tier = 2,
+		[17] = {
+			power = "Martelo Sanguíneo Telúrico",
+			desc = "[Passivo] +2 Club, +5% Pen. Armadura, +4% Execução (<=40% HP) | [Ao acertar: 18% chance] Impacto Físico em até 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.6s)",
+			stats = { club = 2, armorPenPct = 5, executePct = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i39153_v17_clv", chance = 18, pct = 0.30, maxDmg = 410, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+			}
+		},
+		[18] = {
+			power = "Martelo Sanguíneo Inabalável",
+			desc = "[Passivo] +2 Club, +3 Shielding, +5% Res. Terra | [Ao atacar: 18% chance] Barreira de 340 HP por 4s (Recarga: 4.5s)",
+			stats = { club = 2, shielding = 3, earthResPct = 5 },
+			mechanics = {
+				{ kind = "barrier", id = "i39153_v18_bar", trigger = "on_attack", chance = 18, flatAmount = 340, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[39154] = { -- Grand Sanguine Bludgeon
+		tier = 2,
+		[17] = {
+			power = "Martelo Grã-Sanguíneo Sísmico",
+			desc = "[Passivo] +2 Club, +6% Dano Físico, +5% Dano HP <=50% | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Físico 3x3 (125 + 1.4x Melee; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
+			stats = { club = 2, physicalPct = 6, lowHpOffPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i39154_v17_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 125, scaleStat = "melee", scaleMult = 1.4, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+			}
+		},
+		[18] = {
+			power = "Martelo Grã-Sanguíneo Baluarte",
+			desc = "[Passivo] +2 Club, +3 Shielding, -3% Dano Recebido | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (105 + 1.4x Shielding; Recarga: 3.2s)",
+			stats = { club = 2, shielding = 3, reductionPct = 3 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i39154_v18_cnt", chance = 18, baseDmg = 105, scaleStat = "shielding", scaleMult = 1.4, icdMs = 3200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[39155] = { -- Sanguine Battleaxe
+		tier = 2,
+		[17] = {
+			power = "Machado de Guerra Sanguíneo",
+			desc = "[Passivo] +2 Axe, +5% Dano Death, +4% Dano HP <=50% | [Ao acertar: 18% chance] Eco após 160ms de 34% do golpe em Death (máx. 440; 50% PvP; Recarga: 2.6s)",
+			stats = { axe = 2, deathPct = 5, lowHpOffPct = 4 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i39155_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 160, icdMs = 2600, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[18] = {
+			power = "Machado de Guerra Templário",
+			desc = "[Passivo] +2 Axe, +3 Shielding, +5% Res. Death | [Ao acertar: 18% chance] Pulso aliado 3x3 (135 + 1.3x Shielding; 50% solo; Recarga: 4.2s)",
+			stats = { axe = 2, shielding = 3, deathResPct = 5 },
+			mechanics = {
+				{ kind = "ally_pulse", id = "i39155_v18_pls", trigger = "hit", chance = 18, radius = 3, healBase = 135, scaleStat = "shielding", scaleMult = 1.3, soloFactor = 0.5, icdMs = 4200, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[39156] = { -- Grand Sanguine Battleaxe
+		tier = 2,
+		[17] = {
+			power = "Machado Grã-Sanguíneo Carniceiro",
+			desc = "[Passivo] +2 Axe, +5% Dano Death, +5% Execução (<=40% HP) | [Alvo sob Sangramento] +22% do golpe + 70 em Death (máx. 460; 50% PvP; Recarga: 2.4s)",
+			stats = { axe = 2, deathPct = 5, executePct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39156_v17_exp", requires = "bleed", pctOfHit = 0.22, baseBonus = 70, maxDmg = 460, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[18] = {
+			power = "Machado Grã-Sanguíneo da Cruzada",
+			desc = "[Passivo] +2 Axe, +3 Shielding, -3% Dano Recebido | [Ao atacar: 20% chance] Barreira de 360 HP por 4s (Recarga: 4.5s)",
+			stats = { axe = 2, shielding = 3, reductionPct = 3 },
+			mechanics = {
+				{ kind = "barrier", id = "i39156_v18_bar", trigger = "on_attack", chance = 20, flatAmount = 360, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[39158] = { -- Sanguine Bow
+		tier = 2,
+		[15] = {
+			power = "Arco Sanguíneo Seráfico",
+			desc = "[Passivo] +2 Distance, +5% Dano Holy, +4% Dano Sniper (>=4 SQMs) | [Alvo com Selo Seráfico] +22% do golpe + 65 em Holy (máx. 450; 50% PvP; Recarga: 2.4s)",
+			stats = { distance = 2, holyPct = 5, sniperPct = 4 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39158_v15_exp", requires = "seraph", pctOfHit = 0.22, baseBonus = 65, maxDmg = 450, icdMs = 2400, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		},
+		[16] = {
+			power = "Arco Sanguíneo do Bastião",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +5% Pen. Armadura | [Ao acertar: 18% chance] Ricochete Holy em até 2 monstros (45% do golpe, máx. 410; Recarga: 2.6s)",
+			stats = { distance = 2, shielding = 2, armorPenPct = 5 },
+			mechanics = {
+				{ kind = "ricochet", id = "i39158_v16_ric", chance = 18, pctOfHit = 0.45, maxDmg = 410, maxTargets = 2, range = 3, icdMs = 2600, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_SMALLHOLY }
+			}
+		}
+	},
+	[39159] = { -- Grand Sanguine Bow
+		tier = 2,
+		[15] = {
+			power = "Arco Grã-Sanguíneo Celestial",
+			desc = "[Passivo] +2 Distance, +5% Dano Holy, +4% Proc Sagrado | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (125 + 1.5x Distance; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
+			stats = { distance = 2, holyPct = 5, holyProcPct = 4 },
+			mechanics = {
+				{ kind = "charge", id = "i39159_v15_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 125, scaleStat = "distance", scaleMult = 1.5, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+			}
+		},
+		[16] = {
+			power = "Arco Grã-Sanguíneo da Muralha",
+			desc = "[Passivo] +2 Distance, +3 Shielding, -2% Dano Recebido | [Ao atacar: 20% chance] Barreira de 340 HP por 4s (Recarga: 4.5s)",
+			stats = { distance = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "barrier", id = "i39159_v16_bar", trigger = "on_attack", chance = 20, flatAmount = 340, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+			}
+		}
+	},
+	[39160] = { -- Sanguine Crossbow
+		tier = 2,
+		[15] = {
+			power = "Besta Sanguínea Perfurante",
+			desc = "[Passivo] +2 Distance, +5% Pen. Armadura, +4% Dano Holy | [Ao acertar: 18% chance] Eco após 160ms de 35% do golpe em Holy (máx. 450; 50% PvP; Recarga: 2.6s)",
+			stats = { distance = 2, armorPenPct = 5, holyPct = 4 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i39160_v15_echo", chance = 18, pctOfHit = 0.35, maxDmg = 450, delayMs = 160, icdMs = 2600, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_SMALLHOLY }
+			}
+		},
+		[16] = {
+			power = "Besta Sanguínea de Cerco",
+			desc = "[Passivo] +2 Distance, +2 Shielding, +5% Defesa Melee | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Holy (95 + 1.4x Shielding; Recarga: 3.4s)",
+			stats = { distance = 2, shielding = 2, boxDefPct = 5 },
+			mechanics = {
+				{ kind = "shield_counter", id = "i39160_v16_cnt", chance = 18, baseDmg = 95, scaleStat = "shielding", scaleMult = 1.4, icdMs = 3400, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+			}
+		}
+	},
+	[39161] = { -- Grand Sanguine Crossbow
+		tier = 2,
+		[15] = {
+			power = "Besta Grã-Sanguínea Radiante",
+			desc = "[Passivo] +2 Distance, +6% Pen. Armadura, +5% Dano Sniper (>=4 SQMs) | [Ao acertar: 20% chance] Ricochete Holy em até 2 monstros (45% do golpe, máx. 430; Recarga: 2.6s)",
+			stats = { distance = 2, armorPenPct = 6, sniperPct = 5 },
+			mechanics = {
+				{ kind = "ricochet", id = "i39161_v15_ric", chance = 20, pctOfHit = 0.45, maxDmg = 430, maxTargets = 2, range = 3, icdMs = 2600, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_SMALLHOLY }
+			}
+		},
+		[16] = {
+			power = "Besta Grã-Sanguínea Colossal",
+			desc = "[Passivo] +2 Distance, +3 Shielding, -2% Dano Recebido | [Último Suspiro: HP <=22%] Mitiga 30% do golpe, cura 18% HP e concede Barreira 440 HP (Recarga: 60s)",
+			stats = { distance = 2, shielding = 3, reductionPct = 2 },
+			mechanics = {
+				{ kind = "last_stand", id = "i39161_v16_ls", triggerHpPct = 22, hitMitigatePct = 30, healPct = 18, barrierAmount = 440, barrierMs = 5000, icdMs = 60000, effect = CONST_ME_HOLYAREA }
+			}
+		}
+	},
+	[39163] = { -- Sanguine Coil
+		tier = 2,
+		[11] = {
+			power = "Espiral Sanguínea Solar",
+			desc = "[Passivo] +2 ML, +5% Dano Fogo, +4% Dano vs DoT | [Alvo com Escaldar] +22% do golpe + 65 em Fogo (máx. 440; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, firePct = 5, dotAmpPct = 4 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39163_v11_exp", requires = "scald", pctOfHit = 0.22, baseBonus = 65, maxDmg = 440, icdMs = 2400, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+			}
+		},
+		[12] = {
+			power = "Espiral Sanguínea do Vazio",
+			desc = "[Passivo] +2 ML, +5% Dano Death, -5% Dano Recebido sob Utamo Vita | [Alvo com Entropia] +22% do golpe + 65 em Death (máx. 440; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39163_v12_exp", requires = "entropy", pctOfHit = 0.22, baseBonus = 65, maxDmg = 440, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[19] = {
+			power = "Espiral Sanguínea Voltaica",
+			desc = "[Passivo] +2 ML, +5% Dano Energia, +4% Dano Mana >=70% | [Ao acertar: 18% chance] Descarga Energy em até 2 monstros (32% do golpe, máx. 420; Recarga: 2.6s)",
+			stats = { ml = 2, energyPct = 5, highManaDmgPct = 4 },
+			mechanics = {
+				{ kind = "cleave_splash", id = "i39163_v19_clv", chance = 18, pct = 0.32, maxDmg = 420, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[39164] = { -- Grand Sanguine Coil
+		tier = 2,
+		[11] = {
+			power = "Espiral Grã-Sanguínea Supernova",
+			desc = "[Passivo] +2 ML, +6% Dano Fogo, +5% Dano vs DoT | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fire 3x3 (125 + 1.5x ML; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
+			stats = { ml = 2, firePct = 6, dotAmpPct = 5 },
+			mechanics = {
+				{ kind = "charge", id = "i39164_v11_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "area_burst", baseDmg = 125, scaleStat = "ml", scaleMult = 1.5, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+			}
+		},
+		[12] = {
+			power = "Espiral Grã-Sanguínea Eclipse",
+			desc = "[Passivo] +2 ML, +6% Dano Death, +2% Sifão de Mana | [Ao atacar com Mana <=85%] Restaura +90 Mana fora de PZ (Recarga: 2.5s)",
+			stats = { ml = 2, deathPct = 6, siphonManaPct = 2 },
+			mechanics = {
+				{ kind = "mana_refund", id = "i39164_v12_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 90, icdMs = 2500, effect = CONST_ME_MORTAREA }
+			}
+		},
+		[19] = {
+			power = "Espiral Grã-Sanguínea Maelstrom",
+			desc = "[Passivo] +2 ML, +6% Dano Energia, +5% Dano Mana >=70% | [Ao acertar: 20% chance] Eco após 160ms de 36% do golpe em Energia (máx. 460; 50% PvP; Recarga: 2.6s)",
+			stats = { ml = 2, energyPct = 6, highManaDmgPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i39164_v19_echo", chance = 20, pctOfHit = 0.36, maxDmg = 460, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_VOLT_CHAIN or CONST_ME_ENERGYHIT }
+			}
+		}
+	},
+	[39166] = { -- Sanguine Rod
+		tier = 2,
+		[13] = {
+			power = "Cajado Sanguíneo Silvestre",
+			desc = "[Passivo] +2 ML, +5% Dano Terra, +5% Cura Recebida/Lançada | [Alvo com Esporos] +22% do golpe + 65 em Terra (máx. 440; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, earthPct = 5, healAmpPct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39166_v13_exp", requires = "spores", pctOfHit = 0.22, baseBonus = 65, maxDmg = 440, icdMs = 2400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
+			}
+		},
+		[14] = {
+			power = "Cajado Sanguíneo Glacial",
+			desc = "[Passivo] +2 ML, +5% Dano Gelo, +5% Dano vs Slow | [Alvo Cristalizado] +22% do golpe + 65 em Gelo (máx. 440; 50% PvP; Recarga: 2.4s)",
+			stats = { ml = 2, icePct = 5, ccAmpPct = 5 },
+			mechanics = {
+				{ kind = "cond_exploit", id = "i39166_v14_exp", requires = "crystal", pctOfHit = 0.22, baseBonus = 65, maxDmg = 440, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+			}
+		}
+	},
+	[39167] = { -- Grand Sanguine Rod
+		tier = 2,
+		[13] = {
+			power = "Cajado Grã-Sanguíneo de Gaia",
+			desc = "[Passivo] +2 ML, +5% Dano Terra, +6% Cura Recebida/Lançada | [Ao curar] +1 carga (máx. 3, 6.5s); na 3ª pulso aliado 3x3 (135 + 1.5x ML; 70% solo; Recarga: 5s)",
+			stats = { ml = 2, earthPct = 5, healAmpPct = 6 },
+			mechanics = {
+				{ kind = "charge", id = "i39167_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 135, scaleStat = "ml", scaleMult = 1.5, effect = CONST_ME_MAGIC_GREEN }
+			}
+		},
+		[14] = {
+			power = "Cajado Grã-Sanguíneo Boreal",
+			desc = "[Passivo] +2 ML, +6% Dano Gelo, +5% Dano vs Slow | [Ao acertar: 20% chance] Eco após 160ms de 36% do golpe em Gelo (máx. 460; 50% PvP; Recarga: 2.6s)",
+			stats = { ml = 2, icePct = 6, ccAmpPct = 5 },
+			mechanics = {
+				{ kind = "echo_strike", id = "i39167_v14_echo", chance = 20, pctOfHit = 0.36, maxDmg = 460, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+			}
+		}
+	},
+
 }
 
 -- Variantes ativas / aliases para itens com tempo de uso ou brilho
@@ -6586,20 +7747,22 @@ SuperPromotions.AFFINITY_ALIASES = {
 	[2049] = 2047, -- Candlestick usado
 	[2045] = 2044, -- Lamp acesa
 	[2046] = 2044, -- Lamp usada
-	[5812] = 5813 -- Skull Candle acesa
-
+	[5812] = 5813, -- Skull Candle acesa
+	[38615] = 38614, -- Charged Spiritthorn Ring (ativo)
+	[38618] = 38617, -- Charged Alicorn Ring (ativo)
+	[38621] = 38620, -- Charged Arcanomancer Sigil (ativo)
+	[38624] = 38623, -- Charged Arboreal Ring (ativo)
+	[38616] = 38614, -- Spiritthorn Ring (base)
+	[38619] = 38617, -- Alicorn Ring (base)
+	[38622] = 38620, -- Arcanomancer Sigil (base)
+	[38625] = 38623 -- Arboreal Ring (base)
 }
 
--- Trava estrita: Poderes Ocultos apenas para itens com level <= 300.
--- Itens acima disso (Soul 37031..37048, Spiritthorn 38601..38625, Sanguine 39145..39168) nunca entram na lista.
-SuperPromotions.AFFINITY_MAX_ITEM_LEVEL = 300
-local blockedRanges = { { 37031, 37048 }, { 38601, 38625 }, { 39145, 39168 } }
-for _, range in ipairs(blockedRanges) do
-	for blockedId = range[1], range[2] do
-		SuperPromotions.AFFINITY_ITEMS[blockedId] = nil
-		SuperPromotions.AFFINITY_ALIASES[blockedId] = nil
-	end
-end
+-- Divisao oficial em 2 Tiers:
+-- Tier 1 (Despertar Inicial): equipamentos abaixo de Level 300 (automatico na Super Classe).
+-- Tier 2 (Despertar Primordial): equipamentos Level 300+ (requer Super Classe + Level 800+ + Quest Tier 2).
+SuperPromotions.AFFINITY_TIER1_MAX_ITEM_LEVEL = 299
+SuperPromotions.AFFINITY_TIER2_MIN_ITEM_LEVEL = 300
 
 for aliasId, baseId in pairs(SuperPromotions.AFFINITY_ALIASES) do
 	if SuperPromotions.AFFINITY_ITEMS[baseId] then
@@ -6757,7 +7920,8 @@ local function preserveAwakenedItemWear(player, st, phase)
 			local spec = SuperPromotions.TEMPORARY_WEAR_ITEMS[iid]
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
-			local awakened = entry and entry[vocId] ~= nil
+			local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
+			local awakened = entry and entry[vocId] ~= nil and (itemTier ~= 2 or SuperPromotions.hasTier2Unlocked(player))
 			if not spec or spec.hintOnly or not awakened then
 				snaps[slot] = nil
 			else
@@ -7698,6 +8862,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 	end
 	local st = getCombatState(pid)
 	local nowMs = os.mtime()
+	local t2Status = SuperPromotions.getTier2Status(player)
 
 	local outStats = {}
 	for i = 1, #HUD_STAT_KEYS do
@@ -7750,7 +8915,8 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 					rem = entry.expiresMs - nowMs,
 					stacks = entry.count,
 					maxStacks = m.maxStacks or 4,
-					cat = "charge"
+					cat = "charge",
+					tier = (meta and meta.tier) or 1
 				}
 			end
 		elseif m.kind == "last_stand" then
@@ -7790,6 +8956,13 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 		super = true,
 		vocId = vocId,
 		vocName = classInfo.name,
+		playerLevel = player:getLevel(),
+		tier2Unlocked = t2Status.unlocked,
+		tier2Stage = t2Status.stage,
+		tier2Kills = t2Status.kills,
+		tier2ReqKills = t2Status.reqKills,
+		tier2ReqLevel = t2Status.reqLevel,
+		tier2BossKilled = t2Status.bossKilled,
 		items = stats.hudItems or {},
 		stats = outStats,
 		buffs = activeBuffs
@@ -7828,7 +9001,15 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 		return
 	end
 
-	local sigParts = { tostring(vocId) }
+	local t2Status = SuperPromotions.getTier2Status(player)
+	local tier2Active = t2Status.unlocked
+	local sigParts = {
+		tostring(vocId),
+		tier2Active and "1" or "0",
+		tostring(t2Status.stage),
+		tostring(t2Status.kills),
+		t2Status.levelOk and "1" or "0"
+	}
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
 		sigParts[#sigParts + 1] = item and tostring(item:getId()) or "0"
@@ -7880,6 +9061,8 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 			local aff = entry and entry[vocId]
 			if aff and not seenCanonical[canonicalId] then
 				seenCanonical[canonicalId] = true
+				local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
+				local isLocked = (itemTier == 2 and not tier2Active)
 				local itType = ItemType(iid)
 				local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or iid
 				local itemName = item:getName()
@@ -7887,17 +9070,21 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 					id = iid,
 					cid = cid,
 					name = itemName,
-					power = aff.power or ""
+					power = isLocked and "Adormecido (Despertar Primordial: Nv. 800+)" or (aff.power or ""),
+					tier = itemTier,
+					locked = isLocked
 				}
-				accumulateEquipStats(acc, aff.stats)
-				local mechList = aff.mechanics
-				if mechList then
-					for i = 1, #mechList do
-						local m = mechList[i]
-						acc.mechanics[#acc.mechanics + 1] = m
-						acc.mechMeta[m] = { power = aff.power or "", itemName = itemName }
-						if m.kind == "charge" and m.id then
-							acc.hasChargeId[m.id] = true
+				if not isLocked then
+					accumulateEquipStats(acc, aff.stats)
+					local mechList = aff.mechanics
+					if mechList then
+						for i = 1, #mechList do
+							local m = mechList[i]
+							acc.mechanics[#acc.mechanics + 1] = m
+							acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = itemTier }
+							if m.kind == "charge" and m.id then
+								acc.hasChargeId[m.id] = true
+							end
 						end
 					end
 				end
@@ -8064,6 +9251,9 @@ function SuperPromotions.onDeath(player)
 		cState.totemExpiresMs = 0
 		cState.potionFuryUntilMs = 0
 	end
+	if SuperPromotions.onTier2Death then
+		SuperPromotions.onTier2Death(player)
+	end
 	clearTemporaryAffinityConditions(player)
 	SuperPromotions.sendAffinityHudClear(player)
 end
@@ -8074,6 +9264,9 @@ function SuperPromotions.onLogout(player)
 	end
 	if not player then
 		return
+	end
+	if SuperPromotions.onTier2Logout then
+		SuperPromotions.onTier2Logout(player)
 	end
 	local st = SuperPromotions.config.storages
 	local inside = player:getStorageValue(st.inArena) == 1 or isPositionInArenaRegion(player:getPosition())
@@ -8246,7 +9439,8 @@ local function handleChargeMechanic(player, st, m, nowMs, target, isPvP)
 			dur = m.durationMs or 6500,
 			stacks = entry.count,
 			maxStacks = maxSt,
-			cat = "charge"
+			cat = "charge",
+			tier = (meta and meta.tier) or 1
 		})
 		return
 	end
@@ -8259,14 +9453,16 @@ local function handleChargeMechanic(player, st, m, nowMs, target, isPvP)
 		name = (meta and meta.power) or "Acúmulo Arcano",
 		dur = 0,
 		rem = 0,
-		cat = "charge"
+		cat = "charge",
+		tier = (meta and meta.tier) or 1
 	})
 	sendAffinityHudBuff(player, {
 		k = "climax:" .. m.id,
 		name = (meta and meta.power) or "Clímax Arcano",
 		info = "Clímax Ativado!",
 		dur = m.climaxIcdMs or 4500,
-		cat = "proc"
+		cat = "proc",
+		tier = (meta and meta.tier) or 1
 	})
 
 	local pid = player:getId()
@@ -8350,7 +9546,8 @@ local function processHealMechanics(player, nowMs)
 						name = (meta and meta.power) or "Pulso Vital",
 						info = "Cura em Grupo",
 						dur = icd,
-						cat = "heal"
+						cat = "heal",
+						tier = (meta and meta.tier) or 1
 					})
 				end
 			end
@@ -8580,7 +9777,8 @@ function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elem
 								name = (meta and meta.power) or "Refluxo de Mana",
 								info = "+" .. gain .. " Mana",
 								dur = icd,
-								cat = "util"
+								cat = "util",
+								tier = (meta and meta.tier) or 1
 							})
 							break
 						end
@@ -8610,7 +9808,8 @@ function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elem
 							name = (meta and meta.power) or "Refluxo de Mana",
 							info = "+" .. gain .. " Mana",
 							dur = icd,
-							cat = "util"
+							cat = "util",
+							tier = (meta and meta.tier) or 1
 						})
 					end
 				end
@@ -8653,7 +9852,7 @@ local function hasRequiredCondition(target, req)
 	elseif req == "poison" then return target:hasCondition(CONDITION_POISON)
 	elseif req == "curse" then return target:hasCondition(CONDITION_CURSED)
 	elseif req == "slow" then return target:hasCondition(CONDITION_PARALYZE)
-	elseif req == "crystal" or req == "entropy" or req == "spores" or req == "seraph" or req == "scald" then
+	elseif req == "crystal" or req == "entropy" or req == "spores" or req == "seraph" or req == "scald" or req == "volt" then
 		local mk = SuperPromotions.activeMarks[target:getId()]
 		return mk ~= nil and mk.kind == req and (mk.untilTs or 0) >= os.time()
 	end
@@ -8971,7 +10170,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								end
 								firedExploit = true
 								local meta = getMechMeta(stats, m)
-								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Explorar Condição", info = "+" .. bonus .. " Dano", dur = m.icdMs or 1800, cat = "off" })
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Explorar Condição", info = "+" .. bonus .. " Dano", dur = m.icdMs or 1800, cat = "off", tier = (meta and meta.tier) or 1 })
 							end
 						elseif m.kind == "echo_strike" and not firedEcho then
 							local cdKey = "echo:" .. (m.id or tostring(i))
@@ -8985,7 +10184,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									addEvent(triggerEchoStrike, m.delayMs or 160, aid, target:getId(), echoDmg, m.dmgType or typePrimary, m.effect or CONST_ME_HITAREA, m.distEffect)
 									firedEcho = true
 									local meta = getMechMeta(stats, m)
-									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Golpe Eco", info = echoDmg .. " Dano", dur = icd, cat = "off" })
+									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Golpe Eco", info = echoDmg .. " Dano", dur = icd, cat = "off", tier = (meta and meta.tier) or 1 })
 								end
 							end
 						elseif m.kind == "charge" and m.trigger == "hit" then
@@ -9001,7 +10200,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								addEvent(triggerMonsterSplash, 1, aid, target:getId(), target:getPosition(), m.radius or 2, m.maxTargets or 2, rDmg, m.dmgType or typePrimary, m.effect or CONST_ME_HITAREA, m.distEffect)
 								firedRicochet = true
 								local meta = getMechMeta(stats, m)
-								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Ricochete", info = rDmg .. " Dano", dur = icd, cat = "off" })
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Ricochete", info = rDmg .. " Dano", dur = icd, cat = "off", tier = (meta and meta.tier) or 1 })
 							end
 						elseif m.kind == "cleave_splash" and not firedCleave then
 							local cdKey = "cleave:" .. (m.id or tostring(i))
@@ -9012,7 +10211,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								addEvent(triggerMonsterSplash, 1, aid, target:getId(), target:getPosition(), m.radius or 1, m.maxTargets or 3, cDmg, m.dmgType or typePrimary, m.effect or CONST_ME_GROUNDSHAKER)
 								firedCleave = true
 								local meta = getMechMeta(stats, m)
-								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Corte Amplo", info = cDmg .. " Dano", dur = icd, cat = "off" })
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Corte Amplo", info = cDmg .. " Dano", dur = icd, cat = "off", tier = (meta and meta.tier) or 1 })
 							end
 						elseif m.kind == "barrier" and m.trigger == "on_attack" and not firedAtkBarrier then
 							local cdKey = "barrier:" .. (m.id or "atk")
@@ -9035,7 +10234,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									attState.cds[cdKey] = nowMs + icd
 									firedPulse = true
 									local meta = getMechMeta(stats, m)
-									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Pulso Vital", info = "Cura Aliada", dur = icd, cat = "heal" })
+									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Pulso Vital", info = "Cura Aliada", dur = icd, cat = "heal", tier = (meta and meta.tier) or 1 })
 								end
 							end
 						elseif m.kind == "elemental_mark" then
@@ -9052,7 +10251,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									target:getPosition():sendMagicEffect(m.effect)
 								end
 								local meta = getMechMeta(stats, m)
-								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Marca Elemental", info = string.format("+%d%% %s", m.bonusPct or 8, tostring(m.markKind or "")), dur = durSec * 1000, cat = "off" })
+								sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Marca Elemental", info = string.format("+%d%% %s", m.bonusPct or 8, tostring(m.markKind or "")), dur = durSec * 1000, cat = "off", tier = (meta and meta.tier) or 1 })
 							end
 						elseif m.kind == "vital_leech_proc" and m.trigger == "hit" then
 							local cdKey = "vital:" .. (m.id or tostring(i))
@@ -9074,7 +10273,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									end
 									if m.effect then attacker:getPosition():sendMagicEffect(m.effect) end
 									local meta = getMechMeta(stats, m)
-									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Sifão Vital", info = table.concat(infoParts, " "), dur = icd, cat = "heal" })
+									sendAffinityHudBuff(attacker, { k = cdKey, name = (meta and meta.power) or "Sifão Vital", info = table.concat(infoParts, " "), dur = icd, cat = "heal", tier = (meta and meta.tier) or 1 })
 								end
 							end
 						end
@@ -9114,7 +10313,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 										local hMs = m.hasteMs or 7500
 										applyTempHaste(target, m.hasteSpeed, hMs)
 										emittedDodge = true
-										sendAffinityHudBuff(target, { k = "dodge_haste", name = (meta and meta.power) or "Reflexo de Esquiva", info = "+" .. m.hasteSpeed .. " Vel.", dur = hMs, cat = "def" })
+										sendAffinityHudBuff(target, { k = "dodge_haste", name = (meta and meta.power) or "Reflexo de Esquiva", info = "+" .. m.hasteSpeed .. " Vel.", dur = hMs, cat = "def", tier = (meta and meta.tier) or 1 })
 									end
 									if m.manaGainPct and m.manaGainPct > 0 then
 										target:addMana(math.max(20, math.floor(target:getMaxMana() * (m.manaGainPct / 100))))
@@ -9133,7 +10332,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									end
 									if not emittedDodge then
 										emittedDodge = true
-										sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Contra-Esquiva", info = "Ativada", dur = icd, cat = "def" })
+										sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Contra-Esquiva", info = "Ativada", dur = icd, cat = "def", tier = (meta and meta.tier) or 1 })
 									end
 								end
 							elseif m.kind == "barrier" and m.trigger == "on_dodge" then
@@ -9344,7 +10543,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									grantBarrier(target, math.floor(maxHp * ((m.barrierPct or 12) / 100)), 4500)
 									target:getPosition():sendMagicEffect(m.effect or CONST_ME_HOLYAREA)
 									local meta = getMechMeta(stats, m)
-									sendAffinityHudBuff(target, { k = "last_stand", name = (meta and meta.power) or "Último Recurso", info = string.format("-%d%% Dano (Recarga)", m.hitMitigatePct or 35), dur = icd, cat = "def" })
+									sendAffinityHudBuff(target, { k = "last_stand", name = (meta and meta.power) or "Último Recurso", info = string.format("-%d%% Dano (Recarga)", m.hitMitigatePct or 35), dur = icd, cat = "def", tier = (meta and meta.tier) or 1 })
 								end
 							end
 						elseif m.kind == "mana_shield_absorb" and not firedMsAbsorb and target:hasCondition(CONDITION_MANASHIELD) and target:getMana() > 0 then
@@ -9369,7 +10568,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 								if m.effect then target:getPosition():sendMagicEffect(m.effect) end
 								firedMsAbsorb = true
 								local meta = getMechMeta(stats, m)
-								sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Égide Arcana", info = infoTxt, dur = icd, cat = "def" })
+								sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Égide Arcana", info = infoTxt, dur = icd, cat = "def", tier = (meta and meta.tier) or 1 })
 							end
 						elseif m.kind == "barrier" and m.trigger == "on_hurt" and not firedDefBarrier then
 							local cdKey = "barrier:" .. (m.id or "hurt")
@@ -9399,7 +10598,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 									end
 									firedCounter = true
 									local meta = getMechMeta(stats, m)
-									sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Contra-Ataque", info = scDmg .. " Dano", dur = icd, cat = "def" })
+									sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Contra-Ataque", info = scDmg .. " Dano", dur = icd, cat = "def", tier = (meta and meta.tier) or 1 })
 								end
 							end
 						elseif m.kind == "charge" and m.trigger == "hurt" then
@@ -9422,7 +10621,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 										infoParts[#infoParts + 1] = "+" .. mAmt .. " MP"
 									end
 									local meta = getMechMeta(stats, m)
-									sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Sifão Vital", info = table.concat(infoParts, " "), dur = icd, cat = "heal" })
+									sendAffinityHudBuff(target, { k = cdKey, name = (meta and meta.power) or "Sifão Vital", info = table.concat(infoParts, " "), dur = icd, cat = "heal", tier = (meta and meta.tier) or 1 })
 								end
 							end
 						end
@@ -9494,6 +10693,9 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 		return nil
 	end
 
+	local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
+	local tierLabel = (itemTier == 2) and "Despertar Primordial" or "Despertar Inicial"
+
 	local compatNames = {}
 	local displayOrder = { 11, 12, 19, 13, 14, 15, 16, 17, 18 }
 	for i = 1, #displayOrder do
@@ -9505,20 +10707,36 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	local compatStr = formatAffinityClassList(compatNames)
 
 	if not SuperPromotions.isSuperPromoted(viewer) then
+		if itemTier == 2 then
+			if compatStr ~= "" then
+				return string.format(
+					"\n[Potencial Adormecido (%s)]: Esta relíquia 300+ guarda uma essência primordial compatível com %s. Requer Super Classe, Nível 800+ e a jornada do Despertar Primordial.",
+					tierLabel, compatStr
+				)
+			end
+			return "\n[Potencial Adormecido (Despertar Primordial)]: Requer Super Classe, Nível 800+ e concluir o Despertar Primordial."
+		end
 		if compatStr ~= "" then
 			return string.format(
-				"\n[Potencial Adormecido]: Esta peça guarda uma essência oculta na forja que apenas a maestria de %s consegue extrair.",
-				compatStr
+				"\n[Potencial Adormecido (%s)]: Esta peça guarda uma essência oculta na forja que apenas a maestria de %s consegue extrair.",
+				tierLabel, compatStr
 			)
 		end
-		return "\n[Potencial Adormecido]: Esta peça guarda um poder oculto acessível apenas pela maestria de uma Super Classe."
+		return "\n[Potencial Adormecido (Despertar Inicial)]: Esta peça guarda um poder oculto acessível apenas pela maestria de uma Super Classe."
 	end
 
 	local vocId = viewer:getVocation():getId()
 	local aff = entry[vocId]
 	if aff then
-		SuperPromotions.recordAffinityDiscovery(viewer, canonicalId, vocId, aff.power)
 		local classInfo = SuperPromotions.CLASSES[vocId]
+		if itemTier == 2 and not SuperPromotions.hasTier2Unlocked(viewer) then
+			return string.format(
+				"\n[Potencial Oculto Adormecido (Despertar Primordial - %s)]: Compatível com sua Super Classe, mas sua essência primordial (Tier 2) permanece selada e requer Nível %d+ e o Despertar Primordial (fale {primordial} com Archon Aurelius em Thais).",
+				classInfo.name, SuperPromotions.config.tier2RequiredLevel or 800
+			)
+		end
+
+		SuperPromotions.recordAffinityDiscovery(viewer, canonicalId, vocId, aff.power)
 		local wearNote = ""
 		local wearSpec = SuperPromotions.TEMPORARY_WEAR_ITEMS[item:getId()] or SuperPromotions.TEMPORARY_WEAR_ITEMS[canonicalId]
 		if wearSpec then
@@ -9530,16 +10748,16 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 				wearNote = string.format("\n[Cargas Preservadas]: %d%% de chance de poupar carga nesta Super Classe.", wearSpec.savePct or 0)
 			end
 		end
-		return string.format("\n[Poder Oculto Extraído - %s]: %s\nDespertado pela maestria da sua Super Classe: %s%s", classInfo.name, aff.power, aff.desc, wearNote)
+		return string.format("\n[Poder Oculto Extraído (Tier %d - %s)]: %s\nDespertado pela maestria da sua Super Classe: %s%s", itemTier, classInfo.name, aff.power, aff.desc, wearNote)
 	end
 
 	if compatStr ~= "" then
 		return string.format(
-			"\n[Potencial Adormecido]: Este item sela uma essência oculta que apenas %s consegue extrair.",
-			compatStr
+			"\n[Potencial Adormecido (%s)]: Este item sela uma essência oculta que apenas %s consegue extrair.",
+			tierLabel, compatStr
 		)
 	end
-	return "\n[Potencial Adormecido]: Este item sela um potencial oculto destinado a outra Super Classe."
+	return string.format("\n[Potencial Adormecido (%s)]: Este item sela um potencial oculto destinado a outra Super Classe.", tierLabel)
 end
 
 local RESET_STORAGE_KEYS = {
@@ -9548,6 +10766,8 @@ local RESET_STORAGE_KEYS = {
 	650017, 650018, 650019, 650020, 650021, 650022,
 	650023, 650024, 650025, 650026, 650027, 650028,
 	650029, 650030, 650031, 650032, 650033,
+	650040, 650041, 650042, 650043, 650044, 650045,
+	650046, 650047, 650048, 650049, 650050,
 	55001, 55002, 55003, 55004, 55005, 55006, 55007, 55008, 55009
 }
 
@@ -9560,9 +10780,12 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 	if target and target:isPlayer() then
 		local guid = target:getGuid()
 		local st = SuperPromotions.config.storages
-		local wasInArena = (target:getStorageValue(st.inArena) == 1) or isPositionInArenaRegion(target:getPosition())
+		local wasInArena = (target:getStorageValue(st.inArena) == 1) or isPositionInArenaRegion(target:getPosition()) or (target:getStorageValue(st.tier2InArena) == 1) or (SuperPromotions.isPositionInTier2ArenaRegion and SuperPromotions.isPositionInTier2ArenaRegion(target:getPosition()))
 
 		releaseArenasOwnedBy(guid)
+		if SuperPromotions.releaseTier2ArenasOwnedBy then
+			SuperPromotions.releaseTier2ArenasOwnedBy(guid)
+		end
 		if wasInArena then
 			local tPos = getSafeTemplePos(target)
 			target:teleportTo(tPos)
@@ -9575,6 +10798,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 		if target.removeAchievement then
 			target:removeAchievement("Ascension Challenger")
 			target:removeAchievement("Ascended Sovereign")
+			target:removeAchievement("Primordial Awakener")
 		end
 
 		local oldVocId = target:getVocation():getId()
@@ -9645,7 +10869,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 	if px >= 28050 and py >= 28050 and pz == 7 then
 		db.query(string.format("UPDATE `players` SET `posx` = 0, `posy` = 0, `posz` = 0 WHERE `id` = %d;", guid))
 	end
-	db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` BETWEEN 650000 AND 650019;", guid))
+	db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` BETWEEN 650000 AND 650050;", guid))
 	print(string.format("[SuperPromotions] Reset administrativo aplicado via DB em '%s' (GUID %d) por '%s'.", targetName, guid, tostring(requestedBy or "Admin")))
 	return true
 end

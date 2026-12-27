@@ -1134,7 +1134,7 @@ $main_content .= '
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
 				<h2>Super Promoções &mdash; Os Nove Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação — desbloqueando <b>53 novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e a <b>maestria de extrair o potencial adormecido em equipamentos clássicos</b> (617 ressonâncias únicas em 377 relíquias alinhadas ao novo kit puro de cada Super Classe).</p>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação (ou 1 entre 3 para Master Sorcerer) — desbloqueando <b>novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e o <b>Sistema de Poderes Ocultos em 2 Tiers</b>: <b>Tier 1 (&lt; Lv. 300)</b> automático na ascensão (360 peças / 584 ressonâncias) e <b>Tier 2 (Lv. 300+)</b> para sets endgame no <b>Nível 800+</b> via Quest Primordial (74 peças / 169 ressonâncias).</p>
 			</div>
 			<div class="sp-hero-strip" aria-label="Prévia das 9 Super Classes">';
 
@@ -1159,6 +1159,7 @@ $main_content .= '
 			<span class="sp-badge">4 Poções Exclusivas (400+)</span>
 			<span class="sp-badge">9 Outfits &amp; 9 Auras Únicas</span>
 			<span class="sp-badge">4 Arenas Instanciadas</span>
+			<span class="sp-badge sp-badge--gold">Despertar Primordial (Lv. 800+)</span>
 			<span class="sp-badge">Escolha Irreversível</span>
 			<span class="sp-badge">' . (int)$totalAscended . ' Jogadores Ascendidos</span>
 		</div>
@@ -1169,6 +1170,7 @@ $main_content .= '
 		<button type="button" class="sp-tab-btn" data-sp-main="journey">2. Jornada &amp; Arenas</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="npc">3. Local do NPC (Thais)</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="affinity">4. Afinidade Oculta</button>
+		<button type="button" class="sp-tab-btn" data-sp-main="tier2">5. Despertar Primordial (Lv. 800+)</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="all">Ver Tudo</button>
 	</div>
 
@@ -1181,7 +1183,7 @@ $main_content .= '
 			</div>
 			<div class="sp-card-body">
 				<div class="sp-lore-intro">
-					<b>Maestria de Extração das Super Classes:</b> Além do arsenal de magias e passivas, cada caminho de Ascensão desperta a capacidade única de ressoar com <b>equipamentos clássicos compatíveis</b> (abaixo do patamar de nível 400) e <b>extrair o potencial adormecido em sua forja</b> &mdash; um poder inacessível às vocações tradicionais.
+					<b>Maestria de Extração (Tier 1 &amp; Tier 2):</b> Além do arsenal de magias e passivas, toda Super Classe desperta automaticamente as 360 peças clássicas do <b>Tier 1 (&lt; Nível 300)</b> e, ao alcançar o <b>Nível 800+</b> e concluir a jornada do <b>Despertar Primordial</b>, desperta também as <b>74 relíquias 300+ do Tier 2</b> (<i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i>).
 				</div>
 				<div class="sp-lin-bar">
 					<div class="sp-lin-tabs" role="tablist" aria-label="Filtrar por vocação base">';
@@ -1372,6 +1374,13 @@ $main_content .= '
 						<p>A janela gráfica exibida in-game ao dizer <span class="sp-code-pill">choose</span> mostra os retratos, descrições, substituições e poderes de todas as opções da sua vocação. Após confirmar, a troca é <b>permanente</b>.</p>
 					</div>
 				</div>
+
+				<div style="margin-top:12px; background:#e9f7ef; border:1px solid #198754; border-left:4px solid #14532d; border-radius:6px; padding:10px 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+					<div style="flex:1 1 360px; font-size:11.5px; color:#0f5132;">
+						<b>Já é Super Classe e alcançou o Nível 800+?</b> Cumpra o ritual do <b>Despertar Primordial</b> para despertar o potencial adormecido nas relíquias endgame (classificação técnica Tier 2, Lv. 300+: <i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i>).
+					</div>
+					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'tier2\'); document.getElementById(\'tier2-quest\').scrollIntoView({behavior:\'smooth\', block:\'start\'});">Tutorial: Despertar Primordial (Lv. 800+) &rarr;</button>
+				</div>
 			</div>
 		</div>
 	</div>
@@ -1448,7 +1457,7 @@ $main_content .= '
 		<div class="sp-card">
 			<div class="sp-card-header">Maestria da Ascensão &mdash; Extração de Poderes Ocultos Adormecidos</div>
 			<div class="sp-card-body">
-				<p style="margin-top:0;"><b>O Poder Oculto não é um bônus aleatório do item — ele nasce da maestria da sua Super Classe.</b> Diversas armas e relíquias clássicas (forjadas abaixo do patamar de nível 400) guardam uma essência adormecida em sua têmpera. Vocações tradicionais aproveitam apenas sua força física ou mágica superficial; ao transcender, você desenvolve a ressonância necessária para <b>despertar e extrair</b> esse potencial oculto.</p>
+				<p style="margin-top:0;"><b>O Poder Oculto se manifesta em dois patamares técnicos (Tier 1 e Tier 2).</b> No <b>Despertar Inicial (Tier 1)</b>, referente a 360 relíquias abaixo do Nível 300, basta ascender para uma Super Classe. Já as 74 relíquias de Nível 300+ (<b>Tier 2</b>: <i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i>) exigem concluir a jornada do <b>Despertar Primordial</b> (Nível 800+ falando <span class="sp-code-pill">{primordial}</span> com Archon Aurelius em Thais).</p>
 
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
@@ -1456,8 +1465,8 @@ $main_content .= '
 						<p>Classes comuns enxergam no <b>Look</b> apenas a indicação de que o equipamento sela um potencial adormecido. Somente uma Super Classe compatível consegue extrair sua força real e revelar os selos <span class="sp-code-pill">[Poder Oculto Extraído]</span>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Habilidade Única por Linhagem</h4>
-						<p>Cada uma das 9 Super Classes extrai efeitos moldados à sua identidade — atributos, críticos, drenagens, amplificação elemental, execução, cura ou reflexão — enquanto artefatos primordiais de <b>nível 400+</b> (<i>Soul</i>, <i>Primal</i> e <i>Sanguine</i>) já manifestam toda a potência na superfície.</p>
+						<h4>Tier 1 vs. Tier 2 (Nível 800+)</h4>
+						<p>Cada uma das 9 Super Classes extrai efeitos equilibrados à sua identidade — atributos, críticos, drenagens, amplificação elemental, execução, cura ou sinergias táticas. No Tier 2 (300+), os bônus respeitam os tetos do servidor para valorizar estratégia sem quebrar o PvE ou PvP.</p>
 					</div>
 					<div class="sp-feature-box">
 						<h4>Ressonância Distinta por Classe</h4>
@@ -1487,8 +1496,204 @@ $main_content .= '
 					<p style="margin:0; font-size:11px; color:#5a2800;"><b>Dica In-Game:</b> Digite <span class="sp-code-pill">!hotbar</span> para limpar completamente a action bar e preencher automaticamente com as poções e magias desbloqueadas para o seu level e Super Classe.</p>
 				</div>
 
-				<div style="text-align:center; margin-top:12px;">
-					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Ver Catálogo de Itens &amp; Classes Compatíveis (Sem Spoilers) &rarr;</a>
+				<div style="text-align:center; margin-top:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'tier2\'); document.getElementById(\'tier2-quest\').scrollIntoView({behavior:\'smooth\', block:\'start\'});">Tutorial: Despertar Primordial (Lv. 800+) &rarr;</button>
+					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Ver Catálogo de Itens &amp; Classes Compatíveis &rarr;</a>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- ABA 5: TUTORIAL COMPLETO DO DESPERTAR PRIMORDIAL (LEVEL 800+) -->
+	<div id="tier2-quest" class="sp-section" data-sp-section="tier2">
+		<div class="sp-card">
+			<div class="sp-card-header">
+				<span>Quest do Despertar Primordial &mdash; Level 800+</span>
+				<span style="font-size:11px; color:#bbf7d0; font-weight:normal;">Desbloqueia os Poderes Ocultos Tier 2 (relíquias Lv. 300–600)</span>
+			</div>
+			<div class="sp-card-body">
+				<div class="sp-lore-intro" style="border-left-color:#14532d; background:#edf7f1; color:#0f5132;">
+					<b>Crônica &amp; Pré-requisitos:</b> O poder bruto das armas antigas de <b>Nível 300+</b> (classificação técnica <b>Tier 2</b>) carrega uma ressonância primordial intensa demais para iniciantes da Ascensão. Para suportá-la, sua <b>Super Classe (`11–19`)</b> precisa alcançar o <b>Nível 800+</b> e cumprir o ritual do <b>Despertar Primordial</b> junto a <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>). Antes disso, essas relíquias mantêm seu potencial oculto adormecido.
+				</div>
+
+				<div class="sp-steps-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+					<div class="sp-step-box">
+						<div class="sp-step-sprite"><img src="./images/super_promotions/archon_aurelius.png" width="32" height="32" alt="Archon Aurelius" title="Archon Aurelius"></div>
+						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 1</span>
+						<h4>Inicie no Nível 800+</h4>
+						<p>Já em sua Super Classe e com <b>Nível 800+</b>, suba até a sacada segura (PZ) de <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">primordial</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
+					</div>
+					<div class="sp-step-box">
+						<div class="sp-step-sprite"><img src="./images/items/37037.gif" width="32" height="32" alt="Caçada Lv. 300+" title="Sintonização Primordial"></div>
+						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 2</span>
+						<h4>Sintonização (30 Abates 300+)</h4>
+						<p>Abata <b>30 criaturas</b> em zonas de caça Lv. 300+ (<i>Falcons, Cobras, Nagas/Marapur, Soul War, Gnomprona/Primal ou Rotten Blood</i>). Acompanhe o progresso <code>|0/30|</code> direto no seu <b>Quest Log</b>.</p>
+					</div>
+					<div class="sp-step-box">
+						<div class="sp-step-sprite"><img src="./images/items/9941.gif" width="32" height="32" alt="Catalisador Primordial" title="Catalisador Primordial (Soulbound)"></div>
+						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 3</span>
+						<h4>Catalisador &amp; Santuário Solo</h4>
+						<p>Volte ao NPC e diga <span class="sp-code-pill">primordial</span> ou <span class="sp-code-pill">catalyst</span> para receber o <b>Catalisador Primordial</b>. Use-o <b>sem PZ Lock</b> para entrar na arena solo contra o <b>Eco Primordial</b> da sua linhagem (até 7 minutos)!</p>
+					</div>
+					<div class="sp-step-box">
+						<div class="sp-step-sprite"><img src="./images/items/21401.gif" width="32" height="32" alt="Núcleo Primordial Desperto" title="Núcleo Primordial Desperto (Soulbound)"></div>
+						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 4</span>
+						<h4>Núcleo &amp; Despertar Definitivo</h4>
+						<p>Vencendo o chefe, você conquista o <b>Núcleo Primordial Desperto</b>. Fale <span class="sp-code-pill">primordial</span> com Archon Aurelius (ou use o Núcleo perto dele) para ganhar a conquista <i>Primordial Awakener</i> e despertar os sets 300+ na hora!</p>
+					</div>
+				</div>
+
+				<h4 style="margin: 12px 0 6px 0; color:#3b2514;">Guia Visual da Quest &mdash; NPC, Rota, Santuário &amp; Ritual</h4>
+				<div class="sp-loc-grid" style="grid-template-columns: repeat(2, 1fr);">
+					<div class="sp-loc-card">
+						<div class="sp-loc-title">
+							<span>1. Juramento Primordial em Archon Aurelius</span>
+							<span class="sp-loc-badge">Thais z=6 (PZ)</span>
+						</div>
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius em Thais (32342, 32269, 6) — Fale {primordial} ou {despertar} com Nível 800+ e Super Classe" onclick="spOpenPhotoBox(this)">
+							<img src="./images/super_promotions/archon_aurelius.png" alt="Archon Aurelius orientando o Despertar Primordial">
+							<span class="sp-photo-hint">Ampliar</span>
+						</div>
+						<div style="font-size:11.5px;">
+							Archon Aurelius é o mesmo guardião da sua Ascensão, na sacada sul protegida de Thais. Use os botões abaixo para copiar as falas exatas do ritual:
+							<div class="sp-kw-row">
+								<button type="button" class="sp-copy-btn" data-copy="hi">Copiar: hi</button>
+								<button type="button" class="sp-copy-btn" data-copy="primordial">primordial</button>
+								<button type="button" class="sp-copy-btn" data-copy="despertar">despertar</button>
+								<button type="button" class="sp-copy-btn" data-copy="yes">yes</button>
+								<button type="button" class="sp-copy-btn" data-copy="catalyst">catalyst</button>
+								<button type="button" class="sp-copy-btn" data-copy="affinities">affinities</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="sp-loc-card">
+						<div class="sp-loc-title">
+							<span>2. Como Chegar a partir do Templo de Thais</span>
+							<span class="sp-loc-badge">32342, 32269, 6</span>
+						</div>
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_minimap.png" data-sp-pixel="1" data-sp-cap="Rota do Templo de Thais até a escada z=7 -> terraço PZ z=6 (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
+							<img src="./images/super_promotions/archon_minimap.png" alt="Mini-mapa da rota até Archon Aurelius para o Despertar Primordial">
+							<span class="sp-photo-hint">Ampliar</span>
+						</div>
+						<div style="font-size:11.5px;">
+							Saia pela porta norte do Templo, siga a oeste até a viela ao sul rumo ao Correio, entre pelo arco no térreo (<code>z=7</code>), suba a escada (<code>32344, 32265, 7</code>) e saia para a sacada oeste (<code>z=6</code>).
+							<div style="margin-top:6px;">
+								<button type="button" class="sp-copy-btn" data-sp-full="./images/super_promotions/archon_local.png" data-sp-pixel="1" data-sp-cap="Entrada térrea z=7, escada +1 e terraço de Archon Aurelius (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">Ver foto do prédio e escada &rarr;</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="sp-loc-card">
+						<div class="sp-loc-title">
+							<span>3. Santuário Primordial Solo &amp; Fase 2 (50% HP)</span>
+							<span class="sp-loc-badge">Instância 7 min</span>
+						</div>
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/tier2_sanctuary_duel.jpg" data-sp-pixel="0" data-sp-cap="Santuário Primordial Instanciado: duelo solo contra o Eco Primordial (Fase 2 invoca 2 Ressonâncias aos 50% HP)" onclick="spOpenPhotoBox(this)">
+							<img src="./images/super_promotions/tier2_sanctuary_duel.jpg" style="image-rendering:auto; object-fit:cover;" alt="Duelo solo contra Eco Primordial no Santuário Primordial (Fase 2)">
+							<span class="sp-photo-hint">Ampliar</span>
+						</div>
+						<div style="font-size:11.5px;">
+							Ao clicar no <b>Catalisador Primordial</b> (<code>id=9941</code>) sem PZ Lock, você entra sozinho em um dos 100 santuários privados. Cuidado: quando a vida do chefe cai para <b>50% ou menos</b>, ele entra em sobrecarga (<b>Fase 2</b>) e invoca <b>2 Primordial Resonance</b> ao redor do centro!
+						</div>
+					</div>
+
+					<div class="sp-loc-card">
+						<div class="sp-loc-title">
+							<span>4. Ritual do Núcleo &amp; Sets 300+ Despertos</span>
+							<span class="sp-loc-badge">74 Itens Tier 2</span>
+						</div>
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/tier2_primordial_awakening.jpg" data-sp-pixel="0" data-sp-cap="Consagração do Núcleo Primordial com Archon Aurelius despertando relíquias Falcon, Soul War, Primal e Sanguine" onclick="spOpenPhotoBox(this)">
+							<img src="./images/super_promotions/tier2_primordial_awakening.jpg" style="image-rendering:auto; object-fit:cover;" alt="Ritual do Despertar Primordial ativando itens Level 300+">
+							<span class="sp-photo-hint">Ampliar</span>
+						</div>
+						<div style="font-size:11.5px;">
+							Concluindo o ritual com o <b>Núcleo Primordial Desperto</b>, todos os sets Lv. 300–600 equipáveis compatíveis (<i>Tier 2</i>) são ativados automaticamente e destacados em esmeralda na janela <b>Poderes Ocultos</b> (v1.3.5):
+							<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px;">
+								<span title="Falcon Plate (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/32419.gif" width="24" height="24" alt="Falcon"></span>
+								<span title="Eldritch Folio (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/37412.gif" width="24" height="24" alt="Eldritch"></span>
+								<span title="Naga Sword (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/38312.gif" width="24" height="24" alt="Naga"></span>
+								<span title="Soulshredder (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/37037.gif" width="24" height="24" alt="Soul War"></span>
+								<span title="Spiritthorn Armor (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/38601.gif" width="24" height="24" alt="Primal"></span>
+								<span title="Grand Sanguine Coil (Lv. 600)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/39164.gif" width="24" height="24" alt="Sanguine"></span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<h4 style="margin: 14px 0 4px 0; color:#3b2514;">Guardiões &amp; Santuários do Despertar Primordial (Provação Solo)</h4>
+				<p style="margin:0 0 6px 0; font-size:11.5px; color:#4f3620;">O santuário se adapta automaticamente à sua linhagem de Super Classe, garantindo fraquezas justas para todos os caminhos elementais:</p>
+				<table class="sp-table">
+					<thead>
+						<tr>
+							<th width="20%">Linhagem</th>
+							<th width="24%">Santuário Instanciado</th>
+							<th width="22%">Chefe (Boss)</th>
+							<th width="10%">HP</th>
+							<th>Elementos &amp; Dinâmica (Fase 2 aos 50% HP)</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><b>Super Sorcerer</b><br><span style="font-size:10px; color:#5f4d41;">Inferno, Void &amp; Tempest</span></td>
+							<td>Santuário Primordial da Forja Arcana</td>
+							<td><b>Eco Primordial de Pyre</b></td>
+							<td><b>68.000</b></td>
+							<td>Ataca com Fire, Energy e Death (-5% Fire / Energy / Death). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+						</tr>
+						<tr>
+							<td><b>Super Druid</b><br><span style="font-size:10px; color:#5f4d41;">Terra &amp; Frost</span></td>
+							<td>Santuário Primordial do Ciclo Eterno</td>
+							<td><b>Eco Primordial de Sylvan</b></td>
+							<td><b>68.000</b></td>
+							<td>Ondas de Ice, Earth e golpes Death (-5% Ice / Earth). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+						</tr>
+						<tr>
+							<td><b>Super Paladin</b><br><span style="font-size:10px; color:#5f4d41;">Holy &amp; Iron</span></td>
+							<td>Santuário Primordial da Vigília Astral</td>
+							<td><b>Eco Primordial de Valkor</b></td>
+							<td><b>74.000</b></td>
+							<td>Disparos híbridos Physical, Holy e Energy (-5% Physical / Holy). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+						</tr>
+						<tr>
+							<td><b>Super Knight</b><br><span style="font-size:10px; color:#5f4d41;">Blood &amp; Templar</span></td>
+							<td>Santuário Primordial do Bastião de Sangue</td>
+							<td><b>Eco Primordial de Ferron</b></td>
+							<td><b>82.000</b></td>
+							<td>Golpes corpo a corpo pesados + Groundshaker + Fogo (-8% Physical, -5% Fire/Ice/Energy/Earth). Pilares abertos nas diagonais.</td>
+						</tr>
+					</tbody>
+				</table>
+
+				<div style="margin-top:12px; background:#fbf2e3; border:1px solid #c3a47c; border-radius:6px; padding:10px 12px;">
+					<h4 style="margin:0 0 6px 0; color:#3b2514;">Onde Caçar os 30 Abates da Etapa 1 (Sintonização Primordial)</h4>
+					<p style="margin:0 0 6px 0; font-size:11.5px; color:#4f3620;">Contam para os <b>30 abates</b> todas as principais criaturas de áreas endgame Lv. 300+ do mapa:</p>
+					<ul style="margin:0; padding-left:18px; font-size:11.5px; color:#4f3620; line-height:1.5;">
+						<li><b>Falcon &amp; Cobra Bastion / Marapur:</b> <i>Falcon Knight, Falcon Paladin, Cobra Assassin/Scout/Vizier, Naga Archer/Warrior, Makara, Foam Stalker</i>.</li>
+						<li><b>Soul War:</b> <i>Cloak of Terror, Vibrant/Capricious/Infernal/Mould/Distorted Phantom, Courage Leech, Bony Sea Devil, Turbulent Elemental, Brachiodemon, Infernal Demon, Branchy Crawler, Rotten Golem, Many Faces, Mirror Image</i>.</li>
+						<li><b>Gnomprona (Primal):</b> <i>Emerald Tortoise, Gore Horn, Gorerilla, Headpecker, Hulking Prehemoth, Mantosaurus, Mercurial Menace, Nighthunter, Noxious Ripptor, Sabretooth, Shrieking Cry-Stal, Stalking Stalk, Sulphider, Sulphur Spouter, Undertaker</i>.</li>
+						<li><b>Rotten Blood:</b> <i>Darklight Construct/Emitter/Matter/Source/Striker, Bloated/Rotten Man-Maggot, Oozing/Sopping Carcass/Corpus, Walking/Wandering Pillar, Meandering Mushroom, Mycobiontic Beetle, Converter</i>.</li>
+					</ul>
+				</div>
+
+				<div class="sp-tips-grid">
+					<div class="sp-feature-box">
+						<h4>Regras da Provação &amp; Anti-Exploit</h4>
+						<p>Você tem <b>7 minutos (420s)</b> no duelo e recarga de <b>60s</b> no Catalisador. Morrer ou desconectar limpa a instância como derrota — basta pedir outro Catalisador a Archon Aurelius sem refazer os 30 abates. Catalisador e Núcleo são <b>100% Soulbound</b>.</p>
+					</div>
+					<div class="sp-feature-box">
+						<h4>Visualização no Look &amp; HUD v1.3.5</h4>
+						<p>Antes do Despertar Primordial, dar <b>Look</b> em itens 300+ (<i>Tier 2</i>) exibe <span class="sp-code-pill">[Potencial Oculto Adormecido (Despertar Primordial)]</span>. Após concluir o ritual, o painel <b>Poderes Ocultos</b> in-game exibe <b>Despertar Primordial: ATIVO</b> com filtros <span class="sp-code-pill">Todos | Tier 1 | Tier 2</span>.</p>
+					</div>
+					<div class="sp-feature-box">
+						<h4>Equilíbrio em PvE &amp; PvP</h4>
+						<p>Mesmo após despertar os <b>74 equipamentos 300+</b>, todos os bônus passam pelos tetos combinados do servidor (mitigação, esquiva, crítico, leech e reflexão), cooldowns internos e redução de 50% nos danos adicionais de PvP.</p>
+					</div>
+				</div>
+
+				<div style="text-align:center; margin-top:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Abrir Codex Tier 1 &amp; Tier 2 (74 Itens 300+) &rarr;</a>
+					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'journey\'); window.scrollTo({top:0, behavior:\'smooth\'});">Precisa da Super Classe antes? Ver Jornada Lv. 400+ &rarr;</button>
 				</div>
 			</div>
 		</div>
@@ -1608,8 +1813,14 @@ function spCloseLightbox() {
 	}
 	if (window.location.hash) {
 		var h = window.location.hash.replace("#", "");
-		if (h === "journey" || h === "npc" || h === "affinity" || h === "all" || h === "classes") {
+		if (h === "journey" || h === "npc" || h === "affinity" || h === "tier2" || h === "all" || h === "classes") {
 			spActivateMainTab(h);
+		} else if (h === "tier2-quest") {
+			spActivateMainTab("tier2");
+			var t2El = document.getElementById("tier2-quest");
+			if (t2El && t2El.scrollIntoView) {
+				setTimeout(function() { t2El.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+			}
 		} else if (h.indexOf("class-") === 0) {
 			var cid = parseInt(h.replace("class-", ""), 10);
 			var linMap = {11:"sorcerer",12:"sorcerer",19:"sorcerer",13:"druid",14:"druid",15:"paladin",16:"paladin",17:"knight",18:"knight"};

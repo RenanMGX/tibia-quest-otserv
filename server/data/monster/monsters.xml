@@ -1160,6 +1160,12 @@
 	<monster name="Ascension Duelist Valkorath" file="customs/ascension_valkorath.xml" />
 	<monster name="Ascension Elder Sylvanor" file="customs/ascension_sylvanor.xml" />
 	<monster name="Ascension Archon Pyrovox" file="customs/ascension_pyrovox.xml" />
+	<!-- Super Promotions Tier 2 -->
+	<monster name="Eco Primordial de Pyre" file="customs/primordial_echo_pyre.xml" />
+	<monster name="Eco Primordial de Sylvan" file="customs/primordial_echo_sylvan.xml" />
+	<monster name="Eco Primordial de Valkor" file="customs/primordial_echo_valkor.xml" />
+	<monster name="Eco Primordial de Ferron" file="customs/primordial_echo_ferron.xml" />
+	<monster name="Primordial Resonance" file="customs/primordial_resonance.xml" />
 	<!-- === LOTE 1: COBRA & LION === -->
 	<monster name="Scarlett Etzel" file="quests/cobra_bastion/scarlett_etzel.xml" />
 	<monster name="Black Cobra" file="quests/cobra_bastion/black_cobra.xml" />
