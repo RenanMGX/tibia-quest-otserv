@@ -34,6 +34,9 @@ local function onServerSyncOpcode(protocol, opcode, buffer)
   if not ok or type(data) ~= 'table' then
     return
   end
+  if type(utf8ToLatin1) == 'function' then
+    data = utf8ToLatin1(data)
+  end
   if data.action == 'summons' and type(data.list) == 'table' then
     if Creature.registerSummonMetadata then
       Creature.registerSummonMetadata(data.list)

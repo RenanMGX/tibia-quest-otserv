@@ -368,40 +368,54 @@ jobs:
               r"Averiguao|Poo|Poes|Espao|Especfico|Gro-Mestre|Prximo|Prxima|"
               r"Prprio|Prpria|Contedo|Bancrio|Munio|Calas|Administrao)\b"
           )
+          def find_lines(text_lines, pred, limit=8):
+              hits = [str(idx) for idx, ln in enumerate(text_lines, 1) if pred(ln)]
+              return ",".join(hits[:limit]) + ("..." if len(hits) > limit else "")
+
           errors = []
           for path in files:
               with open(path, "rb") as fh:
                   data = fh.read()
+              raw_lines = data.splitlines()
               if b"\xef\xbf\xbd" in data:
-                  errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}")
+                  lns = find_lines(raw_lines, lambda b: b"\xef\xbf\xbd" in b)
+                  errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}:{lns}")
               if data.startswith(b"\xef\xbb\xbf"):
-                  errors.append(f"UTF-8 BOM DETECTADO (remova BOM; use ISO-8859-1 sem BOM): {path}")
+                  errors.append(f"UTF-8 BOM DETECTADO (remova BOM; use ISO-8859-1 sem BOM): {path}:1")
                   continue
               if any(b >= 128 for b in data):
                   try:
                       text = data.decode("utf-8")
                       if any(ord(ch) >= 128 for ch in text):
-                          errors.append(f"UTF-8 DETECTADO (deve ser ISO-8859-1): {path}")
+                          lns = find_lines(text.splitlines(), lambda ln: any(ord(ch) >= 128 for ch in ln))
+                          errors.append(f"UTF-8 DETECTADO (deve ser ISO-8859-1): {path}:{lns}")
                           continue
                   except UnicodeDecodeError:
                       pass
                   if any(0x80 <= b <= 0x9F for b in data):
+                      lns = find_lines(raw_lines, lambda b: any(0x80 <= x <= 0x9F for x in b))
                       errors.append(
-                          f"BYTE CP1252/CONTROLE 0x80-0x9F (fora do ISO-8859-1; evite aspas curvas/travessao): {path}"
+                          f"BYTE CP1252/CONTROLE 0x80-0x9F (fora do ISO-8859-1; evite aspas curvas/travessao): {path}:{lns}"
                       )
                   if path.endswith(".xml"):
                       head = data[:200].decode("latin-1")
                       if re.search(r'encoding\s*=\s*["\']utf-8["\']', head, re.I):
                           errors.append(
-                              f"CABECALHO XML DIZ UTF-8 COM BYTES LATIN-1 (use encoding=\"iso-8859-1\"): {path}"
+                              f"CABECALHO XML DIZ UTF-8 COM BYTES LATIN-1 (use encoding=\"iso-8859-1\"): {path}:1"
                           )
               latin_text = data.decode("latin-1", "replace")
+              latin_lines = latin_text.splitlines()
               if mojibake_re.search(latin_text):
-                  errors.append(f"MOJIBAKE DETECTADO (UTF-8 salvo como Latin-1): {path}")
-              m_bad = mutilated_pt_re.findall(latin_text)
-              if m_bad:
-                  uniq = ", ".join(sorted(set(m_bad))[:5])
-                  errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}")
+                  lns = find_lines(latin_lines, lambda ln: bool(mojibake_re.search(ln)))
+                  errors.append(f"MOJIBAKE DETECTADO (UTF-8 salvo como Latin-1): {path}:{lns}")
+              bad_hits = []
+              for lno, ln in enumerate(latin_lines, 1):
+                  for w in mutilated_pt_re.findall(ln):
+                      bad_hits.append(f"{w} (L{lno})")
+              if bad_hits:
+                  uniq = ", ".join(dict.fromkeys(bad_hits).keys() if False else list(dict.fromkeys(bad_hits))[:5])
+                  lns = ",".join(dict.fromkeys(str(lno) for lno, ln in enumerate(latin_lines, 1) if mutilated_pt_re.search(ln)))
+                  errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}:{lns}")
 
           if errors:
               print("\n".join(errors), file=sys.stderr)
@@ -555,34 +569,48 @@ jobs:
               "client/otclientv8/modules/game_huntanalyser/huntanalyser.lua",
               "client/otclientv8/modules/game_rewardconfirm/rewardconfirm.lua",
           }
+          def find_lines(text_lines, pred, limit=8):
+              hits = [str(idx) for idx, ln in enumerate(text_lines, 1) if pred(ln)]
+              return ",".join(hits[:limit]) + ("..." if len(hits) > limit else "")
+
           errors = []
           for path in files:
               if not os.path.isfile(path):
                   continue
               with open(path, "rb") as fh:
                   data = fh.read()
+              raw_lines = data.splitlines()
               if b"\xef\xbf\xbd" in data:
-                  errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}")
+                  lns = find_lines(raw_lines, lambda b: b"\xef\xbf\xbd" in b)
+                  errors.append(f"CORROMPIDO (U+FFFD encontrado): {path}:{lns}")
               if data.startswith(b"\xef\xbb\xbf"):
-                  errors.append(f"UTF-8 BOM DETECTADO (use ISO-8859-1 sem BOM): {path}")
+                  errors.append(f"UTF-8 BOM DETECTADO (use ISO-8859-1 sem BOM): {path}:1")
                   continue
               if any(b >= 128 for b in data):
                   try:
                       text = data.decode("utf-8")
                       if any(ord(ch) >= 128 for ch in text):
-                          errors.append(f"UTF-8 DETECTADO NO CLIENT (fonte cp1252 exige ISO-8859-1): {path}")
+                          lns = find_lines(text.splitlines(), lambda ln: any(ord(ch) >= 128 for ch in ln))
+                          errors.append(f"UTF-8 DETECTADO NO CLIENT (fonte cp1252 exige ISO-8859-1): {path}:{lns}")
                           continue
                   except UnicodeDecodeError:
                       pass
                   if any(0x80 <= b <= 0x9F for b in data):
-                      errors.append(f"BYTE CP1252/CONTROLE 0x80-0x9F (evite aspas curvas/travessao): {path}")
+                      lns = find_lines(raw_lines, lambda b: any(0x80 <= x <= 0x9F for x in b))
+                      errors.append(f"BYTE CP1252/CONTROLE 0x80-0x9F (evite aspas curvas/travessao): {path}:{lns}")
               latin_text = data.decode("latin-1", "replace")
+              latin_lines = latin_text.splitlines()
               if mojibake_re.search(latin_text):
-                  errors.append(f"MOJIBAKE DETECTADO (UTF-8 salvo como Latin-1): {path}")
-              m_bad = mutilated_pt_re.findall(latin_text)
-              if m_bad:
-                  uniq = ", ".join(sorted(set(m_bad))[:5])
-                  errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}")
+                  lns = find_lines(latin_lines, lambda ln: bool(mojibake_re.search(ln)))
+                  errors.append(f"MOJIBAKE DETECTADO (UTF-8 salvo como Latin-1): {path}:{lns}")
+              bad_hits = []
+              for lno, ln in enumerate(latin_lines, 1):
+                  for w in mutilated_pt_re.findall(ln):
+                      bad_hits.append(f"{w} (L{lno})")
+              if bad_hits:
+                  uniq = ", ".join(list(dict.fromkeys(bad_hits))[:5])
+                  lns = ",".join(dict.fromkeys(str(lno) for lno, ln in enumerate(latin_lines, 1) if mutilated_pt_re.search(ln)))
+                  errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}:{lns}")
               if (
                   path.startswith("client/otclientv8/modules/game_")
                   and path.endswith(".lua")
@@ -591,8 +619,9 @@ jobs:
                   and "json.decode" in latin_text
                   and "utf8ToLatin1" not in latin_text
               ):
+                  lns = find_lines(latin_lines, lambda ln: "json.decode" in ln)
                   errors.append(
-                      f"MODULO USA json.decode EM ExtendedOpcode SEM utf8ToLatin1 (exibe Ã§/Ã£ no jogo): {path}"
+                      f"MODULO USA json.decode EM ExtendedOpcode SEM utf8ToLatin1 (exibe Ã§/Ã£ no jogo): {path}:{lns}"
                   )
               if path.endswith(".otui"):
                   cb_indent = None

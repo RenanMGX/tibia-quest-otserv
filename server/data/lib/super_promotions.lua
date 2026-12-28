@@ -14917,7 +14917,7 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 			local parts = {}
 			for _, pairAff in ipairs(affList) do
 				local srcCls = SuperPromotions.CLASSES[pairAff.vocId]
-				parts[#parts + 1] = string.format("[%s] %s: %s", srcCls and srcCls.name or ("Voc " .. pairAff.vocId), pairAff.aff.power or "", pairAff.aff.desc or "")
+				parts[#parts + 1] = string.format("[%s] %s: %s", srcCls and srcCls.name or ("Vocação " .. pairAff.vocId), pairAff.aff.power or "", pairAff.aff.desc or "")
 			end
 			return string.format("\n[Poder Oculto Extraído (Tier %d - The Others)]:\n%s", itemTier, table.concat(parts, "\n"))
 		end
