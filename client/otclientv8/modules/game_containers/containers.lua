@@ -243,8 +243,10 @@ function onContainerOpen(container, previousContainer)
     end, 300)
   end
   
+  local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true
   containerWindow:setId('container' .. container:getId())
-  if gameStart + 1000 < g_clock.millis() then
+  containerWindow.save = true
+  if layoutRestoring or gameStart + 1000 < g_clock.millis() then
     containerWindow:clearSettings()
   end
   
@@ -349,7 +351,7 @@ function onContainerOpen(container, previousContainer)
     end
   end
 
-  if not previousContainer then
+  if not previousContainer and not layoutRestoring then
     local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)
     containerWindow:setContentHeight(filledLines*cellSize.height)
   end

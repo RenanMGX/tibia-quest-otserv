@@ -253,6 +253,60 @@ local function findSidePanelById(panelId)
   return nil
 end
 
+local function describeSidePanel(panel)
+  local gi = modules.game_interface
+  if not gi or not panel or panel:isDestroyed() then
+    return nil, nil
+  end
+  if gi.gameLeftPanels then
+    local children = gi.gameLeftPanels:getChildren()
+    for i = 1, #children do
+      if children[i] == panel then
+        return 'left', i
+      end
+    end
+  end
+  if gi.gameRightPanels then
+    local children = gi.gameRightPanels:getChildren()
+    for i = 1, #children do
+      if children[i] == panel then
+        return 'right', i
+      end
+    end
+  end
+  return nil, nil
+end
+
+local function resolveTargetPanel(panelId, panelSide, panelSlot)
+  if panelId and panelId ~= '' then
+    local byId = findSidePanelById(panelId)
+    if byId and byId.getClassName and byId:getClassName() == 'UIMiniWindowContainer' then
+      return byId
+    end
+  end
+  local gi = modules.game_interface
+  if gi and panelSide == 'left' and gi.gameLeftPanels then
+    local count = gi.gameLeftPanels:getChildCount()
+    if count > 0 then
+      local idx = math.max(1, math.min(tonumber(panelSlot) or 1, count))
+      local child = gi.gameLeftPanels:getChildByIndex(idx)
+      if child and child.getClassName and child:getClassName() == 'UIMiniWindowContainer' then
+        return child
+      end
+    end
+  elseif gi and panelSide == 'right' and gi.gameRightPanels then
+    local count = gi.gameRightPanels:getChildCount()
+    if count > 0 then
+      local idx = math.max(1, math.min(tonumber(panelSlot) or 1, count))
+      local child = gi.gameRightPanels:getChildByIndex(idx)
+      if child and child.getClassName and child:getClassName() == 'UIMiniWindowContainer' then
+        return child
+      end
+    end
+  end
+  return findSidePanelById(panelId)
+end
+
 local function isMiniWindowWidget(widget)
   if not widget then return false end
   if widget.UIMiniWindowContainer == true then
@@ -462,9 +516,12 @@ local function buildBagsSnapshot()
       local win = cont.window
       local parent = win:getParent()
       local parentId = parent and parent:getId() or nil
+      local isDocked = parent and parent.getClassName and parent:getClassName() == 'UIMiniWindowContainer'
+      local panelSide, panelSlot = describeSidePanel(parent)
       local childIdx = parent and parent:getChildIndex(win) or 1
       local isMin = win:isOn() == true
       local expHeight = isMin and (win.maximizedHeight or win:getHeight()) or win:getHeight()
+      local pos = win.getPosition and win:getPosition() or { x = win:getX(), y = win:getY() }
       local pInfo = containerPaths[contId]
       if pInfo then
         bags[#bags + 1] = {
@@ -475,6 +532,11 @@ local function buildBagsSnapshot()
           path = clonePath(pInfo.path),
           depth = pInfo.depth or #pInfo.path,
           parentId = parentId,
+          panelSide = panelSide,
+          panelSlot = panelSlot,
+          floating = not isDocked,
+          posX = pos and pos.x or nil,
+          posY = pos and pos.y or nil,
           index = childIdx,
           height = expHeight,
           minimized = isMin,
@@ -511,9 +573,12 @@ local function buildPanelsAndWindowsSnapshot()
   for pIdx = 1, #panels do
     local panel = panels[pIdx]
     local pid = panel:getId()
+    local panelSide, panelSlot = describeSidePanel(panel)
     data.panels[pid] = {
       width = panel:getWidth(),
       visible = panel:isVisible(),
+      panelSide = panelSide,
+      panelSlot = panelSlot,
     }
 
     local children = panel:getChildren()
@@ -528,6 +593,8 @@ local function buildPanelsAndWindowsSnapshot()
             id = cid,
             visible = child:isExplicitlyVisible(),
             parentId = pid,
+            panelSide = panelSide,
+            panelSlot = panelSlot,
             index = cIdx,
             height = expHeight,
             minimized = isMin,
@@ -611,6 +678,8 @@ local function hookContainerWindowChanges(win)
     onMinimize = onWinChanged,
     onMaximize = onWinChanged,
     onGeometryChange = onWinChanged,
+    onLockChange = onWinChanged,
+    onDragLeave = onWinChanged,
   })
 end
 
@@ -638,9 +707,35 @@ local function applyMiniWindowGeometry(win, data)
     pcall(function() win:clearSettings() end)
   end
 
-  if data.parentId then
-    local targetPanel = findSidePanelById(data.parentId)
+  win.miniLoaded = true
+  win.save = true
+
+  local targetPanel = nil
+  if data.floating or (data.parentId == 'gameRootPanel' and data.posX ~= nil and data.posY ~= nil) then
+    local gi = modules.game_interface
+    local floatParent = (gi and gi.getRootPanel and gi.getRootPanel()) or findSidePanelById(data.parentId) or g_ui.getRootWidget()
+    if floatParent and not floatParent:isDestroyed() then
+      local curParent = win:getParent()
+      if curParent ~= floatParent then
+        if curParent then
+          curParent:removeChild(win)
+        end
+        floatParent:addChild(win)
+      end
+      win.free = true
+      if data.posX ~= nil and data.posY ~= nil then
+        local px = math.max(0, math.min(tonumber(data.posX) or 0, math.max(0, floatParent:getWidth() - math.max(120, win:getWidth()))))
+        local py = math.max(0, math.min(tonumber(data.posY) or 0, math.max(0, floatParent:getHeight() - 40)))
+        pcall(function() win:setPosition({ x = px, y = py }) end)
+      end
+    end
+  else
+    targetPanel = resolveTargetPanel(data.parentId, data.panelSide, data.panelSlot)
     if targetPanel and targetPanel:getClassName() == 'UIMiniWindowContainer' then
+      win.free = false
+      if data.index and tonumber(data.index) then
+        win.miniIndex = tonumber(data.index)
+      end
       local curParent = win:getParent()
       if curParent ~= targetPanel then
         if curParent then
@@ -658,6 +753,9 @@ local function applyMiniWindowGeometry(win, data)
 
   if data.height and data.height > 20 then
     win.maximizedHeight = data.height
+    if win.setSettings then
+      pcall(function() win:setSettings({ height = data.height }) end)
+    end
     if not data.minimized then
       pcall(function() win:setHeight(data.height) end)
     end
@@ -682,6 +780,20 @@ local function applyMiniWindowGeometry(win, data)
     elseif not data.locked and win.unlock then
       pcall(function() win:unlock(true) end)
     end
+  end
+
+  if win.setSettings then
+    local realParent = win:getParent()
+    local realParentId = realParent and realParent:getId() or nil
+    pcall(function()
+      win:setSettings({
+        parentId = realParentId,
+        index = win.miniIndex,
+        height = data.height,
+        minimized = data.minimized == true,
+        locked = data.locked == true,
+      })
+    end)
   end
 end
 
@@ -759,8 +871,15 @@ local function processNextBagRestore(charKey, layout, bags, idx)
     scheduleTracked(function()
       pendingContainerQueue = {}
       reapplySystemWindows(layout)
+      local sortedBags = {}
       for i = 1, #bags do
-        local entry = bags[i]
+        sortedBags[i] = bags[i]
+      end
+      table.sort(sortedBags, function(a, b)
+        return (tonumber(a.index) or 999) < (tonumber(b.index) or 999)
+      end)
+      for i = 1, #sortedBags do
+        local entry = sortedBags[i]
         local cont = findOpenContainerByPath(entry.rootSlot, entry.path)
         if cont and cont.window then
           applyMiniWindowGeometry(cont.window, entry)
@@ -771,11 +890,16 @@ local function processNextBagRestore(charKey, layout, bags, idx)
         if sp.order then
           pcall(function() sp:order() end)
         end
+        if sp.saveChildren then
+          pcall(function() sp:saveChildren() end)
+        end
       end
-      savedBags[charKey] = buildBagsSnapshot()
-      log(string.format('Restauracao concluida para %s (%d bags ativas).', charKey, #savedBags[charKey]))
-      notifyRestoreFinished()
-      startLiveSaveLoop()
+      scheduleTracked(function()
+        savedBags[charKey] = buildBagsSnapshot()
+        log(string.format('Restauracao concluida para %s (%d bags ativas).', charKey, #savedBags[charKey]))
+        notifyRestoreFinished()
+        startLiveSaveLoop()
+      end, 120)
     end, 260)
     return
   end
@@ -889,7 +1013,7 @@ local function restoreLayout()
 
   if type(layout.panels) == 'table' then
     for pid, pData in pairs(layout.panels) do
-      local panel = findSidePanelById(pid)
+      local panel = resolveTargetPanel(pid, pData.panelSide, pData.panelSlot)
       if panel then
         if pData.width and pData.width >= 100 then
           pcall(function() panel:setWidth(pData.width) end)
@@ -981,11 +1105,23 @@ local function onContainerOpen(container, previousContainer)
   resolveContainerPath(container, claimed)
 
   if #pendingContainerQueue > 0 then
+    local resolved = containerPaths[cid]
+    local resolvedKey = resolved and pathToKey(resolved.rootSlot, resolved.path) or nil
     local matchedIdx = nil
-    for i = 1, #pendingContainerQueue do
-      if pendingContainerQueue[i].itemId == itemId then
-        matchedIdx = i
-        break
+    if resolvedKey then
+      for i = 1, #pendingContainerQueue do
+        if pathToKey(pendingContainerQueue[i].rootSlot, pendingContainerQueue[i].path) == resolvedKey then
+          matchedIdx = i
+          break
+        end
+      end
+    end
+    if not matchedIdx then
+      for i = 1, #pendingContainerQueue do
+        if pendingContainerQueue[i].itemId == itemId then
+          matchedIdx = i
+          break
+        end
       end
     end
     if matchedIdx then

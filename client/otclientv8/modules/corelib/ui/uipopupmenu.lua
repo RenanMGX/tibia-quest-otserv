@@ -34,9 +34,6 @@ function UIPopupMenu:display(pos)
 
   rootWidget:addChild(self)
   self:setPosition(pos)
-  if g_effects and g_effects.fadeIn then
-    g_effects.fadeIn(self, 95)
-  end
   self:grabMouse()
   self:focus()
   --self:grabKeyboard()
@@ -86,9 +83,6 @@ function UIPopupMenu:setGameMenu(state)
 end
 
 function UIPopupMenu:onDestroy()
-  if g_effects and g_effects.cancelFade then
-    g_effects.cancelFade(self)
-  end
   if currentMenu == self then
     currentMenu = nil
   end

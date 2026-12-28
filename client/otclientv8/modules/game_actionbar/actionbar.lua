@@ -1745,10 +1745,10 @@ function updateCooldown(action)
 
   local retry
   if timeleft > 60000 then
-    retry = math.min(math.floor(timeleft * 0.05), 1000)
+    retry = math.min(math.floor(timeleft * 0.1), 60 * 1000)
     retry = math.max(retry, 100)
   elseif timeleft > 1000 then
-    retry = 50
+    retry = 100
   else
     retry = 30
   end

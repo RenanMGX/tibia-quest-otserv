@@ -47,9 +47,6 @@ function UIMessageBox.display(title, message, buttons, onEnterCallback, onEscape
 
   messageBox:setWidth(math.max(messageLabel:getWidth(), messageBox:getTextSize().width, buttonHolder:getWidth()) + messageBox:getPaddingLeft() + messageBox:getPaddingRight())
   messageBox:setHeight(messageLabel:getHeight() + messageBox:getPaddingTop() + messageBox:getPaddingBottom() + buttonHolder:getHeight() + buttonHolder:getMarginTop())
-  if g_effects and g_effects.fadeIn then
-    g_effects.fadeIn(messageBox, 120)
-  end
   return messageBox
 end
 
@@ -87,18 +84,12 @@ function UIMessageBox:addButton(text, callback)
 end
 
 function UIMessageBox:ok()
-  if g_effects and g_effects.cancelFade then
-    g_effects.cancelFade(self)
-  end
   signalcall(self.onOk, self)
   self.onOk = nil
   self:destroy()
 end
 
 function UIMessageBox:cancel()
-  if g_effects and g_effects.cancelFade then
-    g_effects.cancelFade(self)
-  end
   signalcall(self.onCancel, self)
   self.onCancel = nil
   self:destroy()

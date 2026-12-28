@@ -223,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.3");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.5");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -1045,6 +1045,52 @@
             "    local containerWindow"
           );
           gc = gc.replace(
+            "    containerWindow:setId('container' .. container:getId())\n" +
+            "    if gameStart + 1000 < g_clock.millis() then\n" +
+            "        containerWindow:clearSettings()\n" +
+            "    end",
+            "    local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "    containerWindow:setId('container' .. container:getId())\n" +
+            "    containerWindow.save = true\n" +
+            "    if layoutRestoring or gameStart + 1000 < g_clock.millis() then\n" +
+            "        containerWindow:clearSettings()\n" +
+            "    end"
+          );
+          gc = gc.replace(
+            "  containerWindow:setId('container' .. container:getId())\n" +
+            "  if gameStart + 1000 < g_clock.millis() then\n" +
+            "    containerWindow:clearSettings()\n" +
+            "  end",
+            "  local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "  containerWindow:setId('container' .. container:getId())\n" +
+            "  containerWindow.save = true\n" +
+            "  if layoutRestoring or gameStart + 1000 < g_clock.millis() then\n" +
+            "    containerWindow:clearSettings()\n" +
+            "  end"
+          );
+          gc = gc.replace(
+            "    if not previousContainer then\n" +
+            "        local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "        containerWindow:setContentHeight(filledLines * cellSize.height)\n" +
+            "    end",
+            "    local layoutRestoringH = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "    if not previousContainer and not layoutRestoringH then\n" +
+            "        local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "        containerWindow:setContentHeight(filledLines * cellSize.height)\n" +
+            "    end"
+          );
+          gc = gc.replace(
+            "  if not previousContainer then\n" +
+            "    local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "    containerWindow:setContentHeight(filledLines*cellSize.height)\n" +
+            "  end",
+            "  local layoutRestoringH = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "  if not previousContainer and not layoutRestoringH then\n" +
+            "    local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "    containerWindow:setContentHeight(filledLines*cellSize.height)\n" +
+            "  end"
+          );
+          gc = gc.replace(
             "function onContainerUpdateItem(container, slot, item, oldItem)\n    if not container.window then\n        return\n    end\n    local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n    itemWidget:setItem(item)\nend",
             "function onContainerUpdateItem(container, slot, item, oldItem)\n    if not container or not container.window or not container.itemsPanel then\n        return\n    end\n    local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n    if not itemWidget then\n        return\n    end\n    itemWidget:setItem(item)\nend"
           );
@@ -1057,6 +1103,16 @@
       try {
         if (FS.analyzePath("/modules/corelib/ui/uiminiwindowcontainer.lua").exists) {
           var mwc = FS.readFile("/modules/corelib/ui/uiminiwindowcontainer.lua", { encoding: "utf8" });
+          if (mwc.indexOf("game_layout_saver") === -1) {
+            mwc = mwc.replace(
+              "    if self.ignoreFillAll then\n        return\n    end",
+              "    if self.ignoreFillAll or (modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring()) then\n        return\n    end"
+            );
+            mwc = mwc.replace(
+              "  if not self:isVisible() then\n    return\n  end",
+              "  if not self:isVisible() then\n    return\n  end\n  if modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() then\n    return\n  end"
+            );
+          }
           if (mwc.indexOf("child.containerWindow") === -1) {
             mwc = mwc.replace(
               "    -- close widgets\n    for i = 1, #removeChildren do\n        if removeChildren[i].forceOpen then\n            removeChildren[i]:minimize(true)\n        else\n            removeChildren[i]:close()\n        end\n    end",
@@ -1958,7 +2014,7 @@
               FS.writeFile("/modules/game_features/features.lua", feat);
             }
           }
-          if (!mod.alreadyRegistered && FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imod = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imod.indexOf("game_autoloot") === -1) {
               imod = imod.replace("- game_imbuing", "- game_imbuing\n    - game_autoloot");
@@ -1997,7 +2053,7 @@
           huntAnalyserFiles.forEach(function(name) {
             FS.writeFile("/modules/game_huntanalyser/" + name, huntAnalyserAssets[name]);
           });
-          if (!mod.alreadyRegistered && FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imod2 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imod2.indexOf("game_huntanalyser") === -1) {
               imod2 = imod2.replace("- game_autoloot", "- game_autoloot\n    - game_huntanalyser");
@@ -2024,7 +2080,7 @@
           superPromoFiles.forEach(function(name) {
             FS.writeFile("/modules/game_superpromotion/" + name, superPromoAssets[name]);
           });
-          if (!mod.alreadyRegistered && FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imod3 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imod3.indexOf("game_superpromotion") === -1) {
               if (imod3.indexOf("game_huntanalyser") !== -1) {
@@ -2050,7 +2106,7 @@
           hiddenPowersFiles.forEach(function(name) {
             FS.writeFile("/modules/game_hiddenpowers/" + name, hiddenPowersAssets[name]);
           });
-          if (!mod.alreadyRegistered && FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imod4 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imod4.indexOf("game_hiddenpowers") === -1) {
               if (imod4.indexOf("game_cyclopedia") !== -1) {
@@ -2078,7 +2134,7 @@
           rewardConfirmFiles.forEach(function(name) {
             FS.writeFile("/modules/game_rewardconfirm/" + name, rewardConfirmAssets[name]);
           });
-          if (!mod.alreadyRegistered && FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imod5 = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imod5.indexOf("game_rewardconfirm") === -1) {
               if (imod5.indexOf("game_hiddenpowers") !== -1) {

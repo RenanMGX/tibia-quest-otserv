@@ -25,10 +25,10 @@ local defaultOptions = {
   enableMusicSound = false,
   musicSoundVolume = 100,
   botSoundVolume = 100,
-  enableLights = true,
-  floorFading = 350,
+  enableLights = false,
+  floorFading = 500,
   crosshair = 2,
-  ambientLight = 58,
+  ambientLight = 100,
   optimizationLevel = 1,
   displayNames = true,
   displayHealth = true,
@@ -66,9 +66,7 @@ local defaultOptions = {
 
   profile = 1,
   
-  antialiasing = true,
-  mapShader = 'map_crisp_hd',
-  outfitShader = 'outfit_default'
+  antialiasing = true
 }
 
 local optionsWindow
@@ -285,7 +283,7 @@ function setOption(key, value, force)
     modules.game_healthinfo.manaCircleFront:setVisible(value)
   elseif key == 'backgroundFrameRate' then
     local text, v = value, value
-    if value <= 0 or value >= 241 then text = 'max' v = 0 end
+    if value <= 0 or value >= 201 then text = 'max' v = 0 end
     graphicsPanel:getChildById('backgroundFrameRateLabel'):setText(tr('Game framerate limit: %s', text))
     g_app.setMaxFps(v)
   elseif key == 'enableLights' then
@@ -352,14 +350,6 @@ function setOption(key, value, force)
     generalPanel:getChildById('walkCtrlTurnDelayLabel'):setText(tr('Walk delay after ctrl turn: %s ms', value))  
   elseif key == "antialiasing" then
     g_app.setSmooth(value)
-  elseif key == "mapShader" then
-    if modules.game_shaders and modules.game_shaders.applyMapShader then
-      modules.game_shaders.applyMapShader(value)
-    end
-  elseif key == "outfitShader" then
-    if modules.game_shaders and modules.game_shaders.applyLocalPlayerShader then
-      modules.game_shaders.applyLocalPlayerShader(value)
-    end
   end
 
   -- change value for keybind updates
@@ -372,11 +362,7 @@ function setOption(key, value, force)
         widget:setValue(value)
       elseif widget:getStyle().__class == 'UIComboBox' then
         if type(value) == "string" then
-          if widget:isOption(value) then
-            widget:setCurrentOption(value, true)
-          else
-            widget:setCurrentOptionByData(value, true)
-          end
+          widget:setCurrentOption(value, true)
           break
         end
         if value == nil or value < 1 then 

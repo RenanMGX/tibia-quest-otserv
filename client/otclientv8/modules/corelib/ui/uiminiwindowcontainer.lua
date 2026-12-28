@@ -17,6 +17,10 @@ function UIMiniWindowContainer:fitAll(noRemoveChild)
     return
   end
 
+  if modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() then
+    return
+  end
+
   if not noRemoveChild then
     local children = self:getChildren()
     if #children > 0 then
