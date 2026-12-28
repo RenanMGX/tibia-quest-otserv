@@ -75,6 +75,17 @@ function StaffRoles.hasRole(player, minGroupId)
 	return StaffRoles.getRole(player) >= (minGroupId or StaffRoles.PLAYER)
 end
 
+function StaffRoles.isGodBypass(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	local group = player:getGroup()
+	if not group or not group:getAccess() then
+		return false
+	end
+	return StaffRoles.hasRole(player, StaffRoles.GOD)
+end
+
 function StaffRoles.canActOnTarget(actor, target, allowEqual)
 	if not actor or not target then
 		return false

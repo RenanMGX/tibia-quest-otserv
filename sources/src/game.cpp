@@ -2288,6 +2288,216 @@ void Game::playerUpdateContainer(uint32_t playerId, uint8_t cid)
 	player->sendContainer(cid, container, container->hasParent(), player->getContainerIndex(cid));
 }
 
+void Game::playerEquipItem(uint32_t playerId, uint16_t spriteId)
+{
+	Player* player = getPlayerByID(playerId);
+	if (!player) {
+		return;
+	}
+
+	const ItemType& it = Item::items.getItemIdByClientId(spriteId);
+	if (it.id == 0 || it.slotPosition == 0 || (it.slotPosition & SLOTP_BACKPACK)) {
+		return;
+	}
+
+	if (!player->canDoAction()) {
+		uint32_t delay = player->getNextActionTime();
+		SchedulerTask* task = createSchedulerTask(delay, std::bind(&Game::playerEquipItem, this, playerId, spriteId));
+		player->setNextActionTask(task);
+		return;
+	}
+
+	player->resetIdleTime();
+	player->setNextActionTask(nullptr);
+
+	slots_t targetSlot = CONST_SLOT_WHEREEVER;
+	slots_t altSlot = CONST_SLOT_WHEREEVER;
+
+	if (it.slotPosition & SLOTP_HEAD) {
+		targetSlot = CONST_SLOT_HEAD;
+	} else if (it.slotPosition & SLOTP_NECKLACE) {
+		targetSlot = CONST_SLOT_NECKLACE;
+	} else if (it.slotPosition & SLOTP_ARMOR) {
+		targetSlot = CONST_SLOT_ARMOR;
+	} else if (it.slotPosition & SLOTP_LEGS) {
+		targetSlot = CONST_SLOT_LEGS;
+	} else if (it.slotPosition & SLOTP_FEET) {
+		targetSlot = CONST_SLOT_FEET;
+	} else if (it.slotPosition & SLOTP_RING) {
+		targetSlot = CONST_SLOT_RING;
+	} else if (it.slotPosition & SLOTP_AMMO) {
+		targetSlot = CONST_SLOT_AMMO;
+	} else if (it.slotPosition & SLOTP_HAND) {
+		if (it.weaponType == WEAPON_SHIELD) {
+			targetSlot = CONST_SLOT_RIGHT;
+			if (g_config.getBoolean(ConfigManager::CLASSIC_EQUIPMENT_SLOTS)) {
+				altSlot = CONST_SLOT_LEFT;
+			}
+		} else if (it.weaponType != WEAPON_NONE) {
+			targetSlot = CONST_SLOT_LEFT;
+			if (g_config.getBoolean(ConfigManager::CLASSIC_EQUIPMENT_SLOTS)) {
+				altSlot = CONST_SLOT_RIGHT;
+			}
+		} else {
+			targetSlot = CONST_SLOT_RIGHT;
+			altSlot = CONST_SLOT_LEFT;
+		}
+	}
+
+	if (targetSlot == CONST_SLOT_WHEREEVER) {
+		return;
+	}
+
+	auto matchesItem = [&it](const Item* candidate) -> bool {
+		if (!candidate) {
+			return false;
+		}
+		uint16_t cid = candidate->getID();
+		if (cid == it.id) {
+			return true;
+		}
+		if (it.transformEquipTo != 0 && cid == it.transformEquipTo) {
+			return true;
+		}
+		if (it.transformDeEquipTo != 0 && cid == it.transformDeEquipTo) {
+			return true;
+		}
+		return false;
+	};
+
+	auto findInPlayerContainers = [&](uint16_t searchId) -> Item* {
+		static const slots_t containerSlots[] = {
+			CONST_SLOT_BACKPACK, CONST_SLOT_AMMO, CONST_SLOT_RIGHT, CONST_SLOT_LEFT, CONST_SLOT_STORE_INBOX
+		};
+		for (slots_t cslot : containerSlots) {
+			if (cslot == targetSlot || cslot == altSlot) {
+				continue;
+			}
+			Item* slotItem = player->getInventoryItem(cslot);
+			if (!slotItem) {
+				continue;
+			}
+			if (Container* cont = slotItem->getContainer()) {
+				Item* found = findItemOfType(cont, searchId, true, -1);
+				if (found) {
+					return found;
+				}
+			}
+		}
+		return nullptr;
+	};
+
+	auto findEquipSource = [&]() -> Item* {
+		if (Item* found = findInPlayerContainers(it.id)) {
+			return found;
+		}
+		if (it.transformDeEquipTo != 0) {
+			if (Item* found = findInPlayerContainers(it.transformDeEquipTo)) {
+				return found;
+			}
+		}
+		if (it.transformEquipTo != 0) {
+			if (Item* found = findInPlayerContainers(it.transformEquipTo)) {
+				return found;
+			}
+		}
+		return nullptr;
+	};
+
+	auto unequipToContainers = [&](Item* equipped) -> ReturnValue {
+		std::vector<Container*> containers;
+		static const slots_t dstSlots[] = {
+			CONST_SLOT_BACKPACK, CONST_SLOT_AMMO, CONST_SLOT_RIGHT, CONST_SLOT_LEFT
+		};
+		for (slots_t dslot : dstSlots) {
+			if (dslot == targetSlot || dslot == altSlot) {
+				continue;
+			}
+			Item* slotItem = player->getInventoryItem(dslot);
+			if (slotItem) {
+				if (Container* cont = slotItem->getContainer()) {
+					if (cont->getID() != ITEM_STORE_INBOX) {
+						containers.push_back(cont);
+					}
+				}
+			}
+		}
+
+		size_t idx = 0;
+		while (idx < containers.size()) {
+			Container* cont = containers[idx++];
+			if (equipped->isStackable()) {
+				uint32_t posIdx = 0;
+				for (Item* tmpItem : cont->getItemList()) {
+					if (tmpItem != equipped && tmpItem->equals(equipped) && tmpItem->getItemCount() < 100) {
+						ReturnValue r = internalMoveItem(player, cont, posIdx, equipped, equipped->getItemCount(), nullptr);
+						if (r == RETURNVALUE_NOERROR) {
+							return RETURNVALUE_NOERROR;
+						}
+					}
+					++posIdx;
+				}
+			}
+			if (cont->queryAdd(INDEX_WHEREEVER, *equipped, equipped->getItemCount(), 0) == RETURNVALUE_NOERROR) {
+				ReturnValue r = internalMoveItem(player, cont, INDEX_WHEREEVER, equipped, equipped->getItemCount(), nullptr);
+				if (r == RETURNVALUE_NOERROR) {
+					return RETURNVALUE_NOERROR;
+				}
+			}
+			for (Item* tmpItem : cont->getItemList()) {
+				if (Container* sub = tmpItem->getContainer()) {
+					containers.push_back(sub);
+				}
+			}
+		}
+		return RETURNVALUE_NOTENOUGHROOM;
+	};
+
+	Item* equipped = player->getInventoryItem(targetSlot);
+	slots_t activeSlot = targetSlot;
+	if (!matchesItem(equipped) && altSlot != CONST_SLOT_WHEREEVER) {
+		Item* altEquipped = player->getInventoryItem(altSlot);
+		if (matchesItem(altEquipped)) {
+			equipped = altEquipped;
+			activeSlot = altSlot;
+		}
+	}
+
+	if (matchesItem(equipped)) {
+		if (equipped->isStackable() && equipped->getItemCount() < 100) {
+			if (Item* more = findEquipSource()) {
+				uint32_t addCount = std::min<uint32_t>(more->getItemCount(), 100 - equipped->getItemCount());
+				if (addCount > 0) {
+					ReturnValue ret = internalMoveItem(more->getParent(), player, activeSlot, more, addCount, nullptr);
+					if (ret != RETURNVALUE_NOERROR) {
+						player->sendCancelMessage(ret);
+					}
+					return;
+				}
+			}
+		}
+
+		ReturnValue ret = unequipToContainers(equipped);
+		if (ret != RETURNVALUE_NOERROR) {
+			player->sendCancelMessage(ret);
+		}
+		return;
+	}
+
+	Item* toEquip = findEquipSource();
+	if (!toEquip) {
+		return;
+	}
+
+	ReturnValue ret = internalMoveItem(toEquip->getParent(), player, targetSlot, toEquip, toEquip->getItemCount(), nullptr);
+	if (ret != RETURNVALUE_NOERROR && altSlot != CONST_SLOT_WHEREEVER) {
+		ret = internalMoveItem(toEquip->getParent(), player, altSlot, toEquip, toEquip->getItemCount(), nullptr);
+	}
+	if (ret != RETURNVALUE_NOERROR) {
+		player->sendCancelMessage(ret);
+	}
+}
+
 void Game::playerRotateItem(uint32_t playerId, const Position& pos, uint8_t stackPos, const uint16_t spriteId)
 {
 	Player* player = getPlayerByID(playerId);

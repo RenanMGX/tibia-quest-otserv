@@ -40,15 +40,16 @@ function onStepIn(creature, item, position, fromPosition)
 	if not player then
 		return true
 	end
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 
 	-- 1. 5 Soul War Hunt Portals (aid 59701)
 	if aid == 59701 then
-		if player:getLevel() < 250 then
+		if not godBypass and player:getLevel() < 250 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need level 250 to enter Soul War.")
 			player:teleportTo(fromPosition, true)
 			return false
 		end
-		if player:getStorageValue(Storage.SoulWar.TeleportAccess) < 1 then
+		if not godBypass and player:getStorageValue(Storage.SoulWar.TeleportAccess) < 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Talk to Flickering Soul ('task' -> 'yes') before entering the Soul War hunting grounds.")
 			player:teleportTo(fromPosition, true)
 			return false
@@ -66,7 +67,7 @@ function onStepIn(creature, item, position, fromPosition)
 
 	-- 2. Goshnar's Megalomania Portal (aid 59702)
 	if aid == 59702 then
-		if player:getLevel() < 250 then
+		if not godBypass and player:getLevel() < 250 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need level 250 to enter.")
 			player:teleportTo(fromPosition, true)
 			return false
@@ -77,7 +78,7 @@ function onStepIn(creature, item, position, fromPosition)
 				table.insert(missing, info.label)
 			end
 		end
-		if #missing > 0 then
+		if not godBypass and #missing > 0 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You still need to defeat: " .. table.concat(missing, ", ") .. ".")
 			player:teleportTo(fromPosition, true)
 			return false
@@ -90,7 +91,7 @@ function onStepIn(creature, item, position, fromPosition)
 
 	-- 3. Reward Room Portal (aid 59703)
 	if aid == 59703 then
-		if player:getStorageValue(Storage.SoulWar.MegalomaniaKilled) < 1 then
+		if not godBypass and player:getStorageValue(Storage.SoulWar.MegalomaniaKilled) < 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Only warriors who defeated Goshnar's Megalomania can access the reward room.")
 			player:teleportTo(fromPosition, true)
 			return false
@@ -112,7 +113,7 @@ function onStepIn(creature, item, position, fromPosition)
 	-- 5. Spite Boss Access (aid 59706)
 	if aid == 59706 then
 		local kills = math.max(0, player:getStorageValue(Storage.SoulWar.HazardousPhantomKills))
-		if kills < 20 then
+		if not godBypass and kills < 20 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You have killed %d/20 Hazardous Phantoms needed to challenge Goshnar's Spite.", kills))
 			player:teleportTo(fromPosition, true)
 			return false
@@ -134,7 +135,7 @@ function onStepIn(creature, item, position, fromPosition)
 			end
 			table.insert(msg, string.format("%s: %d/25", ap.name, math.min(25, c)))
 		end
-		if not ok then
+		if not godBypass and not ok then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Mirrored Nightmare progress - " .. table.concat(msg, " | "))
 			player:teleportTo(fromPosition, true)
 			return false
@@ -151,7 +152,7 @@ function onStepIn(creature, item, position, fromPosition)
 			if samePos(position, cp.from) then
 				local access = math.max(0, player:getStorageValue(Storage.SoulWar.CrueltyFloorAccess))
 				local eng = math.max(0, player:getStorageValue(Storage.SoulWar.PulsatingEnergyCount))
-				if access < cp.req then
+				if not godBypass and access < cp.req then
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You need more Pulsating Energies for the %s (%d/%d).", cp.name, eng, cp.needed))
 					player:teleportTo(fromPosition, true)
 					return false

@@ -35,8 +35,9 @@ function onStepIn(creature, item, position, fromPosition)
 	end -- add by luanluciano
 
 
-	if player:getStorageValue(Storage.BigfootBurden.QuestLine) >= teleportCrystal.storageValue then
-		if not teleportCrystal.needCrystal or player:removeItem(18457, 1) then
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+	if godBypass or player:getStorageValue(Storage.BigfootBurden.QuestLine) >= teleportCrystal.storageValue then
+		if godBypass or not teleportCrystal.needCrystal or player:removeItem(18457, 1) then
 			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 			player:teleportTo(teleportCrystal.position)
 			player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)

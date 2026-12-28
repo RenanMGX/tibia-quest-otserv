@@ -223,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.4");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.5");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -250,7 +250,8 @@
       { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },
       { id: "game_servermodals", files: ["servermodals.otmod", "servermodals.otui", "servermodals.lua"], assets: {} },
       { id: "game_layout_saver", files: ["layout_saver.otmod", "layout_saver.lua"], assets: {} },
-      { id: "game_worldmap", files: ["worldmap.otmod", "worldmap.otui", "worldmap.lua", "npcs_map_data.lua"], assets: {} }
+      { id: "game_worldmap", files: ["worldmap.otmod", "worldmap.otui", "worldmap.lua", "npcs_map_data.lua"], assets: {} },
+      { id: "game_imbuing", files: ["imbuing.lua"], assets: {}, alreadyRegistered: true }
     ];
     var itemSelectorAssets = {};
     var itemSelectorFiles = ["itemselector.otmod", "itemselector.otui", "itemselector.lua", "items_id_map.tsv"];
@@ -262,7 +263,9 @@
       "functions/closed_bags.lua",
       "functions/otserver_tools.lua",
       "functions/player.lua",
+      "functions/player_inventory.lua",
       "panels/healing.lua",
+      "panels/looting.lua",
       "panels/waypoints.lua",
       "default_configs/vBot_4.8/vBot/HealBot.lua",
       "default_configs/vBot_4.8/vBot/AttackBot.lua",
@@ -274,9 +277,11 @@
       "default_configs/vBot_4.8/vBot/equip.lua",
       "default_configs/vBot_4.8/vBot/eat_food.lua",
       "default_configs/vBot_4.8/vBot/antiRs.lua",
+      "default_configs/vBot_4.8/vBot/Containers.lua",
       "default_configs/vBot_4.8/vBot/vlib.lua",
       "default_configs/vBot_4.8/cavebot/editor.lua",
       "default_configs/vBot_4.8/cavebot/imbuing.lua",
+      "default_configs/vBot_4.8/targetbot/looting.lua",
       "default_configs/vBot_4.7/vBot/HealBot.lua",
       "default_configs/vBot_4.7/vBot/AttackBot.lua",
       "default_configs/vBot_4.7/vBot/new_healer.lua",
@@ -287,10 +292,13 @@
       "default_configs/vBot_4.7/vBot/equip.lua",
       "default_configs/vBot_4.7/vBot/eat_food.lua",
       "default_configs/vBot_4.7/vBot/antiRs.lua",
+      "default_configs/vBot_4.7/vBot/Containers.lua",
       "default_configs/vBot_4.7/vBot/vlib.lua",
       "default_configs/vBot_4.7/cavebot/imbuing.lua",
+      "default_configs/vBot_4.7/targetbot/looting.lua",
       "default_configs/cavebot_1.3/hp.lua",
-      "default_configs/cavebot_1.3/cavebot/editor.lua"
+      "default_configs/cavebot_1.3/cavebot/editor.lua",
+      "default_configs/cavebot_1.3/targetbot/looting.lua"
     ];
     var defaultSpellsPngBytes = null;
     var retroUiFiles = [
@@ -1022,17 +1030,65 @@
             "        if cid and G._closedBagsTempIds and G._closedBagsTempIds[cid] then\n" +
             "            return\n" +
             "        end\n" +
-            "        local p = G._closedBagsPendingOpen\n" +
+            "        local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring()\n" +
+            "        local p = not layoutRestoring and G._closedBagsPendingOpen or nil\n" +
             "        if p then\n" +
             "            local cItem = container and container:getContainerItem()\n" +
             "            local lowerName = (container and container:getName() or ''):lower()\n" +
             "            local excluded = lowerName == '' or lowerName:find('browse field', 1, true) or lowerName:find('depot', 1, true) or lowerName:find('locker', 1, true) or lowerName:find('inbox', 1, true) or lowerName:find('reward', 1, true) or (container.isLootContainer and container:isLootContainer()) or (container.hasPages and container:hasPages()) or (container.isUnlocked and container:isUnlocked() == false)\n" +
-            "            if not excluded and cItem and cItem:getId() == p.itemId and p.deadline and g_clock.millis() <= p.deadline then\n" +
+            "            local cidMatches = (p.expectedCid == nil) or (cid == p.expectedCid)\n" +
+            "            if not excluded and cidMatches and cItem and cItem:getId() == p.itemId and p.deadline and g_clock.millis() <= p.deadline then\n" +
             "                return\n" +
             "            end\n" +
             "        end\n" +
             "    end\n" +
             "    local containerWindow"
+          );
+          gc = gc.replace(
+            "    containerWindow:setId('container' .. container:getId())\n" +
+            "    if gameStart + 1000 < g_clock.millis() then\n" +
+            "        containerWindow:clearSettings()\n" +
+            "    end",
+            "    local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "    containerWindow:setId('container' .. container:getId())\n" +
+            "    containerWindow.save = true\n" +
+            "    if layoutRestoring or gameStart + 1000 < g_clock.millis() then\n" +
+            "        containerWindow:clearSettings()\n" +
+            "    end"
+          );
+          gc = gc.replace(
+            "  containerWindow:setId('container' .. container:getId())\n" +
+            "  if gameStart + 1000 < g_clock.millis() then\n" +
+            "    containerWindow:clearSettings()\n" +
+            "  end",
+            "  local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "  containerWindow:setId('container' .. container:getId())\n" +
+            "  containerWindow.save = true\n" +
+            "  if layoutRestoring or gameStart + 1000 < g_clock.millis() then\n" +
+            "    containerWindow:clearSettings()\n" +
+            "  end"
+          );
+          gc = gc.replace(
+            "    if not previousContainer then\n" +
+            "        local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "        containerWindow:setContentHeight(filledLines * cellSize.height)\n" +
+            "    end",
+            "    local layoutRestoringH = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "    if not previousContainer and not layoutRestoringH then\n" +
+            "        local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "        containerWindow:setContentHeight(filledLines * cellSize.height)\n" +
+            "    end"
+          );
+          gc = gc.replace(
+            "  if not previousContainer then\n" +
+            "    local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "    containerWindow:setContentHeight(filledLines*cellSize.height)\n" +
+            "  end",
+            "  local layoutRestoringH = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true\n" +
+            "  if not previousContainer and not layoutRestoringH then\n" +
+            "    local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)\n" +
+            "    containerWindow:setContentHeight(filledLines*cellSize.height)\n" +
+            "  end"
           );
           gc = gc.replace(
             "function onContainerUpdateItem(container, slot, item, oldItem)\n    if not container.window then\n        return\n    end\n    local itemWidget = container.itemsPanel:getChildById('item' .. slot)\n    itemWidget:setItem(item)\nend",
@@ -1042,6 +1098,35 @@
         }
       } catch (err) {
         console.warn("Failed to patch game_containers/containers.lua:", err);
+      }
+
+      try {
+        if (FS.analyzePath("/modules/corelib/ui/uiminiwindowcontainer.lua").exists) {
+          var mwc = FS.readFile("/modules/corelib/ui/uiminiwindowcontainer.lua", { encoding: "utf8" });
+          if (mwc.indexOf("game_layout_saver") === -1) {
+            mwc = mwc.replace(
+              "    if self.ignoreFillAll then\n        return\n    end",
+              "    if self.ignoreFillAll or (modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring()) then\n        return\n    end"
+            );
+            mwc = mwc.replace(
+              "  if not self:isVisible() then\n    return\n  end",
+              "  if not self:isVisible() then\n    return\n  end\n  if modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() then\n    return\n  end"
+            );
+          }
+          if (mwc.indexOf("child.containerWindow") === -1) {
+            mwc = mwc.replace(
+              "    -- close widgets\n    for i = 1, #removeChildren do\n        if removeChildren[i].forceOpen then\n            removeChildren[i]:minimize(true)\n        else\n            removeChildren[i]:close()\n        end\n    end",
+              "    -- minimize container windows instead of closing them (never close server containers on panel overflow)\n    for i = 1, #removeChildren do\n        if removeChildren[i].forceOpen or removeChildren[i].containerWindow then\n            removeChildren[i]:minimize(true)\n        else\n            removeChildren[i]:close()\n        end\n    end"
+            );
+            mwc = mwc.replace(
+              "  -- close widgets\n  for i=1,#removeChildren do\n    if removeChildren[i].forceOpen then\n      removeChildren[i]:minimize(true)\n    else\n      removeChildren[i]:close()\n    end\n  end",
+              "  -- minimize container windows instead of closing them (never close server containers on panel overflow)\n  for i=1,#removeChildren do\n    if removeChildren[i].forceOpen or removeChildren[i].containerWindow then\n      removeChildren[i]:minimize(true)\n    else\n      removeChildren[i]:close()\n    end\n  end"
+            );
+            FS.writeFile("/modules/corelib/ui/uiminiwindowcontainer.lua", mwc);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to patch uiminiwindowcontainer.lua:", err);
       }
 
       try {
@@ -2075,7 +2160,7 @@
           mod.files.forEach(function(name) {
             FS.writeFile("/modules/" + mod.id + "/" + name, mod.assets[name]);
           });
-          if (FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
+          if (!mod.alreadyRegistered && FS.analyzePath("/modules/game_interface/interface.otmod").exists) {
             var imodDyn = FS.readFile("/modules/game_interface/interface.otmod", { encoding: "utf8" });
             if (imodDyn.indexOf(mod.id) === -1) {
               if (mod.id === "game_layout_saver") {

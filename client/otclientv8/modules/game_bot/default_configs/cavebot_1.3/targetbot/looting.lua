@@ -242,9 +242,12 @@ TargetBot.Looting.lootContainer = function(lootContainers, container)
     end
   end
   
-  -- looting finished, remove container from list
+  -- looting finished, remove container from list (only close corpse/loot containers, never player bags)
+  local wasLoot = container.lootContainer == true
   container.lootContainer = false
-  g_game.close(container)
+  if wasLoot and not (G and G._closedBagsPlayerIds and G._closedBagsPlayerIds[container:getId()]) then
+    g_game.close(container)
+  end
   table.remove(TargetBot.Looting.list, 1) 
 end
 

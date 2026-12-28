@@ -33,10 +33,19 @@ context.getContainer = function(index) return g_game.getContainer(index) end
 
 context.moveToSlot = function(item, slot, count)
   if type(item) == 'number' then
-    item = context.findItem(item)
+    local itemId = item
+    item = context.findItem(itemId)
+    if not item then
+      local isContainerSlot = (slot == context.SlotBack) or (slot == context.SlotPurse)
+      local ver = g_game.getClientVersion and g_game.getClientVersion() or 1098
+      if not isContainerSlot and ver >= 910 and g_game.equipItemId then
+        return g_game.equipItemId(itemId)
+      end
+      return false
+    end
   end
   if not item then
-    return
+    return false
   end
   if count == nil then
     count = item:getCount()

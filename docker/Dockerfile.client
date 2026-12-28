@@ -50,6 +50,7 @@ COPY client/otclientv8/modules/game_progression /usr/share/nginx/html/play/modul
 COPY client/otclientv8/modules/game_servermodals /usr/share/nginx/html/play/modules/game_servermodals
 COPY client/otclientv8/modules/game_layout_saver /usr/share/nginx/html/play/modules/game_layout_saver
 COPY client/otclientv8/modules/game_worldmap /usr/share/nginx/html/play/modules/game_worldmap
+COPY client/otclientv8/modules/game_imbuing/imbuing.lua /usr/share/nginx/html/play/modules/game_imbuing/imbuing.lua
 COPY client/otclientv8/modules/game_itemselector /usr/share/nginx/html/play/mods/game_itemselector
 COPY client/otclientv8/modules/game_bot/bot.otui /usr/share/nginx/html/play/mods/game_bot/bot.otui
 COPY client/otclientv8/modules/game_bot/bot.lua /usr/share/nginx/html/play/mods/game_bot/bot.lua
@@ -57,7 +58,9 @@ COPY client/otclientv8/modules/game_bot/executor.lua /usr/share/nginx/html/play/
 COPY client/otclientv8/modules/game_bot/functions/closed_bags.lua /usr/share/nginx/html/play/mods/game_bot/functions/closed_bags.lua
 COPY client/otclientv8/modules/game_bot/functions/otserver_tools.lua /usr/share/nginx/html/play/mods/game_bot/functions/otserver_tools.lua
 COPY client/otclientv8/modules/game_bot/functions/player.lua /usr/share/nginx/html/play/mods/game_bot/functions/player.lua
+COPY client/otclientv8/modules/game_bot/functions/player_inventory.lua /usr/share/nginx/html/play/mods/game_bot/functions/player_inventory.lua
 COPY client/otclientv8/modules/game_bot/panels/healing.lua /usr/share/nginx/html/play/mods/game_bot/panels/healing.lua
+COPY client/otclientv8/modules/game_bot/panels/looting.lua /usr/share/nginx/html/play/mods/game_bot/panels/looting.lua
 COPY client/otclientv8/modules/game_bot/panels/waypoints.lua /usr/share/nginx/html/play/mods/game_bot/panels/waypoints.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/HealBot.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/HealBot.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/AttackBot.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/AttackBot.lua
@@ -69,9 +72,11 @@ COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/Equipper.l
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/equip.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/equip.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/eat_food.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/eat_food.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/antiRs.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/antiRs.lua
+COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/Containers.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/Containers.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/vBot/vlib.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/vBot/vlib.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/cavebot/editor.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/cavebot/editor.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/cavebot/imbuing.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/cavebot/imbuing.lua
+COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.8/targetbot/looting.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.8/targetbot/looting.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/HealBot.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/HealBot.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/AttackBot.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/AttackBot.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/new_healer.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/new_healer.lua
@@ -82,8 +87,11 @@ COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/Equipper.l
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/equip.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/equip.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/eat_food.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/eat_food.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/antiRs.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/antiRs.lua
+COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/Containers.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/Containers.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/vBot/vlib.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/vBot/vlib.lua
 COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/cavebot/imbuing.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/cavebot/imbuing.lua
+COPY client/otclientv8/modules/game_bot/default_configs/vBot_4.7/targetbot/looting.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/vBot_4.7/targetbot/looting.lua
+COPY client/otclientv8/modules/game_bot/default_configs/cavebot_1.3/targetbot/looting.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/cavebot_1.3/targetbot/looting.lua
 COPY client/otclientv8/modules/game_bot/default_configs/cavebot_1.3/hp.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/cavebot_1.3/hp.lua
 COPY client/otclientv8/modules/game_bot/default_configs/cavebot_1.3/cavebot/editor.lua /usr/share/nginx/html/play/mods/game_bot/default_configs/cavebot_1.3/cavebot/editor.lua
 COPY client/otclientv8/data/images/superpromotion /usr/share/nginx/html/play/images/superpromotion

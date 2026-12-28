@@ -79,3 +79,9 @@ data/mysql_1171/**
 
 
 scripts/seasonal/*.pkl
+
+# Generated outfits workspace (scripts/gerar_outfit.py)
+output_outfits/
+scratch/
+__pycache__/
+*.py[cod]

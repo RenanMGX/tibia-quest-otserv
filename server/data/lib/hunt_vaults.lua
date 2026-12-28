@@ -400,12 +400,13 @@ function HuntVaults.useDreamBossLever(player, aid)
 	local now = os.time()
 	for _, entry in ipairs(active) do
 		local p = entry.player
-		if p:getLevel() < HuntVaults.MIN_LEVEL then
+		local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
+		if not pGod and p:getLevel() < HuntVaults.MIN_LEVEL then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " precisa ser level " .. HuntVaults.MIN_LEVEL .. "+.")
 			return true
 		end
 		local cd = p:getStorageValue(cfg.timerStorage)
-		if cd > now then
+		if not pGod and cd > now then
 			local rem = cd - now
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s precisa aguardar %dh %dm para enfrentar %s novamente.", p:getName(), math.floor(rem / 3600), math.floor((rem % 3600) / 60), cfg.bossName))
 			return true
@@ -427,7 +428,9 @@ function HuntVaults.useDreamBossLever(player, aid)
 	end
 	for _, entry in ipairs(active) do
 		local p = entry.player
-		p:setStorageValue(cfg.timerStorage, now + 20 * 3600)
+		if not (StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)) then
+			p:setStorageValue(cfg.timerStorage, now + 20 * 3600)
+		end
 		p:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 		p:teleportTo(entry.dest)
 		entry.dest:sendMagicEffect(CONST_ME_TELEPORT)

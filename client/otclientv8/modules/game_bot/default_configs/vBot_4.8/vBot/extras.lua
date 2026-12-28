@@ -305,17 +305,17 @@ if true then
       for i, tile in ipairs(g_map.getTiles(posz())) do
         local item = tile:getTopThing()
         if item and item:isContainer() then
-          if table.find(knifeBodies, item:getId()) and ((hasItem and hasItem(5908)) or findItem(5908)) then
+          if table.find(knifeBodies, item:getId()) and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(5908)) or findItem(5908)) then
               CaveBot.delay(550)
               useWith(5908, item)
               return
           end
-          if table.find(stakeBodies, item:getId()) and ((hasItem and hasItem(5942)) or findItem(5942)) then
+          if table.find(stakeBodies, item:getId()) and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(5942)) or findItem(5942)) then
               CaveBot.delay(550)
               useWith(5942, item)
               return
           end
-          if table.find(fishingBodies, item:getId()) and ((hasItem and hasItem(3483)) or findItem(3483)) then
+          if table.find(fishingBodies, item:getId()) and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(3483)) or findItem(3483)) then
               CaveBot.delay(550)
               useWith(3483, item)
               return

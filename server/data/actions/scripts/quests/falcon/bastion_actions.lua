@@ -87,13 +87,14 @@ local function toggleSoerenDoor(item, position)
 end
 
 function FalconBastion.useBoat(player, aid)
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 	if aid == FalconBastion.AID.ZAO_BOAT_TO_BASTION then
-		if player:getStorageValue(Storage.TheOrderOfTheFalcon.BoatShortcut) < 1
+		if not godBypass and player:getStorageValue(Storage.TheOrderOfTheFalcon.BoatShortcut) < 1
 			and player:getStorageValue(Storage.TheOrderOfTheFalcon.DominusKilled) < 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You must first reach the Falcon Bastion through Edron and defeat Grand Canon Dominus to use this boat.")
 			return true
 		end
-		if player:getLevel() < 250 or not FalconBastion.hasNewFrontier(player) then
+		if not godBypass and (player:getLevel() < 250 or not FalconBastion.hasNewFrontier(player)) then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need level 250 and The New Frontier Quest completed to board.")
 			return true
 		end
@@ -105,8 +106,8 @@ function FalconBastion.useBoat(player, aid)
 	end
 
 	if aid == FalconBastion.AID.BASTION_BOAT_TO_ZAO then
-		if player:getStorageValue(Storage.TheOrderOfTheFalcon.DominusKilled) < 1
-			and player:getStorageValue(Storage.TheOrderOfTheFalcon.BoatShortcut) < 1 then
+		if not godBypass and player:getStorageValue(Storage.TheOrderOfTheFalcon.BoatShortcut) < 1
+			and player:getStorageValue(Storage.TheOrderOfTheFalcon.DominusKilled) < 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Falcon garrison still watches the docks. Defeat Grand Canon Dominus to unlock this boat shortcut.")
 			return true
 		end

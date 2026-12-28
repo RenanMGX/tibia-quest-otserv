@@ -847,6 +847,8 @@ function getMapPanel()
   return gameMapPanel
 end
 
+local addRightPanel
+
 function getRightPanel()
   if gameRightPanels:getChildCount() == 0 then
     addRightPanel()
@@ -873,7 +875,7 @@ function getContainerPanel()
   return gameLeftPanels:getChildByIndex(math.min(containerPanel, gameLeftPanels:getChildCount()))
 end
 
-local function addRightPanel()
+addRightPanel = function()
   if gameRightPanels:getChildCount() >= 4 then
     return
   end

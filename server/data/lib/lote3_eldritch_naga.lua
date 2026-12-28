@@ -143,12 +143,13 @@ function Lote3.useBossLever(player, aid)
 	local now = os.time()
 	for _, entry in ipairs(active) do
 		local p = entry.player
-		if p:getLevel() < 250 then
+		local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
+		if not pGod and p:getLevel() < 250 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " requires level 250.")
 			return true
 		end
 		local nextAt = p:getStorageValue(cfg.timerStorage)
-		if nextAt > now then
+		if not pGod and nextAt > now then
 			local rem = nextAt - now
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s must wait %dh %dm before fighting %s again.", p:getName(), math.floor(rem / 3600), math.floor((rem % 3600) / 60), cfg.bossName))
 			return true
@@ -169,7 +170,9 @@ function Lote3.useBossLever(player, aid)
 
 	for _, entry in ipairs(active) do
 		local p = entry.player
-		p:setStorageValue(cfg.timerStorage, now + cfg.cooldown)
+		if not (StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)) then
+			p:setStorageValue(cfg.timerStorage, now + cfg.cooldown)
+		end
 		p:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
 		p:teleportTo(entry.dest)
 		entry.dest:sendMagicEffect(CONST_ME_TELEPORT)

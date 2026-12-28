@@ -707,12 +707,17 @@ function offline()
 
   -- save settings to json
   save()
+  settingsFile = ""
 
   -- destroy windows
   destroyAssignWindows()
   cachedSettings = nil
   if mouseGrabberWidget and not mouseGrabberWidget:isDestroyed() then
-    if mouseGrabberWidget:isGrabbed() then
+    if mouseGrabberWidget.isGrabbed then
+      if mouseGrabberWidget:isGrabbed() then
+        mouseGrabberWidget:ungrabMouse()
+      end
+    elseif g_ui and g_ui.isMouseGrabbed and g_ui.isMouseGrabbed() then
       mouseGrabberWidget:ungrabMouse()
     end
     mouseGrabberWidget:setVisible(false)
@@ -1706,8 +1711,13 @@ function onSpellGroupCooldown(groupId, duration)
 end
 
 function startCooldown(action, duration)
+  if not action or action:isDestroyed() then return end
   if type(action.cooldownTill) == 'number' and action.cooldownTill > g_clock.millis() + duration then
     return -- already has cooldown with greater duration
+  end
+  if action.cooldownEvent then
+    removeEvent(action.cooldownEvent)
+    action.cooldownEvent = nil
   end
   action.cooldownStart = g_clock.millis()
   action.cooldownTill = g_clock.millis() + duration
@@ -1735,8 +1745,8 @@ function updateCooldown(action)
 
   local retry
   if timeleft > 60000 then
-    retry = math.min(math.floor(timeleft * 0.1), 60 * 1000) -- max 1min
-    retry = math.max(retry, 100) -- min 100
+    retry = math.min(math.floor(timeleft * 0.1), 60 * 1000)
+    retry = math.max(retry, 100)
   elseif timeleft > 1000 then
     retry = 100
   else
@@ -1748,6 +1758,10 @@ function updateCooldown(action)
 end
 
 function save()
+  if type(settingsFile) ~= "string" or settingsFile == "" then
+    return
+  end
+
   local status, result = pcall(function() return json.encode(settings, 2) end)
   if not status then
       return g_logger.error(
@@ -1764,6 +1778,11 @@ function save()
 end
 
 function load()
+  if type(settingsFile) ~= "string" or settingsFile == "" then
+    settings = {}
+    return
+  end
+
   if g_resources.fileExists(settingsFile) then
       local status, result = pcall(function()
           return json.decode(g_resources.readFileContents(settingsFile))

@@ -4,9 +4,10 @@ function onStepIn(creature, item, position, fromPosition)
 	end
 
 	local aid = item:getActionId()
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(creature)
 	if aid == 36568 then
 		if fromPosition.y <= 32691 then
-			if creature:getStorageValue(Storage.TheOrderOfTheCobra.FireWall) >= 1 then
+			if godBypass or creature:getStorageValue(Storage.TheOrderOfTheCobra.FireWall) >= 1 then
 				creature:teleportTo(Position(position.x, position.y + 2, position.z))
 			else
 				creature:teleportTo(fromPosition)
@@ -14,7 +15,7 @@ function onStepIn(creature, item, position, fromPosition)
 		elseif fromPosition.y >= 32693 then
 			creature:teleportTo(Position(position.x, position.y - 2, position.z))
 		elseif fromPosition.x <= 33385 then
-			if creature:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) >= 1 then
+			if godBypass or creature:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) >= 1 then
 				creature:setStorageValue(Storage.TheOrderOfTheCobra.FireWall, 1)
 				creature:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You pass the fire without taking any damage. It's now or never...")
 				creature:teleportTo(Position(position.x + 2, position.y, position.z))
@@ -32,7 +33,7 @@ function onStepIn(creature, item, position, fromPosition)
 		dest:sendMagicEffect(CONST_ME_POFF)
 		return true
 	elseif item:getId() == CobraBastion.FOG_ID then
-		if creature:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1 then
+		if not godBypass and creature:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1 then
 			creature:teleportTo(Position(33401, 32658, 3))
 			creature:sendTextMessage(MESSAGE_EVENT_ADVANCE, "With the power of the dark Custodian still holding sway, the fog is keeping you from entering Quaid's den.")
 		end

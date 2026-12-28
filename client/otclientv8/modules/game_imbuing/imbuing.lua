@@ -1,3 +1,10 @@
+local GOLD_TOKEN_CLIENT_ID = 22721
+local GOLD_TOKEN_COSTS = {
+  [1] = 2,
+  [2] = 4,
+  [3] = 6
+}
+
 local imbuingWindow
 local bankGold = 0
 local inventoryGold = 0
@@ -12,6 +19,46 @@ local imbueItems = {}
 local protection = false
 local clearConfirmWindow
 local imbueConfirmWindow
+local hasRequiredSources = false
+local usingGoldTokens = false
+local currentTokenNeeded = 0
+
+local function getGoldTokenCount()
+  for _, item in ipairs(imbueItems) do
+    if item and item:getId() == GOLD_TOKEN_CLIENT_ID then
+      return item:getCount() or 0
+    end
+  end
+  local lastItem = imbueItems[#imbueItems]
+  if lastItem and lastItem:getId() == GOLD_TOKEN_CLIENT_ID then
+    return lastItem:getCount() or 0
+  end
+  local player = g_game and g_game.getLocalPlayer and g_game.getLocalPlayer()
+  if player and player.getItemsCount then
+    return player:getItemsCount(GOLD_TOKEN_CLIENT_ID) or 0
+  end
+  return 0
+end
+
+local function updateImbueButtonState()
+  if not selectedImbue or not emptyImbue then
+    return
+  end
+  local cost = selectedImbue["cost"] or 0
+  if protection then
+    cost = cost + (selectedImbue["protectionCost"] or 0)
+  end
+  local hasGold = (bankGold + inventoryGold) >= cost
+  emptyImbue.cost:setColor(hasGold and "white" or "red")
+
+  if hasGold and (hasRequiredSources or usingGoldTokens) then
+    emptyImbue.imbue:setImageSource("/images/game/imbuing/imbue_green")
+    emptyImbue.imbue:setEnabled(true)
+  else
+    emptyImbue.imbue:setImageSource("/images/game/imbuing/imbue_empty")
+    emptyImbue.imbue:setEnabled(false)
+  end
+end
 
 function init()
   connect(g_game, {
@@ -49,22 +96,23 @@ function init()
       if imbuement["group"] == selectedGroup then
         if #imbuement["sources"] == widget.currentIndex then
           selectedImbue = imbuement
+          hasRequiredSources = true
           for i,source in ipairs(imbuement["sources"]) do
+            local owned = 0
+            local needed = source["item"]:getCount() or 0
             for _,item in ipairs(imbueItems) do
               if item:getId() == source["item"]:getId() then
-                if item:getCount() >= source["item"]:getCount() then
-                  emptyImbue.imbue:setImageSource("/images/game/imbuing/imbue_green")
-                  emptyImbue.imbue:setEnabled(true)
-                  emptyImbue.requiredItems:getChildByIndex(i).count:setColor("white")
-                end
-                if item:getCount() < source["item"]:getCount() then
-                  emptyImbue.imbue:setEnabled(false)
-                  emptyImbue.imbue:setImageSource("/images/game/imbuing/imbue_empty")
-                  emptyImbue.requiredItems:getChildByIndex(i).count:setColor("red")
-                end
-                emptyImbue.requiredItems:getChildByIndex(i).count:setText(item:getCount() .. "/" .. source["item"]:getCount())
+                owned = item:getCount() or 0
+                break
               end
             end
+            if owned < needed then
+              hasRequiredSources = false
+              emptyImbue.requiredItems:getChildByIndex(i).count:setColor("red")
+            else
+              emptyImbue.requiredItems:getChildByIndex(i).count:setColor("white")
+            end
+            emptyImbue.requiredItems:getChildByIndex(i).count:setText(owned .. "/" .. needed)
             emptyImbue.requiredItems:getChildByIndex(i).item:setItemId(source["item"]:getId())
             emptyImbue.requiredItems:getChildByIndex(i).item:setTooltip("The imbuement requires " .. source["description"] .. ".")
           end
@@ -73,24 +121,26 @@ function init()
             emptyImbue.requiredItems:getChildByIndex(i).item:setItemId(0)
             emptyImbue.requiredItems:getChildByIndex(i).item:setTooltip("")
           end
+
+          currentTokenNeeded = GOLD_TOKEN_COSTS[widget.currentIndex] or (widget.currentIndex * 2)
+          local tokenCount = getGoldTokenCount()
+          usingGoldTokens = (not hasRequiredSources) and (tokenCount >= currentTokenNeeded)
+
+          if emptyImbue.info then
+            if usingGoldTokens then
+              emptyImbue.info:setText(tr('Using Gold Tokens (%d/%d) instead of creature products:', math.min(tokenCount, 999), currentTokenNeeded))
+              emptyImbue.info:setColor('#fbbf24')
+            elseif hasRequiredSources then
+              emptyImbue.info:setText(tr('Requires the following astral sources:'))
+              emptyImbue.info:setColor('white')
+            else
+              emptyImbue.info:setText(tr('Requires astral sources (or %d Gold Tokens: %d/%d):', currentTokenNeeded, math.min(tokenCount, 999), currentTokenNeeded))
+              emptyImbue.info:setColor('#fca5a5')
+            end
+          end
+
           emptyImbue.protectionCost:setText(imbuement["protectionCost"])
           emptyImbue.cost:setText(imbuement["cost"])
-          if not protection and (bankGold + inventoryGold) < imbuement["cost"] then
-            emptyImbue.imbue:setEnabled(false)
-            emptyImbue.imbue:setImageSource("/images/game/imbuing/imbue_empty")
-            emptyImbue.cost:setColor("red")
-          end
-          if not protection and (bankGold + inventoryGold) >= imbuement["cost"] then
-            emptyImbue.cost:setColor("white")
-          end
-          if protection and (bankGold + inventoryGold) < (imbuement["cost"] + imbuement["protectionCost"]) then
-            emptyImbue.imbue:setEnabled(false)
-            emptyImbue.imbue:setImageSource("/images/game/imbuing/imbue_empty")
-            emptyImbue.cost:setColor("red")
-          end
-          if protection and (bankGold + inventoryGold) >= (imbuement["cost"] + imbuement["protectionCost"]) then
-            emptyImbue.cost:setColor("white")
-          end
           emptyImbue.successRate:setText(imbuement["successRate"] .. "%")
           if selectedImbue["successRate"] > 50 then
             emptyImbue.successRate:setColor("white")
@@ -98,6 +148,7 @@ function init()
             emptyImbue.successRate:setColor("red")
           end
           emptyImbue.description:setText(imbuement["description"])
+          updateImbueButtonState()
         end
       end
     end
@@ -127,6 +178,7 @@ function setProtection(value)
     end
     protectionBtn:setImageClip(torect("0 0 66 66"))
   end
+  updateImbueButtonState()
 end
 
 function terminate()
@@ -167,11 +219,9 @@ function selectSlot(widget, slotId, activeSlot)
     clearImbue.time.timeRemaining:setText(hours..":"..mins.."h")
 
     clearImbue.cost:setText(activeSlot[3])
-    if (bankGold + inventoryGold) < activeSlot[3] then
-      emptyImbue.clear:setEnabled(false)
-      emptyImbue.clear:setImageSource("/images/game/imbuing/imbue_empty")
-      emptyImbue.cost:setColor("red")
-    end
+    local canClear = (bankGold + inventoryGold) >= activeSlot[3]
+    clearImbue.clear:setEnabled(canClear)
+    clearImbue.cost:setColor(canClear and "white" or "red")
 
     local yesCallback = function()
       g_game.clearImbuement(slotId)
@@ -227,7 +277,8 @@ function selectSlot(widget, slotId, activeSlot)
         cost = cost + selectedImbue["protectionCost"]
         successRate = "100"
       end
-      clearConfirmWindow = displayGeneralBox(tr('Confirm Imbuing Attempt'), 'You are about to imbue your item with "' .. selectedImbue["name"] .. '".\nYour chance to succeed is ' .. successRate .. '%. It will consume the required astral sources and '.. cost ..' gold coins.\nDo you wish to proceed?', {
+      local sourceText = usingGoldTokens and (currentTokenNeeded .. " Gold Tokens") or "the required astral sources"
+      clearConfirmWindow = displayGeneralBox(tr('Confirm Imbuing Attempt'), 'You are about to imbue your item with "' .. selectedImbue["name"] .. '".\nYour chance to succeed is ' .. successRate .. '%. It will consume ' .. sourceText .. ' and '.. cost ..' gold coins.\nDo you wish to proceed?', {
         { text=tr('Yes'), callback=yesCallback },
         { text=tr('No'), callback=noCallback },
         anchor=AnchorHorizontalCenter}, yesCallback, noCallback)

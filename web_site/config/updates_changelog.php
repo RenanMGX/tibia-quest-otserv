@@ -202,6 +202,29 @@ function getServerUpdatesFeed()
 			),
 		),
 		array(
+			'id' => '2026-12-25-motor-grafico-shaders-flamefury',
+			'date' => '2026-12-25',
+			'category' => 'sistema',
+			'featured_home' => false,
+			'title' => 'Motor Gráfico GLSL (Shaders / 60+ FPS), Outfit Flamefury Mage 64x64 & Estabilidade (v1.2.18)',
+			'summary' => 'O cliente Desktop (v1.2.18) traz atualização completa do pipeline gráfico em OpenGL/GLSL (Ctrl+O -> Graphics), suporte a 60–240 FPS sem desfoque de pixel art, suavização de caminhada/transições (g_effects) e a nova arte 64x64 animada (8 frames) da outfit Flamefury Mage (Inferno Sorcerer).',
+			'sprites' => array(
+				array('id' => 7590, 'label' => 'Shaders & 60+ FPS'),
+				array('id' => 1950, 'label' => 'Nitidez HD'),
+				array('id' => 2160, 'label' => 'Flamefury Mage 64x64'),
+				array('id' => 21584, 'label' => 'Atualização v1.2.18'),
+			),
+			'highlights' => array(
+				'Shaders GLSL de Mapa (Ctrl+O -> Graphics): alterne entre Nitidez HD (Pixel Art nítida), Bloom + Luz Dinâmica, Água Viva com Cáusticas e Atmosfera Noturna com fallback automático caso a GPU não suporte algum efeito.',
+				'Shaders de Outfit & Flamefury Mage 64x64: novos estilos visuais (Brilho Dourado e Pulso Arcano), outfit Flamefury Mage (lookType 1228) refeita em 64x64 com caminhada fluida de 8 frames e chamas nas mãos, além de interpolação de caminhada suavizada.',
+				'Estabilidade Desktop: correção no encerramento da Action Bar e das caixas/menus pop-up, mantendo todas as novidades do Mapa Interativo, Task Solo Arenas, Async Save e Reward Chest.',
+			),
+			'links' => array(
+				array('label' => 'Baixar Cliente v1.3.1', 'href' => '?subtopic=downloads'),
+				array('label' => 'Histórico de atualizações', 'href' => '?subtopic=updates'),
+			),
+		),
+		array(
 			'id' => '2026-12-24-task-arena-training-reward-chest',
 			'date' => '2026-12-24',
 			'category' => 'sistema',

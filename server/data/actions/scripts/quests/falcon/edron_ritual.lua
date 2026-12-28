@@ -44,24 +44,27 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local usingChalkBucket = (item.itemid == FalconBastion.ITEMS.BUCKET_CHALK)
 	local targetCircle = (aid == FalconBastion.AID.EDRON_RITUAL) or (usingChalkBucket and target and target.actionid == FalconBastion.AID.EDRON_RITUAL)
 	if targetCircle then
-		if player:getLevel() < 250 then
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if not godBypass and player:getLevel() < 250 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You must be at least level 250 to endure the power of the Falcon Bastion.")
 			return true
 		end
-		if not FalconBastion.hasNewFrontier(player) then
+		if not godBypass and not FalconBastion.hasNewFrontier(player) then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You must complete The New Frontier Quest before crossing into Zao's outer reaches.")
 			return true
 		end
 
-		local hasAccess = player:getStorageValue(Storage.TheOrderOfTheFalcon.BastionAccess) >= 1
+		local hasAccess = godBypass or player:getStorageValue(Storage.TheOrderOfTheFalcon.BastionAccess) >= 1
 		if not hasAccess or usingChalkBucket then
-			if player:getItemCount(FalconBastion.ITEMS.PAGE_MYSTIC_BOOK) < 1 then
+			if not godBypass and player:getItemCount(FalconBastion.ITEMS.PAGE_MYSTIC_BOOK) < 1 then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need the page from the mystic book to recite the ritual words.")
 				return true
 			end
 			if usingChalkBucket then
-				item:transform(FalconBastion.ITEMS.BUCKET)
-			else
+				if not godBypass then
+					item:transform(FalconBastion.ITEMS.BUCKET)
+				end
+			elseif not godBypass then
 				if not player:removeItem(FalconBastion.ITEMS.BUCKET_CHALK, 1) then
 					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You must draw the ritual with a bucket filled with chalk.")
 					return true

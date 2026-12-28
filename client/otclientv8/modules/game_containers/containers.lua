@@ -204,7 +204,8 @@ function onContainerOpen(container, previousContainer)
     if cid and G._closedBagsTempIds and G._closedBagsTempIds[cid] then
       return
     end
-    local p = G._closedBagsPendingOpen
+    local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring()
+    local p = not layoutRestoring and G._closedBagsPendingOpen or nil
     if p then
       local cItem = container and container:getContainerItem()
       local lowerName = (container and container:getName() or ''):lower()
@@ -217,7 +218,8 @@ function onContainerOpen(container, previousContainer)
         or (container.isLootContainer and container:isLootContainer())
         or (container.hasPages and container:hasPages())
         or (container.isUnlocked and container:isUnlocked() == false)
-      if not excluded and cItem and cItem:getId() == p.itemId and p.deadline and g_clock.millis() <= p.deadline then
+      local cidMatches = (p.expectedCid == nil) or (cid == p.expectedCid)
+      if not excluded and cidMatches and cItem and cItem:getId() == p.itemId and p.deadline and g_clock.millis() <= p.deadline then
         return
       end
     end
@@ -241,8 +243,10 @@ function onContainerOpen(container, previousContainer)
     end, 300)
   end
   
+  local layoutRestoring = modules and modules.game_layout_saver and modules.game_layout_saver.isRestoring and modules.game_layout_saver.isRestoring() == true
   containerWindow:setId('container' .. container:getId())
-  if gameStart + 1000 < g_clock.millis() then
+  containerWindow.save = true
+  if layoutRestoring or gameStart + 1000 < g_clock.millis() then
     containerWindow:clearSettings()
   end
   
@@ -347,7 +351,7 @@ function onContainerOpen(container, previousContainer)
     end
   end
 
-  if not previousContainer then
+  if not previousContainer and not layoutRestoring then
     local filledLines = math.max(math.ceil(container:getItemsCount() / layout:getNumColumns()), 1)
     containerWindow:setContentHeight(filledLines*cellSize.height)
   end
