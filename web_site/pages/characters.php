@@ -5,6 +5,7 @@ if(!defined('INITIALIZED'))
 
 require_once __DIR__ . '/../system/outfit_helper.php';
 require_once __DIR__ . '/../system/achievements_helper.php';
+require_once __DIR__ . '/../system/hidden_affinities_helper.php';
 
 $name = '';
 if(isset($_REQUEST['name']))
@@ -200,8 +201,54 @@ if(!empty($name) && empty($stop_character_search))
 		})();
 		</script>';
 
-	$main_content .= '<table width=100%><tr>';
+	$main_content .= '
+		<style>
+			.char-hp-slot {
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 45px;
+				height: 45px;
+				box-sizing: border-box;
+				border-radius: 3px;
+			}
+			.char-hp-slot img { display: block; position: relative; z-index: 1; }
+			.char-hp-slot.is-t1 {
+				border: 2px solid #22c55e;
+				background: radial-gradient(circle, rgba(34,197,94,0.16) 0%, rgba(20,83,45,0.06) 72%, transparent 100%);
+				animation: charHpPulseT1 2.8s ease-in-out infinite;
+			}
+			.char-hp-slot.is-t2 {
+				border: 2px solid #a855f7;
+				background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, rgba(76,29,149,0.07) 72%, transparent 100%);
+				animation: charHpPulseT2 2.8s ease-in-out infinite;
+			}
+			.char-hp-slot.is-t3 {
+				border: 2px solid #f59e0b;
+				background: radial-gradient(circle, rgba(255,159,28,0.22) 0%, rgba(154,52,18,0.08) 72%, transparent 100%);
+				animation: charHpPulseT3 2.8s ease-in-out infinite;
+			}
+			@keyframes charHpPulseT1 {
+				0%, 100% { border-color: #16a34a; box-shadow: inset 0 0 4px rgba(34,197,94,0.35), 0 0 3px rgba(34,197,94,0.28); }
+				50% { border-color: #4ade80; box-shadow: inset 0 0 8px rgba(74,222,128,0.65), 0 0 9px rgba(34,197,94,0.72); }
+			}
+			@keyframes charHpPulseT2 {
+				0%, 100% { border-color: #9333ea; box-shadow: inset 0 0 4px rgba(168,85,247,0.38), 0 0 3px rgba(168,85,247,0.30); }
+				50% { border-color: #c084fc; box-shadow: inset 0 0 8px rgba(192,132,252,0.70), 0 0 10px rgba(168,85,247,0.78); }
+			}
+			@keyframes charHpPulseT3 {
+				0%, 100% { border-color: #ea580c; box-shadow: inset 0 0 5px rgba(245,158,11,0.45), 0 0 4px rgba(245,158,11,0.35); }
+				50% { border-color: #ffb703; box-shadow: inset 0 0 9px rgba(255,183,3,0.78), 0 0 11px rgba(255,159,28,0.85); }
+			}
+		</style>
+		<table width=100%><tr>';
 		$itemsList = $player->getItems();
+		$charVocId = (int)$player->getVocation();
+		$charGroupId = (int)$player->getGroup();
+		$charLevel = (int)$player->getLevel();
+		$charT2Storage = $player->getStorage(650040);
+		$charT3Storage = $player->getStorage(650051);
 		$main_content .= '<td align=center><table with=100% style="border: solid 1px #888888;" CELLSPACING="1"><TR>';		
 		$list = array('2','1','3','6','4','5','9','7','10','8');
 		foreach ($list as $number_of_items_showed => $slot)
@@ -216,7 +263,12 @@ if(!empty($name) && empty($stop_character_search))
 			}
 			else
 			{
-				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';"><img src="' . $config['site']['item_images_url'] . $itemsList->getSlot($slot)->getID() . $config['site']['item_images_extension'] . '" width="45"/></TD>';
+				$slotItemId = (int)$itemsList->getSlot($slot)->getID();
+				$activeTier = ha_resolve_active_item_tier($slotItemId, $charVocId, $charGroupId, $charLevel, $charT2Storage, $charT3Storage);
+				$itemImgHtml = '<img src="' . $config['site']['item_images_url'] . $slotItemId . $config['site']['item_images_extension'] . '" width="45"/>';
+				if($activeTier >= 1 && $activeTier <= 3)
+					$itemImgHtml = '<div class="char-hp-slot is-t' . $activeTier . '">' . $itemImgHtml . '</div>';
+				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';">' . $itemImgHtml . '</TD>';
 			}
 			if($number_of_items_showed % 3 == 2)
 			{

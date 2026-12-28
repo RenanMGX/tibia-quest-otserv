@@ -1972,7 +1972,11 @@ local function sendHudOpcode(player, tbl)
 end
 
 function SuperPromotions.sendAffinityHudReset(player)
-	if not player or not player:isPlayer() or not player:isUsingOtClient() then
+	if not player or not player:isPlayer() then
+		return false
+	end
+	SuperPromotions.hudSentCatalogVoc[player:getId()] = nil
+	if not player:isUsingOtClient() then
 		return false
 	end
 	return sendHudOpcode(player, { t = "s", super = false })
@@ -2162,7 +2166,7 @@ function SuperPromotions.onLogin(player)
 		SuperPromotions.sanitizePlayerQuestItems(player)
 	end
 	if SuperPromotions.syncAffinity then
-		SuperPromotions.syncAffinity(player)
+		SuperPromotions.syncAffinity(player, false, true)
 	end
 	if player and player:isUsingOtClient() then
 		SuperPromotions.syncClientVocation(player)
@@ -2320,6 +2324,8 @@ SuperPromotions.CAPS = {
 }
 
 SuperPromotions.activeSignatures = SuperPromotions.activeSignatures or {}
+SuperPromotions.hudSentCatalogVoc = SuperPromotions.hudSentCatalogVoc or {}
+local vocTierClientMapCache = {}
 SuperPromotions.playerStats = SuperPromotions.playerStats or {}
 SuperPromotions.combatState = SuperPromotions.combatState or {}
 SuperPromotions.lastStandCds = SuperPromotions.lastStandCds or {}
@@ -12948,7 +12954,54 @@ local function getMechMeta(stats, m)
 	return nil
 end
 
-function SuperPromotions.sendAffinityHudSnapshot(player)
+local function getVocTierClientMap(vocId, isTheOthers)
+	local cacheKey = isTheOthers and 24 or tonumber(vocId) or 0
+	if vocTierClientMapCache[cacheKey] then
+		return vocTierClientMapCache[cacheKey]
+	end
+	local t1, t2, t3 = {}, {}, {}
+	local seenCid = {}
+	for sid, entry in pairs(SuperPromotions.AFFINITY_ITEMS) do
+		if type(entry) == "table" then
+			local compatible = false
+			if isTheOthers then
+				for _, subVoc in ipairs(THE_OTHERS_ORDER) do
+					if entry[subVoc] then
+						compatible = true
+						break
+					end
+				end
+			elseif entry[cacheKey] then
+				compatible = true
+			end
+			if compatible then
+				local itemTier = SuperPromotions.getItemTier(sid, entry)
+				local itType = ItemType(sid)
+				local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or sid
+				if cid > 0 and (not seenCid[cid] or itemTier > seenCid[cid]) then
+					seenCid[cid] = itemTier
+				end
+			end
+		end
+	end
+	for cid, tier in pairs(seenCid) do
+		if tier == 3 then
+			t3[#t3 + 1] = cid
+		elseif tier == 2 then
+			t2[#t2 + 1] = cid
+		else
+			t1[#t1 + 1] = cid
+		end
+	end
+	table.sort(t1)
+	table.sort(t2)
+	table.sort(t3)
+	local out = { t1 = t1, t2 = t2, t3 = t3 }
+	vocTierClientMapCache[cacheKey] = out
+	return out
+end
+
+function SuperPromotions.sendAffinityHudSnapshot(player, forceCatalog)
 	if not player or not SuperPromotions.isSuperPromoted(player) then
 		return false
 	end
@@ -13054,7 +13107,10 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 		end
 	end
 
-	return sendHudOpcode(player, {
+	local isTheOthers = isStaffTheOthers(player)
+	local effectiveVocKey = isTheOthers and 24 or vocId
+	local includeCatalog = forceCatalog or (SuperPromotions.hudSentCatalogVoc[pid] ~= effectiveVocKey)
+	local payload = {
 		t = "s",
 		super = true,
 		vocId = vocId,
@@ -13077,24 +13133,38 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 		items = stats.hudItems or {},
 		stats = outStats,
 		buffs = activeBuffs
-	})
+	}
+	if includeCatalog then
+		payload.tierMap = getVocTierClientMap(vocId, isTheOthers)
+	end
+	local sent = sendHudOpcode(player, payload)
+	if sent and includeCatalog then
+		SuperPromotions.hudSentCatalogVoc[pid] = effectiveVocKey
+	end
+	return sent
 end
 
 function SuperPromotions.onHudExtendedOpcode(player, opcode, buffer)
 	if not player or not player:isPlayer() or opcode ~= SuperPromotions.config.affinityHudOpcode then
 		return true
 	end
+	local req = parseOpcodeBuffer(buffer)
 	if not SuperPromotions.isSuperPromoted(player) then
+		if req.action == "hello" or req.action == "sync" then
+			SuperPromotions.sendAffinityHudReset(player)
+		end
 		return true
 	end
-	local req = parseOpcodeBuffer(buffer)
-	if req.action == "hello" or req.action == "sync" then
+	if req.action == "hello" then
+		SuperPromotions.hudSentCatalogVoc[player:getId()] = nil
+		SuperPromotions.syncAffinity(player, true)
+	elseif req.action == "sync" then
 		SuperPromotions.syncAffinity(player, true)
 	end
 	return true
 end
 
-function SuperPromotions.syncAffinity(player, forceHudSync)
+function SuperPromotions.syncAffinity(player, forceHudSync, skipHudSend)
 	if not player or not player:isPlayer() then
 		return
 	end
@@ -13132,8 +13202,9 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 		sigParts[#sigParts + 1] = item and tostring(item:getId()) or "0"
 	end
 	local sig = table.concat(sigParts, ":")
+	local effectiveVocKey = isStaffTheOthers(player) and 24 or vocId
 	if SuperPromotions.activeSignatures[pid] == sig then
-		if forceHudSync then
+		if not skipHudSend and (forceHudSync or SuperPromotions.hudSentCatalogVoc[pid] ~= effectiveVocKey) then
 			SuperPromotions.sendAffinityHudSnapshot(player)
 		end
 		return
@@ -13295,7 +13366,9 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 		end
 		player:addCondition(regen, true)
 	end
-	SuperPromotions.sendAffinityHudSnapshot(player)
+	if not skipHudSend then
+		SuperPromotions.sendAffinityHudSnapshot(player)
+	end
 end
 
 local function ensureSynced(player, nowMs)
@@ -13430,6 +13503,7 @@ function SuperPromotions.onLogout(player)
 	end
 	local pid = player:getId()
 	SuperPromotions.activeSignatures[pid] = nil
+	SuperPromotions.hudSentCatalogVoc[pid] = nil
 	SuperPromotions.playerStats[pid] = nil
 	SuperPromotions.combatState[pid] = nil
 	SuperPromotions.procCooldowns[pid] = nil
