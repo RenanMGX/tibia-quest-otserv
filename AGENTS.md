@@ -16,6 +16,13 @@ Antes de explorar o repositório ou ler arquivos grandes (como `map1.otbm`, `ite
   - **Client (`client/otclientv8/modules/**/*.{lua,otui,otmod}` e `data/locales/pt.lua`):** A fonte padrão do cliente (`verdana-11px-rounded_cp1252.otfont`) renderiza **CP1252 / ISO-8859-1**, NÃO UTF-8! Portanto, arquivos `.lua`/`.otui`/`.otmod` do cliente com acentos em português também **DEVEM** ser salvos em **ISO-8859-1 (Latin-1)** (como `data/locales/pt.lua` e `game_hiddenpowers/hiddenpowers.lua`). Além disso, como `corelib/json.lua` decodifica escapes `\u00xx` para **UTF-8**, todo módulo que recebe strings acentuadas do servidor via `ExtendedOpcode` (`json.decode`) **DEVE** convertê-las com **`utf8ToLatin1(...)`** (recursivamente) antes de exibir na UI.
   - **Website (`web_site/`):** Continua em **UTF-8**. Veja detalhes e script de validação em [docs/ENCODING_PORTUGUES.md](docs/ENCODING_PORTUGUES.md).
 
+## Trava Obrigatória de Sincronização (Site <-> Servidor <-> Client — Anti-Desync)
+
+- **Verificação automática obrigatória em TODA edição de Site, Servidor ou Client:** Sempre que você alterar qualquer arquivo em `web_site/` (`config/shop_catalog.php`, `config/config.php`, `pages/*`, `images/items/*`), `docker/web/` (`config.php`), `server/data/` (`items.otb`, `items.xml`, `monster/*`, `XML/*`, `lib/super_promotions.lua`, `actions/movements/weapons`, `world/realmap.otbm`) ou `client/` (`Tibia.{dat,spr}`, `VERSION`, `init.lua`, `otclient-web/`, `game_itemselector/`), **DEVE** executar e exigir código de saída `0` **antes de concluir ou fazer rebuild/deploy**:
+  - Validação rápida (~2s): `python scripts/validate_client_server_sync.py`
+  - Validação completa com varredura de todo o `realmap.otbm` (obrigatória ao alterar `realmap.otbm`, `items.otb`, `Tibia.dat` ou `Tibia.spr`): `python scripts/validate_client_server_sync.py --full`
+- **Bloqueio rígido:** Nunca ignore divergências apontadas pela trava (ex.: `items.otb` com `group=11 SPLASH` ou `FLAG_ANIMATION` desalinhado do `Tibia.dat`, item inexistente/sem sprite na loja ou guia do site, ícone `.gif` ausente, `lookType`/`mount`/`vocation`/`town` fora de sincronia ou versão divergente entre Desktop e WebClient). Corrija a raiz antes de prosseguir.
+
 ## Padrão Obrigatório de UI / Janelas no Cliente (`client/otclientv8` & `client/otclient-web`)
 
 Toda nova janela, painel ou modal criado no cliente **DEVE** seguir obrigatoriamente o **padrão visual moderno do AutoLoot** (`client/otclientv8/modules/game_autoloot/`) e já nascer com a **proteção contra interferência de cliques com o bot ativo** (padrão `game_rewardconfirm`):

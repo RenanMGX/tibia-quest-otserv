@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Grove Guardian" nameDescription="a grove guardian" race="venom" experience="0" speed="200" manacost="0">
+	<health now="20000" max="20000" />
+	<look type="1266" corpse="40394" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="0" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+	</attacks>
+	<defenses armor="50" defense="50">
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="35" />
+		<element earthPercent="100" />
+		<element firePercent="5" />
+		<element icePercent="5" />
+		<element holyPercent="5" />
+		<element deathPercent="10" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="&lt;creak&gt;" />
+		<voice sentence="&lt;rustle&gt;" />
+		<voice sentence="&lt;groan&gt;" />
+	</voices>
+	<loot>
+		<item id="11217" chance="30000" /> <!-- carniphila seeds -->
+		<item id="2792" chance="20000" /> <!-- dark mushroom -->
+		<item id="2686" chance="20000" /> <!-- corncob -->
+	</loot>
+</monster>

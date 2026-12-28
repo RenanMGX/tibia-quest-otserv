@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Night Harpy" nameDescription="a night harpy" race="blood" experience="21000" speed="380" manacost="0">
+	<health now="14000" max="14000" />
+	<look type="1290" corpse="40404" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="3" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="death" interval="2000" chance="1000" range="5" target="1" min="0" max="-350">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="energy" interval="2200" chance="25" radius="3" min="-850" max="-930">
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+		<attack name="death" interval="2000" chance="27" range="5" target="1" min="-610" max="-810">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="90" defense="90">
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="40" />
+		<element firePercent="30" />
+		<element icePercent="-12" />
+		<element holyPercent="-9" />
+		<element deathPercent="-9" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="WHEEE!!! WHEEE!!!" />
+	</voices>
+	<loot>
+		<item id="7589" countmax="12" chance="10360" /> <!-- strong mana potion -->
+		<item id="7590" countmax="12" chance="10170" /> <!-- great mana potion -->
+		<item id="8472" countmax="8" chance="9630" /> <!-- great spirit potion -->
+		<item id="36446" chance="230" /> <!-- giant sapphire -->
+		<item id="2160" chance="120" /> <!-- crystal coin -->
+		<item id="36209" chance="80" /> <!-- giant amethyst -->
+		<item id="36445" chance="80" /> <!-- giant emerald -->
+		<item id="36444" chance="80" /> <!-- giant ruby -->
+		<item id="36210" chance="80" /> <!-- giant topaz -->
+		<item id="40193" chance="250" /> <!-- Stag Plate -->
+		<item id="40249" chance="250" /> <!-- Stag Legs -->
+	</loot>
+</monster>

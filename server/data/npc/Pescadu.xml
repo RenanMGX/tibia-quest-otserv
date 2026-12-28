@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Pescadu" script="Pescadu.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="153" head="76" body="76" legs="116" feet="95" addons="3" />
+	<voices>
+		<voice text="All those worries." interval2="15" margin="1" yell="no" />
+	</voices>
+	<parameters>
+		<parameter key="message_greet" value="I'm just a fisherman. I want no trouble. Please, leave me alone." />
+		<parameter key="message_farewell" value="I'm just a fisherman. I want no trouble. Please, leave me alone." />
+	</parameters>
+</npc>

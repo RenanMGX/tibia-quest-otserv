@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Lai" script="Lai.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1258" head="98" body="57" legs="117" feet="0" addons="2" />
+	<parameters>
+		<parameter key="message_greet" value="Ah, stranger. I sense your resolve inside Azzilon Castle. Beware Arbaziloth and temper your arms at the Doomforge." />
+	</parameters>
+</npc>

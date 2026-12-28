@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Om&#x27;Wake Naha" script="Om&#x27;Wake Naha.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1283" head="57" body="95" legs="76" feet="0" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="These northern waters hide ancient Iksupan and Pirat ruins. Tread with caution." />
+	</parameters>
+</npc>

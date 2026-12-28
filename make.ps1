@@ -479,6 +479,13 @@ function Execute-Validate {
     }
     else {
         Write-Host "[ERROR] Configuration has errors" -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "Validating Client <-> Server <-> Website sync..." -ForegroundColor Green
+    python -B scripts/validate_client_server_sync.py
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[ERROR] Client/Server/Website sync check failed" -ForegroundColor Red
+        exit 1
     }
 }
 

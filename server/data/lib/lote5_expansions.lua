@@ -18,16 +18,16 @@ Lote5.CRYPT_RUNES = {
 }
 
 Lote5.MONK_SHRINES = {
-	[1] = { pos = Position(24855, 2255, 7), level = 6, itemId = 40203, exp = 2500 },
-	[2] = { pos = Position(24863, 2255, 7), level = 20, itemId = 40257, exp = 5000 },
-	[3] = { pos = Position(24871, 2255, 7), level = 30, itemId = 40335, exp = 7500 },
-	[4] = { pos = Position(24879, 2255, 7), level = 40, itemId = 40339, exp = 10000 },
-	[5] = { pos = Position(24887, 2255, 7), level = 50, itemId = 40239, exp = 12500 },
-	[6] = { pos = Position(24855, 2263, 7), level = 70, itemId = 40340, exp = 15000 },
-	[7] = { pos = Position(24863, 2263, 7), level = 100, itemId = 40346, exp = 17500 },
-	[8] = { pos = Position(24871, 2263, 7), level = 110, itemId = 40189, exp = 20000 },
-	[9] = { pos = Position(24879, 2263, 7), level = 150, itemId = 40327, exp = 22500 },
-	[10] = { pos = Position(24887, 2263, 7), level = 275, itemId = 40192, exp = 25000 }
+	[1] = { pos = Position(33565, 31432, 7), level = 6, itemId = 40203, exp = 2500 },
+	[2] = { pos = Position(33571, 31444, 7), level = 20, itemId = 40257, exp = 5000 },
+	[3] = { pos = Position(33577, 31438, 7), level = 30, itemId = 40335, exp = 7500 },
+	[4] = { pos = Position(33583, 31444, 7), level = 40, itemId = 40339, exp = 10000 },
+	[5] = { pos = Position(33595, 31444, 7), level = 50, itemId = 40239, exp = 12500 },
+	[6] = { pos = Position(33595, 31462, 7), level = 70, itemId = 40340, exp = 15000 },
+	[7] = { pos = Position(33583, 31462, 7), level = 100, itemId = 40346, exp = 17500 },
+	[8] = { pos = Position(33571, 31462, 7), level = 110, itemId = 40189, exp = 20000 },
+	[9] = { pos = Position(33587, 31438, 6), level = 150, itemId = 40327, exp = 22500 },
+	[10] = { pos = Position(33599, 31438, 6), level = 275, itemId = 40192, exp = 25000 }
 }
 
 Lote5.DOOMFORGE_RECIPES = {
@@ -98,200 +98,200 @@ Lote5.COFFER_POOLS = {
 
 Lote5.BOSS_LEVERS = {
 	[60010] = {
-		key = "arbaziloth", bossName = "Arbaziloth", bossPos = Position(33945, 32345, 10),
+		key = "arbaziloth", bossName = "Arbaziloth", bossPos = Position(34034, 32330, 14),
 		minLevel = 250, timerStorage = Storage.Expansions.ArbazilothTimer, cooldown = 20 * 3600,
-		extras = { { name = "Hellhunter Inferniarch", pos = Position(33941, 32346, 10) }, { name = "Sineater Inferniarch", pos = Position(33949, 32346, 10) } },
+		extras = { { name = "The Forgemaster", pos = Position(34033, 32330, 14) }, { name = "Overcharged Demon", pos = Position(34029, 32328, 14) } },
 		players = {
-			{ pos = Position(33943, 32359, 10), dest = Position(33945, 32352, 10) },
-			{ pos = Position(33944, 32359, 10), dest = Position(33945, 32352, 10) },
-			{ pos = Position(33945, 32359, 10), dest = Position(33945, 32352, 10) },
-			{ pos = Position(33946, 32359, 10), dest = Position(33945, 32352, 10) },
-			{ pos = Position(33947, 32359, 10), dest = Position(33945, 32352, 10) }
+			{ pos = Position(34058, 32395, 14), dest = Position(34034, 32340, 14) },
+			{ pos = Position(34058, 32396, 14), dest = Position(34034, 32340, 14) },
+			{ pos = Position(34058, 32397, 14), dest = Position(34034, 32340, 14) },
+			{ pos = Position(34058, 32398, 14), dest = Position(34034, 32340, 14) },
+			{ pos = Position(34058, 32399, 14), dest = Position(34034, 32340, 14) }
 		},
-		specFrom = Position(33934, 32335, 10), specTo = Position(33956, 32355, 10),
-		exit = Position(33945, 32365, 10)
+		specFrom = Position(34024, 32322, 14), specTo = Position(34043, 32341, 14),
+		exit = Position(34058, 32403, 14)
 	},
 	[60011] = {
-		key = "rootkraken", bossName = "The Rootkraken", bossPos = Position(25085, 2245, 7),
+		key = "rootkraken", bossName = "The Rootkraken", bossPos = Position(28510, 30580, 7),
 		minLevel = 250, timerStorage = Storage.Expansions.RootkrakenTimer, cooldown = 20 * 3600,
-		extras = { { name = "Quara Raider", pos = Position(25081, 2246, 7) }, { name = "Quara Looter", pos = Position(25089, 2246, 7) } },
+		extras = { { name = "Quara Raider", pos = Position(28507, 30580, 7) }, { name = "Quara Looter", pos = Position(28513, 30580, 7) } },
 		players = {
-			{ pos = Position(25083, 2259, 7), dest = Position(25085, 2252, 7) },
-			{ pos = Position(25084, 2259, 7), dest = Position(25085, 2252, 7) },
-			{ pos = Position(25085, 2259, 7), dest = Position(25085, 2252, 7) },
-			{ pos = Position(25086, 2259, 7), dest = Position(25085, 2252, 7) },
-			{ pos = Position(25087, 2259, 7), dest = Position(25085, 2252, 7) }
+			{ pos = Position(28457, 30578, 7), dest = Position(28510, 30584, 7) },
+			{ pos = Position(28457, 30579, 7), dest = Position(28510, 30584, 7) },
+			{ pos = Position(28457, 30580, 7), dest = Position(28510, 30584, 7) },
+			{ pos = Position(28457, 30581, 7), dest = Position(28510, 30584, 7) },
+			{ pos = Position(28457, 30582, 7), dest = Position(28510, 30584, 7) }
 		},
-		specFrom = Position(25074, 2235, 7), specTo = Position(25096, 2255, 7),
-		exit = Position(25055, 2270, 7)
+		specFrom = Position(28496, 30567, 7), specTo = Position(28522, 30593, 7),
+		exit = Position(28454, 30575, 7)
 	},
 	[60012] = {
-		key = "sugartwins", bossName = "Sugar Daddy", bossPos = Position(25265, 2245, 7),
+		key = "sugartwins", bossName = "Sugar Daddy", bossPos = Position(28369, 30220, 9),
 		minLevel = 150, timerStorage = Storage.Expansions.SugarTwinsTimer, cooldown = 20 * 3600,
-		extras = { { name = "Sugar Mommy", pos = Position(25268, 2245, 7) } },
+		extras = { { name = "Sugar Mommy", pos = Position(28372, 30222, 9) } },
 		players = {
-			{ pos = Position(25263, 2259, 7), dest = Position(25265, 2252, 7) },
-			{ pos = Position(25264, 2259, 7), dest = Position(25265, 2252, 7) },
-			{ pos = Position(25265, 2259, 7), dest = Position(25265, 2252, 7) },
-			{ pos = Position(25266, 2259, 7), dest = Position(25265, 2252, 7) },
-			{ pos = Position(25267, 2259, 7), dest = Position(25265, 2252, 7) }
+			{ pos = Position(28339, 30221, 9), dest = Position(28372, 30234, 9) },
+			{ pos = Position(28339, 30222, 9), dest = Position(28372, 30234, 9) },
+			{ pos = Position(28339, 30223, 9), dest = Position(28372, 30234, 9) },
+			{ pos = Position(28339, 30224, 9), dest = Position(28372, 30234, 9) },
+			{ pos = Position(28339, 30225, 9), dest = Position(28372, 30234, 9) }
 		},
-		specFrom = Position(25254, 2235, 7), specTo = Position(25276, 2255, 7),
-		exit = Position(25235, 2270, 7)
+		specFrom = Position(28360, 30215, 9), specTo = Position(28382, 30246, 9),
+		exit = Position(28397, 30201, 9)
 	},
 	[60013] = {
-		key = "mitmah", bossName = "Mitmah Vanguard", bossPos = Position(25465, 2245, 7),
+		key = "mitmah", bossName = "Mitmah Vanguard", bossPos = Position(34067, 31409, 11),
 		minLevel = 200, timerStorage = Storage.Expansions.MitmahTimer, cooldown = 20 * 3600,
-		extras = { { name = "Mitmah Seer", pos = Position(25462, 2247, 7) } },
+		extras = { { name = "Mitmah Seer", pos = Position(34064, 31411, 11) } },
 		players = {
-			{ pos = Position(25463, 2259, 7), dest = Position(25465, 2252, 7) },
-			{ pos = Position(25464, 2259, 7), dest = Position(25465, 2252, 7) },
-			{ pos = Position(25465, 2259, 7), dest = Position(25465, 2252, 7) },
-			{ pos = Position(25466, 2259, 7), dest = Position(25465, 2252, 7) },
-			{ pos = Position(25467, 2259, 7), dest = Position(25465, 2252, 7) }
+			{ pos = Position(34048, 31431, 11), dest = Position(34067, 31415, 11) },
+			{ pos = Position(34049, 31431, 11), dest = Position(34067, 31415, 11) },
+			{ pos = Position(34050, 31431, 11), dest = Position(34067, 31415, 11) },
+			{ pos = Position(34051, 31431, 11), dest = Position(34067, 31415, 11) },
+			{ pos = Position(34052, 31431, 11), dest = Position(34067, 31415, 11) }
 		},
-		specFrom = Position(25454, 2235, 7), specTo = Position(25476, 2255, 7),
-		exit = Position(25435, 2275, 7)
+		specFrom = Position(34054, 31400, 11), specTo = Position(34081, 31419, 11),
+		exit = Position(34060, 31432, 11)
 	},
 	[60014] = {
-		key = "ahau", bossName = "Ahau", bossPos = Position(25465, 2295, 7),
+		key = "ahau", bossName = "Ahau", bossPos = Position(34008, 31696, 10),
 		minLevel = 180, timerStorage = Storage.Expansions.AhauTimer, cooldown = 20 * 3600,
-		extras = { { name = "Iks Yapunac", pos = Position(25462, 2297, 7) } },
+		extras = { { name = "Iks Yapunac", pos = Position(34005, 31698, 10) } },
 		players = {
-			{ pos = Position(25463, 2309, 7), dest = Position(25465, 2302, 7) },
-			{ pos = Position(25464, 2309, 7), dest = Position(25465, 2302, 7) },
-			{ pos = Position(25465, 2309, 7), dest = Position(25465, 2302, 7) },
-			{ pos = Position(25466, 2309, 7), dest = Position(25465, 2302, 7) },
-			{ pos = Position(25467, 2309, 7), dest = Position(25465, 2302, 7) }
+			{ pos = Position(34033, 31714, 10), dest = Position(34008, 31703, 10) },
+			{ pos = Position(34034, 31714, 10), dest = Position(34008, 31703, 10) },
+			{ pos = Position(34035, 31714, 10), dest = Position(34008, 31703, 10) },
+			{ pos = Position(34036, 31714, 10), dest = Position(34008, 31703, 10) },
+			{ pos = Position(34037, 31714, 10), dest = Position(34008, 31703, 10) }
 		},
-		specFrom = Position(25454, 2285, 7), specTo = Position(25476, 2305, 7),
-		exit = Position(25435, 2275, 7)
+		specFrom = Position(33999, 31692, 10), specTo = Position(34018, 31705, 10),
+		exit = Position(34036, 31717, 10)
 	},
 	[60015] = {
-		key = "themonster", bossName = "The Monster", bossPos = Position(25495, 2245, 7),
+		key = "themonster", bossName = "The Monster", bossPos = Position(33837, 32591, 12),
 		minLevel = 200, timerStorage = Storage.Expansions.TheMonsterTimer, cooldown = 20 * 3600,
-		extras = { { name = "Boar Man", pos = Position(25492, 2247, 7) } },
+		extras = { { name = "Boar Man", pos = Position(33834, 32592, 12) } },
 		players = {
-			{ pos = Position(25493, 2259, 7), dest = Position(25495, 2252, 7) },
-			{ pos = Position(25494, 2259, 7), dest = Position(25495, 2252, 7) },
-			{ pos = Position(25495, 2259, 7), dest = Position(25495, 2252, 7) },
-			{ pos = Position(25496, 2259, 7), dest = Position(25495, 2252, 7) },
-			{ pos = Position(25497, 2259, 7), dest = Position(25495, 2252, 7) }
+			{ pos = Position(33808, 32584, 12), dest = Position(33831, 32591, 12) },
+			{ pos = Position(33809, 32584, 12), dest = Position(33831, 32591, 12) },
+			{ pos = Position(33810, 32584, 12), dest = Position(33831, 32591, 12) },
+			{ pos = Position(33811, 32584, 12), dest = Position(33831, 32591, 12) },
+			{ pos = Position(33812, 32584, 12), dest = Position(33831, 32591, 12) }
 		},
-		specFrom = Position(25484, 2235, 7), specTo = Position(25506, 2255, 7),
-		exit = Position(25435, 2275, 7)
+		specFrom = Position(33828, 32584, 12), specTo = Position(33846, 32598, 12),
+		exit = Position(33810, 32587, 12)
 	},
 	[60016] = {
-		key = "urmahlullu", bossName = "Urmahlullu the Immaculate", bossPos = Position(25665, 2245, 7),
+		key = "urmahlullu", bossName = "Urmahlullu the Immaculate", bossPos = Position(33918, 31641, 8),
 		minLevel = 200, timerStorage = Storage.Expansions.UrmahlulluTimer, cooldown = 20 * 3600,
-		extras = { { name = "Sphinx", pos = Position(25662, 2247, 7) } },
+		extras = { { name = "Sphinx", pos = Position(33915, 31643, 8) } },
 		players = {
-			{ pos = Position(25663, 2259, 7), dest = Position(25665, 2252, 7) },
-			{ pos = Position(25664, 2259, 7), dest = Position(25665, 2252, 7) },
-			{ pos = Position(25665, 2259, 7), dest = Position(25665, 2252, 7) },
-			{ pos = Position(25666, 2259, 7), dest = Position(25665, 2252, 7) },
-			{ pos = Position(25667, 2259, 7), dest = Position(25665, 2252, 7) }
+			{ pos = Position(33918, 31626, 8), dest = Position(33918, 31657, 8) },
+			{ pos = Position(33919, 31626, 8), dest = Position(33918, 31657, 8) },
+			{ pos = Position(33920, 31626, 8), dest = Position(33918, 31657, 8) },
+			{ pos = Position(33921, 31626, 8), dest = Position(33918, 31657, 8) },
+			{ pos = Position(33922, 31626, 8), dest = Position(33918, 31657, 8) }
 		},
-		specFrom = Position(25654, 2235, 7), specTo = Position(25676, 2255, 7),
-		exit = Position(25635, 2275, 7)
+		specFrom = Position(33905, 31636, 8), specTo = Position(33932, 31667, 8),
+		exit = Position(33919, 31618, 8)
 	},
 	[60017] = {
-		key = "feaster", bossName = "The Pale Worm", bossPos = Position(25665, 2295, 7),
+		key = "feaster", bossName = "The Pale Worm", bossPos = Position(33805, 31504, 14),
 		minLevel = 250, timerStorage = Storage.Expansions.FeasterTimer, cooldown = 20 * 3600,
-		extras = { { name = "The Fear Feaster", pos = Position(25661, 2293, 7) }, { name = "The Dread Maiden", pos = Position(25669, 2293, 7) }, { name = "The Unwelcome", pos = Position(25665, 2291, 7) } },
+		extras = { { name = "The Fear Feaster", pos = Position(33802, 31502, 14) }, { name = "The Dread Maiden", pos = Position(33808, 31502, 14) }, { name = "The Unwelcome", pos = Position(33805, 31500, 14) } },
 		players = {
-			{ pos = Position(25663, 2309, 7), dest = Position(25665, 2302, 7) },
-			{ pos = Position(25664, 2309, 7), dest = Position(25665, 2302, 7) },
-			{ pos = Position(25665, 2309, 7), dest = Position(25665, 2302, 7) },
-			{ pos = Position(25666, 2309, 7), dest = Position(25665, 2302, 7) },
-			{ pos = Position(25667, 2309, 7), dest = Position(25665, 2302, 7) }
+			{ pos = Position(33772, 31504, 14), dest = Position(33808, 31513, 14) },
+			{ pos = Position(33773, 31504, 14), dest = Position(33808, 31513, 14) },
+			{ pos = Position(33774, 31504, 14), dest = Position(33808, 31513, 14) },
+			{ pos = Position(33775, 31504, 14), dest = Position(33808, 31513, 14) },
+			{ pos = Position(33773, 31503, 14), dest = Position(33808, 31513, 14) }
 		},
-		specFrom = Position(25654, 2285, 7), specTo = Position(25676, 2305, 7),
-		exit = Position(25635, 2275, 7)
+		specFrom = Position(33793, 31496, 14), specTo = Position(33816, 31515, 14),
+		exit = Position(33772, 31507, 14)
 	},
 	[60018] = {
-		key = "ratmiral", bossName = "Ratmiral Blackwhiskers", bossPos = Position(25700, 2245, 7),
+		key = "ratmiral", bossName = "Ratmiral Blackwhiskers", bossPos = Position(33902, 31366, 15),
 		minLevel = 180, timerStorage = Storage.Expansions.RatmiralTimer, cooldown = 20 * 3600,
-		extras = { { name = "Pirat Scoundrel", pos = Position(25697, 2247, 7) } },
+		extras = { { name = "Pirat Scoundrel", pos = Position(33900, 31368, 15) } },
 		players = {
-			{ pos = Position(25698, 2259, 7), dest = Position(25700, 2252, 7) },
-			{ pos = Position(25699, 2259, 7), dest = Position(25700, 2252, 7) },
-			{ pos = Position(25700, 2259, 7), dest = Position(25700, 2252, 7) },
-			{ pos = Position(25701, 2259, 7), dest = Position(25700, 2252, 7) },
-			{ pos = Position(25702, 2259, 7), dest = Position(25700, 2252, 7) }
+			{ pos = Position(33893, 31388, 15), dest = Position(33903, 31374, 15) },
+			{ pos = Position(33894, 31388, 15), dest = Position(33903, 31374, 15) },
+			{ pos = Position(33895, 31388, 15), dest = Position(33903, 31374, 15) },
+			{ pos = Position(33896, 31388, 15), dest = Position(33903, 31374, 15) },
+			{ pos = Position(33897, 31388, 15), dest = Position(33903, 31374, 15) }
 		},
-		specFrom = Position(25689, 2235, 7), specTo = Position(25711, 2255, 7),
-		exit = Position(25635, 2275, 7)
+		specFrom = Position(33887, 31342, 13), specTo = Position(33921, 31375, 15),
+		exit = Position(33791, 31385, 6)
 	},
 	[60019] = {
-		key = "vladrukh", bossName = "Vladrukh", bossPos = Position(25905, 2245, 7),
+		key = "vladrukh", bossName = "Vladrukh", bossPos = Position(28952, 30408, 15),
 		minLevel = 300, timerStorage = Storage.Expansions.VladrukhTimer, cooldown = 20 * 3600,
-		extras = { { name = "Sir Leonard", pos = Position(25908, 2245, 7) } },
+		extras = { { name = "Sir Leonard", pos = Position(28955, 30408, 15) } },
 		players = {
-			{ pos = Position(25903, 2259, 7), dest = Position(25905, 2252, 7) },
-			{ pos = Position(25904, 2259, 7), dest = Position(25905, 2252, 7) },
-			{ pos = Position(25905, 2259, 7), dest = Position(25905, 2252, 7) },
-			{ pos = Position(25906, 2259, 7), dest = Position(25905, 2252, 7) },
-			{ pos = Position(25907, 2259, 7), dest = Position(25905, 2252, 7) }
+			{ pos = Position(28951, 30429, 15), dest = Position(28952, 30414, 15) },
+			{ pos = Position(28951, 30430, 15), dest = Position(28952, 30414, 15) },
+			{ pos = Position(28951, 30431, 15), dest = Position(28952, 30414, 15) },
+			{ pos = Position(28951, 30432, 15), dest = Position(28952, 30414, 15) },
+			{ pos = Position(28951, 30433, 15), dest = Position(28952, 30414, 15) }
 		},
-		specFrom = Position(25894, 2235, 7), specTo = Position(25916, 2255, 7),
-		exit = Position(25875, 2275, 7)
+		specFrom = Position(28910, 30394, 15), specTo = Position(28965, 30422, 15),
+		exit = Position(28951, 30435, 15)
 	},
 	[60020] = {
-		key = "greedking", bossName = "The Greedking", bossPos = Position(25905, 2295, 7),
+		key = "greedking", bossName = "The Greedking", bossPos = Position(28916, 30461, 15),
 		minLevel = 150, timerStorage = Storage.Expansions.GreedkingTimer, cooldown = 20 * 3600,
-		extras = { { name = "Greed Monger", pos = Position(25902, 2297, 7) } },
+		extras = { { name = "Greed Monger", pos = Position(28913, 30461, 15) } },
 		players = {
-			{ pos = Position(25903, 2309, 7), dest = Position(25905, 2302, 7) },
-			{ pos = Position(25904, 2309, 7), dest = Position(25905, 2302, 7) },
-			{ pos = Position(25905, 2309, 7), dest = Position(25905, 2302, 7) },
-			{ pos = Position(25906, 2309, 7), dest = Position(25905, 2302, 7) },
-			{ pos = Position(25907, 2309, 7), dest = Position(25905, 2302, 7) }
+			{ pos = Position(28951, 30464, 15), dest = Position(28914, 30466, 15) },
+			{ pos = Position(28951, 30465, 15), dest = Position(28914, 30466, 15) },
+			{ pos = Position(28951, 30466, 15), dest = Position(28914, 30466, 15) },
+			{ pos = Position(28951, 30467, 15), dest = Position(28914, 30466, 15) },
+			{ pos = Position(28951, 30468, 15), dest = Position(28914, 30466, 15) }
 		},
-		specFrom = Position(25894, 2285, 7), specTo = Position(25916, 2305, 7),
-		exit = Position(25875, 2275, 7)
+		specFrom = Position(28899, 30450, 15), specTo = Position(28928, 30472, 15),
+		exit = Position(28951, 30470, 15)
 	},
 	[60021] = {
-		key = "moonsilver_council", bossName = "Maior Domus", bossPos = Position(26125, 2245, 7),
+		key = "moonsilver_council", bossName = "Maior Domus", bossPos = Position(33872, 32685, 15),
 		minLevel = 400, timerStorage = Storage.Expansions.MoonsilverCouncilTimer, cooldown = 20 * 3600,
-		extras = { { name = "Mimar Haffar", pos = Position(26129, 2245, 7) } },
+		extras = { { name = "Mimar Haffar", pos = Position(33875, 32685, 15) } },
 		players = {
-			{ pos = Position(26123, 2259, 7), dest = Position(26125, 2252, 7) },
-			{ pos = Position(26124, 2259, 7), dest = Position(26125, 2252, 7) },
-			{ pos = Position(26125, 2259, 7), dest = Position(26125, 2252, 7) },
-			{ pos = Position(26126, 2259, 7), dest = Position(26125, 2252, 7) },
-			{ pos = Position(26127, 2259, 7), dest = Position(26125, 2252, 7) }
+			{ pos = Position(33805, 32690, 15), dest = Position(33872, 32688, 15) },
+			{ pos = Position(33806, 32690, 15), dest = Position(33872, 32688, 15) },
+			{ pos = Position(33807, 32690, 15), dest = Position(33872, 32688, 15) },
+			{ pos = Position(33808, 32690, 15), dest = Position(33872, 32688, 15) },
+			{ pos = Position(33809, 32690, 15), dest = Position(33872, 32688, 15) }
 		},
-		specFrom = Position(26114, 2235, 7), specTo = Position(26136, 2255, 7),
-		exit = Position(26095, 2275, 7)
+		specFrom = Position(33854, 32675, 15), specTo = Position(33890, 32698, 15),
+		exit = Position(33805, 32686, 15)
 	},
 	[60022] = {
-		key = "phosphorus", bossName = "Phosphorus", bossPos = Position(26125, 2295, 7),
+		key = "phosphorus", bossName = "Phosphorus", bossPos = Position(28510, 30518, 7),
 		minLevel = 500, timerStorage = Storage.Expansions.PhosphorusTimer, cooldown = 20 * 3600,
 		extras = {  },
 		players = {
-			{ pos = Position(26123, 2309, 7), dest = Position(26125, 2302, 7) },
-			{ pos = Position(26124, 2309, 7), dest = Position(26125, 2302, 7) },
-			{ pos = Position(26125, 2309, 7), dest = Position(26125, 2302, 7) },
-			{ pos = Position(26126, 2309, 7), dest = Position(26125, 2302, 7) },
-			{ pos = Position(26127, 2309, 7), dest = Position(26125, 2302, 7) }
+			{ pos = Position(28457, 30515, 7), dest = Position(28510, 30522, 7) },
+			{ pos = Position(28457, 30516, 7), dest = Position(28510, 30522, 7) },
+			{ pos = Position(28457, 30517, 7), dest = Position(28510, 30522, 7) },
+			{ pos = Position(28457, 30518, 7), dest = Position(28510, 30522, 7) },
+			{ pos = Position(28457, 30519, 7), dest = Position(28510, 30522, 7) }
 		},
-		specFrom = Position(26114, 2285, 7), specTo = Position(26136, 2305, 7),
-		exit = Position(26095, 2275, 7)
+		specFrom = Position(28496, 30507, 7), specTo = Position(28522, 30533, 7),
+		exit = Position(28457, 30509, 7)
 	},
 	[60023] = {
-		key = "banners_nemesis", bossName = "Banner's Nemesis", bossPos = Position(26155, 2245, 7),
+		key = "banners_nemesis", bossName = "Banner's Nemesis", bossPos = Position(28648, 30516, 7),
 		minLevel = 450, timerStorage = Storage.Expansions.BannersNemesisTimer, cooldown = 20 * 3600,
 		extras = {  },
 		players = {
-			{ pos = Position(26153, 2259, 7), dest = Position(26155, 2252, 7) },
-			{ pos = Position(26154, 2259, 7), dest = Position(26155, 2252, 7) },
-			{ pos = Position(26155, 2259, 7), dest = Position(26155, 2252, 7) },
-			{ pos = Position(26156, 2259, 7), dest = Position(26155, 2252, 7) },
-			{ pos = Position(26157, 2259, 7), dest = Position(26155, 2252, 7) }
+			{ pos = Position(28583, 30518, 7), dest = Position(28648, 30520, 7) },
+			{ pos = Position(28584, 30518, 7), dest = Position(28648, 30520, 7) },
+			{ pos = Position(28585, 30518, 7), dest = Position(28648, 30520, 7) },
+			{ pos = Position(28586, 30518, 7), dest = Position(28648, 30520, 7) },
+			{ pos = Position(28587, 30518, 7), dest = Position(28648, 30520, 7) }
 		},
-		specFrom = Position(26144, 2235, 7), specTo = Position(26166, 2255, 7),
-		exit = Position(26095, 2275, 7)
+		specFrom = Position(28629, 30502, 7), specTo = Position(28664, 30532, 7),
+		exit = Position(28583, 30514, 7)
 	}
 }
 

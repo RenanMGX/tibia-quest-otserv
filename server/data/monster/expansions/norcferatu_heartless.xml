@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Norcferatu Heartless" nameDescription="a norcferatu heartless" race="undead" experience="4450" speed="260" manacost="0">
+	<health now="5700" max="5700" />
+	<look type="1259" corpse="40407" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-150" max="-480" />
+		<attack name="physical" interval="2000" chance="15" range="5" target="1" min="-270" max="-550">
+			<attribute key="shootEffect" value="whirlwindaxe" />
+		</attack>
+		<attack name="physical" interval="2000" chance="20" radius="4" min="-100" max="-700" />
+	</attacks>
+	<defenses armor="64" defense="78">
+	</defenses>
+	<elements>
+		<element physicalPercent="-10" />
+		<element energyPercent="-5" />
+		<element earthPercent="10" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element holyPercent="5" />
+		<element deathPercent="-30" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Your essence will be mine!" />
+		<voice sentence="I will feast on you!" />
+		<voice sentence="Bloood!" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="20" chance="60000" /> <!-- platinum coin -->
+		<item id="18416" chance="2800" /> <!-- green crystal splinter -->
+		<item id="10602" chance="2000" /> <!-- vampire teeth -->
+		<item id="18417" chance="1800" /> <!-- brown crystal splinter -->
+		<item id="18418" chance="1600" /> <!-- blue crystal splinter -->
+		<item id="2454" chance="1400" /> <!-- war axe -->
+		<item id="7427" chance="1200" /> <!-- chaos mace -->
+		<item id="2534" chance="800" /> <!-- vampire shield -->
+		<item id="40185" chance="220" /> <!-- Norcferatu Bloodhide -->
+		<item id="40244" chance="220" /> <!-- Norcferatu Bloodstrider -->
+	</loot>
+</monster>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Dworc Shadowstalker" nameDescription="a dworc shadowstalker" race="blood" experience="7680" speed="340" manacost="0">
+	<health now="8900" max="8900" />
+	<look type="215" corpse="6059" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-200" max="-250" />
+		<attack name="death" interval="2000" chance="15" range="7" target="1" min="-80" max="-100">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="smallclouds" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="20" radius="3" min="-500" max="-625">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="64" defense="88">
+	</defenses>
+	<elements>
+		<element physicalPercent="-5" />
+		<element energyPercent="5" />
+		<element earthPercent="-5" />
+		<element firePercent="5" />
+		<element icePercent="5" />
+		<element holyPercent="0" />
+		<element deathPercent="-40" />
+	</elements>
+	<immunities>
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Can&#x27;t kill, what you can&#x27;t see!" />
+		<voice sentence="Kill! Kill! Die! Die!" />
+		<voice sentence="Stabby! Stabby! Stabby! Stab! Stab!" />
+	</voices>
+	<loot>
+		<item id="2148" countmax="100" chance="60590" /> <!-- gold coin -->
+		<item id="2152" countmax="11" chance="40590" /> <!-- platinum coin -->
+		<item id="2146" countmax="3" chance="3030" /> <!-- small sapphire -->
+		<item id="2149" countmax="2" chance="2500" /> <!-- small emerald -->
+		<item id="2411" chance="1900" /> <!-- poison dagger -->
+		<item id="10602" chance="1900" /> <!-- vampire teeth -->
+		<item id="18415" chance="1560" /> <!-- green crystal shard -->
+		<item id="2197" chance="1000" /> <!-- stone skin amulet -->
+		<item id="3967" chance="800" /> <!-- tribal mask -->
+		<item id="40216" chance="180" /> <!-- Norcferatu Fangstompers -->
+		<item id="40109" chance="150" /> <!-- Ritual Bone Knife -->
+	</loot>
+</monster>

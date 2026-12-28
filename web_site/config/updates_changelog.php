@@ -44,13 +44,13 @@ function getServerUpdatesFeed()
 			'date' => '2026-12-28',
 			'category' => 'expansao',
 			'featured_home' => true,
-			'title' => 'Expansão Radiant Ascendancy (Thalassara), Arenas Completas de Dream Courts, Hunts Endgame & Client v1.4.2',
-			'summary' => 'Grande atualização de conteúdo endgame e integridade do mundo: estreia o arquipélago Radiant Ascendancy (Thalassara, Salgadora e Moonstone Crater), chegam as arenas oficiais completas de The Dream Courts (rotação diária da Dream Scar, Nightmare Beast e Faceless Bane), reforço de spawns em 9 áreas endgame, ajustes em Goshnar’s Megalomania / Primal Menace e sincronização do Client v1.4.2.',
+			'title' => 'Expansão Thalassara & Radiant Ascendancy Real (15.32), Arenas de Dream Courts, Hunts Endgame & Client v1.4.3',
+			'summary' => 'Grande atualização de conteúdo endgame e integridade do mundo: estreia o mapa oficial completo de Thalassara, Salgadora, Moonstone Crater e o Castelo da Radiant Ascendancy com os 11 NPCs da ilha (Captain Corsarah, Mayor Pocaro, Wayland Smythers, Doctor Marrow e moradores) e spawns reais, além das arenas oficiais completas de The Dream Courts, reforço de spawns em 9 áreas endgame, ajustes em Goshnar’s Megalomania / Primal Menace e sincronização do Client v1.4.3.',
 			'images' => array(
 				array(
 					'src' => './images/updates/endgame_expansions_showcase.jpg',
 					'alt' => 'Expansões Endgame — Thalassara, Dream Courts e Hunts Revisadas',
-					'caption' => 'Thalassara (Radiant Ascendancy), Dream Scar Arena e expansões de spawns endgame já disponíveis (Client v1.4.2).'
+					'caption' => 'Thalassara / Radiant Ascendancy (mapa real 15.32), Dream Scar Arena e expansões endgame disponíveis (Client v1.4.3).'
 				),
 			),
 			'sprites' => array(
@@ -60,14 +60,14 @@ function getServerUpdatesFeed()
 				array('id' => 38768, 'label' => 'Primal Bag (Primal Ordeal)'),
 			),
 			'highlights' => array(
-				'Radiant Ascendancy — Thalassara, Salgadora & Moonstone Crater (Lv. 400+): viaje com Navigator Marwen ({thalassara}, {salgadora} ou {radiant}) para caçar Radiant Acolyte, Inquisitor, Paragon, Warden, Zealot, variações Devoted Radiant e Moonstone Excavator/Overseer.',
+				'Thalassara, Salgadora, Moonstone Crater & Castelo da Radiant Ascendancy (Lv. 400+): mapa oficial 15.32 portado integralmente com +640 elementos arquiteturais, spawns reais (Radiant Acolyte, Inquisitor, Paragon, Warden, Zealot, variações Devoted Radiant, Moonstone Excavator/Overseer e Cult Initiate) e os 11 NPCs da ilha — viaje com Navigator Marwen ({thalassara}, {salgadora} ou {radiant}) ou retorne por Captain Corsarah.',
 				'The Dream Courts Completo & Arena Diária (Dream Scar): acessos integrados a Summer e Winter Court, novos spawns no subsolo da Buried Cathedral e arenas oficiais da rotação diária (Plagueroot, Malofur Mangrinder, Maxxenius, Alptramun e Izcandar the Banished), além de The Nightmare Beast e Faceless Bane.',
 				'Hunts Endgame & Bosses Revisados: mecânica completa dos 4 Aspects of Power no Goshnar’s Megalomania (Soul War), ajustes em The Primal Menace e novos spawns em Inferniarch, Podzilla, Candia, Nimmersatt, Iksupan/Mitmah (incluindo Iks Ahpututu e Mitmah Seer), Ingol, Kilmaresh, Pirats e Graveborn.',
-				'Clients Desktop (.exe) & WebClient v1.4.2: minimapa completo regenerado com todas as ilhas e arenas novas, sprites atualizados e sincronização automática via Auto-Updater.',
+				'Clients Desktop (.exe) & WebClient v1.4.3: novo Tibia.dat/Tibia.spr com sprites 15.32, minimapa completo regenerado, 1.019 marcadores de NPCs e sincronização automática via Auto-Updater.',
 			),
 			'links' => array(
 				array('label' => 'Explorar Codex Tier 1 & Tier 2', 'href' => '?subtopic=hidden_affinities'),
-				array('label' => 'Download do Client v1.4.2', 'href' => '?subtopic=downloads'),
+				array('label' => 'Download do Client v1.4.3', 'href' => '?subtopic=downloads'),
 			),
 		),
 		array(
