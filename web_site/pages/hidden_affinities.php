@@ -2,6 +2,8 @@
 if(!defined('INITIALIZED'))
 	exit;
 
+require_once __DIR__ . '/../system/hidden_affinities_helper.php';
+
 $main_content .= '';
 
 if(!function_exists('ha_caption_box'))
@@ -179,101 +181,38 @@ $categoryDefs = array(
 	'relics'     => array('label' => 'Mochilas, Luz & Relíquias',        'short' => 'Mochilas / Relíquias'),
 );
 
-$luaPath = ha_find_readable_path('lib/super_promotions.lua');
-$luaRaw = $luaPath ? @file_get_contents($luaPath) : '';
-
+$rawCatalog = ha_load_affinity_catalog(true);
 $affinityItems = array();
 $totalCatalogPairs = 0;
 $tierCounts = array(1 => 0, 2 => 0, 3 => 0);
 $tierPairs = array(1 => 0, 2 => 0, 3 => 0);
 
-if($luaRaw)
+foreach($rawCatalog['items'] as $cid => $rawIt)
 {
-	$luaUtf8 = ha_to_utf8($luaRaw);
-	$startPos = strpos($luaUtf8, 'SuperPromotions.AFFINITY_ITEMS = {');
-	$endPos = $startPos !== false ? strpos($luaUtf8, "\n}", $startPos) : false;
-	if($startPos !== false)
+	$validClasses = array();
+	$validEntries = array();
+	foreach($rawIt['classes'] as $vocId)
 	{
-		$block = $endPos !== false
-			? substr($luaUtf8, $startPos, $endPos - $startPos)
-			: substr($luaUtf8, $startPos);
-
-		$lines = preg_split('/\r\n|\r|\n/', $block);
-		$currentItemId = null;
-		$currentVocId = null;
-
-		foreach($lines as $line)
+		if(isset($superClasses[$vocId]))
 		{
-			if(preg_match('/^\t\[(\d+)\]\s*=\s*\{\s*(?:--\s*(.+?))?\s*$/', $line, $mItem))
-			{
-				$currentItemId = (int)$mItem[1];
-				$currentVocId = null;
-				$rawName = isset($mItem[2]) ? trim(preg_replace('/\s*\([^)]*\)\s*$/', '', $mItem[2])) : ('Item #' . $currentItemId);
-				$affinityItems[$currentItemId] = array(
-					'id' => $currentItemId,
-					'name' => $rawName !== '' ? $rawName : ('Item #' . $currentItemId),
-					'catKey' => 'relics',
-					'tier' => 1,
-					'reqLevel' => 0,
-					'powerScore' => 0,
-					'attrs' => array(),
-					'statBadges' => array(),
-					'classes' => array(),
-					'entries' => array()
-				);
-				continue;
-			}
-			if($currentItemId !== null && $currentVocId === null && preg_match('/^\t\ttier\s*=\s*(\d+)/', $line, $mTier))
-			{
-				$affinityItems[$currentItemId]['tier'] = (int)$mTier[1];
-				continue;
-			}
-			if($currentItemId !== null && preg_match('/^\t\t\[(1[1-9]|2[23])\]\s*=\s*\{/', $line, $mVoc))
-			{
-				$vocId = (int)$mVoc[1];
-				if(isset($superClasses[$vocId]))
-				{
-					$currentVocId = $vocId;
-					if(!in_array($vocId, $affinityItems[$currentItemId]['classes'], true))
-					{
-						$affinityItems[$currentItemId]['classes'][] = $vocId;
-						$totalCatalogPairs++;
-					}
-					if(!isset($affinityItems[$currentItemId]['entries'][$vocId]))
-					{
-						$affinityItems[$currentItemId]['entries'][$vocId] = array(
-							'power' => '',
-							'desc' => ''
-						);
-					}
-				}
-				continue;
-			}
-			if($currentItemId !== null && $currentVocId !== null)
-			{
-				if(preg_match('/^\t\t\tpower\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $line, $mPower))
-				{
-					$affinityItems[$currentItemId]['entries'][$currentVocId]['power'] = stripcslashes($mPower[1]);
-					continue;
-				}
-				if(preg_match('/^\t\t\tdesc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $line, $mDesc))
-				{
-					$affinityItems[$currentItemId]['entries'][$currentVocId]['desc'] = stripcslashes($mDesc[1]);
-					continue;
-				}
-				if(preg_match('/^\t\t\}\s*,?\s*$/', $line))
-				{
-					$currentVocId = null;
-					continue;
-				}
-			}
-			if(preg_match('/^\t\}\s*,?\s*$/', $line))
-			{
-				$currentItemId = null;
-				$currentVocId = null;
-			}
+			$validClasses[] = $vocId;
+			$totalCatalogPairs++;
+			if(isset($rawIt['entries'][$vocId]))
+				$validEntries[$vocId] = $rawIt['entries'][$vocId];
 		}
 	}
+	$affinityItems[$cid] = array(
+		'id' => $cid,
+		'name' => $rawIt['name'],
+		'catKey' => 'relics',
+		'tier' => $rawIt['tier'],
+		'reqLevel' => 0,
+		'powerScore' => 0,
+		'attrs' => array(),
+		'statBadges' => array(),
+		'classes' => $validClasses,
+		'entries' => $validEntries
+	);
 }
 
 // Parse real item definitions from server/data/items/items.xml, weapons.xml & movements.xml
@@ -662,13 +601,15 @@ $main_content .= '
 .ha-lore-head { font-size: 12.5px; font-weight: bold; color: #ffe299; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .ha-lore-sub { font-size: 10.5px; font-weight: normal; color: #e6cfa7; }
 .ha-lore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ha-lore-pillar { background: rgba(25, 16, 9, 0.55); border: 1px solid rgba(200, 155, 84, 0.4); border-left: 3px solid #d4a44a; border-radius: 3px; padding: 7px 9px; font-size: 11px; line-height: 1.45; color: #ead9b8; }
-.ha-lore-pillar.is-t2 { border-left-color: #34d399; }
-.ha-lore-pillar.is-t3 { border-left-color: #c084fc; }
+.ha-lore-pillar { background: rgba(25, 16, 9, 0.55); border: 1px solid rgba(200, 155, 84, 0.4); border-left: 3px solid #22c55e; border-radius: 3px; padding: 7px 9px; font-size: 11px; line-height: 1.45; color: #ead9b8; }
+.ha-lore-pillar.is-t1 { border-left-color: #22c55e; }
+.ha-lore-pillar.is-t2 { border-left-color: #a855f7; }
+.ha-lore-pillar.is-t3 { border-left-color: #f59e0b; }
 .ha-lore-pillar b { color: #ffe299; }
-.ha-lore-pillar-title { font-weight: bold; color: #ffd56b; font-size: 11.5px; margin-bottom: 3px; }
-.ha-lore-pillar.is-t2 .ha-lore-pillar-title { color: #86efac; }
-.ha-lore-pillar.is-t3 .ha-lore-pillar-title { color: #e9d5ff; }
+.ha-lore-pillar-title { font-weight: bold; color: #86efac; font-size: 11.5px; margin-bottom: 3px; }
+.ha-lore-pillar.is-t1 .ha-lore-pillar-title { color: #86efac; }
+.ha-lore-pillar.is-t2 .ha-lore-pillar-title { color: #e9d5ff; }
+.ha-lore-pillar.is-t3 .ha-lore-pillar-title { color: #fde68a; }
 
 .ha-filters { background: #f1e0c6; border: 1px solid #9e8462; border-radius: 3px; padding: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
 .ha-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
@@ -676,8 +617,9 @@ $main_content .= '
 .ha-pill { padding: 4px 10px; border: 1px solid #6b4e35; background: #e2cca8; color: #3a2614; border-radius: 3px; font-family: Verdana, Arial, sans-serif; font-size: 10px; font-weight: bold; cursor: pointer; transition: filter .12s ease; }
 .ha-pill:hover { filter: brightness(0.95); }
 .ha-pill.is-active { background: #5a2800; color: #ffe08a; border-color: #2b1d12; }
-.ha-pill[data-ha-tier="2"].is-active { background: #14532d; color: #bbf7d0; border-color: #064e3b; }
-.ha-pill[data-ha-tier="3"].is-active { background: #4c1d95; color: #f3e8ff; border-color: #2e1065; }
+.ha-pill[data-ha-tier="1"].is-active { background: #14532d; color: #bbf7d0; border-color: #16a34a; }
+.ha-pill[data-ha-tier="2"].is-active { background: #4c1d95; color: #f3e8ff; border-color: #7e22ce; }
+.ha-pill[data-ha-tier="3"].is-active { background: linear-gradient(135deg, #9a3412, #b45309); color: #fef3c7; border-color: #f59e0b; }
 .ha-search { padding: 5px 8px; border: 1px solid #8a7352; border-radius: 3px; background: #fff9ee; font-family: Verdana, Arial, sans-serif; font-size: 11px; color: #2b2117; min-width: 205px; }
 .ha-count { margin-left: auto; font-size: 11px; font-weight: bold; color: #5a2800; }
 
@@ -696,19 +638,19 @@ $main_content .= '
 .ha-item-name { font-weight: bold; font-size: 12px; color: #4a2100; margin-bottom: 3px; word-break: break-word; }
 .ha-item-meta { font-size: 10px; color: #5f4d41; margin-bottom: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ha-tier-badge { padding: 1px 6px; border-radius: 2px; font-size: 9px; font-weight: bold; border: 1px solid transparent; }
-.ha-tier-badge.is-t1 { background: #e8cfa4; color: #4a2100; border-color: #b48a54; }
-.ha-tier-badge.is-t2 { background: #14532d; color: #bbf7d0; border-color: #064e3b; }
-.ha-tier-badge.is-t3 { background: #4c1d95; color: #f3e8ff; border-color: #2e1065; }
+.ha-tier-badge.is-t1 { background: #14532d; color: #bbf7d0; border-color: #16a34a; }
+.ha-tier-badge.is-t2 { background: #4c1d95; color: #f3e8ff; border-color: #7e22ce; }
+.ha-tier-badge.is-t3 { background: linear-gradient(135deg, #9a3412, #b45309); color: #fef3c7; border-color: #f59e0b; }
 .ha-tier-req { font-size: 9.5px; padding: 2px 6px; border-radius: 2px; margin-bottom: 5px; }
-.ha-tier-req.is-t2 { color: #0f5132; background: #d1e7dd; border-left: 2px solid #198754; }
-.ha-tier-req.is-t3 { color: #3b0764; background: #f3e8ff; border-left: 2px solid #7e22ce; }
+.ha-tier-req.is-t2 { color: #3b0764; background: #f3e8ff; border-left: 2px solid #9333ea; }
+.ha-tier-req.is-t3 { color: #7c2d12; background: #fef3c7; border-left: 2px solid #f59e0b; }
 .ha-dual-tag { background: #5a2800; color: #ffe08a; padding: 1px 5px; border-radius: 2px; font-size: 9px; font-weight: bold; }
 
 .ha-base-attrs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
 .ha-attr-chip { display: inline-block; padding: 1px 5px; border-radius: 2px; font-size: 9.5px; font-weight: bold; background: #e5d2b3; color: #3a2614; border: 1px solid #b59a72; }
-.ha-attr-chip.is-lvl { background: #fff4dd; color: #5a2800; border-color: #c2a06b; }
-.ha-attr-chip.is-lvl-t2 { background: #dcfce7; color: #166534; border-color: #86efac; }
-.ha-attr-chip.is-lvl-t3 { background: #f3e8ff; color: #581c87; border-color: #c084fc; }
+.ha-attr-chip.is-lvl { background: #dcfce7; color: #166534; border-color: #86efac; }
+.ha-attr-chip.is-lvl-t2 { background: #f3e8ff; color: #581c87; border-color: #c084fc; }
+.ha-attr-chip.is-lvl-t3 { background: #fef3c7; color: #9a3412; border-color: #f59e0b; }
 .ha-attr-chip.is-off { background: #fde2e2; color: #7f1d1d; border-color: #fca5a5; }
 .ha-attr-chip.is-arm { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
 .ha-attr-chip.is-def { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
@@ -790,17 +732,17 @@ $main_content .= '
 						<span class="ha-lore-sub">T1 (&lt; Nv. 300) Automático &bull; T2 (300–400) Lv. 550+ &bull; T3 (401+) Lv. 700+</span>
 					</div>
 					<div class="ha-lore-grid">
-						<div class="ha-lore-pillar">
+						<div class="ha-lore-pillar is-t1">
 							<div class="ha-lore-pillar-title">1. Despertar Inicial (Tier 1 &bull; &lt; Lv. 300)</div>
 							São <b>' . (int)$tierCounts[1] . ' equipamentos</b> (' . (int)$tierPairs[1] . ' ressonâncias) clássicos abaixo do Nível 300. Liberados <b>automaticamente</b> assim que você ascender para uma Super Classe (Lv. 400+).
 						</div>
 						<div class="ha-lore-pillar is-t2">
 							<div class="ha-lore-pillar-title">2. Despertar Primordial (Tier 2 &bull; Lv. 300–400)</div>
-							São <b>' . (int)$tierCounts[2] . ' relíquias</b> (' . (int)$tierPairs[2] . ' ressonâncias — <i>Falcon, Eldritch, Naga, Soul War, Primal &amp; Monk</i>). Exigem Super Classe + <b>Nível 550+</b> + Quest <span style="color:#86efac;">{primordial}</span> em Thais.
+							São <b>' . (int)$tierCounts[2] . ' relíquias</b> (' . (int)$tierPairs[2] . ' ressonâncias — <i>Falcon, Eldritch, Naga, Soul War, Primal &amp; Monk</i>). Exigem Super Classe + <b>Nível 550+</b> + Quest <span style="color:#e9d5ff;">{primordial}</span> em Thais.
 						</div>
 						<div class="ha-lore-pillar is-t3">
 							<div class="ha-lore-pillar-title">3. Despertar Astral (Tier 3 &bull; Lv. 401+)</div>
-							São <b>' . (int)$tierCounts[3] . ' artefatos supremos</b> (' . (int)$tierPairs[3] . ' ressonâncias — <i>Crypt, Sanguine &amp; Moonsilver</i>). Exigem Tier 2 ativo + <b>Nível 700+</b> + Quest solo <span style="color:#e9d5ff;">{astral}</span> em Thais.
+							São <b>' . (int)$tierCounts[3] . ' artefatos supremos</b> (' . (int)$tierPairs[3] . ' ressonâncias — <i>Crypt, Sanguine &amp; Moonsilver</i>). Exigem Tier 2 ativo + <b>Nível 700+</b> + Quest solo <span style="color:#fde68a;">{astral}</span> em Thais.
 						</div>
 					</div>
 				</div>

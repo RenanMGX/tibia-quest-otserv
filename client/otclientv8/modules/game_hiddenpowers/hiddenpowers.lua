@@ -1,5 +1,7 @@
 local OPCODE_HIDDEN_POWERS = 55
 local TICK_INTERVAL_MS = 100
+local PULSE_INTERVAL_MS = 90
+local PULSE_PERIOD_MS = 2600
 local LORE_TOOLTIP = 'Poderes Ocultos (3 Tiers):\n- Tier 1 (< Nv. 300): Despertar Inicial automático na Super Classe.\n- Tier 2 (Lv. 300-400): Requer Super Classe + Nível 550+ + Despertar Primordial ({primordial}).\n- Tier 3 (Lv. 401+: Crypt, Sanguine & Moonsilver): Requer Tier 2 + Nível 700+ + Despertar Astral ({astral}) com Archon Aurelius em Thais.'
 
 local hudWindow = nil
@@ -37,6 +39,11 @@ local state = {
 
 local buffWidgets = {}
 local condWidgets = {}
+local tierCatalog = {}
+local framedWidgets = {}
+local pulseEvent = nil
+local origUIItemOnItemChange = nil
+local origUIItemOnDestroy = nil
 
 local CAT_COLORS = {
   kill = '#f59e0b',
@@ -292,7 +299,7 @@ local function updateBuffCardVisual(widget, buff, nowMs)
   local titleLbl = widget:getChildById('buffTitle')
   if titleLbl then
     titleLbl:setText(titleText)
-    local tCol = (bTier == 3) and '#c084fc' or ((bTier == 2) and '#6ee7b7' or '#fde68a')
+    local tCol = (bTier == 3) and '#ffb703' or ((bTier == 2) and '#c084fc' or '#4ade80')
     titleLbl:setColor(tCol)
   end
 
@@ -664,8 +671,8 @@ local function rebuildStatsList(resetScroll)
     local reqKills = tonumber(state.tier2ReqKills) or 30
     if state.tier2Unlocked then
       t2Lbl:setText('T2 Primordial (300-400): ATIVO')
-      t2Lbl:setColor('#6ee7b7')
-      t2Bar:setBorderColor('#235c44')
+      t2Lbl:setColor('#c084fc')
+      t2Bar:setBorderColor('#7e22ce')
     elseif pLvl > 0 and pLvl < reqLvl then
       t2Lbl:setText(string.format('T2 Primordial: Nv. %d+', reqLvl))
       t2Lbl:setColor('#fca5a5')
@@ -697,8 +704,8 @@ local function rebuildStatsList(resetScroll)
     local req3Kills = tonumber(state.tier3ReqKills) or 40
     if state.tier3Unlocked then
       t3Lbl:setText('T3 Astral (401+): ATIVO')
-      t3Lbl:setColor('#c084fc')
-      t3Bar:setBorderColor('#581c87')
+      t3Lbl:setColor('#ffb703')
+      t3Bar:setBorderColor('#d97706')
     elseif not state.tier2Unlocked then
       t3Lbl:setText(string.format('T3 Astral: Requer T2 + Nv.%d+', req3Lvl))
       t3Lbl:setColor('#9aa4b2')
@@ -807,7 +814,7 @@ local function rebuildStatsList(resetScroll)
 
     if currentTierFilter == 'all' or currentTierFilter == 't1' then
       if #tier1Items > 0 then
-        renderItemSection('RELÍQUIAS TIER 1 (< 300)', '#fde68a', tier1Items, '#fde68a')
+        renderItemSection('RELÍQUIAS TIER 1 (< 300)', '#4ade80', tier1Items, '#86efac')
       elseif currentTierFilter == 't1' then
         local e1 = g_ui.createWidget('Label', statsScroll)
         e1:setText('Nenhuma relíquia Tier 1 (< 300) equipada.')
@@ -818,9 +825,9 @@ local function rebuildStatsList(resetScroll)
       end
     end
     if currentTierFilter == 'all' or currentTierFilter == 't2' then
-      local t2Color = state.tier2Unlocked and '#6ee7b7' or '#fca5a5'
+      local t2Color = state.tier2Unlocked and '#c084fc' or '#fca5a5'
       if #tier2Items > 0 then
-        renderItemSection('RELÍQUIAS TIER 2 (300-400)', t2Color, tier2Items, '#6ee7b7')
+        renderItemSection('RELÍQUIAS TIER 2 (300-400)', t2Color, tier2Items, '#e9d5ff')
       elseif currentTierFilter == 't2' then
         local e2 = g_ui.createWidget('Label', statsScroll)
         e2:setText('Nenhuma relíquia Tier 2 (300-400) equipada.')
@@ -831,9 +838,9 @@ local function rebuildStatsList(resetScroll)
       end
     end
     if currentTierFilter == 'all' or currentTierFilter == 't3' then
-      local t3Color = state.tier3Unlocked and '#c084fc' or '#fca5a5'
+      local t3Color = state.tier3Unlocked and '#ffb703' or '#fca5a5'
       if #tier3Items > 0 then
-        renderItemSection('RELÍQUIAS TIER 3 (401+)', t3Color, tier3Items, '#c084fc')
+        renderItemSection('RELÍQUIAS TIER 3 (401+)', t3Color, tier3Items, '#fde68a')
       elseif currentTierFilter == 't3' then
         local e3 = g_ui.createWidget('Label', statsScroll)
         e3:setText('Nenhuma relíquia Tier 3 (401+) equipada.')
@@ -851,6 +858,281 @@ local function rebuildStatsList(resetScroll)
   else
     preserveScrollDuring(statsScroll, statsSB, buildStatsBody)
   end
+end
+
+local TIER_PULSE_PALETTE = {
+  [1] = {
+    bMin = { 22, 163, 74, 132 },   -- #16a34a
+    bMax = { 74, 222, 128, 255 },  -- #4ade80
+    gMin = { 34, 197, 94, 12 },
+    gMax = { 34, 197, 94, 42 }
+  },
+  [2] = {
+    bMin = { 147, 51, 234, 136 },  -- #9333ea
+    bMax = { 192, 132, 252, 255 }, -- #c084fc
+    gMin = { 168, 85, 247, 14 },
+    gMax = { 168, 85, 247, 44 }
+  },
+  [3] = {
+    bMin = { 234, 88, 12, 144 },   -- #ea580c
+    bMax = { 255, 183, 3, 255 },   -- #ffb703
+    gMin = { 245, 158, 11, 16 },
+    gMax = { 245, 158, 11, 50 }
+  }
+}
+
+local function lerpColorHex(c1, c2, t)
+  local r = math.floor(c1[1] + (c2[1] - c1[1]) * t + 0.5)
+  local g = math.floor(c1[2] + (c2[2] - c1[2]) * t + 0.5)
+  local b = math.floor(c1[3] + (c2[3] - c1[3]) * t + 0.5)
+  local a = math.floor(c1[4] + (c2[4] - c1[4]) * t + 0.5)
+  return string.format('#%02x%02x%02x%02x', r, g, b, a)
+end
+
+local function computePulseColors(t)
+  local out = {}
+  for tier, pal in pairs(TIER_PULSE_PALETTE) do
+    out[tier] = {
+      border = lerpColorHex(pal.bMin, pal.bMax, t),
+      bg = lerpColorHex(pal.gMin, pal.gMax, t)
+    }
+  end
+  return out
+end
+
+local function getCurrentPulseFactor()
+  local phase = (nowMillis() % PULSE_PERIOD_MS) / PULSE_PERIOD_MS
+  return 0.5 - 0.5 * math.cos(phase * 2 * math.pi)
+end
+
+local function stopPulseTick()
+  if pulseEvent then
+    removeEvent(pulseEvent)
+    pulseEvent = nil
+  end
+end
+
+local function onPulseTick()
+  if not isSuperPromoted or next(framedWidgets) == nil then
+    stopPulseTick()
+    return
+  end
+  local colors = computePulseColors(getCurrentPulseFactor())
+  local toRemove = nil
+  for widget, info in pairs(framedWidgets) do
+    local frame = info and info.frame
+    if not widget or widget:isDestroyed() or not frame or frame:isDestroyed() then
+      toRemove = toRemove or {}
+      toRemove[#toRemove + 1] = widget
+    elseif widget:isVisible() and frame:isVisible() then
+      local c = colors[info.tier]
+      if c then
+        frame:setBorderColor(c.border)
+        frame:setBackgroundColor(c.bg)
+      end
+    end
+  end
+  if toRemove then
+    for _, w in ipairs(toRemove) do
+      framedWidgets[w] = nil
+    end
+    if next(framedWidgets) == nil then
+      stopPulseTick()
+    end
+  end
+end
+
+local function ensurePulseTickRunning()
+  if pulseEvent or not isSuperPromoted or next(framedWidgets) == nil then
+    return
+  end
+  pulseEvent = cycleEvent(onPulseTick, PULSE_INTERVAL_MS)
+end
+
+local function getActiveTierForClientId(cid)
+  if not isSuperPromoted or not cid or cid <= 0 then
+    return nil
+  end
+  local tier = tierCatalog[cid]
+  if not tier then
+    return nil
+  end
+  if tier == 1 then
+    return 1
+  elseif tier == 2 then
+    return state.tier2Unlocked and 2 or nil
+  elseif tier == 3 then
+    return (state.tier2Unlocked and state.tier3Unlocked) and 3 or nil
+  end
+  return nil
+end
+
+local WEB_INVENTORY_SLOT_NAMES = {
+  'helmet', 'amulet', 'backpack', 'armor', 'shield',
+  'sword', 'legs', 'boots', 'ring', 'tools'
+}
+local WEB_INVENTORY_SLOT_SET = {}
+for _, slotName in ipairs(WEB_INVENTORY_SLOT_NAMES) do
+  WEB_INVENTORY_SLOT_SET[slotName] = true
+end
+
+local function isEligibleItemWidget(widget)
+  if not widget or widget:isDestroyed() or (widget.isVirtual and widget:isVirtual()) then
+    return false
+  end
+  local p = widget.getParent and widget:getParent() or nil
+  if not p or p:isDestroyed() then
+    return false
+  end
+  local pid = p.getId and p:getId() or nil
+  if pid == 'inventoryPanel' then
+    return true
+  end
+  local wid = widget.getId and widget:getId() or nil
+  if wid == 'item' and pid and WEB_INVENTORY_SLOT_SET[pid] then
+    local gp = p.getParent and p:getParent() or nil
+    if gp and not gp:isDestroyed() and gp.getId and gp:getId() == 'onPanel' then
+      return true
+    end
+  end
+  local gp = p.getParent and p:getParent() or nil
+  if gp and not gp:isDestroyed() then
+    if gp.containerWindow then
+      return true
+    end
+    if pid == 'contentsPanel' then
+      local gpid = gp.getId and gp:getId() or nil
+      if type(gpid) == 'string' and gpid:match('^container%d+$') then
+        return true
+      end
+      local gpStyle = gp.getStyleName and gp:getStyleName() or nil
+      if gpStyle == 'ContainerWindow' then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+local function updateItemWidgetFrame(widget)
+  if not isEligibleItemWidget(widget) then
+    return
+  end
+  local item = widget.getItem and widget:getItem() or nil
+  local cid = item and item.getId and tonumber(item:getId()) or 0
+  local tier = getActiveTierForClientId(cid)
+  local frame = widget.getChildById and widget:getChildById('hiddenPowerFrame') or nil
+
+  if not tier then
+    if frame and not frame:isDestroyed() then
+      frame:hide()
+    end
+    framedWidgets[widget] = nil
+    if next(framedWidgets) == nil then
+      stopPulseTick()
+    end
+    return
+  end
+
+  if not frame or frame:isDestroyed() then
+    frame = g_ui.createWidget('HiddenPowerItemFrame', widget)
+    frame:setId('hiddenPowerFrame')
+  end
+  local pal = TIER_PULSE_PALETTE[tier]
+  local factor = getCurrentPulseFactor()
+  frame:setBorderColor(lerpColorHex(pal.bMin, pal.bMax, factor))
+  frame:setBackgroundColor(lerpColorHex(pal.gMin, pal.gMax, factor))
+  frame:show()
+  framedWidgets[widget] = { frame = frame, tier = tier }
+  ensurePulseTickRunning()
+end
+
+local function clearAllItemFrames()
+  for widget, info in pairs(framedWidgets) do
+    local frame = info and info.frame
+    if frame and not frame:isDestroyed() then
+      frame:hide()
+    end
+    if widget and not widget:isDestroyed() and widget.getChildById then
+      local child = widget:getChildById('hiddenPowerFrame')
+      if child and not child:isDestroyed() then
+        child:hide()
+      end
+    end
+  end
+  framedWidgets = {}
+  stopPulseTick()
+end
+
+local function refreshAllItemFrames()
+  if not isSuperPromoted then
+    clearAllItemFrames()
+    return
+  end
+
+  local seen = {}
+  for widget, _ in pairs(framedWidgets) do
+    seen[widget] = true
+  end
+
+  local invMod = modules and modules.game_inventory
+  local invPanel = invMod and invMod.inventoryPanel
+  if not invPanel and modules and modules.game_interface and modules.game_interface.getRootPanel then
+    local rp = modules.game_interface.getRootPanel()
+    if rp and not rp:isDestroyed() and rp.recursiveGetChildById then
+      invPanel = rp:recursiveGetChildById('inventoryPanel')
+    end
+  end
+  if invPanel and not invPanel:isDestroyed() then
+    for slot = 1, 10 do
+      local w = invPanel:getChildById('slot' .. slot)
+      if w then
+        seen[w] = true
+      end
+    end
+  end
+
+  local onPanel = invMod and invMod.inventoryController and invMod.inventoryController.ui and invMod.inventoryController.ui.onPanel
+  if not onPanel and modules and modules.game_interface and modules.game_interface.getMainRightPanel then
+    local mrp = modules.game_interface.getMainRightPanel()
+    if mrp and not mrp:isDestroyed() and mrp.recursiveGetChildById then
+      onPanel = mrp:recursiveGetChildById('onPanel')
+    end
+  end
+  if onPanel and not onPanel:isDestroyed() then
+    for _, slotName in ipairs(WEB_INVENTORY_SLOT_NAMES) do
+      local slotBox = onPanel:getChildById(slotName)
+      if slotBox and not slotBox:isDestroyed() and slotBox.getChildById then
+        local w = slotBox:getChildById('item')
+        if w then
+          seen[w] = true
+        end
+      end
+    end
+  end
+
+  if g_game and g_game.getContainers then
+    for _, cont in pairs(g_game.getContainers() or {}) do
+      local panel = cont and cont.itemsPanel
+      if panel and not panel:isDestroyed() and panel.getChildren then
+        for _, child in ipairs(panel:getChildren() or {}) do
+          seen[child] = true
+        end
+      end
+    end
+  end
+
+  for widget, _ in pairs(seen) do
+    if widget and not widget:isDestroyed() then
+      updateItemWidgetFrame(widget)
+    else
+      framedWidgets[widget] = nil
+    end
+  end
+end
+
+local function onAnyContainerOpen()
+  scheduleEvent(refreshAllItemFrames, 1)
 end
 
 local function stopTick()
@@ -910,6 +1192,8 @@ local function applySuperVisibility(enable)
     end
   else
     stopTick()
+    tierCatalog = {}
+    clearAllItemFrames()
     currentTierFilter = 'all'
     state.playerLevel = 0
     state.tier2Unlocked = false
@@ -1035,7 +1319,31 @@ local function handleDecodedMessage(data)
       end
     end
 
+    if type(data.tierMap) == 'table' then
+      local nextCat = {}
+      if type(data.tierMap.t1) == 'table' then
+        for _, cid in ipairs(data.tierMap.t1) do
+          local n = tonumber(cid)
+          if n and n > 0 then nextCat[n] = 1 end
+        end
+      end
+      if type(data.tierMap.t2) == 'table' then
+        for _, cid in ipairs(data.tierMap.t2) do
+          local n = tonumber(cid)
+          if n and n > 0 then nextCat[n] = 2 end
+        end
+      end
+      if type(data.tierMap.t3) == 'table' then
+        for _, cid in ipairs(data.tierMap.t3) do
+          local n = tonumber(cid)
+          if n and n > 0 then nextCat[n] = 3 end
+        end
+      end
+      tierCatalog = nextCat
+    end
+
     applySuperVisibility(true)
+    refreshAllItemFrames()
     rebuildStatsList()
     rebuildActiveList()
     ensureTickRunning()
@@ -1140,7 +1448,8 @@ local function onSuperPromoSync(spState, rawData)
   local sid = tonumber(spState.superId) or 0
   local vid = tonumber(spState.vocationId) or 0
   if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 or sid == 24 or vid == 24 then
-    if not isSuperPromoted then
+    local effVoc = (vid == 24 or sid == 24) and 24 or sid
+    if not isSuperPromoted or (effVoc > 0 and effVoc ~= state.vocId and state.vocId ~= 24) then
       sendPayload({ action = 'hello' })
     end
   elseif isSuperPromoted then
@@ -1156,6 +1465,8 @@ end
 
 local function onGameStart()
   chunkBuffers = {}
+  tierCatalog = {}
+  clearAllItemFrames()
   state.activeBuffs = {}
   state.items = {}
   state.stats = {}
@@ -1175,11 +1486,34 @@ end
 
 local function onGameEnd()
   chunkBuffers = {}
+  tierCatalog = {}
   applySuperVisibility(false)
 end
 
 function init()
   ProtocolGame.registerExtendedOpcode(OPCODE_HIDDEN_POWERS, onExtendedOpcode)
+  if UIItem then
+    origUIItemOnItemChange = UIItem.onItemChange
+    UIItem.onItemChange = function(self, ...)
+      if origUIItemOnItemChange then
+        origUIItemOnItemChange(self, ...)
+      end
+      updateItemWidgetFrame(self)
+    end
+    origUIItemOnDestroy = UIItem.onDestroy
+    UIItem.onDestroy = function(self, ...)
+      framedWidgets[self] = nil
+      if next(framedWidgets) == nil then
+        stopPulseTick()
+      end
+      if origUIItemOnDestroy then
+        origUIItemOnDestroy(self, ...)
+      end
+    end
+  end
+  if Container then
+    connect(Container, { onOpen = onAnyContainerOpen })
+  end
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   connect(LocalPlayer, {
     onHealthChange = onLocalConditionCheck,
@@ -1233,6 +1567,23 @@ end
 
 function terminate()
   stopTick()
+  clearAllItemFrames()
+  for widget, _ in pairs(framedWidgets) do
+    framedWidgets[widget] = nil
+  end
+  if UIItem then
+    if origUIItemOnItemChange then
+      UIItem.onItemChange = origUIItemOnItemChange
+      origUIItemOnItemChange = nil
+    end
+    if origUIItemOnDestroy then
+      UIItem.onDestroy = origUIItemOnDestroy
+      origUIItemOnDestroy = nil
+    end
+  end
+  if Container then
+    disconnect(Container, { onOpen = onAnyContainerOpen })
+  end
   disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   disconnect(LocalPlayer, {
     onHealthChange = onLocalConditionCheck,

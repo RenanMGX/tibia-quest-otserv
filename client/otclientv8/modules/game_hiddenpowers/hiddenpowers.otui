@@ -1,3 +1,13 @@
+HiddenPowerItemFrame < UIWidget
+  anchors.fill: parent
+  margin: -1
+  phantom: true
+  focusable: false
+  border-width: 2
+  border-color: #22c55e88
+  background-color: #22c55e18
+  visible: false
+
 HiddenPowerTabButton < Button
   height: 19
   font: verdana-11px-rounded
@@ -341,6 +351,8 @@ MiniWindow
         anchors.top: parent.top
         margin-left: 2
         width: 34
+        $on:
+          color: #4ade80
         @onClick: modules.game_hiddenpowers.selectTierFilter('t1')
 
       HiddenPowerTabButton
@@ -351,6 +363,8 @@ MiniWindow
         anchors.top: parent.top
         margin-left: 2
         margin-right: 2
+        $on:
+          color: #c084fc
         @onClick: modules.game_hiddenpowers.selectTierFilter('t2')
 
       HiddenPowerTabButton
@@ -359,6 +373,8 @@ MiniWindow
         anchors.right: parent.right
         anchors.top: parent.top
         width: 36
+        $on:
+          color: #ffb703
         @onClick: modules.game_hiddenpowers.selectTierFilter('t3')
 
     Panel
