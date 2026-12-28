@@ -1,0 +1,242 @@
+RewardConfirmChoiceButton < UIButton
+  height: 25
+  margin-bottom: 4
+  background-color: #1c222b
+  border: 1 #334155
+  color: #e2e8f0
+  font: verdana-11px-rounded
+  text-align: center
+  focusable: false
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !disabled:
+    background-color: #252f3d
+    border-color: #60a5fa
+
+  $on:
+    background-color: #1e3a2f
+    border-color: #34d399
+    color: #fef08a
+
+  $disabled:
+    opacity: 0.6
+    change-cursor-image: false
+
+RewardConfirmWindow < MainWindow
+  id: rewardConfirmWindow
+  !text: tr('Confirmacao Anti-AFK')
+  size: 410 375
+  focusable: false
+  auto-focus: none
+  draggable: true
+
+  Panel
+    id: headerBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 52
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 6
+    focusable: false
+
+    Label
+      id: rewardTitleLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 16
+      text: Recompensa Pendente
+      color: #fbbf24
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+    Label
+      id: rewardDescLabel
+      anchors.top: rewardTitleLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 2
+      text: Confirmacao pendente
+      color: #e2e8f0
+      font: verdana-11px-rounded
+      text-align: center
+      text-wrap: true
+      focusable: false
+
+  Panel
+    id: timerBox
+    anchors.top: headerBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 36
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 5
+    focusable: false
+
+    Label
+      id: timerLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      text: Tempo restante: --:--
+      color: #34d399
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+    Panel
+      id: timerTrack
+      anchors.top: timerLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      height: 7
+      background-color: #0f1115
+      border: 1 #2d3138
+      focusable: false
+
+      Panel
+        id: timerFill
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        width: 100
+        background-color: #34d399
+        focusable: false
+
+  Panel
+    id: codeBadgeBox
+    anchors.top: timerBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 46
+    background-color: #111827
+    border: 1 #334155
+    padding: 4
+    focusable: false
+
+    Label
+      id: instructionLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      text: Selecione abaixo o codigo correspondente:
+      color: #cbd5e1
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+    Label
+      id: targetCodeLabel
+      anchors.top: instructionLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+      height: 18
+      text: 0000
+      color: #fde047
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+  Panel
+    id: optionsPanel
+    anchors.top: codeBadgeBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 116
+    focusable: false
+    layout:
+      type: verticalBox
+
+    RewardConfirmChoiceButton
+      id: optBtn1
+      text: Codigo: ----
+      @onClick: modules.game_rewardconfirm.selectOption(1)
+      @onDoubleClick: modules.game_rewardconfirm.confirmOption(1)
+
+    RewardConfirmChoiceButton
+      id: optBtn2
+      text: Codigo: ----
+      @onClick: modules.game_rewardconfirm.selectOption(2)
+      @onDoubleClick: modules.game_rewardconfirm.confirmOption(2)
+
+    RewardConfirmChoiceButton
+      id: optBtn3
+      text: Codigo: ----
+      @onClick: modules.game_rewardconfirm.selectOption(3)
+      @onDoubleClick: modules.game_rewardconfirm.confirmOption(3)
+
+    RewardConfirmChoiceButton
+      id: optBtn4
+      text: Codigo: ----
+      @onClick: modules.game_rewardconfirm.selectOption(4)
+      @onDoubleClick: modules.game_rewardconfirm.confirmOption(4)
+
+  Label
+    id: feedbackLabel
+    anchors.top: optionsPanel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 16
+    color: #93c5fd
+    font: verdana-11px-rounded
+    text-align: center
+    focusable: false
+
+  HorizontalSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-bottom: 6
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 24
+    focusable: false
+
+    Label
+      id: pendingLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 150
+      color: #9aa4b2
+      font: verdana-11px-rounded
+      focusable: false
+
+    Button
+      id: laterBtn
+      !text: tr('Depois')
+      anchors.right: confirmBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      width: 82
+      height: 22
+      focusable: false
+      @onClick: modules.game_rewardconfirm.dismiss()
+
+    Button
+      id: confirmBtn
+      !text: tr('Confirmar')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 108
+      height: 22
+      focusable: false
+      @onClick: modules.game_rewardconfirm.confirmSelected()

@@ -1,0 +1,43 @@
+TextMessageLabel < UILabel
+  font: verdana-11px-rounded
+  text-align: center
+  text-wrap: true
+  text-auto-resize: false
+  width: 420
+  height: 20
+  margin-bottom: 2
+  visible: false
+
+Panel
+  anchors.fill: gameMapPanel
+  focusable: false
+
+  Panel
+    id: centerTextMessagePanel
+    layout:
+      type: verticalBox
+      fit-children: true
+    width: 420
+    anchors.centerIn: parent
+
+    TextMessageLabel
+      id: highCenterLabel
+    TextMessageLabel
+      id: middleCenterLabel
+    TextMessageLabel
+      id: lowCenterLabel
+
+  TextMessageLabel
+    id: privateLabel
+    anchors.top: parent.top
+    anchors.bottom: centerTextMessagePanel.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 8
+    width: 420
+
+  TextMessageLabel
+    id: statusLabel
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    width: 420
+    margin-bottom: 6

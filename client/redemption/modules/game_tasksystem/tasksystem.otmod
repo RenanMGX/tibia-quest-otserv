@@ -1,0 +1,8 @@
+Module
+  name: game_tasksystem
+  description: Janela moderna do Task System (Opcode 57) protegida contra interferencia do bot
+  author: OTServer
+  sandboxed: true
+  scripts: [ tasksystem ]
+  @onLoad: init()
+  @onUnload: terminate()

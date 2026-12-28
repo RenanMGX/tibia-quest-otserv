@@ -1,0 +1,280 @@
+TaskTabButton < Button
+  width: 112
+  height: 24
+  margin-right: 5
+  focusable: false
+  $on:
+    color: #fbbf24
+
+TaskFilterButton < Button
+  width: 82
+  height: 20
+  margin-right: 4
+  font: verdana-11px-rounded
+  focusable: false
+  $on:
+    color: #fbbf24
+
+TaskRow < Panel
+  height: 62
+  background-color: #1c1e22
+  border: 1 #2d3138
+  margin-bottom: 5
+  padding: 6
+  focusable: false
+
+  Label
+    id: titleLabel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-right: 8
+    height: 15
+    color: #fbbf24
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: metaLabel
+    anchors.top: titleLabel.bottom
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #cbd5e1
+    font: verdana-11px-rounded
+    focusable: false
+
+  Label
+    id: rewardLabel
+    anchors.top: metaLabel.bottom
+    anchors.left: parent.left
+    anchors.right: actionCol.left
+    margin-top: 2
+    margin-right: 8
+    height: 14
+    color: #6ee7b7
+    font: verdana-11px-rounded
+    focusable: false
+
+  Panel
+    id: actionCol
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    width: 184
+    height: 24
+    focusable: false
+
+    Button
+      id: primaryBtn
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 96
+      height: 22
+      focusable: false
+
+    Button
+      id: secondaryBtn
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 82
+      height: 22
+      focusable: false
+
+TaskSystemWindow < MainWindow
+  id: taskSystemWindow
+  visible: false
+  visible: false
+  !text: tr('Task System - Missões de Caça')
+  size: 660 510
+  focusable: false
+  auto-focus: none
+  draggable: true
+  @onEscape: modules.game_tasksystem.hide()
+
+  Panel
+    id: topInfoBar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 26
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 4
+    focusable: false
+
+    Label
+      id: rankLabel
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      text: Rank: Iniciante (0 pts)
+      color: #6ee7b7
+      font: verdana-11px-rounded
+      focusable: false
+
+    Label
+      id: statusLabel
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 4
+      text: Boss Pts: 0 | Ativas: 0/3
+      color: #cbd5e1
+      font: verdana-11px-rounded
+      focusable: false
+
+  Label
+    id: feedbackLabel
+    anchors.top: topInfoBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 18
+    text: Escolha suas missões de caça ou resgate recompensas dinâmicas.
+    color: #93c5fd
+    text-align: center
+    font: verdana-11px-rounded
+    focusable: false
+
+  Panel
+    id: tabBar
+    anchors.top: feedbackLabel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 26
+    focusable: false
+    layout:
+      type: horizontalBox
+
+    TaskTabButton
+      id: tabAllBtn
+      !text: tr('Missões')
+      @onClick: modules.game_tasksystem.selectTab('all')
+
+    TaskTabButton
+      id: tabActiveBtn
+      !text: tr('Ativas (0/3)')
+      @onClick: modules.game_tasksystem.selectTab('active')
+
+    TaskTabButton
+      id: tabBossBtn
+      !text: tr('Bosses')
+      @onClick: modules.game_tasksystem.selectTab('bosses')
+
+    TaskTabButton
+      id: tabRanksBtn
+      !text: tr('Ranks & Info')
+      @onClick: modules.game_tasksystem.selectTab('ranks')
+
+  HorizontalSeparator
+    id: tabSep
+    anchors.top: tabBar.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+
+  Panel
+    id: filterBar
+    anchors.top: tabSep.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 5
+    height: 22
+    focusable: false
+    layout:
+      type: horizontalBox
+
+    TaskFilterButton
+      id: filter0Btn
+      !text: tr('Todas')
+      @onClick: modules.game_tasksystem.selectTier(0)
+
+    TaskFilterButton
+      id: filter1Btn
+      !text: tr('Lv 8+')
+      @onClick: modules.game_tasksystem.selectTier(1)
+
+    TaskFilterButton
+      id: filter2Btn
+      !text: tr('Lv 50+')
+      @onClick: modules.game_tasksystem.selectTier(2)
+
+    TaskFilterButton
+      id: filter3Btn
+      !text: tr('Lv 120+')
+      @onClick: modules.game_tasksystem.selectTier(3)
+
+    TaskFilterButton
+      id: filter4Btn
+      !text: tr('Lv 200+')
+      @onClick: modules.game_tasksystem.selectTier(4)
+
+    TaskFilterButton
+      id: filter5Btn
+      !text: tr('Lv 300+')
+      @onClick: modules.game_tasksystem.selectTier(5)
+
+  ScrollablePanel
+    id: listScroll
+    anchors.top: filterBar.bottom
+    anchors.left: parent.left
+    anchors.right: listScrollBar.left
+    anchors.bottom: bottomBar.top
+    margin-top: 6
+    margin-bottom: 8
+    vertical-scrollbar: listScrollBar
+    focusable: false
+    layout:
+      type: verticalBox
+
+  VerticalScrollBar
+    id: listScrollBar
+    anchors.top: filterBar.bottom
+    anchors.bottom: bottomBar.top
+    anchors.right: parent.right
+    margin-top: 6
+    margin-bottom: 8
+    step: 28
+    pixels-scroll: true
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+    focusable: false
+
+    Button
+      id: refreshBtn
+      !text: tr('Atualizar')
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 96
+      height: 24
+      focusable: false
+      @onClick: modules.game_tasksystem.refresh()
+
+    Label
+      id: hintLabel
+      anchors.left: refreshBtn.right
+      anchors.right: closeBtn.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      margin-right: 8
+      text: A XP de conclusão escala dinamicamente com o stage do servidor.
+      color: #9aa4b2
+      font: verdana-11px-rounded
+      focusable: false
+
+    Button
+      id: closeBtn
+      !text: tr('Fechar')
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 90
+      height: 24
+      focusable: false
+      @onClick: modules.game_tasksystem.hide()

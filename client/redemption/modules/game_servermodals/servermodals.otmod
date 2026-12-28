@@ -1,0 +1,9 @@
+Module
+  name: game_servermodals
+  description: Modern UI for Daily Reward, Party Finder, Event Shop, Commands and Beginner Guide (Opcode 60)
+  author: OtServer
+  website: https://github.com/otclient/otclientv8
+  sandboxed: true
+  scripts: [ servermodals ]
+  @onLoad: init()
+  @onUnload: terminate()

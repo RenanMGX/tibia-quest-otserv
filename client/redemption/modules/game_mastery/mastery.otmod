@@ -1,0 +1,8 @@
+Module
+  name: game_mastery
+  description: Janela moderna de Character Mastery (!points, Opcode 58) protegida contra interferencia do bot
+  author: OTServer
+  sandboxed: true
+  scripts: [ mastery ]
+  @onLoad: init()
+  @onUnload: terminate()

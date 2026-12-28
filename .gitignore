@@ -25,6 +25,7 @@ CMakeFiles/
 Makefile
 *.o
 *.a
+!client/redemption/browser/include/lua51/liblua.a
 *.so
 *.exe
 *.out

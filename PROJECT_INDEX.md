@@ -15,12 +15,13 @@
 - `web_site/` -> Site AAC em PHP + Painel Admin + endpoints/webhooks de pagamento e updater.
 - `client/otclientv8/` -> Desktop Client OTClientV8 (`.exe`, `VERSION`, `init.lua`, módulos Lua/OTUI, auto-updater).
 - `client/otclient-web/` -> WebClient WASM (`index.html`, `config.js`, `otclient.{js,wasm,data}`, `icons/`).
+- `client/redemption/` -> Código-fonte unificado OTClient Redemption C++/Lua/OTUI (Desktop + WASM em homologação isolada, sem duplicar `Tibia.{dat,spr}` ou `minimap.otmm`).
 - `client/source/` -> Assets base Tibia 11 (`Tibia.dat`, `Tibia.spr`, `Tibia.pic`, `Tibia.exe`).
 - `docker/` -> Dockerfiles, overlays Compose (`compose/`), configs/entrypoints por serviço e Guardian WAF/L4.
 - `scripts/` -> Automação `.env`, wrapper Compose, deploy VPS, extração sprites/preços, validador anti-desync (`validate_client_server_sync.py`) e gerador sazonal.
 - `docs/` -> Guias arquiteturais (`SEASONAL_EVENTS.md`, `ENCODING_PORTUGUES.md`, `MERCADOPAGO_SETUP.md`, `SECURITY.md`, etc.).
 - `data/mysql_1171/` -> Dados persistentes MySQL 8.0 (bind mount local, ignorado no Git).
-- `.github/` -> CI PR checks (`.github/workflows/pr-checks.yml`: Gitleaks/.env/segredos, `detect-changes`, Servidor Lua 5.1/XML/ISO-8859-1/PT-BR/refs, Client LuaJIT/ISO-8859-1/`utf8ToLatin1`/`VERSION`, Web PHP 7.4/8.2/JS, Python/Shell/YAML/JSON/Compose matrix, Engine C++ CMake).
+- `.github/` -> CI PR checks (`.github/workflows/pr-checks.yml`: Gitleaks/.env/segredos, `detect-changes`, Servidor Lua 5.1/XML/ISO-8859-1/PT-BR/refs, Client LuaJIT/ISO-8859-1/`utf8ToLatin1`/`VERSION`, Web PHP 7.4/8.2/JS, Python/Shell/YAML/JSON/Compose matrix, Engine C++ CMake) + `.github/workflows/build-redemption-desktop.yml` (build Windows x64 MSVC v143 + vcpkg `x64-windows-static` do `otclient.exe` Redemption).
 
 ## 2. Servidor & Sistemas Customizados (`server/`)
 - **Core & Bootstrap:** `server/config.lua` | `server/data/global.lua` | `server/data/lib/libs.lua`
@@ -101,6 +102,11 @@
   - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten.
   - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`, `game_tasksystem`, `game_mastery`, `game_progression`, `game_servermodals`, `game_layout_saver`, `game_worldmap`), `mods/{game_itemselector,game_bot overlays}`, `Tibia.{dat,spr}`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
   - Proxy WS->TCP & HTTP: `docker/client/{ws_proxy.py,nginx.conf,entrypoint.sh}`.
+- **OTClient Redemption Unificado — Fase 2 Isolada (`client/redemption/`):**
+  - C++/CMake (`src/`): `Game::equipItemId` (`g_game.equipItemId` opcode `0x77`), `Minimap::loadOtmm` tolerante a EOF sem `0xFF`, `-DTOGGLE_BOT_PROTECTION=OFF`/`-DBOT_PROTECTION=OFF`, `VERSION` (`1.4.5`).
+  - Bootstrap & Web Shell: `init.lua` + `web-shell/index.html` (roteador WS, IDBFS `/user`, `WebTelemetry`, `/web_config.json`, zero `patchVirtualFiles`, guarda `isNode` Emscripten 3.1.73).
+  - Módulos Core/Custom (`modules/`): `game_imbuing` (Gold Token `22721`), `game_actionbar` (`!hotbar`/bags fechadas/`>=255`), `game_containers` + `uiminiwindowcontainer.lua` + `game_layout_saver`, `game_minimap` + `game_worldmap` (`1.031` NPCs), `game_features` (`GameExtendedOpcode`), opcodes `52..61`, `data/locales/pt.lua`.
+  - Bot & Conversor IDs (`mods/{game_itemselector,game_bot}`): `closed_bags.lua`, `otserver_tools.lua` V4, `vBot_4.8`, `vBot_4.7`, `cavebot_1.3`, `gravity monk` (Monk/Storm/Jade) unificados (Desktop + WASM).
 
 ## 5. Website AAC & Painel Admin (`web_site/`)
 - **Core & Roteamento:** `web_site/index.php` -> `system/load.{loadCheck,init,database,login,compat,page,layout}.php` -> `pages/<subtopic>.php`.
@@ -123,7 +129,7 @@
 - **Tabelas auto-criadas em runtime:** `server_features` & `server_control_requests` (`system_toggles.lua`), `seasonal_events` (`seasonal_events.lua`), `super_promo_discoveries` (`super_promotions.lua`), `player_progression_claims` (`progression.lua`), `z_admin_audit_log` / `z_admin_tutor_history` / `z_schema_migrations` (`AdminPanel.php`).
 
 ## 7. Docker, Segurança, Scripts & Comandos
-- **Compose & Dockerfiles:** `docker-compose.yml` (`otserver-db`, `otserver-game`, `otserver-client`, `otserver-web`, `otserver-payment-worker`, `otserver-phpmyadmin`) + `docker-compose.override.yml` + `docker/compose/*.yml` (overlays `traefik.*`, `security.*`, `db`, `game-ports`) + `docker/Dockerfile.{game,web,client,payment-worker,security}`.
+- **Compose & Dockerfiles:** `docker-compose.yml` (`otserver-db`, `otserver-game`, `otserver-client`, `otserver-web`, `otserver-payment-worker`, `otserver-phpmyadmin`) + `docker-compose.override.yml` + `docker/compose/*.yml` (overlays `traefik.*`, `security.*`, `db`, `game-ports`) + `docker/Dockerfile.{game,web,client,payment-worker,security}` + `docker/Dockerfile.redemption-wasm` (build isolado WASM Emscripten 3.1.73 + vcpkg `wasm32-emscripten` + Nginx/WS proxy p/ homologação em `:8089`).
 - **Serviços Docker:** `docker/game/{entrypoint.sh,config.lua.template,admin-cli.sh}` | `docker/web/{entrypoint.sh,nginx.conf,php.ini,config.php}` | `docker/client/{patch_client.py,ws_proxy.py,nginx.conf,entrypoint.sh}` | `docker/payment-worker/worker.php` | `docker/security/{guardian.py,waf.conf,entrypoint.sh}` | `docker/mysql/{entrypoint.sh,my.cnf}` | `docker/phpmyadmin/pma-user.sh`.
 - **Scripts (`scripts/`):** `docker-compose.sh` (seleciona overlays), `deploy-vps.sh` (pull + LFS + valida mapa/sync + deploy), `init-env.{sh,ps1}`, `update-env.{sh,ps1}`, `detect-traefik.{sh,ps1}`, `validate_client_server_sync.py` (trava anti-desync OTB/DAT/SPR/XML/Monstros/Site/Client; `--full` varre `realmap.otbm`), `generate_minimap.py` (OTMM 100% revelado de `realmap.otbm`), `generate_worldmap_npcs.py` (extrator automático de NPCs e categorias para `game_worldmap`), `generate_hunt_prices.py`, `generate_item_id_map.py`, `extract_item_sprites.py`, `merge_gmisle.py` (mescla a região da Isle of Solitude em `realmap.otbm`, reatribui UIDs duplicados e corrige IDs/orientações de portas), `merge_events.py` (restaura Event Room, entrada no templo de Thais e arenas BF/CTF/LMS/Zumbi em `realmap.otbm`), `extrair_molde_outfit.py` + `templates/walk_64x64_base.{png,json}` (extrator read-only de molde humanoide 64x64 4-dir/8-walk), `gerar_outfit.py` (pipeline CLI PixelLab API v2 Animation-to-Animation/Skeleton + Aseprite CLI `-b` + fatias 2x2 `32x32` ObjectBuilder), `ajustar_fogo_maos.py` (limpeza de VFX soltos + luvas de fogo pixel-art ancoradas nos pulsos de `walk_64x64_base_skeletons.json`), `aplicar_outfit_client.py` (backup + gravação de outfit 64x64 em `Tibia.dat`/`Tibia.spr` + export `.obd` v3.0), `seasonal/{extract_tiles.py,generate_layouts.py,otb_meta.py}`.
 - **Comandos Essenciais:**
