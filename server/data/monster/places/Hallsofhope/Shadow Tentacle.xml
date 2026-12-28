@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <monster name="Shadow Tentacle" nameDescription="a Shadow Tentacle" race="blood" experience="2100" speed="150" manacost="290">
 	<health now="1200" />
-	<look type="681" corpse="27480" />
+	<look type="681" corpse="0" />
 	<targetchange interval="5000" chance="0" />
 	<flags>
 		<flag summonable="0" />

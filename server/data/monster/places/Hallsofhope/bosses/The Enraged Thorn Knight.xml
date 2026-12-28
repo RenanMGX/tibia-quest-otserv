@@ -77,7 +77,7 @@
         <item id="5884" chance="1000" /><!-- Spirit Container -->
         <item id="8880" chance="500" /><!-- Swamplair Armor -->
         <item id="22537" chance="1000" /><!-- Trapped Bad Dream Monster -->
-        <item id="27621" chance="200" /><!-- Thorn Seed  -->
+        <item id="27633" chance="200" /><!-- Thorn Seed  -->
         <item id="27610" chance="1000" /><!-- Part of a Rune(one)-->
 	</loot>
 </monster>

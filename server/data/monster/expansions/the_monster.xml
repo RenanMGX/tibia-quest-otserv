@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="The Monster" nameDescription="The Monster" race="venom" experience="185000" speed="380" manacost="0" script="boss.lua">
+	<health now="170000" max="170000" />
+	<look type="1288" corpse="40403" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-450" max="-1150" />
+		<attack name="earth" interval="2500" chance="35" range="7" radius="4" target="1" min="-600" max="-1380">
+			<attribute key="shootEffect" value="earth" />
+			<attribute key="areaEffect" value="greensmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40372" chance="7500" /> <!-- Alchemist's Notepad -->
+		<item id="40182" chance="7500" /> <!-- Mutated Skin Armor -->
+		<item id="40243" chance="7500" /> <!-- Mutated Skin Legs -->
+		<item id="40202" chance="6200" /> <!-- Alchemist Boots -->
+		<item id="40215" chance="6200" /> <!-- Mutant Bone Boots -->
+		<item id="40241" chance="6200" /> <!-- Mutant Bone Kilt -->
+		<item id="40242" chance="6200" /> <!-- Mutant Hide Trousers -->
+		<item id="40250" chance="6200" /> <!-- Stitched Mutant Hide Legs -->
+		<item id="40253" chance="6200" /> <!-- Antler-Horn Helmet -->
+	</loot>
+</monster>

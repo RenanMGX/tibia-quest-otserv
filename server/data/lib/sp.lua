@@ -75,6 +75,15 @@ local attributeRulesByVoc = {
 		[8] = {gain = 1, baseCost = 20, costStep = 4, maxUpgrades = 15},
 		[10] = {gain = 1, baseCost = 15, costStep = 3, maxUpgrades = 15},
 		[11] = {gain = 1, baseCost = 5, costStep = 0, maxUpgrades = 30}
+	},
+	[20] = {
+		[1] = {gain = 40, baseCost = 10, costStep = 1, maxUpgrades = 25},
+		[2] = {gain = 40, baseCost = 10, costStep = 1, maxUpgrades = 25},
+		[3] = {gain = 45, baseCost = 6, costStep = 1, maxUpgrades = 20},
+		[4] = {gain = 1, baseCost = 22, costStep = 4, maxUpgrades = 12},
+		[5] = {gain = 1, baseCost = 18, costStep = 4, maxUpgrades = 15},
+		[10] = {gain = 1, baseCost = 15, costStep = 3, maxUpgrades = 15},
+		[11] = {gain = 1, baseCost = 5, costStep = 0, maxUpgrades = 30}
 	}
 }
 
@@ -83,7 +92,8 @@ local skillForVoc = {
 	[1] = {1, 2, 3, 4, 10, 11},
 	[2] = {1, 2, 3, 4, 10, 11},
 	[3] = {1, 2, 3, 4, 9, 10, 11},
-	[4] = {1, 2, 3, 4, 5, 6, 7, 8, 10, 11}
+	[4] = {1, 2, 3, 4, 5, 6, 7, 8, 10, 11},
+	[20] = {1, 2, 3, 4, 5, 10, 11}
 }
 
 local skills = {
@@ -213,16 +223,29 @@ local function showResultModal(player, title, message)
 	return true
 end
 
+local SUPER_BASE_MAP = {
+	[11] = 1, [12] = 1, [19] = 1,
+	[13] = 2, [14] = 2,
+	[15] = 3, [16] = 3,
+	[17] = 4, [18] = 4,
+	[20] = 20, [21] = 20, [22] = 20, [23] = 20
+}
+
 function Player:getBaseVocId()
 	local voc = self:getVocation()
 	if not voc then
 		return 0
 	end
+	local vid = voc:getId()
+	if SUPER_BASE_MAP[vid] then
+		return SUPER_BASE_MAP[vid]
+	end
 	local base = voc:getBase()
 	if base then
-		return base:getId()
+		local bid = base:getId()
+		return SUPER_BASE_MAP[bid] or bid
 	end
-	return voc:getId()
+	return vid
 end
 
 function getExpForLevel(level)

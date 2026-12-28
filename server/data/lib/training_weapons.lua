@@ -106,7 +106,7 @@ TrainingWeapons.ITEMS = {
 		baseTries = 1,
 		maxCharges = 3600,
 		combatKind = "melee",
-		fallbackWeaponType = nil,
+		fallbackWeaponType = WEAPON_FIST,
 		goldPrice = 25000
 	},
 	[36072] = {
@@ -214,7 +214,7 @@ TrainingWeapons.ITEMS = {
 		baseTries = 1,
 		maxCharges = 21600,
 		combatKind = "melee",
-		fallbackWeaponType = nil
+		fallbackWeaponType = WEAPON_FIST
 	},
 	[36073] = {
 		skill = SKILL_SHIELD,
@@ -319,7 +319,7 @@ TrainingWeapons.ITEMS = {
 		baseTries = 1,
 		maxCharges = 57600,
 		combatKind = "melee",
-		fallbackWeaponType = nil
+		fallbackWeaponType = WEAPON_FIST
 	},
 	[36074] = {
 		skill = SKILL_SHIELD,

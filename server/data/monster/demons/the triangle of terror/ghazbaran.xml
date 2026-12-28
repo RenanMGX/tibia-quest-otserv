@@ -108,5 +108,6 @@
 		<item id="2646" chance="8700" />					<!-- golden boots -->
 		<item id="2472" chance="8700" />					<!-- magic plate armor -->
 		<item id="7455" chance="6500" />					<!-- mythril axe -->
+		<item id="40171" chance="10000" /> <!-- ghazbaran oyoroi -->
 	</loot>
 </monster>

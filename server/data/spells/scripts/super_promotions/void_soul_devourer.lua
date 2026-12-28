@@ -12,27 +12,43 @@ function onGetFormulaValues(player, level, maglevel)
 end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
 
-local hitCount = 0
+local hitCountByCid = {}
+local hasPvpByCid = {}
 
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
-	if player and target and target ~= player and hitCount < 5 then
-		hitCount = hitCount + 1
+	local cid = player and player:getId() or 0
+	if player and target and target ~= player then
+		if target:isPlayer() then
+			hasPvpByCid[cid] = true
+		end
+		local count = hitCountByCid[cid] or 0
+		if count < 5 then
+			hitCountByCid[cid] = count + 1
+		end
 	end
 	return true
 end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)
-	hitCount = 0
-	local ok = combat:execute(creature, var)
 	local player = creature:getPlayer()
-	if ok and player and hitCount > 0 then
-		local hpGain = math.min(550, hitCount * 105)
-		local mpGain = math.min(450, hitCount * 80)
+	local cid = player and player:getId() or 0
+	hitCountByCid[cid] = 0
+	hasPvpByCid[cid] = false
+	local ok = combat:execute(creature, var)
+	local count = hitCountByCid[cid] or 0
+	local isPvP = hasPvpByCid[cid] == true
+	hitCountByCid[cid] = nil
+	hasPvpByCid[cid] = nil
+	if ok and player and count > 0 then
+		local hpGain = math.min(isPvP and 320 or 550, count * (isPvP and 65 or 105))
+		local mpGain = math.min(isPvP and 260 or 450, count * (isPvP and 50 or 80))
 		player:addHealth(hpGain)
 		player:addMana(mpGain)
+		if SuperPromotions and SuperPromotions.addClassResource then
+			SuperPromotions.addClassResource(player, "entropy", 1, 4, 15000, "Entropia Abissal", "charge")
+		end
 	end
-	hitCount = 0
 	return ok
 end

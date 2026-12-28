@@ -71,5 +71,6 @@
 		<item id="38767" chance="250" /> <!-- portable flame -->
 		<item id="38766" chance="250" /> <!-- firefighting axe -->
 		<item id="38768" chance="2000" /> <!-- primal bag -->
+		<item id="40262" chance="250" /> <!-- ethereal coned hat -->
 	</loot>
 </monster>

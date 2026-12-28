@@ -173,16 +173,20 @@ function Player.isPaladin(self)
 end
 
 function Player.isMage(self)
-	return isInArray({1, 2, 5, 6, 11, 12, 13, 14}, self:getVocation():getId())
+	return isInArray({1, 2, 5, 6, 11, 12, 13, 14, 19}, self:getVocation():getId())
 end
 
 function Player.isSorcerer(self)
-	return isInArray({1, 5, 11, 12}, self:getVocation():getId())
+	return isInArray({1, 5, 11, 12, 19}, self:getVocation():getId())
+end
+
+function Player.isMonk(self)
+	return isInArray({20, 21, 22, 23}, self:getVocation():getId())
 end
 
 function Player.isSuperPromoted(self)
 	local vocId = self:getVocation():getId()
-	return vocId >= 11 and vocId <= 18
+	return (vocId >= 11 and vocId <= 19) or vocId == 22 or vocId == 23
 end
 
 function Player.isPremium(self)

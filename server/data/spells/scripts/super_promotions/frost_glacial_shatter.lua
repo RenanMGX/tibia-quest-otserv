@@ -12,14 +12,16 @@ end
 combat:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaValues")
 
 local shatterArea = createCombatArea(AREA_CIRCLE2X2)
-local shattersFired = 0
+local shattersByCid = {}
 
 function onTargetCreature(creature, target)
 	local player = creature:getPlayer()
-	if player and target and target ~= player and shattersFired < 4 and SuperPromotions and SuperPromotions.detonateCrystal then
+	local cid = player and player:getId() or 0
+	local count = shattersByCid[cid] or 0
+	if player and target and target ~= player and count < 4 and SuperPromotions and SuperPromotions.detonateCrystal then
 		local stacks = SuperPromotions.detonateCrystal(player, target)
 		if stacks > 0 then
-			shattersFired = shattersFired + 1
+			shattersByCid[cid] = count + 1
 			local sMin = math.floor((player:getMagicLevel() * (1.8 + 0.6 * stacks)) + 45)
 			local sMax = math.floor((player:getMagicLevel() * (2.3 + 0.7 * stacks)) + 65)
 			if target:isPlayer() then
@@ -30,7 +32,7 @@ function onTargetCreature(creature, target)
 			local prevReflect = SuperPromotions.reflectGuard
 			SuperPromotions.procGuard = true
 			SuperPromotions.reflectGuard = true
-			doAreaCombatHealth(player:getId(), COMBAT_ICEDAMAGE, target:getPosition(), shatterArea, -sMin, -sMax, CONST_ME_ICEATTACK, ORIGIN_SPELL, true)
+			doAreaCombatHealth(cid, COMBAT_ICEDAMAGE, target:getPosition(), shatterArea, -sMin, -sMax, CONST_ME_FROST_NOVA or CONST_ME_ICEATTACK, ORIGIN_SPELL, true)
 			SuperPromotions.procGuard = prevProc
 			SuperPromotions.reflectGuard = prevReflect
 		end
@@ -40,12 +42,14 @@ end
 combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, var)
-	shattersFired = 0
-	local ok = combat:execute(creature, var)
 	local player = creature:getPlayer()
-	if ok and player and shattersFired > 0 then
-		player:addMana(math.min(140, shattersFired * 35))
+	local cid = player and player:getId() or 0
+	shattersByCid[cid] = 0
+	local ok = combat:execute(creature, var)
+	local fired = shattersByCid[cid] or 0
+	shattersByCid[cid] = nil
+	if ok and player and fired > 0 then
+		player:addMana(math.min(140, fired * 35))
 	end
-	shattersFired = 0
 	return ok
 end

@@ -334,7 +334,7 @@ class ProtocolGame final : public ProtocolGameBase
 
 		void sendCreatureSquare(const Creature* creature, SquareColor_t color);
 
-		void sendSpellCooldown(uint8_t spellId, uint32_t time);
+		void sendSpellCooldown(uint16_t spellId, uint32_t time);
 		void sendSpellGroupCooldown(SpellGroup_t groupId, uint32_t time);
 
 		void sendCoinBalanceUpdating(bool updating);

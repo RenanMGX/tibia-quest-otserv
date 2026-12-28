@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ratmiral Blackwhiskers" nameDescription="Ratmiral Blackwhiskers" race="blood" experience="190000" speed="380" manacost="0" script="boss.lua">
+	<health now="175000" max="175000" />
+	<look type="1294" corpse="40406" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-440" max="-1120" />
+		<attack name="energy" interval="2500" chance="32" range="7" radius="4" target="1" min="-580" max="-1350">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="explosion" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40229" chance="6200" /> <!-- Bast Legs -->
+		<item id="40153" chance="6200" /> <!-- Blue Quiver -->
+		<item id="40233" chance="6200" /> <!-- Exotic Legs -->
+		<item id="40062" chance="6200" /> <!-- jungle flail -->
+		<item id="40156" chance="6200" /> <!-- Jungle Quiver -->
+		<item id="40137" chance="6200" /> <!-- Jungle Rod -->
+		<item id="40237" chance="6200" /> <!-- Jungle Survivor Legs -->
+		<item id="40146" chance="6200" /> <!-- Jungle Wand -->
+		<item id="40159" chance="6200" /> <!-- Red Quiver -->
+		<item id="40366" chance="6200" /> <!-- Morshabaal's Mask -->
+		<item id="40132" chance="6200" /> <!-- Throwing Axe -->
+		<item id="40079" chance="6200" /> <!-- Jungle Bow -->
+		<item id="40213" chance="6200" /> <!-- Make-do Boots -->
+		<item id="40214" chance="6200" /> <!-- Makeshift Boots -->
+	</loot>
+</monster>

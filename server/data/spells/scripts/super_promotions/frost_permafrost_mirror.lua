@@ -8,15 +8,25 @@ function onCastSpell(creature, var)
 	if not player then
 		return false
 	end
-	player:setStorageValue(650029, os.time() + 5)
+	if not combat:execute(creature, var) then
+		return false
+	end
+	local st = SuperPromotions and SuperPromotions.config and SuperPromotions.config.storages
+	player:setStorageValue((st and st.frostMirrorUntil) or 650029, os.time() + 7)
+	player:setStorageValue((st and st.frostMirrorCharges) or 650032, 2)
+	if SuperPromotions and SuperPromotions.grantBarrier then
+		SuperPromotions.grantBarrier(player, math.min(520, math.max(140, math.floor(player:getMaxHealth() * 0.08))), 5500)
+	end
 	if SuperPromotions and SuperPromotions.sendClassBuffHud then
 		SuperPromotions.sendClassBuffHud(player, {
 			k = "cls:frost_mirror",
 			name = "Espelho Permafrost",
-			info = "-25% Próx. Golpe",
-			dur = 5000,
+			info = "2/2 Cargas (-22%/-15%)",
+			dur = 7000,
+			stacks = 2,
+			maxStacks = 2,
 			cat = "def"
 		})
 	end
-	return combat:execute(creature, var)
+	return true
 end

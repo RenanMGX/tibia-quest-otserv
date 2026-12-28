@@ -1,17 +1,26 @@
 local OPCODE_HIDDEN_POWERS = 55
 local TICK_INTERVAL_MS = 100
+local LORE_TOOLTIP = 'Poderes Ocultos (Tier 1 & Tier 2):\n- Despertar Inicial (Tier 1, < Nv. 300): Automático ao ascender em uma Super Classe.\n- Despertar Primordial (Tier 2, Lv. 300+): Requer Super Classe + Nível 800+ + Quest Despertar Primordial com Archon Aurelius em Thais ({primordial}).'
 
 local hudWindow = nil
 local contentsPanel = nil
 local topMenuButton = nil
 local tickEvent = nil
 local currentTab = 'all'
+local currentTierFilter = 'all'
 local chunkBuffers = {}
 
 local isSuperPromoted = false
 local state = {
   vocId = 0,
   vocName = '',
+  playerLevel = 0,
+  tier2Unlocked = false,
+  tier2Stage = 0,
+  tier2Kills = 0,
+  tier2ReqKills = 30,
+  tier2ReqLevel = 800,
+  tier2BossKilled = false,
   items = {},
   stats = {},
   activeBuffs = {},
@@ -40,6 +49,7 @@ local STAT_GROUPS = {
       { key = 'sword', label = 'Sword Fighting', fmt = '+%d' },
       { key = 'axe', label = 'Axe Fighting', fmt = '+%d' },
       { key = 'club', label = 'Club Fighting', fmt = '+%d' },
+      { key = 'fist', label = 'Fist Fighting', fmt = '+%d' },
       { key = 'distance', label = 'Distance Fighting', fmt = '+%d' },
       { key = 'critChance', label = 'Chance Crítica', fmt = '+%d%%' },
       { key = 'critDamage', label = 'Dano Crítico', fmt = '+%d%%' },
@@ -181,10 +191,22 @@ local function safeUpdateButtonsOrder()
   end
 end
 
+local function matchesTierFilter(tier)
+  local t = tonumber(tier) or 1
+  if currentTierFilter == 't1' then
+    return t == 1
+  elseif currentTierFilter == 't2' then
+    return t == 2
+  end
+  return true
+end
+
 local function countActiveBuffs()
   local n = 0
-  for _ in pairs(state.activeBuffs) do
-    n = n + 1
+  for _, b in pairs(state.activeBuffs) do
+    if matchesTierFilter(b and b.tier) then
+      n = n + 1
+    end
   end
   return n
 end
@@ -203,13 +225,15 @@ local function updateBuffCardVisual(widget, buff, nowMs)
   local dur = math.max(1, buff.dur or 1)
   local ratio = math.max(0, math.min(1, remMs / dur))
 
-  local titleText = buff.name or buff.k
+  local tPrefix = (tonumber(buff.tier) == 2) and '[T2] ' or ''
+  local titleText = tPrefix .. tostring(buff.name or buff.k)
   if buff.stacks and buff.stacks > 0 and buff.maxStacks and buff.maxStacks > 0 then
     titleText = string.format('%s [%d/%d]', titleText, buff.stacks, buff.maxStacks)
   end
   local titleLbl = widget:getChildById('buffTitle')
   if titleLbl then
     titleLbl:setText(titleText)
+    titleLbl:setColor((tonumber(buff.tier) == 2) and '#6ee7b7' or '#fde68a')
   end
 
   local timerText = formatSeconds(remMs)
@@ -404,6 +428,21 @@ local function updateTabButtons()
       b:setOn(currentTab == k)
     end
   end
+
+  local filterBar = contentsPanel:getChildById('tierFilterBar')
+  if filterBar then
+    local fMap = {
+      all = 'filterAllBtn',
+      t1 = 'filterT1Btn',
+      t2 = 'filterT2Btn'
+    }
+    for k, id in pairs(fMap) do
+      local fb = filterBar:getChildById(id)
+      if fb then
+        fb:setOn(currentTierFilter == k)
+      end
+    end
+  end
 end
 
 local function rebuildActiveList()
@@ -417,7 +456,9 @@ local function rebuildActiveList()
   local ordered = {}
   for k, buff in pairs(state.activeBuffs) do
     if buff.expiresAt > nowMs then
-      ordered[#ordered + 1] = buff
+      if matchesTierFilter(buff.tier) then
+        ordered[#ordered + 1] = buff
+      end
     else
       state.activeBuffs[k] = nil
     end
@@ -480,17 +521,64 @@ local function rebuildStatsList()
   local countLbl = statusBar:getChildById('itemCountLabel')
 
   local items = state.items or {}
-  classLbl:setText((state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe')
-  countLbl:setText(string.format('%d %s', #items, #items == 1 and 'item' or 'itens'))
-
-  if #items > 0 then
-    local tipLines = { 'Poderes Ocultos Ativos (' .. #items .. '):' }
-    for _, it in ipairs(items) do
-      tipLines[#tipLines + 1] = string.format('- %s: %s', tostring(it.name or it.id), tostring(it.power or ''))
+  local tier1Items = {}
+  local tier2Items = {}
+  for _, it in ipairs(items) do
+    if tonumber(it.tier) == 2 then
+      tier2Items[#tier2Items + 1] = it
+    else
+      tier1Items[#tier1Items + 1] = it
     end
+  end
+
+  classLbl:setText((state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe')
+  countLbl:setText(string.format('T1:%d | T2:%d', #tier1Items, #tier2Items))
+
+  local clsDisplay = (state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe'
+  if #items > 0 then
+    local tipLines = { 'Relíquias compatíveis com ' .. clsDisplay .. ' (' .. #items .. '):' }
+    for _, it in ipairs(items) do
+      local tag = (tonumber(it.tier) == 2) and '[T2]' or '[T1]'
+      tipLines[#tipLines + 1] = string.format('- %s %s: %s', tag, tostring(it.name or it.id), tostring(it.power or ''))
+    end
+    tipLines[#tipLines + 1] = LORE_TOOLTIP
     statusBar:setTooltip(table.concat(tipLines, '\n'))
   else
-    statusBar:setTooltip('Nenhum equipamento com Poder Oculto equipado.')
+    statusBar:setTooltip('Nenhum poder extraído no momento.\n' .. LORE_TOOLTIP)
+  end
+
+  local t2Bar = contentsPanel:getChildById('tier2StatusBar')
+  local t2Lbl = t2Bar and t2Bar:getChildById('tier2StatusLabel')
+  if t2Bar and t2Lbl then
+    local reqLvl = tonumber(state.tier2ReqLevel) or 800
+    local pLvl = tonumber(state.playerLevel) or 0
+    local reqKills = tonumber(state.tier2ReqKills) or 30
+    if state.tier2Unlocked then
+      t2Lbl:setText('Despertar Primordial: ATIVO')
+      t2Lbl:setColor('#6ee7b7')
+      t2Bar:setBorderColor('#235c44')
+    elseif pLvl > 0 and pLvl < reqLvl then
+      t2Lbl:setText(string.format('Despertar Primordial: Nv. %d+', reqLvl))
+      t2Lbl:setColor('#fca5a5')
+      t2Bar:setBorderColor('#5c2828')
+    elseif state.tier2BossKilled or tonumber(state.tier2Stage) == 3 then
+      t2Lbl:setText('Núcleo: Fale {primordial} c/ Aurelius')
+      t2Lbl:setColor('#93c5fd')
+      t2Bar:setBorderColor('#2b4c7e')
+    elseif tonumber(state.tier2Stage) == 1 and tonumber(state.tier2Kills) < reqKills then
+      t2Lbl:setText(string.format('Sintonização Primordial: %d/%d', tonumber(state.tier2Kills) or 0, reqKills))
+      t2Lbl:setColor('#fbbf24')
+      t2Bar:setBorderColor('#5c481c')
+    elseif tonumber(state.tier2Stage) == 2 or tonumber(state.tier2Kills) >= reqKills then
+      t2Lbl:setText('Catalisador: Santuário Solo!')
+      t2Lbl:setColor('#fbbf24')
+      t2Bar:setBorderColor('#5c481c')
+    else
+      t2Lbl:setText(string.format('Despertar Primordial: Quest Lv %d+', reqLvl))
+      t2Lbl:setColor('#fca5a5')
+      t2Bar:setBorderColor('#5c2828')
+    end
+    t2Bar:setTooltip(LORE_TOOLTIP)
   end
 
   local statsScroll = contentsPanel:getChildById('tabContent'):getChildById('statsPanel'):getChildById('statsScroll')
@@ -534,24 +622,62 @@ local function rebuildStatsList()
 
   if not anyStat then
     local empty = g_ui.createWidget('Label', statsScroll)
-    empty:setText('Nenhum bônus ativo.')
+    empty:setText('Nenhum poder extraído.\nEquipe relíquias compatíveis.')
     empty:setColor('#9aa4b2')
     empty:setFont('verdana-11px-rounded')
-    empty:setHeight(16)
+    empty:setTextWrap(true)
+    empty:setHeight(28)
   end
 
-  if #items > 0 then
+  local function renderItemSection(titleText, titleColor, list, defaultPowerColor)
+    if #list == 0 then return end
     local itemTitle = g_ui.createWidget('HiddenPowerSectionTitle', statsScroll)
-    itemTitle:setText('ITENS DESPERTADOS (' .. #items .. ')')
-    itemTitle:setColor('#fde68a')
-    for _, it in ipairs(items) do
+    itemTitle:setText(titleText .. ' (' .. #list .. ')')
+    itemTitle:setColor(titleColor)
+    for _, it in ipairs(list) do
       local row = g_ui.createWidget('HiddenPowerItemRow', statsScroll)
       local icon = row:getChildById('itemIcon')
       if icon then
         icon:setItemId(tonumber(it.cid) or tonumber(it.id) or 0)
       end
-      row:getChildById('itemPower'):setText(tostring(it.power or 'Poder Oculto'))
-      row:getChildById('itemName'):setText(tostring(it.name or ('ID ' .. tostring(it.id))))
+      local powerLbl = row:getChildById('itemPower')
+      local nameLbl = row:getChildById('itemName')
+      if it.locked then
+        row:setBackgroundColor('#241416')
+        row:setBorderColor('#5c2828')
+        powerLbl:setColor('#fca5a5')
+        powerLbl:setText('[BLOQUEADO] ' .. tostring(it.power or 'Requer Nv. 800+ & Quest'))
+      else
+        powerLbl:setColor(defaultPowerColor)
+        powerLbl:setText(tostring(it.power or 'Poder Oculto'))
+      end
+      nameLbl:setText(tostring(it.name or ('ID ' .. tostring(it.id))))
+    end
+  end
+
+  if currentTierFilter ~= 't2' then
+    if #tier1Items > 0 then
+      renderItemSection('RELÍQUIAS TIER 1 (< 300)', '#fde68a', tier1Items, '#fde68a')
+    elseif currentTierFilter == 't1' then
+      local e1 = g_ui.createWidget('Label', statsScroll)
+      e1:setText('Nenhuma relíquia Tier 1 equipada.')
+      e1:setColor('#9aa4b2')
+      e1:setFont('verdana-11px-rounded')
+      e1:setTextWrap(true)
+      e1:setHeight(18)
+    end
+  end
+  if currentTierFilter ~= 't1' then
+    local t2Color = state.tier2Unlocked and '#6ee7b7' or '#fca5a5'
+    if #tier2Items > 0 then
+      renderItemSection('RELÍQUIAS TIER 2 (300+)', t2Color, tier2Items, '#6ee7b7')
+    elseif currentTierFilter == 't2' then
+      local e2 = g_ui.createWidget('Label', statsScroll)
+      e2:setText('Nenhuma relíquia Tier 2 (300+) equipada.')
+      e2:setColor('#9aa4b2')
+      e2:setFont('verdana-11px-rounded')
+      e2:setTextWrap(true)
+      e2:setHeight(18)
     end
   end
 end
@@ -613,6 +739,12 @@ local function applySuperVisibility(enable)
     end
   else
     stopTick()
+    currentTierFilter = 'all'
+    state.playerLevel = 0
+    state.tier2Unlocked = false
+    state.tier2Stage = 0
+    state.tier2Kills = 0
+    state.tier2BossKilled = false
     state.activeBuffs = {}
     state.items = {}
     state.stats = {}
@@ -650,6 +782,7 @@ local function upsertBuff(evt, skipRebuild)
     dur = dur,
     startedAt = existing and existing.startedAt or nowMs,
     expiresAt = nowMs + rem,
+    tier = tonumber(evt.tier) or (existing and existing.tier) or 1,
     stacks = tonumber(evt.stacks) or 0,
     maxStacks = tonumber(evt.maxStacks) or 0,
     val = tonumber(evt.val)
@@ -678,6 +811,13 @@ local function handleDecodedMessage(data)
     end
     state.vocId = tonumber(data.vocId) or 0
     state.vocName = utf8ToLatin1(tostring(data.vocName or ''))
+    state.playerLevel = tonumber(data.playerLevel) or 0
+    state.tier2Unlocked = (data.tier2Unlocked == true)
+    state.tier2Stage = tonumber(data.tier2Stage) or 0
+    state.tier2Kills = tonumber(data.tier2Kills) or 0
+    state.tier2ReqKills = tonumber(data.tier2ReqKills) or 30
+    state.tier2ReqLevel = tonumber(data.tier2ReqLevel) or 800
+    state.tier2BossKilled = (data.tier2BossKilled == true)
     state.items = {}
     if type(data.items) == 'table' then
       for _, it in ipairs(data.items) do
@@ -686,7 +826,9 @@ local function handleDecodedMessage(data)
             id = tonumber(it.id) or 0,
             cid = tonumber(it.cid) or 0,
             name = utf8ToLatin1(tostring(it.name or '')),
-            power = utf8ToLatin1(tostring(it.power or ''))
+            power = utf8ToLatin1(tostring(it.power or '')),
+            tier = tonumber(it.tier) or 1,
+            locked = (it.locked == true)
           }
         end
       end
@@ -811,7 +953,7 @@ end
 local function onSuperPromoSync(spState, rawData)
   if type(spState) ~= 'table' then return end
   local sid = tonumber(spState.superId) or 0
-  if sid >= 11 and sid <= 18 then
+  if sid >= 11 and sid <= 19 then
     if not isSuperPromoted then
       sendPayload({ action = 'hello' })
     end
@@ -840,7 +982,7 @@ local function onGameStart()
   elseif sp and sp.getEffectivePrimaryVocationId then
     vocId = tonumber(sp.getEffectivePrimaryVocationId()) or 0
   end
-  if vocId >= 11 and vocId <= 18 then
+  if vocId >= 11 and vocId <= 19 then
     sendPayload({ action = 'hello' })
   end
 end
@@ -869,6 +1011,9 @@ function init()
     )
     if okBtn and btn then
       topMenuButton = btn
+      if topMenuButton.setTooltip then
+        pcall(topMenuButton.setTooltip, topMenuButton, 'Poderes Ocultos - Maestria da Super Classe em extrair potencial adormecido de relíquias.')
+      end
       topMenuButton:setOn(false)
       topMenuButton:hide()
     end
@@ -879,6 +1024,10 @@ function init()
   hudWindow:close(true)
 
   contentsPanel = hudWindow:getChildById('contentsPanel')
+  local t2Bar = contentsPanel:getChildById('tier2StatusBar')
+  if t2Bar and t2Bar.setTooltip then
+    t2Bar:setTooltip(LORE_TOOLTIP)
+  end
   local tabContent = contentsPanel:getChildById('tabContent')
   if tabContent then
     tabContent.onGeometryChange = function()
@@ -944,4 +1093,10 @@ function selectTab(tabName)
   currentTab = tabName or 'all'
   updateTabButtons()
   updateLayoutGeometry()
+end
+
+function selectTierFilter(filterName)
+  currentTierFilter = filterName or 'all'
+  rebuildStatsList()
+  rebuildActiveList()
 end

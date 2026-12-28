@@ -1,5 +1,5 @@
 -- /newtype e /looktype (TFS 1.x classic Lua, Tibia.dat max lookType = 1227)
-local MAX_LOOKTYPE = 1228
+local MAX_LOOKTYPE = 1246
 
 -- IDs sem sprite em Tibia.dat (evita personagem invisivel)
 local INVALID_LOOKTYPES = {
@@ -25,14 +25,15 @@ local INVALID_LOOKTYPES = {
 }
 
 local ASCENSION_SUMMARY = {
-	{ voc = "Inferno Sorcerer", outfit = "Flamefury Mage", male = 1228, female = 1228 },
-	{ voc = "Void Sorcerer", outfit = "Battle Mage", male = 1069, female = 1070 },
-	{ voc = "Terra Druid", outfit = "Grove Keeper", male = 908, female = 909 },
-	{ voc = "Frost Druid", outfit = "Winter Warden", male = 853, female = 852 },
-	{ voc = "Holy Paladin", outfit = "Sun Priest", male = 1023, female = 1024 },
-	{ voc = "Iron Paladin", outfit = "Sinister Archer", male = 1102, female = 1103 },
-	{ voc = "Blood Knight", outfit = "Revenant", male = 1154, female = 1155 },
-	{ voc = "Templar Knight", outfit = "Decaying Defender", male = 1219, female = 1220 },
+	{ voc = "Inferno Sorcerer", outfit = "Inferno Sorcerer", male = 1229, female = 1230 },
+	{ voc = "Void Sorcerer", outfit = "Void Sorcerer", male = 1231, female = 1232 },
+	{ voc = "Tempest Sorcerer", outfit = "Tempest Sorcerer", male = 1245, female = 1246 },
+	{ voc = "Terra Druid", outfit = "Terra Druid", male = 1233, female = 1234 },
+	{ voc = "Frost Druid", outfit = "Frost Druid", male = 1235, female = 1236 },
+	{ voc = "Holy Paladin", outfit = "Holy Paladin", male = 1237, female = 1238 },
+	{ voc = "Iron Paladin", outfit = "Iron Paladin", male = 1239, female = 1240 },
+	{ voc = "Blood Knight", outfit = "Blood Knight", male = 1241, female = 1242 },
+	{ voc = "Templar Knight", outfit = "Templar Knight", male = 1243, female = 1244 },
 }
 
 local OUTFIT_CACHE = nil

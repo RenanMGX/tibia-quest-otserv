@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Faceless Bane" nameDescription="a Faceless Bane" race="blood" experience="30000" speed="250" manacost="0">
+<monster name="Faceless Bane" nameDescription="a Faceless Bane" race="blood" experience="30000" speed="250" manacost="0" script="boss.lua">
 	<health now="35000" max="35000" />
-	<look type="1119" head="0" body="2" legs="95" feet="97" corpse="3058" /> <!-- ref corpse 30013 not in items.xml -->
+	<look type="1119" head="0" body="2" legs="95" feet="97" corpse="34651" />
 	<targetchange interval="4000" chance="10" />
 	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
 		<flag summonable="0" />
 		<flag attackable="1" />
 		<flag hostile="1" />
@@ -15,7 +17,14 @@
 		<flag targetdistance="1" />
 		<flag staticattack="90" />
 		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
 	</flags>
+	<script>
+		<event name="DreamCourtsDeath" />
+		<event name="FacelessThink" />
+	</script>
 	<attacks>
 		<attack name="melee" interval="2000" min="0" max="-575" />
 		<attack name="fire" interval="2000" chance="65" radius="3" target="0" min="-350" max="-500">
@@ -38,24 +47,25 @@
 	</attacks>
 	<defenses armor="10" defense="5" />
 	<elements>
-		<element physicalPercent="100" />
+		<element physicalPercent="50" />
 		<element firePercent="-20" />
-		<element deathPercent="99" />
+		<element deathPercent="50" />
 	</elements>
 	<immunities>
 		<immunity paralyze="1" />
 		<immunity invisible="1" />
 	</immunities>
 	<loot>
-		<item id="2152" countmin="1" countmax="10" chance="100000" /> <!-- platinum coin -->
+		<item id="2152" countmax="10" chance="100000" /> <!-- platinum coin -->
 		<item id="2404" chance="50000" /> <!-- combat knife -->
 		<item id="2416" chance="45000" /> <!-- crowbar -->
 		<item id="2396" chance="42000" /> <!-- ice rapier -->
 		<item id="2183" chance="42000" /> <!-- hailstorm rod -->
 		<item id="18414" chance="22000" /> <!-- violet crystal shard -->
-		<item id="3039" chance="22000" /> <!-- dead efreet -->
+		<item id="2156" chance="16670" /> <!-- red gem -->
+		<item id="7633" chance="1500" /> <!-- giant shimmering pearl -->
 		<item id="18420" chance="18000" /> <!-- red crystal fragment -->
-		<item id="2146" countmin="1" countmax="3" chance="25000" /> <!-- small sapphire -->
+		<item id="2146" countmax="3" chance="25000" /> <!-- small sapphire -->
 		<item id="2403" chance="19000" /> <!-- knife -->
 		<item id="2182" chance="18500" /> <!-- snakebite rod -->
 		<item id="2185" chance="18500" /> <!-- necrotic rod -->
@@ -68,9 +78,9 @@
 		<item id="2181" chance="12000" /> <!-- terra rod -->
 		<item id="18419" chance="5500" /> <!-- cyan crystal fragment -->
 		<item id="18415" chance="1300" /> <!-- green crystal shard -->
-		<item id="32421" chance="600" /> <!-- ectoplasmic shield -->
-		<item id="33318" chance="550" /> <!-- book backpack -->
-		<item id="22424" chance="530" /> <!-- spirit guide -->
-		<!-- MISSING IN items.xml: id = 30344, chance = 500  -->
+		<item id="34068" chance="1500" /> <!-- ectoplasmic shield -->
+		<item id="33318" chance="1200" /> <!-- book backpack -->
+		<item id="22424" chance="1000" /> <!-- spirit guide -->
+		<item id="34982" chance="1750" /> <!-- enchanted pendulet -->
 	</loot>
 </monster>

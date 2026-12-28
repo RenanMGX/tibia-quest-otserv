@@ -191,4 +191,55 @@
 		<skill id="5" multiplier="1.06" />
 		<skill id="6" multiplier="1.1" />
 	</vocation>
+	<vocation id="19" clientid="3" name="Tempest Sorcerer" description="a tempest sorcerer" gaincap="12" gainhp="7" gainmana="36" gainhpticks="1" gainhpamount="35" gainmanaticks="1" gainmanaamount="58" manamultiplier="1.08" attackspeed="1340" basespeed="248" soulmax="250" gainsoulticks="10" fromvoc="19">
+		<formula meleeDamage="1.0" distDamage="1.0" defense="1.04" armor="1.04" />
+		<skill id="0" multiplier="1.5" />
+		<skill id="1" multiplier="2.0" />
+		<skill id="2" multiplier="2.0" />
+		<skill id="3" multiplier="2.0" />
+		<skill id="4" multiplier="2.0" />
+		<skill id="5" multiplier="1.4" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<!-- Official Monk Lineage & Monk Super Promotions -->
+	<vocation id="20" clientid="5" name="Monk" description="a monk" gaincap="25" gainhp="10" gainmana="10" gainhpticks="1" gainhpamount="20" gainmanaticks="1" gainmanaamount="22" manamultiplier="1.25" attackspeed="1800" basespeed="220" soulmax="100" gainsoulticks="120" fromvoc="20">
+		<formula meleeDamage="1.05" distDamage="1.0" defense="1.05" armor="1.0" />
+		<skill id="0" multiplier="1.1" />
+		<skill id="1" multiplier="1.4" />
+		<skill id="2" multiplier="1.4" />
+		<skill id="3" multiplier="1.4" />
+		<skill id="4" multiplier="1.6" />
+		<skill id="5" multiplier="1.1" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="21" clientid="5" name="Exalted Monk" description="an exalted monk" gaincap="25" gainhp="10" gainmana="10" gainhpticks="1" gainhpamount="32" gainmanaticks="1" gainmanaamount="36" manamultiplier="1.25" attackspeed="1500" basespeed="220" soulmax="200" gainsoulticks="15" fromvoc="20">
+		<formula meleeDamage="1.15" distDamage="1.0" defense="1.10" armor="1.0" />
+		<skill id="0" multiplier="1.1" />
+		<skill id="1" multiplier="1.4" />
+		<skill id="2" multiplier="1.4" />
+		<skill id="3" multiplier="1.4" />
+		<skill id="4" multiplier="1.6" />
+		<skill id="5" multiplier="1.1" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="22" clientid="5" name="Storm Monk" description="a storm monk" gaincap="26" gainhp="11" gainmana="13" gainhpticks="1" gainhpamount="42" gainmanaticks="1" gainmanaamount="46" manamultiplier="1.20" attackspeed="1280" basespeed="248" soulmax="250" gainsoulticks="10" fromvoc="22">
+		<formula meleeDamage="1.25" distDamage="1.0" defense="1.08" armor="1.06" />
+		<skill id="0" multiplier="1.07" />
+		<skill id="1" multiplier="1.4" />
+		<skill id="2" multiplier="1.4" />
+		<skill id="3" multiplier="1.4" />
+		<skill id="4" multiplier="1.5" />
+		<skill id="5" multiplier="1.08" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
+	<vocation id="23" clientid="5" name="Jade Monk" description="a jade monk" gaincap="28" gainhp="14" gainmana="12" gainhpticks="1" gainhpamount="52" gainmanaticks="1" gainmanaamount="44" manamultiplier="1.20" attackspeed="1360" basespeed="236" soulmax="250" gainsoulticks="10" fromvoc="23">
+		<formula meleeDamage="1.16" distDamage="1.0" defense="1.22" armor="1.12" />
+		<skill id="0" multiplier="1.08" />
+		<skill id="1" multiplier="1.4" />
+		<skill id="2" multiplier="1.4" />
+		<skill id="3" multiplier="1.4" />
+		<skill id="4" multiplier="1.5" />
+		<skill id="5" multiplier="1.06" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
 </vocations>

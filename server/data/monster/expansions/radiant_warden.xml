@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Radiant Warden" nameDescription="a Radiant Warden" race="blood" experience="35540" speed="300" manacost="0">
+	<health now="38500" max="38500" />
+	<look type="1312" addons="0" corpse="40454" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-620" max="-1380" />
+		<attack name="physical" interval="2400" chance="34" range="4" radius="3" target="0" min="-710" max="-1320">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="fire" interval="2800" chance="28" range="5" radius="3" target="0" min="-640" max="-1190">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+	</attacks>
+	<defenses armor="94" defense="96">
+		<defense name="healing" interval="4000" chance="20" min="180" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element energyPercent="-10" />
+		<element earthPercent="-5" />
+		<element firePercent="30" />
+		<element icePercent="10" />
+		<element holyPercent="-10" />
+		<element deathPercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="28" chance="90000" />
+		<item id="8473" countmax="4" chance="28000" />
+		<item id="11395" chance="3200" />
+		<item id="40439" chance="16000" />
+		<item id="40431" chance="900" />
+	</loot>
+</monster>

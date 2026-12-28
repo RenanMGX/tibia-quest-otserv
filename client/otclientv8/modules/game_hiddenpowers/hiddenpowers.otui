@@ -12,6 +12,7 @@ HiddenPowerSectionTitle < Label
   margin-bottom: 2
   font: verdana-11px-rounded
   color: #fbbf24
+  focusable: false
 
 HiddenPowerBuffCard < Panel
   height: 36
@@ -20,6 +21,7 @@ HiddenPowerBuffCard < Panel
   margin-bottom: 3
   padding: 3
   phantom: false
+  focusable: false
 
   Label
     id: buffTitle
@@ -31,6 +33,7 @@ HiddenPowerBuffCard < Panel
     font: verdana-11px-rounded
     color: #fde68a
     phantom: true
+    focusable: false
 
   Label
     id: buffTimer
@@ -42,6 +45,7 @@ HiddenPowerBuffCard < Panel
     font: verdana-11px-rounded
     color: #fbbf24
     phantom: true
+    focusable: false
 
   Label
     id: buffInfo
@@ -53,6 +57,7 @@ HiddenPowerBuffCard < Panel
     font: verdana-11px-rounded
     color: #cbd5e1
     phantom: true
+    focusable: false
 
   Panel
     id: timerTrack
@@ -63,6 +68,7 @@ HiddenPowerBuffCard < Panel
     background-color: #111317
     border: 1 #2a2e35
     phantom: true
+    focusable: false
 
     Panel
       id: timerFill
@@ -72,6 +78,7 @@ HiddenPowerBuffCard < Panel
       width: 40
       background-color: #fbbf24
       phantom: true
+      focusable: false
 
 HiddenPowerCondRow < Panel
   height: 17
@@ -81,6 +88,7 @@ HiddenPowerCondRow < Panel
   padding-left: 4
   padding-right: 4
   phantom: false
+  focusable: false
 
   Label
     id: label
@@ -91,6 +99,7 @@ HiddenPowerCondRow < Panel
     font: verdana-11px-rounded
     color: #cbd5e1
     phantom: true
+    focusable: false
 
   Label
     id: value
@@ -101,6 +110,7 @@ HiddenPowerCondRow < Panel
     font: verdana-11px-rounded
     color: #6b7280
     phantom: true
+    focusable: false
 
 HiddenPowerStatRow < Panel
   height: 15
@@ -108,6 +118,7 @@ HiddenPowerStatRow < Panel
   padding-left: 2
   padding-right: 2
   phantom: false
+  focusable: false
 
   Label
     id: label
@@ -118,6 +129,7 @@ HiddenPowerStatRow < Panel
     font: verdana-11px-rounded
     color: #9aa4b2
     phantom: true
+    focusable: false
 
   Label
     id: value
@@ -128,6 +140,7 @@ HiddenPowerStatRow < Panel
     font: verdana-11px-rounded
     color: #e6e8eb
     phantom: true
+    focusable: false
 
 HiddenPowerItemRow < Panel
   height: 28
@@ -136,6 +149,7 @@ HiddenPowerItemRow < Panel
   margin-bottom: 2
   padding: 2
   phantom: false
+  focusable: false
 
   UIItem
     id: itemIcon
@@ -144,6 +158,7 @@ HiddenPowerItemRow < Panel
     size: 22 22
     virtual: true
     phantom: true
+    focusable: false
 
   Label
     id: itemPower
@@ -155,6 +170,7 @@ HiddenPowerItemRow < Panel
     font: verdana-11px-rounded
     color: #fde68a
     phantom: true
+    focusable: false
 
   Label
     id: itemName
@@ -166,19 +182,23 @@ HiddenPowerItemRow < Panel
     font: verdana-11px-rounded
     color: #9aa4b2
     phantom: true
+    focusable: false
 
 MiniWindow
   id: hiddenPowersWindow
   !text: tr('Poderes Ocultos')
-  height: 300
-  min-height: 170
+  height: 356
+  min-height: 220
   icon: /images/topbuttons/hiddenpowers
   @onClose: modules.game_hiddenpowers.onMiniWindowClose()
   &save: true
   &autoOpen: false
+  focusable: false
+  auto-focus: none
 
   MiniWindowContents
     padding: 4
+    focusable: false
 
     Panel
       id: statusBar
@@ -190,6 +210,7 @@ MiniWindow
       border: 1 #2d3138
       padding-left: 4
       padding-right: 4
+      focusable: false
 
       Label
         id: classLabel
@@ -200,6 +221,7 @@ MiniWindow
         text: Super Classe
         font: verdana-11px-rounded
         color: #fde68a
+        focusable: false
 
       Label
         id: itemCountLabel
@@ -210,14 +232,40 @@ MiniWindow
         text-align: right
         font: verdana-11px-rounded
         color: #fbbf24
+        focusable: false
 
     Panel
-      id: tabBar
+      id: tier2StatusBar
       anchors.top: statusBar.bottom
       anchors.left: parent.left
       anchors.right: parent.right
-      height: 20
+      height: 22
       margin-top: 3
+      background-color: #14171d
+      border: 1 #2a303a
+      padding-left: 4
+      padding-right: 4
+      focusable: false
+
+      Label
+        id: tier2StatusLabel
+        anchors.fill: parent
+        text: Despertar Primordial: Verificando...
+        font: verdana-11px-rounded
+        color: #9aa4b2
+        text-align: center
+        vertical-align: center
+        phantom: true
+        focusable: false
+
+    Panel
+      id: tabBar
+      anchors.top: tier2StatusBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 19
+      margin-top: 3
+      focusable: false
 
       HiddenPowerTabButton
         id: tabAllBtn
@@ -246,12 +294,48 @@ MiniWindow
         @onClick: modules.game_hiddenpowers.selectTab('stats')
 
     Panel
-      id: tabContent
+      id: tierFilterBar
       anchors.top: tabBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 19
+      margin-top: 2
+      focusable: false
+
+      HiddenPowerTabButton
+        id: filterAllBtn
+        text: Todos
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: 50
+        @onClick: modules.game_hiddenpowers.selectTierFilter('all')
+
+      HiddenPowerTabButton
+        id: filterT1Btn
+        text: Tier 1
+        anchors.left: filterAllBtn.right
+        anchors.right: filterT2Btn.left
+        anchors.top: parent.top
+        margin-left: 2
+        margin-right: 2
+        @onClick: modules.game_hiddenpowers.selectTierFilter('t1')
+
+      HiddenPowerTabButton
+        id: filterT2Btn
+        text: Tier 2
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: 52
+        @onClick: modules.game_hiddenpowers.selectTierFilter('t2')
+
+    Panel
+      id: tabContent
+      anchors.top: tierFilterBar.bottom
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
       margin-top: 3
+      focusable: false
 
       Panel
         id: activePanel
@@ -262,12 +346,14 @@ MiniWindow
         background-color: #121418
         border: 1 #262a33
         padding: 3
+        focusable: false
 
         ScrollablePanel
           id: activeScroll
           anchors.fill: parent
           anchors.right: activeScrollBar.left
           vertical-scrollbar: activeScrollBar
+          focusable: false
           layout:
             type: verticalBox
 
@@ -278,6 +364,7 @@ MiniWindow
           anchors.right: parent.right
           step: 20
           pixels-scroll: true
+          focusable: false
 
       Panel
         id: statsPanel
@@ -289,12 +376,14 @@ MiniWindow
         background-color: #121418
         border: 1 #262a33
         padding: 3
+        focusable: false
 
         ScrollablePanel
           id: statsScroll
           anchors.fill: parent
           anchors.right: statsScrollBar.left
           vertical-scrollbar: statsScrollBar
+          focusable: false
           layout:
             type: verticalBox
 
@@ -305,3 +394,4 @@ MiniWindow
           anchors.right: parent.right
           step: 20
           pixels-scroll: true
+          focusable: false

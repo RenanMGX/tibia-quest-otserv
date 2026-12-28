@@ -61,8 +61,8 @@
 		<immunity invisible="1"/>
 	</immunities>
 	<summons maxSummons="1">
-		<summon name="egg2" interval="2000" chance="16"/>
-		<summon name="spawn of the welter" interval="2000" chance="16"/>
+		<summon name="Egg" interval="2000" chance="16"/>
+		<summon name="Spawn Of The Welter" interval="2000" chance="16"/>
 	</summons>
 	<voices interval="2000" chance="5">
 		<voice sentence="FCHHHHH" yell="1"/>

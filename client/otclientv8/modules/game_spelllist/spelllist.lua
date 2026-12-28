@@ -19,6 +19,7 @@ vocationBoxSorcerer   = nil
 vocationBoxDruid      = nil
 vocationBoxPaladin    = nil
 vocationBoxKnight     = nil
+vocationBoxMonk       = nil
 
 groupBoxAny           = nil
 groupBoxAttack        = nil
@@ -43,6 +44,7 @@ FILTER_VOCATION_SORCERER  = 1
 FILTER_VOCATION_DRUID     = 2
 FILTER_VOCATION_PALADIN   = 3
 FILTER_VOCATION_KNIGHT    = 4
+FILTER_VOCATION_MONK      = 5
 
 FILTER_GROUP_ANY          = 0
 FILTER_GROUP_ATTACK       = 1
@@ -125,6 +127,7 @@ function init()
   vocationBoxDruid      = spelllistWindow:getChildById('vocationBoxDruid')
   vocationBoxPaladin    = spelllistWindow:getChildById('vocationBoxPaladin')
   vocationBoxKnight     = spelllistWindow:getChildById('vocationBoxKnight')
+  vocationBoxMonk       = spelllistWindow:getChildById('vocationBoxMonk')
 
   groupBoxAny           = spelllistWindow:getChildById('groupBoxAny')
   groupBoxAttack        = spelllistWindow:getChildById('groupBoxAttack')
@@ -141,6 +144,7 @@ function init()
   vocationRadioGroup:addWidget(vocationBoxDruid)
   vocationRadioGroup:addWidget(vocationBoxPaladin)
   vocationRadioGroup:addWidget(vocationBoxKnight)
+  if vocationBoxMonk then vocationRadioGroup:addWidget(vocationBoxMonk) end
 
   groupRadioGroup = UIRadioGroup.create()
   groupRadioGroup:addWidget(groupBoxAny)
@@ -282,8 +286,8 @@ function updateSpellInformation(widget)
 
     for i = 1, #info.vocations do
       local vocationId = info.vocations[i]
-      if vocationId <= 4 or not(table.find(info.vocations, (vocationId-4))) then
-        vocation = vocation .. (vocation:len() == 0 and '' or ', ') .. VocationNames[vocationId]
+      if vocationId <= 4 or vocationId > 8 or not(table.find(info.vocations, (vocationId-4))) then
+        vocation = vocation .. (vocation:len() == 0 and '' or ', ') .. (VocationNames[vocationId] or tostring(vocationId))
       end
     end
 
@@ -339,6 +343,8 @@ function toggleFilter(widget, selectedWidget)
       filters.vocationId = FILTER_VOCATION_PALADIN
     elseif boxId == 'vocationBoxKnight' then
       filters.vocationId = FILTER_VOCATION_KNIGHT
+    elseif boxId == 'vocationBoxMonk' then
+      filters.vocationId = FILTER_VOCATION_MONK
     end
   elseif widget == groupRadioGroup then
     local boxId = selectedWidget:getId()

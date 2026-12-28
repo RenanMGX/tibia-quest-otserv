@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Radiant Templar" nameDescription="a Radiant Templar" race="blood" experience="34520" speed="310" manacost="0">
+	<health now="37000" max="37000" />
+	<look type="1307" addons="0" corpse="40449" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-560" max="-1290" />
+		<attack name="holy" interval="2500" chance="32" range="5" radius="3" target="0" min="-700" max="-1310">
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+		<attack name="energy" interval="2800" chance="28" range="7" radius="3" target="1" min="-660" max="-1220">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="90" defense="92">
+		<defense name="healing" interval="4000" chance="20" min="180" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="5" />
+		<element energyPercent="20" />
+		<element earthPercent="5" />
+		<element firePercent="-10" />
+		<element icePercent="-10" />
+		<element holyPercent="25" />
+		<element deathPercent="-5" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="26" chance="90000" />
+		<item id="26031" countmax="3" chance="25000" />
+		<item id="40442" chance="15000" />
+		<item id="40431" chance="900" />
+	</loot>
+</monster>

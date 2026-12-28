@@ -1,4 +1,4 @@
--- Aura Exclusiva Animada das 8 Super Classes (Sprites Customizadas 204..211)
+-- Aura Exclusiva Animada das 11 Super Classes (Sprites Customizadas 204..211)
 local AURA_EFFECTS = {
 	[11] = CONST_ME_AURA_INFERNO or 204, -- Inferno Sorcerer
 	[12] = CONST_ME_AURA_VOID    or 205, -- Void Sorcerer
@@ -8,6 +8,9 @@ local AURA_EFFECTS = {
 	[16] = CONST_ME_AURA_IRON    or 209, -- Iron Paladin
 	[17] = CONST_ME_AURA_BLOOD   or 210, -- Blood Knight
 	[18] = CONST_ME_AURA_TEMPLAR or 211, -- Templar Knight
+	[19] = CONST_ME_AURA_TEMPEST or 217, -- Tempest Sorcerer
+	[22] = CONST_ME_AURA_STORM_MONK or 233, -- Storm Monk
+	[23] = CONST_ME_AURA_JADE_MONK or 234, -- Jade Monk
 }
 
 function onThink(interval)

@@ -14,9 +14,9 @@ end
 nova:setCallback(CALLBACK_PARAM_LEVELMAGICVALUE, "onGetFormulaNova")
 
 local flare = Combat()
-flare:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
+flare:setParameter(COMBAT_PARAM_TYPE, COMBAT_FIREDAMAGE)
 flare:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
-flare:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_EMBER_VORTEX)
+flare:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_SOLAR_FLARE or CONST_ME_EMBER_VORTEX)
 flare:setArea(createCombatArea(AREA_CIRCLE3X3))
 
 function onGetFormulaFlare(player, level, maglevel)
@@ -42,6 +42,10 @@ function onCastSpell(creature, var)
 	end
 	local player = creature:getPlayer()
 	if player then
+		if SuperPromotions and SuperPromotions.addClassResource then
+			local gain = (player:getStorageValue(650021) >= os.time()) and 2 or 1
+			SuperPromotions.addClassResource(player, "heat", gain, 5, 14000, "Calor Arcano", "charge")
+		end
 		addEvent(runFlare, 300, player:getId(), var)
 	end
 	return true

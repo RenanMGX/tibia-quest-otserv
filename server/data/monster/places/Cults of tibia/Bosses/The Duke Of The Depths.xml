@@ -67,5 +67,7 @@
 		<item id="2430" chance="770" />						<!-- knight axe -->
 		<item id="7413" chance="390" />						<!-- titan axe -->
 		<item id="7401" chance="520" />						<!-- minotaur trophy -->
+		<item id="40173" chance="900" /> <!-- gnomish cuirass -->
+		<item id="40210" chance="900" /> <!-- gnomish footwraps -->
 	</loot>
 </monster>

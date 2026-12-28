@@ -39,7 +39,7 @@ FilterButton < Button
 MainWindow
   id: spelllistWindow
   !text: tr('Spell List')
-  size: 550 400
+  size: 550 422
   @onEscape: toggle()
 
   TextList
@@ -245,6 +245,14 @@ MainWindow
     anchors.top: prev.bottom
     margin-top: 3
     !text: tr('Knight')
+    width: 75
+
+  CheckBox
+    id: vocationBoxMonk
+    anchors.left: prev.left
+    anchors.top: prev.bottom
+    margin-top: 3
+    !text: tr('Monk')
     width: 75
 
   Label

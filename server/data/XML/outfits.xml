@@ -83,14 +83,16 @@
 	<outfit type="0" looktype="1220" name="Decaying Defender" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="0" looktype="1228" name="Flamefury Mage" premium="yes" unlocked="no" enabled="yes" />
 	<!-- Super Promotions Exclusive Outfits (Tibia 15.40 Genuine Male & Female) -->
-	<outfit type="0" looktype="1230" name="Solar Pyromancer" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1232" name="Abyssal Weaver" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1234" name="Symbiotic Archdruid" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1236" name="Cryogenic Sovereign" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1238" name="Seraphic Inquisitor" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1240" name="Bastion Sentinel" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1242" name="Crimson Executioner" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="0" looktype="1244" name="Aegis Crusader" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1230" name="Inferno Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1232" name="Void Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1234" name="Terra Druid" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1236" name="Frost Druid" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1238" name="Holy Paladin" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1240" name="Iron Paladin" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1242" name="Blood Knight" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1244" name="Templar Knight" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1246" name="Tempest Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1321" name="Illuminated Warrior" premium="yes" unlocked="no" enabled="yes" />
 
 	<!-- Male outfits -->
 	<outfit type="1" looktype="128" name="Citizen" premium="no" unlocked="yes" enabled="yes" />
@@ -176,12 +178,24 @@
 	<outfit type="1" looktype="1219" name="Decaying Defender" premium="yes" unlocked="no" enabled="yes" />
 	<outfit type="1" looktype="1228" name="Flamefury Mage" premium="yes" unlocked="no" enabled="yes" />
 	<!-- Super Promotions Exclusive Outfits (Tibia 15.40 Genuine Male & Female) -->
-	<outfit type="1" looktype="1229" name="Solar Pyromancer" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1231" name="Abyssal Weaver" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1233" name="Symbiotic Archdruid" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1235" name="Cryogenic Sovereign" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1237" name="Seraphic Inquisitor" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1239" name="Bastion Sentinel" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1241" name="Crimson Executioner" premium="yes" unlocked="no" enabled="yes" />
-	<outfit type="1" looktype="1243" name="Aegis Crusader" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1229" name="Inferno Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1231" name="Void Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1233" name="Terra Druid" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1235" name="Frost Druid" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1237" name="Holy Paladin" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1239" name="Iron Paladin" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1241" name="Blood Knight" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1243" name="Templar Knight" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1245" name="Tempest Sorcerer" premium="yes" unlocked="no" enabled="yes" />
+
+	<!-- === MONK & SUPER MONK OUTFITS === -->
+	<outfit type="1" looktype="1247" name="Monk" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="0" looktype="1248" name="Monk" premium="no" unlocked="yes" enabled="yes" />
+	<outfit type="1" looktype="1249" name="Storm Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1250" name="Storm Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1251" name="Jade Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1252" name="Jade Monk" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1253" name="Martial Artist" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="0" looktype="1254" name="Martial Artist" premium="yes" unlocked="no" enabled="yes" />
+	<outfit type="1" looktype="1320" name="Illuminated Warrior" premium="yes" unlocked="no" enabled="yes" />
 </outfits>

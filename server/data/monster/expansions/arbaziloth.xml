@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Arbaziloth" nameDescription="Arbaziloth" race="fire" experience="450000" speed="440" manacost="0" script="boss.lua">
+	<health now="360000" max="360000" />
+	<look type="1259" corpse="40393" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-600" max="-1650" />
+		<attack name="fire" interval="2500" chance="35" range="7" radius="4" target="1" min="-900" max="-1900">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="death" interval="2500" chance="30" range="7" radius="4" target="1" min="-800" max="-1750">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="blacksmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="15" />
+		<element earthPercent="0" />
+		<element firePercent="35" />
+		<element icePercent="-10" />
+		<element holyPercent="0" />
+		<element deathPercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40387" countmax="3" chance="75000" /> <!-- Doomforged Ember -->
+		<item id="40390" chance="22000" /> <!-- Coffret of the Inferniarch -->
+		<item id="40259" chance="4800" /> <!-- Demon Mengu -->
+		<item id="40261" chance="4800" /> <!-- Dreadfire Headpiece -->
+		<item id="40269" chance="4800" /> <!-- Hellstalker Visor -->
+		<item id="40077" chance="4800" /> <!-- Inferniarch Arbalest -->
+		<item id="40121" chance="4800" /> <!-- Inferniarch Battleaxe -->
+		<item id="40101" chance="4800" /> <!-- Inferniarch Blade -->
+		<item id="40078" chance="4800" /> <!-- Inferniarch Bow -->
+		<item id="40338" chance="4800" /> <!-- Inferniarch Claws -->
+		<item id="40060" chance="4800" /> <!-- inferniarch flail -->
+		<item id="40122" chance="4800" /> <!-- Inferniarch Greataxe -->
+		<item id="40136" chance="4800" /> <!-- Inferniarch Rod -->
+		<item id="40102" chance="4800" /> <!-- Inferniarch Slayer -->
+		<item id="40145" chance="4800" /> <!-- Inferniarch Wand -->
+		<item id="40061" chance="4800" /> <!-- inferniarch warhammer -->
+		<item id="40273" chance="4800" /> <!-- Maliceforged Helmet -->
+		<item id="40178" chance="4800" /> <!-- Merudri Battle Mail -->
+		<item id="40179" chance="4800" /> <!-- Merudri Nanbando -->
+		<item id="40180" chance="4800" /> <!-- Merudri Scale Mail -->
+	</loot>
+</monster>

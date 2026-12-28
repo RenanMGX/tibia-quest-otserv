@@ -1216,7 +1216,17 @@ Storage = {
 		TalismanReceived = 63332,
 		WardStonesMask = 63333,
 		DreamKills = 63334,
-		RewardClaimed = 63335
+		RewardClaimed = 63335,
+		DreamScarBossCount = 63336,
+		FacelessKilled = 63337,
+		NightmareKilled = 63338,
+		PlaguerootTimer = 63339,
+		MalofurTimer = 63340,
+		MaxxeniusTimer = 63341,
+		AlptramunTimer = 63342,
+		IzcandarTimer = 63343,
+		NightmareTimer = 63344,
+		FacelessTimer = 63345
 	},
 	PrimalOrdeal = {
 		Questline = 63320,
@@ -1242,8 +1252,48 @@ Storage = {
 		TarbazTimer = 63136,
 		ShulgraxTimer = 63137,
 		FerumbrasFinalTimer = 63140
+	},
+	WayOfTheMonk = {
+		Questline = 63400,
+		ShrinesCount = 63401,
+		Completed = 63402
+	},
+	Expansions = {
+		Questline = 63410,
+		ArbazilothTimer = 63411, ArbazilothKilled = 63412,
+		RootkrakenTimer = 63413, RootkrakenKilled = 63414,
+		SugarTwinsTimer = 63415, SugarTwinsKilled = 63416,
+		MitmahTimer = 63417, MitmahKilled = 63418,
+		AhauTimer = 63419, AhauKilled = 63420,
+		TheMonsterTimer = 63421, TheMonsterKilled = 63422,
+		UrmahlulluTimer = 63423, UrmahlulluKilled = 63424,
+		FeasterTimer = 63425, FeasterKilled = 63426,
+		RatmiralTimer = 63427, RatmiralKilled = 63428,
+		VladrukhTimer = 63429, VladrukhKilled = 63430,
+		GreedkingTimer = 63431, GreedkingKilled = 63432,
+		MoonsilverCouncilTimer = 63433, MoonsilverCouncilKilled = 63434,
+		PhosphorusTimer = 63435, PhosphorusKilled = 63436,
+		BannersNemesisTimer = 63437, BannersNemesisKilled = 63438,
+		SirLeonardTimer = 63439, SirLeonardKilled = 63440
+	},
+	Monk = {
+		Harmony = 63450,
+		HarmonyUntil = 63451,
+		SerenityUntil = 63452,
+		Virtue = 63453,
+		AvatarUntil = 63454,
+		MentorTarget = 63455,
+		MentorUntil = 63456,
+		BrawlUntil = 63457,
+		SustainIcd = 63458
+	},
+	MakeBelieve = {
+		IlluminatedOutfit = 63460,
+		IlluminatedAddon1 = 63461,
+		IlluminatedAddon2 = 63462,
+		BellCooldown = 63463,
+		OrbUsed = 63464
 	}
-
 }
 
 GlobalStorage = {

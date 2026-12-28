@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <monster name="Bloodback" nameDescription="a Bloodback" race="blood" experience="4000" speed="250" manacost="0">
 	<health now="5200" max="5200" />
-	<look type="1060" corpse="27968" />
+	<look type="1060" corpse="32061" />
 	<targetchange interval="2000" chance="11" />
 	<flags>
 		<flag summonable="0" />

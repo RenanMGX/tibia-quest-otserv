@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Eco Primordial de Kailor" nameDescription="Eco Primordial de Kailor" race="energy" experience="120000" speed="320" manacost="0">
+	<health now="78000" max="78000" />
+	<look type="1255" corpse="6068" />
+	<targetchange interval="3000" chance="20" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="94" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="1800" min="-350" max="-680" />
+		<attack name="energy" interval="2000" chance="25" radius="3" target="0" min="-310" max="-580">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+		<attack name="earth" interval="2400" chance="22" radius="3" target="1" min="-270" max="-510">
+			<attribute key="areaEffect" value="stones" />
+		</attack>
+		<attack name="physical" interval="2600" chance="18" radius="2" target="1" min="-260" max="-490">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+	</attacks>
+	<defenses armor="52" defense="52">
+		<defense name="healing" interval="3200" chance="15" min="250" max="420">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-5" />
+		<element firePercent="-5" />
+		<element icePercent="-5" />
+		<element energyPercent="5" />
+		<element earthPercent="5" />
+		<element deathPercent="0" />
+		<element holyPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="A tempestade e o bambu coexistem apenas no Despertar Primordial!" />
+		<voice sentence="Prove que seu punho transcendeu o Caminho!" />
+	</voices>
+</monster>

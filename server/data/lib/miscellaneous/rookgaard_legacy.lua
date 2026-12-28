@@ -41,6 +41,8 @@ RookgaardLegacy = {
 		[6] = { female = 148, male = 144 }, -- Elder Druid -> Druid
 		[7] = { female = 137, male = 129 }, -- Royal Paladin -> Hunter
 		[8] = { female = 139, male = 131 }, -- Elite Knight -> Knight
+		[20] = { female = 1248, male = 1247 }, -- Monk
+		[21] = { female = 1248, male = 1247 }, -- Exalted Monk
 	},
 
 	oracleScroll = {

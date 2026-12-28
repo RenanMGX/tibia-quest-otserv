@@ -40,12 +40,150 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-radiant-dreamcourts-endgame-v142',
+			'date' => '2026-12-28',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Expansão Radiant Ascendancy (Thalassara), Arenas Completas de Dream Courts, Hunts Endgame & Client v1.4.2',
+			'summary' => 'Grande atualização de conteúdo endgame e integridade do mundo: estreia o arquipélago Radiant Ascendancy (Thalassara, Salgadora e Moonstone Crater), chegam as arenas oficiais completas de The Dream Courts (rotação diária da Dream Scar, Nightmare Beast e Faceless Bane), reforço de spawns em 9 áreas endgame, ajustes em Goshnar’s Megalomania / Primal Menace e sincronização do Client v1.4.2.',
+			'images' => array(
+				array(
+					'src' => './images/updates/endgame_expansions_showcase.jpg',
+					'alt' => 'Expansões Endgame — Thalassara, Dream Courts e Hunts Revisadas',
+					'caption' => 'Thalassara (Radiant Ascendancy), Dream Scar Arena e expansões de spawns endgame já disponíveis (Client v1.4.2).'
+				),
+			),
+			'sprites' => array(
+				array('id' => 24665, 'label' => 'Dream Talisman (Dream Courts)'),
+				array('id' => 37049, 'label' => 'Bag You Desire (Soul War)'),
+				array('id' => 39170, 'label' => 'Bag You Covet (Rotten Blood)'),
+				array('id' => 38768, 'label' => 'Primal Bag (Primal Ordeal)'),
+			),
+			'highlights' => array(
+				'Radiant Ascendancy — Thalassara, Salgadora & Moonstone Crater (Lv. 400+): viaje com Navigator Marwen ({thalassara}, {salgadora} ou {radiant}) para caçar Radiant Acolyte, Inquisitor, Paragon, Warden, Zealot, variações Devoted Radiant e Moonstone Excavator/Overseer.',
+				'The Dream Courts Completo & Arena Diária (Dream Scar): acessos integrados a Summer e Winter Court, novos spawns no subsolo da Buried Cathedral e arenas oficiais da rotação diária (Plagueroot, Malofur Mangrinder, Maxxenius, Alptramun e Izcandar the Banished), além de The Nightmare Beast e Faceless Bane.',
+				'Hunts Endgame & Bosses Revisados: mecânica completa dos 4 Aspects of Power no Goshnar’s Megalomania (Soul War), ajustes em The Primal Menace e novos spawns em Inferniarch, Podzilla, Candia, Nimmersatt, Iksupan/Mitmah (incluindo Iks Ahpututu e Mitmah Seer), Ingol, Kilmaresh, Pirats e Graveborn.',
+				'Clients Desktop (.exe) & WebClient v1.4.2: minimapa completo regenerado com todas as ilhas e arenas novas, sprites atualizados e sincronização automática via Auto-Updater.',
+			),
+			'links' => array(
+				array('label' => 'Explorar Codex Tier 1 & Tier 2', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Download do Client v1.4.2', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
+			'id' => '2026-12-27-monk-super-classes-expansoes',
+			'date' => '2026-12-27',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Nova Vocação Oficial Monk, Storm & Jade Monk (Super Classes), +330 Itens & Novas Regiões (v1.4.0)',
+			'summary' => 'Chegou ao servidor a 5ª linhagem jogável — Monk & Exalted Monk — junto de suas duas Super Classes exclusivas no Nível 400+ (Storm Monk e Jade Monk), uma megamigração de 330 novos equipamentos/itens, mais de 65 criaturas e chefes em novas regiões do mapa e a expansão dos Poderes Ocultos Tier 1 & Tier 2 para todas as classes.',
+			'images' => array(
+				array(
+					'src' => './images/super_promotions/class_art_22.jpg',
+					'alt' => 'Storm Monk — Super Classe (Exalted Monk)',
+					'caption' => 'Storm Monk (Lv. 400+): Punho da Tormenta Voltaica com combos Energy+Físico, Harmonia (0–5) e Cargas da Tormenta.'
+				),
+				array(
+					'src' => './images/super_promotions/class_art_23.jpg',
+					'alt' => 'Jade Monk — Super Classe (Exalted Monk)',
+					'caption' => 'Jade Monk (Lv. 400+): Guardião do Santuário de Jade com Earth+Físico, Selos de Jade, Escudo de Bambu e cura em grupo.'
+				),
+			),
+			'sprites' => array(
+				array('id' => 40337, 'label' => 'Grand Sanguine Claws'),
+				array('id' => 40332, 'label' => 'Draining Inferniarch Claws'),
+				array('id' => 40334, 'label' => 'Falcon Sai'),
+				array('id' => 40178, 'label' => 'Merudri Battle Mail'),
+			),
+			'highlights' => array(
+				'Classe Oficial Monk & Exalted Monk: já disponível na criação de personagem, Oracle/Dawnport, poções, armas de treino (Gold & VIP), Tasks, Daily Reward, familiares Omniphant/Moonhunter, !hotbar e 25 magias oficiais com mecânica de Harmonia (0–5), Serenidade e 3 Virtudes Sagradas.',
+				'Duas Super Classes de Monge (Lv. 400+): enfrente Ascension Grandmaster Kailor na Arena do Lótus Celestial e escolha entre Storm Monk (Outfits #1249/#1250, Aura Trovão Celeste, 8 magias Energy+Físico) ou Jade Monk (Outfits #1251/#1252, Aura Lótus Esmeralda, 8 magias Earth+Físico + Escudo de Bambu) — e no Nível 800+ enfrente o Eco Primordial de Kailor.',
+				'Expansão Massiva de Mundo, Quests & Chefes: mais de 330 equipamentos e itens inéditos distribuídos entre Blue Valley (10 Altares do Monge), Azzilon Castle (Arbaziloth & Doomforge), Podzilla (The Rootkraken), Candia (Sugar Daddy/Mommy), Nimmersatt (Dragolisk/Mega Dragon), Iksupan (Ahau/Mitmah Vanguard), Ingol (The Monster), Kilmaresh (Urmahlullu), Feaster of Souls (The Pale Worm), Pirats (Ratmiral Blackwhiskers) e Graveborn/Moonsilver.',
+				'Poderes Ocultos Tier 1 & Tier 2 Balanceados: agora são 657 equipamentos (460 Tier 1 < Lv. 300 e 197 Tier 2 Lv. 300+) e 1.267 ressonâncias distribuídas pelas 11 Super Classes com suporte a Fist Fighting, respeitando todos os tetos globais de PvE e PvP.',
+				'Clients Desktop v1.4.0 & WebClient Sincronizados: novos outfits, efeitos, sprites, ícones de magias, minimapa completo e janelas do jogo atualizados com Auto-Updater automático.',
+			),
+			'links' => array(
+				array('label' => 'Criar Personagem Monk Agora', 'href' => '?subtopic=accountmanagement'),
+				array('label' => 'Guia das 11 Super Classes (Storm & Jade Monk)', 'href' => '?subtopic=super_promotions&lineage=monk'),
+				array('label' => 'Explorar Codex Tier 1 & Tier 2 (657 Itens)', 'href' => '?subtopic=hidden_affinities'),
+			),
+		),
+		array(
+			'id' => '2026-12-26-poderes-ocultos-tier2-lv800',
+			'date' => '2026-12-26',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Quest Despertar Primordial (Lv. 800+) & Poderes Ocultos em 2 Tiers para Itens 300+ (v1.3.5)',
+			'summary' => 'Os Poderes Ocultos agora se dividem tecnicamente em 2 Tiers! Peças abaixo do Nível 300 formam o Tier 1 (automático ao ascender em uma Super Classe), enquanto todas as 74 relíquias endgame de Nível 300+ obtíveis in-game (Falcon, Eldritch, Naga, Soul War, Primal e Sanguine) inauguram o Tier 2 — desbloqueado após alcançar o Nível 800+ e concluir a nova quest imersiva Despertar Primordial em Santuário solo instanciado.',
+			'images' => array(
+				array(
+					'src' => './images/super_promotions/tier2_primordial_awakening.jpg',
+					'alt' => 'Despertar Primordial — Equipamentos Tier 2 (Lv. 300+)',
+					'caption' => 'Despertar Primordial (Lv. 800+): libera os Poderes Ocultos Tier 2 em 74 equipamentos endgame Lv. 300–600.'
+				),
+				array(
+					'src' => './images/super_promotions/tier2_sanctuary_duel.jpg',
+					'alt' => 'Santuário Primordial — Duelo Solo Lv. 800+',
+					'caption' => 'Duelo solo no Santuário Primordial contra o Eco Primordial (Fase 2 invoca 2 Ressonâncias Primordiais aos 50% de vida).'
+				),
+			),
+			'sprites' => array(
+				array('id' => 39164, 'label' => 'Grand Sanguine Coil (Tier 2 Lv. 600)'),
+				array('id' => 37037, 'label' => 'Soulshredder (Tier 2 Lv. 400)'),
+				array('id' => 38601, 'label' => 'Spiritthorn Armor (Tier 2 Lv. 400)'),
+				array('id' => 9941, 'label' => 'Catalisador Primordial (Lv. 800+)'),
+			),
+			'highlights' => array(
+				'Classificação em 2 Tiers (434 equipamentos / 753 ressonâncias): o Tier 1 (< Nv. 300: 360 peças) desperta automaticamente na ascensão; os 16 itens Nível 300 migrados (Falcon, Eldritch Folio/Tome, Midnight Tunic e Dawnfire Pantaloons) juntam-se a Naga, Soul War, Primal, Sanguine e Grand Sanguine no Tier 2 (74 peças / 169 ressonâncias) com correções de vocação.',
+				'Nova Quest "Despertar Primordial" (Nível 800+): fale {primordial} com Archon Aurelius no terraço sul de Thais (32342, 32269, 6), abata 30 criaturas de caçadas Lv. 300+ (Falcons, Cobras, Nagas, Soul War, Gnomprona ou Rotten Blood), conquiste o Núcleo Primordial vencendo o Eco Primordial da sua linhagem no Santuário solo instanciado (Fase 2 aos 50% HP) e sele o despertar.',
+				'Balanceamento Estrito & Transparência no Look: os poderes Tier 2 focam em sinergias táticas, cargas, ecos e mitigação controlada dentro dos tetos do servidor (com ICDs e 50% em PvP). Ao dar Look em itens 300+, personagens sem o Despertar Primordial veem o aviso de requisito.',
+				'HUD In-Game & Codex v1.3.5: janela de Poderes Ocultos atualizada no Desktop (.exe + Auto-Updater) e WebClient com indicador do Despertar Primordial, filtros Tudo | Tier 1 | Tier 2 e seções separadas — além do Codex e tutorial ilustrado passo a passo no site.',
+				'Torre da Ascensão Renovada (Thais Sul): o prédio de Archon Aurelius manteve suas dimensões originais, mas foi reconstruído em mármore branco, tapetes contínuos, vitrais, fontes cristalinas e Observatório Celeste — em Protection Zone em todos os pavimentos e habitado pelos pacíficos Guardião de Mármore (z=7), Cronista Lyra na Biblioteca (z=3) e Centelha Astral no topo (z=0).',
+			),
+			'links' => array(
+				array('label' => 'Tutorial Completo: Despertar Primordial (Lv. 800+)', 'href' => '?subtopic=super_promotions&tab=tier2#tier2-quest'),
+				array('label' => 'Explorar Codex Tier 1 & Tier 2', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Guia das Super Promoções', 'href' => '?subtopic=super_promotions'),
+			),
+		),
+		array(
+			'id' => '2026-12-26-tempest-sorcerer-expurgo-endgame',
+			'date' => '2026-12-26',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Tempest Sorcerer (9ª Super Classe), Expurgo Temático de Magias & Novas Mecânicas Endgame (v1.3.4)',
+			'summary' => 'Grande expansão de identidade e gameplay endgame: nasceu a 9ª Super Classe oficial — Tempest Sorcerer (Senhor da Tormenta) para Master Sorcerer — com kit elétrico puro, Cadeia Voltaica, Outfit (#1245/#1246), Aura animada (#217) e 76 Poderes Ocultos. Além disso, todas as 9 Super Classes perderam magias base contraditórias e receberam 44 substitutas temáticas inéditas (pixel art nova), junto de mecânicas endgame e reforço de viabilidade solo segura em PvE e PvP.',
+			'images' => array(
+				array(
+					'src' => './images/super_promotions/class_art_19.jpg',
+					'alt' => 'Tempest Sorcerer — 9ª Super Classe (Master Sorcerer)',
+					'caption' => 'Tempest Sorcerer (Outfits #1245 M / #1246 F & Aura #217): a 9ª Super Classe focada em Energy puro & Cadeia Voltaica.'
+				),
+			),
+			'sprites' => array(
+				array('id' => 21699, 'label' => 'Trapped Lightning (Poder Oculto Tempest)'),
+				array('id' => 36363, 'label' => 'Lion Wand (Poder Oculto Tempest)'),
+				array('id' => 12878, 'label' => 'Ascended Arcane Phial'),
+				array('id' => 9980, 'label' => 'Selo da Ascensão'),
+			),
+			'highlights' => array(
+				'Nova 9ª Super Classe — Tempest Sorcerer (Master Sorcerer Lv. 400+): acumula Cargas Tempestade (0–4), dispara Cadeia Voltaica saltando entre inimigos, 7 magias endgame (Volt Bolt ao Maelstrom Apocalypse) com quebra de imunidade, 4 substitutas elétricas base, 76 Poderes Ocultos, interface de 3 caminhos no cliente e suporte completo no !hotbar.',
+				'Expurgo & 44 Substituições Temáticas 1:1: cada Super Classe agora é fiel ao seu arquétipo (ex.: Inferno é 100% Fogo/Solar sem Energy base; Void é 100% Death/Vazio sem Fire/Energy base; Terra é Earth/Cura sem Ice; Frost é Ice sem Earth; Holy & Iron têm versões e munições exclusivas; Blood & Templar têm posturas dedicadas).',
+				'Novas Mecânicas Endgame & Viabilidade Solo Segura: Rastro de Brasas (Inferno), Entropia 0–5 (Void), Sobrecura Simbiótica com Escudo/Espinhos solo (Terra), Espelho 2 Cargas (Frost), Chuva Seráfica em 3 Selos (Holy), Concussão de Bastião por Shielding (Iron), Sacrifício 5% equilibrado (Blood) e Reflexo Universal Sacro sem penalidade de ataque no Templar (com travas rígidas contra loops infinitos e tetos PvP).',
+				'Sincronização Desktop & WebClient v1.3.4: novo Sprite/DAT com 51 ícones inéditos de magia, novos efeitos visuais em pixel art, Outfit #1245/#1246, Aura #217 e Spell List / !hotbar filtrados exatamente por Super Classe.',
+			),
+			'links' => array(
+				array('label' => 'Explorar as 9 Super Classes', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Codex de Poderes Ocultos (625 Ressonâncias)', 'href' => '?subtopic=hidden_affinities'),
+			),
+		),
+		array(
 			'id' => '2026-12-26-rebalance-super-classes-outfits-auras',
 			'date' => '2026-12-26',
 			'category' => 'balanceamento',
 			'featured_home' => true,
-			'title' => 'Grande Rebalanceamento das Classes, Reformulação das 8 Super Promoções, Outfits & Auras Únicas (v1.3.1)',
-			'summary' => 'Auditoria completa aplicada a todas as vocações tradicionais, familiares Lv 200+, armas elementais e as 8 Super Classes! Foram adicionadas 5 novas magias exclusivas (53 no total), soluções de quebra/conversão de imunidades para que nenhuma Super Promoção fique inutilizada em hunts ou bosses, 8 auras exclusivas animadas em sprite art, 8 pares inéditos de outfits masculinas e femininas completas e novos efeitos de magia no Desktop e WebClient (v1.3.1).',
+			'title' => 'Grande Rebalanceamento das Classes, Reformulação das 8 Super Promoções, Outfits & Auras Únicas (v1.3.2)',
+			'summary' => 'Auditoria completa aplicada a todas as vocações tradicionais, familiares Lv 200+, armas elementais e as 8 Super Classes! Foram adicionadas 5 novas magias exclusivas (53 no total), soluções de quebra/conversão de imunidades para que nenhuma Super Promoção fique inutilizada em hunts ou bosses, 8 auras exclusivas animadas em sprite art, 8 pares inéditos de outfits masculinas e femininas completas com animação no idle e novos efeitos de magia no Desktop e WebClient (v1.3.2).',
 			'sprites' => array(
 				array('id' => 9980, 'label' => 'Ascensão (Outfits & Auras)'),
 				array('id' => 39163, 'label' => 'Correção Soul/Sanguine ML'),
@@ -55,7 +193,7 @@ function getServerUpdatesFeed()
 			'highlights' => array(
 				'Quebra e Conversão de Imunidades Exclusiva das Novas Magias: apenas as 53 magias exclusivas das 8 Super Classes convertem automaticamente dano bloqueado em elemento secundário balanceado (~58%): Plasma Solar no Inferno, Ressonância Death<->Energy no Void, Esporos Corrosivos no Terra, Estilhaço Cinético no Frost, Luz/Arma no Holy & Iron e Hemorragia/Fervor no Blood & Templar — mantendo ataques básicos, runas e magias clássicas sob as imunidades normais.',
 				'5 Novas Magias Exclusivas (Total de 53 Spells): Blazing Tether (Inferno), Void Step (Void), Permafrost Mirror (Frost), Celestial Quiver (Holy Paladin) e Blood Chains (Blood Knight), além de reequilíbrio geral de dano, cooldowns, cura segura no Templar e escala híbrida (Dist+Arma+ML) nos Super Paladinos.',
-				'8 Outfits Exclusivas (Masculino & Feminino) + 8 Auras Animadas Inéditas: ao ascender (ou ao relogar já ascendido), você desbloqueia automaticamente a outfit exclusiva completa com Addons 1 & 2 (LookTypes 1229–1244) e exibe a nova aura animada exclusiva da classe — sincronizadas no !hotbar e no Cliente v1.3.1.',
+				'8 Outfits Exclusivas (Masculino & Feminino) com Animação no Idle + 8 Auras Animadas Inéditas: ao ascender (ou ao relogar já ascendido), você desbloqueia automaticamente a outfit exclusiva completa com Addons 1 & 2 e o nome da sua Super Classe (LookTypes 1229–1244) e exibe a nova aura animada exclusiva — sincronizadas no !hotbar e no Cliente v1.3.2.',
 				'Classes Tradicionais & Correções Críticas: restaurado o dano completo das armas elementais corpo-a-corpo (Soul/Sanguine/Falcon/Lion/Naga), corrigido +ML perdido em wands/rods End-Game, ajustados Knights/Familiares/Poções e implementadas magias clássicas sincronizadas.',
 			),
 			'links' => array(

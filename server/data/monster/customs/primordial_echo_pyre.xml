@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Eco Primordial de Pyre" nameDescription="Eco Primordial de Pyre" race="energy" experience="120000" speed="330" manacost="0">
+	<health now="68000" max="68000" />
+	<look type="940" head="94" body="114" legs="94" feet="79" addons="2" corpse="6068" />
+	<targetchange interval="3500" chance="18" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="85" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-240" max="-440" />
+		<attack name="fire" interval="2000" chance="26" range="7" radius="3" target="1" min="-320" max="-620">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="energy" interval="2200" chance="24" length="6" spread="2" min="-340" max="-640">
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="death" interval="2600" chance="18" range="7" target="1" min="-280" max="-520">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="44" defense="44">
+		<defense name="healing" interval="3200" chance="16" min="240" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element firePercent="-5" />
+		<element energyPercent="-5" />
+		<element deathPercent="-5" />
+		<element icePercent="10" />
+		<element earthPercent="15" />
+		<element holyPercent="10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="A essência primordial consome quem vacila diante da tempestade!" />
+		<voice sentence="Prove que seu espírito suporta relíquias acima do Nível 300!" />
+	</voices>
+</monster>

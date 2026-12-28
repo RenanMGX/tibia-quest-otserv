@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Cronista Lyra" script="Cronista Lyra.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="138" head="78" body="88" legs="79" feet="94" addons="3" />
+</npc>

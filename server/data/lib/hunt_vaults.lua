@@ -66,6 +66,20 @@ HuntVaults.AID = {
 	ZARGANASH_OUT = 45113,
 	ROTTEN_VEST_IN = 45114,
 	ROTTEN_VEST_OUT = 45115,
+	WINTER_ENTRANCE = 45117,
+	WINTER_EXIT = 45118,
+	DREAMSCAR_LEVER = 45120,
+	NIGHTMARE_LEVER = 45121,
+	FACELESS_LEVER = 45122,
+	DREAMSCAR_ENTRANCE = 45123,
+	CATHEDRAL_ENTRANCE = 45124,
+	DREAMSCAR_ARENA_EXIT = 45125,
+	DREAMSCAR_LOBBY_EXIT = 45126,
+	NIGHTMARE_ENTRANCE = 45127,
+	NIGHTMARE_ARENA_EXIT = 45128,
+	NIGHTMARE_LOBBY_EXIT = 45129,
+	CATHEDRAL_EXIT = 45130,
+	FACELESS_ARENA_EXIT = 45131,
 }
 
 -- Ward Stones dentro da Summer Court (bits 1, 2 e 4 -> total mask = 7)
@@ -87,6 +101,7 @@ HuntVaults.DREAM_REWARDS = {
 	{ id = 34061, name = "dream shroud" },
 	{ id = 34062, name = "pair of dreamwalkers" },
 	{ id = 29005, name = "dream blossom staff" },
+	{ id = 40258, name = "Dark Vision Bandana" },
 }
 
 function HuntVaults.countChargedWards(mask)
@@ -126,6 +141,24 @@ HuntVaults.GATES = {
 	[45113] = { dest = HuntVaults.ZARGANASH_TIQUANDA_RETURN, name = "Tiquanda" },
 	[45114] = { dest = HuntVaults.ROTTEN_VESTIBULE_DEST, name = "Rotten Blood Vestibule", minLevel = HuntVaults.MIN_LEVEL },
 	[45115] = { dest = HuntVaults.ROTTEN_VENGOTH_RETURN, name = "Vengoth" },
+	[45117] = { dest = Position(32354, 31249, 3), name = "Winter Court", minLevel = HuntVaults.MIN_LEVEL },
+	[45118] = { dest = HuntVaults.SUMMER_RETURN, name = "Feyrist Meadows" },
+	[45123] = { dest = Position(32208, 32030, 13), name = "Dream Scar", minLevel = HuntVaults.MIN_LEVEL },
+	[45124] = { dest = Position(33618, 32522, 13), name = "Buried Cathedral", minLevel = HuntVaults.MIN_LEVEL },
+	[45125] = { dest = Position(32210, 32035, 13), name = "Dream Scar Lobby" },
+	[45126] = { dest = HuntVaults.SUMMER_RETURN, name = "Feyrist Meadows" },
+	[45127] = {
+		dest = Position(32211, 32081, 15),
+		name = "Nightmare Beast Sanctum",
+		minLevel = HuntVaults.MIN_LEVEL,
+		reqStorage = Storage.TheDreamCourts.DreamScarBossCount,
+		reqVal = 1,
+		reqMsg = "Derrote primeiro ao menos 1 boss diario na Dream Scar antes de desafiar The Nightmare Beast."
+	},
+	[45128] = { dest = Position(32211, 32084, 15), name = "Nightmare Beast Lobby" },
+	[45129] = { dest = Position(32210, 32035, 13), name = "Dream Scar Lobby" },
+	[45130] = { dest = HuntVaults.SUMMER_RETURN, name = "Feyrist Meadows" },
+	[45131] = { dest = Position(33635, 32562, 13), name = "Faceless Bane Lobby" },
 }
 
 -- Asura Mirror: rachaduras (45107, descem) e escadas de subida (45108)
@@ -241,6 +274,180 @@ function HuntVaults.installAll()
 	if MapTeleportFixes and MapTeleportFixes.apply then
 		MapTeleportFixes.apply()
 	end
+	return true
+end
+
+
+HuntVaults._dreamBossTimeouts = HuntVaults._dreamBossTimeouts or {}
+
+HuntVaults.DREAM_DAILY_SCHEDULE = {
+	["Monday"] = { boss = "Plagueroot", timer = Storage.TheDreamCourts.PlaguerootTimer, extras = {
+		{ name = "Plant Attendant", pos = Position(32204, 32047, 14) },
+		{ name = "Plant Attendant", pos = Position(32212, 32043, 14) },
+		{ name = "Plant Attendant", pos = Position(32212, 32050, 14) },
+	}},
+	["Tuesday"] = { boss = "Malofur Mangrinder", timer = Storage.TheDreamCourts.MalofurTimer, extras = {
+		{ name = "Whirling Blades", pos = Position(32203, 32045, 14) },
+		{ name = "Whirling Blades", pos = Position(32212, 32045, 14) },
+		{ name = "Whirling Blades", pos = Position(32205, 32052, 14) },
+		{ name = "Whirling Blades", pos = Position(32211, 32052, 14) },
+	}},
+	["Wednesday"] = { boss = "Maxxenius", timer = Storage.TheDreamCourts.MaxxeniusTimer, extras = {
+		{ name = "Generator", pos = Position(32205, 32048, 14) },
+		{ name = "Generator", pos = Position(32210, 32045, 14) },
+		{ name = "Generator", pos = Position(32210, 32051, 14) },
+	}},
+	["Thursday"] = { boss = "Alptramun", timer = Storage.TheDreamCourts.AlptramunTimer, extras = {
+		{ name = "Unpleasant Dream", pos = Position(32205, 32048, 14) },
+		{ name = "Unpleasant Dream", pos = Position(32211, 32048, 14) },
+	}},
+	["Friday"] = { boss = "Izcandar The Banished", timer = Storage.TheDreamCourts.IzcandarTimer, extras = {
+		{ name = "The Heat Of Summer", pos = Position(32204, 32045, 14) },
+		{ name = "The Cold Of Winter", pos = Position(32211, 32045, 14) },
+	}},
+	["Saturday"] = { boss = "Maxxenius", timer = Storage.TheDreamCourts.MaxxeniusTimer, extras = {
+		{ name = "Generator", pos = Position(32205, 32048, 14) },
+		{ name = "Generator", pos = Position(32210, 32045, 14) },
+		{ name = "Generator", pos = Position(32210, 32051, 14) },
+	}},
+	["Sunday"] = { boss = "Alptramun", timer = Storage.TheDreamCourts.AlptramunTimer, extras = {
+		{ name = "Unpleasant Dream", pos = Position(32205, 32048, 14) },
+		{ name = "Unpleasant Dream", pos = Position(32211, 32048, 14) },
+	}},
+}
+
+function HuntVaults.useDreamBossLever(player, aid)
+	local cfg
+	if aid == HuntVaults.AID.DREAMSCAR_LEVER then
+		local day = HuntVaults.DREAM_DAILY_SCHEDULE[os.date("%A")] or HuntVaults.DREAM_DAILY_SCHEDULE["Sunday"]
+		cfg = {
+			key = "dreamscar",
+			bossName = day.boss,
+			bossPos = Position(32208, 32048, 14),
+			exitPos = Position(32210, 32035, 13),
+			specFrom = Position(32197, 32037, 14),
+			specTo = Position(32217, 32059, 14),
+			timerStorage = day.timer,
+			extras = day.extras,
+			pads = {
+				{ pos = Position(32208, 32021, 13), dest = Position(32207, 32041, 14) },
+				{ pos = Position(32208, 32022, 13), dest = Position(32207, 32041, 14) },
+				{ pos = Position(32208, 32023, 13), dest = Position(32207, 32041, 14) },
+				{ pos = Position(32208, 32024, 13), dest = Position(32207, 32041, 14) },
+				{ pos = Position(32208, 32025, 13), dest = Position(32207, 32041, 14) },
+			},
+		}
+	elseif aid == HuntVaults.AID.NIGHTMARE_LEVER then
+		cfg = {
+			key = "nightmare_beast",
+			bossName = "The Nightmare Beast",
+			bossPos = Position(32208, 32046, 15),
+			exitPos = Position(32211, 32084, 15),
+			specFrom = Position(32195, 32035, 15),
+			specTo = Position(32222, 32057, 15),
+			timerStorage = Storage.TheDreamCourts.NightmareTimer,
+			pads = {
+				{ pos = Position(32210, 32070, 15), dest = Position(32208, 32052, 15) },
+				{ pos = Position(32211, 32070, 15), dest = Position(32208, 32052, 15) },
+				{ pos = Position(32212, 32070, 15), dest = Position(32208, 32052, 15) },
+				{ pos = Position(32213, 32070, 15), dest = Position(32208, 32052, 15) },
+				{ pos = Position(32214, 32070, 15), dest = Position(32208, 32052, 15) },
+			},
+		}
+	elseif aid == HuntVaults.AID.FACELESS_LEVER then
+		cfg = {
+			key = "faceless_bane",
+			bossName = "Faceless Bane",
+			bossPos = Position(33617, 32561, 13),
+			exitPos = Position(33635, 32562, 13),
+			specFrom = Position(33605, 32552, 13),
+			specTo = Position(33629, 32572, 13),
+			timerStorage = Storage.TheDreamCourts.FacelessTimer,
+			pads = {
+				{ pos = Position(33638, 32562, 13), dest = Position(33617, 32567, 13) },
+				{ pos = Position(33639, 32562, 13), dest = Position(33617, 32567, 13) },
+				{ pos = Position(33640, 32562, 13), dest = Position(33617, 32567, 13) },
+				{ pos = Position(33641, 32562, 13), dest = Position(33617, 32567, 13) },
+				{ pos = Position(33642, 32562, 13), dest = Position(33617, 32567, 13) },
+			},
+		}
+	else
+		return false
+	end
+
+	local active = {}
+	for _, slot in ipairs(cfg.pads) do
+		local tile = Tile(slot.pos)
+		local cr = tile and tile:getTopCreature()
+		if cr and cr:isPlayer() then
+			table.insert(active, { player = cr, dest = slot.dest })
+		end
+	end
+	if #active == 0 then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Fique sobre os pisos diante da alavanca para enfrentar " .. cfg.bossName .. ".")
+		return true
+	end
+
+	if SoulWar and SoulWar.getSpectatorsInBox then
+		local occ = SoulWar.getSpectatorsInBox(cfg.specFrom, cfg.specTo, true)
+		if #occ > 0 then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Ja ha combatentes dentro da arena de " .. cfg.bossName .. ".")
+			return true
+		end
+		SoulWar.clearArena({ key = cfg.key, specFrom = cfg.specFrom, specTo = cfg.specTo })
+	end
+
+	local now = os.time()
+	for _, entry in ipairs(active) do
+		local p = entry.player
+		if p:getLevel() < HuntVaults.MIN_LEVEL then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " precisa ser level " .. HuntVaults.MIN_LEVEL .. "+.")
+			return true
+		end
+		local cd = p:getStorageValue(cfg.timerStorage)
+		if cd > now then
+			local rem = cd - now
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s precisa aguardar %dh %dm para enfrentar %s novamente.", p:getName(), math.floor(rem / 3600), math.floor((rem % 3600) / 60), cfg.bossName))
+			return true
+		end
+	end
+
+	if cfg.key == "dreamscar" then
+		HuntVaults._alptramunSummons = 0
+	end
+	local boss = Game.createMonster(cfg.bossName, cfg.bossPos, true, true)
+	if not boss then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Nao foi possivel invocar " .. cfg.bossName .. ".")
+		return true
+	end
+	if cfg.extras then
+		for _, ex in ipairs(cfg.extras) do
+			Game.createMonster(ex.name, ex.pos, true, true)
+		end
+	end
+	for _, entry in ipairs(active) do
+		local p = entry.player
+		p:setStorageValue(cfg.timerStorage, now + 20 * 3600)
+		p:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+		p:teleportTo(entry.dest)
+		entry.dest:sendMagicEffect(CONST_ME_TELEPORT)
+	end
+
+	if HuntVaults._dreamBossTimeouts[cfg.key] then
+		stopEvent(HuntVaults._dreamBossTimeouts[cfg.key])
+	end
+	HuntVaults._dreamBossTimeouts[cfg.key] = addEvent(function()
+		if SoulWar and SoulWar.getSpectatorsInBox then
+			for _, p in ipairs(SoulWar.getSpectatorsInBox(cfg.specFrom, cfg.specTo, true)) do
+				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "O tempo acabou! Voce foi retirado da arena.")
+				p:teleportTo(cfg.exitPos)
+				cfg.exitPos:sendMagicEffect(CONST_ME_TELEPORT)
+			end
+			SoulWar.clearArena({ key = cfg.key, specFrom = cfg.specFrom, specTo = cfg.specTo })
+		end
+		HuntVaults._dreamBossTimeouts[cfg.key] = nil
+	end, 15 * 60 * 1000)
+
 	return true
 end
 

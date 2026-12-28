@@ -167,6 +167,8 @@ local function translateVocation(id)
     return 5 -- ms
   elseif id == 4 or id == 14 then
     return 6 -- ed
+  elseif id == 5 or id == 15 then
+    return 20 -- monk
   end
 end
 
@@ -223,12 +225,26 @@ local function getDefaultPotionClientIds(vocId, playerLevel)
     if lvl >= 50 then
       mpId = STRONG_MANA_POTION_CLIENT_ID
     end
+  -- Monks (20, 21, 22, 23)
+  elseif vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23 then
+    if (vocId == 22 or vocId == 23) and lvl >= 400 then
+      hpId = SUPER_SPIRIT_POTION_CLIENT_ID
+    elseif lvl >= 130 then
+      hpId = ULTIMATE_SPIRIT_POTION_CLIENT_ID
+    elseif lvl >= 80 then
+      hpId = GREAT_SPIRIT_POTION_CLIENT_ID
+    elseif lvl >= 50 then
+      hpId = STRONG_HEALTH_POTION_CLIENT_ID
+    end
+    if lvl >= 50 then
+      mpId = STRONG_MANA_POTION_CLIENT_ID
+    end
   -- Mages (1, 2, 5, 6, 11..14)
-  elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and vocId >= 11 and vocId <= 14) then
+  elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and ((vocId >= 11 and vocId <= 14) or vocId == 19)) then
     if lvl >= 50 then
       hpId = STRONG_HEALTH_POTION_CLIENT_ID
     end
-    if vocId >= 11 and vocId <= 14 and lvl >= 400 then
+    if ((vocId >= 11 and vocId <= 14) or vocId == 19) and lvl >= 400 then
       mpId = SUPER_ARCANE_POTION_CLIENT_ID
     elseif lvl >= 130 then
       mpId = ULTIMATE_MANA_POTION_CLIENT_ID
@@ -417,7 +433,7 @@ local function applyDefaultActionBar(force)
   local prevDefaultVoc = tonumber(settings._defaultSpellsVocation)
   local shouldFillSpells = force
     or (not hasConfiguredSpellsInBottomBar())
-    or (vocId and vocId > 0 and vocId <= 8 and prevDefaultVoc and prevDefaultVoc <= 8 and prevDefaultVoc ~= vocId)
+    or (vocId and ((vocId >= 1 and vocId <= 8) or vocId == 20 or vocId == 21) and prevDefaultVoc and ((prevDefaultVoc >= 1 and prevDefaultVoc <= 8) or prevDefaultVoc == 20 or prevDefaultVoc == 21) and prevDefaultVoc ~= vocId)
 
   if shouldFillSpells then
     local totalNeeded = math.max(12, 2 + #spells)

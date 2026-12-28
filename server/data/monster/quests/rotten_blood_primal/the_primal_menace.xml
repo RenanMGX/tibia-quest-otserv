@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="The Primal Menace" nameDescription="The Primal Menace" race="blood" experience="0" speed="360" manacost="0" script="boss.lua">
+<monster name="The Primal Menace" nameDescription="The Primal Menace" race="blood" experience="250000" speed="360" manacost="0" script="boss.lua">
 	<health now="400000" max="400000" />
 	<look type="1196" corpse="38758" />
 	<targetchange interval="2000" chance="10" />
@@ -32,7 +32,7 @@
 		<attack name="fire" interval="2500" chance="35" length="10" spread="3" target="0" min="-700" max="-1000">
 			<attribute key="areaEffect" value="fire" />
 		</attack>
-		<attack name="death" interval="3500" chance="25" length="8" spread="3" min="-250" max="-300">
+		<attack name="death" interval="3500" chance="25" length="8" spread="3" target="0" min="-250" max="-300">
 			<attribute key="areaEffect" value="mortarea" />
 		</attack>
 		<attack name="energy" interval="5000" chance="25" range="4" target="0" min="-1200" max="-1300">
@@ -48,7 +48,29 @@
 		<element icePercent="50" />
 		<element holyPercent="40" />
 	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
 	<loot>
-		<item id="38768" chance="2000" /> <!-- primal bag -->
+		<item id="2160" countmax="10" chance="65000" /> <!-- crystal coin -->
+		<item id="2152" countmax="50" chance="100000" /> <!-- platinum coin -->
+		<item id="25172" countmax="4" chance="80000" /> <!-- silver token -->
+		<item id="25377" countmax="2" chance="50000" /> <!-- gold token -->
+		<item id="26031" countmax="30" chance="35000" /> <!-- supreme health potion -->
+		<item id="26029" countmax="30" chance="35000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="30" chance="35000" /> <!-- ultimate spirit potion -->
+		<item id="7443" countmax="10" chance="20000" /> <!-- bullseye potion -->
+		<item id="7440" countmax="10" chance="20000" /> <!-- mastermind potion -->
+		<item id="7439" countmax="10" chance="20000" /> <!-- berserk potion -->
+		<item id="2153" countmax="2" chance="15000" /> <!-- violet gem -->
+		<item id="2158" countmax="3" chance="20000" /> <!-- blue gem -->
+		<item id="2155" countmax="3" chance="20000" /> <!-- green gem -->
+		<item id="2154" countmax="3" chance="20000" /> <!-- yellow gem -->
+		<item id="2156" countmax="3" chance="20000" /> <!-- red gem -->
+		<item id="36444" chance="6000" /> <!-- giant ruby -->
+		<item id="36445" chance="6000" /> <!-- giant emerald -->
+		<item id="36446" chance="6000" /> <!-- giant sapphire -->
+		<item id="38768" chance="5000" /> <!-- primal bag -->
 	</loot>
 </monster>

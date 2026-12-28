@@ -58,5 +58,6 @@
 		<item id="36456" chance="300" /> <!-- cobra wand -->
 		<item id="36457" chance="300" /> <!-- cobra rod -->
 		<item id="36452" chance="300" /> <!-- cobra club -->
+		<item id="40328" chance="300" /> <!-- cobra bo -->
 	</loot>
 </monster>

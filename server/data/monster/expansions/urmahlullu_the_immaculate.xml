@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Urmahlullu the Immaculate" nameDescription="Urmahlullu the Immaculate" race="fire" experience="210000" speed="390" manacost="0" script="boss.lua">
+	<health now="195000" max="195000" />
+	<look type="1299" corpse="40409" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-480" max="-1250" />
+		<attack name="fire" interval="2500" chance="35" range="7" radius="4" target="1" min="-680" max="-1450">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="holy" interval="2500" chance="25" range="7" radius="4" target="1" min="-580" max="-1250">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40264" chance="5800" /> <!-- Galea Mortis -->
+		<item id="40063" chance="5800" /> <!-- mortal mace -->
+		<item id="40198" chance="5800" /> <!-- Toga Mortis -->
+		<item id="40253" chance="5800" /> <!-- Antler-Horn Helmet -->
+		<item id="40164" chance="5800" /> <!-- Bear Skin -->
+		<item id="40260" chance="5800" /> <!-- Demonfang Mask -->
+		<item id="40169" chance="5800" /> <!-- Embrace of Nature -->
+		<item id="40250" chance="5800" /> <!-- Stitched Mutant Hide Legs -->
+		<item id="40114" chance="5800" /> <!-- Tagralt Blade -->
+		<item id="40290" chance="5800" /> <!-- Terra Helmet -->
+		<item id="40226" chance="5800" /> <!-- Winged Boots -->
+		<item id="40285" chance="5800" /> <!-- Sphinx Tiara -->
+	</loot>
+</monster>

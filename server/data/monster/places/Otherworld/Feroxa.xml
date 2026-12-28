@@ -94,7 +94,7 @@
 		<item id="24743" chance="2000" />					<!-- Wereboar Loincloth -->		
 		<item id="24740" chance="20000" />					<!-- Wolf Backpack -->
 		<item id="24718" chance="2000" unique="1"/>					<!-- Werewolf Helmet -->
-		<item id="24739" chance="300000" />					<!-- moonlight crystals -->
+		<item id="24739" chance="100000" />					<!-- moonlight crystals -->
 		
 	</loot>
 </monster>

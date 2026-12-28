@@ -72,5 +72,6 @@
 		<item id="32420" chance="650" /> <!-- falcon greaves -->
 		<item id="32419" chance="650" /> <!-- falcon plate -->
 		<item id="32421" chance="650" /> <!-- falcon shield -->
+		<item id="40334" chance="900" /> <!-- falcon sai -->
 	</loot>
 </monster>

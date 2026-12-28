@@ -119,5 +119,11 @@
 		<item name="dragon robe" chance="5882" />
 		<item name="fireborn giant armor" chance="16666" />
 		<item name="obsidian truncheon" chance="16666" />
+		<item id="40069" chance="12000" /> <!-- stomper -->
+		<item id="40174" chance="2200" /> <!-- green demon armor -->
+		<item id="40267" chance="2200" /> <!-- green demon helmet -->
+		<item id="40235" chance="2200" /> <!-- green demon legs -->
+		<item id="40211" chance="2200" /> <!-- green demon slippers -->
+		<item id="40311" chance="4000" /> <!-- morshabaal extract -->
 	</loot>
 </monster>

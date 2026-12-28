@@ -69,7 +69,7 @@
 		<item id="7430" chance="7000"/><!-- OK dragonbone staff -->
 		<item id="2148" countmax="50" chance="100000"/><!-- OK gold coin -->
 		<item id="10221" subtype="5" chance="7000"/><!-- shockwave amulet -->
-		<item id="7889" chance="120000"/><!-- lightning pendant -->
+		<item id="7889" chance="100000"/><!-- lightning pendant -->
 		<item id="2152" countmax="8" chance="60000"/><!-- platinum coin -->
 		<item id="7368" countmax="5" chance="30000"/><!-- assassin star -->
 		<item id="7588" countmax="5" chance="25000"/><!-- strong health potion -->

@@ -31,5 +31,7 @@
 	</immunities>
 	<loot>
 		<item id="7760" chance="14620" /> <!-- small enchanted ruby -->
+		<item id="40173" chance="120" /> <!-- gnomish cuirass -->
+		<item id="40210" chance="120" /> <!-- gnomish footwraps -->
 	</loot>
 </monster>

@@ -47,7 +47,7 @@ RookgaardTutorial.topics = {
 			"4. La estara a NPC 'The Oracle' (uma estatua/oraculo).",
 			"5. Converse com ela no chat local para escolher:",
 			"   - Sua Cidade natal no continente",
-			"   - Sua Classe (Knight, Paladin, Sorcerer ou Druid)",
+			"   - Sua Classe (Knight, Paladin, Sorcerer, Druid ou Monk)",
 			"",
 			"Dica: se quiser ajuda para decidir, leia os topicos 3, 4 e 5",
 			"deste guia usando o comando !tutorial a qualquer momento."
@@ -105,7 +105,7 @@ RookgaardTutorial.topics = {
 			"  1) Digite:  hi",
 			"  2) Digite:  yes",
 			"  3) Escolha a cidade digitando:  thais   (ou carlin / venore)",
-			"  4) Escolha a classe digitando:  knight  (ou paladin / sorcerer / druid)",
+			"  4) Escolha a classe digitando:  knight  (ou paladin / sorcerer / druid / monk)",
 			"  5) Confirme digitando:  yes",
 			"",
 			"Assim que confirmar, voce sera teleportado automaticamente",
