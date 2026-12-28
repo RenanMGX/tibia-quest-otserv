@@ -239,10 +239,66 @@ local function renderRanksTab(scroll)
   end
 end
 
-local function renderList()
+local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
+  if not scrollPanel or scrollPanel:isDestroyed() then
+    rebuildFn()
+    return
+  end
+  local sb = scrollBar or scrollPanel.verticalScrollBar
+  if not sb and scrollPanel.getParent then
+    local p = scrollPanel:getParent()
+    if p then
+      for _, child in ipairs(p:getChildren() or {}) do
+        if child.getClassName and child:getClassName() == 'UIScrollBar' then
+          sb = child
+          break
+        end
+      end
+    end
+  end
+  local savedVal = (sb and not sb:isDestroyed()) and (tonumber(sb:getValue()) or 0) or 0
+  rebuildFn()
+  if not scrollPanel or scrollPanel:isDestroyed() then return end
+  local layout = scrollPanel.getLayout and scrollPanel:getLayout() or nil
+  if layout and layout.update then
+    pcall(function() layout:update() end)
+  end
+  if scrollPanel.updateScrollBars then
+    pcall(function() scrollPanel:updateScrollBars() end)
+  end
+  if sb and not sb:isDestroyed() and savedVal > 0 then
+    local minV = tonumber(sb:getMinimum()) or 0
+    local maxV = tonumber(sb:getMaximum()) or 0
+    sb:setValue(math.max(minV, math.min(savedVal, maxV)))
+    local gen = (scrollPanel._scrollPreserveGen or 0) + 1
+    scrollPanel._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if scrollPanel and not scrollPanel:isDestroyed()
+        and scrollPanel._scrollPreserveGen == gen
+        and sb and not sb:isDestroyed() then
+        if scrollPanel.updateScrollBars then
+          pcall(function() scrollPanel:updateScrollBars() end)
+        end
+        local min2 = tonumber(sb:getMinimum()) or 0
+        local max2 = tonumber(sb:getMaximum()) or 0
+        sb:setValue(math.max(min2, math.min(savedVal, max2)))
+      end
+    end, 1)
+  end
+end
+
+local lastRenderedKey = nil
+
+local function renderList(forceReset)
   if not taskWindow then return end
   local scroll = taskWindow:getChildById('listScroll')
-  scroll:destroyChildren()
+  local scrollBar = taskWindow:getChildById('listScrollBar')
+  local curKey = tostring(currentTab) .. ':' .. tostring(currentTier)
+  local sameKey = (not forceReset) and (lastRenderedKey == curKey)
+  lastRenderedKey = curKey
+
+  local function rebuild()
+    scroll:destroyChildren()
 
   if not currentState then
     local loading = g_ui.createWidget('Label', scroll)
@@ -378,9 +434,17 @@ local function renderList()
     empty:setText(currentTab == 'bosses' and 'Conclua qualquer task ao menos 1 vez para liberar seu boss.' or 'Nenhuma missão encontrada nesta aba/filtro.')
     empty:setColor('#9aa4b2')
   end
+  end
+
+  if sameKey then
+    preserveScrollDuring(scroll, scrollBar, rebuild)
+  else
+    rebuild()
+    if scrollBar and not scrollBar:isDestroyed() then scrollBar:setValue(0) end
+  end
 end
 
-local function renderAll()
+local function renderAll(forceReset)
   if not taskWindow then return end
   if currentState then
     local topBar = taskWindow:getChildById('topInfoBar')
@@ -398,7 +462,7 @@ local function renderAll()
     end
   end
   updateTabsAndFilters()
-  renderList()
+  renderList(forceReset)
 end
 
 local function onExtendedOpcode(protocol, opcode, buffer)
@@ -407,7 +471,6 @@ local function onExtendedOpcode(protocol, opcode, buffer)
   if not full then return end
   local ok, data = pcall(json.decode, full)
   if not ok or type(data) ~= 'table' then return end
-  data = decodeLatin1(data)
   data = decodeLatin1(data)
 
   clearGuard()
@@ -484,12 +547,12 @@ end
 
 function selectTab(tab)
   currentTab = tab or 'all'
-  renderAll()
+  renderAll(true)
 end
 
 function selectTier(tier)
   currentTier = tonumber(tier) or 0
-  renderAll()
+  renderAll(true)
 end
 
 function refresh()

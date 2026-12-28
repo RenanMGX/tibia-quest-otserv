@@ -105,7 +105,7 @@ function Creature:onTargetCombat(target)
 		end
 	end
 
-	if target:isMonster() and target:isSummon() then
+	if target:isMonster() and target:getMaster() ~= nil then
 		local targetMaster = target:getMaster()
 		local masterPlayer = targetMaster and targetMaster:isPlayer() and targetMaster or nil
 		local isPet = target:getType() and target:getType():isPet()
@@ -120,7 +120,7 @@ function Creature:onTargetCombat(target)
 					return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
 				end
 			end
-		elseif self:isMonster() and self:isSummon() then
+		elseif self:isMonster() and self:getMaster() ~= nil then
 			local selfMaster = self:getMaster()
 			if selfMaster and masterPlayer then
 				if selfMaster == masterPlayer then
@@ -300,6 +300,9 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 
 	if SuperPromotions and SuperPromotions.onDrainHealth then
 		typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary = SuperPromotions.onDrainHealth(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary)
+	end
+	if MonkSystem and MonkSystem.applyDefensiveMitigation then
+		damagePrimary, damageSecondary = MonkSystem.applyDefensiveMitigation(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary)
 	end
 	return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
 end

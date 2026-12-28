@@ -455,7 +455,7 @@ function SoulWar.spawnSpiteFire()
 	end
 end
 
-function SoulWar.useBossLever(player, item, aid)
+function SoulWar.useBossLever(player, item, aid, bypassConfirm)
 	local cfg = SoulWar.BOSS_LEVERS[aid]
 	if not cfg then
 		return false
@@ -499,6 +499,20 @@ function SoulWar.useBossLever(player, item, aid)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s must wait %dh %dm before fighting %s again.", p:getName(), h, m, cfg.bossName))
 			return true
 		end
+	end
+
+	if not bypassConfirm and LeverConfirm and #activePlayers < #cfg.players then
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "Soul War - " .. cfg.bossName,
+			bossOrGoal = cfg.bossName,
+			currentCount = #activePlayers,
+			recommendedCount = #cfg.players,
+			refPos = cfg.players[1].pos,
+			maxDist = 8,
+			onExecute = function(cp)
+				return SoulWar.useBossLever(cp, item, aid, true)
+			end
+		})
 	end
 
 	SoulWar.clearArena(cfg)

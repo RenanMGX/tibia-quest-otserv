@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Soberano Astral de Pyre" nameDescription="Soberano Astral de Pyre" race="energy" experience="220000" speed="345" manacost="0">
+	<health now="88000" max="88000" />
+	<look type="940" head="114" body="88" legs="114" feet="79" addons="3" corpse="6068" />
+	<targetchange interval="3000" chance="20" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="88" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-280" max="-520" />
+		<attack name="fire" interval="1900" chance="27" range="7" radius="3" target="1" min="-360" max="-710">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="energy" interval="2100" chance="25" length="6" spread="2" min="-380" max="-740">
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="death" interval="2500" chance="20" range="7" target="1" min="-320" max="-590">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="manadrain" interval="3200" chance="14" range="7" target="1" min="-110" max="-220">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="52" defense="52">
+		<defense name="healing" interval="3000" chance="16" min="310" max="520">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="12" />
+		<element firePercent="-5" />
+		<element energyPercent="-5" />
+		<element deathPercent="-5" />
+		<element icePercent="12" />
+		<element earthPercent="15" />
+		<element holyPercent="12" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="A chama astral reduz à cinza qualquer alma indigna das relíquias supremas!" />
+		<voice sentence="Suporte o colapso do Despertar Astral!" />
+	</voices>
+</monster>

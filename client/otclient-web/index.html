@@ -223,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.7");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.8");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -245,6 +245,7 @@
     var rewardConfirmAssets = {};
     var rewardConfirmFiles = ["rewardconfirm.otmod", "rewardconfirm.otui", "rewardconfirm.lua"];
     var dynamicUiModules = [
+      { id: "game_leverconfirm", files: ["leverconfirm.otmod", "leverconfirm.otui", "leverconfirm.lua"], assets: {} },
       { id: "game_tasksystem", files: ["tasksystem.otmod", "tasksystem.otui", "tasksystem.lua"], assets: {} },
       { id: "game_mastery", files: ["mastery.otmod", "mastery.otui", "mastery.lua"], assets: {} },
       { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },

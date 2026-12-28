@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Primordial Resonance" nameDescription="a primordial resonance" race="energy" experience="0" speed="290" manacost="0">
-	<health now="12000" max="12000" />
+<monster name="Primordial Resonance" nameDescription="a primordial resonance" race="energy" experience="0" speed="275" manacost="0">
+	<health now="7500" max="7500" />
 	<look type="293" corpse="0" />
 	<targetchange interval="3000" chance="20" />
 	<flags>
@@ -17,8 +17,8 @@
 		<flag runonhealth="0" />
 	</flags>
 	<attacks>
-		<attack name="melee" interval="2000" min="-140" max="-260" />
-		<attack name="energy" interval="2200" chance="25" range="5" target="1" min="-160" max="-300">
+		<attack name="melee" interval="2000" min="-105" max="-195" />
+		<attack name="energy" interval="2300" chance="22" range="5" target="1" min="-120" max="-225">
 			<attribute key="shootEffect" value="energy" />
 			<attribute key="areaEffect" value="energyhit" />
 		</attack>

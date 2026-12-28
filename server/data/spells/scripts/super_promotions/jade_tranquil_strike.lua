@@ -17,7 +17,9 @@ function onTargetCreature(creature, target)
 		local cid = player:getId()
 		if not healTriggerByCid[cid] then
 			healTriggerByCid[cid] = true
-			local healAmt = math.min(480, math.max(90, math.floor(player:getMaxHealth() * 0.03 + player:getMagicLevel() * 1.8)))
+			local mods = MonkSystem.getVirtueModifiers(player)
+			local rawHeal = math.floor((player:getMaxHealth() * 0.03 + player:getMagicLevel() * 1.8) * (mods.healMult or 1.0))
+			local healAmt = math.min(580, math.max(90, rawHeal))
 			player:addHealth(healAmt)
 			player:getPosition():sendMagicEffect(CONST_ME_SERENITY_BLOOM or 245)
 		end

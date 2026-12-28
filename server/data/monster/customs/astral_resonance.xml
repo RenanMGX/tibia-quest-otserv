@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Astral Resonance" nameDescription="an astral resonance" race="energy" experience="0" speed="305" manacost="0">
+	<health now="14000" max="14000" />
+	<look type="293" corpse="0" />
+	<targetchange interval="3000" chance="20" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="85" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-160" max="-300" />
+		<attack name="energy" interval="2100" chance="25" range="5" target="1" min="-190" max="-350">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="36" defense="36" />
+	<elements>
+		<element physicalPercent="-5" />
+		<element energyPercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="15">
+		<voice sentence="Ruptura astral!" />
+	</voices>
+</monster>

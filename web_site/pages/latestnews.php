@@ -937,7 +937,7 @@ $news_content .= getServerUpdatesCssOnce() . '
 				<div class="home-voc-grid">' . $homeBaseHtml . '</div>
 				<div class="home-sp-subhead">
 					<span>Formas da Ascens&atilde;o (Lv. 400+) &mdash; Clique em qualquer retrato para explorar seu arsenal</span>
-					<span style="font-weight:normal; color:#6b4e35;">Despertar Primordial dispon&iacute;vel no N&iacute;vel 800+</span>
+					<span style="font-weight:normal; color:#6b4e35;">Despertar Primordial (Lv. 550+) &amp; Despertar Astral (Lv. 700+)</span>
 				</div>
 				<div class="home-sp-grid">' . $homeCardsHtml . '</div>
 				<div class="home-sp-footer">

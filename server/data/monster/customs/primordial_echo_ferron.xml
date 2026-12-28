@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Eco Primordial de Ferron" nameDescription="Eco Primordial de Ferron" race="blood" experience="120000" speed="300" manacost="0">
-	<health now="82000" max="82000" />
+<monster name="Eco Primordial de Ferron" nameDescription="Eco Primordial de Ferron" race="blood" experience="85000" speed="285" manacost="0">
+	<health now="56000" max="56000" />
 	<look type="244" corpse="6068" />
 	<targetchange interval="3500" chance="18" />
 	<flags>
@@ -17,19 +17,19 @@
 		<flag runonhealth="0" />
 	</flags>
 	<attacks>
-		<attack name="melee" interval="2000" min="-380" max="-720" />
-		<attack name="physical" interval="2000" chance="24" radius="3" target="0" min="-320" max="-600">
+		<attack name="melee" interval="2000" min="-300" max="-570" />
+		<attack name="physical" interval="2100" chance="23" radius="3" target="0" min="-250" max="-470">
 			<attribute key="areaEffect" value="groundshaker" />
 		</attack>
-		<attack name="physical" interval="2400" chance="20" radius="2" target="1" min="-280" max="-520">
+		<attack name="physical" interval="2500" chance="18" radius="2" target="1" min="-220" max="-410">
 			<attribute key="areaEffect" value="explosionarea" />
 		</attack>
-		<attack name="fire" interval="2700" chance="16" radius="2" target="1" min="-240" max="-440">
+		<attack name="fire" interval="2800" chance="15" radius="2" target="1" min="-195" max="-360">
 			<attribute key="areaEffect" value="firearea" />
 		</attack>
 	</attacks>
-	<defenses armor="54" defense="54">
-		<defense name="healing" interval="3400" chance="14" min="260" max="440">
+	<defenses armor="50" defense="50">
+		<defense name="healing" interval="3600" chance="13" min="200" max="335">
 			<attribute key="areaEffect" value="redshimmer" />
 		</defense>
 	</defenses>

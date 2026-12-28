@@ -414,7 +414,57 @@ local function renderTutorial(listScroll, data)
   reader:getChildById('bodyLabel'):setText(tostring(curTopic.body or ''))
 end
 
-local function renderAll()
+local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
+  if not scrollPanel or scrollPanel:isDestroyed() then
+    rebuildFn()
+    return
+  end
+  local sb = scrollBar or scrollPanel.verticalScrollBar
+  if not sb and scrollPanel.getParent then
+    local p = scrollPanel:getParent()
+    if p then
+      for _, child in ipairs(p:getChildren() or {}) do
+        if child.getClassName and child:getClassName() == 'UIScrollBar' then
+          sb = child
+          break
+        end
+      end
+    end
+  end
+  local savedVal = (sb and not sb:isDestroyed()) and (tonumber(sb:getValue()) or 0) or 0
+  rebuildFn()
+  if not scrollPanel or scrollPanel:isDestroyed() then return end
+  local layout = scrollPanel.getLayout and scrollPanel:getLayout() or nil
+  if layout and layout.update then
+    pcall(function() layout:update() end)
+  end
+  if scrollPanel.updateScrollBars then
+    pcall(function() scrollPanel:updateScrollBars() end)
+  end
+  if sb and not sb:isDestroyed() and savedVal > 0 then
+    local minV = tonumber(sb:getMinimum()) or 0
+    local maxV = tonumber(sb:getMaximum()) or 0
+    sb:setValue(math.max(minV, math.min(savedVal, maxV)))
+    local gen = (scrollPanel._scrollPreserveGen or 0) + 1
+    scrollPanel._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if scrollPanel and not scrollPanel:isDestroyed()
+        and scrollPanel._scrollPreserveGen == gen
+        and sb and not sb:isDestroyed() then
+        if scrollPanel.updateScrollBars then
+          pcall(function() scrollPanel:updateScrollBars() end)
+        end
+        local min2 = tonumber(sb:getMinimum()) or 0
+        local max2 = tonumber(sb:getMaximum()) or 0
+        sb:setValue(math.max(min2, math.min(savedVal, max2)))
+      end
+    end, 1)
+  end
+end
+
+local lastRenderedTab = nil
+
+local function renderAll(forceReset)
   if not mainWindow then return end
 
   local tabBar = mainWindow:getChildById('tabBar')
@@ -435,9 +485,14 @@ local function renderAll()
   end
 
   local listScroll = mainWindow:getChildById('listScroll')
-  listScroll:destroyChildren()
+  local listSB = mainWindow:getChildById('listScrollBar')
+  local sameTab = (not forceReset) and (lastRenderedTab == currentTab)
+  lastRenderedTab = currentTab
 
-  local data = tabStates[currentTab]
+  local function rebuild()
+    listScroll:destroyChildren()
+
+    local data = tabStates[currentTab]
   if not data then
     local loading = g_ui.createWidget('SmDayRow', listScroll)
     loading:setFocusable(false)
@@ -458,6 +513,14 @@ local function renderAll()
     renderCommands(listScroll, data)
   elseif currentTab == 'tutorial' then
     renderTutorial(listScroll, data)
+  end
+  end
+
+  if sameTab then
+    preserveScrollDuring(listScroll, listSB, rebuild)
+  else
+    rebuild()
+    if listSB and not listSB:isDestroyed() then listSB:setValue(0) end
   end
 end
 
@@ -551,7 +614,7 @@ end
 function selectTab(tab)
   currentTab = tab or 'daily'
   tabStates._lastMeta = nil
-  renderAll()
+  renderAll(true)
   sendPayload({ action = 'refresh', tab = currentTab })
 end
 

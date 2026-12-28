@@ -202,6 +202,54 @@ local function renderSummary()
   setStatRow('rowProfitHour', 'Profit / hora:', profitPrefix .. formatCompact(profitPerHour) .. ' gp/h', profitColor)
 end
 
+local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
+  if not scrollPanel or scrollPanel:isDestroyed() then
+    rebuildFn()
+    return
+  end
+  local sb = scrollBar or scrollPanel.verticalScrollBar
+  if not sb and scrollPanel.getParent then
+    local p = scrollPanel:getParent()
+    if p then
+      for _, child in ipairs(p:getChildren() or {}) do
+        if child.getClassName and child:getClassName() == 'UIScrollBar' then
+          sb = child
+          break
+        end
+      end
+    end
+  end
+  local savedVal = (sb and not sb:isDestroyed()) and (tonumber(sb:getValue()) or 0) or 0
+  rebuildFn()
+  if not scrollPanel or scrollPanel:isDestroyed() then return end
+  local layout = scrollPanel.getLayout and scrollPanel:getLayout() or nil
+  if layout and layout.update then
+    pcall(function() layout:update() end)
+  end
+  if scrollPanel.updateScrollBars then
+    pcall(function() scrollPanel:updateScrollBars() end)
+  end
+  if sb and not sb:isDestroyed() and savedVal > 0 then
+    local minV = tonumber(sb:getMinimum()) or 0
+    local maxV = tonumber(sb:getMaximum()) or 0
+    sb:setValue(math.max(minV, math.min(savedVal, maxV)))
+    local gen = (scrollPanel._scrollPreserveGen or 0) + 1
+    scrollPanel._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if scrollPanel and not scrollPanel:isDestroyed()
+        and scrollPanel._scrollPreserveGen == gen
+        and sb and not sb:isDestroyed() then
+        if scrollPanel.updateScrollBars then
+          pcall(function() scrollPanel:updateScrollBars() end)
+        end
+        local min2 = tonumber(sb:getMinimum()) or 0
+        local max2 = tonumber(sb:getMaximum()) or 0
+        sb:setValue(math.max(min2, math.min(savedVal, max2)))
+      end
+    end, 1)
+  end
+end
+
 local function hideDropsFeedback()
   if feedbackEvent then
     removeEvent(feedbackEvent)
@@ -306,8 +354,11 @@ end
 
 local function renderDropsTab()
   if not contentsPanel then return end
-  local scroll = contentsPanel:getChildById('tabContent'):getChildById('panelDrops'):getChildById('dropsScroll')
-  scroll:destroyChildren()
+  local panelDrops = contentsPanel:getChildById('tabContent'):getChildById('panelDrops')
+  local scroll = panelDrops:getChildById('dropsScroll')
+  local scrollBar = panelDrops:getChildById('dropsScrollBar')
+  preserveScrollDuring(scroll, scrollBar, function()
+    scroll:destroyChildren()
 
   if #state.lootItems == 0 then
     local empty = g_ui.createWidget('Label', scroll)
@@ -387,51 +438,60 @@ local function renderDropsTab()
       return false
     end
   end
+  end)
 end
 
 local function renderMobsTab()
   if not contentsPanel then return end
-  local scroll = contentsPanel:getChildById('tabContent'):getChildById('panelMobs'):getChildById('mobsScroll')
-  scroll:destroyChildren()
+  local panelMobs = contentsPanel:getChildById('tabContent'):getChildById('panelMobs')
+  local scroll = panelMobs:getChildById('mobsScroll')
+  local scrollBar = panelMobs:getChildById('mobsScrollBar')
+  preserveScrollDuring(scroll, scrollBar, function()
+    scroll:destroyChildren()
 
-  if #state.monsters == 0 then
-    local empty = g_ui.createWidget('Label', scroll)
-    empty:setText(tr('Nenhum monstro abatido.'))
-    empty:setColor('#9aa4b2')
-    empty:setFont('verdana-11px-rounded')
-    return
-  end
+    if #state.monsters == 0 then
+      local empty = g_ui.createWidget('Label', scroll)
+      empty:setText(tr('Nenhum monstro abatido.'))
+      empty:setColor('#9aa4b2')
+      empty:setFont('verdana-11px-rounded')
+      return
+    end
 
-  for _, entry in ipairs(state.monsters) do
-    local row = g_ui.createWidget('HuntMonsterRow', scroll)
-    row:getChildById('mobName'):setText(entry.name or 'Monster')
-    row:getChildById('mobCount'):setText(formatNumber(entry.count or 0) .. 'x')
-  end
+    for _, entry in ipairs(state.monsters) do
+      local row = g_ui.createWidget('HuntMonsterRow', scroll)
+      row:getChildById('mobName'):setText(entry.name or 'Monster')
+      row:getChildById('mobCount'):setText(formatNumber(entry.count or 0) .. 'x')
+    end
+  end)
 end
 
 local function renderSuppliesTab()
   if not contentsPanel then return end
-  local scroll = contentsPanel:getChildById('tabContent'):getChildById('panelSupplies'):getChildById('suppliesScroll')
-  scroll:destroyChildren()
+  local panelSupplies = contentsPanel:getChildById('tabContent'):getChildById('panelSupplies')
+  local scroll = panelSupplies:getChildById('suppliesScroll')
+  local scrollBar = panelSupplies:getChildById('suppliesScrollBar')
+  preserveScrollDuring(scroll, scrollBar, function()
+    scroll:destroyChildren()
 
-  if #state.supplyItems == 0 then
-    local empty = g_ui.createWidget('Label', scroll)
-    empty:setText(tr('Nenhum gasto registrado.'))
-    empty:setColor('#9aa4b2')
-    empty:setFont('verdana-11px-rounded')
-    return
-  end
+    if #state.supplyItems == 0 then
+      local empty = g_ui.createWidget('Label', scroll)
+      empty:setText(tr('Nenhum gasto registrado.'))
+      empty:setColor('#9aa4b2')
+      empty:setFont('verdana-11px-rounded')
+      return
+    end
 
-  for _, entry in ipairs(state.supplyItems) do
-    local row = g_ui.createWidget('HuntItemRow', scroll)
-    row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
-    row:getChildById('itemName'):setText(string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id))))
-    local unit = tonumber(entry.unitCost) or 0
-    local total = tonumber(entry.totalCost) or 0
-    local sub = row:getChildById('itemSub')
-    sub:setText(string.format('%s gp/un | -%s gp', formatNumber(unit), formatCompact(total)))
-    sub:setColor('#f87171')
-  end
+    for _, entry in ipairs(state.supplyItems) do
+      local row = g_ui.createWidget('HuntItemRow', scroll)
+      row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
+      row:getChildById('itemName'):setText(string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id))))
+      local unit = tonumber(entry.unitCost) or 0
+      local total = tonumber(entry.totalCost) or 0
+      local sub = row:getChildById('itemSub')
+      sub:setText(string.format('%s gp/un | -%s gp', formatNumber(unit), formatCompact(total)))
+      sub:setColor('#f87171')
+    end
+  end)
 end
 
 local function renderAll()

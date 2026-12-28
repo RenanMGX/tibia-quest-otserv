@@ -131,35 +131,85 @@ function showQuestLine()
   window.missionlog.currentQuest = child.questId
 end
 
+local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
+  if not scrollPanel or scrollPanel:isDestroyed() then
+    rebuildFn()
+    return
+  end
+  local sb = scrollBar or scrollPanel.verticalScrollBar
+  if not sb and scrollPanel.getParent then
+    local p = scrollPanel:getParent()
+    if p then
+      for _, child in ipairs(p:getChildren() or {}) do
+        if child.getClassName and child:getClassName() == 'UIScrollBar' then
+          sb = child
+          break
+        end
+      end
+    end
+  end
+  local savedVal = (sb and not sb:isDestroyed()) and (tonumber(sb:getValue()) or 0) or 0
+  rebuildFn()
+  if not scrollPanel or scrollPanel:isDestroyed() then return end
+  local layout = scrollPanel.getLayout and scrollPanel:getLayout() or nil
+  if layout and layout.update then
+    pcall(function() layout:update() end)
+  end
+  if scrollPanel.updateScrollBars then
+    pcall(function() scrollPanel:updateScrollBars() end)
+  end
+  if sb and not sb:isDestroyed() and savedVal > 0 then
+    local minV = tonumber(sb:getMinimum()) or 0
+    local maxV = tonumber(sb:getMaximum()) or 0
+    sb:setValue(math.max(minV, math.min(savedVal, maxV)))
+    local gen = (scrollPanel._scrollPreserveGen or 0) + 1
+    scrollPanel._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if scrollPanel and not scrollPanel:isDestroyed()
+        and scrollPanel._scrollPreserveGen == gen
+        and sb and not sb:isDestroyed() then
+        if scrollPanel.updateScrollBars then
+          pcall(function() scrollPanel:updateScrollBars() end)
+        end
+        local min2 = tonumber(sb:getMinimum()) or 0
+        local max2 = tonumber(sb:getMaximum()) or 0
+        sb:setValue(math.max(min2, math.min(savedVal, max2)))
+      end
+    end, 1)
+  end
+end
+
 function onGameQuestLog(quests)
   show(true)
 
   local questList = window.questlog.questList
+  preserveScrollDuring(questList, questList.verticalScrollBar, function()
+    questList:destroyChildren()
+    for i,questEntry in pairs(quests) do
+      local id, name, completed = unpack(questEntry)
 
-  questList:destroyChildren()
-  for i,questEntry in pairs(quests) do
-    local id, name, completed = unpack(questEntry)
-
-    local questLabel = g_ui.createWidget('QuestLabel', questList)
-    questLabel:setChecked(i % 2 == 0)
-    questLabel.questId = id -- for quest tracker
-    questLabel.questName = name
-    name = completed and name.." (completed)" or name
-    questLabel:setText(name)
-    questLabel.onDoubleClick = function()
-      window.missionlog.currentQuest = id
-      g_game.requestQuestLine(id)
-      window.missionlog.questName:setText(questLabel.questName)
+      local questLabel = g_ui.createWidget('QuestLabel', questList)
+      questLabel:setChecked(i % 2 == 0)
+      questLabel.questId = id -- for quest tracker
+      questLabel.questName = name
+      name = completed and name.." (completed)" or name
+      questLabel:setText(name)
+      questLabel.onDoubleClick = function()
+        window.missionlog.currentQuest = id
+        g_game.requestQuestLine(id)
+        window.missionlog.questName:setText(questLabel.questName)
+      end
     end
-  end
-  questList:focusChild(questList:getFirstChild())
+  end)
 end
 
 function onGameQuestLine(questId, questMissions)
   show(false)
   local missionList = window.missionlog.missionList
 
-  if questId == window.missionlog.currentQuest then
+  local isCurrent = (questId == window.missionlog.currentQuest)
+  local prevScroll = (isCurrent and missionList.verticalScrollBar) and (tonumber(missionList.verticalScrollBar:getValue()) or 0) or 0
+  if isCurrent then
     missionList:destroyChildren()
   end
   for i,questMission in pairs(questMissions) do
@@ -184,9 +234,15 @@ function onGameQuestLine(questId, questMissions)
     local data = settings[g_game.getCharacterName()]
     trackerLabel:setVisible(description:len() > 0 and data[widgetId])
   end
-  local focusTarget = missionList:getFirstChild()
-  if focusTarget and focusTarget:isVisible() then
-    missionList:focusChild(focusTarget)
+  if isCurrent and prevScroll > 0 and missionList.verticalScrollBar then
+    if missionList.updateScrollBars then pcall(function() missionList:updateScrollBars() end) end
+    missionList.verticalScrollBar:setValue(math.min(prevScroll, tonumber(missionList.verticalScrollBar:getMaximum()) or 0))
+    scheduleEvent(function()
+      if missionList and not missionList:isDestroyed() and missionList.verticalScrollBar then
+        if missionList.updateScrollBars then pcall(function() missionList:updateScrollBars() end) end
+        missionList.verticalScrollBar:setValue(math.min(prevScroll, tonumber(missionList.verticalScrollBar:getMaximum()) or 0))
+      end
+    end, 1)
   end
 end
 

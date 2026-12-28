@@ -253,7 +253,7 @@ Lote4.BOSS_LEVERS = {
 
 Lote4._timeouts = Lote4._timeouts or {}
 
-function Lote4.useBossLever(player, aid)
+function Lote4.useBossLever(player, aid, bypassConfirm)
 	local cfg = Lote4.BOSS_LEVERS[aid]
 	if not cfg then
 		return false
@@ -294,6 +294,20 @@ function Lote4.useBossLever(player, aid)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s must wait %dh %dm before fighting %s again.", p:getName(), math.floor(rem / 3600), math.floor((rem % 3600) / 60), cfg.bossName))
 			return true
 		end
+	end
+
+	if not bypassConfirm and LeverConfirm and #active < #cfg.players then
+		return LeverConfirm.requestOrProceed(player, {
+			questName = cfg.bossName,
+			bossOrGoal = cfg.bossName,
+			currentCount = #active,
+			recommendedCount = #cfg.players,
+			refPos = cfg.players[1].pos,
+			maxDist = 8,
+			onExecute = function(cp)
+				return Lote4.useBossLever(cp, aid, true)
+			end
+		})
 	end
 
 	SoulWar.clearArena(cfg)

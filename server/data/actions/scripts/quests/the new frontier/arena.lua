@@ -1,4 +1,8 @@
 local config = {
+	waitPositions = {
+		Position(33080, 31014, 2),
+		Position(33081, 31014, 2)
+	},
 	bosses = {
 		{'Baron Brute', 'The Axeorcist'},
 		{'Menace', 'Fatality'},
@@ -8,17 +12,14 @@ local config = {
 		{'Rocko', 'Tremorak'},
 		{'Tirecz'}
 	},
-
 	teleportPositions = {
 		Position(33059, 31032, 3),
 		Position(33057, 31034, 3)
 	},
-
 	positions = {
 		-- other bosses
 		Position(33065, 31035, 3),
 		Position(33068, 31034, 3),
-
 		-- first 2 bosses
 		Position(33065, 31033, 3),
 		Position(33066, 31037, 3)
@@ -44,38 +45,58 @@ local function clearArena()
 	end
 end
 
-function onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local player1 = Tile(Position({x = 33080, y = 31014, z = 2})):getTopCreature()
-	if not(player1 and player1:isPlayer()) then
+local function tryArena(player, item, fromPosition, bypassConfirm)
+	if not player then return true end
+	local players = {}
+	for i = 1, #config.waitPositions do
+		local tile = Tile(config.waitPositions[i])
+		local cr = tile and tile:getTopCreature()
+		if cr and cr:isPlayer() then
+			players[#players + 1] = { player = cr, dest = config.teleportPositions[i] }
+		end
+	end
+	if #players == 0 then
+		player:sendTextMessage(MESSAGE_STATUS_SMALL, "Fique sobre um dos pisos da arena para puxar a alavanca.")
 		return true
 	end
-
-	local player2 = Tile(Position({x = 33081, y = 31014, z = 2})):getTopCreature()
-	if not(player2 and player2:isPlayer()) then
+	if players[1].player:getStorageValue(Storage.TheNewFrontier.Questline) ~= 25 then
+		players[1].player:sendTextMessage(MESSAGE_STATUS_SMALL, "You already finished this battle.")
 		return true
 	end
-
-	if player1:getStorageValue(Storage.TheNewFrontier.Questline) ~= 25 then
-		player1:sendTextMessage(MESSAGE_STATUS_SMALL, 'You already finished this battle.')
-		return true
-	end
-
 	if Game.getStorageValue(Storage.TheNewFrontier.Mission09) == 1 then
-		player1:sendTextMessage(MESSAGE_STATUS_SMALL, 'The arena is already in use.')
+		players[1].player:sendTextMessage(MESSAGE_STATUS_SMALL, "The arena is already in use.")
 		return true
+	end
+
+	if not bypassConfirm and LeverConfirm and #players < #config.waitPositions then
+		local leverPos = fromPosition
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "The New Frontier - Arena Mortal Kombat",
+			bossOrGoal = "7 Ondas de Bosses & Tirecz",
+			currentCount = #players,
+			recommendedCount = #config.waitPositions,
+			refPos = leverPos,
+			maxDist = 6,
+			onExecute = function(cp)
+				return tryArena(cp, item, leverPos, true)
+			end
+		})
 	end
 
 	Game.setStorageValue(Storage.TheNewFrontier.Mission09, 1)
 	addEvent(clearArena, 30 * 60 * 1000)
-	player1:teleportTo(config.teleportPositions[1])
-	player1:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-	player2:teleportTo(config.teleportPositions[2])
-	player2:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
-
+	for i = 1, #players do
+		players[i].player:teleportTo(players[i].dest)
+		players[i].player:getPosition():sendMagicEffect(CONST_ME_TELEPORT)
+	end
 	for i = 1, #config.bosses do
 		for j = 1, #config.bosses[i] do
 			addEvent(summonBoss, (i - 1) * 90 * 1000, config.bosses[i][j], config.positions[j + (i == 1 and 2 or 0)])
 		end
 	end
 	return true
+end
+
+function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return tryArena(player, item, fromPosition, false)
 end

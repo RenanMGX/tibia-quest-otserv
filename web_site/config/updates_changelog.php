@@ -40,6 +40,33 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-monk-poderes-3tiers-levers-solo-v148',
+			'date' => '2026-12-28',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Poderes Ocultos em 3 Tiers (550/700), Codex Reorganizado, Spells do Monk, Alavancas Solo c/ Aviso, Mounts de Token & Client v1.4.8',
+			'summary' => 'Atualização abrangente de progressão, combate e qualidade de vida: Poderes Ocultos divididos em 3 Tiers (Tier 2 rebalanceado para Level 550+ e novo Tier 3 Astral no Level 700+), Codex do site agrupado por categoria e ordem de força com atributos reais de items.xml, auditoria completa das spells do Monk, liberação de alavancas/bosses multiplayer para 1+ player com confirmação de risco, correção dos itens de outfit/mount da Loja de Tokens e Client v1.4.8 com preservação de rolagem.',
+			'sprites' => array(
+				array('id' => 9941, 'label' => 'Catalisador Primordial (Tier 2 • Lv. 550+)'),
+				array('id' => 10158, 'label' => 'Catalisador Astral (Tier 3 • Lv. 700+)'),
+				array('id' => 40355, 'label' => 'Stellar Moonsilver Katar (Tier 3)'),
+				array('id' => 24763, 'label' => 'Montarias & Outfits (Loja de Tokens)'),
+			),
+			'highlights' => array(
+				'Poderes Ocultos em 3 Tiers (460 / 135 / 62 Itens): Tier 1 (< Lv. 300) automático na Super Classe; Tier 2 (Lv. 300–400: Falcon, Eldritch, Naga, Soul War e Primal) agora acessível no Nível 550+ via {primordial}; e NOVO Tier 3 — Despertar Astral (Lv. 401+: Crypt, Sanguine & Moonsilver) disponível no Nível 700+ via {astral} em Archon Aurelius com santuário instanciado solo contra os Soberanos Astrais.',
+				'Novo Codex de Poderes Ocultos no Site: navegação fluida entre Tiers 1/2/3 e Super Classes, separação clara por tipo de equipamento (Swords, Axes, Clubs, Fist, Distance, Wands/Rods, Spellbooks, Escudos, Elmos, Armaduras, Calças, Botas, Amuletos e Anéis) em ordem crescente do mais fraco ao mais forte, exibindo todos os atributos base reais sem spoiler dos poderes (revelados apenas no Look in-game).',
+				'Auditoria das Spells do Monk: Virtues de Crítico (+6% crit) e Mitigação defensiva ativas em combate, consumo de Harmonia/Chi apenas em acerto/cura efetiva, checagens de mesmo andar em curas/buffs de grupo e escalonamento corrigido nas artes de Storm/Jade Monk.',
+				'Alavancas Solo com Aviso de Risco: todas as quests e bosses de alavanca multiplayer agora permitem entrada solo ou em grupo reduzido mediante janela de confirmação explícita de risco (bot-safe via Client v1.4.8), mantendo entrada instantânea sem popup quando o time completo estiver nos pisos.',
+				'Outfits & Mounts por Token Corrigidos + Client v1.4.8: itens de desbloqueio da Loja de Tokens devidamente registrados e protegidos contra desperdício caso você já possua a montaria/outfit; Hunt Analyser, Poderes Ocultos (com filtro T1/T2/T3) e demais painéis dinâmicos agora preservam a posição da barra de rolagem ao atualizar.',
+			),
+			'links' => array(
+				array('label' => 'Codex 3 Tiers', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Guia Super Promoções', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Loja de Tokens', 'href' => '?subtopic=eventshop'),
+				array('label' => 'Download Client v1.4.8', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
 			'id' => '2026-12-28-familiares-economia-hotbar-client-v146',
 			'date' => '2026-12-28',
 			'category' => 'balanceamento',

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Soberano Astral de Sylvan" nameDescription="Soberano Astral de Sylvan" race="venom" experience="220000" speed="345" manacost="0">
+	<health now="88000" max="88000" />
+	<look type="433" head="88" body="114" legs="94" feet="79" addons="3" corpse="6068" />
+	<targetchange interval="3000" chance="20" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="88" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-280" max="-500" />
+		<attack name="ice" interval="1900" chance="27" range="7" radius="3" target="1" min="-360" max="-700">
+			<attribute key="shootEffect" value="ice" />
+			<attribute key="areaEffect" value="icearea" />
+		</attack>
+		<attack name="earth" interval="2100" chance="25" length="6" spread="2" min="-350" max="-680">
+			<attribute key="areaEffect" value="plantattack" />
+		</attack>
+		<attack name="death" interval="2500" chance="18" range="7" target="1" min="-300" max="-560">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="smallclouds" />
+		</attack>
+		<attack name="manadrain" interval="3200" chance="14" range="7" target="1" min="-110" max="-220">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</attack>
+	</attacks>
+	<defenses armor="52" defense="52">
+		<defense name="healing" interval="3000" chance="16" min="310" max="520">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="12" />
+		<element icePercent="-5" />
+		<element earthPercent="-5" />
+		<element deathPercent="0" />
+		<element firePercent="15" />
+		<element energyPercent="12" />
+		<element holyPercent="12" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="A seiva das estrelas congela o tempo ao seu redor!" />
+		<voice sentence="Prove que sua harmonia suporta as relíquias Nível 401+!" />
+	</voices>
+</monster>

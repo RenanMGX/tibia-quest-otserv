@@ -22,6 +22,12 @@ MonkSystem.STORAGES = (Storage and Storage.Monk) or {
 	SustainIcd = 63458
 }
 
+MonkSystem.SUBIDS = {
+	AVATAR_CRIT = 589,
+	JUSTICE_CRIT = 590,
+	AVATAR_HASTE = 591
+}
+
 MonkSystem.VIRTUES = {
 	HARMONY = 1,
 	JUSTICE = 2,
@@ -36,6 +42,11 @@ MonkSystem.VIRTUE_NAMES = {
 
 MonkSystem.sustainIcdByCid = MonkSystem.sustainIcdByCid or {}
 MonkSystem.harmonyHoldBonus = MonkSystem.harmonyHoldBonus or {}
+
+local justiceCritCond = Condition(CONDITION_ATTRIBUTES)
+justiceCritCond:setParameter(CONDITION_PARAM_SUBID, MonkSystem.SUBIDS.JUSTICE_CRIT)
+justiceCritCond:setParameter(CONDITION_PARAM_TICKS, -1)
+justiceCritCond:setParameter(CONDITION_PARAM_SKILL_CRITICAL_HIT_CHANCE, 6)
 
 function MonkSystem.isMonkVoc(vocId)
 	return vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23 or vocId == 24
@@ -72,16 +83,31 @@ function MonkSystem.getVirtue(player)
 	return 0
 end
 
+function MonkSystem.syncVirtueConditions(player)
+	if not player then return end
+	local activeJustice = MonkSystem.isMonk(player) and MonkSystem.getVirtue(player) == MonkSystem.VIRTUES.JUSTICE
+	if activeJustice then
+		if not player:getCondition(CONDITION_ATTRIBUTES, CONDITIONID_COMBAT, MonkSystem.SUBIDS.JUSTICE_CRIT) then
+			player:addCondition(justiceCritCond)
+		end
+	else
+		player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_COMBAT, MonkSystem.SUBIDS.JUSTICE_CRIT)
+		player:removeCondition(CONDITION_ATTRIBUTES, CONDITIONID_DEFAULT, MonkSystem.SUBIDS.JUSTICE_CRIT)
+	end
+end
+
 function MonkSystem.setVirtue(player, virtueId)
 	if not player then return false end
 	local current = MonkSystem.getVirtue(player)
 	if current == virtueId then
 		player:setStorageValue(MonkSystem.STORAGES.Virtue, 0)
+		MonkSystem.syncVirtueConditions(player)
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_BLUE, "[Monge] Postura de Virtude desativada.")
 		MonkSystem.syncHud(player)
 		return true
 	end
 	player:setStorageValue(MonkSystem.STORAGES.Virtue, virtueId)
+	MonkSystem.syncVirtueConditions(player)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Monge] %s ativada!", MonkSystem.VIRTUE_NAMES[virtueId] or "Virtude"))
 	MonkSystem.syncHud(player)
 	return true
@@ -153,16 +179,45 @@ function MonkSystem.getVirtueModifiers(player)
 	local v = MonkSystem.getVirtue(player)
 	local serene = MonkSystem.isSerene(player)
 	local avatar = MonkSystem.isAvatar(player)
+	local brawl = player and (player:getStorageValue(MonkSystem.STORAGES.BrawlUntil) >= os.time()) or false
 	return {
 		virtue = v,
 		serene = serene,
 		avatar = avatar,
+		brawl = brawl,
 		spenderPerCharge = (v == MonkSystem.VIRTUES.HARMONY) and 0.10 or 0.08,
 		dmgMult = (serene and 1.06 or 1.0) * (v == MonkSystem.VIRTUES.JUSTICE and 1.08 or 1.0) * (avatar and 1.10 or 1.0),
 		healMult = (serene and 1.06 or 1.0) * (v == MonkSystem.VIRTUES.SUSTAIN and 1.12 or 1.0),
 		critBonus = (v == MonkSystem.VIRTUES.JUSTICE and 6 or 0) + (avatar and 10 or 0),
-		mitigationBonus = (v == MonkSystem.VIRTUES.SUSTAIN and 8 or 0) + (avatar and 10 or 0)
+		mitigationBonus = (v == MonkSystem.VIRTUES.SUSTAIN and 8 or 0) + (avatar and 10 or 0) + (brawl and 4 or 0)
 	}
+end
+
+-- Aplica mitigação de Virtude da Sustentação / Avatar / Balanced Brawl para Monks base (20) e Exalted Monk (21).
+-- Super Monks (22/23) já recebem essa mitigação consolidada em SuperPromotions.onDrainHealth.
+function MonkSystem.applyDefensiveMitigation(target, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary)
+	if not target or not target:isPlayer() or typePrimary == COMBAT_HEALING or target == attacker then
+		return damagePrimary, damageSecondary
+	end
+	if not MonkSystem.isMonk(target) then
+		return damagePrimary, damageSecondary
+	end
+	if SuperPromotions and SuperPromotions.isSuperPromoted and SuperPromotions.isSuperPromoted(target) then
+		return damagePrimary, damageSecondary
+	end
+	local mods = MonkSystem.getVirtueModifiers(target)
+	local mitPct = math.min(18, math.max(0, mods and mods.mitigationBonus or 0))
+	if mitPct <= 0 then
+		return damagePrimary, damageSecondary
+	end
+	local factor = 1 - (mitPct / 100)
+	if damagePrimary > 0 then
+		damagePrimary = math.max(1, math.floor(damagePrimary * factor))
+	end
+	if damageSecondary > 0 then
+		damageSecondary = math.max(1, math.floor(damageSecondary * factor))
+	end
+	return damagePrimary, damageSecondary
 end
 
 function MonkSystem.getFistWeaponAttack(player, rawAttack)
@@ -216,10 +271,16 @@ function MonkSystem.activateAvatar(player, durationSec)
 	player:addCondition(outfitCond)
 
 	local hasteCond = Condition(CONDITION_HASTE)
-	hasteCond:setParameter(CONDITION_PARAM_SUBID, 591)
+	hasteCond:setParameter(CONDITION_PARAM_SUBID, MonkSystem.SUBIDS.AVATAR_HASTE)
 	hasteCond:setParameter(CONDITION_PARAM_TICKS, sec * 1000)
 	hasteCond:setParameter(CONDITION_PARAM_SPEED, 40)
 	player:addCondition(hasteCond)
+
+	local critCond = Condition(CONDITION_ATTRIBUTES)
+	critCond:setParameter(CONDITION_PARAM_SUBID, MonkSystem.SUBIDS.AVATAR_CRIT)
+	critCond:setParameter(CONDITION_PARAM_TICKS, sec * 1000)
+	critCond:setParameter(CONDITION_PARAM_SKILL_CRITICAL_HIT_CHANCE, 10)
+	player:addCondition(critCond)
 
 	player:setStorageValue(MonkSystem.STORAGES.AvatarUntil, os.time() + sec)
 	player:getPosition():sendMagicEffect(CONST_ME_AVATAR_APPEAR)
@@ -235,12 +296,16 @@ function MonkSystem.syncHud(player)
 	if not MonkSystem.isMonk(player) then
 		return
 	end
+	local st = MonkSystem.STORAGES
+	local now = os.time()
 	local h = MonkSystem.getHarmony(player)
-	local ser = MonkSystem.isSerene(player) and math.max(0, math.ceil((player:getStorageValue(MonkSystem.STORAGES.SerenityUntil) - os.mtime()) / 1000)) or 0
+	local hRemMs = (h > 0) and math.max(1000, (player:getStorageValue(st.HarmonyUntil) - now) * 1000) or 0
+	local ser = MonkSystem.isSerene(player) and math.max(0, math.ceil((player:getStorageValue(st.SerenityUntil) - os.mtime()) / 1000)) or 0
 	local vir = MonkSystem.getVirtue(player)
-	local ava = MonkSystem.isAvatar(player) and math.max(0, player:getStorageValue(MonkSystem.STORAGES.AvatarUntil) - os.time()) or 0
+	local ava = MonkSystem.isAvatar(player) and math.max(0, player:getStorageValue(st.AvatarUntil) - now) or 0
+	local brawl = math.max(0, player:getStorageValue(st.BrawlUntil) - now)
 	if h > 0 then
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = h, max = 5, remainingMs = 25000 })
+		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = h, max = 5, remainingMs = hRemMs })
 	else
 		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = 0, max = 5, remainingMs = 0 })
 	end
@@ -257,13 +322,21 @@ function MonkSystem.syncHud(player)
 	if ava > 0 then
 		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_avatar", category = "ult", name = "Avatar do Equilíbrio", stacks = 1, max = 1, remainingMs = ava * 1000 })
 	end
+	if brawl > 0 then
+		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_brawl", category = "def", name = "Briga Equilibrada", info = "+4% Mitig.", stacks = 1, max = 1, remainingMs = brawl * 1000 })
+	end
 end
 
 function MonkSystem.onLogin(player)
-	if not player or not MonkSystem.isMonk(player) then return end
+	if not player then return end
+	if not MonkSystem.isMonk(player) then
+		MonkSystem.syncVirtueConditions(player)
+		return
+	end
 	local st = MonkSystem.STORAGES
 	if player:getStorageValue(st.Harmony) < 0 then player:setStorageValue(st.Harmony, 0) end
 	if player:getStorageValue(st.Virtue) < 0 then player:setStorageValue(st.Virtue, 0) end
+	MonkSystem.syncVirtueConditions(player)
 	addEvent(function(cid)
 		local p = Player(cid)
 		if p then MonkSystem.syncHud(p) end

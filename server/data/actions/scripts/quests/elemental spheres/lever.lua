@@ -5,45 +5,73 @@ local config = {
 	{position = Position(33268, 31833, 10), itemid = 8304, toPosition = Position(33268, 31833, 12), vocationId = 1}
 }
 
-function onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	if item.itemid ~= 1945 then
-		item:transform(1945)
+local function tryElementalSpheres(player, item, fromPosition, bypassConfirm)
+	if not player or not item then return true end
+	if not bypassConfirm and player:getPosition() ~= Position(33270, 31835, 10) then
+		player:sendCancelMessage("Fique no piso ao lado da alavanca para acioná-la.")
 		return true
-	end
-
-	if player:getPosition() ~= Position(33270, 31835, 10) then
-		return false
 	end
 
 	local spectators = Game.getSpectators(Position(33268, 31836, 12), false, true, 30, 30, 30, 30)
 	if #spectators > 0 or Game.getStorageValue(GlobalStorage.ElementalSphere.BossRoom) > 0 then
-		player:say('Wait for the current team to exit.', TALKTYPE_MONSTER_SAY, false, 0, Position(33268, 31835, 10))
+		player:say("Wait for the current team to exit.", TALKTYPE_MONSTER_SAY, false, 0, Position(33268, 31835, 10))
 		return true
 	end
 
-	local players = {}
+	local occupied = {}
+	local fullClassicMatch = true
 	for i = 1, #config do
-		local creature = Tile(config[i].position):getTopCreature()
-		if not creature or not creature:isPlayer() then
-			player:say('You need one player of each vocation having completed the Elemental Spheres quest and also carrying the elemental rare item.', TALKTYPE_MONSTER_SAY, false, 0, Position(33268, 31835, 10))
-			return true
+		local tile = Tile(config[i].position)
+		local creature = tile and tile:getTopCreature()
+		if creature and creature:isPlayer() then
+			local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(creature)
+			if not pGod and creature:getStorageValue(Storage.ElementalSphere.QuestLine) < 1 then
+				player:say(creature:getName() .. " needs to complete the Elemental Spheres questline first.", TALKTYPE_MONSTER_SAY, false, 0, Position(33268, 31835, 10))
+				return true
+			end
+			local baseVoc = creature:getVocation():getBase():getId()
+			if baseVoc ~= config[i].vocationId or creature:getItemCount(config[i].itemid) < 1 then
+				fullClassicMatch = false
+			end
+			occupied[#occupied + 1] = { player = creature, cfg = config[i] }
+		else
+			fullClassicMatch = false
 		end
-
-		local vocationId = creature:getVocation():getBase():getId()
-		if vocationId ~= config[i].vocationId or creature:getItemCount(config[i].itemid) < 1 or creature:getStorageValue(Storage.ElementalSphere.QuestLine) < 1 then
-			player:say('You need one player of each vocation having completed the Elemental Spheres quest and also carrying the elemental rare item.', TALKTYPE_MONSTER_SAY, false, 0, Position(33268, 31835, 10))
-			return true
-		end
-
-		players[#players + 1] = creature
 	end
 
-	for i = 1, #players do
-		players[i]:teleportTo(config[i].toPosition)
-		config[i].position:sendMagicEffect(CONST_ME_TELEPORT)
-		config[i].toPosition:sendMagicEffect(CONST_ME_TELEPORT)
+	if #occupied == 0 then
+		player:sendCancelMessage("Fique sobre um dos pisos elementais antes de puxar a alavanca.")
+		return true
 	end
 
-	item:transform(item.itemid + 1)
+	if not (fullClassicMatch and #occupied == #config) and not bypassConfirm and LeverConfirm then
+		local leverPos = fromPosition
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "Elemental Spheres Boss Room",
+			bossOrGoal = "Lord of the Elements",
+			currentCount = #occupied,
+			recommendedCount = #config,
+			refPos = leverPos,
+			maxDist = 8,
+			onExecute = function(cp)
+				local t = Tile(leverPos)
+				local curItem = t and (t:getItemById(1945) or t:getItemById(1946))
+				if not curItem then return true end
+				return tryElementalSpheres(cp, curItem, leverPos, true)
+			end
+		})
+	end
+
+	for i = 1, #occupied do
+		occupied[i].player:teleportTo(occupied[i].cfg.toPosition)
+		occupied[i].cfg.position:sendMagicEffect(CONST_ME_TELEPORT)
+		occupied[i].cfg.toPosition:sendMagicEffect(CONST_ME_TELEPORT)
+	end
+
+	item:transform(item.itemid == 1945 and 1946 or 1945)
 	return true
+end
+
+function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return tryElementalSpheres(player, item, fromPosition, false)
 end
