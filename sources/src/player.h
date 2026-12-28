@@ -411,6 +411,9 @@ class Player final : public Creature, public Cylinder
 		void switchGhostMode() {
 			ghostMode = !ghostMode;
 		}
+		void setGhostModeFlag(bool enabled) {
+			ghostMode = enabled;
+		}
 
 		uint32_t getAccount() const {
 			return accountNumber;
@@ -447,6 +450,7 @@ class Player final : public Creature, public Cylinder
 		uint16_t getHelpers() const;
 
 		bool setVocation(uint16_t vocId);
+		bool setVocationWithStats(uint16_t vocId);
 		uint16_t getVocationId() const {
 			return vocation->getId();
 		}
@@ -553,6 +557,9 @@ class Player final : public Creature, public Cylinder
 
 		Reward* getReward(uint32_t rewardId, bool autoCreate);
 		void removeReward(uint32_t rewardId);
+		uint32_t clearRewards();
+		uint32_t purgeExpiredRewards(time_t maxAgeSeconds = 60 * 60 * 24 * 7);
+		void closeRewardContainers(const Reward* targetReward = nullptr);
 		void getRewardList(std::vector<uint32_t>& rewards);
 		RewardChest* getRewardChest();
 
@@ -1489,6 +1496,7 @@ class Player final : public Creature, public Cylinder
 		int32_t offlineTrainingSkill = -1;
 		int32_t offlineTrainingTime = 0;
 		int32_t idleTime = 0;
+		time_t lastRewardExpiryCheck = 0;
 		uint16_t expBoostStamina = 0;
 
 		uint16_t lastStatsTrainingTime = 0;

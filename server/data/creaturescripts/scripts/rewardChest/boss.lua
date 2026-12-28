@@ -35,41 +35,57 @@ local function insertItems(buffer, info, parent, items)
 	return info.running - start
 end
 
-local function insertRewardItems(playerGuid, timestamp, itemList)
-	db.asyncStoreQuery('SELECT `pid`, `sid` FROM `player_rewards` WHERE player_id = ' .. playerGuid .. ' ORDER BY `sid` ASC;', 
-		function(query)
-			local lastReward = 0
-			local lastStoreId   
-			if(query) then             
-				repeat
-					local sid = result.getDataInt(query, 'sid')
-					local pid = result.getDataInt(query, 'pid')
+local function findOnlinePlayerByGuid(playerGuid)
+	for _, p in ipairs(Game.getPlayers()) do
+		if p:getGuid() == playerGuid then
+			return p
+		end
+	end
+	return nil
+end
 
-					if pid < 100 then
-						lastReward = pid
+local function insertRewardItems(playerGuid, timestamp, itemList)
+	if not itemList or #itemList == 0 then
+		return
+	end
+	db.asyncStoreQuery('SELECT COALESCE(MAX(`sid`), 100) AS `max_sid` FROM `player_rewards` WHERE `player_id` = ' .. playerGuid .. ';',
+		function(query)
+			local onlinePlayer = findOnlinePlayerByGuid(playerGuid)
+			if onlinePlayer then
+				local reward = onlinePlayer:getReward(timestamp, true)
+				if reward then
+					for _, p in ipairs(itemList) do
+						reward:addItem(p[1], p[2])
 					end
-					lastStoreId = sid
-				until not result.next(query)
+				end
+				return
+			end
+
+			local lastStoreId = 100
+			if query then
+				lastStoreId = math.max(100, result.getDataInt(query, 'max_sid'))
 			end
 
 			local buffer = {'INSERT INTO `player_rewards` (`player_id`, `pid`, `sid`, `itemtype`, `count`, `attributes`) VALUES'}
 
-			--reward bag
+			--reward bag (pid = 0 supports unlimited reward bags without sid collisions)
 			local info = {
 				playerGuid = playerGuid,
-				running = lastStoreId or 100
+				running = lastStoreId
 			}
 
 			local bag = Game.createItem(ITEM_REWARD_CONTAINER)
+			if not bag then
+				return
+			end
 			bag:setAttribute(ITEM_ATTRIBUTE_DATE, timestamp)
-			if itemList then
-				for _, p in ipairs(itemList) do
-					bag:addItem(p[1], p[2])
-				end
+			for _, p in ipairs(itemList) do
+				bag:addItem(p[1], p[2])
 			end
 
-			local total = insertItems(buffer, info, lastReward + 1, {bag})
+			local total = insertItems(buffer, info, 0, {bag})
 			table.insert(buffer, ";")
+			bag:remove()
 
 			if total ~= 0 then
 				db.query(table.concat(buffer))

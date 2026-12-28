@@ -38,7 +38,7 @@ MonkSystem.sustainIcdByCid = MonkSystem.sustainIcdByCid or {}
 MonkSystem.harmonyHoldBonus = MonkSystem.harmonyHoldBonus or {}
 
 function MonkSystem.isMonkVoc(vocId)
-	return vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23
+	return vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23 or vocId == 24
 end
 
 function MonkSystem.isMonk(player)

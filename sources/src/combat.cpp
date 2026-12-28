@@ -386,6 +386,24 @@ ReturnValue Combat::canTargetCreature(Player* player, Creature* target)
 		if (player->hasSecureMode() && !Combat::isInPvpZone(player, target) && player->getSkullClient(target->getPlayer()) == SKULL_NONE) {
 			return RETURNVALUE_TURNSECUREMODETOATTACKUNMARKEDPLAYERS;
 		}
+	} else if (const Monster* targetMonster = target->getMonster()) {
+		if (target->isSummon() && target->getMaster()) {
+			if (const Player* masterPlayer = target->getMaster()->getPlayer()) {
+				if (masterPlayer == player) {
+					return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+				}
+
+				if (targetMonster->isPet()) {
+					if (player->isPartner(masterPlayer)) {
+						return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+					}
+
+					if (player->hasSecureMode() && !Combat::isInPvpZone(player, target) && player->getSkullClient(masterPlayer) == SKULL_NONE) {
+						return RETURNVALUE_TURNSECUREMODETOATTACKUNMARKEDPLAYERS;
+					}
+				}
+			}
+		}
 	}
 
 	return Combat::canDoCombat(player, target);
@@ -499,13 +517,47 @@ ReturnValue Combat::canDoCombat(Creature* attacker, Creature* target)
 					return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
 				}
 
-				if (target->isSummon() && target->getMaster()->getPlayer() && target->getZone() == ZONE_NOPVP) {
-					return RETURNVALUE_ACTIONNOTPERMITTEDINANOPVPZONE;
+				if (target->isSummon() && target->getMaster()) {
+					if (const Player* targetMasterPlayer = target->getMaster()->getPlayer()) {
+						if (targetMasterPlayer == attackerPlayer) {
+							return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+						}
+
+						if (target->getZone() == ZONE_NOPVP) {
+							return RETURNVALUE_ACTIONNOTPERMITTEDINANOPVPZONE;
+						}
+
+						if (target->getMonster()->isPet()) {
+							if (attackerPlayer->isPartner(targetMasterPlayer)) {
+								return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+							}
+
+							if (attackerPlayer->hasSecureMode() && !isInPvpZone(attacker, target) && attackerPlayer->getSkullClient(targetMasterPlayer) == SKULL_NONE) {
+								return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+							}
+						}
+					}
 				}
 			} else if (attacker->getMonster()) {
 				const Creature* targetMaster = target->getMaster();
+				const Player* targetMasterPlayer = targetMaster ? targetMaster->getPlayer() : nullptr;
 
-				if (!targetMaster || !targetMaster->getPlayer()) {
+				if (attacker->isSummon() && attacker->getMaster()) {
+					if (const Player* masterAttackerPlayer = attacker->getMaster()->getPlayer()) {
+						if (targetMasterPlayer) {
+							if (targetMasterPlayer == masterAttackerPlayer) {
+								return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+							}
+
+							if (target->getMonster()->isPet() && (masterAttackerPlayer->isPartner(targetMasterPlayer) ||
+									(masterAttackerPlayer->hasSecureMode() && !isInPvpZone(attacker, target) && masterAttackerPlayer->getSkullClient(targetMasterPlayer) == SKULL_NONE))) {
+								return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE;
+							}
+						}
+					}
+				}
+
+				if (!targetMasterPlayer) {
 					const Creature* attackerMaster = attacker->getMaster();
 
 					if (!attackerMaster || !attackerMaster->getPlayer()) {

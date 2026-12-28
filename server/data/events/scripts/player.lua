@@ -161,8 +161,9 @@ function Player:onLook(thing, position, distance)
 		description = description .. thing:getDescription(distance)
 		if thing:isMonster() then
 			local master = thing:getMaster()
-			if master and table.contains({'thundergiant','grovebeast','emberwing','skullfrost'}, thing:getName():lower()) then
-				description = description..' (Master: ' .. master:getName() .. '). It will disappear in ' .. getTimeinWords(master:getStorageValue(Storage.PetSummon) - os.time())
+			if master and table.contains({'thundergiant','grovebeast','emberwing','skullfrost','omniphant','moonhunter'}, thing:getName():lower()) then
+				local remaining = math.max(0, (master:getStorageValue(Storage.PetSummon) or 0) - os.time())
+				description = description..' (Master: ' .. master:getName() .. '). It will disappear in ' .. getTimeinWords(remaining)
 			end
 		end
 	end
@@ -235,8 +236,9 @@ function Player:onLookInBattleList(creature, distance)
 	local description = "You see " .. creature:getDescription(distance)
 	if creature:isMonster() then
 		local master = creature:getMaster()
-		if master and table.contains({'thundergiant','grovebeast','emberwing','skullfrost'}, creature:getName():lower()) then
-			description = description..' (Master: ' .. master:getName() .. '). It will disappear in ' .. getTimeinWords(master:getStorageValue(Storage.PetSummon) - os.time())
+		if master and table.contains({'thundergiant','grovebeast','emberwing','skullfrost','omniphant','moonhunter'}, creature:getName():lower()) then
+			local remaining = math.max(0, (master:getStorageValue(Storage.PetSummon) or 0) - os.time())
+			description = description..' (Master: ' .. master:getName() .. '). It will disappear in ' .. getTimeinWords(remaining)
 		end
 	end
 	if self:getGroup():getAccess() then

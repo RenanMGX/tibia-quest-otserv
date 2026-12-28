@@ -321,6 +321,7 @@ ReturnValue Actions::internalUseItem(Player* player, const Position& pos, uint8_
 		//reward chest
 		if (container->getRewardChest()) {
 			RewardChest* myRewardChest = player->getRewardChest();
+			player->purgeExpiredRewards();
 			if (myRewardChest->size() == 0) {
 				return RETURNVALUE_REWARDCHESTISEMPTY;
 			}

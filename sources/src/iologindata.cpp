@@ -19,6 +19,7 @@
 
 #include "otpch.h"
 
+#include <unordered_set>
 #include <boost/range/adaptor/reversed.hpp>
 #include "iologindata.h"
 #include "configmanager.h"
@@ -373,8 +374,14 @@ bool IOLoginData::loadPlayer(Player* player, DBResult_ptr result)
 		condition = Condition::createCondition(propStream);
 	}
 
-	if (!player->setVocation(result->getNumber<uint16_t>("vocation"))) {
-		std::cout << "[Error - IOLoginData::loadPlayer] " << player->name << " has Vocation ID " << result->getNumber<uint16_t>("vocation") << " which doesn't exist" << std::endl;
+	uint16_t loadedVocId = result->getNumber<uint16_t>("vocation");
+	if (loadedVocId == VOCATION_THE_OTHERS && (!group->access || group->id < 4)) {
+		std::cout << "[Security - IOLoginData::loadPlayer] Blocked unauthorized vocation 24 (The Others) on non-staff player " << player->name << " (group " << group->id << ")" << std::endl;
+		loadedVocId = 1;
+	}
+
+	if (!player->setVocation(loadedVocId)) {
+		std::cout << "[Error - IOLoginData::loadPlayer] " << player->name << " has Vocation ID " << loadedVocId << " which doesn't exist" << std::endl;
 		return false;
 	}
 
@@ -598,42 +605,70 @@ bool IOLoginData::loadPlayer(Player* player, DBResult_ptr result)
 	if ((result = db.storeQuery(query.str()))) {
 		loadItems(itemMap, result);
 
-		//first loop handles the reward containers to retrieve its date attribute
-		//for (ItemMap::iterator it = itemMap.begin(), end = itemMap.end(); it != end; ++it) {
-		for (auto& it : itemMap) {
-			const std::pair<Item*, int32_t>& pair = it.second;
-			Item* item = pair.first;
+		const time_t now = time(nullptr);
+		const time_t maxRewardAge = 60 * 60 * 24 * 7;
+		std::unordered_set<uint32_t> expiredSids;
 
-			int32_t pid = pair.second;
-			if (pid >= 0 && pid < 100) {
-				Reward* reward = player->getReward(item->getIntAttr(ITEM_ATTRIBUTE_DATE), true);
-				if (reward) {
-					it.second = std::pair<Item*, int32_t>(reward->getItem(), pid); //update the map with the special reward container
+		// Pass 1: handle all root reward containers (pid == 0 or legacy 1..99), supporting unlimited bags
+		for (auto& it : itemMap) {
+			Item* item = it.second.first;
+			uint32_t pid = it.second.second;
+			if (pid < 100) {
+				if (!item) {
+					expiredSids.insert(it.first);
+					continue;
 				}
-			} else {
-				break;
+				uint32_t rewardId = static_cast<uint32_t>(item->getIntAttr(ITEM_ATTRIBUTE_DATE));
+				if (rewardId > 0 && now > static_cast<time_t>(rewardId) && (now - static_cast<time_t>(rewardId)) > maxRewardAge) {
+					expiredSids.insert(it.first);
+					item->decrementReferenceCounter();
+					it.second.first = nullptr;
+				} else {
+					Reward* reward = player->getReward(rewardId, true);
+					it.second.first = reward ? reward->getItem() : nullptr;
+					item->decrementReferenceCounter();
+				}
 			}
 		}
 
-		//second loop (this time a reverse one) to insert the items in the correct order
-		//for (ItemMap::const_reverse_iterator it = itemMap.rbegin(), end = itemMap.rend(); it != end; ++it) {
-		for (const auto& it : boost::adaptors::reverse(itemMap)) {
-			const std::pair<Item*, int32_t>& pair = it.second;
-			Item* item = pair.first;
-
-			int32_t pid = pair.second;
-			if (pid >= 0 && pid < 100) {
-				break;
+		// Pass 1.5: propagate expiration / orphan cleanup down nested sub-containers in ascending sid order
+		for (auto& it : itemMap) {
+			uint32_t pid = it.second.second;
+			if (pid >= 100) {
+				auto parentIt = itemMap.find(pid);
+				if (parentIt == itemMap.end() || parentIt->second.first == nullptr || expiredSids.count(pid) != 0) {
+					expiredSids.insert(it.first);
+					if (it.second.first) {
+						it.second.first->decrementReferenceCounter();
+						it.second.first = nullptr;
+					}
+				}
 			}
+		}
 
-			ItemMap::const_iterator it2 = itemMap.find(pid);
-			if (it2 == itemMap.end()) {
+		// Pass 2: reverse iteration inserts child items in original order via internalAddThing
+		for (const auto& it : boost::adaptors::reverse(itemMap)) {
+			Item* item = it.second.first;
+			uint32_t pid = it.second.second;
+			if (pid < 100 || !item) {
 				continue;
 			}
 
-			Container* container = it2->second.first->getContainer();
+			auto it2 = itemMap.find(pid);
+			Container* container = (it2 != itemMap.end() && it2->second.first) ? it2->second.first->getContainer() : nullptr;
 			if (container) {
 				container->internalAddThing(item);
+			} else {
+				item->decrementReferenceCounter();
+			}
+		}
+
+		std::vector<uint32_t> loadedRewards;
+		player->getRewardList(loadedRewards);
+		for (uint32_t rewardId : loadedRewards) {
+			Reward* reward = player->getReward(rewardId, false);
+			if (!reward || reward->empty()) {
+				player->removeReward(rewardId);
 			}
 		}
 	}
@@ -675,6 +710,19 @@ bool IOLoginData::loadPlayer(Player* player, DBResult_ptr result)
 		do {
 			player->addStorageValue(result->getNumber<uint32_t>("key"), result->getNumber<int32_t>("value"), true);
 		} while (result->next());
+	}
+
+	// Restore Staff /ghost persistence BEFORE placeCreature sends appear packets
+	if (player->getGroup()->access || player->getGroup()->id >= 4) {
+		int32_t savedGhost = -1;
+		if (player->getStorageValue(79098, savedGhost) && savedGhost == 1) {
+			player->setGhostModeFlag(true);
+		} else {
+			player->setGhostModeFlag(false);
+			if (savedGhost != 0) {
+				player->addStorageValue(79098, 0, true);
+			}
+		}
 	}
 
 	//load vip
@@ -999,13 +1047,14 @@ bool IOLoginData::savePlayer(Player* player)
 	if (!rewardList.empty()) {
 		DBInsert rewardQuery("INSERT INTO `player_rewards` (`player_id`, `pid`, `sid`, `itemtype`, `count`, `attributes`) VALUES ");
 		itemList.clear();
-	
-		int running = 0;
+
+		const time_t now = time(nullptr);
+		const time_t maxRewardAge = 60 * 60 * 24 * 7;
 		for (const auto& rewardId : rewardList) {
 			Reward* reward = player->getReward(rewardId, false);
-			// rewards that are empty or older than 7 days aren't stored
-			if (!reward->empty() && (time(nullptr) - rewardId <= 60 * 60 * 24 * 7)) {
-				itemList.emplace_back(++running, reward);
+			// rewards that are empty or older than 7 days aren't stored; pid=0 supports unlimited reward bags
+			if (reward && !reward->empty() && (rewardId == 0 || now <= static_cast<time_t>(rewardId) || (now - static_cast<time_t>(rewardId)) <= maxRewardAge)) {
+				itemList.emplace_back(0, reward);
 			}
 		}
 
@@ -1041,6 +1090,9 @@ bool IOLoginData::savePlayer(Player* player)
 	query.str(std::string());
 
 	DBInsert storageQuery("INSERT INTO `player_storage` (`player_id`, `key`, `value`) VALUES ");
+	if (player->getGroup()->access || player->getGroup()->id >= 4) {
+		player->addStorageValue(79098, player->isInGhostMode() ? 1 : 0, true);
+	}
 	player->genReservedStorageRange();
 
 	for (const auto& it : player->storageMap) {

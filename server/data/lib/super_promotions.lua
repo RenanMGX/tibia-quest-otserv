@@ -452,12 +452,69 @@ SuperPromotions.TRIAL_MONSTERS = {
 SuperPromotions.activeSentinels = SuperPromotions.activeSentinels or {}
 SuperPromotions.AFFINITY_ITEMS = SuperPromotions.AFFINITY_ITEMS or {}
 
+local THE_OTHERS_VOC_ID = 24
+local THE_OTHERS_CLASS_INFO = {
+	id = 24,
+	parentVocId = 5,
+	lineage = "The Others",
+	name = "The Others",
+	desc = "The Others"
+}
+local THE_OTHERS_ORDER = { 11, 12, 19, 13, 14, 15, 16, 17, 18, 22, 23 }
+
+local function isStaffTheOthers(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	if player:getVocation():getId() ~= THE_OTHERS_VOC_ID then
+		return false
+	end
+	local grp = player:getGroup()
+	return grp ~= nil and grp:getAccess() and grp:getId() >= 4
+end
+
+local function isActualSuperClass(player)
+	if not player then
+		return false
+	end
+	return SuperPromotions.CLASSES[player:getVocation():getId()] ~= nil
+end
+
+local function getEffectiveClassInfo(player, vocId)
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(player) then
+		return THE_OTHERS_CLASS_INFO
+	end
+	return SuperPromotions.CLASSES[vocId]
+end
+
+local function getPlayerAffinitiesForItem(vocId, entry, player)
+	if not entry then
+		return {}
+	end
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(player) then
+		local out = {}
+		for i = 1, #THE_OTHERS_ORDER do
+			local subVoc = THE_OTHERS_ORDER[i]
+			local aff = entry[subVoc]
+			if aff then
+				out[#out + 1] = { vocId = subVoc, aff = aff }
+			end
+		end
+		return out
+	end
+	local aff = entry[vocId]
+	if aff then
+		return { { vocId = vocId, aff = aff } }
+	end
+	return {}
+end
+
 function SuperPromotions.isSuperPromoted(player)
 	if not player then
 		return false
 	end
 	local vocId = player:getVocation():getId()
-	return SuperPromotions.CLASSES[vocId] ~= nil
+	return SuperPromotions.CLASSES[vocId] ~= nil or isStaffTheOthers(player)
 end
 
 function SuperPromotions.getClassInfo(vocId)
@@ -475,6 +532,9 @@ end
 function SuperPromotions.hasTier2Unlocked(player)
 	if not player or not player:isPlayer() then
 		return false
+	end
+	if isStaffTheOthers(player) then
+		return true
 	end
 	if not SuperPromotions.isSuperPromoted(player) then
 		return false
@@ -1225,6 +1285,10 @@ function SuperPromotions.onUseCrystal(player, item)
 	end
 
 	local vocId = player:getVocation():getId()
+	if vocId == THE_OTHERS_VOC_ID then
+		player:sendCancelMessage("Sua classe secreta não participa da Prova da Ascensão.")
+		return true
+	end
 	local trial = SuperPromotions.CLASS_TRIALS[vocId]
 	if not trial then
 		player:sendCancelMessage("É necessário possuir uma promoção tradicional (Master Sorcerer, Elder Druid, Royal Paladin ou Elite Knight).")
@@ -1716,7 +1780,7 @@ function SuperPromotions.syncClientVocation(player)
 	end
 	local voc = player:getVocation()
 	local vocId = voc and voc:getId() or 0
-	local classInfo = SuperPromotions.CLASSES[vocId]
+	local classInfo = getEffectiveClassInfo(player, vocId)
 	local payload = string.format(
 		'{"action":"sync","vocationId":%d,"superId":%d,"name":"%s"}',
 		vocId,
@@ -1979,9 +2043,9 @@ function SuperPromotions.onLogin(player)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você foi derrotado na arena e retornou ao templo. Fale com Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
 	end
 
-	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo)
+	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo; exceto The Others)
 	local curStage = player:getStorageValue(st.stage)
-	if SuperPromotions.isSuperPromoted(player) then
+	if isActualSuperClass(player) then
 		if curStage < 3 then
 			player:setStorageValue(st.stage, 3)
 			curStage = 3
@@ -2001,15 +2065,15 @@ function SuperPromotions.onLogin(player)
 	end
 
 	if player.addAchievement then
-		if killed or curStage >= 2 or SuperPromotions.isSuperPromoted(player) then
+		if killed or curStage >= 2 or isActualSuperClass(player) then
 			player:addAchievement("Ascension Challenger")
 		end
-		if SuperPromotions.isSuperPromoted(player) or curStage >= 3 then
+		if isActualSuperClass(player) or curStage >= 3 then
 			player:addAchievement("Ascended Sovereign")
 		end
 	end
 
-	if SuperPromotions.isSuperPromoted(player) then
+	if isActualSuperClass(player) then
 		SuperPromotions.ensureAccountDiscoveriesLoaded(player:getAccountId())
 		SuperPromotions.grantSuperOutfit(player, player:getVocation():getId(), false)
 	end
@@ -11851,7 +11915,7 @@ local function preserveAwakenedItemWear(player, st, phase)
 		return
 	end
 	local vocId = player:getVocation():getId()
-	if not SuperPromotions.CLASSES[vocId] then
+	if not getEffectiveClassInfo(player, vocId) then
 		return
 	end
 	local snaps = st.wearSnapshots
@@ -11865,7 +11929,8 @@ local function preserveAwakenedItemWear(player, st, phase)
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
 			local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-			local awakened = entry and entry[vocId] ~= nil and (itemTier ~= 2 or SuperPromotions.hasTier2Unlocked(player))
+			local affList = getPlayerAffinitiesForItem(vocId, entry, player)
+			local awakened = (#affList > 0) and (itemTier ~= 2 or SuperPromotions.hasTier2Unlocked(player))
 			if not spec or spec.hintOnly or not awakened then
 				snaps[slot] = nil
 			else
@@ -12805,7 +12870,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 	end
 	local pid = player:getId()
 	local vocId = player:getVocation():getId()
-	local classInfo = SuperPromotions.CLASSES[vocId]
+	local classInfo = getEffectiveClassInfo(player, vocId)
 	local stats = SuperPromotions.playerStats[pid]
 	if not classInfo or not stats then
 		return false
@@ -12940,7 +13005,7 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 	local pid = player:getId()
 	local vocId = player:getVocation():getId()
 
-	if not SuperPromotions.CLASSES[vocId] then
+	if not getEffectiveClassInfo(player, vocId) then
 		if SuperPromotions.activeSignatures[pid] then
 			clearAffinityConditions(player)
 			clearTemporaryAffinityConditions(player)
@@ -13008,32 +13073,42 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 			local iid = item:getId()
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
-			local aff = entry and entry[vocId]
-			if aff and not seenCanonical[canonicalId] then
+			local affList = getPlayerAffinitiesForItem(vocId, entry, player)
+			if #affList > 0 and not seenCanonical[canonicalId] then
 				seenCanonical[canonicalId] = true
 				local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
 				local isLocked = (itemTier == 2 and not tier2Active)
 				local itType = ItemType(iid)
 				local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or iid
 				local itemName = item:getName()
+				local powerLabels = {}
+				for _, pairAff in ipairs(affList) do
+					if pairAff.aff and pairAff.aff.power and not isInArray(powerLabels, pairAff.aff.power) then
+						powerLabels[#powerLabels + 1] = pairAff.aff.power
+					end
+				end
+				local powerTitle = (#powerLabels > 0) and table.concat(powerLabels, " + ") or ""
 				acc.hudItems[#acc.hudItems + 1] = {
 					id = iid,
 					cid = cid,
 					name = itemName,
-					power = isLocked and "Adormecido (Despertar Primordial: Nv. 800+)" or (aff.power or ""),
+					power = isLocked and "Adormecido (Despertar Primordial: Nv. 800+)" or powerTitle,
 					tier = itemTier,
 					locked = isLocked
 				}
 				if not isLocked then
-					accumulateEquipStats(acc, aff.stats)
-					local mechList = aff.mechanics
-					if mechList then
-						for i = 1, #mechList do
-							local m = mechList[i]
-							acc.mechanics[#acc.mechanics + 1] = m
-							acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = itemTier }
-							if m.kind == "charge" and m.id then
-								acc.hasChargeId[m.id] = true
+					for _, pairAff in ipairs(affList) do
+						local aff = pairAff.aff
+						accumulateEquipStats(acc, aff.stats)
+						local mechList = aff.mechanics
+						if mechList then
+							for i = 1, #mechList do
+								local m = mechList[i]
+								acc.mechanics[#acc.mechanics + 1] = m
+								acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = itemTier }
+								if m.kind == "charge" and m.id then
+									acc.hasChargeId[m.id] = true
+								end
 							end
 						end
 					end
@@ -13139,7 +13214,7 @@ end
 
 function SuperPromotions.syncAllOnline()
 	for _, p in ipairs(Game.getPlayers()) do
-		if p and SuperPromotions.CLASSES[p:getVocation():getId()] then
+		if p and SuperPromotions.isSuperPromoted(p) then
 			SuperPromotions.syncAffinity(p)
 		end
 	end
@@ -14707,6 +14782,17 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	end
 
 	local vocId = viewer:getVocation():getId()
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(viewer) then
+		local affList = getPlayerAffinitiesForItem(vocId, entry, viewer)
+		if #affList > 0 then
+			local parts = {}
+			for _, pairAff in ipairs(affList) do
+				local srcCls = SuperPromotions.CLASSES[pairAff.vocId]
+				parts[#parts + 1] = string.format("[%s] %s: %s", srcCls and srcCls.name or ("Voc " .. pairAff.vocId), pairAff.aff.power or "", pairAff.aff.desc or "")
+			end
+			return string.format("\n[Poder Oculto Extraído (Tier %d - The Others)]:\n%s", itemTier, table.concat(parts, "\n"))
+		end
+	end
 	local aff = entry[vocId]
 	if aff then
 		local classInfo = SuperPromotions.CLASSES[vocId]

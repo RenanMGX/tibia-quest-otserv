@@ -119,6 +119,14 @@ class ProtocolGameBase : public Protocol {
 
 		bool loggedIn = false;
 
+		struct SummonMetaInfo {
+			uint32_t creatureId;
+			uint32_t masterId;
+			bool isPet;
+			bool isAlly;
+		};
+		mutable std::vector<SummonMetaInfo> pendingSummonMeta;
+
 		std::unordered_set<uint32_t> knownCreatureSet;
 };
 #endif

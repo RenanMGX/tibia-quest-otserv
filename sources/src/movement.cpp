@@ -577,7 +577,7 @@ namespace {
 			}
 
 			const VocEquipMap& vocEquipMap = moveEvent->getVocEquipMap();
-			if (!vocEquipMap.empty() && vocEquipMap.find(player->getVocationId()) == vocEquipMap.end()) {
+			if (player->getVocationId() != VOCATION_THE_OTHERS && !vocEquipMap.empty() && vocEquipMap.find(player->getVocationId()) == vocEquipMap.end()) {
 				return 0;
 			}
 		}

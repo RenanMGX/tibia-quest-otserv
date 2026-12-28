@@ -424,6 +424,31 @@ class AdminDbEditor
 						continue;
 					}
 				}
+				if($gidCheck < AdminPanel::GROUP_GAMEMASTER && !array_key_exists('vocation', $postedCols) && (int)$currentRow['vocation'] === 24)
+				{
+					$setClauses[] = '`vocation` = ?';
+					$bindParams[] = array('value' => '1', 'is_null' => false);
+					$changedLog[] = 'vocation:24->1';
+				}
+			}
+
+			if($table === 'players' && $colName === 'vocation')
+			{
+				$effectiveGroupId = (isset($postedCols['group_id']) && preg_match('/^\d+$/', trim((string)$postedCols['group_id'])))
+					? (int)$postedCols['group_id']
+					: (int)$currentRow['group_id'];
+				if((int)$newVal === 24 && $effectiveGroupId < AdminPanel::GROUP_GAMEMASTER)
+				{
+					if((int)$currentRow['vocation'] === 24)
+					{
+						$newVal = '1';
+					}
+					else
+					{
+						$result['errors'][] = 'A classe exclusiva "The Others" (vocation 24) é restrita a personagens da Staff (GM / CM / GOD / GOD Owner, group_id >= 4).';
+						continue;
+					}
+				}
 			}
 
 			if($colName === 'name')

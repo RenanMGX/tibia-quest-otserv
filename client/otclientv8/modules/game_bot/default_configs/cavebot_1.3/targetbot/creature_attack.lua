@@ -23,7 +23,7 @@ TargetBot.Creature.attack = function(params, targets, isLooting) -- params {conf
     for _, creature in ipairs(creatures) do
       if not creature:isLocalPlayer() and creature:isPlayer() and (not config.groupAttackIgnoreParty or creature:getShield() <= 2) then
         playersAround = true
-      elseif creature:isMonster() then
+      elseif creature:isMonster() and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
         monsters = monsters + 1
       end
     end
@@ -41,7 +41,7 @@ TargetBot.Creature.attack = function(params, targets, isLooting) -- params {conf
     for _, creature in ipairs(creatures) do
       if not creature:isLocalPlayer() and creature:isPlayer() and (not config.groupAttackIgnoreParty or creature:getShield() <= 2) then
         playersAround = true
-      elseif creature:isMonster() then
+      elseif creature:isMonster() and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
         monsters = monsters + 1
       end
     end

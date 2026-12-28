@@ -6,6 +6,34 @@ local window = nil
 local mouseGrabberWidget = nil
 local countRefreshEvent = nil
 
+local function sanitizeCharKey(name)
+  local clean = tostring(name or ""):trim():lower():gsub("[^%w_%-]+", "_")
+  clean = clean:gsub("^_+", ""):gsub("_+$", "")
+  if clean == "" then
+    clean = "default"
+  end
+  return clean
+end
+
+local function getActionBarSettingsFile()
+  local charName = g_game.getCharacterName and g_game.getCharacterName() or ""
+  if charName == "" then
+    return modules.client_profiles.getSettingsFilePath("actionbar_v2.json")
+  end
+  if not g_resources.directoryExists("/settings/") then
+    g_resources.makeDir("/settings/")
+  end
+  local charsBase = "/settings/chars"
+  if not g_resources.directoryExists(charsBase) then
+    g_resources.makeDir(charsBase)
+  end
+  local charDir = charsBase .. "/" .. sanitizeCharKey(charName)
+  if not g_resources.directoryExists(charDir) then
+    g_resources.makeDir(charDir)
+  end
+  return charDir .. "/actionbar_v2.json"
+end
+
 local function formatSlotCount(n)
   n = math.max(0, math.floor(tonumber(n) or 0))
   if n >= 10000 then
@@ -186,27 +214,54 @@ local ULTIMATE_MANA_POTION_CLIENT_ID = 23373
 local GREAT_SPIRIT_POTION_CLIENT_ID = 7642
 local ULTIMATE_SPIRIT_POTION_CLIENT_ID = 23374
 
-local SUPER_CRIMSON_POTION_CLIENT_ID = 12850 -- server 31227
-local SUPER_ARCANE_POTION_CLIENT_ID = 12878  -- server 31228
-local SUPER_SPIRIT_POTION_CLIENT_ID = 12879  -- server 31229
+local SUPER_CRIMSON_POTION_CLIENT_ID = 31227 -- server 36060
+local SUPER_ARCANE_POTION_CLIENT_ID = 31228  -- server 36061
+local SUPER_SPIRIT_POTION_CLIENT_ID = 31229  -- server 36062
+local SUPER_SOVEREIGN_POTION_CLIENT_ID = 31230 -- server 36063
+local ANTIDOTE_POTION_CLIENT_ID = 7644 -- server 8474
 
-local function getDefaultPotionClientIds(vocId, playerLevel)
+local KNOWN_AUTO_POTIONS = {
+  [266] = true, [236] = true, [239] = true, [7643] = true, [23375] = true,
+  [268] = true, [237] = true, [238] = true, [23373] = true,
+  [7642] = true, [23374] = true,
+  [12850] = true, [12878] = true, [12879] = true, -- legacy wrong ids so existing slots auto-heal
+  [31227] = true, [31228] = true, [31229] = true, [31230] = true,
+  [7644] = true
+}
+
+local function isSuperVocationId(vocId)
+  return vocId and (((vocId >= 11 and vocId <= 19) or vocId == 22 or vocId == 23 or vocId == 24))
+end
+
+local function getDefaultPotionLoadout(vocId, playerLevel)
   local lvl = tonumber(playerLevel) or 0
   local hpId = HEALTH_POTION_CLIENT_ID
   local mpId = MANA_POTION_CLIENT_ID
+  local backupHpId = nil
+  local sovereignId = nil
+
+  -- The Others (Staff wildcard class)
+  if vocId == 24 then
+    return { SUPER_CRIMSON_POTION_CLIENT_ID, SUPER_ARCANE_POTION_CLIENT_ID, SUPER_SPIRIT_POTION_CLIENT_ID, SUPER_SOVEREIGN_POTION_CLIENT_ID }, SUPER_CRIMSON_POTION_CLIENT_ID, SUPER_ARCANE_POTION_CLIENT_ID
+  end
 
   -- Knights (4, 8, 17, 18)
   if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 then
-    if vocId >= 17 and lvl >= 400 then
+    if (vocId == 17 or vocId == 18) and lvl >= 400 then
       hpId = SUPER_CRIMSON_POTION_CLIENT_ID
+      backupHpId = SUPREME_HEALTH_POTION_CLIENT_ID
     elseif lvl >= 200 then
       hpId = SUPREME_HEALTH_POTION_CLIENT_ID
+      backupHpId = ULTIMATE_HEALTH_POTION_CLIENT_ID
     elseif lvl >= 130 then
       hpId = ULTIMATE_HEALTH_POTION_CLIENT_ID
+      backupHpId = GREAT_HEALTH_POTION_CLIENT_ID
     elseif lvl >= 80 then
       hpId = GREAT_HEALTH_POTION_CLIENT_ID
+      backupHpId = STRONG_HEALTH_POTION_CLIENT_ID
     elseif lvl >= 50 then
       hpId = STRONG_HEALTH_POTION_CLIENT_ID
+      backupHpId = HEALTH_POTION_CLIENT_ID
     end
     if lvl >= 50 then
       mpId = STRONG_MANA_POTION_CLIENT_ID
@@ -215,12 +270,16 @@ local function getDefaultPotionClientIds(vocId, playerLevel)
   elseif vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16 then
     if (vocId == 15 or vocId == 16) and lvl >= 400 then
       hpId = SUPER_SPIRIT_POTION_CLIENT_ID
+      backupHpId = ULTIMATE_SPIRIT_POTION_CLIENT_ID
     elseif lvl >= 130 then
       hpId = ULTIMATE_SPIRIT_POTION_CLIENT_ID
+      backupHpId = GREAT_SPIRIT_POTION_CLIENT_ID
     elseif lvl >= 80 then
       hpId = GREAT_SPIRIT_POTION_CLIENT_ID
+      backupHpId = STRONG_HEALTH_POTION_CLIENT_ID
     elseif lvl >= 50 then
       hpId = STRONG_HEALTH_POTION_CLIENT_ID
+      backupHpId = HEALTH_POTION_CLIENT_ID
     end
     if lvl >= 50 then
       mpId = STRONG_MANA_POTION_CLIENT_ID
@@ -229,38 +288,63 @@ local function getDefaultPotionClientIds(vocId, playerLevel)
   elseif vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23 then
     if (vocId == 22 or vocId == 23) and lvl >= 400 then
       hpId = SUPER_SPIRIT_POTION_CLIENT_ID
+      backupHpId = ULTIMATE_SPIRIT_POTION_CLIENT_ID
     elseif lvl >= 130 then
       hpId = ULTIMATE_SPIRIT_POTION_CLIENT_ID
+      backupHpId = GREAT_SPIRIT_POTION_CLIENT_ID
     elseif lvl >= 80 then
       hpId = GREAT_SPIRIT_POTION_CLIENT_ID
+      backupHpId = STRONG_HEALTH_POTION_CLIENT_ID
     elseif lvl >= 50 then
       hpId = STRONG_HEALTH_POTION_CLIENT_ID
+      backupHpId = HEALTH_POTION_CLIENT_ID
     end
     if lvl >= 50 then
       mpId = STRONG_MANA_POTION_CLIENT_ID
     end
-  -- Mages (1, 2, 5, 6, 11..14)
+  -- Mages (1, 2, 5, 6, 11, 12, 13, 14, 19)
+  -- Mages can only use Health Potion (266) for pure HP + their tier Mana/Arcane potion
   elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and ((vocId >= 11 and vocId <= 14) or vocId == 19)) then
-    if lvl >= 50 then
-      hpId = STRONG_HEALTH_POTION_CLIENT_ID
-    end
-    if ((vocId >= 11 and vocId <= 14) or vocId == 19) and lvl >= 400 then
+    hpId = HEALTH_POTION_CLIENT_ID
+    if isSuperVocationId(vocId) and lvl >= 400 then
       mpId = SUPER_ARCANE_POTION_CLIENT_ID
+      backupHpId = ULTIMATE_MANA_POTION_CLIENT_ID
     elseif lvl >= 130 then
       mpId = ULTIMATE_MANA_POTION_CLIENT_ID
+      backupHpId = GREAT_MANA_POTION_CLIENT_ID
     elseif lvl >= 80 then
       mpId = GREAT_MANA_POTION_CLIENT_ID
+      backupHpId = STRONG_MANA_POTION_CLIENT_ID
     elseif lvl >= 50 then
       mpId = STRONG_MANA_POTION_CLIENT_ID
+      backupHpId = MANA_POTION_CLIENT_ID
     end
   end
 
-  return hpId, mpId
+  if isSuperVocationId(vocId) and lvl >= 450 then
+    sovereignId = SUPER_SOVEREIGN_POTION_CLIENT_ID
+  end
+
+  local bar1Pots = { hpId, mpId }
+  if sovereignId then
+    table.insert(bar1Pots, sovereignId)
+  end
+
+  local bar2Pots = { hpId, mpId }
+  if sovereignId then
+    table.insert(bar2Pots, sovereignId)
+  end
+  if backupHpId and backupHpId ~= hpId and backupHpId ~= mpId then
+    table.insert(bar2Pots, backupHpId)
+  end
+  table.insert(bar2Pots, ANTIDOTE_POTION_CLIENT_ID)
+
+  return bar1Pots, hpId, mpId, bar2Pots
 end
 
 local function buildSpellHotkeyList()
   local list = {}
-  for i = 3, 12 do
+  for i = 1, 12 do
     table.insert(list, "F" .. i)
   end
   local prefixes = { "Shift+F", "Ctrl+F", "Alt+F", "Ctrl+Shift+F", "Alt+Shift+F" }
@@ -272,35 +356,39 @@ local function buildSpellHotkeyList()
   return list
 end
 
-local DEFAULT_SPELL_HOTKEYS = buildSpellHotkeyList()
+local ALL_FUNCTION_HOTKEYS = buildSpellHotkeyList()
 
-local function getVocationSpellsSortedByLevel(vocOrList, maxLevel)
+local function getVocationSpellsSortedByLevel(vocOrList, maxLevel, includeAll)
   local spellInfoRoot = SpellInfo or (modules.gamelib and modules.gamelib.SpellInfo)
   local defaultSpells = spellInfoRoot and spellInfoRoot['Default']
-  if not defaultSpells or not vocOrList then
+  if not defaultSpells then
     return {}
   end
 
-  local vocList = type(vocOrList) == "table" and vocOrList or { vocOrList }
+  local vocList = type(vocOrList) == "table" and vocOrList or (vocOrList and { vocOrList } or {})
+  if not includeAll and #vocList == 0 then
+    return {}
+  end
+
   local limitLevel = tonumber(maxLevel) or 0
   local list = {}
   for spellName, info in pairs(defaultSpells) do
-    if info.vocations then
-      local matched = false
+    local matched = includeAll == true
+    if not matched and info.vocations then
       for _, v in ipairs(vocList) do
         if table.find(info.vocations, v) then
           matched = true
           break
         end
       end
-      if matched then
-        local reqLevel = tonumber(info.level) or 0
-        if limitLevel <= 0 or reqLevel <= limitLevel then
-          table.insert(list, {
-            name = spellName,
-            level = reqLevel
-          })
-        end
+    end
+    if matched then
+      local reqLevel = tonumber(info.level) or 0
+      if includeAll or limitLevel <= 0 or reqLevel <= limitLevel then
+        table.insert(list, {
+          name = spellName,
+          level = reqLevel
+        })
       end
     end
   end
@@ -366,12 +454,14 @@ local function getBottomBarMaxSlots()
   return maxSlots
 end
 
-local function hasConfiguredSpellsInBottomBar()
-  local maxSlots = getBottomBarMaxSlots()
-  for slot = 3, maxSlots do
-    local entry = settings["1." .. slot]
-    if entry and entry.type and entry.type > TYPE.BLANK then
-      return true
+local function hasConfiguredBarSlots(barIndex, startSlot)
+  local prefix = tostring(barIndex) .. "."
+  for key, entry in pairs(settings) do
+    if type(key) == "string" and key:sub(1, #prefix) == prefix then
+      local slotNum = tonumber(key:sub(#prefix + 1))
+      if slotNum and slotNum >= startSlot and entry and entry.type and entry.type > TYPE.BLANK then
+        return true
+      end
     end
   end
   return false
@@ -384,78 +474,112 @@ local function clearAllActionSlots()
     end
   end
   settings._defaultSpellsVocation = nil
+  settings._defaultSpellsLevel = nil
+end
+
+local function isAutoReplaceablePotionSlot(entry)
+  if not entry or not entry.type or entry.type == TYPE.BLANK then
+    return true
+  end
+  return entry.type == TYPE.ITEM and KNOWN_AUTO_POTIONS[tonumber(entry.itemId) or 0] == true
 end
 
 local function applyDefaultActionBar(force)
   local changed = false
+  local player = g_game.getLocalPlayer()
+  local charName = g_game.getCharacterName and g_game.getCharacterName() or ""
+  if charName ~= "" then
+    settings._ownerChar = charName
+  end
 
   if force then
     clearAllActionSlots()
     changed = true
   end
 
-  local player = g_game.getLocalPlayer()
   local playerLevel = player and (tonumber(player:getLevel()) or 0) or 0
   local spellsLib = Spells or (modules.gamelib and modules.gamelib.Spells)
   local rawVoc = player and player:getVocation() or 0
-  local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or translateVocation(rawVoc)
-  local hpPotionClientId, mpPotionClientId = getDefaultPotionClientIds(vocId, playerLevel)
+  local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or translateVocation(rawVoc) or 0
+  local bar1Pots, _, _, bar2Pots = getDefaultPotionLoadout(vocId, playerLevel)
 
-  local slot1 = settings["1.1"]
-  if force or not slot1 or not slot1.type or slot1.type == TYPE.BLANK then
-    settings["1.1"] = {
-      hotkey = "F1",
-      type = TYPE.ITEM,
-      itemId = hpPotionClientId,
-      action = ACTION.USE_SELF
-    }
-    changed = true
+  local prevDefaultVoc = tonumber(settings._defaultSpellsVocation)
+  local prevDefaultLvl = tonumber(settings._defaultSpellsLevel)
+  local vocChanged = (vocId ~= nil and prevDefaultVoc ~= nil and prevDefaultVoc ~= vocId)
+
+  -- Fill Potion slots at the start of Bar 1 (F1, F2, ...)
+  for idx, potId in ipairs(bar1Pots) do
+    local key = "1." .. idx
+    local existing = settings[key]
+    if force or isAutoReplaceablePotionSlot(existing) then
+      if not existing or existing.type ~= TYPE.ITEM or existing.itemId ~= potId or existing.action ~= ACTION.USE_SELF then
+        settings[key] = {
+          hotkey = (existing and existing.hotkey and existing.hotkey ~= "" and existing.hotkey) or ALL_FUNCTION_HOTKEYS[idx] or "",
+          type = TYPE.ITEM,
+          itemId = potId,
+          action = ACTION.USE_SELF
+        }
+        changed = true
+      end
+    end
   end
 
-  local slot2 = settings["1.2"]
-  if force or not slot2 or not slot2.type or slot2.type == TYPE.BLANK then
-    settings["1.2"] = {
-      hotkey = "F2",
-      type = TYPE.ITEM,
-      itemId = mpPotionClientId,
-      action = ACTION.USE_SELF
-    }
-    changed = true
+  -- Fill secondary Potion Bar (Bar 2) if forced or empty/auto-potion
+  if force or not hasConfiguredBarSlots(2, 1) or vocChanged then
+    for idx, potId in ipairs(bar2Pots or {}) do
+      local key = "2." .. idx
+      local existing = settings[key]
+      if force or isAutoReplaceablePotionSlot(existing) then
+        if not existing or existing.type ~= TYPE.ITEM or existing.itemId ~= potId then
+          settings[key] = {
+            hotkey = existing and existing.hotkey or "",
+            type = TYPE.ITEM,
+            itemId = potId,
+            action = ACTION.USE_SELF
+          }
+          changed = true
+        end
+      end
+    end
   end
 
   if not force and playerLevel <= 0 then
     return changed
   end
 
-  local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or vocId
-  local spells = (allowedVocs and ((type(allowedVocs) == "table" and #allowedVocs > 0) or type(allowedVocs) == "number")) and getVocationSpellsSortedByLevel(allowedVocs, playerLevel) or {}
+  local isTheOthers = (vocId == 24)
+  local allowedVocs = (not isTheOthers) and ((spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or vocId) or {}
+  local spells = (isTheOthers or (type(allowedVocs) == "table" and #allowedVocs > 0) or type(allowedVocs) == "number")
+    and getVocationSpellsSortedByLevel(allowedVocs, playerLevel, isTheOthers) or {}
 
-  local prevDefaultVoc = tonumber(settings._defaultSpellsVocation)
+  local spellStartSlot = #bar1Pots + 1
   local shouldFillSpells = force
-    or (not hasConfiguredSpellsInBottomBar())
-    or (vocId and ((vocId >= 1 and vocId <= 8) or vocId == 20 or vocId == 21) and prevDefaultVoc and ((prevDefaultVoc >= 1 and prevDefaultVoc <= 8) or prevDefaultVoc == 20 or prevDefaultVoc == 21) and prevDefaultVoc ~= vocId)
+    or (not hasConfiguredBarSlots(1, spellStartSlot))
+    or (vocId >= 0 and vocId <= 24 and prevDefaultVoc and prevDefaultVoc >= 0 and prevDefaultVoc <= 24 and prevDefaultVoc ~= vocId)
 
   if shouldFillSpells then
-    local totalNeeded = math.max(12, 2 + #spells)
+    local totalNeeded = math.max(12, #bar1Pots + #spells)
     local previousMax = getBottomBarMaxSlots()
     local clearUpTo = math.max(totalNeeded, previousMax)
 
-    for slot = 3, clearUpTo do
-      local spellIndex = slot - 2
+    for slot = spellStartSlot, clearUpTo do
+      local spellIndex = slot - #bar1Pots
       local spellEntry = spells[spellIndex]
-      local hotkey = DEFAULT_SPELL_HOTKEYS[spellIndex]
+      local defaultHotkey = ALL_FUNCTION_HOTKEYS[slot] or ""
+      local existing = settings["1." .. slot]
+      local keepHotkey = (existing and existing.hotkey and existing.hotkey ~= "") and existing.hotkey or defaultHotkey
       local spellData = spellEntry and buildDefaultSpellData(spellEntry.name) or nil
 
       if spellData then
         settings["1." .. slot] = {
-          hotkey = hotkey or "",
+          hotkey = keepHotkey,
           type = TYPE.SPELL,
           spellData = spellData
         }
         changed = true
       elseif slot <= 12 then
         settings["1." .. slot] = {
-          hotkey = hotkey or ""
+          hotkey = keepHotkey
         }
         changed = true
       elseif settings["1." .. slot] ~= nil then
@@ -464,9 +588,10 @@ local function applyDefaultActionBar(force)
       end
     end
 
-    if vocId and #spells > 0 then
-      settings._defaultSpellsVocation = vocId
-    end
+    settings._defaultSpellsVocation = vocId
+    settings._defaultSpellsLevel = playerLevel
+  elseif prevDefaultVoc == vocId and prevDefaultLvl ~= playerLevel then
+    settings._defaultSpellsLevel = playerLevel
   end
 
   return changed
@@ -543,10 +668,22 @@ local function refreshDefaultActionBarIfNeeded()
     return
   end
   if applyDefaultActionBar() then
-    unbindActionBar(actionBars[1])
-    setupActionBar(1)
+    for i = 1, 2 do
+      if actionBars[i] then
+        unbindActionBar(actionBars[i])
+        setupActionBar(i)
+      end
+    end
     save()
   end
+end
+
+function onServerVocationSync(data)
+  refreshDefaultActionBarIfNeeded()
+end
+
+local function onLevelChange(player, level, levelPercent, oldLevel, oldLevelPercent)
+  refreshDefaultActionBarIfNeeded()
 end
 
 local function onVocationChange(player, vocation, oldVocation)
@@ -598,6 +735,7 @@ function init()
 
   connect(LocalPlayer, {
     onVocationChange = onVocationChange,
+    onLevelChange = onLevelChange,
     onInventoryChange = scheduleItemCountRefresh
   })
 
@@ -641,6 +779,7 @@ function terminate()
 
   disconnect(LocalPlayer, {
     onVocationChange = onVocationChange,
+    onLevelChange = onLevelChange,
     onInventoryChange = scheduleItemCountRefresh
   })
 
@@ -708,6 +847,7 @@ function offline()
   -- save settings to json
   save()
   settingsFile = ""
+  settings = {}
 
   -- destroy windows
   destroyAssignWindows()
@@ -729,7 +869,7 @@ end
 function online()
   registerConsoleFilter()
   ensureMouseGrabber()
-  settingsFile = modules.client_profiles.getSettingsFilePath("actionbar_v2.json")
+  settingsFile = getActionBarSettingsFile()
   -- load settings
   load()
   applyDefaultActionBar()
@@ -763,7 +903,7 @@ function refresh()
   save()
 
   -- recheck file
-  settingsFile = modules.client_profiles.getSettingsFilePath("actionbar_v2.json")
+  settingsFile = getActionBarSettingsFile()
 
   -- load settings
   load()
@@ -1787,12 +1927,18 @@ function load()
       local status, result = pcall(function()
           return json.decode(g_resources.readFileContents(settingsFile))
       end)
-      if not status then
+      if not status or type(result) ~= "table" then
+          settings = {}
           return g_logger.error(
-                     "Error while reading top bar settings file. To fix this problem you can delete storage.json. Details: " ..
-                         result)
+                     "Error while reading top bar settings file. Details: " ..
+                         tostring(result))
       end
-      settings = result
+      local charName = g_game.getCharacterName and g_game.getCharacterName() or ""
+      if charName ~= "" and result._ownerChar and result._ownerChar ~= charName then
+          settings = {}
+      else
+          settings = result
+      end
   else
       settings = {}
   end

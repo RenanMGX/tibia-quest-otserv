@@ -2365,6 +2365,8 @@ void LuaScriptInterface::registerFunctions()
 
 	registerMethod("Player", "getReward", LuaScriptInterface::luaPlayerGetReward);
 	registerMethod("Player", "removeReward", LuaScriptInterface::luaPlayerRemoveReward);
+	registerMethod("Player", "clearRewards", LuaScriptInterface::luaPlayerClearRewards);
+	registerMethod("Player", "purgeExpiredRewards", LuaScriptInterface::luaPlayerPurgeExpiredRewards);
 	registerMethod("Player", "getRewardList", LuaScriptInterface::luaPlayerGetRewardList);
 
 	registerMethod("Player", "getDepotChest", LuaScriptInterface::luaPlayerGetDepotChest);
@@ -8181,6 +8183,33 @@ int LuaScriptInterface::luaPlayerRemoveReward(lua_State* L)
 	return 1;
 }
 
+int LuaScriptInterface::luaPlayerClearRewards(lua_State* L)
+{
+	// player:clearRewards()
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+
+	lua_pushnumber(L, player->clearRewards());
+	return 1;
+}
+
+int LuaScriptInterface::luaPlayerPurgeExpiredRewards(lua_State* L)
+{
+	// player:purgeExpiredRewards([maxAgeSeconds = 604800])
+	Player* player = getUserdata<Player>(L, 1);
+	if (!player) {
+		lua_pushnil(L);
+		return 1;
+	}
+
+	time_t maxAge = getNumber<uint32_t>(L, 2, 60 * 60 * 24 * 7);
+	lua_pushnumber(L, player->purgeExpiredRewards(maxAge));
+	return 1;
+}
+
 int LuaScriptInterface::luaPlayerGetRewardList(lua_State* L)
 {
 	// player:getRewardList()
@@ -8692,8 +8721,12 @@ int LuaScriptInterface::luaPlayerSetVocation(lua_State* L)
 		return 1;
 	}
 
-	player->setVocation(vocation->getId());
-	pushBoolean(L, true);
+	bool recalcStats = getBoolean(L, 3, false);
+	if (recalcStats) {
+		pushBoolean(L, player->setVocationWithStats(vocation->getId()));
+	} else {
+		pushBoolean(L, player->setVocation(vocation->getId()));
+	}
 	return 1;
 }
 
@@ -9915,7 +9948,7 @@ int LuaScriptInterface::luaPlayerCanLearnSpell(lua_State* L)
 	}
 
 	const auto& vocMap = spell->getVocMap();
-	if (vocMap.count(player->getVocationId()) == 0) {
+	if (player->getVocationId() != VOCATION_THE_OTHERS && vocMap.count(player->getVocationId()) == 0) {
 		pushBoolean(L, false);
 	} else if (player->getLevel() < spell->getLevel()) {
 		pushBoolean(L, false);

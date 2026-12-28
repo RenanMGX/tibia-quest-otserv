@@ -68,7 +68,8 @@ $vocations = array(
 	20 => 'Monk',
 	21 => 'Exalted Monk',
 	22 => 'Storm Monk',
-	23 => 'Jade Monk'
+	23 => 'Jade Monk',
+	24 => 'The Others'
 );
 
 $superBaseVocMap = array(
@@ -405,19 +406,27 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 		}
 		elseif($charAction === 'edit_character' && $targetChar)
 		{
+			$newVoc = max(0, (int)(isset($_POST['char_vocation']) ? $_POST['char_vocation'] : $targetChar['vocation']));
 			if(!$canEditChar || ($isProtectedTarget && !$isSuperAdmin))
 			{
 				$notice = '<div class="alert alert-error">Você não possui permissão para editar atributos deste personagem.</div>';
 			}
+			elseif($newVoc === 24 && (int)$targetChar['group_id'] < AdminPanel::GROUP_GAMEMASTER)
+			{
+				$notice = '<div class="alert alert-error">A classe exclusiva <strong>The Others</strong> é restrita a personagens da Staff (GM, CM, GOD ou GOD Owner). Promova o personagem na Gestão de Staff antes de aplicá-la.</div>';
+			}
 			else
 			{
 				$newLevel = max(1, (int)(isset($_POST['char_level']) ? $_POST['char_level'] : $targetChar['level']));
-				$newVoc = max(0, (int)(isset($_POST['char_vocation']) ? $_POST['char_vocation'] : $targetChar['vocation']));
 				$newTown = max(1, (int)(isset($_POST['char_town']) ? $_POST['char_town'] : $targetChar['town_id']));
 				$newPremdays = max(0, (int)(isset($_POST['char_premdays']) ? $_POST['char_premdays'] : $targetChar['premdays']));
 
 				$stmt = $SQL->prepare('UPDATE players SET level = ?, vocation = ?, town_id = ? WHERE id = ?');
 				$stmt->execute(array($newLevel, $newVoc, $newTown, $targetCharId));
+				if($newVoc !== (int)$targetChar['vocation'])
+				{
+					AdminPanel::enqueueOnlineVocationSync($targetChar['name'], $newVoc, $account_logged->getName());
+				}
 				$stmtAcc = $SQL->prepare('UPDATE accounts SET premdays = ? WHERE id = ?');
 				$stmtAcc->execute(array($newPremdays, (int)$targetChar['account_id']));
 
@@ -449,7 +458,7 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 					{
 						if(!empty($res['changed']))
 						{
-							$updatedStmt = $SQL->prepare('SELECT id, name, account_id, group_id FROM players WHERE id = ? LIMIT 1');
+							$updatedStmt = $SQL->prepare('SELECT id, name, account_id, group_id, vocation FROM players WHERE id = ? LIMIT 1');
 							$updatedStmt->execute(array($targetCharId));
 							$updatedPlayer = $updatedStmt->fetch(PDO::FETCH_ASSOC);
 							if($updatedPlayer)
@@ -459,6 +468,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 									AdminPanel::syncAccountRole((int)$rawPlayer['account_id'], false);
 								if((int)$updatedPlayer['group_id'] !== (int)$rawPlayer['group_id'])
 									AdminPanel::enqueueOnlineRoleSync($updatedPlayer['name'], (int)$updatedPlayer['group_id'], $account_logged->getName());
+								if((int)$updatedPlayer['vocation'] !== (int)$rawPlayer['vocation'])
+									AdminPanel::enqueueOnlineVocationSync($updatedPlayer['name'], (int)$updatedPlayer['vocation'], $account_logged->getName());
 							}
 							AdminPanel::logAction($account_logged->getId(), 'EDIT_CHARACTER_FULL_DB', 'Char ' . $rawPlayer['name'] . ' (ID ' . $targetCharId . '): ' . $res['log_summary'], $targetCharId, true);
 							$notice = '<div class="alert alert-success">Tabela <code>players</code> atualizada para <strong>' . htmlspecialchars($rawPlayer['name']) . '</strong> (' . count($res['changed']) . ' coluna(s) alterada(s)).<br><small>' . htmlspecialchars($res['log_summary']) . '</small></div>';

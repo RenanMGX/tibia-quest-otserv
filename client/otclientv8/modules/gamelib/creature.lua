@@ -174,3 +174,121 @@ function Creature:setOutfitShader(shader)
   outfit.shader = shader
   self:setOutfit(outfit)
 end
+
+local FAMILIAR_NAMES = {
+  ['thundergiant'] = true,
+  ['grovebeast'] = true,
+  ['emberwing'] = true,
+  ['skullfrost'] = true,
+  ['omniphant'] = true,
+  ['moonhunter'] = true
+}
+
+local SummonMetadata = {}
+
+function Creature.registerSummonMetadata(list)
+  if type(list) ~= 'table' then return end
+  for _, entry in ipairs(list) do
+    local cid = tonumber(entry.id)
+    if cid then
+      SummonMetadata[cid] = {
+        masterId = tonumber(entry.masterId) or 0,
+        pet = entry.pet == true,
+        ally = entry.ally == true
+      }
+    end
+  end
+end
+
+function Creature.clearSummonMetadata()
+  SummonMetadata = {}
+end
+
+function Creature:getSummonMeta()
+  return SummonMetadata[self:getId()]
+end
+
+function Creature:isFamiliarName()
+  if not self:isMonster() then
+    return false
+  end
+  local name = self:getName()
+  return name ~= nil and FAMILIAR_NAMES[name:lower()] == true
+end
+
+function Creature:isOwnSummon()
+  if self:getType() == CreatureTypeSummonOwn then
+    return true
+  end
+  local lp = g_game.getLocalPlayer()
+  local meta = SummonMetadata[self:getId()]
+  if lp and meta and meta.masterId == lp:getId() then
+    return true
+  end
+  return false
+end
+
+function Creature:isOwnFamiliar()
+  if not self:isOwnSummon() then
+    return false
+  end
+  local meta = SummonMetadata[self:getId()]
+  if meta and meta.pet then
+    return true
+  end
+  return self:isFamiliarName()
+end
+
+function Creature:isFamiliarOrSummon()
+  local t = self:getType()
+  if t == CreatureTypeSummonOwn or t == CreatureTypeSummonOther then
+    return true
+  end
+  if SummonMetadata[self:getId()] ~= nil then
+    return true
+  end
+  if self:isFamiliarName() then
+    return true
+  end
+  return false
+end
+
+function Creature:isFriendlySummon()
+  if self:isOwnSummon() then
+    return true
+  end
+  local lp = g_game.getLocalPlayer()
+  local meta = SummonMetadata[self:getId()]
+  if meta then
+    if meta.ally then
+      return true
+    end
+    if meta.masterId and meta.masterId > 0 then
+      if lp and meta.masterId == lp:getId() then
+        return true
+      end
+      local master = g_map.getCreatureById(meta.masterId)
+      if master then
+        if master:isLocalPlayer() then
+          return true
+        end
+        if master:getShield() > ShieldWhiteBlue then
+          return true
+        end
+        if (not g_game.isSafeFight or g_game.isSafeFight()) and master:getSkull() == SkullNone then
+          return true
+        end
+      end
+    end
+  end
+  if self:isFamiliarName() then
+    if not g_game.isSafeFight or g_game.isSafeFight() then
+      return true
+    end
+  end
+  return false
+end
+
+function Creature:onDisappear()
+  SummonMetadata[self:getId()] = nil
+end

@@ -748,7 +748,7 @@ local function meetsEquipRequirements(player, item, targetSlot, otherItem, rules
 		end
 		if rule.vocations then
 			local vocId = player:getVocation():getId()
-			if not rule.vocations[vocId] then
+			if vocId ~= 24 and not rule.vocations[vocId] then
 				return false
 			end
 		end

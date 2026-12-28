@@ -304,8 +304,9 @@ local function renderEventShop(listScroll, data)
     end
 
     local titleLabel = row:getChildById('titleLabel')
-    titleLabel:setText(string.format('%dx %s (%d Tokens)',
-      tonumber(it.count) or 1, tostring(it.name or 'Item'), tonumber(it.cost) or 0))
+    local costVal = tonumber(it.cost) or 0
+    titleLabel:setText(string.format('%dx %s (%d Token%s)',
+      tonumber(it.count) or 1, tostring(it.name or 'Item'), costVal, costVal == 1 and '' or 's'))
     titleLabel:setColor(it.canAfford and '#fbbf24' or '#94a3b8')
     row:getChildById('descLabel'):setText(tostring(it.desc or ''))
 

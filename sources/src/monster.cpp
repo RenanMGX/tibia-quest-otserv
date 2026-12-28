@@ -20,6 +20,7 @@
 #include "otpch.h"
 
 #include "monster.h"
+#include "combat.h"
 #include "configmanager.h"
 #include "game.h"
 #include "spells.h"
@@ -445,10 +446,25 @@ bool Monster::isFriend(const Creature* creature) const
 
 bool Monster::isOpponent(const Creature* creature) const
 {
-	if (isSummon() && getMaster()->getPlayer()) {
-		if (creature != getMaster()) {
-			return true;
+	if (isSummon() && getMaster() && getMaster()->getPlayer()) {
+		if (creature == this || creature == getMaster() || creature->getNpc() || isFriend(creature)) {
+			return false;
 		}
+
+		const Player* masterPlayer = getMaster()->getPlayer();
+		if (const Player* targetPlayer = creature->getPlayer()) {
+			if (masterPlayer->isPartner(targetPlayer) ||
+					(masterPlayer->hasSecureMode() && !Combat::isInPvpZone(getMaster(), creature) && masterPlayer->getSkullClient(targetPlayer) == SKULL_NONE)) {
+				return false;
+			}
+		} else if (creature->isSummon() && creature->getMaster() && creature->getMaster()->getPlayer()) {
+			const Player* targetMaster = creature->getMaster()->getPlayer();
+			if (targetMaster == masterPlayer || masterPlayer->isPartner(targetMaster) ||
+					(masterPlayer->hasSecureMode() && !Combat::isInPvpZone(getMaster(), creature) && masterPlayer->getSkullClient(targetMaster) == SKULL_NONE)) {
+				return false;
+			}
+		}
+		return true;
 	} else {
 		if ((creature->getPlayer() && !creature->getPlayer()->hasFlag(PlayerFlag_IgnoredByMonsters)) ||
 				(creature->getMaster() && creature->getMaster()->getPlayer())) {

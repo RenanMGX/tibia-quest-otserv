@@ -40,6 +40,33 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-familiares-economia-hotbar-client-v146',
+			'date' => '2026-12-28',
+			'category' => 'balanceamento',
+			'featured_home' => true,
+			'title' => 'Reformulação de Loterias, Daily & Tokens, Reward Chest Infinito (7d), Familiares Aliados, !hotbar & Client v1.4.7',
+			'summary' => 'Grande pacote de qualidade de vida, economia equilibrada e identidade visual oficial nos Clients: Reward Chest sem limite de bolsas com expiração automática de 7 dias, familiares tratados como aliados reais com comando !dismiss, !hotbar isolada por personagem com poções automáticas, Loterias/Daily/Loja de Tokens reformuladas e substituição completa dos ícones do Monk e animações das Super Classes.',
+			'sprites' => array(
+				array('id' => 36063, 'label' => 'Sovereign Elixir (Loja de Tokens / Bosses)'),
+				array('id' => 32387, 'label' => 'Armas de Treino Duráveis (Token Shop)'),
+				array('id' => 26029, 'label' => 'Ultimate Mana Potion'),
+				array('id' => 37049, 'label' => 'Bag You Desire'),
+			),
+			'highlights' => array(
+				'Reward Chest Infinito & Expiração de 7 Dias: agora é possível acumular quantas bolsas de recompensa desejar no Reward Chest sem bloqueio de slots; bolsas não resgatadas expiram automaticamente após 7 dias para manter o baú limpo e ágil.',
+				'Familiares Aliados + Comando !dismiss / !familiar: familiares de todas as vocações agora são reconhecidos como aliados reais (nunca selecionados pelo Battle, alvo ou GameBot em caçadas) e podem ser dispensados a qualquer momento com !dismiss, !familiar ou clique direito ("Dispensar Familiar").',
+				'!hotbar Revisada & Isolada por Personagem: cada personagem agora salva sua própria hotbar separadamente (sem vazar entre personagens/contas), com revisão de todas as classes (incluindo Monk e Super Classes) e preenchimento automático das poções corretas por level e vocação.',
+				'Economia & Recompensas Calibradas: Daily Reward de 7 dias, Caixa Misteriosa, Loteria Online (escalando com a população online) e Loja de Tokens ampliada para 40 itens — com consumíveis, armas de treino, utilidades e equipamentos raros balanceados sem inflacionar sets endgame.',
+				'Visual Autêntico nos Clients (Desktop v1.4.7 + WebClient): todos os 25 ícones oficiais de magias do Monk integrados junto de ícones RPG e animações de combate e mísseis revisados para as Super Classes (mantendo as auras originais), sincronizados via Auto-Updater (v1.4.7) e WebClient.',
+			),
+			'links' => array(
+				array('label' => 'Guia Daily Reward', 'href' => '?subtopic=dailyreward'),
+				array('label' => 'Loterias & Eventos', 'href' => '?subtopic=worldevents'),
+				array('label' => 'Loja de Tokens', 'href' => '?subtopic=eventshop'),
+				array('label' => 'Download Client v1.4.7', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
 			'id' => '2026-12-28-radiant-dreamcourts-endgame-v142',
 			'date' => '2026-12-28',
 			'category' => 'expansao',

@@ -848,6 +848,8 @@ class LuaScriptInterface
 
 		static int luaPlayerGetReward(lua_State* L);
 		static int luaPlayerRemoveReward(lua_State* L);
+		static int luaPlayerClearRewards(lua_State* L);
+		static int luaPlayerPurgeExpiredRewards(lua_State* L);
 		static int luaPlayerGetRewardList(lua_State* L);
 
 		static int luaPlayerGetDepotChest(lua_State* L);
