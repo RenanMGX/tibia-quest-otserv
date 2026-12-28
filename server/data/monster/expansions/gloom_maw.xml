@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Gloom Maw" nameDescription="a gloom maw" race="venom" experience="7550" speed="380" manacost="0">
+	<health now="8700" max="8700" />
+	<look type="590" corpse="22567" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-100" max="-450" />
+		<attack name="earth" interval="2000" chance="20" range="5" target="1" min="-380" max="-450">
+			<attribute key="shootEffect" value="earth" />
+			<attribute key="areaEffect" value="greenspark" />
+		</attack>
+		<attack name="lifedrain" interval="2000" chance="18" range="1" target="1" min="-450" max="-490">
+			<attribute key="areaEffect" value="redshimmer" />
+		</attack>
+		<attack name="manadrain" interval="2000" chance="12" range="5" radius="2" target="1" min="-120" max="-130">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="purplenote" />
+		</attack>
+	</attacks>
+	<defenses armor="68" defense="88">
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="-10" />
+		<element earthPercent="-10" />
+		<element firePercent="-5" />
+		<element icePercent="0" />
+		<element holyPercent="-5" />
+		<element deathPercent="25" />
+	</elements>
+	<immunities>
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Coo?" />
+		<voice sentence="Sniff, sniff." />
+		<voice sentence="Chipper!" />
+	</voices>
+	<loot>
+		<item id="2148" countmax="100" chance="60590" /> <!-- gold coin -->
+		<item id="2152" countmax="25" chance="40590" /> <!-- platinum coin -->
+		<item id="2144" chance="3030" /> <!-- black pearl -->
+		<item id="2156" chance="1500" /> <!-- red gem -->
+		<item id="2529" chance="1400" /> <!-- black shield -->
+		<item id="5894" countmax="3" chance="1560" /> <!-- bat wing -->
+		<item id="2197" chance="1540" /> <!-- stone skin amulet -->
+		<item id="10016" chance="1000" /> <!-- batwing hat -->
+		<item id="40245" chance="200" /> <!-- Norcferatu Fleshguards -->
+		<item id="40217" chance="200" /> <!-- Norcferatu Goretrampers -->
+	</loot>
+</monster>

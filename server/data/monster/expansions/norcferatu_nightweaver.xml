@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Norcferatu Nightweaver" nameDescription="a norcferatu nightweaver" race="undead" experience="4900" speed="260" manacost="0">
+	<health now="6100" max="6100" />
+	<look type="1259" corpse="40407" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-100" max="-400" />
+		<attack name="death" interval="2000" chance="17" range="7" radius="3" target="1" min="-370" max="-410">
+			<attribute key="shootEffect" value="death" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="physical" interval="2000" chance="15" range="1" target="1" min="-320" max="-350" />
+		<attack name="death" interval="2000" chance="13" range="5" radius="5" min="-150" max="-450" />
+	</attacks>
+	<defenses armor="60" defense="88">
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="10" />
+		<element earthPercent="-5" />
+		<element firePercent="0" />
+		<element icePercent="-10" />
+		<element holyPercent="5" />
+		<element deathPercent="-25" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Darkness shall engulf you!" />
+		<voice sentence="See the shadows lurking!" />
+		<voice sentence="Fear the night!" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="25" chance="60000" /> <!-- platinum coin -->
+		<item id="7589" countmax="3" chance="2800" /> <!-- strong mana potion -->
+		<item id="7890" chance="2000" /> <!-- magma amulet -->
+		<item id="29038" countmax="2" chance="1800" /> <!-- rainbow quartz -->
+		<item id="6300" chance="1400" /> <!-- death ring -->
+		<item id="18390" chance="1200" /> <!-- wand of defiance -->
+		<item id="40186" chance="220" /> <!-- Norcferatu Bonecloak -->
+		<item id="40280" chance="220" /> <!-- Norcferatu Bonehood -->
+	</loot>
+</monster>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Ambassador Manop" script="Ambassador Manop.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1258" head="40" body="9" legs="63" feet="0" addons="1" />
+	<parameters>
+		<parameter key="message_greet" value="Harmony guide your steps, adventurer. Visit Blue Valley to honour the ancient Merudri Shrines." />
+	</parameters>
+</npc>

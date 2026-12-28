@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Court Warlock" nameDescription="a court warlock" race="blood" experience="147000" speed="340" manacost="0" script="boss.lua">
+	<health now="120000" max="120000" />
+	<look type="130" corpse="6080" />
+	<targetchange interval="3500" chance="18" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="85" />
+		<flag runonhealth="500" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-700" />
+		<attack name="fire" interval="2000" chance="28" range="7" target="1" min="-700" max="-1300">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="fireattack" />
+		</attack>
+		<attack name="energy" interval="2500" chance="25" range="7" target="1" min="-650" max="-1200">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+		<attack name="death" interval="3000" chance="22" radius="5" min="-600" max="-1100">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="fire" interval="2800" chance="18" length="7" spread="2" min="-800" max="-1400">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="energy" interval="3500" chance="15" radius="4" min="-700" max="-1250">
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="80" defense="75">
+		<defense name="healing" interval="3000" chance="18" min="1000" max="1800">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="I welcome you, towitness the spectacular destruction of the outside menace that cost so many of your dear bretheren&#x27;s lives!" />
+		<voice sentence="You&#x27;re just flies in my bed-chamber." />
+		<voice sentence="Oh? Maybe it shold get a little more COSY IN HERE!" yell="1" />
+		<voice sentence="Enough of this! Stop gawking and GET OVER THERE TO FINIFH IT!" yell="1" />
+		<voice sentence="DO I REALLY HAVE TO DO EVERYTHING... EEEVERYTHIIING MYSELF!" yell="1" />
+		<voice sentence="Your medding with my affairs was a grave mistake!" />
+		<voice sentence="NO, not like this, not without... NOOO!!!" yell="1" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="100" chance="100000" /> <!-- platinum coin -->
+		<item id="2160" countmax="2" chance="100000" /> <!-- crystal coin -->
+		<item id="2156" countmax="3" chance="56250" /> <!-- red gem -->
+		<item id="8472" countmax="30" chance="50000" /> <!-- great spirit potion -->
+		<item id="2154" countmax="4" chance="43750" /> <!-- yellow gem -->
+		<item id="2158" countmax="2" chance="43750" /> <!-- blue gem -->
+		<item id="26029" countmax="39" chance="37500" /> <!-- ultimate mana potion -->
+		<item id="7590" countmax="30" chance="37500" /> <!-- great mana potion -->
+		<item id="26031" countmax="8" chance="37500" /> <!-- supreme health potion -->
+		<item id="7589" countmax="25" chance="31250" /> <!-- strong mana potion -->
+		<item id="8473" countmax="16" chance="31250" /> <!-- ultimate health potion -->
+		<item id="29004" chance="31250" /> <!-- wooden spellbook -->
+		<item id="6300" chance="31250" /> <!-- death ring -->
+		<item id="2178" chance="25000" /> <!-- mind stone -->
+		<item id="2436" chance="18750" /> <!-- skull staff -->
+		<item id="7899" chance="18750" /> <!-- magma coat -->
+		<item id="36446" chance="18750" /> <!-- giant sapphire -->
+		<item id="18390" chance="18750" /> <!-- wand of defiance -->
+		<item id="26030" countmax="11" chance="12500" /> <!-- ultimate spirit potion -->
+		<item id="36444" chance="12500" /> <!-- giant ruby -->
+		<item id="7898" chance="12500" /> <!-- lightning robe -->
+		<item id="2164" chance="12500" /> <!-- might ring -->
+		<item id="7884" chance="12500" /> <!-- terra mantle -->
+		<item id="7897" chance="6250" /> <!-- glacier robe -->
+		<item id="7903" chance="6250" /> <!-- terra hood -->
+		<item id="7901" chance="6250" /> <!-- lightning headband -->
+		<item id="36209" chance="5000" /> <!-- giant amethyst -->
+		<item id="36445" chance="5000" /> <!-- giant emerald -->
+		<item id="37335" chance="5000" /> <!-- item 37335 -->
+		<item id="7900" chance="5000" /> <!-- magma monocle -->
+		<item id="7902" chance="5000" /> <!-- glacier mask -->
+		<item id="40222" chance="3000" /> <!-- Stag Shinguards -->
+		<item id="40220" chance="3000" /> <!-- Stag Boots -->
+		<item id="40221" chance="3000" /> <!-- Stag Footwraps -->
+		<item id="40377" chance="3000" /> <!-- Stag Scrolls -->
+		<item id="40378" chance="3000" /> <!-- Stag Spellbook -->
+		<item id="40370" chance="3000" /> <!-- Stag Shield -->
+		<item id="40287" chance="3000" /> <!-- Stag Helmet -->
+		<item id="40249" chance="3000" /> <!-- Stag Legs -->
+		<item id="40193" chance="3000" /> <!-- Stag Plate -->
+		<item id="40194" chance="3000" /> <!-- Stag Robe -->
+	</loot>
+</monster>

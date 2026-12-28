@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Walking Dread" nameDescription="a walking dread" race="undead" experience="18000" speed="450" manacost="0">
+	<health now="25000" max="25000" />
+	<look type="1296" corpse="40408" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="1" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="0" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-300" max="-800" />
+		<attack name="death" interval="2000" chance="20" radius="3" min="-750" max="-1200">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="death" interval="2000" chance="20" radius="5" min="-750" max="-1200">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="energy" interval="2000" chance="15" radius="6" min="-400" max="-900">
+			<attribute key="areaEffect" value="bluebubble" />
+		</attack>
+	</attacks>
+	<defenses armor="120" defense="120">
+	</defenses>
+	<elements>
+		<element physicalPercent="-9" />
+		<element energyPercent="-9" />
+		<element earthPercent="8" />
+		<element firePercent="12" />
+		<element icePercent="-12" />
+		<element holyPercent="0" />
+		<element deathPercent="-3" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Haaarrgh!" />
+		<voice sentence="Uuuhmmm!" />
+	</voices>
+	<loot>
+		<item id="2160" chance="38990" /> <!-- crystal coin -->
+		<item id="18419" countmax="4" chance="6150" /> <!-- cyan crystal fragment -->
+		<item id="2146" countmax="15" chance="5100" /> <!-- small sapphire -->
+		<item id="18413" countmax="4" chance="4370" /> <!-- blue crystal shard -->
+		<item id="2158" countmax="4" chance="1020" /> <!-- blue gem -->
+		<item id="7383" chance="370" /> <!-- relic sword -->
+		<item id="7414" chance="270" /> <!-- abyss hammer -->
+		<item id="7421" chance="200" /> <!-- onyx flail -->
+	</loot>
+</monster>

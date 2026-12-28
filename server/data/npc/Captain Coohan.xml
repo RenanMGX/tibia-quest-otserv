@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Captain Coohan" script="Captain Coohan.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1293" head="57" body="121" legs="132" feet="0" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="Ahoy, landlubber! My raft Trekkie weathered every storm off Krailos and Rascacoon." />
+	</parameters>
+</npc>

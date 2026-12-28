@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Wayland Smythers" script="Wayland Smythers.lua" walkinterval="0" floorchange="0">
+	<health now="100" max="100" />
+	<look type="133" head="37" body="0" legs="76" feet="105" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="Ah, a visitor. I am Wayland Smythers, in service of science. Ask about {danger}, {forge}, or {outfit} if you seek the Illuminated Warrior." />
+		<parameter key="message_farewell" value="Farewell, and do be careful." />
+	</parameters>
+</npc>

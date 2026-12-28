@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Burning Gladiator" nameDescription="a burning gladiator" race="blood" experience="7350" speed="290" manacost="0">
+	<health now="10000" max="10000" />
+	<look type="541" corpse="36479" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="70" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-550" />
+		<attack name="fire" interval="2000" chance="17" radius="2" min="-300" max="-500">
+			<attribute key="areaEffect" value="fireattack" />
+		</attack>
+		<attack name="energy" interval="2000" chance="10" length="3" min="-300" max="-500">
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+	</attacks>
+	<defenses armor="89" defense="40">
+	</defenses>
+	<elements>
+		<element physicalPercent="20" />
+		<element energyPercent="20" />
+		<element earthPercent="0" />
+		<element firePercent="30" />
+		<element icePercent="-20" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Burn, infidel!" />
+		<voice sentence="Only the Wild Sun shall shine down on this world!" />
+		<voice sentence="Praised be Fafnar, the Smiter!" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="3" chance="100000" /> <!-- platinum coin -->
+		<item id="36266" chance="5600" /> <!-- item 36266 -->
+		<item id="36268" chance="5600" /> <!-- item 36268 -->
+		<item id="36269" chance="5600" /> <!-- item 36269 -->
+		<item id="2201" chance="4700" /> <!-- dragon necklace -->
+		<item id="7889" chance="4100" /> <!-- lightning pendant -->
+		<item id="7890" chance="3700" /> <!-- magma amulet -->
+		<item id="2161" chance="3000" /> <!-- strange talisman -->
+		<item id="7891" chance="2700" /> <!-- magma boots -->
+		<item id="36164" chance="2400" /> <!-- burning wall -->
+		<item id="2198" chance="2100" /> <!-- elven amulet -->
+		<item id="7895" chance="2000" /> <!-- lightning legs -->
+		<item id="7901" chance="1700" /> <!-- lightning headband -->
+		<item id="7893" chance="1400" /> <!-- lightning boots -->
+		<item id="11355" chance="850" /> <!-- spellweaver's robe -->
+		<item id="36202" chance="570" /> <!-- item 36202 -->
+	</loot>
+</monster>

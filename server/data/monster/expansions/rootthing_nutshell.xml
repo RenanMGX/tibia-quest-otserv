@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Rootthing Nutshell" nameDescription="a rootthing nutshell" race="venom" experience="9200" speed="380" manacost="0">
+	<health now="13500" max="13500" />
+	<look type="1266" corpse="40394" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-150" max="-670" />
+		<attack name="physical" interval="2000" chance="17" range="6" target="1" min="-400" max="-700" />
+	</attacks>
+	<defenses armor="85" defense="85">
+	</defenses>
+	<elements>
+		<element physicalPercent="25" />
+		<element energyPercent="15" />
+		<element earthPercent="100" />
+		<element firePercent="-15" />
+		<element icePercent="-5" />
+		<element holyPercent="5" />
+		<element deathPercent="-10" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="&lt;CREEAK&gt;" yell="1" />
+		<voice sentence="&lt;KNARRR&gt;" yell="1" />
+		<voice sentence="&lt;KNOORRR&gt;" yell="1" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="41" chance="88000" /> <!-- platinum coin -->
+		<item id="2149" chance="3030" /> <!-- small emerald -->
+		<item id="2438" chance="830" /> <!-- epee -->
+		<item id="2155" chance="730" /> <!-- green gem -->
+		<item id="8880" chance="550" /> <!-- swamplair armor -->
+		<item id="6553" chance="90" /> <!-- ruthless axe -->
+		<item id="40290" chance="30" /> <!-- Terra Helmet -->
+		<item id="40116" chance="180" /> <!-- Amber Greataxe -->
+		<item id="40093" chance="180" /> <!-- Amber Sabre -->
+		<item id="40133" chance="180" /> <!-- Amber Rod -->
+	</loot>
+</monster>

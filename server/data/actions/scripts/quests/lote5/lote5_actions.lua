@@ -165,7 +165,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 		item:remove(1)
 		local pos = player:getPosition()
-		local inSky = (pos.x >= 33932 and pos.x <= 34065 and pos.y >= 32535 and pos.y <= 32734 and pos.z >= 1 and pos.z <= 6)
+		local inSky = (pos.x >= 33925 and pos.x <= 34065 and pos.y >= 32535 and pos.y <= 32734 and pos.z >= 1 and pos.z <= 6)
 		if inSky or math.random(100) <= 65 then
 			player:addMount(140)
 			pos:sendMagicEffect(CONST_ME_HOLYDAMAGE)
@@ -180,7 +180,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	-- Gilded Bell (40431) -> Rings inside Radiant Skyhold / Ascendancy to summon Devoted ambush
 	if iid == 40431 then
 		local pos = player:getPosition()
-		local inRadiant = (pos.x >= 33932 and pos.x <= 34065 and pos.y >= 32535 and pos.y <= 32734 and pos.z >= 1 and pos.z <= 6)
+		local inRadiant = (pos.x >= 33925 and pos.x <= 34065 and pos.y >= 32535 and pos.y <= 32734 and pos.z >= 1 and pos.z <= 6)
 		if not inRadiant then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Gilded Bell only echoes within Radiant Skyhold or Radiant Ascendancy.")
 			return true

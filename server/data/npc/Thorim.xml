@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Thorim" script="Thorim.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="143" head="97" body="95" legs="58" feet="38" addons="1" />
+	<voices>
+		<voice text="This place is rotten." interval2="15" margin="1" yell="no" />
+	</voices>
+	<parameters>
+		<parameter key="message_greet" value="Go bother someone else. I have no patience for spies." />
+		<parameter key="message_farewell" value="Go bother someone else. I have no patience for spies." />
+	</parameters>
+</npc>

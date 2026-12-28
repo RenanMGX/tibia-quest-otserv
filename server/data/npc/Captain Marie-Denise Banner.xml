@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Captain Marie-Denise Banner" script="Captain Marie-Denise Banner.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="142" head="95" body="95" legs="114" feet="0" addons="2" />
+	<parameters>
+		<parameter key="message_greet" value="The Order of the Stag holds the tower of Isle of Ada. Fight bravely alongside Eldoran." />
+	</parameters>
+</npc>

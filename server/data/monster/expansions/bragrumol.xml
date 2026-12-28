@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Bragrumol" nameDescription="Bragrumol" race="fire" experience="18000" speed="220" manacost="0" script="boss.lua">
+	<health now="38000" max="38000" />
+	<look type="856" corpse="13973" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-600" />
+		<attack name="death" interval="2000" chance="18" range="5" min="-300" max="-600">
+			<attribute key="shootEffect" value="suddendeath" />
+		</attack>
+		<attack name="death" interval="2000" chance="22" range="5" radius="4" min="-300" max="-600">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="fire" interval="2000" chance="20" range="5" radius="4" target="1" min="-300" max="-600">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="death" interval="2000" chance="12" range="5" length="5" spread="3" target="1" min="-300" max="-600">
+			<attribute key="areaEffect" value="yellowenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="84" defense="84">
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="0" />
+		<element firePercent="30" />
+		<element icePercent="-10" />
+		<element holyPercent="0" />
+		<element deathPercent="50" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="8" chance="100000" /> <!-- platinum coin -->
+		<item id="7840" countmax="15" chance="60000" /> <!-- flaming arrow -->
+		<item id="2156" countmax="15" chance="45000" /> <!-- red gem -->
+		<item id="36390" chance="520" /> <!-- lion axe -->
+		<item id="36202" chance="16500" /> <!-- item 36202 -->
+		<item id="40226" chance="110" /> <!-- Winged Boots -->
+		<item id="7899" chance="48000" /> <!-- magma coat -->
+		<item id="2197" chance="54000" /> <!-- stone skin amulet -->
+	</loot>
+</monster>

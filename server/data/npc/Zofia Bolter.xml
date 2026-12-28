@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Zofia Bolter" script="Zofia Bolter.lua" walkinterval="2000" floorchange="0">
+	<health now="100" max="100" />
+	<look type="140" head="50" body="61" legs="50" feet="76" addons="3" />
+	<parameters>
+		<parameter key="message_greet" value="Hello there, |PLAYERNAME|. Another one off the boat, I see." />
+		<parameter key="message_farewell" value="Keep your head down." />
+	</parameters>
+</npc>

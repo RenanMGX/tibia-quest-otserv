@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Rootthing Bug Tracker" nameDescription="a rootthing bug tracker" race="venom" experience="9650" speed="390" manacost="0">
+	<health now="12500" max="12500" />
+	<look type="1266" corpse="40394" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="4" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-300" />
+		<attack name="physical" interval="2000" chance="20" radius="4" target="1" min="-530" max="-720">
+			<attribute key="areaEffect" value="explosion" />
+		</attack>
+		<attack name="earth" interval="2000" chance="20" range="6" radius="2" target="1" min="-460" max="-740">
+			<attribute key="shootEffect" value="poison" />
+			<attribute key="areaEffect" value="poison" />
+		</attack>
+	</attacks>
+	<defenses armor="92" defense="92">
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="25" />
+		<element earthPercent="100" />
+		<element firePercent="-15" />
+		<element icePercent="-5" />
+		<element holyPercent="0" />
+		<element deathPercent="-5" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Ktsktskts!" />
+		<voice sentence="BRRRRN!!!" yell="1" />
+		<voice sentence="FRRRRR!!!" yell="1" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="44" chance="74620" /> <!-- platinum coin -->
+		<item id="2149" chance="6180" /> <!-- small emerald -->
+		<item id="8912" chance="3170" /> <!-- springsprout rod -->
+		<item id="2664" chance="1170" /> <!-- wood cape -->
+		<item id="2155" chance="1170" /> <!-- green gem -->
+		<item id="2470" chance="170" /> <!-- golden legs -->
+		<item id="8855" chance="170" /> <!-- composite hornbow -->
+		<item id="40070" chance="180" /> <!-- Amber Bow -->
+		<item id="40142" chance="180" /> <!-- Amber Wand -->
+	</loot>
+</monster>
