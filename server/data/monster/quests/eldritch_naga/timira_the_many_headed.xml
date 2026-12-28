@@ -88,5 +88,7 @@
 		<item id="38319" chance="200" /> <!-- naga wand -->
 		<item id="38320" chance="200" /> <!-- naga rod -->
 		<item id="38316" chance="200" /> <!-- naga crossbow -->
+		<item id="40343" chance="200" /> <!-- naga katar -->
+		<item id="40184" chance="200" /> <!-- naga tanko -->
 	</loot>
 </monster>

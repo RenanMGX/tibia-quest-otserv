@@ -1,8 +1,8 @@
 local config = {
 	-- strong health potion
-	[7588] = {health = {min = 250, max = 350}, vocations = {3, 4}, text = 'paladins and knights', level = 50, emptyId = 7634},
+	[7588] = {health = {min = 250, max = 350}, vocations = {3, 4, 15, 16, 17, 18, 20, 22, 23}, text = 'paladins, knights and monks', level = 50, emptyId = 7634},
 	-- strong mana potion
-	[7589] = {mana = {min = 135, max = 210}, vocations = {1, 2, 3, 4}, text = 'sorcerers, druids, paladins and knights', level = 50, emptyId = 7634},
+	[7589] = {mana = {min = 135, max = 210}, vocations = {1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23}, text = 'sorcerers, druids, paladins, knights and monks', level = 50, emptyId = 7634},
 	-- great mana potion
 	[7590] = {mana = {min = 150, max = 240}, vocations = {1, 2}, text = 'sorcerers and druids', level = 80, emptyId = 7635},
 	-- great health potion
@@ -12,7 +12,7 @@ local config = {
 	-- mana potion
 	[7620] = {mana = {min = 75, max = 135}, emptyId = 7636},
 	-- great spirit potion
-	[8472] = {health = {min = 250, max = 350}, mana = {min = 100, max = 200}, vocations = {3}, text = 'paladins', level = 80, emptyId = 7635},
+	[8472] = {health = {min = 250, max = 350}, mana = {min = 100, max = 200}, vocations = {3, 15, 16, 20, 22, 23}, text = 'paladins and monks', level = 80, emptyId = 7635},
 	-- ultimate health potion
 	[8473] = {health = {min = 650, max = 780}, vocations = {4}, text = 'knights', level = 130, emptyId = 7635},
 
@@ -25,7 +25,7 @@ local config = {
 	[26031] = {health = {min = 850, max = 1050}, vocations = {4}, text = 'knights', level = 200, emptyId = 7635},
 
 	-- Ultimate Spirit Potion 26030
-	[26030] = {health = {min = 400, max = 550}, mana = {min = 140, max = 250}, vocations = {3}, text = 'paladins', level = 130, emptyId = 7635},
+	[26030] = {health = {min = 400, max = 550}, mana = {min = 140, max = 250}, vocations = {3, 15, 16, 20, 22, 23}, text = 'paladins and monks', level = 130, emptyId = 7635},
 
 	-- POÇÕES EXCLUSIVAS DE SUPER PROMOÇÃO (LVL 400+)
 	-- Ascended Crimson Elixir 36060 (Super Knights)
@@ -51,8 +51,8 @@ local config = {
 	[36062] = {
 		health = {min = 620, max = 780},
 		mana = {min = 260, max = 360},
-		superVocations = {15, 16},
-		text = 'Super Paladins',
+		superVocations = {15, 16, 22, 23},
+		text = 'Super Paladins e Super Monks',
 		level = 400,
 		effect = CONST_ME_MAGIC_GREEN,
 		emptyId = 7635
@@ -61,7 +61,7 @@ local config = {
 	[36063] = {
 		health = {min = 1050, max = 1300},
 		mana = {min = 550, max = 700},
-		superVocations = {11, 12, 13, 14, 15, 16, 17, 18, 19},
+		superVocations = {11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23},
 		text = 'classes com Super Promoção',
 		level = 450,
 		cdStorage = 650020,

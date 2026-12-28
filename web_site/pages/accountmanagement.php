@@ -835,6 +835,12 @@ setTimeout(updateNewCharOptions, 0);
 						'image' => 'knight.png',
 						'role' => 'Combate corpo a corpo',
 						'description' => 'A linha de frente do reino: resiste a grandes golpes, empunha armas pesadas e protege seus aliados em combates desafiadores.'
+					),
+					20 => array(
+						'name' => 'Monge',
+						'image' => 'monk.png',
+						'role' => 'Artes marciais, chi e harmonia',
+						'description' => 'Mestre do combate desarmado e das armas de punho. Canaliza Harmonia e Serenidade em combos rápidos, curas espirituais e posturas sagradas.'
 					)
 				);
 				$townDescriptions = array(
@@ -921,7 +927,8 @@ setTimeout(updateNewCharOptions, 0);
 					1 => array('name'=>'Feiticeiro','image'=>'sorcerer.png','role'=>'Dano magico e controle','description'=>'Canaliza mana em ataques elementais devastadores, runas e feitiços de area. Cresce com grande poder ofensivo e alcance, mas exige posicionamento cuidadoso, controle de mana e protecao contra inimigos corpo a corpo. Ideal para jogadores que gostam de preparar o combate e finalizar alvos rapidamente.'),
 					2 => array('name'=>'Druida','image'=>'druid.png','role'=>'Cura, suporte e natureza','description'=>'Combina magias de gelo, terra, cura e suporte para manter o grupo vivo e controlar inimigos. Tem boa capacidade de aventura solo e se torna especialmente valioso em caçadas coletivas. E a escolha de quem aprecia versatilidade, assistencia aos aliados e dominio dos elementos.'),
 					3 => array('name'=>'Paladino','image'=>'paladin.png','role'=>'Ataque a distancia e agilidade','description'=>'Especialista em arcos, bestas, municao e magias de apoio. Combina dano constante a distancia, boa velocidade de progressao e uso eficiente de itens de cura. Recomendada para quem prefere manter distancia, administrar alvos com precisao e manter liberdade de movimentacao.'),
-					4 => array('name'=>'Cavaleiro','image'=>'knight.png','role'=>'Defesa e combate corpo a corpo','description'=>'A vocacao mais resistente, especialista em armas, escudos e posicionamento na linha de frente. Absorve ataques, abre caminho para o grupo e enfrenta inimigos maiores usando vida, defesa e capacidade fisica. Ideal para quem gosta de proteger aliados e assumir o combate direto.')
+					4 => array('name'=>'Cavaleiro','image'=>'knight.png','role'=>'Defesa e combate corpo a corpo','description'=>'A vocacao mais resistente, especialista em armas, escudos e posicionamento na linha de frente. Absorve ataques, abre caminho para o grupo e enfrenta inimigos maiores usando vida, defesa e capacidade fisica. Ideal para quem gosta de proteger aliados e assumir o combate direto.'),
+					20 => array('name'=>'Monge','image'=>'monk.png','role'=>'Artes marciais, chi e harmonia','description'=>'Discipulo do Caminho Triplice que une punhos, cajados marciais e energia espiritual. Acumula cargas de Harmonia com golpes velozes para liberar tecnicas devastadoras, despertar Serenidade, alternar Virtudes sagradas e sustentar aliados em combate.')
 				);
 				$townDescriptions = array(
 					1 => 'Venore e uma cidade mercantil erguida sobre o pantano, conhecida por seus mercados, navios e oportunidades. O inicio combina facil acesso ao comercio com perigos naturais ao redor, sendo indicado para aventureiros atraidos por riqueza, rotas e exploracao.',
@@ -942,7 +949,7 @@ setTimeout(updateNewCharOptions, 0);
 				.cc-progress{display:flex;align-items:center;justify-content:center;margin:2px 0 18px}.cc-progress-dot{width:28px;height:28px;border:1px solid #a48a61;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin:0 14px;color:#806849;background:#eadbb8;font-size:12px;font-weight:bold;box-shadow:inset 0 0 0 3px #f8f0d8}.cc-progress-dot.active{border-color:#71502d;background:#b78b4a;color:#fffdf3;box-shadow:0 0 0 3px #d4b36f,inset 0 0 0 3px #72512e}.cc-progress-dot.complete{border-color:#6d7d4e;background:#879762;color:#fff}
 				.cc-progress-line{width:42px;height:2px;background:#b6a178}.cc-step{position:relative;min-height:310px}.cc-step-heading{text-align:center;margin:0 0 6px;color:#4b3520;font-family:Georgia,\"Times New Roman\",serif;font-size:25px}.cc-step-copy{text-align:center;margin:0 auto 18px;max-width:520px;color:#746246;font-size:13px}
 				.cc-name-panel{max-width:560px;margin:45px auto 30px;padding:24px;border:1px solid #b09566;border-radius:6px;background:rgba(255,252,238,.62);box-shadow:inset 0 0 22px rgba(145,111,61,.10)}.cc-name-label{display:block;margin-bottom:8px;text-align:center;color:#5a462c;font-size:14px;font-weight:bold}.cc-name-input{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #9f8257;border-radius:4px;background:#fffdf5;color:#3f3020;font-family:Georgia,\"Times New Roman\",serif;font-size:18px;text-align:center;box-shadow:inset 0 2px 5px rgba(87,64,35,.10)}.cc-name-input:focus{outline:none;border-color:#76572f;box-shadow:0 0 0 3px rgba(180,139,75,.22)}
-				.cc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cc-grid-town{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-grid-vocation{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-card{position:relative;display:block;border:1px solid #9d7c50;border-radius:7px;background:linear-gradient(145deg,#fffdf2,#e7d1a4);box-shadow:0 5px 12px rgba(74,48,24,.12),inset 0 0 0 3px rgba(255,255,255,.48);cursor:pointer;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.cc-card:hover{transform:translateY(-3px);border-color:#6d4d29;box-shadow:0 9px 18px rgba(74,48,24,.20),0 0 0 2px rgba(197,157,92,.22),inset 0 0 0 3px rgba(255,255,255,.55)}.cc-card:has(input:checked){border-color:#73502e;box-shadow:0 8px 18px rgba(74,48,24,.20),0 0 0 3px #b98c4d,inset 0 0 0 3px #fffaf0}.cc-card input{position:absolute;opacity:0;pointer-events:none}
+				.cc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.cc-grid-town{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-grid-vocation{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-grid-vocation .cc-card:last-child:nth-child(odd){grid-column:1 / -1;max-width:490px;width:100%;margin:0 auto}.cc-card{position:relative;display:block;border:1px solid #9d7c50;border-radius:7px;background:linear-gradient(145deg,#fffdf2,#e7d1a4);box-shadow:0 5px 12px rgba(74,48,24,.12),inset 0 0 0 3px rgba(255,255,255,.48);cursor:pointer;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.cc-card:hover{transform:translateY(-3px);border-color:#6d4d29;box-shadow:0 9px 18px rgba(74,48,24,.20),0 0 0 2px rgba(197,157,92,.22),inset 0 0 0 3px rgba(255,255,255,.55)}.cc-card:has(input:checked){border-color:#73502e;box-shadow:0 8px 18px rgba(74,48,24,.20),0 0 0 3px #b98c4d,inset 0 0 0 3px #fffaf0}.cc-card input{position:absolute;opacity:0;pointer-events:none}
 				.cc-sex-card{min-height:220px;text-align:center}.cc-sex-card img{display:block;width:100%;height:156px;object-fit:contain;padding:12px 0 4px;box-sizing:border-box;image-rendering:auto;filter:drop-shadow(0 6px 6px rgba(70,47,25,.22))}.cc-sex-card .cc-card-name{padding:8px 10px 12px;font-size:18px}
 				.cc-city-card{min-height:230px}.cc-city-card img{display:block;width:100%;height:150px;object-fit:cover;border-bottom:1px solid #b29a70;filter:saturate(.88) contrast(1.02);image-rendering:auto}.cc-city-card .cc-card-copy{display:block;padding:10px 12px 12px}.cc-card-name{display:block;color:#4a3521;font-family:Georgia,\"Times New Roman\",serif;font-size:17px;font-weight:bold}.cc-card-meta{display:block;margin-top:4px;color:#6d604b;font-size:12px;line-height:1.35}
 				.cc-vocation-card{--cc-city-image:url("images/character_creation/rookgard.jpg");position:relative;display:grid;grid-template-columns:minmax(150px,.95fr) minmax(180px,1.05fr);align-items:center;min-height:270px;padding:12px 14px;isolation:isolate;background:linear-gradient(90deg,rgba(39,29,18,.10),rgba(255,248,225,.72)),var(--cc-city-image);background-size:cover;background-position:center}.cc-vocation-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(42,31,18,.12) 0,rgba(255,247,222,.08) 40%,rgba(255,247,222,.92) 66%,#fff5d7 100%);border-radius:6px}.cc-vocation-card img{position:relative;z-index:2;width:170px;height:238px;object-fit:contain;object-position:center bottom;border:0;filter:drop-shadow(0 9px 8px rgba(40,25,10,.48));opacity:1}.cc-vocation-card .cc-card-copy{position:relative;z-index:3;padding:10px 12px;border-radius:5px}.cc-role{display:inline-block;margin:7px 0 8px;padding:4px 8px;border-radius:12px;background:#dfc99e;color:#59401f;font-size:11px;font-weight:bold}.cc-description{display:block;color:#66543d;font-size:12px;line-height:1.48}
@@ -1068,7 +1075,7 @@ setTimeout(updateNewCharOptions, 0);
 				else
 				{
 					$newchar_vocation = (int) $newchar_vocation;
-					if(!in_array($newchar_vocation, array(1, 2, 3, 4), true))
+					if(!in_array($newchar_vocation, array(1, 2, 3, 4, 20), true))
 						$newchar_errors[] = 'Please select a vocation for your character.';
 				}
 				if(empty($newchar_errors))
@@ -1115,7 +1122,9 @@ setTimeout(updateNewCharOptions, 0);
 					// load items and skills of player before we change ID
 					$char_to_copy->getItems()->load();
 					
-					if($newchar_sex == "0")
+					if((int) $newchar_vocation === 20)
+						$char_to_copy->setLookType($newchar_sex == "0" ? 1248 : 1247);
+					elseif($newchar_sex == "0")
 						$char_to_copy->setLookType(136);
 					unset($char_to_copy->data['id']); // save as new character
 					$char_to_copy->setLastIP(0);

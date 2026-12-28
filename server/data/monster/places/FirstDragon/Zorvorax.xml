@@ -67,6 +67,6 @@
 		<item name="royal scale robe" chance="1000" />
 		<item name="dragon blood" countmax="2" chance="37030" />
 		<item name="dragon tongue" chance="37030" />
-		<item id="27610" chance="107030" />
+		<item id="27610" chance="100000" />
 	</loot>
 </monster>

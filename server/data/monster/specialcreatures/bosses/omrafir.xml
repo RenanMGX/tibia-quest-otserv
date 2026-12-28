@@ -77,7 +77,7 @@
 		<item id="22396" countmax="4" chance="62500"/><!-- cluster of solace -->
 		<item id="18419" countmax="3" chance="43750"/><!-- cyan crystal fragment -->
 		<item id="5954" countmax="1" chance="100000"/><!-- demon horn -->
-		<item id="6500" countmax="4" chance="812500"/><!-- demonic essence -->
+		<item id="6500" countmax="4" chance="100000"/><!-- demonic essence -->
 		<item id="22612" chance="6250"/><!-- demonic tapestry -->
 		<item id="22397" countmax="2" chance="81250"/><!-- dream matter -->
 		<item id="22610" chance="3250" unique="1"/><!-- dream warden mask -->

@@ -6,7 +6,7 @@ if(!defined('INITIALIZED'))
 $ascendedCounts = array(
 	11 => 0, 12 => 0, 13 => 0, 14 => 0,
 	15 => 0, 16 => 0, 17 => 0, 18 => 0,
-	19 => 0
+	19 => 0, 22 => 0, 23 => 0
 );
 $totalAscended = 0;
 if(isset($SQL))
@@ -20,7 +20,7 @@ if(isset($SQL))
 			'SELECT p.vocation, COUNT(*) AS total ' .
 			'FROM players p ' .
 			'JOIN accounts a ON a.id = p.account_id ' .
-			'WHERE p.deleted = 0 AND p.group_id <= 1 AND p.vocation BETWEEN 11 AND 19 ' .
+			'WHERE p.deleted = 0 AND p.group_id <= 1 AND (p.vocation BETWEEN 11 AND 19 OR p.vocation IN (22, 23)) ' .
 			'AND a.name != ' . $SQL->quote($sampleAcc) . ' AND p.name NOT LIKE \'%Sample%\' ' .
 			'GROUP BY p.vocation'
 		)->fetchAll();
@@ -392,6 +392,88 @@ $lineages = array(
 				)
 			)
 		)
+	),
+	'monk' => array(
+		'label' => 'Monk',
+		'parent' => 'Exalted Monk',
+		'image' => './images/vocations/monk.png',
+		'accent' => '#0284c7',
+		'tagline' => 'O Caminho do Punho e da Harmonia (0–5): herde todas as 25 técnicas oficiais de Monk & Exalted Monk e ascenda ao furacão crítico de Storm Monk ou ao santuário restaurador de Jade Monk.',
+		'arena' => 'Arena do Lótus Celestial',
+		'boss' => 'Ascension Grandmaster Kailor',
+		'arenaDesc' => 'Monastério circular de pedra clara com 4 pilares sagrados onde Kailor alterna combos físicos com rajadas de Energy e Earth.',
+		'classes' => array(
+			array(
+				'id' => 22,
+				'name' => 'Storm Monk',
+				'archetype' => 'Punho da Tormenta Voltaica',
+				'poseTag' => 'Energy + Físico • Harmonia (0–5) & Carga da Tormenta',
+				'color' => '#0284c7',
+				'art' => './images/super_promotions/class_art_22.jpg',
+				'previewGif' => './images/superpromotions/preview_22.gif',
+				'outfitName' => 'Storm Monk (Outfits #1249 M / #1250 F)',
+				'auraName' => 'Aura Trovão Celeste (Anel Voltaico Elétrico)',
+				'artAlt' => 'Concept art do Storm Monk canalizando relâmpagos em combate marcial',
+				'summary' => 'Especialista cinético em Energy + Físico: converte Harmonia (0–5), Serenidade e Cargas da Tormenta em arcos voltaicos de alto ritmo e mobilidade explosiva.',
+				'extractionLore' => 'Eletriza garras, bastões marciais, vestes e amuletos com faíscas celestes, despertando velocidade de ataque, acertos críticos e sinergias de Tempestade.',
+				'stats' => array(
+					'Dano Burst' => 94,
+					'Sobrevivência' => 66,
+					'Sustentação' => 74,
+					'Controle' => 78,
+					'Mobilidade' => 96
+				),
+				'gains' => 'HP +11/lvl &bull; Mana +13/lvl &bull; Cap +26/lvl &bull; AtkSpeed 1280ms &bull; Speed 248 &bull; Melee 1.25x &bull; Def 1.08x',
+				'passive' => 'Passiva & Mecânica: +8% Energy, +4% Crit Chance, +6% Crit Dmg, +15 Speed base, +2 Fist Fighting, reflexo elétrico em Voltaic Mantra e Cargas da Tormenta (0–5) para Gale Pierce e combos.',
+				'substitutions' => 'Arsenal Marcial Completo: Preserva as 25 magias oficiais de Monk/Exalted Monk (Harmonia 0–5, Serenidade, Avatar of Balance e 3 Virtudes) e soma 8 técnicas voltaicas exclusivas (Nv. 400–610).',
+				'immunity' => 'Quebra de Imunidade (Arco Voltaico — Magias Exclusivas): Nas 8 magias endgame de Storm Monk, alvos imunes a Energy ou Físico sofrem conversão automática para o elemento oposto (~58%) dentro dos tetos globais do servidor.',
+				'spells' => array(
+					array('words' => 'exori storm', 'title' => 'Storm Palm', 'meta' => 'Lvl 400 | Mana 220 | CD 2s | Range 1', 'desc' => 'Golpe rápido Energy+Físico que gera +1 Harmonia, +1 Carga da Tormenta e salta em Arco Voltaico.'),
+					array('words' => 'utani storm', 'title' => 'Storm Step', 'meta' => 'Lvl 420 | Mana 260 | CD 6s | Direcional', 'desc' => 'Avanço cinético de até 3 SQMs com onda elétrica na chegada e +55 Speed.'),
+					array('words' => 'exevo max storm', 'title' => 'Tempest Cyclone', 'meta' => 'Lvl 445 | Mana 390 | CD 5s | Área 2x2', 'desc' => 'Ciclone voltaico 2x2 que consome Harmonia (+8–10% de dano por carga acumulada).'),
+					array('words' => 'utamo storm', 'title' => 'Voltaic Mantra', 'meta' => 'Lvl 475 | Mana 420 | CD 22s | Suporte', 'desc' => 'Postura 10s: +6% Crit Chance, +12% Crit Dmg, Barreira de 10% e reflexo elétrico ao ser atingido.'),
+					array('words' => 'exevo storm lux', 'title' => 'Gale Pierce', 'meta' => 'Lvl 515 | Mana 480 | CD 6s | Feixe 7-SQM', 'desc' => 'Feixe perfurante de ki elétrico que consome Harmonia e Cargas da Tormenta para burst em linha.'),
+					array('words' => 'exori gran storm', 'title' => 'Thunder Kick', 'meta' => 'Lvl 550 | Mana 540 | CD 6s | Range 1', 'desc' => 'Chute trovejante que gera +2 Harmonia, aplica lentidão PvE e dispara detonação secundária.'),
+					array('words' => 'utito gran storm', 'title' => 'Lightning Ascension', 'meta' => 'Lvl 575 | Mana 680 | CD 30s | Sobrecarga', 'desc' => 'Desperta 10s de Sobrecarga: 5/5 Harmonia, Serenidade imediata, +8% Crit Chance e +65 Speed.'),
+					array('words' => 'exevo ultimas storm', 'title' => 'Cataclysm Tempest', 'meta' => 'Lvl 610 | Mana 980 | CD 36s | Premium', 'desc' => 'Tempestade suprema 5x5 Energy+Físico com conversão contra monstros imunes.')
+				)
+			),
+			array(
+				'id' => 23,
+				'name' => 'Jade Monk',
+				'archetype' => 'Guardião do Santuário de Jade',
+				'poseTag' => 'Earth + Físico • Selos de Jade & Lótus Restaurador',
+				'color' => '#059669',
+				'art' => './images/super_promotions/class_art_23.jpg',
+				'previewGif' => './images/superpromotions/preview_23.gif',
+				'outfitName' => 'Jade Monk (Outfits #1251 M / #1252 F)',
+				'auraName' => 'Aura Lótus Esmeralda (Anel de Jade & Folhas)',
+				'artAlt' => 'Concept art do Jade Monk invocando o escudo de jade e lótus',
+				'summary' => 'Vanguarda de Earth + Físico e suporte espiritual: empilha Selos de Jade, sustenta aliados dentro de ondas restauradoras de lótus e ergue Escudo de Bambu.',
+				'extractionLore' => 'Desperta a vitalidade adormecida em punhos de jade, escudos cerimoniais e túnicas antigas, convertendo resistência física em barreiras e amparo coletivo.',
+				'stats' => array(
+					'Dano Burst' => 78,
+					'Sobrevivência' => 92,
+					'Sustentação' => 94,
+					'Controle' => 86,
+					'Mobilidade' => 78
+				),
+				'gains' => 'HP +14/lvl &bull; Mana +12/lvl &bull; Cap +28/lvl &bull; AtkSpeed 1360ms &bull; Speed 236 &bull; Melee 1.16x &bull; Def 1.22x &bull; Armor 1.12x',
+				'passive' => 'Passiva & Mecânica: -7% dano sofrido (dentro do teto global), +8% Earth, +12% potência em curas, +5% reflexão marcial, +2 Fist Fighting e Selos de Jade defensivos (0–4).',
+				'substitutions' => 'Arsenal Marcial Completo: Preserva integralmente as 25 técnicas oficiais de Monk/Exalted Monk (Harmonia 0–5, Serenidade e Virtudes) e acrescenta 8 artes de Jade exclusivas (Nv. 400–610).',
+				'immunity' => 'Quebra de Imunidade (Lótus Tectônico — Magias Exclusivas): Nas 8 magias de Jade Monk (400+), alvos imunes a Terra recebem conversão para Físico/Verdadeiro (~58%) mantendo pressão consistente em chefes.',
+				'spells' => array(
+					array('words' => 'exori jade', 'title' => 'Jade Palm', 'meta' => 'Lvl 400 | Mana 210 | CD 2s | Range 1', 'desc' => 'Palma Earth+Físico que rompe imunidade a Terra e gera +1 Harmonia e +1 Selo de Jade.'),
+					array('words' => 'exori gran jade', 'title' => 'Tranquil Strike', 'meta' => 'Lvl 425 | Mana 280 | CD 4s | Range 1', 'desc' => 'Golpe marcial sereno que restaura 3% do HP máximo + Magic Level ao acertar (+1 Harmonia).'),
+					array('words' => 'exevo jade hur', 'title' => 'Lotus Wave', 'meta' => 'Lvl 455 | Mana 380 | CD 5s | Direcional', 'desc' => 'Onda frontal de lótus que fere inimigos à frente enquanto cura o monge e aliados próximos.'),
+					array('words' => 'utamo jade', 'title' => 'Iron Bamboo Shield', 'meta' => 'Lvl 485 | Mana 440 | CD 24s | Suporte', 'desc' => 'Postura 10s: consome Selos de Jade para erguer Barreira de 12–15%, +12% Mitigação e Taunt.'),
+					array('words' => 'exeta jade res', 'title' => 'Jade Mantra', 'meta' => 'Lvl 515 | Mana 460 | CD 8s | Área 3x3', 'desc' => 'Pulso protetor 3x3 que provoca hordas e concede Barreira espiritual ao grupo.'),
+					array('words' => 'exura gran mas jade', 'title' => 'Verdant Sanctuary', 'meta' => 'Lvl 545 | Mana 540 | CD 14s | Cura 3x3', 'desc' => 'Explosão curativa 3x3 para si e equipe que remove debuffs elementais ativos.'),
+					array('words' => 'utura gran jade', 'title' => 'Serenity Bloom', 'meta' => 'Lvl 575 | Mana 620 | CD 35s | Suporte', 'desc' => 'Ativa Serenidade por 10s, concede 4 Selos de Jade e regeneração acelerada de HP/MP.'),
+					array('words' => 'exevo ultimas jade', 'title' => 'Emerald Cataclysm', 'meta' => 'Lvl 610 | Mana 960 | CD 36s | Premium', 'desc' => 'Pisada dracônica 5x5 Earth+Físico quebrando imunidades e erguendo Barreira de 10%.')
+				)
+			)
+		)
 	)
 );
 $main_content .= '
@@ -434,7 +516,7 @@ $main_content .= '
 }
 .sp-hero-strip {
 	display: grid;
-	grid-template-columns: repeat(3, 48px);
+	grid-template-columns: repeat(4, 46px);
 	gap: 5px;
 	background: rgba(0, 0, 0, 0.34);
 	border: 1px solid #9d7344;
@@ -1133,10 +1215,10 @@ $main_content .= '
 	<div class="sp-hero">
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
-				<h2>Super Promoções &mdash; Os Nove Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional, você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para sua vocação (ou 1 entre 3 para Master Sorcerer) — desbloqueando <b>novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e o <b>Sistema de Poderes Ocultos em 2 Tiers</b>: <b>Tier 1 (&lt; Lv. 300)</b> automático na ascensão (360 peças / 584 ressonâncias) e <b>Tier 2 (Lv. 300+)</b> para sets endgame no <b>Nível 800+</b> via Quest Primordial (74 peças / 169 ressonâncias).</p>
+				<h2>Super Promoções &mdash; Os Onze Caminhos da Ascensão</h2>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional (incluindo o novo <b>Monk / Exalted Monk</b>), você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para Druids, Paladins, Knights e Exalted Monks (ou 1 entre 3 para Master Sorcerer) — desbloqueando <b>novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e o <b>Sistema de Poderes Ocultos em 2 Tiers</b>: <b>Tier 1 (&lt; Lv. 300)</b> automático na ascensão (460 peças / 838 ressonâncias) e <b>Tier 2 (Lv. 300+)</b> para sets endgame no <b>Nível 800+</b> via Quest Primordial (197 peças / 429 ressonâncias).</p>
 			</div>
-			<div class="sp-hero-strip" aria-label="Prévia das 9 Super Classes">';
+			<div class="sp-hero-strip" aria-label="Prévia das 11 Super Classes">';
 
 foreach($lineages as $linKey => $linData)
 {
@@ -1154,11 +1236,11 @@ $main_content .= '
 		</div>
 		<div class="sp-badges">
 			<span class="sp-badge sp-badge--gold">Nível 400+</span>
-			<span class="sp-badge">9 Super Classes</span>
-			<span class="sp-badge">60 Endgame (400+) &amp; 44 Substitutas</span>
+			<span class="sp-badge">11 Super Classes</span>
+			<span class="sp-badge">76 Endgame (400+) &amp; 44 Substitutas</span>
 			<span class="sp-badge">4 Poções Exclusivas (400+)</span>
-			<span class="sp-badge">9 Outfits &amp; 9 Auras Únicas</span>
-			<span class="sp-badge">4 Arenas Instanciadas</span>
+			<span class="sp-badge">11 Outfits &amp; 11 Auras Únicas</span>
+			<span class="sp-badge">5 Arenas Instanciadas</span>
 			<span class="sp-badge sp-badge--gold">Despertar Primordial (Lv. 800+)</span>
 			<span class="sp-badge">Escolha Irreversível</span>
 			<span class="sp-badge">' . (int)$totalAscended . ' Jogadores Ascendidos</span>
@@ -1166,7 +1248,7 @@ $main_content .= '
 	</div>
 
 	<div class="sp-tabs" role="tablist">
-		<button type="button" class="sp-tab-btn active" data-sp-main="classes">1. As 9 Super Classes</button>
+		<button type="button" class="sp-tab-btn active" data-sp-main="classes">1. As 11 Super Classes</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="journey">2. Jornada &amp; Arenas</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="npc">3. Local do NPC (Thais)</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="affinity">4. Afinidade Oculta</button>
@@ -1174,16 +1256,16 @@ $main_content .= '
 		<button type="button" class="sp-tab-btn" data-sp-main="all">Ver Tudo</button>
 	</div>
 
-	<!-- ABA 1: AS 9 SUPER CLASSES -->
+	<!-- ABA 1: AS 11 SUPER CLASSES -->
 	<div class="sp-section active" data-sp-section="classes">
 		<div class="sp-card">
 			<div class="sp-card-header">
-				<span>Explorador das 9 Super Classes (Comparativo por Linhagem)</span>
+				<span>Explorador das 11 Super Classes (Comparativo por Linhagem)</span>
 				<span style="font-size:11px; color:#ffe299; font-weight:normal;">Clique nas ilustrações para ampliar em tela cheia</span>
 			</div>
 			<div class="sp-card-body">
 				<div class="sp-lore-intro">
-					<b>Maestria de Extração (Tier 1 &amp; Tier 2):</b> Além do arsenal de magias e passivas, toda Super Classe desperta automaticamente as 360 peças clássicas do <b>Tier 1 (&lt; Nível 300)</b> e, ao alcançar o <b>Nível 800+</b> e concluir a jornada do <b>Despertar Primordial</b>, desperta também as <b>74 relíquias 300+ do Tier 2</b> (<i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i>).
+					<b>Maestria de Extração (Tier 1 &amp; Tier 2):</b> Além do arsenal de magias e passivas, toda Super Classe desperta automaticamente as <b>460 peças clássicas do Tier 1 (&lt; Nível 300)</b> e, ao alcançar o <b>Nível 800+</b> e concluir a jornada do <b>Despertar Primordial</b>, desperta também as <b>197 relíquias 300+ do Tier 2</b> (<i>Falcon, Eldritch, Naga, Soul War, Primal, Sanguine e conjuntos de Monge</i>).
 				</div>
 				<div class="sp-lin-bar">
 					<div class="sp-lin-tabs" role="tablist" aria-label="Filtrar por vocação base">';
@@ -1202,7 +1284,7 @@ foreach($lineages as $key => $lin)
 
 $main_content .= '
 						<button type="button" class="sp-lin-btn" data-sp-tab="all" onclick="spSelectLineage(\'all\')">
-							<span>Todas as Classes (9)</span>
+							<span>Todas as Classes (11)</span>
 						</button>
 					</div>
 					<button type="button" class="sp-copy-btn" onclick="spActivateMainTab(\'journey\')">Como Desbloquear &rarr;</button>
@@ -1316,7 +1398,7 @@ $main_content .= '
 					<div class="sp-step-box">
 						<span class="sp-step-num">Passo 1</span>
 						<h4>Converse com Archon Aurelius</h4>
-						<p>Alcance o <b>Nível 400+</b> com promoção tradicional ativa (<i>Master Sorcerer, Elder Druid, Royal Paladin ou Elite Knight</i>). Vá até a sacada protegida de Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">mission</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
+						<p>Alcance o <b>Nível 400+</b> com promoção tradicional ativa (<i>Master Sorcerer, Elder Druid, Royal Paladin, Elite Knight ou Exalted Monk</i>). Vá até a sacada protegida de Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">mission</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
 					</div>
 					<div class="sp-step-box">
 						<div class="sp-step-sprite"><img src="./images/items/9942.gif" width="32" height="32" alt="Cristal da Provação" title="Cristal da Provação"></div>
@@ -1399,7 +1481,7 @@ $main_content .= '
 							<span>NPC: Archon Aurelius</span>
 							<span class="sp-loc-badge">In-Game</span>
 						</div>
-						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius — Guardião dos Nove Caminhos em seu Terraço Real (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius — Guardião dos Onze Caminhos em seu Terraço Real (32342, 32269, 6)" onclick="spOpenPhotoBox(this)">
 							<img src="./images/super_promotions/archon_aurelius.png" alt="NPC Archon Aurelius no terraço de mármore de Thais">
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
@@ -1458,7 +1540,7 @@ $main_content .= '
 		<div class="sp-card">
 			<div class="sp-card-header">Maestria da Ascensão &mdash; Extração de Poderes Ocultos Adormecidos</div>
 			<div class="sp-card-body">
-				<p style="margin-top:0;"><b>O Poder Oculto se manifesta em dois patamares técnicos (Tier 1 e Tier 2).</b> No <b>Despertar Inicial (Tier 1)</b>, referente a 360 relíquias abaixo do Nível 300, basta ascender para uma Super Classe. Já as 74 relíquias de Nível 300+ (<b>Tier 2</b>: <i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i>) exigem concluir a jornada do <b>Despertar Primordial</b> (Nível 800+ falando <span class="sp-code-pill">{primordial}</span> com Archon Aurelius em Thais).</p>
+				<p style="margin-top:0;"><b>O Poder Oculto se manifesta em dois patamares técnicos (Tier 1 e Tier 2).</b> No <b>Despertar Inicial (Tier 1)</b>, referente a <b>460 relíquias</b> abaixo do Nível 300, basta ascender para uma Super Classe. Já as <b>197 relíquias</b> de Nível 300+ (<b>Tier 2</b>: <i>Falcon, Eldritch, Naga, Soul War, Primal, Sanguine e conjuntos endgame de Monge</i>) exigem concluir a jornada do <b>Despertar Primordial</b> (Nível 800+ falando <span class="sp-code-pill">{primordial}</span> com Archon Aurelius em Thais).</p>
 
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
@@ -1467,7 +1549,7 @@ $main_content .= '
 					</div>
 					<div class="sp-feature-box">
 						<h4>Tier 1 vs. Tier 2 (Nível 800+)</h4>
-						<p>Cada uma das 9 Super Classes extrai efeitos equilibrados à sua identidade — atributos, críticos, drenagens, amplificação elemental, execução, cura ou sinergias táticas. No Tier 2 (300+), os bônus respeitam os tetos do servidor para valorizar estratégia sem quebrar o PvE ou PvP.</p>
+						<p>Cada uma das 11 Super Classes extrai efeitos equilibrados à sua identidade — atributos (incluindo Fist Fighting para Monks), críticos, drenagens, amplificação elemental, execução, cura ou sinergias táticas. No Tier 2 (300+), os bônus respeitam os tetos do servidor para valorizar estratégia sem quebrar o PvE ou PvP.</p>
 					</div>
 					<div class="sp-feature-box">
 						<h4>Ressonância Distinta por Classe</h4>
@@ -1491,7 +1573,7 @@ $main_content .= '
 					<ul style="margin:0 0 6px 18px; padding:0; font-size:11.5px; color:#4f3620;">
 						<li><b>Ascended Crimson Elixir</b> (<i>Super Knights, Lvl 400+, 820 gp</i>): restaura 1250–1550 HP e 200–260 Mana.</li>
 						<li><b>Ascended Arcane Phial</b> (<i>Super Sorcerers &amp; Druids, Lvl 400+, 620 gp</i>): restaura 680–840 Mana.</li>
-						<li><b>Ascended Spirit Draught</b> (<i>Super Paladins, Lvl 400+, 640 gp</i>): restaura 620–780 HP e 260–360 Mana.</li>
+						<li><b>Ascended Spirit Draught</b> (<i>Super Paladins &amp; Super Monks, Lvl 400+, 640 gp</i>): restaura 620–780 HP e 260–360 Mana.</li>
 						<li><b>Sovereign Rejuvenation Elixir</b> (<i>Todas as Super Classes, Lvl 450+, 1650 gp, CD 12s</i>): restaura 1050–1300 HP, 550–700 Mana, dissipa veneno/fogo/energia/sangramento/maldição e concede +6s de regeneração bônus.</li>
 					</ul>
 					<p style="margin:0; font-size:11px; color:#5a2800;"><b>Dica In-Game:</b> Digite <span class="sp-code-pill">!hotbar</span> para limpar completamente a action bar e preencher automaticamente com as poções e magias desbloqueadas para o seu level e Super Classe.</p>
@@ -1514,7 +1596,7 @@ $main_content .= '
 			</div>
 			<div class="sp-card-body">
 				<div class="sp-lore-intro" style="border-left-color:#14532d; background:#edf7f1; color:#0f5132;">
-					<b>Crônica &amp; Pré-requisitos:</b> O poder bruto das armas antigas de <b>Nível 300+</b> (classificação técnica <b>Tier 2</b>) carrega uma ressonância primordial intensa demais para iniciantes da Ascensão. Para suportá-la, sua <b>Super Classe (`11–19`)</b> precisa alcançar o <b>Nível 800+</b> e cumprir o ritual do <b>Despertar Primordial</b> junto a <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>). Antes disso, essas relíquias mantêm seu potencial oculto adormecido.
+					<b>Crônica &amp; Pré-requisitos:</b> O poder bruto das armas antigas de <b>Nível 300+</b> (classificação técnica <b>Tier 2</b>) carrega uma ressonância primordial intensa demais para iniciantes da Ascensão. Para suportá-la, sua <b>Super Classe (<code>11–19, 22–23</code>)</b> precisa alcançar o <b>Nível 800+</b> e cumprir o ritual do <b>Despertar Primordial</b> junto a <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>). Antes disso, essas relíquias mantêm seu potencial oculto adormecido.
 				</div>
 
 				<div class="sp-steps-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
@@ -1663,6 +1745,13 @@ $main_content .= '
 							<td><b>82.000</b></td>
 							<td>Golpes corpo a corpo pesados + Groundshaker + Fogo (-8% Physical, -5% Fire/Ice/Energy/Earth). Pilares abertos nas diagonais.</td>
 						</tr>
+						<tr>
+							<td><b>Super Monk</b><br><span style="font-size:10px; color:#5f4d41;">Storm &amp; Jade</span></td>
+							<td>Santuário Primordial do Lótus Eterno</td>
+							<td><b>Eco Primordial de Kailor</b></td>
+							<td><b>78.000</b></td>
+							<td>Combina raios Energy, tremores Earth e golpes Físicos (-5% Físico/Fire/Ice). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+						</tr>
 					</tbody>
 				</table>
 
@@ -1683,17 +1772,17 @@ $main_content .= '
 						<p>Você tem <b>7 minutos (420s)</b> no duelo e recarga de <b>60s</b> no Catalisador. Morrer ou desconectar limpa a instância como derrota — basta pedir outro Catalisador a Archon Aurelius sem refazer os 30 abates. Catalisador e Núcleo são <b>100% Soulbound</b>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Visualização no Look &amp; HUD v1.3.5</h4>
-						<p>Antes do Despertar Primordial, dar <b>Look</b> em itens 300+ (<i>Tier 2</i>) exibe <span class="sp-code-pill">[Potencial Oculto Adormecido (Despertar Primordial)]</span>. Após concluir o ritual, o painel <b>Poderes Ocultos</b> in-game exibe <b>Despertar Primordial: ATIVO</b> com filtros <span class="sp-code-pill">Todos | Tier 1 | Tier 2</span>.</p>
+						<h4>Visualização no Look &amp; HUD v1.4.0</h4>
+						<p>Antes do Despertar Primordial, dar <b>Look</b> em itens 300+ (<i>Tier 2</i>) exibe <span class="sp-code-pill">[Potencial Oculto Adormecido (Despertar Primordial)]</span>. Após concluir o ritual, o painel <b>Poderes Ocultos</b> in-game exibe <b>Despertar Primordial: ATIVO</b> com filtros <span class="sp-code-pill">Todos | Tier 1 | Tier 2</span> e atributo <i>Fist Fighting</i> para Monks.</p>
 					</div>
 					<div class="sp-feature-box">
 						<h4>Equilíbrio em PvE &amp; PvP</h4>
-						<p>Mesmo após despertar os <b>74 equipamentos 300+</b>, todos os bônus passam pelos tetos combinados do servidor (mitigação, esquiva, crítico, leech e reflexão), cooldowns internos e redução de 50% nos danos adicionais de PvP.</p>
+						<p>Mesmo após despertar os <b>197 equipamentos 300+</b>, todos os bônus passam pelos tetos combinados do servidor (mitigação, esquiva, crítico, leech e reflexão), cooldowns internos e redução de 50% nos danos adicionais de PvP.</p>
 					</div>
 				</div>
 
 				<div style="text-align:center; margin-top:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Abrir Codex Tier 1 &amp; Tier 2 (74 Itens 300+) &rarr;</a>
+					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Abrir Codex Tier 1 &amp; Tier 2 (197 Itens 300+) &rarr;</a>
 					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'journey\'); window.scrollTo({top:0, behavior:\'smooth\'});">Precisa da Super Classe antes? Ver Jornada Lv. 400+ &rarr;</button>
 				</div>
 			</div>
@@ -1824,7 +1913,7 @@ function spCloseLightbox() {
 			}
 		} else if (h.indexOf("class-") === 0) {
 			var cid = parseInt(h.replace("class-", ""), 10);
-			var linMap = {11:"sorcerer",12:"sorcerer",19:"sorcerer",13:"druid",14:"druid",15:"paladin",16:"paladin",17:"knight",18:"knight"};
+			var linMap = {11:"sorcerer",12:"sorcerer",19:"sorcerer",13:"druid",14:"druid",15:"paladin",16:"paladin",17:"knight",18:"knight",22:"monk",23:"monk"};
 			if (linMap[cid]) {
 				spActivateMainTab("classes");
 				spSelectLineage(linMap[cid]);

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="The Rootkraken" nameDescription="The Rootkraken" race="venom" experience="320000" speed="410" manacost="0" script="boss.lua">
+	<health now="310000" max="310000" />
+	<look type="1266" corpse="40394" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-550" max="-1450" />
+		<attack name="earth" interval="2500" chance="35" range="7" radius="4" target="1" min="-750" max="-1650">
+			<attribute key="shootEffect" value="earth" />
+			<attribute key="areaEffect" value="smallplants" />
+		</attack>
+		<attack name="physical" interval="3000" chance="30" range="7" radius="4" target="1" min="-700" max="-1500">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="0" />
+		<element earthPercent="40" />
+		<element firePercent="-10" />
+		<element icePercent="20" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40390" chance="18000" /> <!-- Coffret of the Inferniarch -->
+		<item id="40115" chance="5200" /> <!-- Amber Axe -->
+		<item id="40050" chance="5200" /> <!-- amber bludgeon -->
+		<item id="40070" chance="5200" /> <!-- Amber Bow -->
+		<item id="40071" chance="5200" /> <!-- Amber Crossbow -->
+		<item id="40051" chance="5200" /> <!-- amber cudgel -->
+		<item id="40116" chance="5200" /> <!-- Amber Greataxe -->
+		<item id="40326" chance="5200" /> <!-- Amber Kusarigama -->
+		<item id="40133" chance="5200" /> <!-- Amber Rod -->
+		<item id="40093" chance="5200" /> <!-- Amber Sabre -->
+		<item id="40094" chance="5200" /> <!-- Amber Slayer -->
+		<item id="40142" chance="5200" /> <!-- Amber Wand -->
+	</loot>
+</monster>

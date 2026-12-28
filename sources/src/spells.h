@@ -170,7 +170,7 @@ class Spell : public BaseSpell
 		bool playerInstantSpellCheck(Player* player, const Position& toPos);
 		bool playerRuneSpellCheck(Player* player, const Position& toPos);
 
-		uint8_t spellId = 0;
+		uint16_t spellId = 0;
 		SpellGroup_t group = SPELLGROUP_NONE;
 		uint32_t groupCooldown = 1000;
 		SpellGroup_t secondaryGroup = SPELLGROUP_NONE;

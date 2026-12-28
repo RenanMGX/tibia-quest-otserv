@@ -642,47 +642,28 @@ foreach ($homeUpdatesCats as $cKey => $cMeta) {
 	$homeCatPillsHtml .= '<a class="su-pill" href="?subtopic=updates&amp;cat=' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($cMeta['label'], ENT_QUOTES, 'UTF-8') . '</a>';
 }
 
-$news_content .= getServerUpdatesCssOnce() . '
-<div class="TableContainer" style="margin-top: 12px; margin-bottom: 12px;">
-	<div class="Table1">
-		<div class="CaptionContainer">
-			<div class="CaptionInnerContainer">
-				<div class="CaptionEdgeLeftTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
-				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
-				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
-				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
-				<div class="Text">Novidades &amp; Atualiza&ccedil;&otilde;es do Servidor</div>
-				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
-				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
-				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
-				<div class="CaptionEdgeRightBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
-			</div>
-		</div>
-		<div class="InnerTableContainer">
-			<div class="su-wrap">
-				<div class="su-hero-bar">
-					<div>
-						<div class="su-hero-title">Fique por dentro de cada novidade importante do mundo!</div>
-						<p class="su-hero-sub">Sempre que lan&ccedil;amos um sistema novo, conte&uacute;do relevante ou mudan&ccedil;a importante de balanceamento, postamos aqui com imagens e data no hist&oacute;rico.</p>
-					</div>
-					<div class="su-pill-row">
-						' . $homeCatPillsHtml . '
-						<a class="su-btn" href="index.php?subtopic=updates">Ver Hist&oacute;rico Completo (' . count($homeUpdatesFeed) . ') &rarr;</a>
-					</div>
-				</div>
-				' . $homeUpdatesHtml . '
-				<div class="su-history-strip">
-					<div class="su-history-head">
-						<strong>Atualiza&ccedil;&otilde;es Anteriores por Data</strong>
-						<a href="index.php?subtopic=updates" style="font-size:11px; font-weight:bold; color:#5a2800;">Abrir Linha do Tempo Completa &rarr;</a>
-					</div>
-					<ul class="su-history-list">' . $homeHistoryLinksHtml . '</ul>
-				</div>
-			</div>
-		</div>
-	</div>
-</div>
-';
+$homeBaseClasses = array(
+	array('lin' => 'sorcerer', 'img' => './images/vocations/sorcerer.png', 'color' => '#b83b1d', 'name' => 'Sorcerer', 'promo' => 'Master Sorcerer', 'paths' => 'Inferno &bull; Void &bull; Tempest', 'isNew' => false),
+	array('lin' => 'druid',    'img' => './images/vocations/druid.png',    'color' => '#2e7d32', 'name' => 'Druid',    'promo' => 'Elder Druid',     'paths' => 'Terra &bull; Frost',              'isNew' => false),
+	array('lin' => 'paladin',  'img' => './images/vocations/paladin.png',  'color' => '#b78916', 'name' => 'Paladin',  'promo' => 'Royal Paladin',   'paths' => 'Holy &bull; Iron',                'isNew' => false),
+	array('lin' => 'knight',   'img' => './images/vocations/knight.png',   'color' => '#a92222', 'name' => 'Knight',   'promo' => 'Elite Knight',    'paths' => 'Blood &bull; Templar',            'isNew' => false),
+	array('lin' => 'monk',     'img' => './images/vocations/monk.png',     'color' => '#0284c7', 'name' => 'Monk',     'promo' => 'Exalted Monk',    'paths' => 'Storm &bull; Jade',               'isNew' => true)
+);
+
+$homeBaseHtml = '';
+foreach($homeBaseClasses as $hbc)
+{
+	$bHref = 'index.php?subtopic=super_promotions&amp;lineage=' . htmlspecialchars($hbc['lin'], ENT_QUOTES, 'UTF-8');
+	$newBadge = !empty($hbc['isNew']) ? '<span class="home-voc-new">NOVO</span>' : '';
+	$homeBaseHtml .= '
+		<a class="home-voc-item" href="' . $bHref . '" style="border-top:3px solid ' . htmlspecialchars($hbc['color'], ENT_QUOTES, 'UTF-8') . ';">
+			' . $newBadge . '
+			<div class="home-voc-sprite"><img src="' . htmlspecialchars($hbc['img'], ENT_QUOTES, 'UTF-8') . '" alt="' . htmlspecialchars($hbc['name'], ENT_QUOTES, 'UTF-8') . '" loading="lazy"></div>
+			<div class="home-voc-title">' . htmlspecialchars($hbc['name'], ENT_QUOTES, 'UTF-8') . '</div>
+			<div class="home-voc-promo">' . htmlspecialchars($hbc['promo'], ENT_QUOTES, 'UTF-8') . '</div>
+			<div class="home-voc-paths" style="color:' . htmlspecialchars($hbc['color'], ENT_QUOTES, 'UTF-8') . ';">' . $hbc['paths'] . '</div>
+		</a>';
+}
 
 $homeSuperClasses = array(
 	array('id' => 11, 'lin' => 'sorcerer', 'tag' => 'MS', 'color' => '#b83b1d', 'name' => 'Inferno Sorcerer'),
@@ -693,7 +674,9 @@ $homeSuperClasses = array(
 	array('id' => 15, 'lin' => 'paladin',  'tag' => 'RP', 'color' => '#b78916', 'name' => 'Holy Paladin'),
 	array('id' => 16, 'lin' => 'paladin',  'tag' => 'RP', 'color' => '#795548', 'name' => 'Iron Paladin'),
 	array('id' => 17, 'lin' => 'knight',   'tag' => 'EK', 'color' => '#a92222', 'name' => 'Blood Knight'),
-	array('id' => 18, 'lin' => 'knight',   'tag' => 'EK', 'color' => '#455a64', 'name' => 'Templar Knight')
+	array('id' => 18, 'lin' => 'knight',   'tag' => 'EK', 'color' => '#455a64', 'name' => 'Templar Knight'),
+	array('id' => 22, 'lin' => 'monk',     'tag' => 'EM', 'color' => '#0284c7', 'name' => 'Storm Monk'),
+	array('id' => 23, 'lin' => 'monk',     'tag' => 'EM', 'color' => '#059669', 'name' => 'Jade Monk')
 );
 
 $homeCardsHtml = '';
@@ -701,49 +684,132 @@ foreach($homeSuperClasses as $hsc)
 {
 	$hid = (int)$hsc['id'];
 	$hHref = 'index.php?subtopic=super_promotions&amp;lineage=' . htmlspecialchars($hsc['lin'], ENT_QUOTES, 'UTF-8') . '#class-' . $hid;
+	$newTag = ($hid === 22 || $hid === 23) ? '<span class="home-sp-new">NOVO</span>' : '';
 	$homeCardsHtml .= '
 		<a class="home-sp-item" href="' . $hHref . '" style="border-top:3px solid ' . htmlspecialchars($hsc['color'], ENT_QUOTES, 'UTF-8') . ';" title="' . htmlspecialchars($hsc['name'], ENT_QUOTES, 'UTF-8') . '">
 			<div class="home-sp-thumb">
 				<img src="./images/super_promotions/class_art_' . $hid . '.jpg" alt="' . htmlspecialchars($hsc['name'], ENT_QUOTES, 'UTF-8') . '" loading="lazy">
 				<span class="home-sp-tag" style="background:' . htmlspecialchars($hsc['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($hsc['tag'], ENT_QUOTES, 'UTF-8') . '</span>
+				' . $newTag . '
 			</div>
 			<div class="home-sp-name">' . htmlspecialchars($hsc['name'], ENT_QUOTES, 'UTF-8') . '</div>
 		</a>';
 }
 
-$news_content .= '
+$news_content .= getServerUpdatesCssOnce() . '
 <style>
 .home-sp-wrap {
 	font-family: Verdana, Arial, Helvetica, sans-serif;
 	color: #3b2613;
 }
 .home-sp-lead {
-	background: linear-gradient(135deg, #3b2514 0%, #52331a 60%, #2d1b0e 100%);
-	border: 1px solid #8c6239;
+	background: linear-gradient(135deg, #2d1b0e 0%, #52331a 55%, #231409 100%);
+	border: 1px solid #9d7344;
 	border-radius: 5px;
-	padding: 12px 14px;
+	padding: 13px 15px;
 	color: #f3e4c8;
 	margin-bottom: 10px;
+	box-shadow: inset 0 1px 0 rgba(255, 226, 153, 0.14);
 }
 .home-sp-lead-title {
-	font-size: 13.5px;
+	font-size: 14px;
 	font-weight: bold;
 	color: #ffe299;
-	margin: 0 0 4px 0;
+	margin: 0 0 5px 0;
 }
 .home-sp-lead-text {
 	margin: 0;
 	font-size: 11.5px;
-	line-height: 1.5;
+	line-height: 1.55;
 	color: #ead9b8;
 }
-.home-sp-grid {
+.home-voc-grid {
 	display: grid;
-	grid-template-columns: repeat(9, 1fr);
+	grid-template-columns: repeat(5, 1fr);
+	gap: 7px;
+	margin-bottom: 10px;
+}
+.home-voc-item {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	background: linear-gradient(180deg, #fff8eb 0%, #f1e0c6 100%);
+	border: 1px solid #a8865c;
+	border-radius: 4px;
+	padding: 7px 6px 6px 6px;
+	text-decoration: none !important;
+	color: #3b2514 !important;
+	text-align: center;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.home-voc-item:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 4px 10px rgba(45, 27, 14, 0.22);
+}
+.home-voc-new {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	background: #b83b1d;
+	color: #fff6d6;
+	font-size: 8.5px;
+	font-weight: bold;
+	padding: 1px 4px;
+	border-radius: 2px;
+	letter-spacing: 0.3px;
+}
+.home-voc-sprite {
+	width: 48px;
+	height: 52px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 3px;
+}
+.home-voc-sprite img {
+	max-width: 48px;
+	max-height: 52px;
+	object-fit: contain;
+	display: block;
+}
+.home-voc-title {
+	font-size: 11px;
+	font-weight: bold;
+	color: #3b2009;
+	line-height: 1.2;
+}
+.home-voc-promo {
+	font-size: 9.5px;
+	color: #6b4e35;
+	margin-top: 1px;
+}
+.home-voc-paths {
+	font-size: 9.5px;
+	font-weight: bold;
+	margin-top: 3px;
+}
+.home-sp-subhead {
+	font-size: 11px;
+	font-weight: bold;
+	color: #5a2800;
+	margin: 2px 0 6px 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+}
+.home-sp-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
 	gap: 7px;
 	margin-bottom: 10px;
 }
 .home-sp-item {
+	flex: 0 0 calc(16.666% - 6px);
+	min-width: 96px;
 	display: flex;
 	flex-direction: column;
 	background: #fbf2e3;
@@ -779,6 +845,18 @@ $news_content .= '
 	font-size: 9px;
 	font-weight: bold;
 	color: #fff;
+	padding: 1px 4px;
+	border-radius: 2px;
+	letter-spacing: 0.3px;
+}
+.home-sp-new {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	font-size: 8.5px;
+	font-weight: bold;
+	background: #059669;
+	color: #ecfdf5;
 	padding: 1px 4px;
 	border-radius: 2px;
 	letter-spacing: 0.3px;
@@ -827,10 +905,12 @@ $news_content .= '
 	font-size: 11px;
 }
 @media screen and (max-width: 960px) {
-	.home-sp-grid { grid-template-columns: repeat(3, 1fr); }
+	.home-voc-grid { grid-template-columns: repeat(3, 1fr); }
+	.home-sp-item { flex: 0 0 calc(33.333% - 5px); }
 }
-@media screen and (max-width: 480px) {
-	.home-sp-grid { grid-template-columns: repeat(3, 1fr); }
+@media screen and (max-width: 520px) {
+	.home-voc-grid { grid-template-columns: repeat(2, 1fr); }
+	.home-sp-item { flex: 0 0 calc(50% - 4px); }
 }
 </style>
 <div class="TableContainer" style="margin-top: 12px; margin-bottom: 14px;">
@@ -841,7 +921,7 @@ $news_content .= '
 				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
 				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
 				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
-				<div class="Text">Al&eacute;m do N&iacute;vel 400 &mdash; Nove Caminhos da Ascens&atilde;o</div>
+				<div class="Text">Personagens, Linhagens &amp; Os Onze Caminhos da Ascens&atilde;o</div>
 				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
 				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
 				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
@@ -851,16 +931,61 @@ $news_content .= '
 		<div class="InnerTableContainer">
 			<div class="home-sp-wrap">
 				<div class="home-sp-lead">
-					<div class="home-sp-lead-title">Forje seu legado: quando a maestria tradicional encontra um novo horizonte</div>
-					<p class="home-sp-lead-text">Ao atingir o <b>N&iacute;vel 400+</b>, guerreiros e arcanistas j&aacute; promovidos podem buscar <b>Archon Aurelius</b> sobre os muros de Thais para enfrentar sua prova&ccedil;&atilde;o individual e escolher sua <b>evolu&ccedil;&atilde;o definitiva</b> (<i>Master Sorcerer</i> disp&otilde;e agora de <b>3 caminhos elementais puros</b>: Inferno, Void e Tempest) &mdash; com kits 100% tem&aacute;ticos (expurgando magias contradit&oacute;rias com substitutas exclusivas), novas mec&acirc;nicas endgame e a maestria de extrair o potencial adormecido em equipamentos cl&aacute;ssicos.</p>
+					<div class="home-sp-lead-title">Das cinco sendas primordiais aos onze tronos da Ascens&atilde;o</div>
+					<p class="home-sp-lead-text">Cinco voca&ccedil;&otilde;es moldam o destino deste mundo &mdash; agora unidas pela disciplina marcial do <b>Monk</b>. Quando um her&oacute;i j&aacute; promovido alcan&ccedil;a o <b>N&iacute;vel 400+</b>, as chamas da <b>Torre da Ascens&atilde;o</b> sobre os muros de Thais aguardam por sua prova&ccedil;&atilde;o diante de <b>Archon Aurelius</b>. Quem triunfa na arena sagrada desperta uma das <b>11 Formas Lend&aacute;rias</b>, empunhando artes elementais e marciais puras, auras vivas e a sensibilidade para revelar os <b>Poderes Ocultos</b> selados em rel&iacute;quias antigas.</p>
+				</div>
+				<div class="home-voc-grid">' . $homeBaseHtml . '</div>
+				<div class="home-sp-subhead">
+					<span>Formas da Ascens&atilde;o (Lv. 400+) &mdash; Clique em qualquer retrato para explorar seu arsenal</span>
+					<span style="font-weight:normal; color:#6b4e35;">Despertar Primordial dispon&iacute;vel no N&iacute;vel 800+</span>
 				</div>
 				<div class="home-sp-grid">' . $homeCardsHtml . '</div>
 				<div class="home-sp-footer">
-					<span>Escolha permanente &bull; 9 Super Classes &bull; 60 Endgame (400+) &amp; 44 Substitutas Tem&aacute;ticas &bull; 9 Outfits &amp; Auras &Uacute;nicas</span>
+					<span>5 Voca&ccedil;&otilde;es (Lv. 8+) &bull; 11 Super Classes (Lv. 400+) &bull; 76 Artes Lend&aacute;rias &bull; 657 Rel&iacute;quias com Poder Oculto</span>
 					<div class="home-sp-actions">
-						<a href="index.php?subtopic=hidden_affinities" class="home-sp-sublink">Cat&aacute;logo de Afinidade Oculta</a>
-						<a href="index.php?subtopic=super_promotions" class="home-sp-btn">Conhecer os Nove Caminhos &rarr;</a>
+						<a href="index.php?subtopic=accountmanagement" class="home-sp-sublink">Criar Personagem</a>
+						<a href="index.php?subtopic=hidden_affinities" class="home-sp-sublink">Codex de Poderes Ocultos</a>
+						<a href="index.php?subtopic=super_promotions" class="home-sp-btn">Explorar os Onze Caminhos &rarr;</a>
 					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="TableContainer" style="margin-top: 12px; margin-bottom: 12px;">
+	<div class="Table1">
+		<div class="CaptionContainer">
+			<div class="CaptionInnerContainer">
+				<div class="CaptionEdgeLeftTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightTop" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionBorderTop" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionVerticalLeft" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="Text">Novidades &amp; Atualiza&ccedil;&otilde;es do Servidor</div>
+				<div class="CaptionVerticalRight" style="background-image:url(' . $layout_name . '/images/content/box-frame-vertical.gif);"></div>
+				<div class="CaptionBorderBottom" style="background-image:url(' . $layout_name . '/images/content/table-headline-border.gif);"></div>
+				<div class="CaptionEdgeLeftBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+				<div class="CaptionEdgeRightBottom" style="background-image:url(' . $layout_name . '/images/content/box-frame-edge.gif);"></div>
+			</div>
+		</div>
+		<div class="InnerTableContainer">
+			<div class="su-wrap">
+				<div class="su-hero-bar">
+					<div>
+						<div class="su-hero-title">Fique por dentro de cada novidade importante do mundo!</div>
+						<p class="su-hero-sub">Sempre que lan&ccedil;amos um sistema novo, conte&uacute;do relevante ou mudan&ccedil;a importante de balanceamento, postamos aqui com imagens e data no hist&oacute;rico.</p>
+					</div>
+					<div class="su-pill-row">
+						' . $homeCatPillsHtml . '
+						<a class="su-btn" href="index.php?subtopic=updates">Ver Hist&oacute;rico Completo (' . count($homeUpdatesFeed) . ') &rarr;</a>
+					</div>
+				</div>
+				' . $homeUpdatesHtml . '
+				<div class="su-history-strip">
+					<div class="su-history-head">
+						<strong>Atualiza&ccedil;&otilde;es Anteriores por Data</strong>
+						<a href="index.php?subtopic=updates" style="font-size:11px; font-weight:bold; color:#5a2800;">Abrir Linha do Tempo Completa &rarr;</a>
+					</div>
+					<ul class="su-history-list">' . $homeHistoryLinksHtml . '</ul>
 				</div>
 			</div>
 		</div>

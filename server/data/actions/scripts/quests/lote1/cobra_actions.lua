@@ -51,9 +51,9 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 		local pos = player:getPosition()
 		if pos.x <= 33366 then
-			player:teleportTo(Position(pos.x + 2, pos.y, pos.z))
+			player:teleportTo(Position(33367, pos.y, pos.z))
 		else
-			player:teleportTo(Position(pos.x - 2, pos.y, pos.z))
+			player:teleportTo(Position(33365, pos.y, pos.z))
 		end
 		return true
 	end

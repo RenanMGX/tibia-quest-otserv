@@ -1184,6 +1184,11 @@
 	<distance id="23839" action="removecount" unproperly="0" level="1" /> <!-- Simple Arrow -->
 	<distance id="29057" action="removecount" unproperly="1" level="150" script="diamond_arrow.lua" />	<!-- Diamond Arrow -->
 	<distance id="29058" action="removecount" unproperly="1" level="150" />	<!-- Spectral Bolt -->
+	<distance id="40321" action="removecount" unproperly="1" level="125" script="firestorm_arrow.lua" /> <!-- Firestorm Arrow -->
+	<distance id="40322" action="removecount" unproperly="1" level="125" script="froststorm_arrow.lua" /> <!-- Froststorm Arrow -->
+	<distance id="40323" action="removecount" unproperly="1" level="150" script="shatterstorm_arrow.lua" /> <!-- Shatterstorm Arrow -->
+	<distance id="40324" action="removecount" unproperly="1" level="125" script="terrastorm_arrow.lua" /> <!-- Terrastorm Arrow -->
+	<distance id="40325" action="removecount" unproperly="1" level="125" script="thunderstorm_arrow.lua" /> <!-- Thunderstorm Arrow -->
 	<distance id="29059" breakchance="8" unproperly="1" level="120" />	<!-- Royal Star -->
 
 	<!-- Consumable Training Weapons (Training Monk only) -->
@@ -1763,4 +1768,746 @@
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</wand>
 	<!-- === END GNOME, DEEPLING, DEMONBONE & DREAM COURTS WEAPONS === -->
+
+	<!-- === PORTED WEAPONS + MONK FIST WEAPONS (40050+) === -->
+	<melee id="40050" level="330" unproperly="1"><!-- amber bludgeon -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40051" level="330" unproperly="1"><!-- amber cudgel -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40052" level="450" unproperly="1"><!-- crypt breaker -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40053" level="300" unproperly="1"><!-- draining inferniarch flail -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40054" level="300" unproperly="1"><!-- draining inferniarch warhammer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40055" unproperly="1" />
+	<melee id="40056" unproperly="1" />
+	<melee id="40057" unproperly="1" />
+	<melee id="40058" unproperly="1" />
+	<melee id="40059" unproperly="1" />
+	<melee id="40060" level="300" unproperly="1"><!-- inferniarch flail -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40061" level="300" unproperly="1"><!-- inferniarch warhammer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40062" level="150" unproperly="1"><!-- jungle flail -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40063" level="220" unproperly="1"><!-- mortal mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40064" level="300" unproperly="1"><!-- rending inferniarch flail -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40065" level="300" unproperly="1"><!-- rending inferniarch warhammer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40066" unproperly="1" />
+	<melee id="40067" level="300" unproperly="1"><!-- siphoning inferniarch flail -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40068" level="300" unproperly="1"><!-- siphoning inferniarch warhammer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40069" level="100" unproperly="1"><!-- stomper -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<distance id="40070" level="330" unproperly="1"><!-- Amber Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40071" level="330" unproperly="1"><!-- Amber Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40072" level="250" unproperly="1"><!-- Bow of Cataclysm -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40073" level="0" unproperly="1" />
+	<distance id="40074" level="450" unproperly="1"><!-- Crypt Spine -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40075" level="300" unproperly="1"><!-- Draining Inferniarch Arbalest -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40076" level="300" unproperly="1"><!-- Draining Inferniarch Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40077" level="300" unproperly="1"><!-- Inferniarch Arbalest -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40078" level="300" unproperly="1"><!-- Inferniarch Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40079" level="150" unproperly="1"><!-- Jungle Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40080" level="0" unproperly="1" />
+	<distance id="40081" level="1000" unproperly="1"><!-- Moonsilver Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40082" level="1000" unproperly="1"><!-- Moonsilver Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40083" level="0" unproperly="1" />
+	<distance id="40084" level="300" unproperly="1"><!-- Rending Inferniarch Arbalest -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40085" level="300" unproperly="1"><!-- Rending Inferniarch Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40086" level="300" unproperly="1"><!-- Siphoning Inferniarch Arbalest -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40087" level="300" unproperly="1"><!-- Siphoning Inferniarch Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40088" level="0" unproperly="1" />
+	<distance id="40089" level="1000" unproperly="1"><!-- Stellar Moonsilver Bow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40090" level="1000" unproperly="1"><!-- Stellar Moonsilver Crossbow -->
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</distance>
+	<distance id="40092" level="0" unproperly="1" />
+	<melee id="40093" level="330" unproperly="1"><!-- Amber Sabre -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40094" level="330" unproperly="1"><!-- Amber Slayer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40095" unproperly="1" />
+	<melee id="40096" level="450" unproperly="1"><!-- Crypt Slicer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40097" level="300" unproperly="1"><!-- Draining Inferniarch Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40098" level="300" unproperly="1"><!-- Draining Inferniarch Slayer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40101" level="300" unproperly="1"><!-- Inferniarch Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40102" level="300" unproperly="1"><!-- Inferniarch Slayer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40103" unproperly="1" />
+	<melee id="40104" unproperly="1" />
+	<melee id="40105" level="1000" unproperly="1"><!-- Moonsilver Claymore -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40106" level="1000" unproperly="1"><!-- Moonsilver Epee -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40107" level="300" unproperly="1"><!-- Rending Inferniarch Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40108" level="300" unproperly="1"><!-- Rending Inferniarch Slayer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40109" unproperly="1" />
+	<melee id="40110" level="300" unproperly="1"><!-- Siphoning Inferniarch Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40111" level="300" unproperly="1"><!-- Siphoning Inferniarch Slayer -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40112" level="1000" unproperly="1"><!-- Stellar Moonsilver Claymore -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40113" level="1000" unproperly="1"><!-- Stellar Moonsilver Epee -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40114" level="250" unproperly="1"><!-- Tagralt Blade -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40115" level="330" unproperly="1"><!-- Amber Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40116" level="330" unproperly="1"><!-- Amber Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40117" level="450" unproperly="1"><!-- Crypt Splitter -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40118" level="300" unproperly="1"><!-- Draining Inferniarch Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40119" level="300" unproperly="1"><!-- Draining Inferniarch Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40120" unproperly="1" />
+	<melee id="40121" level="300" unproperly="1"><!-- Inferniarch Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40122" level="300" unproperly="1"><!-- Inferniarch Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40123" level="1000" unproperly="1"><!-- Moonsilver Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40124" level="1000" unproperly="1"><!-- Moonsilver Chopper -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40125" level="180" unproperly="1"><!-- Phantasmal Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40126" level="300" unproperly="1"><!-- Rending Inferniarch Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40127" level="300" unproperly="1"><!-- Rending Inferniarch Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40128" level="300" unproperly="1"><!-- Siphoning Inferniarch Battleaxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40129" level="300" unproperly="1"><!-- Siphoning Inferniarch Greataxe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40130" level="1000" unproperly="1"><!-- Stellar Moonsilver Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40131" level="1000" unproperly="1"><!-- Stellar Moonsilver Chopper -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40132" level="150" unproperly="1"><!-- Throwing Axe -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<wand id="40133" level="330" mana="18" min="75" max="100" type="ice"><!-- Amber Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40134" level="450" mana="21" min="95" max="125" type="earth"><!-- Crypt Jaw -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40135" level="300" mana="18" min="75" max="100" type="earth"><!-- Draining Inferniarch Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40136" level="300" mana="18" min="75" max="100" type="earth"><!-- Inferniarch Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40137" level="150" mana="18" min="75" max="100" type="ice"><!-- Jungle Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40138" level="1000" mana="24" min="110" max="145" type="ice"><!-- Moonsilver Sceptre -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40139" level="300" mana="18" min="75" max="100" type="earth"><!-- Rending Inferniarch Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40140" level="300" mana="18" min="75" max="100" type="earth"><!-- Siphoning Inferniarch Rod -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40141" level="1000" mana="24" min="110" max="145" type="ice"><!-- Stellar Moonsilver Sceptre -->
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</wand>
+	<wand id="40142" level="330" mana="18" min="75" max="100" type="energy"><!-- Amber Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40143" level="450" mana="21" min="95" max="125" type="energy"><!-- Crypt Bile -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40144" level="300" mana="18" min="75" max="100" type="death"><!-- Draining Inferniarch Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40145" level="300" mana="18" min="75" max="100" type="death"><!-- Inferniarch Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40146" level="150" mana="18" min="75" max="100" type="earth"><!-- Jungle Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40147" level="1000" mana="24" min="110" max="145" type="death"><!-- Moonsilver Channeler -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40148" level="300" mana="18" min="75" max="100" type="death"><!-- Rending Inferniarch Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40149" level="300" mana="18" min="75" max="100" type="death"><!-- Siphoning Inferniarch Wand -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<wand id="40150" level="1" mana="18" min="75" max="100" type="energy" />
+	<wand id="40151" level="1000" mana="24" min="110" max="145" type="energy"><!-- Stellar Moonsilver Channeler -->
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</wand>
+	<melee id="40326" level="330" unproperly="1"><!-- Amber Kusarigama -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40327" level="150" unproperly="1"><!-- Bambus Jo -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40328" level="250" unproperly="1"><!-- Cobra Bo -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40329" level="75" unproperly="1"><!-- Crude Umbral Katar -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40330" level="450" unproperly="1"><!-- Crypt Strike -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40331" level="135" unproperly="1"><!-- Depth Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40332" level="300" unproperly="1"><!-- Draining Inferniarch Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40333" level="250" unproperly="1"><!-- Eldritch Crescent Moon Spade -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40334" level="300" unproperly="1"><!-- Falcon Sai -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40335" level="20" unproperly="1"><!-- Fists of Enlightenment -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40336" level="250" unproperly="1"><!-- Gilded Eldritch Crescent Moon Spade -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40337" level="600" unproperly="1"><!-- Grand Sanguine Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40338" level="300" unproperly="1"><!-- Inferniarch Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40339" level="0" unproperly="1"><!-- Jo Staff -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40340" level="0" unproperly="1"><!-- Light Jo Staff -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40341" level="270" unproperly="1"><!-- Lion Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40342" level="1000" unproperly="1"><!-- Moonsilver Katar -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40343" level="300" unproperly="1"><!-- Naga Katar -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40344" level="40" unproperly="1"><!-- Nunchaku -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40345" level="200" unproperly="1"><!-- Nunchaku of Destruction -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40346" level="50" unproperly="1"><!-- Nunchaku of Enlightenment -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40347" level="10" unproperly="1"><!-- Pair of Monk Fists -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40348" level="150" unproperly="1"><!-- Rat Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40349" level="330" unproperly="1"><!-- Rending Inferniarch Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40350" level="100" unproperly="1"><!-- Sai of Enlightenment -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40351" level="600" unproperly="1"><!-- Sanguine Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40352" level="0" unproperly="1"><!-- Simple Jo Staff -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40353" level="300" unproperly="1"><!-- Siphoning Inferniarch Claws -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40354" level="400" unproperly="1"><!-- Soulkamas -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40355" level="1000" unproperly="1"><!-- Stellar Moonsilver Katar -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40356" level="30" unproperly="1"><!-- Traditional Sai -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40357" level="120" unproperly="1"><!-- Umbral Katar -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40358" level="250" unproperly="1"><!-- Umbral Master Katar -->
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</melee>
+	<melee id="40413" level="1000" unproperly="1"><!-- Moonsilver Crusher -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40414" level="1000" unproperly="1"><!-- Stellar Moonsilver Crusher -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40415" level="1000" unproperly="1"><!-- Moonsilver Mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40416" level="1000" unproperly="1"><!-- Stellar Moonsilver Mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
 </weapons>

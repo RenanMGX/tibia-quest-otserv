@@ -2502,14 +2502,24 @@ void ProtocolGame::sendUpdatedVIPStatus(uint32_t guid, VipStatus_t newStatus)
 	writeToOutputBuffer(msg);
 }
 
-void ProtocolGame::sendSpellCooldown(uint8_t spellId, uint32_t time)
+void ProtocolGame::sendSpellCooldown(uint16_t spellId, uint32_t time)
 {
+	if (spellId >= 255) {
+		if (player->getOperatingSystem() >= CLIENTOS_OTCLIENT_LINUX) {
+			NetworkMessage opcodeMsg;
+			opcodeMsg.addByte(0x32);
+			opcodeMsg.addByte(54);
+			opcodeMsg.addString("{\"action\":\"spellCooldown\",\"spellId\":" + std::to_string(spellId) + ",\"duration\":" + std::to_string(time) + "}");
+			writeToOutputBuffer(opcodeMsg);
+		}
+		return;
+	}
 	NetworkMessage msg;
 	msg.addByte(0xA4);
 	if (player->getProtocolVersion() < 1100 && spellId >= 170) {
 		spellId = 150;
 	}
-	msg.addByte(spellId);
+	msg.addByte(static_cast<uint8_t>(spellId));
 	msg.add<uint32_t>(time);
 	writeToOutputBuffer(msg);
 }

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Goshnar's Megalomania Purple" nameDescription="Goshnar's Megalomania" race="undead" experience="0" speed="500" manacost="0" script="boss.lua">
+<monster name="Goshnar's Megalomania Purple" nameDescription="Goshnar's Megalomania" race="undead" experience="3000000" speed="500" manacost="0" script="boss.lua">
 	<health now="620000" max="620000" />
-	<look type="1148" corpse="6028" />
+	<look type="1148" corpse="36958" />
 	<targetchange interval="4000" chance="10" />
 	<flags>
 		<flag boss="1" />
@@ -41,22 +41,10 @@
 		<attack name="speed" interval="35000" chance="100" range="7" speedchange="-400" duration="3000" target="1">
 			<attribute key="areaEffect" value="mortarea" />
 		</attack>
-		<attack name="megalomania transform elemental" interval="SoulWarQuest.goshnarsCrueltyWaveInterval" chance="50" />
+		<attack name="megalomania transform elemental" interval="7000" chance="50" />
 		<attack name="lifedrain" interval="30000" chance="100" length="8" spread="0" radius="5" target="1" min="-1000" max="-1500">
 			<attribute key="areaEffect" value="purpleenergy" />
 		</attack>
 	</attacks>
-	<defenses armor="25" defense="25" />
-	<elements>
-		<element physicalPercent="100" />
-		<element energyPercent="100" />
-		<element earthPercent="100" />
-		<element firePercent="100" />
-		<element lifedrainPercent="100" />
-		<element manadrainPercent="100" />
-		<element drownPercent="100" />
-		<element icePercent="100" />
-		<element holyPercent="100" />
-		<element deathPercent="100" />
-	</elements>
+	<defenses armor="55" defense="55" />
 </monster>

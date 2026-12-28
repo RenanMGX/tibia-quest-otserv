@@ -113,5 +113,6 @@
 		<item id="36363" chance="300" /> <!-- lion wand -->
 		<item id="36369" chance="300" /> <!-- lion amulet -->
 		<item id="36362" chance="300" /> <!-- lion rod -->
+		<item id="40341" chance="300" /> <!-- lion claws -->
 	</loot>
 </monster>

@@ -66,6 +66,6 @@
 		<item name="royal helmet" chance="7030" />
 		<item name="dragon scale boots" chance="1030" />
 		<item id="5791" chance="2000" />
-		<item id="27609" chance="107030" />
+		<item id="27609" chance="100000" />
 	</loot>
 </monster>

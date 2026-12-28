@@ -40,6 +40,75 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-radiant-dreamcourts-endgame-v142',
+			'date' => '2026-12-28',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Expansão Radiant Ascendancy (Thalassara), Arenas Completas de Dream Courts, Hunts Endgame & Client v1.4.2',
+			'summary' => 'Grande atualização de conteúdo endgame e integridade do mundo: estreia o arquipélago Radiant Ascendancy (Thalassara, Salgadora e Moonstone Crater), chegam as arenas oficiais completas de The Dream Courts (rotação diária da Dream Scar, Nightmare Beast e Faceless Bane), reforço de spawns em 9 áreas endgame, ajustes em Goshnar’s Megalomania / Primal Menace e sincronização do Client v1.4.2.',
+			'images' => array(
+				array(
+					'src' => './images/updates/endgame_expansions_showcase.jpg',
+					'alt' => 'Expansões Endgame — Thalassara, Dream Courts e Hunts Revisadas',
+					'caption' => 'Thalassara (Radiant Ascendancy), Dream Scar Arena e expansões de spawns endgame já disponíveis (Client v1.4.2).'
+				),
+			),
+			'sprites' => array(
+				array('id' => 24665, 'label' => 'Dream Talisman (Dream Courts)'),
+				array('id' => 37049, 'label' => 'Bag You Desire (Soul War)'),
+				array('id' => 39170, 'label' => 'Bag You Covet (Rotten Blood)'),
+				array('id' => 38768, 'label' => 'Primal Bag (Primal Ordeal)'),
+			),
+			'highlights' => array(
+				'Radiant Ascendancy — Thalassara, Salgadora & Moonstone Crater (Lv. 400+): viaje com Navigator Marwen ({thalassara}, {salgadora} ou {radiant}) para caçar Radiant Acolyte, Inquisitor, Paragon, Warden, Zealot, variações Devoted Radiant e Moonstone Excavator/Overseer.',
+				'The Dream Courts Completo & Arena Diária (Dream Scar): acessos integrados a Summer e Winter Court, novos spawns no subsolo da Buried Cathedral e arenas oficiais da rotação diária (Plagueroot, Malofur Mangrinder, Maxxenius, Alptramun e Izcandar the Banished), além de The Nightmare Beast e Faceless Bane.',
+				'Hunts Endgame & Bosses Revisados: mecânica completa dos 4 Aspects of Power no Goshnar’s Megalomania (Soul War), ajustes em The Primal Menace e novos spawns em Inferniarch, Podzilla, Candia, Nimmersatt, Iksupan/Mitmah (incluindo Iks Ahpututu e Mitmah Seer), Ingol, Kilmaresh, Pirats e Graveborn.',
+				'Clients Desktop (.exe) & WebClient v1.4.2: minimapa completo regenerado com todas as ilhas e arenas novas, sprites atualizados e sincronização automática via Auto-Updater.',
+			),
+			'links' => array(
+				array('label' => 'Explorar Codex Tier 1 & Tier 2', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Download do Client v1.4.2', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
+			'id' => '2026-12-27-monk-super-classes-expansoes',
+			'date' => '2026-12-27',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Nova Vocação Oficial Monk, Storm & Jade Monk (Super Classes), +330 Itens & Novas Regiões (v1.4.0)',
+			'summary' => 'Chegou ao servidor a 5ª linhagem jogável — Monk & Exalted Monk — junto de suas duas Super Classes exclusivas no Nível 400+ (Storm Monk e Jade Monk), uma megamigração de 330 novos equipamentos/itens, mais de 65 criaturas e chefes em novas regiões do mapa e a expansão dos Poderes Ocultos Tier 1 & Tier 2 para todas as classes.',
+			'images' => array(
+				array(
+					'src' => './images/super_promotions/class_art_22.jpg',
+					'alt' => 'Storm Monk — Super Classe (Exalted Monk)',
+					'caption' => 'Storm Monk (Lv. 400+): Punho da Tormenta Voltaica com combos Energy+Físico, Harmonia (0–5) e Cargas da Tormenta.'
+				),
+				array(
+					'src' => './images/super_promotions/class_art_23.jpg',
+					'alt' => 'Jade Monk — Super Classe (Exalted Monk)',
+					'caption' => 'Jade Monk (Lv. 400+): Guardião do Santuário de Jade com Earth+Físico, Selos de Jade, Escudo de Bambu e cura em grupo.'
+				),
+			),
+			'sprites' => array(
+				array('id' => 40337, 'label' => 'Grand Sanguine Claws'),
+				array('id' => 40332, 'label' => 'Draining Inferniarch Claws'),
+				array('id' => 40334, 'label' => 'Falcon Sai'),
+				array('id' => 40178, 'label' => 'Merudri Battle Mail'),
+			),
+			'highlights' => array(
+				'Classe Oficial Monk & Exalted Monk: já disponível na criação de personagem, Oracle/Dawnport, poções, armas de treino (Gold & VIP), Tasks, Daily Reward, familiares Omniphant/Moonhunter, !hotbar e 25 magias oficiais com mecânica de Harmonia (0–5), Serenidade e 3 Virtudes Sagradas.',
+				'Duas Super Classes de Monge (Lv. 400+): enfrente Ascension Grandmaster Kailor na Arena do Lótus Celestial e escolha entre Storm Monk (Outfits #1249/#1250, Aura Trovão Celeste, 8 magias Energy+Físico) ou Jade Monk (Outfits #1251/#1252, Aura Lótus Esmeralda, 8 magias Earth+Físico + Escudo de Bambu) — e no Nível 800+ enfrente o Eco Primordial de Kailor.',
+				'Expansão Massiva de Mundo, Quests & Chefes: mais de 330 equipamentos e itens inéditos distribuídos entre Blue Valley (10 Altares do Monge), Azzilon Castle (Arbaziloth & Doomforge), Podzilla (The Rootkraken), Candia (Sugar Daddy/Mommy), Nimmersatt (Dragolisk/Mega Dragon), Iksupan (Ahau/Mitmah Vanguard), Ingol (The Monster), Kilmaresh (Urmahlullu), Feaster of Souls (The Pale Worm), Pirats (Ratmiral Blackwhiskers) e Graveborn/Moonsilver.',
+				'Poderes Ocultos Tier 1 & Tier 2 Balanceados: agora são 657 equipamentos (460 Tier 1 < Lv. 300 e 197 Tier 2 Lv. 300+) e 1.267 ressonâncias distribuídas pelas 11 Super Classes com suporte a Fist Fighting, respeitando todos os tetos globais de PvE e PvP.',
+				'Clients Desktop v1.4.0 & WebClient Sincronizados: novos outfits, efeitos, sprites, ícones de magias, minimapa completo e janelas do jogo atualizados com Auto-Updater automático.',
+			),
+			'links' => array(
+				array('label' => 'Criar Personagem Monk Agora', 'href' => '?subtopic=accountmanagement'),
+				array('label' => 'Guia das 11 Super Classes (Storm & Jade Monk)', 'href' => '?subtopic=super_promotions&lineage=monk'),
+				array('label' => 'Explorar Codex Tier 1 & Tier 2 (657 Itens)', 'href' => '?subtopic=hidden_affinities'),
+			),
+		),
+		array(
 			'id' => '2026-12-26-poderes-ocultos-tier2-lv800',
 			'date' => '2026-12-26',
 			'category' => 'sistema',

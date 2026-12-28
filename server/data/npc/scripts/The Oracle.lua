@@ -24,7 +24,9 @@ local config = {
 		["arqueiro"] = "paladin",
 		["knight"] = "knight",
 		["cavaleiro"] = "knight",
-		["guerreiro"] = "knight"
+		["guerreiro"] = "knight",
+		["monk"] = "monk",
+		["monge"] = "monk"
 	},
 
 	vocations = {
@@ -62,6 +64,15 @@ local config = {
 			{{2525, 1}, {8601, 1}, {2465, 1}, {2460, 1}, {2478, 1}, {2643, 1}, {2661, 1}},
 			--container jagged sword, daramian mace, rope, shovel, health potion
 			{{8602, 1}, {2439, 1}, {2120, 1}, {2554, 1}, {7618, 1}}
+		},
+
+		["monk"] = {
+			text = "UM MONK (MONGE)! TEM CERTEZA? ESTA DECISÃO É IRREVERSÍVEL! Diga {sim} para confirmar.",
+			vocationId = 20,
+			--equipment simple jo staff, plain monk robe, light bandana, studded legs, boots of enlightenment, scarf
+			{{40352, 1}, {40189, 1}, {40272, 1}, {2468, 1}, {40203, 1}, {2661, 1}},
+			--container pair of monk fists, rope, shovel, health potion, mana potion
+			{{40347, 1}, {2120, 1}, {2554, 1}, {7618, 1}, {7620, 1}}
 		}
 	}
 }
@@ -115,7 +126,7 @@ local function creatureSayCallback(cid, type, msg)
 		local cityTable = config.towns[msg:lower()]
 		if cityTable then
 			town[cid] = cityTable
-			npcHandler:say("EM " .. string.upper(msg) .. "! E QUAL PROFISSÃO VOCÊ ESCOLHEU: {KNIGHT} ({cavaleiro}), {PALADIN} ({paladino}), {SORCERER} ({feiticeiro}) OU {DRUID} ({druida})?", cid)
+			npcHandler:say("EM " .. string.upper(msg) .. "! E QUAL PROFISSÃO VOCÊ ESCOLHEU: {KNIGHT} ({cavaleiro}), {PALADIN} ({paladino}), {SORCERER} ({feiticeiro}), {DRUID} ({druida}) OU {MONK} ({monge})?", cid)
 			npcHandler.topic[cid] = 2
 		else
 			npcHandler:say("EM QUAL CIDADE VOCÊ DESEJA MORAR: {CARLIN}, {THAIS} OU {VENORE}?", cid)
@@ -128,7 +139,7 @@ local function creatureSayCallback(cid, type, msg)
 			npcHandler.topic[cid] = 3
 			vocation[cid] = vocationTable.vocationId
 		else
-			npcHandler:say("{KNIGHT} ({cavaleiro}), {PALADIN} ({paladino}), {SORCERER} ({feiticeiro}) OU {DRUID} ({druida})?", cid)
+			npcHandler:say("{KNIGHT} ({cavaleiro}), {PALADIN} ({paladino}), {SORCERER} ({feiticeiro}), {DRUID} ({druida}) OU {MONK} ({monge})?", cid)
 		end
 	elseif npcHandler.topic[cid] == 3 then
 		if msgcontains(msg, "yes") or msgcontains(msg, "sim") then
@@ -150,7 +161,7 @@ local function creatureSayCallback(cid, type, msg)
 			end
 			RookgaardLegacy.grant(player)
 		else
-			npcHandler:say("ENTÃO QUAL? {KNIGHT} ({cavaleiro}), {PALADIN} ({paladino}), {SORCERER} ({feiticeiro}) OU {DRUID} ({druida})?", cid)
+			npcHandler:say("ENTÃO QUAL? {KNIGHT} ({cavaleiro}), {PALADIN} ({paladino}), {SORCERER} ({feiticeiro}), {DRUID} ({druida}) OU {MONK} ({monge})?", cid)
 			npcHandler.topic[cid] = 2
 		end
 	end

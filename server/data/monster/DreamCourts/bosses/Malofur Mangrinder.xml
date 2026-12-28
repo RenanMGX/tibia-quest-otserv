@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Malofur Mangrinder" nameDescription="Malofur Mangrinder" race="blood" experience="55000" speed="250" manacost="0">
-	<health now="200000" max="200000" />
-	<look type="1120" corpse="3058" /> <!-- ref corpse 30017 not in items.xml -->
+<monster name="Malofur Mangrinder" nameDescription="Malofur Mangrinder" race="blood" experience="55000" speed="250" manacost="0" script="boss.lua">
+	<health now="320000" max="320000" />
+	<look type="1120" corpse="34655" />
 	<targetchange interval="4000" chance="10" />
 	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
 		<flag summonable="0" />
 		<flag attackable="1" />
 		<flag hostile="1" />
@@ -15,41 +17,55 @@
 		<flag targetdistance="1" />
 		<flag staticattack="90" />
 		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
 	</flags>
+	<script>
+		<event name="DreamCourtsDeath" />
+	</script>
 	<attacks>
-		<attack name="melee" interval="2000" min="0" max="-5" />
+		<attack name="melee" interval="2000" min="-400" max="-2500" />
+		<attack name="physical" interval="2000" chance="10" radius="4" target="0" min="-400" max="-5500">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
 	</attacks>
-	<defenses armor="20" defense="20" />
+	<defenses armor="60" defense="60" />
 	<elements>
-		<element firePercent="20" />
+		<element energyPercent="5" />
+		<element firePercent="100" />
 	</elements>
 	<immunities>
 		<immunity paralyze="1" />
 		<immunity invisible="1" />
 	</immunities>
 	<loot>
-		<item id="26030" countmax="6" chance="50000" /> <!-- ultimate spirit potion -->
-		<item id="2160" chance="50000" /> <!-- crystal coin -->
-		<item id="26029" countmax="14" chance="50000" /> <!-- ultimate mana potion -->
-		<item id="26031" countmax="6" chance="50000" /> <!-- supreme health potion -->
-		<item id="25377" countmax="2" chance="50000" /> <!-- gold token -->
-		<item id="25172" countmax="2" chance="100000" /> <!-- silver token -->
-		<!-- MISSING IN items.xml: id = 281, chance = 100000  -->
-		<item id="2155" chance="100000" /> <!-- green gem -->
-		<item id="3039" chance="50000" /> <!-- dead efreet -->
-		<item id="2158" chance="100000" /> <!-- blue gem -->
-		<item id="23529" chance="50000" /> <!-- glooth spear -->
-		<item id="2152" countmax="5" chance="50000" /> <!-- platinum coin -->
-		<item id="7443" countmax="10" chance="50000" /> <!-- bullseye potion -->
+		<item id="2152" countmax="5" chance="100000" /> <!-- platinum coin -->
 		<item id="2114" chance="100000" /> <!-- piggy bank -->
 		<item id="26165" chance="100000" /> <!-- mysterious remains -->
 		<item id="26191" chance="100000" /> <!-- energy bar -->
-		<item id="23543" chance="50000" /> <!-- glooth whip -->
-		<item id="2123" chance="100000" /> <!-- ring of the sky -->
-		<item id="36442" chance="100000" /> <!-- crunor idol -->
-		<item id="22415" chance="100000" /> <!-- resizer -->
-		<item id="25382" chance="100000" /> <!-- shoulder plate -->
-		<item id="36448" chance="100000" /> <!-- malofur's lunchbox -->
-		<item id="26402" chance="50000" /> <!-- pomegranate -->
+		<item id="25172" countmax="2" chance="100000" /> <!-- silver token -->
+		<item id="25377" countmax="2" chance="50000" /> <!-- gold token -->
+		<item id="26030" countmax="6" chance="50000" /> <!-- ultimate spirit potion -->
+		<item id="26029" countmax="14" chance="50000" /> <!-- ultimate mana potion -->
+		<item id="26031" countmax="6" chance="50000" /> <!-- supreme health potion -->
+		<item id="2160" countmax="2" chance="50000" /> <!-- crystal coin -->
+		<item id="7632" chance="25000" /> <!-- giant shimmering pearl -->
+		<item id="2155" chance="50000" /> <!-- green gem -->
+		<item id="2156" chance="47220" /> <!-- red gem -->
+		<item id="2158" chance="50000" /> <!-- blue gem -->
+		<item id="26185" chance="13890" /> <!-- ring of blue plasma -->
+		<item id="26187" chance="8330" /> <!-- ring of green plasma -->
+		<item id="26189" chance="5560" /> <!-- ring of red plasma -->
+		<item id="26182" chance="8330" /> <!-- collar of blue plasma -->
+		<item id="26199" chance="16670" /> <!-- collar of green plasma -->
+		<item id="26200" chance="22220" /> <!-- collar of red plasma -->
+		<item id="7443" countmax="10" chance="50000" /> <!-- bullseye potion -->
+		<item id="2123" chance="25000" /> <!-- ring of the sky -->
+		<item id="36442" chance="15000" /> <!-- crunor idol -->
+		<item id="22415" chance="5000" /> <!-- resizer -->
+		<item id="25382" chance="5000" /> <!-- shoulder plate -->
+		<item id="36448" chance="5000" /> <!-- malofur's lunchbox -->
+		<item id="34808" chance="3500" /> <!-- turquoise tendril lantern -->
 	</loot>
 </monster>

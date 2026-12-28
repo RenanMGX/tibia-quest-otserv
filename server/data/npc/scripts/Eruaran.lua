@@ -70,7 +70,11 @@ local IDS = {
 
 	CRUDE_UMBRAL_SPELLBOOK = 22422,
 	UMBRAL_SPELLBOOK = 22423,
-	UMBRAL_MASTER_SPELLBOOK = 22424
+	UMBRAL_MASTER_SPELLBOOK = 22424,
+
+	CRUDE_UMBRAL_KATAR = 40329,
+	UMBRAL_KATAR = 40357,
+	UMBRAL_MASTER_KATAR = 40358
 }
 
 local TYPES = {
@@ -79,7 +83,8 @@ local TYPES = {
 	CLUB = 3,
 	BOW = 4,
 	CROSSBOW = 5,
-	SPELLBOOK = 6
+	SPELLBOOK = 6,
+	KATAR = 7
 }
 
 local SUB_TYPES = {
@@ -91,7 +96,8 @@ local SUB_TYPES = {
 	HAMMER = 6,
 	BOW = 7,
 	CROSSBOW = 8,
-	SPELLBOOK = 9
+	SPELLBOOK = 9,
+	KATAR = 10
 }
 
 local ACTION = {
@@ -178,15 +184,15 @@ local function creatureSayCallback(cid, type, msg)
 
 	local player = Player(cid)
 	if msgcontains(msg, "create") then
-		npcHandler:say("You can try to create {sword}s, {axe}s, {club}s, {bow}s, {crossbow}s and {spellbook}s.", cid)
+		npcHandler:say("You can try to create {sword}s, {axe}s, {club}s, {bow}s, {crossbow}s {spellbook}s and {katar}s.", cid)
 		npcHandler.topic[cid] = 1
 		action[cid] = ACTION.CREATE
 	elseif msgcontains(msg, "improve") then
-		npcHandler:say("The raw object is nothing but a pale of shadow of its potential. As unsafe and unpredictable the imporvement is, it might boot the powers of your item immensely. You can try to improve {sword}s, {axe}s, {club}s, {bow}s, {crossbow}s and {spellbook}s.", cid)
+		npcHandler:say("The raw object is nothing but a pale of shadow of its potential. As unsafe and unpredictable the imporvement is, it might boot the powers of your item immensely. You can try to improve {sword}s, {axe}s, {club}s, {bow}s, {crossbow}s {spellbook}s and {katar}s.", cid)
 		npcHandler.topic[cid] = 1
 		action[cid] = ACTION.IMPROVE
 	elseif msgcontains(msg, "transform") then
-		npcHandler:say("From time to time fate smiles upon those who take great risks and have strong dreams! If you have the {ingredients}, we can try to give the ultimate refinement to {sword}s, {axe}s, {club}s, {bow}s, {crossbow}s and {spellbook}s.", cid)
+		npcHandler:say("From time to time fate smiles upon those who take great risks and have strong dreams! If you have the {ingredients}, we can try to give the ultimate refinement to {sword}s, {axe}s, {club}s, {bow}s, {crossbow}s {spellbook}s and {katar}s.", cid)
 		npcHandler.topic[cid] = 1
 		action[cid] = ACTION.TRANSFORM
 	elseif msgcontains(msg, "sword") and npcHandler.topic[cid] == 1 then
@@ -285,6 +291,18 @@ local function creatureSayCallback(cid, type, msg)
 			npcHandler:say("Do you want to spend your umbral crossbow with " .. (Config.Transform.Clusters > 1 and "those" or "your") .. " " .. Config.Transform.Clusters .. " clusters of {solace} and give it a shot. {Yes} or {no}?", cid)
 			npcHandler.topic[cid] = 3
 		end
+	elseif msgcontains(msg, "katar") and npcHandler.topic[cid] == 1 then
+		weapon[cid] = TYPES.KATAR
+		if action[cid] == ACTION.CREATE then
+			npcHandler:say("Do you want to spend your dream matter with " .. (Config.Create.Clusters > 1 and "those" or "your") .. " " .. Config.Create.Clusters .. " clusters of {solace} and give a shot. {Yes} or {no}", cid)
+			npcHandler.topic[cid] = 3
+		elseif action[cid] == ACTION.IMPROVE then
+			npcHandler:say("Do you want to spend your crude umbral katar with " .. (Config.Improve.Clusters > 1 and "those" or "your") .. " " .. Config.Improve.Clusters .. " clusters of {solace} and give a shot. {Yes} or {no}?", cid)
+			npcHandler.topic[cid] = 3
+		elseif action[cid] == ACTION.TRANSFORM then
+			npcHandler:say("Do you want to spend your umbral katar with " .. (Config.Transform.Clusters > 1 and "those" or "your") .. " " .. Config.Transform.Clusters .. " clusters of {solace} and give it a shot. {Yes} or {no}?", cid)
+			npcHandler.topic[cid] = 3
+		end
 	elseif msgcontains(msg, "spellbook") and npcHandler.topic[cid] == 1 then
 		weapon[cid] = TYPES.SPELLBOOK
 		if action[cid] == ACTION.CREATE then
@@ -302,7 +320,7 @@ local function creatureSayCallback(cid, type, msg)
 		if action[cid] == ACTION.CREATE then --create
 			if player:getItemCount(IDS.DREAM_MATTER) >= 1 and player:getItemCount(IDS.CLUSTER_OF_SOLACE) >= Config.Create.Clusters then
 				if math.random(100) <= Config.Create.Chance then
-					local newItemId = (weapon[cid] == TYPES.SWORD and (weapon_sub[cid] == SUB_TYPES.BLADE and IDS.CRUDE_UMBRAL_BLADE or IDS.CRUDE_UMBRAL_SLAYER) or weapon[cid] == TYPES.AXE and (weapon_sub[cid] == SUB_TYPES.AXE and IDS.CRUDE_UMBRAL_AXE or IDS.CRUDE_UMBRAL_CHOPPER) or weapon[cid] == TYPES.CLUB and (weapon_sub[cid] == SUB_TYPES.MACE and IDS.CRUDE_UMBRAL_MACE or IDS.CRUDE_UMBRAL_HAMMER) or weapon[cid] == TYPES.BOW and IDS.CRUDE_UMBRAL_BOW or weapon[cid] == TYPES.CROSSBOW and IDS.CRUDE_UMBRAL_CROSSBOW or weapon[cid] == TYPES.SPELLBOOK and IDS.CRUDE_UMBRAL_SPELLBOOK or false)
+					local newItemId = (weapon[cid] == TYPES.SWORD and (weapon_sub[cid] == SUB_TYPES.BLADE and IDS.CRUDE_UMBRAL_BLADE or IDS.CRUDE_UMBRAL_SLAYER) or weapon[cid] == TYPES.AXE and (weapon_sub[cid] == SUB_TYPES.AXE and IDS.CRUDE_UMBRAL_AXE or IDS.CRUDE_UMBRAL_CHOPPER) or weapon[cid] == TYPES.CLUB and (weapon_sub[cid] == SUB_TYPES.MACE and IDS.CRUDE_UMBRAL_MACE or IDS.CRUDE_UMBRAL_HAMMER) or weapon[cid] == TYPES.BOW and IDS.CRUDE_UMBRAL_BOW or weapon[cid] == TYPES.CROSSBOW and IDS.CRUDE_UMBRAL_CROSSBOW or weapon[cid] == TYPES.SPELLBOOK and IDS.CRUDE_UMBRAL_SPELLBOOK or weapon[cid] == TYPES.KATAR and IDS.CRUDE_UMBRAL_KATAR or false)
 					if newItemId then
 						player:addItem(newItemId)
 						player:removeItem(IDS.DREAM_MATTER, Config.Create.DreamMatter)
@@ -319,8 +337,8 @@ local function creatureSayCallback(cid, type, msg)
 				npcHandler:say("Sorry, you don't have the required ingredients.", cid)
 			end
 		elseif action[cid] == ACTION.IMPROVE then --improve
-			local oldItemId = (weapon[cid] == TYPES.SWORD and (weapon_sub[cid] == SUB_TYPES.BLADE and IDS.CRUDE_UMBRAL_BLADE or IDS.CRUDE_UMBRAL_SLAYER) or weapon[cid] == TYPES.AXE and (weapon_sub[cid] == SUB_TYPES.AXE and IDS.CRUDE_UMBRAL_AXE or IDS.CRUDE_UMBRAL_CHOPPER) or weapon[cid] == TYPES.CLUB and (weapon_sub[cid] == SUB_TYPES.MACE and IDS.CRUDE_UMBRAL_MACE or IDS.CRUDE_UMBRAL_HAMMER) or weapon[cid] == TYPES.BOW and IDS.CRUDE_UMBRAL_BOW or weapon[cid] == TYPES.CROSSBOW and IDS.CRUDE_UMBRAL_CROSSBOW or weapon[cid] == TYPES.SPELLBOOK and IDS.CRUDE_UMBRAL_SPELLBOOK or false)
-			local newItemId = (oldItemId and oldItemId + 1 or false)
+			local oldItemId = (weapon[cid] == TYPES.SWORD and (weapon_sub[cid] == SUB_TYPES.BLADE and IDS.CRUDE_UMBRAL_BLADE or IDS.CRUDE_UMBRAL_SLAYER) or weapon[cid] == TYPES.AXE and (weapon_sub[cid] == SUB_TYPES.AXE and IDS.CRUDE_UMBRAL_AXE or IDS.CRUDE_UMBRAL_CHOPPER) or weapon[cid] == TYPES.CLUB and (weapon_sub[cid] == SUB_TYPES.MACE and IDS.CRUDE_UMBRAL_MACE or IDS.CRUDE_UMBRAL_HAMMER) or weapon[cid] == TYPES.BOW and IDS.CRUDE_UMBRAL_BOW or weapon[cid] == TYPES.CROSSBOW and IDS.CRUDE_UMBRAL_CROSSBOW or weapon[cid] == TYPES.SPELLBOOK and IDS.CRUDE_UMBRAL_SPELLBOOK or weapon[cid] == TYPES.KATAR and IDS.CRUDE_UMBRAL_KATAR or false)
+			local newItemId = (weapon[cid] == TYPES.KATAR and IDS.UMBRAL_KATAR or (oldItemId and oldItemId + 1 or false))
 			if player:getItemCount(IDS.CLUSTER_OF_SOLACE) >= Config.Improve.Clusters then
 				if newItemId and oldItemId then
 					if player:getItemCount(oldItemId) > 0 then
@@ -344,8 +362,8 @@ local function creatureSayCallback(cid, type, msg)
 				npcHandler:say("Sorry, you don't have the required ingredients.", cid)
 			end
 		elseif action[cid] == ACTION.TRANSFORM then --transform
-			local oldItemId = (weapon[cid] == TYPES.SWORD and (weapon_sub[cid] == SUB_TYPES.BLADE and IDS.UMBRAL_BLADE or IDS.UMBRAL_SLAYER) or weapon[cid] == TYPES.AXE and (weapon_sub[cid] == SUB_TYPES.AXE and IDS.UMBRAL_AXE or IDS.UMBRAL_CHOPPER) or weapon[cid] == TYPES.CLUB and (weapon_sub[cid] == SUB_TYPES.MACE and IDS.UMBRAL_MACE or IDS.UMBRAL_HAMMER) or weapon[cid] == TYPES.BOW and IDS.UMBRAL_BOW or weapon[cid] == TYPES.CROSSBOW and IDS.UMBRAL_CROSSBOW or weapon[cid] == TYPES.SPELLBOOK and IDS.UMBRAL_SPELLBOOK or false)
-			local newItemId =  (oldItemId and oldItemId + 1 or false)
+			local oldItemId = (weapon[cid] == TYPES.SWORD and (weapon_sub[cid] == SUB_TYPES.BLADE and IDS.UMBRAL_BLADE or IDS.UMBRAL_SLAYER) or weapon[cid] == TYPES.AXE and (weapon_sub[cid] == SUB_TYPES.AXE and IDS.UMBRAL_AXE or IDS.UMBRAL_CHOPPER) or weapon[cid] == TYPES.CLUB and (weapon_sub[cid] == SUB_TYPES.MACE and IDS.UMBRAL_MACE or IDS.UMBRAL_HAMMER) or weapon[cid] == TYPES.BOW and IDS.UMBRAL_BOW or weapon[cid] == TYPES.CROSSBOW and IDS.UMBRAL_CROSSBOW or weapon[cid] == TYPES.SPELLBOOK and IDS.UMBRAL_SPELLBOOK or weapon[cid] == TYPES.KATAR and IDS.UMBRAL_KATAR or false)
+			local newItemId = (weapon[cid] == TYPES.KATAR and IDS.UMBRAL_MASTER_KATAR or (oldItemId and oldItemId + 1 or false))
 			if player:getItemCount(IDS.CLUSTER_OF_SOLACE) >= Config.Transform.Clusters then
 				if newItemId and oldItemId then
 					if player:getItemCount(oldItemId) > 0 then
@@ -361,7 +379,7 @@ local function creatureSayCallback(cid, type, msg)
 								player:removeItem(oldItemId, 1)
 							else
 								player:removeItem(oldItemId, 1)
-								player:addItem(oldItemId - 1, 1)
+								player:addItem(weapon[cid] == TYPES.KATAR and IDS.CRUDE_UMBRAL_KATAR or (oldItemId - 1), 1)
 								player:removeItem(IDS.CLUSTER_OF_SOLACE, Config.Transform.Clusters / 2)
 							end
 						end

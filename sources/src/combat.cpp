@@ -36,7 +36,7 @@ namespace {
 
 bool isMeleeWeaponType(WeaponType_t wType)
 {
-	return wType == WEAPON_SWORD || wType == WEAPON_CLUB || wType == WEAPON_AXE;
+	return wType == WEAPON_SWORD || wType == WEAPON_CLUB || wType == WEAPON_AXE || wType == WEAPON_FIST;
 }
 
 bool isMonsterAllElementImmune(const Monster* monster)
@@ -94,6 +94,12 @@ void resolveSuperFallbackChain(uint16_t vocId, CombatType_t origType, CombatType
 			break;
 		case 19: // Tempest Sorcerer: Energy -> Fire (Superheated Lightning Arc)
 			outChain[outCount++] = COMBAT_FIREDAMAGE;
+			break;
+		case 22: // Storm Monk: Energy <-> Physical (Tempest Ki Conversion)
+			outChain[outCount++] = (origType == COMBAT_ENERGYDAMAGE) ? COMBAT_PHYSICALDAMAGE : COMBAT_ENERGYDAMAGE;
+			break;
+		case 23: // Jade Monk: Earth <-> Physical (Verdant Chi Conversion)
+			outChain[outCount++] = (origType == COMBAT_EARTHDAMAGE) ? COMBAT_PHYSICALDAMAGE : COMBAT_EARTHDAMAGE;
 			break;
 		default:
 			break;
@@ -154,7 +160,7 @@ void applySuperImmunityConversion(Player* casterPlayer, Monster* targetMonster, 
 		return;
 	}
 	uint16_t vocId = casterPlayer->getVocation()->getId();
-	if (vocId < 11 || vocId > 19 || damage.origin == ORIGIN_REFLECT) {
+	if (vocId < 11 || vocId == 20 || vocId == 21 || vocId > 23 || damage.origin == ORIGIN_REFLECT) {
 		return;
 	}
 	if (isMonsterAllElementImmune(targetMonster)) {

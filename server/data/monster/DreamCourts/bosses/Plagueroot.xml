@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Plagueroot" nameDescription="a Plagueroot" race="venom" experience="55000" speed="170" manacost="0">
-	<health now="20000" max="20000" />
-	<look type="1121" corpse="9867" /> <!-- ref corpse 30022 not in items.xml -->
+<monster name="Plagueroot" nameDescription="Plagueroot" race="venom" experience="55000" speed="200" manacost="0" script="boss.lua">
+	<health now="320000" max="320000" />
+	<look type="1121" corpse="34660" />
 	<targetchange interval="4000" chance="10" />
 	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
 		<flag summonable="0" />
 		<flag attackable="1" />
 		<flag hostile="1" />
@@ -15,43 +17,45 @@
 		<flag targetdistance="1" />
 		<flag staticattack="90" />
 		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
 	</flags>
+	<script>
+		<event name="DreamCourtsDeath" />
+		<event name="DreamCourtsBossHealth" />
+	</script>
 	<attacks>
-		<attack name="melee" interval="2000" />
-<attack name="poisoncondition" interval="2000" chance="15" range="7" radius="3" target="0" min="-150" max="-300"><attribute key="areaEffect" value="poisonarea" /></attack>
-		<attack name="physical" interval="1000" chance="7" radius="6" target="0" min="-50" max="-150">
+		<attack name="melee" interval="2000" min="-200" max="-1000" />
+		<attack name="poisoncondition" interval="2000" chance="15" range="7" radius="3" target="0" min="-150" max="-300">
+			<attribute key="areaEffect" value="poisonarea" />
+		</attack>
+		<attack name="physical" interval="1500" chance="10" radius="6" target="0" min="-350" max="-1050">
 			<attribute key="areaEffect" value="explosion" />
 		</attack>
-		<attack name="fire" interval="1000" chance="50" radius="5" target="0" min="-20" max="-100">
+		<attack name="fire" interval="1500" chance="35" radius="5" target="0" min="-120" max="-350">
 			<attribute key="areaEffect" value="yellowspark" />
 		</attack>
-		<attack name="firefield" interval="1000" chance="4" radius="8" target="0">
-			<attribute key="areaEffect" value="explosion" />
-		</attack>
-		<attack name="fire" interval="1000" chance="34" range="7" radius="7" target="1" min="-50" max="-150">
+		<attack name="fire" interval="2000" chance="34" range="7" radius="7" target="1" min="-350" max="-650">
 			<attribute key="shootEffect" value="fire" />
 			<attribute key="areaEffect" value="firearea" />
 		</attack>
-		<attack name="fire" interval="1000" chance="13" length="8" spread="3" target="0" min="-50" max="-100">
+		<attack name="fire" interval="2000" chance="15" length="8" spread="3" target="0" min="-250" max="-600">
 			<attribute key="areaEffect" value="explosion" />
 		</attack>
-		<attack name="fire" interval="1000" chance="10" length="8" spread="3" target="0" min="-30" max="-100">
-			<attribute key="areaEffect" value="firearea" />
-		</attack>
 	</attacks>
-	<defenses armor="165" defense="150">
-		<defense name="healing" interval="1000" chance="15" min="500" max="1000">
+	<defenses armor="60" defense="60">
+		<defense name="healing" interval="2000" chance="15" min="500" max="1000">
 			<attribute key="areaEffect" value="blueshimmer" />
 		</defense>
-		<defense name="healing" interval="1000" chance="25" min="200" max="300">
-			<attribute key="areaEffect" value="blueshimmer" />
-		</defense>
-		<defense name="speed" interval="1000" chance="10" speedchange="1800" duration="3000">
+		<defense name="speed" interval="2000" chance="10" speedchange="900" duration="3000">
 			<attribute key="areaEffect" value="redshimmer" />
 		</defense>
 	</defenses>
 	<elements>
-		<element earthPercent="220" />
+		<element energyPercent="1" />
+		<element earthPercent="120" />
+		<element firePercent="-10" />
 	</elements>
 	<immunities>
 		<immunity paralyze="1" />
@@ -64,32 +68,36 @@
 		<item id="26191" chance="100000" /> <!-- energy bar -->
 		<item id="25172" countmax="3" chance="100000" /> <!-- silver token -->
 		<item id="25377" countmax="2" chance="22000" /> <!-- gold token -->
-		<item id="26031" chance="23550" /> <!-- supreme health potion -->
-		<item id="26029" chance="25550" /> <!-- ultimate mana potion -->
+		<item id="26031" countmax="6" chance="23550" /> <!-- supreme health potion -->
+		<item id="26029" countmax="14" chance="25550" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="14" chance="25550" /> <!-- ultimate spirit potion -->
 		<item id="5892" chance="27550" /> <!-- huge chunk of crude iron -->
 		<item id="29059" countmax="100" chance="15770" /> <!-- royal star -->
 		<item id="2155" countmax="2" chance="12800" /> <!-- green gem -->
 		<item id="2154" countmax="2" chance="12000" /> <!-- yellow gem -->
-		<item id="3039" countmax="2" chance="12700" /> <!-- dead efreet -->
+		<item id="2156" countmax="2" chance="60000" /> <!-- red gem -->
 		<item id="7443" countmax="10" chance="25000" /> <!-- bullseye potion -->
-		<item id="26402" chance="8000" /> <!-- pomegranate -->
 		<item id="2160" countmax="2" chance="7700" /> <!-- crystal coin -->
 		<item id="2436" chance="7650" /> <!-- skull staff -->
 		<item id="7427" chance="2200" /> <!-- chaos mace -->
 		<item id="9971" chance="2800" /> <!-- gold ingot -->
-		<item id="23543" chance="2500" /> <!-- glooth whip -->
-		<!-- MISSING IN items.xml: id = 281, chance = 2600  -->
+		<item id="7632" chance="20000" /> <!-- giant shimmering pearl -->
 		<item id="2158" chance="2500" /> <!-- blue gem -->
 		<item id="2153" countmax="2" chance="2300" /> <!-- violet gem -->
+		<item id="26182" chance="14290" /> <!-- collar of blue plasma -->
+		<item id="26185" chance="10200" /> <!-- ring of blue plasma -->
+		<item id="26199" chance="8160" /> <!-- collar of green plasma -->
+		<item id="26200" chance="8160" /> <!-- collar of red plasma -->
+		<item id="26187" chance="8160" /> <!-- ring of green plasma -->
+		<item id="26189" chance="6120" /> <!-- ring of red plasma -->
 		<item id="18404" chance="1100" /> <!-- living armor -->
 		<item id="5904" chance="1000" /> <!-- magic sulphur -->
 		<item id="7440" countmax="10" chance="800" /> <!-- mastermind potion -->
-		<item id="23529" chance="800" /> <!-- glooth spear -->
 		<item id="2123" chance="800" /> <!-- ring of the sky -->
 		<item id="18454" chance="750" /> <!-- living vine bow -->
 		<item id="7414" chance="700" /> <!-- abyss hammer -->
-		<!-- MISSING IN items.xml: id = 23531, chance = 600  -->
-		<item id="36447" chance="500" /> <!-- plagueroot offshoot -->
-		<item id="26402" chance="400" /> <!-- turquoise tendril lantern -->
+		<item id="2453" chance="3130" /> <!-- arcane staff -->
+		<item id="36447" chance="5000" /> <!-- plagueroot offshoot -->
+		<item id="34808" chance="2500" /> <!-- turquoise tendril lantern -->
 	</loot>
 </monster>

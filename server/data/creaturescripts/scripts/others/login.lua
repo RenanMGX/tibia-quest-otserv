@@ -130,7 +130,19 @@ function onLogin(player)
 	if player:getLastLoginSaved() <= 0 then
 		loginStr = loginStr .. ' Please choose your outfit.'        
 		player:setBankBalance(0)
-		player:setOutfit({lookType = (player:getSex() == 1 and 128 or 136), lookHead = 78, lookBody = 106, lookLegs = 58, lookFeet = 76})     
+		local defaultLook = (player:getSex() == 1 and 128 or 136)
+		if player:getVocation():getId() == 20 then
+			defaultLook = (player:getSex() == 1 and 1247 or 1248)
+			if player:getItemCount(40352) == 0 and player:getItemCount(40347) == 0 then
+				local eq = {{40352, 1}, {40189, 1}, {40272, 1}, {2468, 1}, {40203, 1}, {2661, 1}}
+				for _, pair in ipairs(eq) do player:addItem(pair[1], pair[2]) end
+				local bp = player:addItem(1988)
+				if bp then
+					for _, pair in ipairs({{40347, 1}, {2120, 1}, {2554, 1}, {7618, 1}, {7620, 1}}) do bp:addItem(pair[1], pair[2]) end
+				end
+			end
+		end
+		player:setOutfit({lookType = defaultLook, lookHead = 78, lookBody = 106, lookLegs = 58, lookFeet = 76})     
 		player:sendTutorial(1)
 	else
 		if loginStr ~= "" then
@@ -246,6 +258,10 @@ function onLogin(player)
 	if StaffRoles and StaffRoles.hasRole(player, StaffRoles.GAMEMASTER) then
 		player:setStorageValue(79094, 0)
 		player:sendExtendedOpcode(61, player:getStorageValue(79093) == 1 and "1" or "0")
+	end
+
+	if MonkSystem and MonkSystem.onLogin then
+		MonkSystem.onLogin(player)
 	end
 
 	if RookgaardTutorial then

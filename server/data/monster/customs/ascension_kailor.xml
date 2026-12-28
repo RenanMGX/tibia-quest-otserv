@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Ascension Grandmaster Kailor" nameDescription="Ascension Grandmaster Kailor" race="blood" experience="50000" speed="290" manacost="0">
+	<health now="32000" max="32000" />
+	<look type="1255" corpse="6068" />
+	<targetchange interval="3500" chance="16" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="92" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="1800" min="-240" max="-490" />
+		<attack name="energy" interval="2200" chance="24" radius="3" target="0" min="-210" max="-410">
+			<attribute key="areaEffect" value="yellowenergy" />
+		</attack>
+		<attack name="earth" interval="2600" chance="20" length="5" spread="2" min="-190" max="-370">
+			<attribute key="areaEffect" value="smallplants" />
+		</attack>
+	</attacks>
+	<defenses armor="48" defense="48">
+		<defense name="healing" interval="3600" chance="14" min="150" max="270">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-5" />
+		<element firePercent="0" />
+		<element icePercent="0" />
+		<element energyPercent="10" />
+		<element earthPercent="10" />
+		<element deathPercent="0" />
+		<element holyPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="A Harmonia só se revela sob o peso do embate!" />
+		<voice sentence="Domine seu chi antes de buscar a Ascensão, Exalted Monk!" />
+	</voices>
+</monster>

@@ -26,6 +26,9 @@ Lote3.ELDRITCH_ITEMS = {
 	{ id = 37413, name = "eldritch tome" },
 	{ id = 37414, name = "eldritch rod" },
 	{ id = 37415, name = "gilded eldritch rod" },
+	{ id = 40333, name = "Eldritch Crescent Moon Spade" },
+	{ id = 40336, name = "Gilded Eldritch Crescent Moon Spade" },
+	{ id = 40209, name = "Eldritch Monk Boots" },
 }
 
 Lote3.NAGA_ITEMS = {
@@ -43,6 +46,8 @@ Lote3.NAGA_ITEMS = {
 	{ id = 38323, name = "dawnfire pantaloons" },
 	{ id = 38324, name = "midnight sarong" },
 	{ id = 38349, name = "enchanted turtle amulet" },
+	{ id = 40343, name = "Naga Katar" },
+	{ id = 40184, name = "Naga Tanko" },
 }
 
 Lote3.TIMIRA_PORTALS = {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Enpa-Deia Pema" script="Enpa-Deia Pema.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1258" head="40" body="9" legs="63" feet="63" addons="1" />
+	<parameters>
+		<parameter key="message_greet" value="Harmony, |PLAYERNAME|. Ask for {trade} to acquire sacred Monk vestments and enlightenment arms, or ask about the {pilgrimage}." />
+		<parameter key="module_shop" value="1" />
+		<parameter key="shop_buyable" value="Boots of Enlightenment,40203,350;Coned Hat of Enlightenment,40257,18000;Fists of Enlightenment,40335,2500;Jo Staff,40339,350;Legs of Enlightenment,40239,18000;Light Jo Staff,40340,350;Nunchaku of Enlightenment,40346,18000;Plain Monk Robe,40189,350;Robe of Enlightenment,40190,45000;Sai of Enlightenment,40350,45000;Simple Jo Staff,40352,350" />
+	</parameters>
+</npc>

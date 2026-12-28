@@ -1165,6 +1165,8 @@
 	<monster name="Eco Primordial de Sylvan" file="customs/primordial_echo_sylvan.xml" />
 	<monster name="Eco Primordial de Valkor" file="customs/primordial_echo_valkor.xml" />
 	<monster name="Eco Primordial de Ferron" file="customs/primordial_echo_ferron.xml" />
+	<monster name="Ascension Grandmaster Kailor" file="customs/ascension_kailor.xml" />
+	<monster name="Eco Primordial de Kailor" file="customs/primordial_echo_kailor.xml" />
 	<monster name="Primordial Resonance" file="customs/primordial_resonance.xml" />
 	<!-- === LOTE 1: COBRA & LION === -->
 	<monster name="Scarlett Etzel" file="quests/cobra_bastion/scarlett_etzel.xml" />
@@ -1346,6 +1348,17 @@
 	<monster name="Maxxenius" file="DreamCourts/bosses/Maxxenius.xml" />
 	<monster name="Plagueroot" file="DreamCourts/bosses/Plagueroot.xml" />
 	<monster name="The Nightmare Beast" file="DreamCourts/bosses/The Nightmare Beast.xml" />
+		<monster name="Izcandar The Banished" file="DreamCourts/bosses/Izcandar The Banished.xml" />
+	<monster name="Izcandar Champion Of Winter" file="DreamCourts/bosses/Izcandar Champion Of Winter.xml" />
+	<monster name="Izcandar Champion Of Summer" file="DreamCourts/bosses/Izcandar Champion Of Summer.xml" />
+	<monster name="Generator" file="DreamCourts/Generator.xml" />
+	<monster name="Unpleasant Dream" file="DreamCourts/Unpleasant Dream.xml" />
+	<monster name="Horrible Dream" file="DreamCourts/Horrible Dream.xml" />
+	<monster name="Nightmarish Dream" file="DreamCourts/Nightmarish Dream.xml" />
+	<monster name="Mind-Wrecking Dream" file="DreamCourts/Mind-Wrecking Dream.xml" />
+	<monster name="Plant Attendant" file="DreamCourts/Plant Attendant.xml" />
+	<monster name="Plant Abomination" file="DreamCourts/Plant Abomination.xml" />
+	<monster name="Whirling Blades" file="DreamCourts/Whirling Blades.xml" />
 	<monster name="Faceless Bane" file="DreamCourts/bosses/Faceless Bane.xml" />
 	<monster name="The Heat Of Summer" file="DreamCourts/The Heat Of Summer.xml" />
 	<monster name="The Cold Of Winter" file="DreamCourts/The Cold Of Winter.xml" />
@@ -1361,4 +1374,90 @@
 	<monster name="Ravenous Lava Lurker" file="places/Cults of tibia/Ravenous Lava Lurker.xml" />
 	<monster name="The Hungry Baron From Below" file="places/Cults of tibia/Bosses/The Hungry Baron From Below.xml" />
 	<!-- === END PORTED 12.x === -->
+
+	<!-- === PORTED EXPANSIONS MONSTERS, BOSSES & MONK FAMILIARS === -->
+	<monster name="Omniphant" file="other/summons/Omniphant.xml" />
+	<monster name="Moonhunter" file="other/summons/Moonhunter.xml" />
+	<monster name="Spellreaper Inferniarch" file="expansions/spellreaper_inferniarch.xml" />
+	<monster name="Hellhunter Inferniarch" file="expansions/hellhunter_inferniarch.xml" />
+	<monster name="Brinebrute Inferniarch" file="expansions/brinebrute_inferniarch.xml" />
+	<monster name="Sineater Inferniarch" file="expansions/sineater_inferniarch.xml" />
+	<monster name="Broodrider Inferniarch" file="expansions/broodrider_inferniarch.xml" />
+	<monster name="Gorger Inferniarch" file="expansions/gorger_inferniarch.xml" />
+	<monster name="Arbaziloth" file="expansions/arbaziloth.xml" />
+	<monster name="Quara Looter" file="expansions/quara_looter.xml" />
+	<monster name="Quara Plunderer" file="expansions/quara_plunderer.xml" />
+	<monster name="Quara Raider" file="expansions/quara_raider.xml" />
+	<monster name="Abyssal Calamary" file="expansions/abyssal_calamary.xml" />
+	<monster name="The Rootkraken" file="expansions/the_rootkraken.xml" />
+	<monster name="Candy Horror" file="expansions/candy_horror.xml" />
+	<monster name="Angry Sugar Fairy" file="expansions/angry_sugar_fairy.xml" />
+	<monster name="Gingerbread Man" file="expansions/gingerbread_man.xml" />
+	<monster name="Chocolate Blob" file="expansions/chocolate_blob.xml" />
+	<monster name="Honey Elemental" file="expansions/honey_elemental.xml" />
+	<monster name="Nibblemaw" file="expansions/nibblemaw.xml" />
+	<monster name="Sugar Daddy" file="expansions/sugar_daddy.xml" />
+	<monster name="Sugar Mommy" file="expansions/sugar_mommy.xml" />
+	<monster name="Dragolisk" file="expansions/dragolisk.xml" />
+	<monster name="Mega Dragon" file="expansions/mega_dragon.xml" />
+	<monster name="Wardragon" file="expansions/wardragon.xml" />
+	<monster name="Iks Aucar" file="expansions/iks_aucar.xml" />
+	<monster name="Iks Chuka" file="expansions/iks_chuka.xml" />
+	<monster name="Iks Pututu" file="expansions/iks_pututu.xml" />
+	<monster name="Iks Ahpututu" file="expansions/iks_ahpututu.xml" />
+	<monster name="Iks Yapunac" file="expansions/iks_yapunac.xml" />
+	<monster name="Mitmah Scout" file="expansions/mitmah_scout.xml" />
+	<monster name="Mitmah Seer" file="expansions/mitmah_seer.xml" />
+	<monster name="Ahau" file="expansions/ahau.xml" />
+	<monster name="Mitmah Vanguard" file="expansions/mitmah_vanguard.xml" />
+	<monster name="Boar Man" file="expansions/boar_man.xml" />
+	<monster name="Harpy" file="expansions/harpy.xml" />
+	<monster name="Carnivostrich" file="expansions/carnivostrich.xml" />
+	<monster name="Rhindeer" file="expansions/rhindeer.xml" />
+	<monster name="The Monster" file="expansions/the_monster.xml" />
+	<monster name="Sphinx" file="expansions/sphinx.xml" />
+	<monster name="Manticore" file="expansions/manticore.xml" />
+	<monster name="Lamassu" file="expansions/lamassu.xml" />
+	<monster name="Black Sphinx Acolyte" file="expansions/black_sphinx_acolyte.xml" />
+	<monster name="Urmahlullu the Immaculate" file="expansions/urmahlullu_the_immaculate.xml" />
+	<monster name="The Pale Worm" file="expansions/the_pale_worm.xml" />
+	<monster name="The Fear Feaster" file="expansions/the_fear_feaster.xml" />
+	<monster name="The Unwelcome" file="expansions/the_unwelcome.xml" />
+	<monster name="The Dread Maiden" file="expansions/the_dread_maiden.xml" />
+	<monster name="Pirat Cutthroat" file="expansions/pirat_cutthroat.xml" />
+	<monster name="Pirat Bombardier" file="expansions/pirat_bombardier.xml" />
+	<monster name="Pirat Artillerist" file="expansions/pirat_artillerist.xml" />
+	<monster name="Pirat Mate" file="expansions/pirat_mate.xml" />
+	<monster name="Pirat Scoundrel" file="expansions/pirat_scoundrel.xml" />
+	<monster name="Ratmiral Blackwhiskers" file="expansions/ratmiral_blackwhiskers.xml" />
+	<monster name="Varg" file="expansions/varg.xml" />
+	<monster name="Crypt Warden" file="expansions/crypt_warden.xml" />
+	<monster name="Crypt Fiend" file="expansions/crypt_fiend.xml" />
+	<monster name="Sir Leonard" file="expansions/sir_leonard.xml" />
+	<monster name="Vladrukh" file="expansions/vladrukh.xml" />
+	<monster name="Greed Monger" file="expansions/greed_monger.xml" />
+	<monster name="The Greedking" file="expansions/the_greedking.xml" />
+	<monster name="Maior Domus" file="expansions/maior_domus.xml" />
+	<monster name="Mimar Haffar" file="expansions/mimar_haffar.xml" />
+	<monster name="Phosphorus" file="expansions/phosphorus.xml" />
+	<monster name="Banner's Nemesis" file="expansions/banners_nemesis.xml" />
+	<monster name="Radiant Acolyte" file="expansions/radiant_acolyte.xml" />
+	<monster name="Devoted Radiant Acolyte" file="expansions/devoted_radiant_acolyte.xml" />
+	<monster name="Radiant Zealot" file="expansions/radiant_zealot.xml" />
+	<monster name="Devoted Radiant Zealot" file="expansions/devoted_radiant_zealot.xml" />
+	<monster name="Radiant Templar" file="expansions/radiant_templar.xml" />
+	<monster name="Devoted Radiant Templar" file="expansions/devoted_radiant_templar.xml" />
+	<monster name="Radiant Paragon" file="expansions/radiant_paragon.xml" />
+	<monster name="Devoted Radiant Paragon" file="expansions/devoted_radiant_paragon.xml" />
+	<monster name="Radiant Inquisitor" file="expansions/radiant_inquisitor.xml" />
+	<monster name="Devoted Radiant Inquisitor" file="expansions/devoted_radiant_inquisitor.xml" />
+	<monster name="Radiant Warden" file="expansions/radiant_warden.xml" />
+	<monster name="Devoted Radiant Warden" file="expansions/devoted_radiant_warden.xml" />
+	<monster name="Moonspawn Blightspitter" file="expansions/moonspawn_blightspitter.xml" />
+	<monster name="Moonspawn Oozecrown" file="expansions/moonspawn_oozecrown.xml" />
+	<monster name="Moonstone Excavator" file="expansions/moonstone_excavator.xml" />
+	<monster name="Moonstone Overseer" file="expansions/moonstone_overseer.xml" />
+	<monster name="Weakened Demon" file="demons/weakened demon.xml" />
+	<monster name="Egg" file="specialcreatures/bosses/Egg.xml" />
+	<monster name="Spawn Of The Welter" file="specialcreatures/bosses/Spawn Of The Welter.xml" />
 </monsters>

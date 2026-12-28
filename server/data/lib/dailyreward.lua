@@ -147,11 +147,12 @@ function DailyReward.getVocationSupplies(player)
 
 	local isKnight = (vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18)
 	local isPaladin = (vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16)
+	local isMonk = (vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23)
 
 	if level < 50 then
 		if isKnight then
 			return { {7618, 25}, {7620, 15} } -- Health Potion + Mana Potion
-		elseif isPaladin then
+		elseif isPaladin or isMonk then
 			return { {7618, 20}, {7620, 20} }
 		else
 			return { {7620, 30}, {2789, 15} } -- Mana Potion + Brown Mushroom
@@ -160,7 +161,7 @@ function DailyReward.getVocationSupplies(player)
 
 	if isKnight then
 		return { {7588, 25}, {7620, 15} } -- Strong Health Potion + Mana Potion
-	elseif isPaladin then
+	elseif isPaladin or isMonk then
 		return { {7588, 20}, {7589, 20} } -- Strong Health + Strong Mana
 	else
 		return { {7589, 30}, {2268, 10} } -- Strong Mana + Sudden Death Rune

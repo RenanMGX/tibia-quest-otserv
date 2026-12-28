@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Phosphorus" nameDescription="Phosphorus" race="fire" experience="950000" speed="460" manacost="0" script="boss.lua">
+	<health now="520000" max="520000" />
+	<look type="1318" corpse="40460" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="Lote5BossDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="-780" max="-1950" />
+		<attack name="energy" interval="2500" chance="38" range="7" radius="4" target="1" min="-1050" max="-2250">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+		<attack name="holy" interval="2500" chance="30" range="7" radius="4" target="1" min="-950" max="-2050">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holydamage" />
+		</attack>
+	</attacks>
+	<defenses armor="70" defense="80">
+		<defense name="healing" interval="4000" chance="20" min="400" max="1200">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="15" />
+		<element energyPercent="25" />
+		<element earthPercent="0" />
+		<element firePercent="25" />
+		<element icePercent="0" />
+		<element holyPercent="0" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="18" chance="85000" /> <!-- platinum coin -->
+		<item id="2160" countmax="4" chance="22000" /> <!-- crystal coin -->
+		<item id="26029" countmax="10" chance="45000" /> <!-- ultimate mana potion -->
+		<item id="26030" countmax="10" chance="45000" /> <!-- ultimate spirit potion -->
+		<item id="26031" countmax="10" chance="45000" /> <!-- supreme health potion -->
+		<item id="40388" countmax="4" chance="85000" /> <!-- Moonsilver Ingot -->
+		<item id="40391" chance="32000" /> <!-- Moonsilver Coffer -->
+		<item id="40123" chance="5800" /> <!-- Moonsilver Axe -->
+		<item id="40081" chance="5800" /> <!-- Moonsilver Bow -->
+		<item id="40147" chance="5800" /> <!-- Moonsilver Channeler -->
+		<item id="40124" chance="5800" /> <!-- Moonsilver Chopper -->
+		<item id="40105" chance="5800" /> <!-- Moonsilver Claymore -->
+		<item id="40082" chance="5800" /> <!-- Moonsilver Crossbow -->
+		<item id="40106" chance="5800" /> <!-- Moonsilver Epee -->
+		<item id="40342" chance="5800" /> <!-- Moonsilver Katar -->
+		<item id="40138" chance="5800" /> <!-- Moonsilver Sceptre -->
+		<item id="40413" chance="5800" /> <!-- Moonsilver Crusher -->
+		<item id="40415" chance="5800" /> <!-- Moonsilver Mace -->
+		<item id="40425" chance="7500" /> <!-- Swan Amulet of Balance -->
+		<item id="40427" countmax="2" chance="25000" /> <!-- Auric Moon Sigil -->
+		<item id="40428" countmax="6" chance="55000" /> <!-- Moonsilver Crystals -->
+		<item id="40429" countmax="250" chance="100000" /> <!-- Scraps of a Radiant Attire -->
+		<item id="40430" chance="8500" /> <!-- Cloud in a Bottle -->
+		<item id="40438" chance="6000" /> <!-- Figurine of Phosphorus -->
+	</loot>
+</monster>

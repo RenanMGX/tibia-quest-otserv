@@ -87,5 +87,6 @@
 		<item id="36455" chance="650" /> <!-- cobra sword -->
 		<item id="36456" chance="650" /> <!-- cobra wand -->
 		<item id="36136" chance="350" /> <!-- cobra amulet -->
+		<item id="40328" chance="650" /> <!-- cobra bo -->
 	</loot>
 </monster>

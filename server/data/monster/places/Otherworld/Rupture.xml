@@ -101,7 +101,7 @@
 		<immunity invisible="1" />
 	</immunities>
 	<summons maxSummons="6">
-		<summon name="Instable Breach BroodSummon" interval="1000" chance="15" max="6" />		
+		<summon name="Instable Breach Brood" interval="1000" chance="15" max="6" />		
 	</summons>
 	<voices interval="2000" chance="7">
 		<voice sentence="I AM RUPTURE!" yell="1" />

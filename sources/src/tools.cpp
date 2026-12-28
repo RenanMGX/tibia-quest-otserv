@@ -621,6 +621,30 @@ MagicEffectNames magicEffectNames = {
 	{"seraphsmite",			CONST_ME_SERAPH_SMITE},
 	{"bastionwave",			CONST_ME_BASTION_WAVE},
 	{"aegisretribution",	CONST_ME_AEGIS_RETRIBUTION},
+	{"blowwhite",			CONST_ME_BLOW_WHITE},
+	{"clawwhite",			CONST_ME_CLAW_WHITE},
+	{"whirlwindblowwhite",	CONST_ME_WHIRLWIND_BLOW_WHITE},
+	{"whiteenergyspark",	CONST_ME_WHITE_ENERGY_SPARK},
+	{"avatarappear",		CONST_ME_AVATAR_APPEAR},
+	{"spiritmend",			CONST_ME_SPIRIT_MEND},
+	{"aurastormmonk",		CONST_ME_AURA_STORM_MONK},
+	{"aurajademonk",		CONST_ME_AURA_JADE_MONK},
+	{"stormpalm",			CONST_ME_STORM_PALM},
+	{"tempestcyclone",		CONST_ME_TEMPEST_CYCLONE},
+	{"thunderkick",			CONST_ME_THUNDER_KICK},
+	{"voltaicmantra",		CONST_ME_VOLTAIC_MANTRA},
+	{"lightningascension",	CONST_ME_LIGHTNING_ASCENSION},
+	{"cataclysmtempest",	CONST_ME_CATACLYSM_TEMPEST},
+	{"jadepalm",			CONST_ME_JADE_PALM},
+	{"verdantsanctuary",	CONST_ME_VERDANT_SANCTUARY},
+	{"lotuswave",			CONST_ME_LOTUS_WAVE},
+	{"ironbambooshield",	CONST_ME_IRON_BAMBOO_SHIELD},
+	{"serenitybloom",		CONST_ME_SERENITY_BLOOM},
+	{"emeraldcataclysm",	CONST_ME_EMERALD_CATACLYSM},
+	{"inferniarchfire",		CONST_ME_INFERNIARCH_FIRE},
+	{"stormcloudblack",		CONST_ME_STORM_CLOUD_BLACK},
+	{"shadowvortex",		CONST_ME_SHADOW_VORTEX},
+	{"bioacid",				CONST_ME_BIO_ACID},
 };
 
 ShootTypeNames shootTypeNames = {
@@ -682,6 +706,12 @@ ShootTypeNames shootTypeNames = {
 	{"voltbolt",		CONST_ANI_VOLT_BOLT},
 	{"voiddart",		CONST_ANI_VOID_DART},
 	{"verdantthorn",	CONST_ANI_VERDANT_THORN},
+	{"stormchi",		CONST_ANI_STORM_CHI},
+	{"jadechi",			CONST_ANI_JADE_CHI},
+	{"shatterstormarrow",	CONST_ANI_SHATTERSTORM_ARROW},
+	{"firestormarrow",	CONST_ANI_FIRESTORM_ARROW},
+	{"froststormarrow",	CONST_ANI_FROSTSTORM_ARROW},
+	{"terrastormarrow",	CONST_ANI_TERRASTORM_ARROW},
 };
 
 CombatTypeNames combatTypeNames = {
@@ -921,6 +951,7 @@ std::string getWeaponName(WeaponType_t weaponType)
 		case WEAPON_DISTANCE: return "distance";
 		case WEAPON_WAND: return "wand";
 		case WEAPON_AMMO: return "ammunition";
+		case WEAPON_FIST: return "fist";
 		default: return std::string();
 	}
 }

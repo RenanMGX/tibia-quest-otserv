@@ -76,5 +76,6 @@
 		<item id="36451" chance="115" /> <!-- cobra boots -->
 		<item id="36454" chance="120" /> <!-- cobra hood -->
 		<item id="36450" chance="50" /> <!-- cobra crossbow -->
+		<item id="40328" chance="110" /> <!-- cobra bo -->
 	</loot>
 </monster>

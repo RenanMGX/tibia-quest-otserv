@@ -32,6 +32,10 @@ function onCastSpell(cid, var)
         summonName = "emberwing"
     elseif vocationId == 8 or vocationId == 17 or vocationId == 18 then
         summonName = "skullfrost"
+    elseif vocationId == 22 then
+        summonName = "moonhunter"
+    elseif vocationId == 21 or vocationId == 23 then
+        summonName = "omniphant"
     end
     
     if not summonName then return false end
