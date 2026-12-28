@@ -14630,7 +14630,7 @@
 15464	14053	flask of dissolved chitin
 15465	14054	reagent flask
 15466	14055	aggressive fluid
-15467	14064	
+15467	14064	hive pore
 15468	14065	
 15469	14066	seashell bookcase
 15470	14067	seashell bookcase
@@ -20433,9 +20433,9 @@
 21267	18950	dead nightfiend
 21268	18951	dead nightfiend
 21269	18952	dead nightfiend
-21270	18953	
-21271	18954	
-21272	18955	
+21270	18953	slain pale count
+21271	18954	slain pale count
+21272	18955	slain pale count
 21273	18956	
 21274	18957	
 21275	18958	slain vampire viscount
@@ -20607,7 +20607,7 @@
 21441	19124	trained fire bug
 21442	19125	
 21443	19126	
-21444	19127	
+21444	19127	cosmic energy prism
 21445	19128	
 21446	19129	shadow ashes
 21447	19130	dripping candles
@@ -30011,7 +30011,7 @@
 30845	27610	
 30846	27611	
 30847	27612	
-30848	27613	
+30848	27613	dead last planegazer
 30849	14266	
 30850	14267	
 30851	14268	
@@ -30031,11 +30031,11 @@
 30865	27630	
 30866	27631	
 30867	27632	
-30868	27633	
+30868	27633	dead baron from below
 30869	27634	
 30870	27635	
 30871	27636	
-30872	27637	
+30872	27637	dead count of the core
 30873	14272	
 30874	14273	
 30875	14274	
@@ -31224,11 +31224,11 @@
 32058	27715	
 32059	27716	
 32060	27717	
-32061	27718	
+32061	27718	dead bloodback
 32062	27719	
 32063	27720	
 32064	27721	
-32065	27722	
+32065	27722	dead shadowpelt
 32066	27723	
 32067	27724	
 32068	22013	
@@ -33811,19 +33811,19 @@
 34645	30007	
 34646	30008	
 34647	30009	colourful mushroom
-34648	30010	
-34649	30011	
-34650	30012	
-34651	30013	
-34652	30014	
-34653	30015	
-34654	30016	
-34655	30017	
+34648	30010	dead faceless bane
+34649	30011	dead faceless bane
+34650	30012	dead faceless bane
+34651	30013	dead faceless bane
+34652	30014	dead malofur mangrinder
+34653	30015	dead malofur mangrinder
+34654	30016	dead malofur mangrinder
+34655	30017	dead malofur mangrinder
 34656	30018	
-34657	30019	
-34658	30020	
-34659	30021	
-34660	30022	
+34657	30019	dead plagueroot
+34658	30020	dead plagueroot
+34659	30021	dead plagueroot
+34660	30022	dead plagueroot
 34661	30023	
 34662	30024	
 34663	30025	
@@ -33949,18 +33949,18 @@
 34783	30145	
 34784	30146	
 34785	30147	recipe for magical paint
-34786	30148	
-34787	30149	
-34788	30150	
-34789	30151	
-34790	30152	
-34791	30153	
-34792	30154	
-34793	30155	
-34794	30156	
-34795	30157	
-34796	30158	
-34797	30159	
+34786	30148	dead maxxenius
+34787	30149	dead maxxenius
+34788	30150	dead maxxenius
+34789	30151	dead maxxenius
+34790	30152	dead alptramun
+34791	30153	dead alptramun
+34792	30154	dead alptramun
+34793	30155	dead alptramun
+34794	30156	dead the nightmare beast
+34795	30157	dead the nightmare beast
+34796	30158	dead the nightmare beast
+34797	30159	dead the nightmare beast
 34798	30160	
 34799	30161	
 34800	30162	
@@ -38722,3 +38722,52 @@
 40410	34723	dead Kilmaresh Guardian
 40411	34724	dead Quara Looter
 40412	34725	dead Crypt Fiend
+40413	34726	Moonsilver Crusher
+40414	34727	Stellar Moonsilver Crusher
+40415	34728	Moonsilver Mace
+40416	34729	Stellar Moonsilver Mace
+40417	34730	flamingo amulet of valor
+40418	34731	enchanted flamingo amulet of valor
+40419	34732	flamingo amulet of precision
+40420	34733	enchanted flamingo amulet of precision
+40421	34734	flamingo amulet of destruction
+40422	34735	enchanted flamingo amulet of destruction
+40423	34736	flamingo amulet of nature
+40424	34737	enchanted flamingo amulet of nature
+40425	34738	swan amulet of balance
+40426	34739	enchanted swan amulet of balance
+40427	34740	auric moon sigil
+40428	34741	moonsilver crystals
+40429	34742	scraps of a radiant attire
+40430	34743	cloud in a bottle
+40431	34744	gilded bell
+40432	34745	cloud familiar
+40433	34746	lunar ascension orb
+40434	34747	blank imbuement scroll
+40435	34748	etcher
+40436	34749	figurine of Mimar Haffar
+40437	34750	figurine of Maior Domus
+40438	34751	figurine of Phosphorus
+40439	34752	tatty robe
+40440	34753	broken arrow
+40441	34754	book of faith
+40442	34755	ceremonial bowl
+40443	34756	golden belt
+40444	34757	loose prayer beads
+40445	34758	moonspawn tentacle
+40446	34759	moonspawn headpiece
+40447	34760	dead Radiant Acolyte
+40448	34761	dead Radiant Zealot
+40449	34762	dead Radiant Templar
+40450	34763	dead Radiant Paragon
+40451	34764	dead Devoted Radiant Paragon
+40452	34765	dead Radiant Inquisitor
+40453	34766	dead Devoted Radiant Inquisitor
+40454	34767	dead Radiant Warden
+40455	34768	dead Moonstone Excavator
+40456	34769	dead Moonstone Overseer
+40457	34770	dead Moonspawn Blightspitter
+40458	34771	dead Moonspawn Oozecrown
+40459	34772	dead Mimar Haffar
+40460	34773	dead Phosphorus
+40461	34774	dead Maior Domus

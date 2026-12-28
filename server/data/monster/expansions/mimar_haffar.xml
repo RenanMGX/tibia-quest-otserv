@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <monster name="Mimar Haffar" nameDescription="Mimar Haffar" race="energy" experience="420000" speed="430" manacost="0" script="boss.lua">
 	<health now="340000" max="340000" />
-	<look type="1299" corpse="40409" />
+	<look type="1317" corpse="40459" />
 	<targetchange interval="4000" chance="15" />
 	<flags>
 		<flag boss="1" />
@@ -62,5 +62,11 @@
 		<item id="40277" chance="6200" /> <!-- Moonsilver Spirit Mask -->
 		<item id="40278" chance="6200" /> <!-- Moonsilver Strike Helm -->
 		<item id="40279" chance="6200" /> <!-- Moonsilver Trail Hood -->
+		<item id="40421" chance="7500" /> <!-- Flamingo Amulet of Destruction -->
+		<item id="40423" chance="7500" /> <!-- Flamingo Amulet of Nature -->
+		<item id="40427" chance="15000" /> <!-- Auric Moon Sigil -->
+		<item id="40429" countmax="150" chance="100000" /> <!-- Scraps of a Radiant Attire -->
+		<item id="40430" chance="4500" /> <!-- Cloud in a Bottle -->
+		<item id="40436" chance="6000" /> <!-- Figurine of Mimar Haffar -->
 	</loot>
 </monster>

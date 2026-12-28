@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Devoted Radiant Warden" nameDescription="a Devoted Radiant Warden" race="blood" experience="51280" speed="340" manacost="0">
+	<health now="44275" max="44275" />
+	<look type="1312" addons="1" corpse="40454" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-720" max="-1580" />
+		<attack name="physical" interval="2100" chance="38" range="4" radius="4" target="0" min="-840" max="-1540">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="fire" interval="2500" chance="32" range="5" radius="4" target="0" min="-780" max="-1420">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+	</attacks>
+	<defenses armor="102" defense="104">
+		<defense name="healing" interval="4000" chance="20" min="180" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element energyPercent="-10" />
+		<element earthPercent="-5" />
+		<element firePercent="30" />
+		<element icePercent="10" />
+		<element holyPercent="-10" />
+		<element deathPercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="35" chance="92000" />
+		<item id="2160" countmax="2" chance="5500" />
+		<item id="26031" countmax="4" chance="28000" />
+		<item id="11395" chance="6000" />
+		<item id="40439" chance="24000" />
+		<item id="40432" chance="4600" />
+		<item id="40431" chance="1600" />
+		<item id="40433" chance="650" />
+	</loot>
+</monster>

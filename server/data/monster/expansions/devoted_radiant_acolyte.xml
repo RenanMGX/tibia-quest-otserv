@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Devoted Radiant Acolyte" nameDescription="a Devoted Radiant Acolyte" race="blood" experience="47820" speed="340" manacost="0">
+	<health now="39790" max="39790" />
+	<look type="1305" addons="3" corpse="40447" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-590" max="-1280" />
+		<attack name="holy" interval="2200" chance="40" range="7" radius="4" target="1" min="-820" max="-1480">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holyarea" />
+		</attack>
+		<attack name="energy" interval="2600" chance="34" range="7" radius="4" target="1" min="-760" max="-1380">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energyarea" />
+		</attack>
+	</attacks>
+	<defenses armor="82" defense="84">
+		<defense name="healing" interval="4000" chance="20" min="180" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-10" />
+		<element energyPercent="20" />
+		<element earthPercent="10" />
+		<element firePercent="-5" />
+		<element icePercent="-5" />
+		<element holyPercent="25" />
+		<element deathPercent="-10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="30" chance="92000" />
+		<item id="2160" chance="4500" />
+		<item id="26029" countmax="3" chance="25000" />
+		<item id="40441" chance="22000" />
+		<item id="40434" chance="8500" />
+		<item id="40432" chance="4200" />
+		<item id="40431" chance="1500" />
+		<item id="40433" chance="550" />
+	</loot>
+</monster>

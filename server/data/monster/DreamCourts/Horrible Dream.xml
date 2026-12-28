@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Horrible Dream" nameDescription="a horrible dream" race="venom" experience="0" speed="180" manacost="0">
+	<health now="320" max="320" />
+	<look type="315" corpse="9960" />
+	<targetchange interval="5000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="85" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<script>
+		<event name="DreamCourtsDeath" />
+	</script>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-100" />
+		<attack name="death" interval="2000" chance="20" radius="3" target="0" min="-40" max="-120">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="15" defense="15" />
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+</monster>

@@ -41097,6 +41097,156 @@
 		<attribute key="weight" value="100" />
 		<attribute key="description" value="It says: Mix sun fruit juice with sapphire dust and dream essence to create magical paint. This paint may transform imagination into reality." />
 	</item>
+	<item id="34648" article="a" name="dead faceless bane">
+		<attribute key="weight" value="25000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="60" />
+	</item>
+	<item id="34649" article="a" name="dead faceless bane">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="34648" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34650" article="a" name="dead faceless bane">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34649" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34651" article="a" name="dead faceless bane">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34650" />
+		<attribute key="duration" value="10" />
+	</item>
+	<item id="34652" article="a" name="dead malofur mangrinder">
+		<attribute key="weight" value="25000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="60" />
+	</item>
+	<item id="34653" article="a" name="dead malofur mangrinder">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="34652" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34654" article="a" name="dead malofur mangrinder">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34653" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34655" article="a" name="dead malofur mangrinder">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34654" />
+		<attribute key="duration" value="10" />
+	</item>
+	<item id="34657" article="a" name="dead plagueroot">
+		<attribute key="weight" value="25000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="60" />
+	</item>
+	<item id="34658" article="a" name="dead plagueroot">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="34657" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34659" article="a" name="dead plagueroot">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34658" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34660" article="a" name="dead plagueroot">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34659" />
+		<attribute key="duration" value="10" />
+	</item>
+	<item id="34786" article="a" name="dead maxxenius">
+		<attribute key="weight" value="25000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="60" />
+	</item>
+	<item id="34787" article="a" name="dead maxxenius">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="34786" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34788" article="a" name="dead maxxenius">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34787" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34789" article="a" name="dead maxxenius">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34788" />
+		<attribute key="duration" value="10" />
+	</item>
+	<item id="34790" article="a" name="dead alptramun">
+		<attribute key="weight" value="25000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="60" />
+	</item>
+	<item id="34791" article="a" name="dead alptramun">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="34790" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34792" article="a" name="dead alptramun">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34791" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34793" article="a" name="dead alptramun">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34792" />
+		<attribute key="duration" value="10" />
+	</item>
+	<item id="34794" article="a" name="dead the nightmare beast">
+		<attribute key="weight" value="25000" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="60" />
+	</item>
+	<item id="34795" article="a" name="dead the nightmare beast">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="34794" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34796" article="a" name="dead the nightmare beast">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34795" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="34797" article="a" name="dead the nightmare beast">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="48" />
+		<attribute key="decayTo" value="34796" />
+		<attribute key="duration" value="10" />
+	</item>
 	<item id="34807" article="an" name="ice shield">
 		<attribute key="weight" value="3500" />
 		<attribute key="description" value="It looks like you could combine it with a robe." />
@@ -51302,5 +51452,366 @@
 		<attribute key="decayTo" value="0" />
 		<attribute key="duration" value="300" />
 		<attribute key="fluidSource" value="blood" />
+	</item>
+	<!-- === RADIANT ASCENDANCY, THALASSARA & MOONSILVER EXPANSION (40413..40461) === -->
+	<item id="40413" name="Moonsilver Crusher">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="33" />
+		<attribute key="elementEarth" value="50" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillClub" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6900" />
+	</item>
+	<item id="40414" name="Stellar Moonsilver Crusher">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="33" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementEarth" value="51" />
+		<attribute key="extradef" value="3" />
+		<attribute key="imbuingSlots" value="2" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillClub" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="18" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="6900" />
+	</item>
+	<item id="40415" name="Moonsilver Mace">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="36" />
+		<attribute key="elementIce" value="54" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillClub" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="15" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="9300" />
+	</item>
+	<item id="40416" name="Stellar Moonsilver Mace">
+		<attribute key="attack" value="6" />
+		<attribute key="defense" value="36" />
+		<attribute key="description" value="Forged with starlit moonsilver." />
+		<attribute key="elementIce" value="55" />
+		<attribute key="imbuingSlots" value="3" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="skillClub" value="6" />
+		<attribute key="skillCriticalChance" value="10" />
+		<attribute key="skillCriticalDamage" value="18" />
+		<attribute key="slotType" value="two-handed" />
+		<attribute key="weaponType" value="club" />
+		<attribute key="weight" value="9500" />
+	</item>
+	<item id="40417" article="a" name="flamingo amulet of valor">
+		<attribute key="description" value="Cledwyn can enchant it with 5 silver tokens." />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="510" />
+	</item>
+	<item id="40418" article="an" name="enchanted flamingo amulet of valor">
+		<attribute key="armor" value="4" />
+		<attribute key="skillSword" value="4" />
+		<attribute key="skillAxe" value="4" />
+		<attribute key="skillClub" value="4" />
+		<attribute key="skillShield" value="1" />
+		<attribute key="absorbPercentPhysical" value="7" />
+		<attribute key="absorbPercentFire" value="12" />
+		<attribute key="decayTo" value="40417" />
+		<attribute key="duration" value="10800" />
+		<attribute key="showduration" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="510" />
+	</item>
+	<item id="40419" article="a" name="flamingo amulet of precision">
+		<attribute key="description" value="Cledwyn can enchant it with 5 silver tokens." />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="490" />
+	</item>
+	<item id="40420" article="an" name="enchanted flamingo amulet of precision">
+		<attribute key="armor" value="3" />
+		<attribute key="skillDist" value="4" />
+		<attribute key="magicLevelPoints" value="1" />
+		<attribute key="absorbPercentPhysical" value="6" />
+		<attribute key="absorbPercentFire" value="11" />
+		<attribute key="decayTo" value="40419" />
+		<attribute key="duration" value="10800" />
+		<attribute key="showduration" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="490" />
+	</item>
+	<item id="40421" article="a" name="flamingo amulet of destruction">
+		<attribute key="description" value="Cledwyn can enchant it with 5 silver tokens." />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="470" />
+	</item>
+	<item id="40422" article="an" name="enchanted flamingo amulet of destruction">
+		<attribute key="armor" value="3" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="absorbPercentFire" value="11" />
+		<attribute key="decayTo" value="40421" />
+		<attribute key="duration" value="10800" />
+		<attribute key="showduration" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="470" />
+	</item>
+	<item id="40423" article="a" name="flamingo amulet of nature">
+		<attribute key="description" value="Cledwyn can enchant it with 5 silver tokens." />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="430" />
+	</item>
+	<item id="40424" article="an" name="enchanted flamingo amulet of nature">
+		<attribute key="armor" value="3" />
+		<attribute key="magicLevelPoints" value="4" />
+		<attribute key="absorbPercentPhysical" value="3" />
+		<attribute key="absorbPercentFire" value="11" />
+		<attribute key="decayTo" value="40423" />
+		<attribute key="duration" value="10800" />
+		<attribute key="showduration" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="430" />
+	</item>
+	<item id="40425" article="a" name="swan amulet of balance">
+		<attribute key="description" value="Cledwyn can enchant it with 5 silver tokens." />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="530" />
+	</item>
+	<item id="40426" article="an" name="enchanted swan amulet of balance">
+		<attribute key="skillFist" value="4" />
+		<attribute key="magicLevelPoints" value="2" />
+		<attribute key="absorbPercentPhysical" value="4" />
+		<attribute key="absorbPercentIce" value="12" />
+		<attribute key="decayTo" value="40425" />
+		<attribute key="duration" value="10800" />
+		<attribute key="showduration" value="1" />
+		<attribute key="showattributes" value="1" />
+		<attribute key="slotType" value="necklace" />
+		<attribute key="weight" value="530" />
+	</item>
+	<item id="40427" article="an" name="auric moon sigil" plural="auric moon sigils">
+		<attribute key="description" value="Forging catalyst dropped by Phosphorus and his lieutenants. Used to empower Stellar Moonsilver weapons." />
+		<attribute key="weight" value="120" />
+	</item>
+	<item id="40428" name="moonsilver crystals">
+		<attribute key="description" value="Shimmering crystals gathered on Thalassara." />
+		<attribute key="weight" value="100" />
+	</item>
+	<item id="40429" name="scraps of a radiant attire" plural="scraps of a radiant attire">
+		<attribute key="description" value="Collect 2500 at the Thalassara Radiant Shrine (or use stacks in your bag) to weave the Illuminated Warrior outfit and its addons." />
+		<attribute key="weight" value="80" />
+	</item>
+	<item id="40430" article="a" name="cloud in a bottle">
+		<attribute key="description" value="Swirling sunlit mist captured in glass. Use it to tame the Radiant Nimbus mount." />
+		<attribute key="weight" value="450" />
+	</item>
+	<item id="40431" article="a" name="gilded bell" plural="gilded bells">
+		<attribute key="description" value="Ring inside Radiant Skyhold or Radiant Ascendancy to summon a Devoted Radiant ambush." />
+		<attribute key="weight" value="320" />
+	</item>
+	<item id="40432" article="a" name="cloud familiar" plural="cloud familiars">
+		<attribute key="weight" value="220" />
+	</item>
+	<item id="40433" article="a" name="lunar ascension orb" plural="lunar ascension orbs">
+		<attribute key="description" value="Rare relic of Devoted Radiant zealots. Use to bless your spirit and grant instant combat experience." />
+		<attribute key="weight" value="300" />
+	</item>
+	<item id="40434" article="a" name="blank imbuement scroll" plural="blank imbuement scrolls">
+		<attribute key="weight" value="120" />
+	</item>
+	<item id="40435" article="an" name="etcher">
+		<attribute key="description" value="Precision engraving needle used by Radiant Zealots." />
+		<attribute key="weight" value="260" />
+	</item>
+	<item id="40436" article="a" name="figurine of Mimar Haffar">
+		<attribute key="description" value="A finely sculpted trophy of Mimar Haffar." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40437" article="a" name="figurine of Maior Domus">
+		<attribute key="description" value="A finely sculpted trophy of Maior Domus." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40438" article="a" name="figurine of Phosphorus">
+		<attribute key="description" value="A radiant golden trophy of Phosphorus." />
+		<attribute key="weight" value="500" />
+	</item>
+	<item id="40439" article="a" name="tatty robe" plural="tatty robes">
+		<attribute key="weight" value="180" />
+	</item>
+	<item id="40440" article="a" name="broken arrow" plural="broken arrows">
+		<attribute key="weight" value="90" />
+	</item>
+	<item id="40441" article="a" name="book of faith" plural="books of faith">
+		<attribute key="weight" value="350" />
+	</item>
+	<item id="40442" article="a" name="ceremonial bowl" plural="ceremonial bowls">
+		<attribute key="weight" value="290" />
+	</item>
+	<item id="40443" article="a" name="golden belt" plural="golden belts">
+		<attribute key="weight" value="240" />
+	</item>
+	<item id="40444" name="loose prayer beads">
+		<attribute key="weight" value="110" />
+	</item>
+	<item id="40445" article="a" name="moonspawn tentacle" plural="moonspawn tentacles">
+		<attribute key="weight" value="170" />
+	</item>
+	<item id="40446" article="a" name="moonspawn headpiece" plural="moonspawn headpieces">
+		<attribute key="weight" value="210" />
+	</item>
+	<item id="40447" name="dead Radiant Acolyte">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40448" name="dead Radiant Zealot">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40449" name="dead Radiant Templar">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40450" name="dead Radiant Paragon">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40451" name="dead Devoted Radiant Paragon">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40452" name="dead Radiant Inquisitor">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40453" name="dead Devoted Radiant Inquisitor">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40454" name="dead Radiant Warden">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40455" name="dead Moonstone Excavator">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40456" name="dead Moonstone Overseer">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40457" name="dead Moonspawn Blightspitter">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="slime" />
+	</item>
+	<item id="40458" name="dead Moonspawn Oozecrown">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="slime" />
+	</item>
+	<item id="40459" name="dead Mimar Haffar">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="40460" name="dead Phosphorus">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="fire" />
+	</item>
+	<item id="40461" name="dead Maior Domus">
+		<attribute key="containerSize" value="28" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+		<attribute key="fluidSource" value="blood" />
+	</item>
+	<item id="15467" article="a" name="hive pore" />
+	<item id="21444" article="a" name="cosmic energy prism" />
+	<item id="21270" article="a" name="slain pale count">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="15" />
+		<attribute key="decayTo" value="21271" />
+		<attribute key="duration" value="10" />
+	</item>
+	<item id="21271" article="a" name="slain pale count">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="15" />
+		<attribute key="decayTo" value="21272" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="21272" article="a" name="slain pale count">
+		<attribute key="weight" value="25000" />
+		<attribute key="containerSize" value="10" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="300" />
+	</item>
+	<item id="30848" article="a" name="dead last planegazer">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="600" />
+	</item>
+	<item id="30868" article="a" name="dead baron from below">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="600" />
+	</item>
+	<item id="30872" article="a" name="dead count of the core">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="600" />
+	</item>
+	<item id="32061" article="a" name="dead bloodback">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="600" />
+	</item>
+	<item id="32065" article="a" name="dead shadowpelt">
+		<attribute key="weight" value="25000" />
+		<attribute key="fluidSource" value="blood" />
+		<attribute key="containerSize" value="20" />
+		<attribute key="decayTo" value="0" />
+		<attribute key="duration" value="600" />
 	</item>
 </items>

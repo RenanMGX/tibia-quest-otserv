@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Radiant Paragon" nameDescription="a Radiant Paragon" race="blood" experience="34780" speed="320" manacost="0">
+	<health now="36000" max="36000" />
+	<look type="1308" addons="0" corpse="40450" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="3" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-460" max="-1040" />
+		<attack name="physical" interval="2000" chance="42" range="7" radius="0" target="1" min="-740" max="-1380">
+			<attribute key="shootEffect" value="arrow" />
+			<attribute key="areaEffect" value="blackspark" />
+		</attack>
+		<attack name="holy" interval="2500" chance="34" range="7" radius="3" target="1" min="-710" max="-1320">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holydamage" />
+		</attack>
+	</attacks>
+	<defenses armor="80" defense="82">
+		<defense name="healing" interval="4000" chance="20" min="180" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element energyPercent="-10" />
+		<element earthPercent="-15" />
+		<element firePercent="30" />
+		<element icePercent="5" />
+		<element holyPercent="0" />
+		<element deathPercent="20" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="26" chance="90000" />
+		<item id="26030" countmax="3" chance="25000" />
+		<item id="40153" chance="2600" />
+		<item id="40440" chance="15500" />
+		<item id="40431" chance="900" />
+	</loot>
+</monster>

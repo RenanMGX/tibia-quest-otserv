@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Moonstone Overseer" nameDescription="a Moonstone Overseer" race="blood" experience="4920" speed="240" manacost="0">
+	<health now="5450" max="5450" />
+	<look type="1314" corpse="40456" />
+	<targetchange interval="4000" chance="15" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-205" max="-455" />
+		<attack name="fire" interval="2300" chance="30" range="6" radius="3" target="1" min="-220" max="-460">
+			<attribute key="shootEffect" value="fire" />
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+		<attack name="holy" interval="2700" chance="26" range="6" radius="3" target="1" min="-210" max="-440">
+			<attribute key="shootEffect" value="holy" />
+			<attribute key="areaEffect" value="holydamage" />
+		</attack>
+	</attacks>
+	<defenses armor="45" defense="48">
+		<defense name="healing" interval="4000" chance="20" min="180" max="420">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element energyPercent="10" />
+		<element earthPercent="-10" />
+		<element firePercent="20" />
+		<element icePercent="-5" />
+		<element holyPercent="-10" />
+		<element deathPercent="-10" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="12" chance="84000" />
+		<item id="2154" chance="6000" />
+		<item id="2155" chance="6000" />
+		<item id="2156" chance="6000" />
+		<item id="2158" chance="6000" />
+		<item id="2463" chance="4500" />
+		<item id="2383" chance="4500" />
+		<item id="5880" chance="6000" />
+		<item id="2145" countmax="2" chance="4200" />
+		<item id="36216" chance="2000" />
+		<item id="40428" chance="3600" />
+	</loot>
+</monster>

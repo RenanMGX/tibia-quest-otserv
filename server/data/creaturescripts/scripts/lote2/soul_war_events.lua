@@ -94,31 +94,16 @@ function onHealthChange(creature, attacker, primaryDamage, primaryType, secondar
 			local mult = 1 + (drain / 100)
 			return math.floor(primaryDamage * mult), primaryType, math.floor(secondaryDamage * mult), secondaryType
 		end
-	-- Goshnar's Megalomania phase transitions (Purple -> Blue -> Green)
-	elseif cname == "Goshnar's Megalomania Purple" and primaryDamage > 0 then
-		if creature:getHealth() - primaryDamage <= creature:getMaxHealth() * 0.66 then
-			local pos = creature:getPosition()
-			local hp = creature:getHealth() - primaryDamage
-			creature:remove()
-			local blue = Game.createMonster("Goshnar's Megalomania Blue", pos, true, true)
-			if blue and hp > 0 and hp < blue:getMaxHealth() then
-				blue:addHealth(-(blue:getMaxHealth() - hp))
-			end
-			pos:sendMagicEffect(CONST_ME_PURPLESMOKE)
-			return 0, primaryType, 0, secondaryType
+	-- Goshnar's Megalomania: Purple barrier is invulnerable until 4 Aspect of Power kills
+	elseif cname == "Goshnar's Megalomania Purple" and (primaryDamage > 0 or secondaryDamage > 0) then
+		creature:getPosition():sendMagicEffect(CONST_ME_POFF)
+		local now = os.time()
+		if now - (SoulWar._megaLastWarn or 0) >= 4 then
+			SoulWar._megaLastWarn = now
+			local kills = math.max(0, SoulWar._megaAspectKills or 0)
+			creature:say("Defeat Aspect of Power (" .. kills .. "/4) to break Goshnar's barrier!", TALKTYPE_MONSTER_SAY)
 		end
-	elseif cname == "Goshnar's Megalomania Blue" and primaryDamage > 0 then
-		if creature:getHealth() - primaryDamage <= creature:getMaxHealth() * 0.33 then
-			local pos = creature:getPosition()
-			local hp = creature:getHealth() - primaryDamage
-			creature:remove()
-			local green = Game.createMonster("Goshnar's Megalomania Green", pos, true, true)
-			if green and hp > 0 and hp < green:getMaxHealth() then
-				green:addHealth(-(green:getMaxHealth() - hp))
-			end
-			pos:sendMagicEffect(CONST_ME_GREENSMOKE)
-			return 0, primaryType, 0, secondaryType
-		end
+		return 0, primaryType, 0, secondaryType
 	end
 
 	return primaryDamage, primaryType, secondaryDamage, secondaryType
@@ -187,14 +172,26 @@ function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified,
 
 	-- 2. Goshnar's Megalomania (any final form killed)
 	if cname:find("Goshnar's Megalomania") then
+		SoulWar.resetMegalomaniaState()
+		local credited = {}
+		local function rewardParticipant(p)
+			if not p or credited[p:getId()] then
+				return
+			end
+			credited[p:getId()] = true
+			p:setStorageValue(Storage.SoulWar.MegalomaniaKilled, 1)
+			local kc = math.max(0, p:getStorageValue(Storage.SoulWar.MegalomaniaKills)) + 1
+			p:setStorageValue(Storage.SoulWar.MegalomaniaKills, kc)
+			p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You defeated Goshnar's Megalomania! Visit the reward room north or report 'task' to Flickering Soul for the Revenant outfit.")
+			SoulWar.awardBagChance(p, true)
+		end
 		for pid, _ in pairs(creature:getDamageMap()) do
-			local p = Player(pid)
-			if p then
-				p:setStorageValue(Storage.SoulWar.MegalomaniaKilled, 1)
-				local kc = math.max(0, p:getStorageValue(Storage.SoulWar.MegalomaniaKills)) + 1
-				p:setStorageValue(Storage.SoulWar.MegalomaniaKills, kc)
-				p:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You defeated Goshnar's Megalomania! Visit the reward room north or report 'task' to Flickering Soul for the Revenant outfit.")
-				SoulWar.awardBagChance(p, true)
+			rewardParticipant(Player(pid))
+		end
+		local cfg = SoulWar.BOSS_LEVERS[59726]
+		if cfg then
+			for _, p in ipairs(SoulWar.getSpectatorsInBox(cfg.specFrom, cfg.specTo, true)) do
+				rewardParticipant(p)
 			end
 		end
 		return true
@@ -253,8 +250,67 @@ function onDeath(creature, corpse, killer, mostDamageKiller, lastHitUnjustified,
 		return true
 	end
 
-	-- 7. Aspect of Power respawn (Megalomania)
+	-- 7. Aspect of Power respawn & barrier mechanics (Megalomania)
 	if cname == "Aspect of Power" then
+		local purpleBoss = Creature("Goshnar's Megalomania Purple")
+		if purpleBoss then
+			local kills = (SoulWar._megaAspectKills or 0) + 1
+			SoulWar._megaAspectKills = kills
+			if kills < 4 then
+				purpleBoss:say("Aspect of Power shattered (" .. kills .. "/4)!", TALKTYPE_MONSTER_SAY)
+			else
+				SoulWar._megaAspectKills = 0
+				local curHp = math.max(1, purpleBoss:getHealth())
+				local bpos = purpleBoss:getPosition()
+				purpleBoss:remove()
+				local greenBoss = Game.createMonster("Goshnar's Megalomania Green", bpos, true, true)
+				if greenBoss then
+					if curHp < greenBoss:getMaxHealth() then
+						greenBoss:addHealth(-(greenBoss:getMaxHealth() - curHp))
+					end
+					bpos:sendMagicEffect(CONST_ME_GREENSMOKE)
+					greenBoss:say("THE DEATH OF ASPECTS DIMINISHES GOSHNAR'S POWER AND HE TURNS VULNERABLE!", TALKTYPE_MONSTER_YELL)
+				end
+
+				if SoulWar._megaBlueTimer then stopEvent(SoulWar._megaBlueTimer) end
+				SoulWar._megaBlueTimer = addEvent(function()
+					SoulWar._megaBlueTimer = nil
+					local gb = Creature("Goshnar's Megalomania Green")
+					if not gb then return end
+					local hp2 = math.max(1, gb:getHealth())
+					local bpos2 = Position(33710, 31634, 14)
+					gb:remove()
+					local bb = Game.createMonster("Goshnar's Megalomania Blue", bpos2, true, true)
+					if bb then
+						if hp2 < bb:getMaxHealth() then
+							bb:addHealth(-(bb:getMaxHealth() - hp2))
+						end
+						bpos2:sendMagicEffect(CONST_ME_PURPLESMOKE)
+						bb:say("ENOUGH! I WILL MAKE YOU SUFFER FOR YOUR INSOLENCE! NOW - I - WILL - ANNIHILATE - YOU!", TALKTYPE_MONSTER_YELL)
+					end
+
+					if SoulWar._megaPurpleTimer then stopEvent(SoulWar._megaPurpleTimer) end
+					SoulWar._megaPurpleTimer = addEvent(function()
+						SoulWar._megaPurpleTimer = nil
+						local b = Creature("Goshnar's Megalomania Blue")
+						if not b then return end
+						local hp3 = math.max(1, b:getHealth())
+						local bpos3 = b:getPosition()
+						b:remove()
+						SoulWar._megaAspectKills = 0
+						local pb = Game.createMonster("Goshnar's Megalomania Purple", bpos3, true, true)
+						if pb then
+							if hp3 < pb:getMaxHealth() then
+								pb:addHealth(-(pb:getMaxHealth() - hp3))
+							end
+							bpos3:sendMagicEffect(CONST_ME_PURPLESMOKE)
+							pb:say("GOSHNAR REGAINED ENOUGH POWER TO TURN INVULNERABLE AGAIN!", TALKTYPE_MONSTER_YELL)
+						end
+					end, 7000)
+				end, 60000)
+			end
+		end
+
 		addEvent(function()
 			local boss = Creature("Goshnar's Megalomania Purple") or Creature("Goshnar's Megalomania Blue") or Creature("Goshnar's Megalomania Green")
 			if boss then

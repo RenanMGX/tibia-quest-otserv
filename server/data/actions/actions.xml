@@ -1231,6 +1231,7 @@
 	<!-- === HUNT VAULTS === -->
 	<action actionid="45101" script="quests/hunt_vaults/asura_mirror.lua" />
 	<action actionid="45111" script="quests/hunt_vaults/dream_talisman.lua" />
+	<action fromaid="45120" toaid="45122" script="quests/hunt_vaults/dream_boss_levers.lua" />
 	<action itemid="24665" script="quests/hunt_vaults/dream_talisman.lua" />
 	<action itemid="39169" script="quests/lote4/lote4_actions.lua" />
 	<!-- === END HUNT VAULTS === -->
@@ -1241,4 +1242,9 @@
 	<action itemid="40390" script="quests/lote5/lote5_actions.lua" />
 	<action itemid="40391" script="quests/lote5/lote5_actions.lua" />
 	<action itemid="40392" script="quests/lote5/lote5_actions.lua" />
+	<action actionid="60050" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40429" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40430" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40431" script="quests/lote5/lote5_actions.lua" />
+	<action itemid="40433" script="quests/lote5/lote5_actions.lua" />
 </actions>

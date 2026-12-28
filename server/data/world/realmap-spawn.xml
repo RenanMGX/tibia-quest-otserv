@@ -163725,4 +163725,1446 @@
 		<monster name="Crypt Fiend" x="0" y="4" z="7" spawntime="70" />
 		<monster name="Greed Monger" x="-5" y="4" z="7" spawntime="70" />
 	</spawn>
+	<!-- Salgadora Harbor NPC (Thalassara) -->
+	<spawn centerx="34020" centery="32464" centerz="7" radius="2">
+		<npc name="Navigator Marwen" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="34032" centery="32557" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34038" centery="32554" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34038" centery="32560" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34039" centery="32548" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34044" centery="32554" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34044" centery="32560" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34045" centery="32547" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34046" centery="32566" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34050" centery="32556" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34051" centery="32545" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34051" centery="32572" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34052" centery="32562" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34056" centery="32631" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34057" centery="32545" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34057" centery="32568" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34057" centery="32574" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34058" centery="32558" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34058" centery="32625" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34058" centery="32637" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34058" centery="32643" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34063" centery="32545" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34063" centery="32570" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34063" centery="32576" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34064" centery="32622" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34064" centery="32635" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34064" centery="32641" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34064" centery="32647" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34068" centery="32582" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34068" centery="32628" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34069" centery="32546" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34069" centery="32567" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34069" centery="32573" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34070" centery="32622" centerz="7" radius="4">
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34070" centery="32634" centerz="7" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34070" centery="32647" centerz="7" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34071" centery="32656" centerz="7" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Moonstone Excavator" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="34080" centery="32559" centerz="6" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34080" centery="32565" centerz="6" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34080" centery="32571" centerz="6" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34086" centery="32556" centerz="6" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34086" centery="32571" centerz="6" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34092" centery="32553" centerz="6" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34098" centery="32545" centerz="6" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34098" centery="32551" centerz="6" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34104" centery="32550" centerz="6" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34107" centery="32556" centerz="6" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34109" centery="32543" centerz="6" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34110" centery="32549" centerz="6" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34113" centery="32555" centerz="6" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34116" centery="32548" centerz="6" radius="4">
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34140" centery="32672" centerz="6" radius="4">
+		<monster name="Moonstone Overseer" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="34146" centery="32672" centerz="6" radius="4">
+		<monster name="Moonspawn Blightspitter" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Moonspawn Oozecrown" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32615" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32621" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32627" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32633" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32649" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32655" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32639" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33956" centery="32661" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33957" centery="32609" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33958" centery="32615" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33958" centery="32621" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33958" centery="32627" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33958" centery="32633" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33958" centery="32645" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33960" centery="32639" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33960" centery="32651" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33962" centery="32657" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33962" centery="32663" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33963" centery="32608" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33964" centery="32614" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33964" centery="32620" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33964" centery="32626" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33964" centery="32632" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33964" centery="32645" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33967" centery="32638" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33967" centery="32651" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33968" centery="32657" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33968" centery="32663" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33969" centery="32608" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33970" centery="32614" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33970" centery="32620" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33970" centery="32629" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33970" centery="32644" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33973" centery="32635" centerz="6" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33973" centery="32650" centerz="6" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33974" centery="32656" centerz="6" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="6" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="6" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32633" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32639" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32628" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32635" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32641" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33942" centery="32652" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32606" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32612" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32618" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32658" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32665" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32624" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32630" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32641" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33948" centery="32647" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32603" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32609" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32615" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32653" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32659" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32666" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32621" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32628" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32634" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32640" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33954" centery="32646" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32603" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32610" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32652" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32658" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32664" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33959" centery="32616" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33959" centery="32622" centerz="5" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33959" centery="32628" centerz="5" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33959" centery="32634" centerz="5" radius="4">
+		<monster name="Radiant Acolyte" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33959" centery="32670" centerz="5" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="5" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="5" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32631" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32637" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33937" centery="32622" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33937" centery="32643" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33937" centery="32649" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32628" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32634" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32606" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32612" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32620" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32640" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32646" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32655" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33944" centery="32667" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32626" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32632" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32603" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32609" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32615" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32644" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32654" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32660" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33950" centery="32666" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32621" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32627" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32633" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32603" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32639" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32645" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32651" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33956" centery="32663" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33957" centery="32669" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33958" centery="32609" centerz="4" radius="4">
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33960" centery="32633" centerz="4" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33961" centery="32598" centerz="4" radius="4">
+		<monster name="Radiant Templar" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33961" centery="32639" centerz="4" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="4" spawntime="60" />
+		<monster name="Radiant Paragon" x="0" y="0" z="4" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32623" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32629" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32635" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32643" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33936" centery="32649" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33938" centery="32615" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32621" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32627" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32633" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32639" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33942" centery="32645" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33942" centery="32656" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32606" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32662" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33944" centery="32612" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33946" centery="32668" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32618" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32624" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32630" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33948" centery="32642" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33948" centery="32648" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33948" centery="32654" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32603" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32660" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33950" centery="32609" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32666" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32615" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32621" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32628" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33953" centery="32634" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33954" centery="32640" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33954" centery="32646" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33954" centery="32652" centerz="3" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32603" centerz="3" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="3" spawntime="60" />
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33955" centery="32658" centerz="3" radius="4">
+		<monster name="Radiant Warden" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33956" centery="32672" centerz="3" radius="4">
+		<monster name="Devoted Radiant Acolyte" x="0" y="0" z="3" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32600" centerz="2" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32606" centerz="2" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32625" centerz="2" radius="4">
+		<monster name="Devoted Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32635" centerz="2" radius="4">
+		<monster name="Devoted Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33935" centery="32667" centerz="2" radius="4">
+		<monster name="Devoted Radiant Templar" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33936" centery="32645" centerz="2" radius="4">
+		<monster name="Devoted Radiant Paragon" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33936" centery="32673" centerz="2" radius="4">
+		<monster name="Devoted Radiant Warden" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33937" centery="32651" centerz="2" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33938" centery="32619" centerz="2" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33940" centery="32612" centerz="2" radius="4">
+		<monster name="Devoted Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33940" centery="32661" centerz="2" radius="4">
+		<monster name="Devoted Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32594" centerz="2" radius="4">
+		<monster name="Devoted Radiant Templar" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32603" centerz="2" radius="4">
+		<monster name="Devoted Radiant Paragon" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32627" centerz="2" radius="4">
+		<monster name="Devoted Radiant Warden" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33941" centery="32635" centerz="2" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33942" centery="32642" centerz="2" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33942" centery="32674" centerz="2" radius="4">
+		<monster name="Devoted Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32648" centerz="2" radius="4">
+		<monster name="Devoted Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33943" centery="32667" centerz="2" radius="4">
+		<monster name="Devoted Radiant Templar" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33944" centery="32618" centerz="2" radius="4">
+		<monster name="Devoted Radiant Paragon" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33944" centery="32680" centerz="2" radius="4">
+		<monster name="Devoted Radiant Warden" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33946" centery="32609" centerz="2" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33946" centery="32655" centerz="2" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33946" centery="32661" centerz="2" radius="4">
+		<monster name="Devoted Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32593" centerz="2" radius="4">
+		<monster name="Devoted Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32624" centerz="2" radius="4">
+		<monster name="Devoted Radiant Templar" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33947" centery="32634" centerz="2" radius="4">
+		<monster name="Devoted Radiant Paragon" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33948" centery="32599" centerz="2" radius="4">
+		<monster name="Devoted Radiant Warden" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33948" centery="32673" centerz="2" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32640" centerz="2" radius="4">
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32646" centerz="2" radius="4">
+		<monster name="Devoted Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33949" centery="32667" centerz="2" radius="4">
+		<monster name="Devoted Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33950" centery="32615" centerz="2" radius="4">
+		<monster name="Devoted Radiant Templar" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33950" centery="32679" centerz="2" radius="4">
+		<monster name="Devoted Radiant Paragon" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32608" centerz="2" radius="4">
+		<monster name="Devoted Radiant Warden" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<spawn centerx="33952" centery="32652" centerz="2" radius="4">
+		<monster name="Radiant Zealot" x="0" y="0" z="2" spawntime="60" />
+		<monster name="Radiant Inquisitor" x="0" y="0" z="2" spawntime="60" />
+	</spawn>
+	<!-- === LOTE 2 DREAM COURTS WINTER, BURIAL CATHEDRAL & MOTHS === -->
+	<spawn centerx="32358" centery="31257" centerz="3" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32360" centery="31247" centerz="3" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Soul-Broken Harbinger" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32362" centery="31252" centerz="3" radius="2">
+		<monster name="Soul-Broken Harbinger" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32364" centery="31264" centerz="3" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32365" centery="31243" centerz="3" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Hibernal Moth" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32367" centery="31248" centerz="3" radius="2">
+		<monster name="Hibernal Moth" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32370" centery="31239" centerz="3" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32373" centery="31234" centerz="3" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32386" centery="31261" centerz="3" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32388" centery="31276" centerz="3" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="3" spawntime="90" />
+		<monster name="Soul-Broken Harbinger" x="1" y="0" z="3" spawntime="90" />
+	</spawn>
+	<spawn centerx="32353" centery="31247" centerz="4" radius="2">
+		<monster name="Soul-Broken Harbinger" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32353" centery="31252" centerz="4" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32358" centery="31250" centerz="4" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Hibernal Moth" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32362" centery="31259" centerz="4" radius="2">
+		<monster name="Hibernal Moth" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32365" centery="31273" centerz="4" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32366" centery="31245" centerz="4" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32367" centery="31263" centerz="4" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32369" centery="31268" centerz="4" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Soul-Broken Harbinger" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32369" centery="31278" centerz="4" radius="2">
+		<monster name="Soul-Broken Harbinger" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32372" centery="31237" centerz="4" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32372" centery="31254" centerz="4" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Hibernal Moth" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32372" centery="31261" centerz="4" radius="2">
+		<monster name="Hibernal Moth" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32373" centery="31273" centerz="4" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32375" centery="31247" centerz="4" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32377" centery="31254" centerz="4" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32377" centery="31259" centerz="4" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Soul-Broken Harbinger" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32377" centery="31280" centerz="4" radius="2">
+		<monster name="Soul-Broken Harbinger" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32380" centery="31267" centerz="4" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="4" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="4" spawntime="90" />
+	</spawn>
+	<spawn centerx="32348" centery="31246" centerz="5" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Hibernal Moth" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32352" centery="31251" centerz="5" radius="2">
+		<monster name="Hibernal Moth" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32353" centery="31245" centerz="5" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32356" centery="31256" centerz="5" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32358" centery="31261" centerz="5" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32360" centery="31266" centerz="5" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Soul-Broken Harbinger" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32361" centery="31255" centerz="5" radius="2">
+		<monster name="Soul-Broken Harbinger" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32362" centery="31271" centerz="5" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32363" centery="31240" centerz="5" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Hibernal Moth" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32366" centery="31259" centerz="5" radius="2">
+		<monster name="Hibernal Moth" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32367" centery="31272" centerz="5" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32368" centery="31236" centerz="5" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32368" centery="31241" centerz="5" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32369" centery="31277" centerz="5" radius="2">
+		<monster name="Crazed Winter Vanguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Soul-Broken Harbinger" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32371" centery="31231" centerz="5" radius="2">
+		<monster name="Soul-Broken Harbinger" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Rearguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="32371" centery="31246" centerz="5" radius="2">
+		<monster name="Crazed Winter Rearguard" x="0" y="0" z="5" spawntime="90" />
+		<monster name="Crazed Winter Vanguard" x="1" y="0" z="5" spawntime="90" />
+	</spawn>
+	<spawn centerx="33601" centery="32519" centerz="13" radius="2">
+		<monster name="Gazer Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Burster Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33601" centery="32524" centerz="13" radius="2">
+		<monster name="Burster Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Ripper Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33601" centery="32529" centerz="13" radius="2">
+		<monster name="Ripper Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Gazer Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33601" centery="32534" centerz="13" radius="2">
+		<monster name="Gazer Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Burster Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33601" centery="32539" centerz="13" radius="2">
+		<monster name="Burster Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Ripper Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33601" centery="32544" centerz="13" radius="2">
+		<monster name="Ripper Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32518" centerz="13" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32523" centerz="13" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Gazer Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32528" centerz="13" radius="2">
+		<monster name="Gazer Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Burster Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32533" centerz="13" radius="2">
+		<monster name="Burster Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Ripper Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32538" centerz="13" radius="2">
+		<monster name="Ripper Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Gazer Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32543" centerz="13" radius="2">
+		<monster name="Gazer Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Burster Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33606" centery="32548" centerz="13" radius="2">
+		<monster name="Burster Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Ripper Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32518" centerz="13" radius="2">
+		<monster name="Ripper Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32523" centerz="13" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32528" centerz="13" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Gazer Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32533" centerz="13" radius="2">
+		<monster name="Gazer Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Burster Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32538" centerz="13" radius="2">
+		<monster name="Burster Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Ripper Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32543" centerz="13" radius="2">
+		<monster name="Ripper Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Gazer Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33611" centery="32548" centerz="13" radius="2">
+		<monster name="Gazer Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Burster Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33616" centery="32526" centerz="13" radius="2">
+		<monster name="Burster Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Ripper Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33616" centery="32531" centerz="13" radius="2">
+		<monster name="Ripper Spectre" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Arachnophobica" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33616" centery="32536" centerz="13" radius="2">
+		<monster name="Arachnophobica" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Thanatursus" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="33616" centery="32541" centerz="13" radius="2">
+		<monster name="Thanatursus" x="0" y="0" z="13" spawntime="90" />
+		<monster name="Gazer Spectre" x="1" y="0" z="13" spawntime="90" />
+	</spawn>
+	<spawn centerx="24033" centery="2180" centerz="7" radius="2">
+		<monster name="Lacewing Moth" x="0" y="0" z="7" spawntime="90" />
+	</spawn>
+	<spawn centerx="24048" centery="2181" centerz="7" radius="2">
+		<monster name="Lacewing Moth" x="0" y="0" z="7" spawntime="90" />
+	</spawn>
+	<spawn centerx="24058" centery="2190" centerz="7" radius="2">
+		<monster name="Lacewing Moth" x="0" y="0" z="7" spawntime="90" />
+	</spawn>
+	<spawn centerx="24044" centery="2201" centerz="7" radius="2">
+		<monster name="Lacewing Moth" x="0" y="0" z="7" spawntime="90" />
+	</spawn>
+	<spawn centerx="24031" centery="2199" centerz="7" radius="2">
+		<monster name="Lacewing Moth" x="0" y="0" z="7" spawntime="90" />
+	</spawn>
+	<spawn centerx="24056" centery="2203" centerz="7" radius="2">
+		<monster name="Lacewing Moth" x="0" y="0" z="7" spawntime="90" />
+	</spawn>
+	<!-- === END LOTE 2 DREAM COURTS SPAWNS === -->
+	<!-- === LOTE 3: LOTE 5 EXPANDED HUNTS + IKS AHPUTUTU & MITMAH SEER === -->
+	<spawn centerx="33900" centery="32364" centerz="10" radius="2">
+		<monster name="Spellreaper Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Hellhunter Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33900" centery="32370" centerz="10" radius="2">
+		<monster name="Hellhunter Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Brinebrute Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33900" centery="32376" centerz="10" radius="2">
+		<monster name="Brinebrute Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Sineater Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33900" centery="32382" centerz="10" radius="2">
+		<monster name="Sineater Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Broodrider Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33900" centery="32388" centerz="10" radius="2">
+		<monster name="Broodrider Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Gorger Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33906" centery="32364" centerz="10" radius="2">
+		<monster name="Gorger Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Spellreaper Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33906" centery="32378" centerz="10" radius="2">
+		<monster name="Spellreaper Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Hellhunter Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33906" centery="32384" centerz="10" radius="2">
+		<monster name="Hellhunter Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Brinebrute Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33912" centery="32364" centerz="10" radius="2">
+		<monster name="Brinebrute Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Sineater Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="33912" centery="32378" centerz="10" radius="2">
+		<monster name="Sineater Inferniarch" x="0" y="0" z="10" spawntime="75" />
+		<monster name="Broodrider Inferniarch" x="1" y="0" z="10" spawntime="75" />
+	</spawn>
+	<spawn centerx="25026" centery="2262" centerz="7" radius="2">
+		<monster name="Quara Looter" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Quara Plunderer" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25026" centery="2268" centerz="7" radius="2">
+		<monster name="Quara Plunderer" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Quara Raider" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25026" centery="2274" centerz="7" radius="2">
+		<monster name="Quara Raider" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Abyssal Calamary" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25026" centery="2280" centerz="7" radius="2">
+		<monster name="Abyssal Calamary" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Quara Looter" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25026" centery="2286" centerz="7" radius="2">
+		<monster name="Quara Looter" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Quara Plunderer" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25026" centery="2292" centerz="7" radius="2">
+		<monster name="Quara Plunderer" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Quara Raider" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25032" centery="2261" centerz="7" radius="2">
+		<monster name="Quara Raider" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Abyssal Calamary" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25032" centery="2267" centerz="7" radius="2">
+		<monster name="Abyssal Calamary" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Quara Looter" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25206" centery="2262" centerz="7" radius="2">
+		<monster name="Candy Horror" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Angry Sugar Fairy" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25206" centery="2268" centerz="7" radius="2">
+		<monster name="Angry Sugar Fairy" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Gingerbread Man" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25206" centery="2274" centerz="7" radius="2">
+		<monster name="Gingerbread Man" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Chocolate Blob" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25206" centery="2280" centerz="7" radius="2">
+		<monster name="Chocolate Blob" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Honey Elemental" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25206" centery="2286" centerz="7" radius="2">
+		<monster name="Honey Elemental" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Nibblemaw" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25206" centery="2292" centerz="7" radius="2">
+		<monster name="Nibblemaw" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Candy Horror" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25212" centery="2261" centerz="7" radius="2">
+		<monster name="Candy Horror" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Angry Sugar Fairy" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25212" centery="2267" centerz="7" radius="2">
+		<monster name="Angry Sugar Fairy" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Gingerbread Man" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25401" centery="2262" centerz="7" radius="2">
+		<monster name="Dragolisk" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mega Dragon" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25401" centery="2267" centerz="7" radius="2">
+		<monster name="Mega Dragon" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Wardragon" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25401" centery="2272" centerz="7" radius="2">
+		<monster name="Wardragon" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Dragolisk" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25401" centery="2277" centerz="7" radius="2">
+		<monster name="Dragolisk" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Mega Dragon" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25401" centery="2282" centerz="7" radius="2">
+		<monster name="Mega Dragon" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Wardragon" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25401" centery="2287" centerz="7" radius="2">
+		<monster name="Wardragon" x="0" y="0" z="7" spawntime="75" />
+		<monster name="Dragolisk" x="1" y="0" z="7" spawntime="75" />
+	</spawn>
+	<spawn centerx="25424" centery="2261" centerz="7" radius="2">
+		<monster name="Iks Aucar" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Iks Chuka" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25424" centery="2266" centerz="7" radius="2">
+		<monster name="Iks Chuka" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Iks Pututu" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25424" centery="2271" centerz="7" radius="2">
+		<monster name="Iks Pututu" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Iks Yapunac" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25424" centery="2276" centerz="7" radius="2">
+		<monster name="Iks Yapunac" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Iks Ahpututu" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25424" centery="2281" centerz="7" radius="2">
+		<monster name="Iks Ahpututu" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Mitmah Scout" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25424" centery="2286" centerz="7" radius="2">
+		<monster name="Mitmah Scout" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Mitmah Seer" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25424" centery="2291" centerz="7" radius="2">
+		<monster name="Mitmah Seer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Iks Aucar" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25429" centery="2261" centerz="7" radius="2">
+		<monster name="Iks Aucar" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Iks Chuka" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25445" centery="2265" centerz="7" radius="2">
+		<monster name="Boar Man" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Harpy" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25445" centery="2270" centerz="7" radius="2">
+		<monster name="Harpy" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Carnivostrich" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25445" centery="2275" centerz="7" radius="2">
+		<monster name="Carnivostrich" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Rhindeer" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25445" centery="2280" centerz="7" radius="2">
+		<monster name="Rhindeer" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Boar Man" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25445" centery="2285" centerz="7" radius="2">
+		<monster name="Boar Man" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Harpy" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25445" centery="2290" centerz="7" radius="2">
+		<monster name="Harpy" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Carnivostrich" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25601" centery="2262" centerz="7" radius="2">
+		<monster name="Sphinx" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Manticore" x="1" y="0" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25601" centery="2267" centerz="7" radius="2">
+		<monster name="Manticore" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Lamassu" x="1" y="0" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25601" centery="2272" centerz="7" radius="2">
+		<monster name="Lamassu" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Black Sphinx Acolyte" x="1" y="0" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25601" centery="2277" centerz="7" radius="2">
+		<monster name="Black Sphinx Acolyte" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Sphinx" x="1" y="0" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25601" centery="2282" centerz="7" radius="2">
+		<monster name="Sphinx" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Manticore" x="1" y="0" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25601" centery="2287" centerz="7" radius="2">
+		<monster name="Manticore" x="0" y="0" z="7" spawntime="65" />
+		<monster name="Lamassu" x="1" y="0" z="7" spawntime="65" />
+	</spawn>
+	<spawn centerx="25638" centery="2261" centerz="7" radius="2">
+		<monster name="Pirat Cutthroat" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirat Bombardier" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25638" centery="2266" centerz="7" radius="2">
+		<monster name="Pirat Bombardier" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirat Artillerist" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25638" centery="2282" centerz="7" radius="2">
+		<monster name="Pirat Artillerist" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirat Mate" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25638" centery="2287" centerz="7" radius="2">
+		<monster name="Pirat Mate" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirat Scoundrel" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25638" centery="2292" centerz="7" radius="2">
+		<monster name="Pirat Scoundrel" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirat Cutthroat" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25642" centery="2271" centerz="7" radius="2">
+		<monster name="Pirat Cutthroat" x="0" y="0" z="7" spawntime="60" />
+		<monster name="Pirat Bombardier" x="1" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="25841" centery="2262" centerz="7" radius="2">
+		<monster name="Varg" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Crypt Warden" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25841" centery="2268" centerz="7" radius="2">
+		<monster name="Crypt Warden" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Crypt Fiend" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25841" centery="2274" centerz="7" radius="2">
+		<monster name="Crypt Fiend" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Greed Monger" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25841" centery="2280" centerz="7" radius="2">
+		<monster name="Greed Monger" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Varg" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25841" centery="2286" centerz="7" radius="2">
+		<monster name="Varg" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Crypt Warden" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25841" centery="2292" centerz="7" radius="2">
+		<monster name="Crypt Warden" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Crypt Fiend" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25847" centery="2261" centerz="7" radius="2">
+		<monster name="Crypt Fiend" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Greed Monger" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<spawn centerx="25847" centery="2267" centerz="7" radius="2">
+		<monster name="Greed Monger" x="0" y="0" z="7" spawntime="70" />
+		<monster name="Varg" x="1" y="0" z="7" spawntime="70" />
+	</spawn>
+	<!-- === END LOTE 3 LOTE 5 EXPANDED HUNTS === -->
 </spawns>

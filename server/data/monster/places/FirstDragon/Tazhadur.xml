@@ -53,6 +53,6 @@
 		<item name="green dragon leather" countmax="3" chance="8320" />
 		<item name="dragon blood" countmax="2" chance="37030" />
 		<item name="dragon tongue" chance="37030" />
-		<item id="27608" chance="107030" />
+		<item id="27608" chance="100000" />
 	</loot>
 </monster>

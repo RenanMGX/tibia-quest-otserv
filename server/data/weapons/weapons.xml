@@ -2486,4 +2486,28 @@
 		<vocation name="Storm Monk" showInDescription="0" />
 		<vocation name="Jade Monk" showInDescription="0" />
 	</melee>
+	<melee id="40413" level="1000" unproperly="1"><!-- Moonsilver Crusher -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40414" level="1000" unproperly="1"><!-- Stellar Moonsilver Crusher -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40415" level="1000" unproperly="1"><!-- Moonsilver Mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
+	<melee id="40416" level="1000" unproperly="1"><!-- Stellar Moonsilver Mace -->
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</melee>
 </weapons>

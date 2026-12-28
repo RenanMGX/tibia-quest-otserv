@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <monster name="Shadowpelt" nameDescription="a shadowpelt" race="blood" experience="4000" speed="230" manacost="0">
 	<health now="5000" max="5000" />
-	<look type="1061" corpse="27971" />
+	<look type="1061" corpse="32065" />
 	<targetchange interval="2000" chance="11" />
 	<flags>
 		<flag summonable="0" />

@@ -41,7 +41,7 @@
 		<attack name="speed" interval="35000" chance="100" range="7" speedchange="-400" duration="3000" target="1">
 			<attribute key="areaEffect" value="mortarea" />
 		</attack>
-		<attack name="megalomania transform elemental" interval="SoulWarQuest.goshnarsCrueltyWaveInterval" chance="50" />
+		<attack name="megalomania transform elemental" interval="7000" chance="50" />
 		<attack name="lifedrain" interval="30000" chance="100" length="8" spread="0" radius="5" target="1" min="-1000" max="-1500">
 			<attribute key="areaEffect" value="purpleenergy" />
 		</attack>

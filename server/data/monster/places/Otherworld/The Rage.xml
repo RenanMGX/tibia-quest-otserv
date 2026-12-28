@@ -72,7 +72,7 @@
 		<immunity invisible="1" />
 	</immunities>
 	<summons maxSummons="9">
-		<summon name="Dread IntruderSummon" interval="4000" chance="8" max="4" />
+		<summon name="Dread Intruder" interval="4000" chance="8" max="4" />
 		<summon name="Charger" interval="4000" chance="8" max="3" />
 		<summon name="Spark of Destruction" interval="1000" chance="15" max="2" />
 	</summons>

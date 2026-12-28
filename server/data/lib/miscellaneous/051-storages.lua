@@ -1216,7 +1216,17 @@ Storage = {
 		TalismanReceived = 63332,
 		WardStonesMask = 63333,
 		DreamKills = 63334,
-		RewardClaimed = 63335
+		RewardClaimed = 63335,
+		DreamScarBossCount = 63336,
+		FacelessKilled = 63337,
+		NightmareKilled = 63338,
+		PlaguerootTimer = 63339,
+		MalofurTimer = 63340,
+		MaxxeniusTimer = 63341,
+		AlptramunTimer = 63342,
+		IzcandarTimer = 63343,
+		NightmareTimer = 63344,
+		FacelessTimer = 63345
 	},
 	PrimalOrdeal = {
 		Questline = 63320,
@@ -1276,6 +1286,13 @@ Storage = {
 		MentorUntil = 63456,
 		BrawlUntil = 63457,
 		SustainIcd = 63458
+	},
+	MakeBelieve = {
+		IlluminatedOutfit = 63460,
+		IlluminatedAddon1 = 63461,
+		IlluminatedAddon2 = 63462,
+		BellCooldown = 63463,
+		OrbUsed = 63464
 	}
 }
 

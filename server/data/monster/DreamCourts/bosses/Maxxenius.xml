@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Maxxenius" nameDescription="a Maxxenius" race="blood" experience="55000" speed="250" manacost="0">
-	<health now="20000" max="20000" />
-	<look type="1142" corpse="3058" /> <!-- ref corpse 30151 not in items.xml -->
+<monster name="Maxxenius" nameDescription="Maxxenius" race="blood" experience="55000" speed="250" manacost="0" script="boss.lua">
+	<health now="320000" max="320000" />
+	<look type="1142" corpse="34789" />
 	<targetchange interval="4000" chance="10" />
 	<flags>
+		<flag boss="1" />
+		<flag rewardboss="1" />
 		<flag summonable="0" />
 		<flag attackable="1" />
 		<flag hostile="1" />
@@ -15,9 +17,16 @@
 		<flag targetdistance="1" />
 		<flag staticattack="90" />
 		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
 	</flags>
+	<script>
+		<event name="DreamCourtsDeath" />
+		<event name="DreamCourtsBossHealth" />
+	</script>
 	<attacks>
-		<attack name="melee" interval="2000" min="0" max="-1000" />
+		<attack name="melee" interval="2000" min="-500" max="-1000" />
 		<attack name="energy beam" interval="2000" chance="10" target="0" min="-500" max="-1200">
 			<attribute key="shootEffect" value="energy" />
 			<attribute key="areaEffect" value="energyarea" />
@@ -27,9 +36,11 @@
 			<attribute key="areaEffect" value="energyarea" />
 		</attack>
 	</attacks>
-	<defenses armor="10" defense="5" />
+	<defenses armor="60" defense="60" />
 	<elements>
-		<element energyPercent="100" />
+		<element energyPercent="20" />
+		<element icePercent="10" />
+		<element earthPercent="-10" />
 	</elements>
 	<immunities>
 		<immunity paralyze="1" />
@@ -40,7 +51,7 @@
 		<item id="26165" chance="100000" /> <!-- mysterious remains -->
 		<item id="2114" chance="100000" /> <!-- piggy bank -->
 		<item id="16112" chance="100000" /> <!-- brain in a jar -->
-		<item id="36435" chance="100000" /> <!-- maxxenius head -->
+		<item id="36435" chance="25000" /> <!-- maxxenius head -->
 		<item id="25172" countmax="3" chance="100000" /> <!-- silver token -->
 		<item id="26191" chance="100000" /> <!-- energy bar -->
 		<item id="2160" chance="13790" /> <!-- crystal coin -->
@@ -54,20 +65,24 @@
 		<item id="36444" chance="3450" /> <!-- giant ruby -->
 		<item id="36443" chance="3450" /> <!-- ornate locket -->
 		<item id="25377" countmax="2" chance="68970" /> <!-- gold token -->
-		<!-- MISSING IN items.xml: id = 281, chance = 28540  -->
-		<item id="26402" chance="24140" /> <!-- pomegranate -->
+		<item id="7632" chance="28540" /> <!-- giant shimmering pearl -->
+		<item id="2156" chance="28570" /> <!-- red gem -->
 		<item id="7427" chance="6900" /> <!-- chaos mace -->
-		<!-- MISSING IN items.xml: id = 23528, chance = 17240  -->
-		<item id="23543" chance="13790" /> <!-- glooth whip -->
+		<item id="26200" chance="17240" /> <!-- collar of red plasma -->
+		<item id="26199" chance="10710" /> <!-- collar of green plasma -->
+		<item id="26182" chance="14290" /> <!-- collar of blue plasma -->
+		<item id="26185" chance="14290" /> <!-- ring of blue plasma -->
+		<item id="26187" chance="10710" /> <!-- ring of green plasma -->
+		<item id="26189" chance="14290" /> <!-- ring of red plasma -->
 		<item id="2155" chance="31030" /> <!-- green gem -->
 		<item id="2154" chance="31030" /> <!-- yellow gem -->
 		<item id="2153" chance="6900" /> <!-- violet gem -->
 		<item id="2158" chance="10340" /> <!-- blue gem -->
 		<item id="5892" chance="17240" /> <!-- huge chunk of crude iron -->
-		<item id="23529" chance="3450" /> <!-- glooth spear -->
 		<item id="2436" chance="13790" /> <!-- skull staff -->
-		<item id="36456" chance="3450" /> <!-- energized limb -->
-		<item id="26406" chance="1500" /> <!-- purple tendril lantern -->
+		<item id="34063" chance="3450" /> <!-- energized limb -->
+		<item id="34808" chance="3500" /> <!-- turquoise tendril lantern -->
+		<item id="34809" chance="1500" /> <!-- purple tendril lantern -->
 		<item id="40258" chance="1800" /> <!-- dark vision bandana -->
 	</loot>
 </monster>

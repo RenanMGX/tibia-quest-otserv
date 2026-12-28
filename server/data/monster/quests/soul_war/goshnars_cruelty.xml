@@ -41,7 +41,7 @@
 		<attack name="death" interval="2000" chance="15" radius="3" target="0" min="-1500" max="-3000">
 			<attribute key="areaEffect" value="groundshaker" />
 		</attack>
-		<attack name="cruelty transform elemental" interval="SoulWarQuest.goshnarsCrueltyWaveInterval" chance="50" />
+		<attack name="cruelty transform elemental" interval="7000" chance="50" />
 	</attacks>
 	<defenses armor="160" defense="160">
 	</defenses>

@@ -4961,6 +4961,17 @@
 	<movevent event="StepIn" actionid="45113" script="quests/hunt_vaults/hunt_vaults.lua" />
 	<movevent event="StepIn" actionid="45114" script="quests/hunt_vaults/hunt_vaults.lua" />
 	<movevent event="StepIn" actionid="45115" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45117" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45118" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45123" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45124" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45125" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45126" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45127" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45128" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45129" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45130" script="quests/hunt_vaults/hunt_vaults.lua" />
+	<movevent event="StepIn" actionid="45131" script="quests/hunt_vaults/hunt_vaults.lua" />
 	<!-- === END HUNT VAULTS === -->
 	<!-- === DEEPLING & DEMONBONE WEAPONS (BONUS STATS) === -->
 	<movevent event="Equip" itemid="32522" slot="hand" function="onEquipItem" />
@@ -6233,4 +6244,77 @@
 		<vocation name="Frost Druid" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="40379" slot="shield" function="onDeEquipItem" />
+	<!-- === THALASSARA & RADIANT ASCENDANCY AMULETS (40417..40426) === -->
+	<movevent event="Equip" itemid="40417" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40417" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40418" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Knight" />
+		<vocation name="Elite Knight" showInDescription="0" />
+		<vocation name="Blood Knight" showInDescription="0" />
+		<vocation name="Templar Knight" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40418" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40419" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40419" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40420" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Paladin" />
+		<vocation name="Royal Paladin" showInDescription="0" />
+		<vocation name="Holy Paladin" showInDescription="0" />
+		<vocation name="Iron Paladin" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40420" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40421" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40421" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40422" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Sorcerer" />
+		<vocation name="Master Sorcerer" showInDescription="0" />
+		<vocation name="Inferno Sorcerer" showInDescription="0" />
+		<vocation name="Void Sorcerer" showInDescription="0" />
+		<vocation name="Tempest Sorcerer" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40422" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40423" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40423" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40424" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Druid" />
+		<vocation name="Elder Druid" showInDescription="0" />
+		<vocation name="Terra Druid" showInDescription="0" />
+		<vocation name="Frost Druid" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40424" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40425" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40425" slot="necklace" function="onDeEquipItem" />
+	<movevent event="Equip" itemid="40426" slot="necklace" level="270" function="onEquipItem">
+		<vocation name="Monk" />
+		<vocation name="Exalted Monk" showInDescription="0" />
+		<vocation name="Storm Monk" showInDescription="0" />
+		<vocation name="Jade Monk" showInDescription="0" />
+	</movevent>
+	<movevent event="DeEquip" itemid="40426" slot="necklace" function="onDeEquipItem" />
 </movements>

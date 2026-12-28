@@ -313,11 +313,27 @@ SoulWar.BOSS_LEVERS = {
 		specTo = Position(33719, 31642, 14),
 		onStart = function()
 			Game.setStorageValue(GlobalStorage.SoulWar.MegalomaniaEmpowered, 0)
+			SoulWar.resetMegalomaniaState()
 		end,
 	},
 }
 
 SoulWar._timeouts = SoulWar._timeouts or {}
+SoulWar._megaAspectKills = SoulWar._megaAspectKills or 0
+SoulWar._megaLastWarn = SoulWar._megaLastWarn or 0
+
+function SoulWar.resetMegalomaniaState()
+	SoulWar._megaAspectKills = 0
+	SoulWar._megaLastWarn = 0
+	if SoulWar._megaBlueTimer then
+		stopEvent(SoulWar._megaBlueTimer)
+		SoulWar._megaBlueTimer = nil
+	end
+	if SoulWar._megaPurpleTimer then
+		stopEvent(SoulWar._megaPurpleTimer)
+		SoulWar._megaPurpleTimer = nil
+	end
+end
 
 function SoulWar.getTaintCount(player)
 	local c = player:getStorageValue(Storage.SoulWar.TaintCount)
@@ -392,6 +408,9 @@ function SoulWar.getSpectatorsInBox(p1, p2, onlyPlayers)
 end
 
 function SoulWar.clearArena(cfg)
+	if cfg and cfg.key == "megalomania" then
+		SoulWar.resetMegalomaniaState()
+	end
 	local creatures = SoulWar.getSpectatorsInBox(cfg.specFrom, cfg.specTo, false)
 	for _, c in ipairs(creatures) do
 		if c:isMonster() then

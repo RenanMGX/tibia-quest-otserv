@@ -40,6 +40,37 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-radiant-dreamcourts-endgame-v142',
+			'date' => '2026-12-28',
+			'category' => 'expansao',
+			'featured_home' => true,
+			'title' => 'Expansão Radiant Ascendancy (Thalassara), Arenas Completas de Dream Courts, Hunts Endgame & Client v1.4.2',
+			'summary' => 'Grande atualização de conteúdo endgame e integridade do mundo: estreia o arquipélago Radiant Ascendancy (Thalassara, Salgadora e Moonstone Crater), chegam as arenas oficiais completas de The Dream Courts (rotação diária da Dream Scar, Nightmare Beast e Faceless Bane), reforço de spawns em 9 áreas endgame, ajustes em Goshnar’s Megalomania / Primal Menace e sincronização do Client v1.4.2.',
+			'images' => array(
+				array(
+					'src' => './images/updates/endgame_expansions_showcase.jpg',
+					'alt' => 'Expansões Endgame — Thalassara, Dream Courts e Hunts Revisadas',
+					'caption' => 'Thalassara (Radiant Ascendancy), Dream Scar Arena e expansões de spawns endgame já disponíveis (Client v1.4.2).'
+				),
+			),
+			'sprites' => array(
+				array('id' => 24665, 'label' => 'Dream Talisman (Dream Courts)'),
+				array('id' => 37049, 'label' => 'Bag You Desire (Soul War)'),
+				array('id' => 39170, 'label' => 'Bag You Covet (Rotten Blood)'),
+				array('id' => 38768, 'label' => 'Primal Bag (Primal Ordeal)'),
+			),
+			'highlights' => array(
+				'Radiant Ascendancy — Thalassara, Salgadora & Moonstone Crater (Lv. 400+): viaje com Navigator Marwen ({thalassara}, {salgadora} ou {radiant}) para caçar Radiant Acolyte, Inquisitor, Paragon, Warden, Zealot, variações Devoted Radiant e Moonstone Excavator/Overseer.',
+				'The Dream Courts Completo & Arena Diária (Dream Scar): acessos integrados a Summer e Winter Court, novos spawns no subsolo da Buried Cathedral e arenas oficiais da rotação diária (Plagueroot, Malofur Mangrinder, Maxxenius, Alptramun e Izcandar the Banished), além de The Nightmare Beast e Faceless Bane.',
+				'Hunts Endgame & Bosses Revisados: mecânica completa dos 4 Aspects of Power no Goshnar’s Megalomania (Soul War), ajustes em The Primal Menace e novos spawns em Inferniarch, Podzilla, Candia, Nimmersatt, Iksupan/Mitmah (incluindo Iks Ahpututu e Mitmah Seer), Ingol, Kilmaresh, Pirats e Graveborn.',
+				'Clients Desktop (.exe) & WebClient v1.4.2: minimapa completo regenerado com todas as ilhas e arenas novas, sprites atualizados e sincronização automática via Auto-Updater.',
+			),
+			'links' => array(
+				array('label' => 'Explorar Codex Tier 1 & Tier 2', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Download do Client v1.4.2', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
 			'id' => '2026-12-27-monk-super-classes-expansoes',
 			'date' => '2026-12-27',
 			'category' => 'expansao',

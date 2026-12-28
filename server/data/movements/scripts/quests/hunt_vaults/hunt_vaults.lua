@@ -29,7 +29,7 @@ function onStepIn(creature, item, position, fromPosition)
 		return true
 	end
 
-	if gate.reqStorage and player:getStorageValue(gate.reqStorage) < 1 then
+	if gate.reqStorage and player:getStorageValue(gate.reqStorage) < (gate.reqVal or 1) then
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, gate.reqMsg or "Você ainda não liberou este acesso.")
 		player:teleportTo(fromPosition, true)
 		position:sendMagicEffect(CONST_ME_POFF)

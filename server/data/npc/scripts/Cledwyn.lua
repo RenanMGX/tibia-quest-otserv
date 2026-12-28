@@ -38,6 +38,19 @@ local ARMOR_SWAPS = {
 	["magma robe"] = { cost = 100, itemId = 40177 }
 }
 
+local AMULET_ENCHANTS = {
+	["flamingo amulet of valor"] = { baseId = 40417, resultId = 40418, cost = 5 },
+	["flamingo amulet of precision"] = { baseId = 40419, resultId = 40420, cost = 5 },
+	["flamingo amulet of destruction"] = { baseId = 40421, resultId = 40422, cost = 5 },
+	["flamingo amulet of nature"] = { baseId = 40423, resultId = 40424, cost = 5 },
+	["swan amulet of balance"] = { baseId = 40425, resultId = 40426, cost = 5 },
+	["valor"] = { baseId = 40417, resultId = 40418, cost = 5 },
+	["precision"] = { baseId = 40419, resultId = 40420, cost = 5 },
+	["destruction"] = { baseId = 40421, resultId = 40422, cost = 5 },
+	["nature"] = { baseId = 40423, resultId = 40424, cost = 5 },
+	["balance"] = { baseId = 40425, resultId = 40426, cost = 5 }
+}
+
 local function greetCallback(cid)
 	pendingAddon[cid] = nil
 	npcHandler.topic[cid] = 0
@@ -118,6 +131,27 @@ local function creatureSayCallback(cid, type, msg)
 		npcHandler.topic[cid] = 3
 		npcHandler:say("Do you want to trade 100 silver tokens for the second Rift Warrior addon? {Yes} or {no}?", cid)
 		return true
+	end
+
+	for name, enc in pairs(AMULET_ENCHANTS) do
+		if msgcontains(lower, name) then
+			pendingAddon[cid] = nil
+			npcHandler.topic[cid] = 0
+			if player:getItemCount(enc.baseId) < 1 then
+				npcHandler:say("You need a " .. getItemName(enc.baseId) .. " and " .. enc.cost .. " silver tokens.", cid)
+				return true
+			end
+			if player:getItemCount(SILVER_TOKEN) < enc.cost then
+				npcHandler:say("You need " .. enc.cost .. " silver tokens to enchant that amulet.", cid)
+				return true
+			end
+			player:removeItem(enc.baseId, 1)
+			player:removeItem(SILVER_TOKEN, enc.cost)
+			player:addItem(enc.resultId, 1)
+			player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+			npcHandler:say("Here is your " .. getItemName(enc.resultId) .. " (180 minutes duration).", cid)
+			return true
+		end
 	end
 
 	for name, offer in pairs(ARMOR_SWAPS) do

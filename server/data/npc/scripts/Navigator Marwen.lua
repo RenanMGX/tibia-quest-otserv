@@ -20,6 +20,9 @@ addDest("podzilla", Position(25055, 2275, 7), "Podzilla & Cradle of Monsters (Lv
 addDest("candia", Position(25235, 2275, 7), "Candia & Sugar Citadel (Lv 150+)")
 addDest("ada", Position(25880, 2275, 7), "Isle of Ada & Roost of the Graveborn")
 addDest("moonsilver", Position(26100, 2275, 7), "the Moonsilver Sanctum (Lv 400+)")
+addDest("thalassara", Position(34018, 32468, 7), "Salgadora Harbor on Thalassara (Lv 400+)")
+addDest("salgadora", Position(34018, 32468, 7), "Salgadora Harbor, gateway to Moonstone Crater & Radiant Skyhold")
+addDest("radiant", Position(34018, 32468, 7), "Salgadora Harbor on Thalassara (Lv 400+)")
 addDest("thais", Position(32369, 32241, 7), "Thais Temple")
 
 npcHandler:addModule(FocusModule:new())

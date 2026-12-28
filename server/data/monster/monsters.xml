@@ -1348,6 +1348,17 @@
 	<monster name="Maxxenius" file="DreamCourts/bosses/Maxxenius.xml" />
 	<monster name="Plagueroot" file="DreamCourts/bosses/Plagueroot.xml" />
 	<monster name="The Nightmare Beast" file="DreamCourts/bosses/The Nightmare Beast.xml" />
+		<monster name="Izcandar The Banished" file="DreamCourts/bosses/Izcandar The Banished.xml" />
+	<monster name="Izcandar Champion Of Winter" file="DreamCourts/bosses/Izcandar Champion Of Winter.xml" />
+	<monster name="Izcandar Champion Of Summer" file="DreamCourts/bosses/Izcandar Champion Of Summer.xml" />
+	<monster name="Generator" file="DreamCourts/Generator.xml" />
+	<monster name="Unpleasant Dream" file="DreamCourts/Unpleasant Dream.xml" />
+	<monster name="Horrible Dream" file="DreamCourts/Horrible Dream.xml" />
+	<monster name="Nightmarish Dream" file="DreamCourts/Nightmarish Dream.xml" />
+	<monster name="Mind-Wrecking Dream" file="DreamCourts/Mind-Wrecking Dream.xml" />
+	<monster name="Plant Attendant" file="DreamCourts/Plant Attendant.xml" />
+	<monster name="Plant Abomination" file="DreamCourts/Plant Abomination.xml" />
+	<monster name="Whirling Blades" file="DreamCourts/Whirling Blades.xml" />
 	<monster name="Faceless Bane" file="DreamCourts/bosses/Faceless Bane.xml" />
 	<monster name="The Heat Of Summer" file="DreamCourts/The Heat Of Summer.xml" />
 	<monster name="The Cold Of Winter" file="DreamCourts/The Cold Of Winter.xml" />
@@ -1430,4 +1441,23 @@
 	<monster name="Mimar Haffar" file="expansions/mimar_haffar.xml" />
 	<monster name="Phosphorus" file="expansions/phosphorus.xml" />
 	<monster name="Banner's Nemesis" file="expansions/banners_nemesis.xml" />
+	<monster name="Radiant Acolyte" file="expansions/radiant_acolyte.xml" />
+	<monster name="Devoted Radiant Acolyte" file="expansions/devoted_radiant_acolyte.xml" />
+	<monster name="Radiant Zealot" file="expansions/radiant_zealot.xml" />
+	<monster name="Devoted Radiant Zealot" file="expansions/devoted_radiant_zealot.xml" />
+	<monster name="Radiant Templar" file="expansions/radiant_templar.xml" />
+	<monster name="Devoted Radiant Templar" file="expansions/devoted_radiant_templar.xml" />
+	<monster name="Radiant Paragon" file="expansions/radiant_paragon.xml" />
+	<monster name="Devoted Radiant Paragon" file="expansions/devoted_radiant_paragon.xml" />
+	<monster name="Radiant Inquisitor" file="expansions/radiant_inquisitor.xml" />
+	<monster name="Devoted Radiant Inquisitor" file="expansions/devoted_radiant_inquisitor.xml" />
+	<monster name="Radiant Warden" file="expansions/radiant_warden.xml" />
+	<monster name="Devoted Radiant Warden" file="expansions/devoted_radiant_warden.xml" />
+	<monster name="Moonspawn Blightspitter" file="expansions/moonspawn_blightspitter.xml" />
+	<monster name="Moonspawn Oozecrown" file="expansions/moonspawn_oozecrown.xml" />
+	<monster name="Moonstone Excavator" file="expansions/moonstone_excavator.xml" />
+	<monster name="Moonstone Overseer" file="expansions/moonstone_overseer.xml" />
+	<monster name="Weakened Demon" file="demons/weakened demon.xml" />
+	<monster name="Egg" file="specialcreatures/bosses/Egg.xml" />
+	<monster name="Spawn Of The Welter" file="specialcreatures/bosses/Spawn Of The Welter.xml" />
 </monsters>
