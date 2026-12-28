@@ -685,19 +685,17 @@ local function equipItem(id, slot)
     end
 
 
-    if moveToSlot then
-        local item = findItem(id)
-        if item then
-            return moveToSlot(item, slot)
-        elseif hasItem and hasItem(id) then
-            return moveToSlot(id, slot)
-        end
+    local item = findItem(id)
+    if item and moveToSlot then
+        return moveToSlot(item, slot)
     end
     if g_game.getClientVersion() >= 910 and g_game.equipItemId then
         return g_game.equipItemId(id)
     end
-    local item = findItem(id)
-    return item and moveToSlot(item, slot) or false
+    if moveToSlot and hasItem and hasItem(id) then
+        return moveToSlot(id, slot)
+    end
+    return false
 end
 
 

@@ -213,6 +213,9 @@ function VoiceModule:callbackOnThink()
 end
 
 function Player.removeMoneyNpc(self, amount)
+	if StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(self) then
+		return true
+	end
 	local moneyCount = self:getMoney()
 	local bankCount = self:getBankBalance()
 	if amount > moneyCount + bankCount then

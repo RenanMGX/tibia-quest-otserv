@@ -3,6 +3,7 @@
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local aid = item:getActionId()
 	local iid = item:getId()
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 
 	-- 1. Boss Levers (59721..59726)
 	if SoulWar.BOSS_LEVERS[aid] then
@@ -11,11 +12,11 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	-- 2. Final Reward Chest (59704)
 	if aid == 59704 then
-		if player:getStorageValue(Storage.SoulWar.MegalomaniaKilled) < 1 then
+		if not godBypass and player:getStorageValue(Storage.SoulWar.MegalomaniaKilled) < 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need to defeat Goshnar's Megalomania to claim this reward.")
 			return true
 		end
-		if player:getStorageValue(Storage.SoulWar.FinalReward) >= 1 then
+		if not godBypass and player:getStorageValue(Storage.SoulWar.FinalReward) >= 1 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You have already claimed your Soul War reward.")
 			return true
 		end
@@ -30,7 +31,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	-- 3. Hatred Boss Access Portal/Vortex (59708)
 	if aid == 59708 then
 		local mask = math.max(0, player:getStorageValue(Storage.SoulWar.RottenShrinesMask))
-		if mask < 15 then
+		if not godBypass and mask < 15 then
 			local done = 0
 			for b = 0, 3 do
 				if bit.band(mask, bit.lshift(1, b)) ~= 0 then

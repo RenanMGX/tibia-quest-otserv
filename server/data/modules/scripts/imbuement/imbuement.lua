@@ -300,6 +300,13 @@ local Weapons = {
 	["sword"] = {30684, 30685, 32423, 30886, 7407, 2393, 2383, 7382, 7383, 7384, 7385, 7403, 2413, 7405, 7406, 7391, 7392, 11309, 12613, 7417, 2376, 2400, 7404, 7402, 12649, 2438, 8930, 2451, 11395, 2407, 7416, 11307, 7418, 6528, 7408, 18465, 8931, 22398, 22399, 22400, 22401, 22402, 22403, 25879, 25880, 25919, 25923, 25959, 25963, 34059, 34060, 36366, 36455, 37031, 37032, 37397, 37398, 38312, 39145, 39146, 39151, 39152}
 }
 
+local GOLD_TOKEN_ID = 25377
+local GOLD_TOKEN_COSTS = {
+	[1] = 2,
+	[2] = 4,
+	[3] = 6
+}
+
 local ImbuingInfo = {
 	[1] = {Price = 5000, Protection = 10000, Percent = 90},
 	[2] = {Price = 25000, Protection = 30000, Percent = 70},
@@ -467,12 +474,15 @@ local function mergeImbuementList(table1, table2)
 end
 
 local function hasImbuementBypass(player)
+	if StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player) then
+		return true
+	end
 	local group = player and player:getGroup()
 	if not group then
 		return false
 	end
 	local groupId = group:getId()
-	return group:getAccess() and (groupId == 2 or groupId == 3 or groupId == 5)
+	return group:getAccess() and (groupId >= 5)
 end
 
 function Player.applyImbuement(self, msg)
@@ -527,37 +537,56 @@ function Player.applyImbuement(self, msg)
 	end
 
 	local bypassItems = hasImbuementBypass(self)
-	if not bypassItems then
-		for j = 1, imbuingLevel do
-			local itemID, itemCount = imbuementNow.Items[j][1], imbuementNow.Items[j][2]
-			if (self:getItemCount(itemID) < itemCount) then
-				sendImbuementError(self, "You don't have all necessary items.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
-				return false
-			end
+	local hasAllItems = true
+	for j = 1, imbuingLevel do
+		local itemID, itemCount = imbuementNow.Items[j][1], imbuementNow.Items[j][2]
+		if (self:getItemCount(itemID) < itemCount) then
+			hasAllItems = false
+			break
 		end
 	end
 
-	local imbuingPrice = ImbuingInfo[imbuingLevel].Price
-	if (useProtection == 1) then
+	local tokenCost = GOLD_TOKEN_COSTS[imbuingLevel] or (imbuingLevel * 2)
+	local useGoldTokens = false
+	if not bypassItems and not hasAllItems then
+		if self:getItemCount(GOLD_TOKEN_ID) >= tokenCost then
+			useGoldTokens = true
+		else
+			sendImbuementError(self, "You don't have all necessary items or " .. tokenCost .. " Gold Tokens.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
+			return false
+		end
+	end
+
+	local imbuingPrice = bypassItems and 0 or ImbuingInfo[imbuingLevel].Price
+	if (useProtection == 1 and not bypassItems) then
 		imbuingPrice = imbuingPrice + ImbuingInfo[imbuingLevel].Protection
 	end
 
-	if (not self:removeMoneyNpc(imbuingPrice)) then
+	if not bypassItems and (not self:removeMoneyNpc(imbuingPrice)) then
 		sendImbuementError(self, "You don't have enough money " ..imbuingPrice.. " gps.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
 		return false
 	end
 
 	if not bypassItems then
-		for j = 1, imbuingLevel do
-			local itemID, itemCount = imbuementNow.Items[j][1], imbuementNow.Items[j][2]
-			self:removeItem(itemID, itemCount)
+		if useGoldTokens then
+			if not self:removeItem(GOLD_TOKEN_ID, tokenCost) then
+				sendImbuementError(self, "You don't have enough Gold Tokens (" .. tokenCost .. " required).", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
+				return false
+			end
+		else
+			for j = 1, imbuingLevel do
+				local itemID, itemCount = imbuementNow.Items[j][1], imbuementNow.Items[j][2]
+				self:removeItem(itemID, itemCount)
+			end
 		end
 	end
 
-	local applyChance = math.random(100)
-	if (ImbuingInfo[imbuingLevel].Percent < applyChance and useProtection == 0) then
-		sendImbuementError(self, "Item failed to apply imbuement.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
-		return false
+	if not bypassItems then
+		local applyChance = math.random(100)
+		if (ImbuingInfo[imbuingLevel].Percent < applyChance and useProtection == 0) then
+			sendImbuementError(self, "Item failed to apply imbuement.", ErrorMessages.MESSAGEDIALOG_IMBUEMENT_ROLL_FAILED)
+			return false
+		end
 	end
 
 	item:setSpecialAttribute(slot, imbuementNow.Levels[imbuingLevel].. " " ..imbuementNow.Name, slot+3, 72000, slot+6, 0)
@@ -588,7 +617,7 @@ function Player.clearImbuement(self, msg)
 		return false
 	end
 
-	if (not self:removeMoneyNpc(15000)) then
+	if not hasImbuementBypass(self) and (not self:removeMoneyNpc(15000)) then
 		sendImbuementError(self, "You don't have enough money 15000 gps.", ErrorMessages.MESSAGEDIALOG_CLEARING_CHARM_ERROR)
 		return false
 	end
@@ -618,6 +647,7 @@ function Player.openImbuementWindow(self, item)
 	end
 
 	local msg = NetworkMessage()
+	local bypassItems = hasImbuementBypass(self)
 	local itemID = item:getId()
 	local equip = getEquipById(item:getId())
 	local myImbuements = getImbuementEquip(equip)
@@ -650,11 +680,11 @@ function Player.openImbuementWindow(self, item)
 				msg:addU16(existsImbuement.Items[j][2]) -- Astral Necessary count
 			end
 
-			msg:addU32(ImbuingInfo[enchantLevel].Price)
-			msg:addByte(ImbuingInfo[enchantLevel].Percent)
-			msg:addU32(ImbuingInfo[enchantLevel].Protection) -- End Read Imbuement Data
+			msg:addU32(bypassItems and 0 or ImbuingInfo[enchantLevel].Price)
+			msg:addByte(bypassItems and 100 or ImbuingInfo[enchantLevel].Percent)
+			msg:addU32(bypassItems and 0 or ImbuingInfo[enchantLevel].Protection) -- End Read Imbuement Data
 			msg:addU32(item:getTimeImbuement(i+3)) -- Remaining Seconds
-			msg:addU32(15000) -- Clear Cost Gold
+			msg:addU32(bypassItems and 0 or 15000) -- Clear Cost Gold
 		else
 			msg:addByte(0x00)
 		end
@@ -687,14 +717,13 @@ function Player.openImbuementWindow(self, item)
 				msg:addU16(myImbuements[k].Items[j][2]) -- Astral Necessary count
 			end
 
-			msg:addU32(ImbuingInfo[i].Price)
-			msg:addByte(ImbuingInfo[i].Percent)
-			msg:addU32(ImbuingInfo[i].Protection) -- End Read Imbuement Data
+			msg:addU32(bypassItems and 0 or ImbuingInfo[i].Price)
+			msg:addByte(bypassItems and 100 or ImbuingInfo[i].Percent)
+			msg:addU32(bypassItems and 0 or ImbuingInfo[i].Protection) -- End Read Imbuement Data
 		end
 	end
 
-	local bypassItems = hasImbuementBypass(self)
-	msg:addU32(#myImbuements*3)
+	msg:addU32((#myImbuements*3) + 1)
 	for k = 1, #myImbuements do
 		for j = 1, 3 do
 			local reqItemId = myImbuements[k].Items[j][1]
@@ -705,6 +734,12 @@ function Player.openImbuementWindow(self, item)
 				msg:addU16(math.min(65535, self:getItemCount(reqItemId)))
 			end
 		end
+	end
+	msg:addItemId(GOLD_TOKEN_ID)
+	if bypassItems then
+		msg:addU16(999)
+	else
+		msg:addU16(math.min(65535, self:getItemCount(GOLD_TOKEN_ID)))
 	end
 
 	self:sendResource("bank", self:getBankBalance())

@@ -51,21 +51,28 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	-- Doomforge Altar (upgrade Inferniarch base + 5 Doomforged Embers -> Rending/Draining/Siphoning)
 	if aid == 60002 then
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 		local cands = {}
 		for _, rec in ipairs(Lote5.DOOMFORGE_RECIPES) do
 			if player:getItemCount(rec.base) > 0 then table.insert(cands, rec) end
 		end
 		if #cands == 0 then
-			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Carry a base Inferniarch weapon and 5 Doomforged Embers to forge Rending, Draining, or Siphoning variants here.")
-			return true
+			if godBypass then
+				cands = Lote5.DOOMFORGE_RECIPES
+			else
+				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Carry a base Inferniarch weapon and 5 Doomforged Embers to forge Rending, Draining, or Siphoning variants here.")
+				return true
+			end
 		end
-		if player:getItemCount(Lote5.EMBER_ID) < 5 then
+		if not godBypass and player:getItemCount(Lote5.EMBER_ID) < 5 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need 5 Doomforged Embers to temper an Inferniarch weapon.")
 			return true
 		end
 		local chosen = cands[math.random(#cands)]
-		player:removeItem(chosen.base, 1)
-		player:removeItem(Lote5.EMBER_ID, 5)
+		if not godBypass then
+			player:removeItem(chosen.base, 1)
+			player:removeItem(Lote5.EMBER_ID, 5)
+		end
 		player:addItem(chosen.result, 1, true)
 		player:getPosition():sendMagicEffect(CONST_ME_FIREAREA)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "The Doomforge tempered your weapon into a " .. chosen.name .. "!")
@@ -74,13 +81,16 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	-- Graveborn Crypt Shrine (offer 1 of each 5 Crypt Runes -> random Crypt Breaker/Slicer/Splitter/Jaw/Bile relic)
 	if aid == 60003 then
-		for _, rid in ipairs(Lote5.CRYPT_RUNES) do
-			if player:getItemCount(rid) < 1 then
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Offer one of each of the 5 Crypt Runes (Fiery, Icy, Deathly, Ancient, Necromantic) dropped in Roost of the Graveborn.")
-				return true
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if not godBypass then
+			for _, rid in ipairs(Lote5.CRYPT_RUNES) do
+				if player:getItemCount(rid) < 1 then
+					player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Offer one of each of the 5 Crypt Runes (Fiery, Icy, Deathly, Ancient, Necromantic) dropped in Roost of the Graveborn.")
+					return true
+				end
 			end
+			for _, rid in ipairs(Lote5.CRYPT_RUNES) do player:removeItem(rid, 1) end
 		end
-		for _, rid in ipairs(Lote5.CRYPT_RUNES) do player:removeItem(rid, 1) end
 		local rw = Lote5.GRAVEBORN_POOL[math.random(#Lote5.GRAVEBORN_POOL)]
 		player:addItem(rw.id, 1, true)
 		player:getPosition():sendMagicEffect(CONST_ME_MORTAREA)
@@ -114,13 +124,16 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	-- Illuminated Warrior Shrine (Z=1 Radiant Sanctum: Scraps of a Radiant Attire -> Outfit 1320/1321 + Addons 1 & 2)
 	if aid == 60050 then
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 		local scraps = player:getItemCount(40429)
 		if not (player:hasOutfit(1320, 0) or player:hasOutfit(1321, 0)) then
-			if scraps < 2500 then
+			if not godBypass and scraps < 2500 then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Bring 2500 Scraps of a Radiant Attire to unlock the Illuminated Warrior outfit (you have %d).", scraps))
 				return true
 			end
-			player:removeItem(40429, 2500)
+			if not godBypass then
+				player:removeItem(40429, 2500)
+			end
 			player:addOutfit(1320)
 			player:addOutfit(1321)
 			player:setStorageValue(Storage.MakeBelieve.IlluminatedOutfit, 1)
@@ -128,11 +141,13 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You unlocked the Illuminated Warrior outfit!")
 			return true
 		elseif not (player:hasOutfit(1320, 1) and player:hasOutfit(1321, 1)) then
-			if scraps < 1250 then
+			if not godBypass and scraps < 1250 then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Bring 1250 Scraps of a Radiant Attire to unlock Illuminated Warrior Addon 1 (you have %d).", scraps))
 				return true
 			end
-			player:removeItem(40429, 1250)
+			if not godBypass then
+				player:removeItem(40429, 1250)
+			end
 			player:addOutfitAddon(1320, 1)
 			player:addOutfitAddon(1321, 1)
 			player:setStorageValue(Storage.MakeBelieve.IlluminatedAddon1, 1)
@@ -140,11 +155,13 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You unlocked Illuminated Warrior Addon 1!")
 			return true
 		elseif not (player:hasOutfit(1320, 2) and player:hasOutfit(1321, 2)) then
-			if scraps < 1250 then
+			if not godBypass and scraps < 1250 then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("Bring 1250 Scraps of a Radiant Attire to unlock Illuminated Warrior Addon 2 (you have %d).", scraps))
 				return true
 			end
-			player:removeItem(40429, 1250)
+			if not godBypass then
+				player:removeItem(40429, 1250)
+			end
 			player:addOutfitAddon(1320, 2)
 			player:addOutfitAddon(1321, 2)
 			player:setStorageValue(Storage.MakeBelieve.IlluminatedAddon2, 1)

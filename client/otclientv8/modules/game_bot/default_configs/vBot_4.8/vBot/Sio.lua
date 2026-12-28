@@ -239,7 +239,7 @@ Panel
             if spec:getHealthPercent() <= config.minFriendHp then
               if config.exuraSio then
                 return cast('exura sio "' .. spec:getName() .. '"', 1000)
-              elseif ((hasItem and hasItem(config.id)) or findItem(config.id)) and distanceFromPlayer(spec:getPosition()) <= config.distance then
+              elseif config.id and config.id >= 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(config.id)) or findItem(config.id)) and distanceFromPlayer(spec:getPosition()) <= config.distance then
                 return useWith(config.id, spec)
               end
             end

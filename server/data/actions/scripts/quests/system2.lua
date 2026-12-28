@@ -376,7 +376,9 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return true
 	end
 
-	if useItem.needItem then
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+
+	if useItem.needItem and not godBypass then
 		if player:getItemCount(useItem.needItem.itemId) < (useItem.needItem.count or 1) then
 			return false
 		end
@@ -457,7 +459,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		player:say(useItem.say, TALKTYPE_MONSTER_SAY)
 	end
 
-	if useItem.needItem then
+	if useItem.needItem and not godBypass then
 		player:removeItem(useItem.needItem.itemId, useItem.needItem.count or 1)
 	end
 

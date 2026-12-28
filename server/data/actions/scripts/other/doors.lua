@@ -43,9 +43,10 @@ local function toggleDoorLock(doorItem, locked)
 end
 
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 	local itemId, actionId = item:getId(), item:getActionId()
 	if isInArray(questDoors, itemId) then
-		if player:getStorageValue(actionId) ~= -1 then
+		if godBypass or player:getStorageValue(actionId) ~= -1 then
 			item:transform(itemId + 1)
 			player:teleportTo(toPosition, true)
 		else
@@ -54,7 +55,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return true
 
 	elseif isInArray(levelDoors, itemId) then
-		if actionId > 0 and player:getLevel() >= actionId - 1000 then
+		if godBypass or (actionId > 0 and player:getLevel() >= actionId - 1000) then
 			item:transform(itemId + 1)
 			player:teleportTo(toPosition, true)
 		else
@@ -116,7 +117,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	end
 
 	if doors[itemId] then
-		if not isDoorLocked(actionId, toPosition) then
+		if godBypass or not isDoorLocked(actionId, toPosition) then
 			item:transform(doors[itemId])
 		else
 			player:sendTextMessage(MESSAGE_INFO_DESCR, "It is locked.")

@@ -532,16 +532,17 @@ if rootWidget then
 end
 
 onContainerOpen(function(container, previousContainer)
-    if not container.window then return end
+    if not container or not container.window then return end
+    if G and G._closedBagsTempIds and G._closedBagsTempIds[container:getId()] then return end
     local containerWindow = container.window
-    if not previousContainer then
-        containerWindow:setContentHeight(34)
-    end
 
+    local cItem = container:getContainerItem()
+    local cItemId = cItem and cItem:getId() or 0
     local storageVal = config.list
     if storageVal and #storageVal > 0 then
+        local openDelay = #storageVal * 250
         for _, entry in pairs(storageVal) do
-            if entry.enabled and string.find(container:getContainerItem():getId(), entry.item) then
+            if entry.enabled and cItemId > 0 and string.find(tostring(cItemId), tostring(entry.item)) then
                 if entry.min then
                     containerWindow:minimize()
                 end
@@ -549,12 +550,32 @@ onContainerOpen(function(container, previousContainer)
                     containerWindow:setText(entry.value)
                 end
                 if entry.openNext then
+                    local parentCid = container:getId()
                     for i, item in ipairs(container:getItems()) do
                         if item:getId() == entry.item then
-                            local time = #storageVal * 250
-                            schedule(time, function()
-                                time = time + 250
-                                g_game.open(item)
+                            local slot0 = i - 1
+                            local d = openDelay
+                            openDelay = openDelay + 250
+                            schedule(d, function()
+                                if not g_game.isOnline() then return end
+                                local liveParent = g_game.getContainer(parentCid)
+                                if not liveParent then return end
+                                local targetItem = liveParent:getItem(slot0)
+                                if not targetItem or targetItem:getId() ~= entry.item or not targetItem:isContainer() then return end
+                                if G and G._closedBagsStore then
+                                    local charName = g_game.getCharacterName and g_game.getCharacterName() or ""
+                                    local cache = charName ~= "" and G._closedBagsStore[charName] or nil
+                                    local parentKey = cache and cache.openPaths and cache.openPaths[parentCid] or nil
+                                    if parentKey then
+                                        local childKey = parentKey .. "/" .. tostring(slot0)
+                                        for ocid, mappedKey in pairs(cache.openPaths) do
+                                            if mappedKey == childKey and g_game.getContainer(ocid) then
+                                                return
+                                            end
+                                        end
+                                    end
+                                end
+                                g_game.open(targetItem)
                             end)
                         end
                     end

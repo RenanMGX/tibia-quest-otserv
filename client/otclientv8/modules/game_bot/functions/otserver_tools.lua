@@ -174,3 +174,172 @@ if not G._closedBagsUserConfigsMigratedV2 and g_resources and g_resources.fileEx
   pcall(applyPatches, "vBot_4.7", vbotPatches)
   pcall(applyPatches, "cavebot_1.3", cavebotPatches)
 end
+
+if not G._closedBagsUserConfigsMigratedV3 and g_resources and g_resources.fileExists and g_resources.readFileContents and g_resources.writeFileContents then
+  G._closedBagsUserConfigsMigratedV3 = true
+
+  local v3Patches = {
+    ["vBot/new_healer.lua"] = {
+      {
+        old = "if action.mana and ((hasItem and hasItem(manaItem)) or findItem(manaItem)) and mana <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then",
+        new = "if action.mana and manaItem and manaItem >= 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(manaItem)) or findItem(manaItem)) and mana <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then"
+      },
+      {
+        old = "if action.health and ((hasItem and hasItem(healItem)) or findItem(healItem)) and health <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then",
+        new = "if action.health and healItem and healItem >= 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(healItem)) or findItem(healItem)) and health <= normalHeal and dist <= itemRange and now - lastItemUse > 1000 then"
+      }
+    },
+    ["vBot/Sio.lua"] = {
+      {
+        old = "elseif ((hasItem and hasItem(config.id)) or findItem(config.id)) and distanceFromPlayer(spec:getPosition()) <= config.distance then",
+        new = "elseif config.id and config.id >= 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(config.id)) or findItem(config.id)) and distanceFromPlayer(spec:getPosition()) <= config.distance then"
+      }
+    },
+    ["vBot/combo.lua"] = {
+      {
+        old = "if config.attackItemEnabled and config.item and config.item > 100 and ((hasItem and hasItem(config.item)) or findItem(config.item)) then",
+        new = "if config.attackItemEnabled and config.item and config.item > 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(config.item)) or findItem(config.item)) then"
+      },
+      {
+        old = "if config.serverTriggers and name:lower() ~= player:getName():lower() and name:lower() == config.serverLeader:lower() and config.attackItemEnabled and config.item and ((hasItem and hasItem(config.item)) or findItem(config.item)) then",
+        new = "if config.serverTriggers and name:lower() ~= player:getName():lower() and name:lower() == config.serverLeader:lower() and config.attackItemEnabled and config.item and config.item > 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(config.item)) or findItem(config.item)) then"
+      }
+    },
+    ["vBot/Equipper.lua"] = {
+      {
+        old = "    if moveToSlot then\n        local item = findItem(id)\n        if item then\n            return moveToSlot(item, slot)\n        elseif hasItem and hasItem(id) then\n            return moveToSlot(id, slot)\n        end\n    end\n    if g_game.getClientVersion() >= 910 and g_game.equipItemId then\n        return g_game.equipItemId(id)\n    end\n    local item = findItem(id)\n    return item and moveToSlot(item, slot) or false",
+        new = "    local item = findItem(id)\n    if item and moveToSlot then\n        return moveToSlot(item, slot)\n    end\n    if g_game.getClientVersion() >= 910 and g_game.equipItemId then\n        return g_game.equipItemId(id)\n    end\n    if moveToSlot and hasItem and hasItem(id) then\n        return moveToSlot(id, slot)\n    end\n    return false"
+      }
+    },
+    ["vBot/Containers.lua"] = {
+      {
+        old = "onContainerOpen(function(container, previousContainer)\n    if not container.window then return end\n    local containerWindow = container.window\n    if not previousContainer then\n        containerWindow:setContentHeight(34)\n    end",
+        new = "onContainerOpen(function(container, previousContainer)\n    if not container or not container.window then return end\n    if G and G._closedBagsTempIds and G._closedBagsTempIds[container:getId()] then return end\n    local containerWindow = container.window"
+      }
+    }
+  }
+
+  local function applyV3(configName)
+    if not g_resources.directoryExists("/bot/" .. configName) then
+      return
+    end
+    for relPath, rules in pairs(v3Patches) do
+      local fullPath = "/bot/" .. configName .. "/" .. relPath
+      if g_resources.fileExists(fullPath) then
+        local okRead, content = pcall(g_resources.readFileContents, fullPath)
+        if okRead and type(content) == "string" and #content > 0 then
+          local useCRLF = content:find("\r\n", 1, true) ~= nil
+          local norm = useCRLF and content:gsub("\r\n", "\n") or content
+          local changed = false
+          for _, rule in ipairs(rules) do
+            local searchFrom = 1
+            while true do
+              local s, e = norm:find(rule.old, searchFrom, true)
+              if not s then break end
+              norm = norm:sub(1, s - 1) .. rule.new .. norm:sub(e + 1)
+              searchFrom = s + #rule.new
+              changed = true
+            end
+          end
+          if changed then
+            local out = useCRLF and norm:gsub("\n", "\r\n") or norm
+            pcall(g_resources.writeFileContents, fullPath, out)
+          end
+        end
+      end
+    end
+  end
+
+  pcall(applyV3, "vBot_4.8")
+  pcall(applyV3, "vBot_4.7")
+end
+
+if not G._closedBagsUserConfigsMigratedV4 and g_resources and g_resources.fileExists and g_resources.readFileContents and g_resources.writeFileContents then
+  G._closedBagsUserConfigsMigratedV4 = true
+
+  local v4OpenNextNew = [[                if entry.openNext then
+                    local parentCid = container:getId()
+                    for i, item in ipairs(container:getItems()) do
+                        if item:getId() == entry.item then
+                            local slot0 = i - 1
+                            local d = openDelay
+                            openDelay = openDelay + 250
+                            schedule(d, function()
+                                if not g_game.isOnline() then return end
+                                local liveParent = g_game.getContainer(parentCid)
+                                if not liveParent then return end
+                                local targetItem = liveParent:getItem(slot0)
+                                if not targetItem or targetItem:getId() ~= entry.item or not targetItem:isContainer() then return end
+                                if G and G._closedBagsStore then
+                                    local charName = g_game.getCharacterName and g_game.getCharacterName() or ""
+                                    local cache = charName ~= "" and G._closedBagsStore[charName] or nil
+                                    local parentKey = cache and cache.openPaths and cache.openPaths[parentCid] or nil
+                                    if parentKey then
+                                        local childKey = parentKey .. "/" .. tostring(slot0)
+                                        for ocid, mappedKey in pairs(cache.openPaths) do
+                                            if mappedKey == childKey and g_game.getContainer(ocid) then
+                                                return
+                                            end
+                                        end
+                                    end
+                                end
+                                g_game.open(targetItem)
+                            end)
+                        end
+                    end
+                end]]
+
+  local v4Patches = {
+    ["vBot/Containers.lua"] = {
+      {
+        old = "onContainerOpen(function(container, previousContainer)\n    if not container.window then return end\n    local containerWindow = container.window",
+        new = "onContainerOpen(function(container, previousContainer)\n    if not container or not container.window then return end\n    if G and G._closedBagsTempIds and G._closedBagsTempIds[container:getId()] then return end\n    local containerWindow = container.window"
+      },
+      {
+        old = "                if entry.openNext then\n                    for i, item in ipairs(container:getItems()) do\n                        if item:getId() == entry.item then\n                            local scheduledItem = item\n                            local d = openDelay\n                            openDelay = openDelay + 250\n                            schedule(d, function()\n                                if scheduledItem and g_game.isOnline() then\n                                    g_game.open(scheduledItem)\n                                end\n                            end)\n                        end\n                    end\n                end",
+        new = v4OpenNextNew
+      }
+    },
+    ["targetbot/looting.lua"] = {
+      {
+        old = "  container.lootContainer = false\n  g_game.close(container)",
+        new = "  local wasLoot = container.lootContainer == true\n  container.lootContainer = false\n  if wasLoot and not (G and G._closedBagsPlayerIds and G._closedBagsPlayerIds[container:getId()]) then\n    g_game.close(container)\n  end"
+      }
+    }
+  }
+
+  local function applyV4(configName)
+    if not g_resources.directoryExists("/bot/" .. configName) then
+      return
+    end
+    for relPath, rules in pairs(v4Patches) do
+      local fullPath = "/bot/" .. configName .. "/" .. relPath
+      if g_resources.fileExists(fullPath) then
+        local okRead, content = pcall(g_resources.readFileContents, fullPath)
+        if okRead and type(content) == "string" and #content > 0 then
+          local useCRLF = content:find("\r\n", 1, true) ~= nil
+          local norm = useCRLF and content:gsub("\r\n", "\n") or content
+          local changed = false
+          for _, rule in ipairs(rules) do
+            local searchFrom = 1
+            while true do
+              local s, e = norm:find(rule.old, searchFrom, true)
+              if not s then break end
+              norm = norm:sub(1, s - 1) .. rule.new .. norm:sub(e + 1)
+              searchFrom = s + #rule.new
+              changed = true
+            end
+          end
+          if changed then
+            local out = useCRLF and norm:gsub("\n", "\r\n") or norm
+            pcall(g_resources.writeFileContents, fullPath, out)
+          end
+        end
+      end
+    end
+  end
+
+  pcall(applyV4, "vBot_4.8")
+  pcall(applyV4, "vBot_4.7")
+  pcall(applyV4, "cavebot_1.3")
+end

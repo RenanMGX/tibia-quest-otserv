@@ -40,6 +40,7 @@ function UIMiniWindowContainer:fitAll(noRemoveChild)
   end
 
   local removeChildren = {}
+  local minimizeChildren = {}
 
   -- try to resize noRemoveChild
   local maximumHeight = selfHeight - (sumHeight - noRemoveChild:getHeight())
@@ -48,49 +49,69 @@ function UIMiniWindowContainer:fitAll(noRemoveChild)
     addEvent(function() noRemoveChild:setHeight(maximumHeight) end)
   end
 
-  -- try to remove no-save widget
+  -- try to remove no-save non-container widget
   for i=#children,1,-1 do
     if sumHeight <= selfHeight then
       break
     end
 
     local child = children[i]
-    if child ~= noRemoveChild and not child.save then
+    if child ~= noRemoveChild and child:isVisible() and not child.save and not child.containerWindow then
       local childHeight = child:getHeight()
       sumHeight = sumHeight - childHeight
       table.insert(removeChildren, child)
     end
   end
 
-  -- try to remove save widget, not forceOpen
+  -- try to remove save non-container widget, not forceOpen
   for i=#children,1,-1 do
     if sumHeight <= selfHeight then
       break
     end
 
     local child = children[i]
-    if child ~= noRemoveChild and child:isVisible() and not child.forceOpen then
+    if child ~= noRemoveChild and child:isVisible() and not child.forceOpen and not child.containerWindow then
       local childHeight = child:getHeight()
       sumHeight = sumHeight - childHeight
       table.insert(removeChildren, child)
     end
   end
 
-  -- try to remove save widget
+  -- minimize container windows instead of closing them (closing destroys server container!)
   for i=#children,1,-1 do
     if sumHeight <= selfHeight then
       break
     end
 
     local child = children[i]
-    if child ~= noRemoveChild and child:isVisible() then
+    if child ~= noRemoveChild and child:isVisible() and child.containerWindow and not child:isOn() then
+      local minH = child.minimizedHeight or 24
+      local saved = math.max(0, child:getHeight() - minH)
+      if saved > 0 then
+        sumHeight = sumHeight - saved
+        table.insert(minimizeChildren, child)
+      end
+    end
+  end
+
+  -- try to remove remaining save widget (never close containerWindow automatically)
+  for i=#children,1,-1 do
+    if sumHeight <= selfHeight then
+      break
+    end
+
+    local child = children[i]
+    if child ~= noRemoveChild and child:isVisible() and not child.containerWindow then
       local childHeight = child:getHeight() - 50
       sumHeight = sumHeight - childHeight
       table.insert(removeChildren, child)
     end
   end
 
-  -- close widgets
+  -- minimize containers first, close non-container widgets
+  for i=1,#minimizeChildren do
+    minimizeChildren[i]:minimize(true)
+  end
   for i=1,#removeChildren do
     if removeChildren[i].forceOpen then
       removeChildren[i]:minimize(true)

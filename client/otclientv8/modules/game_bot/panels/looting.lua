@@ -403,8 +403,7 @@ Panel
           g_game.open(candidates[math.random(1,#candidates)], container)
           return
         end
-        -- full, close it
-        g_game.close(container)
+        -- Keep player loot container open when full instead of closing it
         return
       end
       return

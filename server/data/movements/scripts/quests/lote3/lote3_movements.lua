@@ -14,7 +14,8 @@ function onStepIn(creature, item, position, fromPosition)
 
 	-- WZ 7-9 Kazordoon Entrance (aid 59801)
 	if aid == 59801 then
-		if player:getLevel() < 250 then
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if not godBypass and player:getLevel() < 250 then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You need level 250 to enter Warzone 7-9.")
 			player:teleportTo(fromPosition, true)
 			return false

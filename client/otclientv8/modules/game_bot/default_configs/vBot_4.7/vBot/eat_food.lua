@@ -24,10 +24,17 @@ macro(500, "Eat Food", function()
       end
     end
   end
-  -- fallback: eat food inside closed bags via hotkey / closed_bags
-  for _, foodItem in ipairs(storage.foodItems) do
-    if foodItem.id and foodItem.id >= 100 and ((hasItem and hasItem(foodItem.id)) or false) then
-      return use(foodItem.id)
+  -- fallback: eat food inside closed bags natively via protocol >= 780
+  if g_game.getClientVersion() >= 780 then
+    local toEat = storage.foodItems[math.random(1, #storage.foodItems)]
+    if toEat and toEat.id and toEat.id >= 100 then
+      return g_game.useInventoryItem(toEat.id)
+    end
+  else
+    for _, foodItem in ipairs(storage.foodItems) do
+      if foodItem.id and foodItem.id >= 100 and ((hasItem and hasItem(foodItem.id)) or false) then
+        return use(foodItem.id)
+      end
     end
   end
 end)

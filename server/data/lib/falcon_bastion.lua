@@ -180,9 +180,12 @@ function FalconBastion.isGameNight()
 end
 
 function FalconBastion.hasNewFrontier(player)
+	if StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player) then
+		return true
+	end
 	return player:getLevel() >= 250
 		or player:getStorageValue(Storage.TheNewFrontier.Questline) >= 28
-		or player:getStorageValue(Storage.TheNewFrontier.Mission10) >= 1
+		or player:getStorageValue(Storage.TheOrderOfTheFalcon.Mission10) >= 1
 end
 
 function FalconBastion.isInOberonRoom(pos)

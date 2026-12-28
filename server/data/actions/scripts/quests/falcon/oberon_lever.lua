@@ -18,12 +18,13 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		local tile = Tile(FalconBastion.WAITING_POSITIONS[i])
 		local topCreature = tile and tile:getTopCreature()
 		if topCreature and topCreature:isPlayer() then
-			if topCreature:getLevel() < 250 then
+			local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(topCreature)
+			if not pGod and topCreature:getLevel() < 250 then
 				player:sendCancelMessage("All challengers must be at least level 250.")
 				return true
 			end
 			local timer = topCreature:getStorageValue(Storage.TheOrderOfTheFalcon.OberonTimer)
-			if timer > now then
+			if not pGod and timer > now then
 				player:sendCancelMessage(topCreature:getName() .. " can face Grand Master Oberon again in " .. FalconBastion.formatDuration(timer - now) .. ".")
 				return true
 			end

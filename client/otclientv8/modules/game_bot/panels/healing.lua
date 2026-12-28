@@ -265,10 +265,11 @@ Panels.Equip = function(parent)
     context.storage[panelName].slot = widget.currentIndex
   end
   
+  local fallbackIdx = 1
   context.macro(250, function()
     if context.storage[panelName].enabled and context.storage[panelName].slot > 0 then
-      local item1 = context.storage[panelName].item1 or 0
-      local item2 = context.storage[panelName].item2 or 0
+      local item1 = tonumber(context.storage[panelName].item1) or 0
+      local item2 = tonumber(context.storage[panelName].item2) or 0
       if item1 < 100 and item2 < 100 then
         return
       end
@@ -281,6 +282,13 @@ Panels.Equip = function(parent)
         targetId = item1
       elseif item2 >= 100 and (context.findItem(item2) or (context.hasItem and context.hasItem(item2)) or context.itemAmount(item2) > 0) then
         targetId = item2
+      elseif g_game.getClientVersion() >= 910 and g_game.equipItemId then
+        if item1 >= 100 and item2 >= 100 then
+          targetId = (fallbackIdx == 1) and item1 or item2
+          fallbackIdx = (fallbackIdx == 1) and 2 or 1
+        else
+          targetId = (item1 >= 100) and item1 or item2
+        end
       end
       if not targetId then
         return
@@ -289,6 +297,9 @@ Panels.Equip = function(parent)
       if newItem then
         g_game.move(newItem, {x=65535, y=context.storage[panelName].slot, z=0})
         context.delay(1000)
+      elseif g_game.getClientVersion() >= 910 and g_game.equipItemId and context.storage[panelName].slot ~= InventorySlotBack and context.storage[panelName].slot ~= InventorySlotPurse then
+        g_game.equipItemId(targetId)
+        context.delay(1200)
       elseif context.moveToSlot then
         context.moveToSlot(targetId, context.storage[panelName].slot)
         context.delay(1200)

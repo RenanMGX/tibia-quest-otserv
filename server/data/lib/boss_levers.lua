@@ -100,11 +100,12 @@ function BossLevers.handleUse(player, item, fromPosition, cfg)
 	local now = os.time()
 	for i = 1, #storePlayers do
 		local p = storePlayers[i]
-		if p:getLevel() < minLevel then
+		local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
+		if not pGod and p:getLevel() < minLevel then
 			player:sendCancelMessage(p:getName() .. " must be at least level " .. minLevel .. " to enter.")
 			return true
 		end
-		if cfg.cooldownStorage and cfg.cooldownSeconds and cfg.cooldownSeconds > 0 then
+		if not pGod and cfg.cooldownStorage and cfg.cooldownSeconds and cfg.cooldownSeconds > 0 then
 			local cdUntil = p:getStorageValue(cfg.cooldownStorage)
 			if cdUntil > now then
 				local msg = p:getName() .. " must wait " .. formatRemaining(cdUntil - now) .. " before challenging " .. (cfg.displayName or cfg.bossName) .. " again."
@@ -135,7 +136,8 @@ function BossLevers.handleUse(player, item, fromPosition, cfg)
 
 	for i = 1, #storePlayers do
 		local p = storePlayers[i]
-		if cfg.cooldownStorage and cfg.cooldownSeconds and cfg.cooldownSeconds > 0 then
+		local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
+		if not pGod and cfg.cooldownStorage and cfg.cooldownSeconds and cfg.cooldownSeconds > 0 then
 			p:setStorageValue(cfg.cooldownStorage, now + cfg.cooldownSeconds)
 		end
 		p:getPosition():sendMagicEffect(CONST_ME_POFF)

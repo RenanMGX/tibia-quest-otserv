@@ -100,13 +100,14 @@ if Modules == nil then
 		end
 
 		local player = Player(cid)
-		if not player:isPremium(cid) or player:isPremium(cid) then
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if godBypass or not player:isPremium(cid) or player:isPremium(cid) then
 			local promotion = player:getVocation():getPromotion()
 			if player:getStorageValue(STORAGEVALUE_PROMOTION) == 1 or not promotion then
 				npcHandler:say("You are already promoted!", cid)
-			elseif player:getLevel() < parameters.level then
+			elseif not godBypass and player:getLevel() < parameters.level then
 				npcHandler:say("I am sorry, but I can only promote you once you have reached level " .. parameters.level .. ".", cid)
-			elseif not player:removeMoneyNpc(parameters.cost) then
+			elseif not godBypass and not player:removeMoneyNpc(parameters.cost) then
 				npcHandler:say("You do not have enough money!", cid)
 			else
 				npcHandler:say(parameters.text, cid)
@@ -131,11 +132,12 @@ if Modules == nil then
 		end
 
 		local player = Player(cid)
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 		if player:hasLearnedSpell(parameters.spellName) then
 			npcHandler:say("You already know how to cast this spell.", cid)
-		elseif player:getLevel() < parameters.level then
+		elseif not godBypass and player:getLevel() < parameters.level then
 			npcHandler:say("You have to be level " .. parameters.level .. " to learn this spell.", cid)
-		elseif not player:removeMoneyNpc(parameters.price) then
+		elseif not godBypass and not player:removeMoneyNpc(parameters.price) then
 			npcHandler:say("Return when you have enough gold.", cid)
 		else
 			npcHandler:say("Here you are. Look in your spellbook for the pronunciation of this spell.", cid)
@@ -158,14 +160,15 @@ if Modules == nil then
 		end
 
 		local player = Player(cid)
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 		local parseInfo = {[TAG_BLESSCOST] = getBlessingsCost(player:getLevel()), [TAG_PVPBLESSCOST] = getPvpBlessingCost(player:getLevel())}
 		if player:hasBlessing(parameters.bless) then
 			npcHandler:say("You already possess this blessing.", cid)
-		elseif parameters.bless == 3 and player:getStorageValue(Storage.KawillBlessing) ~= 1 then
+		elseif not godBypass and parameters.bless == 3 and player:getStorageValue(Storage.KawillBlessing) ~= 1 then
 			npcHandler:say("You need the blessing of the great geomancer first.", cid)
-		elseif parameters.bless == 1 and player:getBlessings() == 0 and not player:getItemById(2173, true) then
+		elseif not godBypass and parameters.bless == 1 and player:getBlessings() == 0 and not player:getItemById(2173, true) then
 			npcHandler:say("You don't have any of the other blessings nor an amulet of loss, so it wouldn't make sense to bestow this protection on you now. Remember that it can only protect you from the loss of those!", cid)
-		elseif not player:removeMoneyNpc(type(parameters.cost) == "string" and tonumber(npcHandler:parseMessage(parameters.cost, parseInfo)) or parameters.cost) then
+		elseif not godBypass and not player:removeMoneyNpc(type(parameters.cost) == "string" and tonumber(npcHandler:parseMessage(parameters.cost, parseInfo)) or parameters.cost) then
 			npcHandler:say("Oh. You do not have enough money.", cid)
 		else
 			npcHandler:say(parameters.text or "You have been blessed by one of the seven gods!", cid)
@@ -562,10 +565,11 @@ if Modules == nil then
 		local premium = shop_premium[cid]
 
 		local player = Player(cid)
-		if not isPlayerPremiumCallback or isPlayerPremiumCallback(player) or shop_premium[cid] ~= true then
-			if not player:removeMoneyNpc(cost) then
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if godBypass or not isPlayerPremiumCallback or isPlayerPremiumCallback(player) or shop_premium[cid] ~= true then
+			if not godBypass and not player:removeMoneyNpc(cost) then
 				npcHandler:say("You do not have enough money!", cid)
-			elseif player:isPzLocked() then
+			elseif not godBypass and player:isPzLocked() then
 				npcHandler:say("Get out of there with this blood.", cid)
 			else
 				npcHandler:say("It was a pleasure doing business with you.", cid)
@@ -606,9 +610,10 @@ if Modules == nil then
 		local destination = parameters.destination
 		local premium = parameters.premium
 
-		if(not isPlayerPremiumCallback or isPlayerPremiumCallback(cid) or parameters.premium ~= true) then
-			local player = Player(cid)
-			if player:removeMoneyNpc(cost) then
+		local player = Player(cid)
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if(godBypass or not isPlayerPremiumCallback or isPlayerPremiumCallback(cid) or parameters.premium ~= true) then
+			if godBypass or player:removeMoneyNpc(cost) then
 				player:teleportTo(destination)
 				Position(destination):sendMagicEffect(CONST_ME_TELEPORT)
 			end
@@ -1038,6 +1043,7 @@ if Modules == nil then
 		end
 
 		local player = Player(cid)
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 		local parseInfo = {
 			[TAG_PLAYERNAME] = player:getName(),
 			[TAG_ITEMCOUNT] = amount,
@@ -1045,7 +1051,7 @@ if Modules == nil then
 			[TAG_ITEMNAME] = shopItem.name
 		}
 
-		if player:getMoney() + player:getBankBalance() < totalCost then
+		if not godBypass and player:getMoney() + player:getBankBalance() < totalCost then
 			local msg = self.npcHandler:getMessage(MESSAGE_NEEDMONEY)
 			msg = self.npcHandler:parseMessage(msg, parseInfo)
 			player:sendCancelMessage(msg)
@@ -1189,7 +1195,8 @@ if Modules == nil then
 		elseif shop_eventtype[cid] == SHOPMODULE_BUY_ITEM then
 			local cost = shop_cost[cid] * shop_amount[cid]
 			local player = Player(cid)
-			if not player or (player:getMoney() + player:getBankBalance() < cost) then
+			local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+			if not player or (not godBypass and (player:getMoney() + player:getBankBalance() < cost)) then
 				local msg = module.npcHandler:getMessage(MESSAGE_MISSINGMONEY)
 				msg = module.npcHandler:parseMessage(msg, parseInfo)
 				module.npcHandler:say(msg, cid)

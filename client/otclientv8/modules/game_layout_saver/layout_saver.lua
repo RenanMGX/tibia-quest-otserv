@@ -945,8 +945,8 @@ local function onContainerOpen(container, previousContainer)
       userVisibleContainers[cid] = nil
       return
     end
-    local p = G._closedBagsPendingOpen
-    if p and itemId > 0 and p.itemId == itemId and p.deadline and g_clock.millis() <= p.deadline and not isIgnoredContainer(container) then
+    local p = (not restoring and #pendingContainerQueue == 0) and G._closedBagsPendingOpen or nil
+    if p and (p.expectedCid == nil or p.expectedCid == cid) and itemId > 0 and p.itemId == itemId and p.deadline and g_clock.millis() <= p.deadline and not isIgnoredContainer(container) then
       silentContainerIds[cid] = true
       userVisibleContainers[cid] = nil
       return

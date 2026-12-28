@@ -1,9 +1,10 @@
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	local aid = item:getActionId()
+	local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
 
 	-- Edron <-> Bounac Rowboat (aid 59602 / 59603)
 	if aid == 59602 then
-		if player:getLevel() < 250 then
+		if not godBypass and player:getLevel() < 250 then
 			player:sendCancelMessage("You need at least level 250.")
 			toPosition:sendMagicEffect(CONST_ME_POFF)
 			return true
@@ -74,7 +75,8 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 		local now = os.time()
 		for _, p in ipairs(players) do
-			if p:getStorageValue(Storage.TheOrderOfTheLion.DrumeTimer) > now then
+			local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
+			if not pGod and p:getStorageValue(Storage.TheOrderOfTheLion.DrumeTimer) > now then
 				player:sendCancelMessage(p:getName() .. " has already fought in the skirmish in the last 10 hours.")
 				player:getPosition():sendMagicEffect(CONST_ME_POFF)
 				return true

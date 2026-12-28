@@ -100,15 +100,16 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		end
 		local now = os.time()
 		for _, p in ipairs(players) do
-			if p:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
+			local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
+			if not pGod and (p:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
 				or p:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1
-				or p:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1 then
+				or p:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1) then
 				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " must defeat Gaffir, Custodian, and Guard Captain Quaid first.")
 				fromPosition:sendMagicEffect(CONST_ME_POFF)
 				return true
 			end
 			local cd = p:getStorageValue(Storage.TheOrderOfTheCobra.ScarlettTimer)
-			if cd > now then
+			if not pGod and cd > now then
 				player:sendCancelMessage(p:getName() .. " must wait before challenging Scarlett Etzel again.")
 				fromPosition:sendMagicEffect(CONST_ME_POFF)
 				return true
@@ -151,9 +152,10 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 
 	-- Scarlett room: mirrors, Galthen's chestplate, metal wall (aid 40003)
 	if aid == 40003 then
-		if player:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
+		local godBypass = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+		if not godBypass and (player:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
 			or player:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1
-			or player:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1 then
+			or player:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1) then
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "You are not allowed to use this yet.")
 			return true
 		end

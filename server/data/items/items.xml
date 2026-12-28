@@ -51749,7 +51749,7 @@
 		<attribute key="containerSize" value="28" />
 		<attribute key="decayTo" value="0" />
 		<attribute key="duration" value="300" />
-		<attribute key="fluidSource" value="fire" />
+		<attribute key="fluidSource" value="lava" />
 	</item>
 	<item id="40461" name="dead Maior Domus">
 		<attribute key="containerSize" value="28" />

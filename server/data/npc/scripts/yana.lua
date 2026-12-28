@@ -4,6 +4,21 @@ NpcSystem.parseParameters(npcHandler)
 
 local tokenid = 25377
 
+local function isGodBypass(player)
+	return StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(player)
+end
+
+local function consumeGoldTokens(player, amount)
+	if isGodBypass(player) then
+		return true
+	end
+	if player:getItemCount(tokenid) >= amount then
+		player:removeItem(tokenid, amount)
+		return true
+	end
+	return false
+end
+
 function onCreatureAppear(cid) npcHandler:onCreatureAppear(cid) end
 function onCreatureDisappear(cid) npcHandler:onCreatureDisappear(cid) end
 function onCreatureSay(cid, type, msg) npcHandler:onCreatureSay(cid, type, msg) end
@@ -45,126 +60,117 @@ local function creatureSayCallback(cid, type, msg)
 		
 		-- ARMAS
 	elseif msgcontains(msg, "wand") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 35 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 35 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30692, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your wand of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "rod") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 35 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 35 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30693, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your rod of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "sword") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 50 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 50 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30684, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your blade of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "axe") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 50 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 50 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30686, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your axe of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "club") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 50 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 50 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30688, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your mace of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "slayer") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 70 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 70 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30685, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your slayer of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "chopper") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 70 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 70 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30687, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your chopper of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "hammer") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 70 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 70 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30689, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your hammer of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "bow") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 65 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 65 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30690, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your bow of destruction."}, cid)	
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
@@ -172,28 +178,26 @@ local function creatureSayCallback(cid, type, msg)
 		end
 	
 	elseif msgcontains(msg, "nunchaku") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 40 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 40 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(40345, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your nunchaku of destruction."}, cid)
 		else
 			npcHandler:say("I'm sorry but it seems you don't have enough tokens yet. Bring me fifty of them and we'll make a trade.", cid)
 			npcHandler.topic[cid] = 0
 		end
 	elseif msgcontains(msg, "crossbow") and npcHandler.topic[cid] == 3 then
-	if player:getFreeCapacity() < 65 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 65 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 3
 		return false
 		end
-	if player:getItemCount(25377) >= 50 then
+	if consumeGoldTokens(player, 50) then
 	player:addItem(30691, 1)
-	player:removeItem(25377, 50)
 	npcHandler:say({"Very good. Here's your crossbow of destruction."}, cid)	
 	
 		else
@@ -211,16 +215,15 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 101 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 8
 		elseif npcHandler.topic[cid] == 8 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 101 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 101 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 6 then
+		if consumeGoldTokens(player, 6) then
 		player:addItem(12400, 20) -- Protective Charm
 		player:addItem(11228, 25) -- Sabretooth
 		player:addItem(25384, 5) -- Vexclaw Talon
-		player:removeItem(25377, 6)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -233,15 +236,14 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 56 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 9
 		elseif npcHandler.topic[cid] == 9 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 56 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 56 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 4 then
+		if consumeGoldTokens(player, 4) then
 		player:addItem(12400, 20) -- Protective Charm
 		player:addItem(11228, 25) -- Sabretooth
-		player:removeItem(25377, 4)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -254,14 +256,13 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 24 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 10
 		elseif npcHandler.topic[cid] == 10 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 24 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 24 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 2 then
+		if consumeGoldTokens(player, 2) then
 		player:addItem(12400, 20) -- Protective Charm
-		player:removeItem(25377, 2)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -278,14 +279,13 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 12.5 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 11
 		elseif npcHandler.topic[cid] == 11 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 12.5 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 12.5 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 2 then
+		if consumeGoldTokens(player, 2) then
 		player:addItem(10602, 25) -- Vampire Teeth
-		player:removeItem(25377, 2)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -298,15 +298,14 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 30.5 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 12
 		elseif npcHandler.topic[cid] == 12 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 30.5 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 30.5 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 4 then
+		if consumeGoldTokens(player, 4) then
 		player:addItem(10602, 25) -- Vampire Teeth
 		player:addItem(10550, 15) -- Bloody Pincers
-		player:removeItem(25377, 4)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -319,16 +318,15 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 37.1 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 13
 		elseif npcHandler.topic[cid] == 13 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 37.1 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 37.1 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 6 then
+		if consumeGoldTokens(player, 6) then
 		player:addItem(10602, 25) -- Vampire Teeth
 		player:addItem(10550, 15) -- Bloody Pincers
 		player:addItem(10580, 5) -- Piece of Dead Brain
-		player:removeItem(25377, 6)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -345,14 +343,13 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 24.25 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 14
 		elseif npcHandler.topic[cid] == 14 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 24.25 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 24.25 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 2 then
+		if consumeGoldTokens(player, 2) then
 		player:addItem(12448, 25) -- Rope Belt
-		player:removeItem(25377, 2)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -365,15 +362,14 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 129.25 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 15
 		elseif npcHandler.topic[cid] == 15 and msgcontains(msg, "yes") then
-		if player:getFreeCapacity() < 129.25 then
+		if not isGodBypass(player) and player:getFreeCapacity() < 129.25 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 4 then
+		if consumeGoldTokens(player, 4) then
 		player:addItem(12448, 25) -- Rope Belt
 		player:addItem(22534, 25) -- Silencer Claws
-		player:removeItem(25377, 4)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
@@ -386,16 +382,15 @@ local function creatureSayCallback(cid, type, msg)
 		'Make sure that you have one free slot and that you can carry 171.75 oz in addition to that.'}, cid)
 		npcHandler.topic[cid] = 16
 		elseif npcHandler.topic[cid] == 16 and msgcontains(msg, "yes") then
-	if player:getFreeCapacity() < 171.75 then
+	if not isGodBypass(player) and player:getFreeCapacity() < 171.75 then
 		npcHandler:say("You don\'t have enough cap.", cid)
 		npcHandler.topic[cid] = 4
 		return false
 		end
-		if player:getItemCount(25377) >= 6 then
+		if consumeGoldTokens(player, 6) then
 		player:addItem(12448, 25) -- Rope Belt
 		player:addItem(22534, 25) -- Silencer Claws
 		player:addItem(25386, 5) -- Grimeleech Wings
-		player:removeItem(25377, 6)
 		npcHandler:say({"Very good. Here's your items."}, cid)
 		npcHandler.topic[cid] = 4
 			else
