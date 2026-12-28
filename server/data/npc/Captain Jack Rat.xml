@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Captain Jack Rat" script="Captain Jack Rat.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1293" head="0" body="0" legs="0" feet="0" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="Hail, adventurer! Ready to set {sail} from Rascacoon to {issavi}, {thais} or the {nexus}?" />
+	</parameters>
+</npc>

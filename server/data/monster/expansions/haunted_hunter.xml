@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Haunted Hunter" nameDescription="a haunted hunter" race="undead" experience="19500" speed="480" manacost="0">
+	<health now="23000" max="23000" />
+	<look type="1303" corpse="40412" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-300" max="-800" />
+		<attack name="death" interval="2000" chance="20" length="6" min="-750" max="-1200" />
+		<attack name="energy" interval="2000" chance="25" target="1" min="-750" max="-1200">
+			<attribute key="shootEffect" value="energyball" />
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+		<attack name="death" interval="2000" chance="30" radius="3" min="-400" max="-900">
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+	</attacks>
+	<defenses armor="90" defense="90">
+	</defenses>
+	<elements>
+		<element physicalPercent="-3" />
+		<element energyPercent="-6" />
+		<element earthPercent="15" />
+		<element firePercent="9" />
+		<element icePercent="-9" />
+		<element holyPercent="6" />
+		<element deathPercent="-12" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="Uhhhh" />
+		<voice sentence="&lt;rattle&gt;" />
+	</voices>
+	<loot>
+		<item id="2160" chance="38260" /> <!-- crystal coin -->
+		<item id="2146" countmax="15" chance="4990" /> <!-- small sapphire -->
+		<item id="18419" countmax="4" chance="4420" /> <!-- cyan crystal fragment -->
+		<item id="18413" countmax="4" chance="2330" /> <!-- blue crystal shard -->
+		<item id="8878" chance="1920" /> <!-- crystalline armor -->
+		<item id="2158" countmax="4" chance="1880" /> <!-- blue gem -->
+		<item id="18453" chance="1020" /> <!-- crystal crossbow -->
+	</loot>
+</monster>

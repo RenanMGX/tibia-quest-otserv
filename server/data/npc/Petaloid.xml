@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Petaloid" script="Petaloid.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1275" head="0" body="0" legs="0" feet="0" addons="0" />
+	<parameters>
+		<parameter key="message_greet" value="The roots carry strange energy down in Podzilla... tread softly." />
+	</parameters>
+</npc>

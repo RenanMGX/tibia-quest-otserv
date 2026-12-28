@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Enpa Rudra" script="Enpa Rudra.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="1258" head="0" body="0" legs="81" feet="0" addons="3" />
+	<parameters>
+		<parameter key="message_greet" value="Welcome to the sanctuary of Blue Valley, |PLAYERNAME|. Ask of the {pilgrimage} or seek {healing} for your spirit." />
+	</parameters>
+</npc>

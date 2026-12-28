@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Roaming Dread" nameDescription="a roaming dread" race="undead" experience="12040" speed="380" manacost="0">
+	<health now="14500" max="14500" />
+	<look type="1298" corpse="40408" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-100" max="-700" />
+		<attack name="death" interval="2000" chance="20" range="1" target="1" min="-250" max="-1300" />
+		<attack name="energy" interval="2000" chance="20" range="3" target="1" min="-900" max="-1480">
+			<attribute key="shootEffect" value="energy" />
+			<attribute key="areaEffect" value="energy" />
+		</attack>
+	</attacks>
+	<defenses armor="120" defense="120">
+	</defenses>
+	<elements>
+		<element physicalPercent="0" />
+		<element energyPercent="-9" />
+		<element earthPercent="-9" />
+		<element firePercent="-9" />
+		<element icePercent="-9" />
+		<element holyPercent="0" />
+		<element deathPercent="-18" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<loot>
+		<item id="2152" countmax="20" chance="23870" /> <!-- platinum coin -->
+		<item id="2160" chance="11370" /> <!-- crystal coin -->
+		<item id="18421" countmax="4" chance="4970" /> <!-- green crystal fragment -->
+		<item id="2149" countmax="15" chance="3010" /> <!-- small emerald -->
+		<item id="18415" countmax="4" chance="1730" /> <!-- green crystal shard -->
+		<item id="7422" chance="1510" /> <!-- jade hammer -->
+		<item id="2445" chance="830" /> <!-- crystal mace -->
+		<item id="8878" chance="830" /> <!-- crystalline armor -->
+		<item id="2155" countmax="4" chance="150" /> <!-- green gem -->
+	</loot>
+</monster>

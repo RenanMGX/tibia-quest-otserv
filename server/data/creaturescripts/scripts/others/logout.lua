@@ -1,7 +1,13 @@
+local GHOST_MODE_STORAGE = 79098
+
 function onLogout(player)
     local playerId = player:getId()
     if nextUseStaminaTime[playerId] ~= nil then
         nextUseStaminaTime[playerId] = nil
+    end
+
+    if player:getGroup():getAccess() or player:getGroup():getId() >= 4 then
+        player:setStorageValue(GHOST_MODE_STORAGE, player:isInGhostMode() and 1 or 0)
     end
 
     if TrainingWeapons and TrainingWeapons.onLogout then

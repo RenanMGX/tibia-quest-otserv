@@ -288,9 +288,11 @@ shell-pma: ## Open bash shell in phpMyAdmin container
 	$(COMPOSE) exec otserver-phpmyadmin bash
 
 # Validation & Testing
-validate: ## Validate docker-compose.yml
+validate: ## Validate docker-compose.yml and client/server/website sync
 	@echo "$(GREEN)Validating docker-compose.yml...$(RESET)"
 	$(COMPOSE) config > /dev/null && echo "$(GREEN)✓ Configuration is valid$(RESET)" || echo "$(RED)✗ Configuration has errors$(RESET)"
+	@echo "$(GREEN)Validating Client <-> Server <-> Website sync...$(RESET)"
+	@if command -v python3 >/dev/null 2>&1; then python3 -B scripts/validate_client_server_sync.py; else python -B scripts/validate_client_server_sync.py; fi
 
 test: ## Run health checks on services
 	@echo "$(GREEN)Running health checks...$(RESET)"

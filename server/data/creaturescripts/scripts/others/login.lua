@@ -165,8 +165,16 @@ function onLogin(player)
         
     end--]]
 
-	if (player:getGroup():getId() >= 4) then
-		player:setGhostMode(true)
+	if (player:getGroup():getId() >= 4 or player:getGroup():getAccess()) then
+		local savedGhost = player:getStorageValue(79098)
+		if savedGhost == 1 then
+			player:setGhostMode(true)
+		else
+			player:setGhostMode(false)
+			if savedGhost < 0 then
+				player:setStorageValue(79098, 0)
+			end
+		end
 	end
 
 	-- Stamina

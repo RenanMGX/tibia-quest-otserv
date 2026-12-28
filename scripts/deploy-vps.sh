@@ -85,6 +85,11 @@ fi
 
 echo "[DEPLOY] Mapa validado: ${map_file}"
 
+if command -v python3 >/dev/null 2>&1; then
+    echo "[DEPLOY] Validando sincronizacao Cliente <-> Servidor <-> Site..."
+    python3 -B scripts/validate_client_server_sync.py
+fi
+
 traefik_mode=$(sh ./scripts/docker-compose.sh --traefik-mode)
 security_enabled=$(sh ./scripts/docker-compose.sh --security-enabled)
 echo "[DEPLOY] Modo Traefik ativo: ${traefik_mode} | Security Shield: ${security_enabled}"

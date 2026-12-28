@@ -1460,4 +1460,85 @@
 	<monster name="Weakened Demon" file="demons/weakened demon.xml" />
 	<monster name="Egg" file="specialcreatures/bosses/Egg.xml" />
 	<monster name="Spawn Of The Welter" file="specialcreatures/bosses/Spawn Of The Welter.xml" />
+	<monster name="Cult Initiate" file="expansions/cult_initiate.xml" />
+	<!-- === PORTED CRYSTALSERVER EXPANSION MONSTERS === -->
+	<monster name="Adult Goanna" file="expansions/adult_goanna.xml" />
+	<monster name="Bashmu" file="expansions/bashmu.xml" />
+	<monster name="Biting Book" file="expansions/biting_book.xml" />
+	<monster name="Bragrumol" file="expansions/bragrumol.xml" />
+	<monster name="Burning Gladiator" file="expansions/burning_gladiator.xml" />
+	<monster name="Common Beetle" file="expansions/common_beetle.xml" />
+	<monster name="Crape Man" file="expansions/crape_man.xml" />
+	<monster name="Cream Blob" file="expansions/cream_blob.xml" />
+	<monster name="Cursed Ape" file="expansions/cursed_ape.xml" />
+	<monster name="Earworm" file="expansions/earworm.xml" />
+	<monster name="Enusat the Onyx Wing" file="expansions/enusat_the_onyx_wing.xml" />
+	<monster name="Exotic Bat" file="expansions/exotic_bat.xml" />
+	<monster name="Exotic Cave Spider" file="expansions/exotic_cave_spider.xml" />
+	<monster name="Feral Sphinx" file="expansions/feral_sphinx.xml" />
+	<monster name="Floating Savant" file="expansions/floating_savant.xml" />
+	<monster name="Fruit Drop" file="expansions/fruit_drop.xml" />
+	<monster name="Girtablilu Warrior" file="expansions/girtablilu_warrior.xml" />
+	<monster name="Goggle Cake" file="expansions/goggle_cake.xml" />
+	<monster name="Grove Guardian" file="expansions/grove_guardian.xml" />
+	<monster name="Gryphon" file="expansions/gryphon.xml" />
+	<monster name="Herd Weevil" file="expansions/herd_weevil.xml" />
+	<monster name="Imp Minion" file="expansions/imp_minion.xml" />
+	<monster name="Juvenile Bashmu" file="expansions/juvenile_bashmu.xml" />
+	<monster name="Liodile" file="expansions/liodile.xml" />
+	<monster name="Lost Exile" file="expansions/lost_exile.xml" />
+	<monster name="Makeshift Home" file="expansions/makeshift_home.xml" />
+	<monster name="Mozradek" file="expansions/mozradek.xml" />
+	<monster name="Ogre Rowdy" file="expansions/ogre_rowdy.xml" />
+	<monster name="Ogre Ruffian" file="expansions/ogre_ruffian.xml" />
+	<monster name="Ogre Sage" file="expansions/ogre_sage.xml" />
+	<monster name="Priestess of the Wild Sun" file="expansions/priestess_of_the_wild_sun.xml" />
+	<monster name="Putrid Mummy" file="expansions/putrid_mummy.xml" />
+	<monster name="Quara Kindler" file="expansions/quara_kindler.xml" />
+	<monster name="Rootthing Amber Shaper" file="expansions/rootthing_amber_shaper.xml" />
+	<monster name="Rootthing Bug Tracker" file="expansions/rootthing_bug_tracker.xml" />
+	<monster name="Rootthing Cocoon" file="expansions/rootthing_cocoon.xml" />
+	<monster name="Rootthing Conservator" file="expansions/rootthing_conservator.xml" />
+	<monster name="Rootthing Nutshell" file="expansions/rootthing_nutshell.xml" />
+	<monster name="Sugar Cube" file="expansions/sugar_cube.xml" />
+	<monster name="Sugar Cube Worker" file="expansions/sugar_cube_worker.xml" />
+	<monster name="Sun-Marked Goanna" file="expansions/sun_marked_goanna.xml" />
+	<monster name="Truffle" file="expansions/truffle.xml" />
+	<monster name="Truffle Cook" file="expansions/truffle_cook.xml" />
+	<monster name="Venerable Girtablilu" file="expansions/venerable_girtablilu.xml" />
+	<monster name="Xogixath" file="expansions/xogixath.xml" />
+	<monster name="Young Goanna" file="expansions/young_goanna.xml" />
+	<monster name="Candy Floss Elemental" file="expansions/candy_floss_elemental.xml" />
+	<monster name="Blind Monstrosity" file="expansions/blind_monstrosity.xml" />
+	<monster name="Blood Totem" file="expansions/blood_totem.xml" />
+	<monster name="Digestive Ooze" file="expansions/digestive_ooze.xml" />
+	<monster name="Dworc Shadowstalker" file="expansions/dworc_shadowstalker.xml" />
+	<monster name="Gloom Maw" file="expansions/gloom_maw.xml" />
+	<monster name="Norcferatu Abomination" file="expansions/norcferatu_abomination.xml" />
+	<monster name="Norcferatu Heartless" file="expansions/norcferatu_heartless.xml" />
+	<monster name="Norcferatu Minion" file="expansions/norcferatu_minion.xml" />
+	<monster name="Norcferatu Nightweaver" file="expansions/norcferatu_nightweaver.xml" />
+	<monster name="Orclops Bloodbreaker" file="expansions/orclops_bloodbreaker.xml" />
+	<monster name="Vampire Bat" file="expansions/vampire_bat.xml" />
+	<monster name="Vampiric Essence" file="expansions/vampiric_essence.xml" />
+	<monster name="Vampiric Flesh" file="expansions/vampiric_flesh.xml" />
+	<monster name="Crate" file="expansions/crate.xml" />
+	<monster name="Bone Bear" file="expansions/bone_bear.xml" />
+	<monster name="Creepy Crawler" file="expansions/creepy_crawler.xml" />
+	<monster name="Crypt Construct" file="expansions/crypt_construct.xml" />
+	<monster name="Crypt Mage" file="expansions/crypt_mage.xml" />
+	<monster name="Cyclursus" file="expansions/cyclursus.xml" />
+	<monster name="Haunted Hunter" file="expansions/haunted_hunter.xml" />
+	<monster name="Ice Blockade" file="expansions/ice_blockade.xml" />
+	<monster name="Knight familiar" file="expansions/knight_familiar.xml" />
+	<monster name="Night Harpy" file="expansions/night_harpy.xml" />
+	<monster name="Raubritter Chastener" file="expansions/raubritter_chastener.xml" />
+	<monster name="Raubritter Marksman" file="expansions/raubritter_marksman.xml" />
+	<monster name="Raubritter Skirmisher" file="expansions/raubritter_skirmisher.xml" />
+	<monster name="Roaming Dread" file="expansions/roaming_dread.xml" />
+	<monster name="Walking Dread" file="expansions/walking_dread.xml" />
+	<monster name="The Forgemaster" file="expansions/the_forgemaster.xml" />
+	<monster name="Overcharged Demon" file="expansions/overcharged_demon.xml" />
+	<monster name="Smelly Cheese" file="expansions/smelly_cheese.xml" />
+	<monster name="Court Warlock" file="expansions/court_warlock.xml" />
 </monsters>

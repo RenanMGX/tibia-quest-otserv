@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Raubritter Skirmisher" nameDescription="a raubritter skirmisher" race="blood" experience="8550" speed="320" manacost="0">
+	<health now="11000" max="11000" />
+	<look type="134" corpse="6080" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="0" max="-500" />
+		<attack name="physical" interval="2000" chance="20" radius="4" min="-300" max="-380">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="physical" interval="2000" chance="25" range="4" target="1" min="-350" max="-450">
+			<attribute key="shootEffect" value="whirlwindsword" />
+		</attack>
+		<attack name="physical" interval="2000" chance="20" range="4" target="1" min="-150" max="-250">
+			<attribute key="shootEffect" value="throwingknife" />
+		</attack>
+	</attacks>
+	<defenses armor="120" defense="120">
+	</defenses>
+	<elements>
+		<element physicalPercent="-12" />
+		<element energyPercent="9" />
+		<element earthPercent="-6" />
+		<element firePercent="-15" />
+		<element icePercent="20" />
+		<element holyPercent="15" />
+		<element deathPercent="0" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="I&#x27;ll... hunt you... down!" />
+		<voice sentence="This is ours now!" />
+		<voice sentence="Purification! Sal... vation! Deliver..." />
+		<voice sentence="Nnnooo... not... yesss, KILL!" />
+		<voice sentence="Out... sider, hrngh!" />
+		<voice sentence="Must... resist!" />
+	</voices>
+	<loot>
+		<item id="2152" countmax="10" chance="100000" /> <!-- platinum coin -->
+		<item id="2179" chance="1910" /> <!-- gold ring -->
+		<item id="24741" chance="1180" /> <!-- fur armor -->
+		<item id="7386" chance="1050" /> <!-- mercenary sword -->
+		<item id="2519" chance="1030" /> <!-- crown shield -->
+		<item id="9971" chance="840" /> <!-- gold ingot -->
+		<item id="2487" chance="720" /> <!-- crown armor -->
+		<item id="26189" chance="120" /> <!-- ring of red plasma -->
+		<item id="40194" chance="240" /> <!-- Stag Robe -->
+		<item id="40221" chance="240" /> <!-- Stag Footwraps -->
+		<item id="40222" chance="240" /> <!-- Stag Shinguards -->
+	</loot>
+</monster>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Imp Minion" nameDescription="an imp minion" race="undead" experience="20300" speed="100" manacost="0">
+	<health now="32000" max="32000" />
+	<look type="237" corpse="6364" />
+	<targetchange interval="4000" chance="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="0" />
+		<flag hostile="0" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+	</attacks>
+	<defenses armor="80" defense="80">
+	</defenses>
+	<elements>
+		<element physicalPercent="20" />
+		<element energyPercent="15" />
+		<element earthPercent="-10" />
+		<element firePercent="0" />
+		<element icePercent="10" />
+		<element holyPercent="0" />
+		<element deathPercent="-10" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity outfit="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="BOOM!" yell="1" />
+		<voice sentence="Lil&#x27; imp causing big boom! Hehehehe!" />
+		<voice sentence="Making BOOM is much fun!" />
+		<voice sentence="Me love destroy toy!" />
+	</voices>
+</monster>

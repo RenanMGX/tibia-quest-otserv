@@ -124,6 +124,7 @@ jobs:
       php_worker: ${{ steps.scope.outputs.php_worker }}
       web_js: ${{ steps.scope.outputs.web_js }}
       web_xml: ${{ steps.scope.outputs.web_xml }}
+      web_sync: ${{ steps.scope.outputs.web_sync }}
       run_web: ${{ steps.scope.outputs.run_web }}
       python: ${{ steps.scope.outputs.python }}
       shell: ${{ steps.scope.outputs.shell }}
@@ -209,6 +210,7 @@ jobs:
                   for p in acmr
               ),
               "web_xml": any((not p.startswith("server/")) and p.endswith(".xml") for p in acmr),
+              "web_sync": any(p.startswith(("web_site/", "docker/web/")) for p in acmrd),
               "python": any(p.endswith(".py") for p in acmr),
               "shell": any(p.endswith(".sh") for p in acmr),
               "yaml": any(p.endswith((".yml", ".yaml")) for p in acmr),
@@ -244,7 +246,7 @@ jobs:
               flags[k] for k in ("server_xml", "server_lua", "server_encoding", "server_refs")
           )
           flags["run_client"] = any(flags[k] for k in ("client_lua", "client_encoding", "client_integrity"))
-          flags["run_web"] = any(flags[k] for k in ("php_web", "php_worker", "web_js", "web_xml"))
+          flags["run_web"] = any(flags[k] for k in ("php_web", "php_worker", "web_js", "web_xml", "web_sync"))
           flags["run_infra"] = any(flags[k] for k in ("python", "shell", "yaml", "json", "docker"))
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
@@ -469,6 +471,9 @@ jobs:
           print("Todos os registros XML principais e NPCs alterados apontam para scripts existentes.")
           PY
 
+      - name: Validar sincronização Cliente <-> Servidor <-> Site (anti-desync)
+        run: python3 scripts/validate_client_server_sync.py
+
   validate-client:
     name: Client OTClientV8 & WebClient (LuaJIT, VERSION)
     needs: detect-changes
@@ -669,6 +674,9 @@ jobs:
           print("VERSION e Dockerfile.client validados com sucesso.")
           PY
 
+      - name: Validar sincronização Cliente <-> Servidor <-> Site (anti-desync)
+        run: python3 scripts/validate_client_server_sync.py
+
   validate-web:
     name: Website & Worker (PHP 7.4/8.2, JS, XML)
     needs: detect-changes
@@ -807,6 +815,9 @@ jobs:
               sys.exit(1)
           print(f"XML valido para {len(files)} arquivo(s).")
           PY
+
+      - name: Validar sincronização Cliente <-> Servidor <-> Site (anti-desync)
+        run: python3 scripts/validate_client_server_sync.py
 
   validate-infra:
     name: Infra & Automação (Python, Shell, YAML, JSON, Docker)

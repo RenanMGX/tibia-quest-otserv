@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="The Forgemaster" nameDescription="the forgemaster" race="venom" experience="0" speed="320" manacost="0">
+	<health now="10500" max="10500" />
+	<look type="247" corpse="40397" />
+	<targetchange interval="4000" chance="10" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="70" />
+		<flag runonhealth="0" />
+		<flag canwalkonenergy="1" />
+		<flag canwalkonfire="1" />
+		<flag canwalkonpoison="1" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="1500" min="-100" max="-539" />
+		<attack name="physical" interval="2000" chance="25" range="5" target="1" min="-350" max="-550">
+			<attribute key="shootEffect" value="whirlwindaxe" />
+			<attribute key="areaEffect" value="yellowspark" />
+		</attack>
+		<attack name="physical" interval="2000" chance="20" range="5" target="1" min="-320" max="-480">
+			<attribute key="shootEffect" value="spear" />
+			<attribute key="areaEffect" value="yellowspark" />
+		</attack>
+		<attack name="death" interval="2000" chance="25" range="5" target="1" min="-420" max="-580">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="blacksmoke" />
+		</attack>
+		<attack name="physical" interval="2000" chance="20" length="6" spread="4" min="-830" max="-970">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="physical" interval="4000" chance="20" radius="5" min="-60" max="-140">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="energy" interval="4000" chance="25" radius="5" min="-80" max="-160">
+			<attribute key="areaEffect" value="purplesmoke" />
+		</attack>
+	</attacks>
+	<defenses armor="30" defense="40">
+		<defense name="healing" interval="2000" chance="10" min="200" max="280">
+			<attribute key="areaEffect" value="blueshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="10" />
+		<element energyPercent="23" />
+		<element earthPercent="20" />
+		<element firePercent="35" />
+		<element icePercent="35" />
+		<element holyPercent="0" />
+		<element deathPercent="20" />
+	</elements>
+	<immunities>
+		<immunity invisible="1" />
+		<immunity paralyze="1" />
+	</immunities>
+	<voices interval="5000" chance="10">
+		<voice sentence="I will not let you win!" />
+	</voices>
+</monster>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Lieutenant Harlan" script="Lieutenant Harlan.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="131" head="78" body="94" legs="76" feet="0" addons="1" />
+	<parameters>
+		<parameter key="message_greet" value="Stay vigilant near the mines of Isle of Ada." />
+	</parameters>
+</npc>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<npc name="Eldoran the Ambitious" script="Eldoran the Ambitious.lua" walkinterval="1500" floorchange="0">
+	<health now="100" max="100" />
+	<look type="131" head="114" body="94" legs="94" feet="0" addons="2" />
+	<parameters>
+		<parameter key="message_greet" value="Welcome to Stag Bastion on the Isle of Ada. The warlock in the upper hall must be stopped." />
+	</parameters>
+</npc>
