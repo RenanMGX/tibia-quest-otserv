@@ -1,5 +1,18 @@
 DailyReward = DailyReward or {}
 
+local DAILY_RARE_BONUS_POOL = {
+	{ id = 18408, name = "Prismatic Ring" },
+	{ id = 26200, name = "Collar of Red Plasma" },
+	{ id = 26198, name = "Collar of Blue Plasma" },
+	{ id = 26199, name = "Collar of Green Plasma" },
+	{ id = 2195,  name = "Boots of Haste" },
+	{ id = 11302, name = "Zaoan Helmet" },
+	{ id = 9778,  name = "Yalahari Mask" },
+	{ id = 2514,  name = "Mastermind Shield" },
+	{ id = 40201, name = "Zaoan Monk Robe" },
+	{ id = 40209, name = "Eldritch Monk Boots" }
+}
+
 DailyReward.config = {
 	modalId = 7810,
 	buttonClaim = 1,
@@ -17,43 +30,50 @@ DailyReward.config = {
 	},
 	days = {
 		[1] = {
-			title = "Dia 1 - Kit de Suprimentos",
-			shortDesc = "Poções da sua vocação",
-			supplies = true
+			title = "Dia 1 - Kit de Caça",
+			shortDesc = "Poções do seu level/classe + runas e 15x Brown Mushroom",
+			supplies = true,
+			items = { {2789, 15} }
 		},
 		[2] = {
-			title = "Dia 2 - Recarga de Stamina",
-			shortDesc = "+30min Stamina e 10x Brown Mushroom",
-			staminaMinutes = 30,
-			items = { {2789, 10} }
+			title = "Dia 2 - Stamina & Token",
+			shortDesc = "+1h Stamina, 1x Silver Token e 20x Brown Mushroom",
+			staminaMinutes = 60,
+			items = { {2789, 20}, {25172, 1} }
 		},
 		[3] = {
-			title = "Dia 3 - Bônus de Treino",
-			shortDesc = "+15% Skill/ML por 45min",
-			skillBoost = { percent = 15, minutes = 45 }
+			title = "Dia 3 - Treino Intensivo",
+			shortDesc = "+25% Skill/ML (60m) + Arma de Treino Básica da Classe",
+			skillBoost = { percent = 25, minutes = 60 },
+			trainingWeapon = true
 		},
 		[4] = {
-			title = "Dia 4 - XP Boost Temporário",
-			shortDesc = "+15% XP por 45min",
-			xpBoost = { percent = 15, minutes = 45 }
+			title = "Dia 4 - Impulso de XP",
+			shortDesc = "+20% XP (60m) + 20k Gold + suprimentos da classe",
+			xpBoost = { percent = 20, minutes = 60 },
+			supplies = true,
+			items = { {2160, 2} }
 		},
 		[5] = {
-			title = "Dia 5 - Stamina + Suprimentos",
-			shortDesc = "+1h Stamina e poções da vocação",
-			staminaMinutes = 60,
-			supplies = true
+			title = "Dia 5 - Dia do Aventureiro",
+			shortDesc = "+1h30 Stamina, kit completo de poções e 1x Golden Raid Token",
+			staminaMinutes = 90,
+			supplies = true,
+			items = { {21399, 1} }
 		},
 		[6] = {
-			title = "Dia 6 - Treino Avançado",
-			shortDesc = "+20% Skill/ML por 1h",
-			skillBoost = { percent = 20, minutes = 60 }
+			title = "Dia 6 - Forja & Maestria",
+			shortDesc = "+35% Skill/ML (90m) + 1x Gold Token + 2x Silver Token",
+			skillBoost = { percent = 35, minutes = 90 },
+			items = { {25377, 1}, {25172, 2} }
 		},
 		[7] = {
-			title = "Dia 7 - Grande Prêmio Semanal",
-			shortDesc = "+20% XP por 1h30, +1h Stamina e 25x Brown Mushroom",
-			xpBoost = { percent = 20, minutes = 90 },
-			staminaMinutes = 60,
-			items = { {2789, 25} }
+			title = "Dia 7 - Baú Semanal",
+			shortDesc = "+30% XP (2h), +2h Stamina, 1x Mystery Box, 1x Token + chance de Equip Raro!",
+			xpBoost = { percent = 30, minutes = 120 },
+			staminaMinutes = 120,
+			items = { {9074, 1}, {21399, 1}, {2789, 25} },
+			rareRoll = true
 		}
 	}
 }
@@ -93,9 +113,9 @@ end
 
 function DailyReward.getExtraBoostMinutes(streak)
 	if streak >= 30 then
-		return 20
+		return 30
 	elseif streak >= 14 then
-		return 10
+		return 15
 	end
 	return 0
 end
@@ -140,31 +160,81 @@ function DailyReward.getVocationSupplies(player)
 	local level = player:getLevel()
 	local vocId = player:getVocation():getId()
 
-	-- Sem vocacao (Rookgaard)
 	if vocId == VOCATION_NONE then
-		return { {8704, 10}, {2789, 15} } -- Small Health Potion + Brown Mushroom
+		return { {7618, 15}, {7620, 10}, {2789, 15} }
 	end
 
+	local isSuper = (vocId >= 11 and vocId <= 19) or vocId == 22 or vocId == 23 or vocId == 24
 	local isKnight = (vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18)
 	local isPaladin = (vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16)
 	local isMonk = (vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23)
 
-	if level < 50 then
-		if isKnight then
-			return { {7618, 25}, {7620, 15} } -- Health Potion + Mana Potion
-		elseif isPaladin or isMonk then
-			return { {7618, 20}, {7620, 20} }
-		else
-			return { {7620, 30}, {2789, 15} } -- Mana Potion + Brown Mushroom
-		end
+	if vocId == 24 then
+		return { {36060, 15}, {36061, 15}, {36062, 15}, {2268, 25} }
 	end
 
-	if isKnight then
-		return { {7588, 25}, {7620, 15} } -- Strong Health Potion + Mana Potion
-	elseif isPaladin or isMonk then
-		return { {7588, 20}, {7589, 20} } -- Strong Health + Strong Mana
+	if level < 50 then
+		if isKnight then
+			return { {7618, 30}, {7620, 15} }
+		elseif isPaladin or isMonk then
+			return { {7618, 25}, {7620, 20} }
+		else
+			return { {7620, 35}, {2268, 10} }
+		end
+	elseif level < 80 then
+		if isKnight then
+			return { {7588, 30}, {7589, 15} }
+		elseif isPaladin or isMonk then
+			return { {7588, 25}, {7589, 25} }
+		else
+			return { {7589, 35}, {2274, 20} }
+		end
+	elseif level < 130 then
+		if isKnight then
+			return { {7591, 30}, {7589, 20} }
+		elseif isPaladin or isMonk then
+			return { {8472, 30}, {7589, 20} }
+		else
+			return { {7590, 35}, {2268, 20} }
+		end
+	elseif level < 400 or not isSuper then
+		if isKnight then
+			local hpId = (level >= 200) and 26031 or 8473
+			return { {hpId, 30}, {7589, 25} }
+		elseif isPaladin or isMonk then
+			return { {26030, 30}, {7589, 25} }
+		else
+			return { {26029, 35}, {2268, 25}, {2274, 25} }
+		end
 	else
-		return { {7589, 30}, {2268, 10} } -- Strong Mana + Sudden Death Rune
+		if isKnight then
+			return { {36060, 15}, {26031, 20}, {7589, 25} }
+		elseif isPaladin or isMonk then
+			return { {36062, 15}, {26030, 20}, {7589, 25} }
+		else
+			return { {36061, 15}, {26029, 20}, {2268, 25}, {2274, 25} }
+		end
+	end
+end
+
+function DailyReward.getVocationTrainingWeapon(player)
+	local vocId = player:getVocation():getId()
+	if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 or vocId == 24 then
+		local sword = player:getSkillLevel(SKILL_SWORD)
+		local axe = player:getSkillLevel(SKILL_AXE)
+		local club = player:getSkillLevel(SKILL_CLUB)
+		if axe >= sword and axe >= club then
+			return 32125
+		elseif club >= sword and club >= axe then
+			return 32126
+		end
+		return 32124
+	elseif vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16 then
+		return 32127
+	elseif vocId >= 20 and vocId <= 23 then
+		return 36064
+	else
+		return 32129
 	end
 end
 
@@ -218,7 +288,6 @@ function DailyReward.claim(player)
 	local extraMinutes = DailyReward.getExtraBoostMinutes(newStreak)
 	local received = {}
 
-	-- Atualiza progresso do streak
 	player:setStorageValue(s.lastClaimDay, today)
 	player:setStorageValue(s.streak, newStreak)
 	player:setStorageValue(s.totalClaims, status.totalClaims + 1)
@@ -226,15 +295,13 @@ function DailyReward.claim(player)
 		player:setStorageValue(s.bestStreak, newStreak)
 	end
 
-	-- Stamina
 	if reward.staminaMinutes and reward.staminaMinutes > 0 then
 		local currentStamina = player:getStamina()
 		local newStamina = math.min(DailyReward.config.maxStaminaMinutes, currentStamina + reward.staminaMinutes)
 		player:setStamina(newStamina)
-		received[#received + 1] = string.format("+%d min de Stamina", reward.staminaMinutes)
+		received[#received + 1] = string.format("+%dmin Stamina", reward.staminaMinutes)
 	end
 
-	-- XP Boost temporario
 	if reward.xpBoost then
 		local totalMinutes = reward.xpBoost.minutes + extraMinutes
 		local now = os.time()
@@ -245,7 +312,6 @@ function DailyReward.claim(player)
 		received[#received + 1] = string.format("+%d%% XP por %d min", reward.xpBoost.percent, totalMinutes)
 	end
 
-	-- Skill / ML Boost temporario
 	if reward.skillBoost then
 		local totalMinutes = reward.skillBoost.minutes + extraMinutes
 		local now = os.time()
@@ -256,26 +322,47 @@ function DailyReward.claim(player)
 		received[#received + 1] = string.format("+%d%% Skill/ML por %d min", reward.skillBoost.percent, totalMinutes)
 	end
 
-	-- Suprimentos por vocacao
 	if reward.supplies then
 		local supplies = DailyReward.getVocationSupplies(player)
 		for i = 1, #supplies do
 			local itemId, count = supplies[i][1], supplies[i][2]
-			player:addItem(itemId, count)
+			player:addItem(itemId, count, true)
 			local itemType = ItemType(itemId)
 			local name = itemType and (count > 1 and itemType:getPluralName() or itemType:getName()) or ("ID " .. itemId)
 			received[#received + 1] = string.format("%dx %s", count, name)
 		end
 	end
 
-	-- Itens fixos do dia
+	if reward.trainingWeapon then
+		local twId = DailyReward.getVocationTrainingWeapon(player)
+		local twItem = player:addItem(twId, 1, true)
+		if twItem and TrainingWeapons and TrainingWeapons.config and TrainingWeapons.config[twId] then
+			twItem:setAttribute(ITEM_ATTRIBUTE_CHARGES, TrainingWeapons.config[twId].maxCharges)
+		end
+		local itemType = ItemType(twId)
+		received[#received + 1] = "1x " .. (itemType and itemType:getName() or ("Arma Treino " .. twId))
+	end
+
 	if reward.items then
 		for i = 1, #reward.items do
 			local itemId, count = reward.items[i][1], reward.items[i][2]
-			player:addItem(itemId, count)
+			player:addItem(itemId, count, true)
 			local itemType = ItemType(itemId)
 			local name = itemType and (count > 1 and itemType:getPluralName() or itemType:getName()) or ("ID " .. itemId)
 			received[#received + 1] = string.format("%dx %s", count, name)
+		end
+	end
+
+	if reward.rareRoll then
+		local rarePct = (WorldEvents and WorldEvents.getPopulationProfile) and WorldEvents.getPopulationProfile().dailyRarePct or 5
+		if math.random(1, 100) <= rarePct then
+			local rare = DAILY_RARE_BONUS_POOL[math.random(1, #DAILY_RARE_BONUS_POOL)]
+			player:addItem(rare.id, 1, true)
+			received[#received + 1] = "BÔNUS RARO: 1x " .. rare.name
+			Game.broadcastMessage(
+				string.format("[DAILY REWARD] %s completou 7 dias e ganhou o bônus raro %s!", player:getName(), rare.name),
+				MESSAGE_EVENT_ADVANCE
+			)
 		end
 	end
 

@@ -51,15 +51,15 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	end
 
 	-- Drume Skirmish Lever (aid 59601)
-	if aid == 59601 then
-		if player:getPosition() ~= LionBastion.FIRST_PLAYER_POS then
-			player:sendCancelMessage("Stand on the starting tile next to the lever.")
+	local function runDrumeLever(pExec, leverPos, bypassConfirm)
+		if not bypassConfirm and pExec:getPosition() ~= LionBastion.FIRST_PLAYER_POS then
+			pExec:sendCancelMessage("Stand on the starting tile next to the lever.")
 			return true
 		end
 		local specs = Game.getSpectators(LionBastion.CENTER_POS, false, true, LionBastion.RANGE_X, LionBastion.RANGE_X, LionBastion.RANGE_Y, LionBastion.RANGE_Y)
 		if #specs ~= 0 then
-			player:sendCancelMessage("There's someone already in the skirmish.")
-			player:getPosition():sendMagicEffect(CONST_ME_POFF)
+			pExec:sendCancelMessage("There's someone already in the skirmish.")
+			pExec:getPosition():sendMagicEffect(CONST_ME_POFF)
 			return true
 		end
 		local players = {}
@@ -71,21 +71,38 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 			end
 		end
 		if #players == 0 then
+			pExec:sendCancelMessage("Stand on the starting tile next to the lever.")
 			return true
 		end
 		local now = os.time()
 		for _, p in ipairs(players) do
 			local pGod = StaffRoles and StaffRoles.isGodBypass and StaffRoles.isGodBypass(p)
 			if not pGod and p:getStorageValue(Storage.TheOrderOfTheLion.DrumeTimer) > now then
-				player:sendCancelMessage(p:getName() .. " has already fought in the skirmish in the last 10 hours.")
-				player:getPosition():sendMagicEffect(CONST_ME_POFF)
+				pExec:sendCancelMessage(p:getName() .. " has already fought in the skirmish in the last 10 hours.")
+				pExec:getPosition():sendMagicEffect(CONST_ME_POFF)
 				return true
 			end
 		end
+		if not bypassConfirm and LeverConfirm and #players < 5 then
+			return LeverConfirm.requestOrProceed(pExec, {
+				questName = "Drume Skirmish (Lion Bastion)",
+				bossOrGoal = "Drume & Lion Usurpers",
+				currentCount = #players,
+				recommendedCount = 5,
+				refPos = leverPos,
+				maxDist = 8,
+				onExecute = function(cp)
+					return runDrumeLever(cp, leverPos, true)
+				end
+			})
+		end
 		if not LionBastion.startDrume(players) then
-			player:sendCancelMessage("There was an error starting the skirmish.")
+			pExec:sendCancelMessage("There was an error starting the skirmish.")
 		end
 		return true
+	end
+	if aid == 59601 then
+		return runDrumeLever(player, fromPosition, false)
 	end
 
 	return false

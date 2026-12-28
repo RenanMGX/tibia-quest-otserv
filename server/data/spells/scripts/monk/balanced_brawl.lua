@@ -16,7 +16,11 @@ brawlBuff:setParameter(CONDITION_PARAM_SKILL_SHIELDPERCENT, 112)
 function onCastSpell(creature, variant)
 	local player = creature:getPlayer()
 	if not player then return false end
-	player:addCondition(brawlBuff)
-	player:setStorageValue(MonkSystem.STORAGES.BrawlUntil, os.time() + 6)
-	return combat:execute(creature, variant)
+	local ok = combat:execute(creature, variant)
+	if ok then
+		player:addCondition(brawlBuff)
+		player:setStorageValue(MonkSystem.STORAGES.BrawlUntil, os.time() + 6)
+		MonkSystem.syncHud(player)
+	end
+	return ok
 end

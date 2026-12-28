@@ -379,6 +379,7 @@ void ProtocolSpectator::release()
 
 void ProtocolSpectator::writeToOutputBuffer(const NetworkMessage& msg, bool)
 {
+	pendingSummonMeta.clear();
 	OutputMessage_ptr out = getOutputBuffer(msg.getLength());
 	out->append(msg);
 }

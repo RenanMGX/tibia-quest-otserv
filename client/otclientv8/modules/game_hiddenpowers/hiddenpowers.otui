@@ -239,7 +239,7 @@ MiniWindow
       anchors.top: statusBar.bottom
       anchors.left: parent.left
       anchors.right: parent.right
-      height: 22
+      height: 19
       margin-top: 3
       background-color: #14171d
       border: 1 #2a303a
@@ -259,8 +259,32 @@ MiniWindow
         focusable: false
 
     Panel
-      id: tabBar
+      id: tier3StatusBar
       anchors.top: tier2StatusBar.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 19
+      margin-top: 2
+      background-color: #14171d
+      border: 1 #2a303a
+      padding-left: 4
+      padding-right: 4
+      focusable: false
+
+      Label
+        id: tier3StatusLabel
+        anchors.fill: parent
+        text: Despertar Astral: Verificando...
+        font: verdana-11px-rounded
+        color: #9aa4b2
+        text-align: center
+        vertical-align: center
+        phantom: true
+        focusable: false
+
+    Panel
+      id: tabBar
+      anchors.top: tier3StatusBar.bottom
       anchors.left: parent.left
       anchors.right: parent.right
       height: 19
@@ -307,26 +331,35 @@ MiniWindow
         text: Todos
         anchors.left: parent.left
         anchors.top: parent.top
-        width: 50
+        width: 40
         @onClick: modules.game_hiddenpowers.selectTierFilter('all')
 
       HiddenPowerTabButton
         id: filterT1Btn
-        text: Tier 1
+        text: T1
         anchors.left: filterAllBtn.right
-        anchors.right: filterT2Btn.left
         anchors.top: parent.top
         margin-left: 2
-        margin-right: 2
+        width: 34
         @onClick: modules.game_hiddenpowers.selectTierFilter('t1')
 
       HiddenPowerTabButton
         id: filterT2Btn
-        text: Tier 2
+        text: T2
+        anchors.left: filterT1Btn.right
+        anchors.right: filterT3Btn.left
+        anchors.top: parent.top
+        margin-left: 2
+        margin-right: 2
+        @onClick: modules.game_hiddenpowers.selectTierFilter('t2')
+
+      HiddenPowerTabButton
+        id: filterT3Btn
+        text: T3
         anchors.right: parent.right
         anchors.top: parent.top
-        width: 52
-        @onClick: modules.game_hiddenpowers.selectTierFilter('t2')
+        width: 36
+        @onClick: modules.game_hiddenpowers.selectTierFilter('t3')
 
     Panel
       id: tabContent

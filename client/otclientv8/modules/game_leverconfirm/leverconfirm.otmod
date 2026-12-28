@@ -1,0 +1,8 @@
+Module
+  name: game_leverconfirm
+  description: Janela bot-safe de confirmacao de risco para alavancas multiplayer solo/parcial
+  author: OTServer
+  sandboxed: true
+  scripts: [ leverconfirm ]
+  @onLoad: init()
+  @onUnload: terminate()

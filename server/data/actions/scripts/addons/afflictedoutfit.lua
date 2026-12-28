@@ -1,31 +1,33 @@
-
 function onUse(player, item, fromPosition, target, toPosition, isHotkey)
-	local hasOutfit = player
+	if not player then
+		return false
+	end
 
-	-- Plgue Mask
+	-- Plague Mask (addon 2)
 	if item.itemid == 13925 then
-		if not hasOutfit then
-			return false
+		if player:hasOutfit(430, 2) and player:hasOutfit(431, 2) then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Você já possui a Plague Mask deste outfit. O item não foi consumido.")
+			player:getPosition():sendMagicEffect(CONST_ME_POFF)
+			return true
 		end
-
 		player:addOutfitAddon(430, 2)
 		player:addOutfitAddon(431, 2)
-		player:getPosition():sendMagicEffect(CONST_ME_POFF)
-		player:say('You gained a plague mask for your outfit.', TALKTYPE_MONSTER_SAY, false, player)
-		item:remove()
+		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Você desbloqueou a Plague Mask para o Afflicted outfit!")
+		item:remove(1)
 
-	-- Plague Bell
+	-- Plague Bell (addon 1)
 	elseif item.itemid == 13926 then
-		if not hasOutfit then
-			return false
+		if player:hasOutfit(430, 1) and player:hasOutfit(431, 1) then
+			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Você já possui o Plague Bell deste outfit. O item não foi consumido.")
+			player:getPosition():sendMagicEffect(CONST_ME_POFF)
+			return true
 		end
-
 		player:addOutfitAddon(430, 1)
 		player:addOutfitAddon(431, 1)
-		player:getPosition():sendMagicEffect(CONST_ME_POFF)
-		player:say('You gained a plague bell for your outfit.', TALKTYPE_MONSTER_SAY, false, player)
-		item:remove()
-
+		player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Você desbloqueou o Plague Bell para o Afflicted outfit!")
+		item:remove(1)
 	end
 	return true
 end

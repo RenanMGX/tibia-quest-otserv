@@ -9,6 +9,10 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		return SuperPromotions.onUseTier2Catalyst(player, item)
 	elseif aid == SuperPromotions.config.tier2CoreActionId and SuperPromotions.onUseTier2Core then
 		return SuperPromotions.onUseTier2Core(player, item)
+	elseif aid == SuperPromotions.config.tier3CatalystActionId and SuperPromotions.onUseTier3Catalyst then
+		return SuperPromotions.onUseTier3Catalyst(player, item)
+	elseif aid == SuperPromotions.config.tier3CoreActionId and SuperPromotions.onUseTier3Core then
+		return SuperPromotions.onUseTier3Core(player, item)
 	end
 	return SuperPromotions.onUseCrystal(player, item)
 end

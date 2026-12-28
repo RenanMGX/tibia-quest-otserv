@@ -183,6 +183,7 @@
 	<event type="textedit" name="CityWarInvite" script="citywar.lua" />
 	<event type="preparedeath" name="ZumbiDeath" script="ZE_creaturescript.lua"/>
 	<event type="logout" name="ZumbiLogout" script="ZE_creaturescript.lua"/>
+	<event type="modalwindow" name="modalAD" script="custom/modalAD.lua"/>
 	<event type="modalwindow" name="modalMD" script="custom/modalMD.lua"/>
 	<event type="modalwindow" name="modalMD1" script="custom/modalMD1.lua"/>
 	<event type="modalwindow" name="VibrantEgg" script="custom/VibrantEgg.lua"/>
@@ -231,6 +232,9 @@
 	<event type="extendedopcode" name="ProgressionOpcode" script="others/progression.lua" />
 	<event type="logout" name="ProgressionLogout" script="others/progression.lua" />
 	<event type="extendedopcode" name="ServerModalsOpcode" script="others/server_modals.lua" />
+	<event type="extendedopcode" name="LeverConfirmOpcode" script="others/lever_confirm.lua" />
+	<event type="modalwindow" name="LeverConfirmModal" script="others/lever_confirm.lua" />
+	<event type="logout" name="LeverConfirmLogout" script="others/lever_confirm.lua" />
 	<event type="extendedopcode" name="CliportOpcode" script="others/cliport_opcode.lua" />
 	<event type="logout" name="ServerModalsLogout" script="others/server_modals.lua" />
 

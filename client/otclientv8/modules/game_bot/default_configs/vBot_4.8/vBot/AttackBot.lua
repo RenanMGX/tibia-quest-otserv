@@ -1087,7 +1087,7 @@ function getMonstersInArea(category, posOrCreature, pattern, minHp, maxHp, safeP
       local specHp = spec:getHealthPercent()
       local name = spec:getName():lower()
       monsters = spec:isMonster() and specHp >= minHp and specHp <= maxHp and (#t == 0 or table.find(t, name, true)) and
-                 (g_game.getClientVersion() < 960 or spec:getType() < 3) and monsters + 1 or monsters
+                 (g_game.getClientVersion() < 960 or spec:getType() < 3) and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) and monsters + 1 or monsters
     end
     return monsters
   end
@@ -1097,7 +1097,7 @@ function getMonstersInArea(category, posOrCreature, pattern, minHp, maxHp, safeP
         local specHp = spec:getHealthPercent()
         local name = spec:getName():lower()
         monsters = spec:isMonster() and specHp >= minHp and specHp <= maxHp and (#t == 0 or table.find(t, name)) and
-                   (g_game.getClientVersion() < 960 or spec:getType() < 3) and monsters + 1 or monsters
+                   (g_game.getClientVersion() < 960 or spec:getType() < 3) and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) and monsters + 1 or monsters
       end
   end
 

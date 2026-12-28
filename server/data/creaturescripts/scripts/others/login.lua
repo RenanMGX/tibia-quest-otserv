@@ -62,6 +62,9 @@ local events = {
 	'ProgressionLogout',
 	'ServerModalsOpcode',
 	'ServerModalsLogout',
+	'LeverConfirmOpcode',
+	'LeverConfirmModal',
+	'LeverConfirmLogout',
 	'PartyFinderModal',
 	'PartyFinderLogout',
 	'EventShopModal',
@@ -126,6 +129,15 @@ local function onMovementRemoveProtection(cid, oldPosition, time)
 end
  
 function onLogin(player)
+	-- Trava de segurança: classe secreta The Others (ID 24) exclusiva de Staff (GM/Admin)
+	if player:getVocation():getId() == 24 then
+		local grp = player:getGroup()
+		if not grp or not grp:getAccess() or grp:getId() < 4 then
+			print(string.format("[Security - onLogin] Jogador não-staff '%s' (group %d) tentou logar com vocação 24 (The Others). Revertido.", player:getName(), grp and grp:getId() or 0))
+			player:setVocation(1, true)
+			player:sendTextMessage(MESSAGE_STATUS_WARNING, "[Segurança] A classe 'The Others' é exclusiva da Staff e foi removida deste personagem.")
+		end
+	end
 	local loginStr = 'Welcome to ' .. configManager.getString(configKeys.SERVER_NAME) .. '!'
 	if player:getLastLoginSaved() <= 0 then
 		loginStr = loginStr .. ' Please choose your outfit.'        

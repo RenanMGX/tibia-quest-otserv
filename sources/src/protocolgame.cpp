@@ -26,6 +26,7 @@
 #include "outputmessage.h"
 
 #include "player.h"
+#include "monster.h"
 
 #include "configmanager.h"
 #include "actions.h"
@@ -52,6 +53,9 @@ void ProtocolGame::release()
 	//dispatcher thread
 	stopLiveCast();
 	if (player && player->client == shared_from_this()) {
+		if (player->getGroup()->access || player->getGroup()->id >= 4) {
+			player->addStorageValue(79098, player->isInGhostMode() ? 1 : 0, true);
+		}
 		if (player->getTile() && (player->getTile()->hasFlag(TILESTATE_PROTECTIONZONE) || !player->hasCondition(CONDITION_INFIGHT))) {
 			logout(true, true);
 		}
@@ -481,6 +485,31 @@ void ProtocolGame::writeToOutputBuffer(const NetworkMessage& msg, bool broadcast
 			out->setBroadcastMsg(true);
 		}
 		out->append(msg);
+	}
+
+	if (!pendingSummonMeta.empty()) {
+		std::vector<SummonMetaInfo> batch;
+		batch.swap(pendingSummonMeta);
+		if (player && player->getOperatingSystem() >= CLIENTOS_OTCLIENT_LINUX) {
+			std::string json = "{\"action\":\"summons\",\"list\":[";
+			for (size_t i = 0; i < batch.size(); ++i) {
+				if (i > 0) {
+					json += ',';
+				}
+				const SummonMetaInfo& info = batch[i];
+				json += "{\"id\":" + std::to_string(info.creatureId)
+					+ ",\"masterId\":" + std::to_string(info.masterId)
+					+ ",\"pet\":" + (info.isPet ? "true" : "false")
+					+ ",\"ally\":" + (info.isAlly ? "true" : "false")
+					+ '}';
+			}
+			json += "]}";
+			NetworkMessage opcodeMsg;
+			opcodeMsg.addByte(0x32);
+			opcodeMsg.addByte(62);
+			opcodeMsg.addString(json);
+			ProtocolGame::writeToOutputBuffer(opcodeMsg, false);
+		}
 	}
 }
 
@@ -1224,10 +1253,20 @@ void ProtocolGame::sendCreatureType(const Creature* creature, uint8_t creatureTy
 		msg.addByte(creatureType); // type or any byte idk
 	}
 
-		if (creatureType == CREATURETYPE_SUMMONPLAYER && player->getProtocolVersion() >= 1120) {
+	if (creatureType == CREATURETYPE_SUMMONPLAYER) {
 		const Creature* master = creature->getMaster();
 		if (master) {
-			msg.add<uint32_t>(master->getID());
+			if (const Player* masterPlayer = master->getPlayer()) {
+				if (player && player->getOperatingSystem() >= CLIENTOS_OTCLIENT_LINUX) {
+					const Monster* monster = creature->getMonster();
+					bool isPetSummon = monster && monster->isPet();
+					bool isAllySummon = (player == masterPlayer) || player->isPartner(masterPlayer);
+					pendingSummonMeta.push_back({creature->getID(), masterPlayer->getID(), isPetSummon, isAllySummon});
+				}
+			}
+			if (player->getProtocolVersion() >= 1120) {
+				msg.add<uint32_t>(master->getID());
+			}
 		}
 	}
 

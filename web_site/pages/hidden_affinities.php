@@ -55,66 +55,141 @@ if(!function_exists('ha_format_power_desc'))
 	}
 }
 
-$superClasses = array(
-	11 => array('name' => 'Inferno Sorcerer', 'parent' => 'MS', 'color' => '#d9480f'),
-	12 => array('name' => 'Void Sorcerer',         'parent' => 'MS', 'color' => '#6b21a8'),
-	13 => array('name' => 'Terra Druid',   'parent' => 'ED', 'color' => '#1e7e34'),
-	14 => array('name' => 'Frost Druid',   'parent' => 'ED', 'color' => '#0b7285'),
-	15 => array('name' => 'Holy Paladin',   'parent' => 'RP', 'color' => '#b45309'),
-	16 => array('name' => 'Iron Paladin',     'parent' => 'RP', 'color' => '#6d4c41'),
-	17 => array('name' => 'Blood Knight',   'parent' => 'EK', 'color' => '#a92222'),
-	18 => array('name' => 'Templar Knight',    'parent' => 'EK', 'color' => '#9a6b06'),
-	19 => array('name' => 'Tempest Sorcerer', 'parent' => 'MS', 'color' => '#0ea5e9'),
-	22 => array('name' => 'Storm Monk',       'parent' => 'EM', 'color' => '#0284c7'),
-	23 => array('name' => 'Jade Monk',        'parent' => 'EM', 'color' => '#059669')
-);
-
-$categoryLabels = array(
-	'WANDS & RODS'           => 'Varinhas & Cajados',
-	'ARMAS MELEE'            => 'Armas Corpo a Corpo',
-	'ARCOS & MUNICOES'       => 'Arcos, Bestas & Munições',
-	'ESCUDOS & SPELLBOOKS'   => 'Escudos & Spellbooks',
-	'ELMOS'                  => 'Elmos',
-	'ARMADURAS'              => 'Armaduras & Mantos',
-	'CALCAS'                 => 'Calças',
-	'BOTAS'                  => 'Botas',
-	'ANEIS'                  => 'Anéis',
-	'AMULETOS'               => 'Amuletos & Colares',
-	'MOCHILAS'               => 'Mochilas',
-	'EXTRAS'                 => 'Relíquias & Trinca Lunar',
-	'TIER 2: LEVEL 300 (FALCON, ELDRITCH & NAGA)' => 'Tier 2: Nível 300 (Falcon, Eldritch & Naga)',
-	'TIER 2: LEVEL 400 (SOUL WAR & PRIMAL)' => 'Tier 2: Nível 400 (Soul War & Primal)',
-	'TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE)' => 'Tier 2: Nível 500–600 (Sanguine & Grand Sanguine)',
-	'EXPANSÃO: MONGE & NOVOS SETS (TIER 1 & TIER 2)' => 'Expansão: Monge, Soul War, Primal & Sanguine (Tier 1 & 2)'
-);
-
-$luaPaths = array(
-	'/opt/otserver/data/lib/super_promotions.lua',
-	__DIR__ . '/../../server/data/lib/super_promotions.lua'
-);
-$luaRaw = '';
-foreach($luaPaths as $lp)
+if(!function_exists('ha_find_readable_path'))
 {
-	if(@is_file($lp) && @is_readable($lp))
+	function ha_find_readable_path($relFromData)
 	{
-		$luaRaw = @file_get_contents($lp);
-		if($luaRaw !== false && strlen($luaRaw) > 0)
-			break;
+		$candidates = array(
+			'/opt/otserver/data/' . ltrim($relFromData, '/'),
+			__DIR__ . '/../../server/data/' . ltrim($relFromData, '/')
+		);
+		foreach($candidates as $p)
+		{
+			if(@is_file($p) && @is_readable($p))
+				return $p;
+		}
+		return null;
 	}
 }
 
+if(!function_exists('ha_to_utf8'))
+{
+	function ha_to_utf8($str)
+	{
+		$s = (string)$str;
+		if($s === '')
+			return '';
+		if(function_exists('mb_check_encoding') && mb_check_encoding($s, 'UTF-8'))
+			return $s;
+		if(function_exists('mb_convert_encoding'))
+			return mb_convert_encoding($s, 'UTF-8', 'ISO-8859-1');
+		return utf8_encode($s);
+	}
+}
+
+if(!function_exists('ha_format_duration'))
+{
+	function ha_format_duration($sec)
+	{
+		$sec = (int)$sec;
+		if($sec <= 0)
+			return '';
+		if($sec % 3600 === 0 && $sec >= 3600)
+			return ($sec / 3600) . 'h';
+		if($sec >= 60)
+		{
+			$m = (int)floor($sec / 60);
+			$s = $sec % 60;
+			return $s > 0 ? ($m . 'm ' . $s . 's') : ($m . 'm');
+		}
+		return $sec . 's';
+	}
+}
+
+if(!function_exists('ha_classify_item_category'))
+{
+	function ha_classify_item_category($name, $attrs)
+	{
+		$wt = isset($attrs['weapontype']) ? strtolower((string)$attrs['weapontype']) : '';
+		$st = isset($attrs['slottype']) ? strtolower((string)$attrs['slottype']) : '';
+		$lname = strtolower((string)$name);
+
+		if($wt === 'sword') return 'swords';
+		if($wt === 'axe') return 'axes';
+		if($wt === 'club') return 'clubs';
+		if($wt === 'fist') return 'fist';
+		if($wt === 'distance' || $wt === 'ammunition') return 'distance';
+		if($wt === 'wand' || strpos($lname, 'wand') !== false || strpos($lname, ' rod') !== false) return 'wands';
+		if($wt === 'shield')
+		{
+			if(!empty($attrs['magiclevelpoints']) || strpos($lname, 'spellbook') !== false || strpos($lname, 'folio') !== false || strpos($lname, 'tome') !== false || strpos($lname, 'scroll') !== false || strpos($lname, 'grimoire') !== false)
+				return 'spellbooks';
+			return 'shields';
+		}
+		if(strpos($lname, 'quiver') !== false)
+			return 'distance';
+		if(strpos($lname, 'grimoire') !== false || strpos($lname, 'spellbook') !== false)
+			return 'spellbooks';
+		if($st === 'head') return 'helmets';
+		if($st === 'body') return 'armors';
+		if($st === 'legs') return 'legs';
+		if($st === 'feet') return 'boots';
+		if($st === 'necklace') return 'amulets';
+		if($st === 'ring' || strpos($lname, "noxious spawn") !== false) return 'rings';
+		if($st === 'backpack') return 'relics';
+		if($st === 'ammo')
+		{
+			if(!empty($attrs['ammotype']) || $wt === 'ammunition')
+				return 'distance';
+			return 'relics';
+		}
+		return 'relics';
+	}
+}
+
+$superClasses = array(
+	11 => array('name' => 'Inferno Sorcerer',  'parent' => 'MS', 'color' => '#d9480f'),
+	12 => array('name' => 'Void Sorcerer',     'parent' => 'MS', 'color' => '#6b21a8'),
+	19 => array('name' => 'Tempest Sorcerer',  'parent' => 'MS', 'color' => '#0ea5e9'),
+	13 => array('name' => 'Terra Druid',       'parent' => 'ED', 'color' => '#1e7e34'),
+	14 => array('name' => 'Frost Druid',       'parent' => 'ED', 'color' => '#0b7285'),
+	15 => array('name' => 'Holy Paladin',      'parent' => 'RP', 'color' => '#b45309'),
+	16 => array('name' => 'Iron Paladin',      'parent' => 'RP', 'color' => '#6d4c41'),
+	17 => array('name' => 'Blood Knight',      'parent' => 'EK', 'color' => '#a92222'),
+	18 => array('name' => 'Templar Knight',    'parent' => 'EK', 'color' => '#9a6b06'),
+	22 => array('name' => 'Storm Monk',        'parent' => 'EM', 'color' => '#0284c7'),
+	23 => array('name' => 'Jade Monk',         'parent' => 'EM', 'color' => '#059669')
+);
+
+$categoryDefs = array(
+	'swords'     => array('label' => 'Espadas (Swords)',                 'short' => 'Swords'),
+	'axes'       => array('label' => 'Machados (Axes)',                  'short' => 'Axes'),
+	'clubs'      => array('label' => 'Clavas (Clubs)',                   'short' => 'Clubs'),
+	'fist'       => array('label' => 'Punhos & Armas de Monge (Fist)',   'short' => 'Fist / Monk'),
+	'distance'   => array('label' => 'Arcos, Bestas, Aljavas & Munições','short' => 'Distance'),
+	'wands'      => array('label' => 'Varinhas & Cajados (Wands & Rods)','short' => 'Wands / Rods'),
+	'spellbooks' => array('label' => 'Spellbooks, Tomos & Grimórios',    'short' => 'Spellbooks'),
+	'shields'    => array('label' => 'Escudos (Shields)',                'short' => 'Shields'),
+	'helmets'    => array('label' => 'Elmos & Chapéus (Helmets)',        'short' => 'Helmets'),
+	'armors'     => array('label' => 'Armaduras & Mantos (Armors)',      'short' => 'Armors'),
+	'legs'       => array('label' => 'Calças & Grevas (Legs)',           'short' => 'Legs'),
+	'boots'      => array('label' => 'Botas & Calçados (Boots)',         'short' => 'Boots'),
+	'amulets'    => array('label' => 'Amuletos & Colares (Amulets)',     'short' => 'Amulets'),
+	'rings'      => array('label' => 'Anéis (Rings)',                    'short' => 'Rings'),
+	'relics'     => array('label' => 'Mochilas, Luz & Relíquias',        'short' => 'Mochilas / Relíquias'),
+);
+
+$luaPath = ha_find_readable_path('lib/super_promotions.lua');
+$luaRaw = $luaPath ? @file_get_contents($luaPath) : '';
+
 $affinityItems = array();
 $totalCatalogPairs = 0;
-$tier1ItemsCount = 0;
-$tier2ItemsCount = 0;
-$tier1PairsCount = 0;
-$tier2PairsCount = 0;
+$tierCounts = array(1 => 0, 2 => 0, 3 => 0);
+$tierPairs = array(1 => 0, 2 => 0, 3 => 0);
+
 if($luaRaw)
 {
-	$luaUtf8 = function_exists('mb_convert_encoding')
-		? mb_convert_encoding($luaRaw, 'UTF-8', 'ISO-8859-1')
-		: utf8_encode($luaRaw);
-
+	$luaUtf8 = ha_to_utf8($luaRaw);
 	$startPos = strpos($luaUtf8, 'SuperPromotions.AFFINITY_ITEMS = {');
 	$endPos = $startPos !== false ? strpos($luaUtf8, "\n}", $startPos) : false;
 	if($startPos !== false)
@@ -124,18 +199,11 @@ if($luaRaw)
 			: substr($luaUtf8, $startPos);
 
 		$lines = preg_split('/\r\n|\r|\n/', $block);
-		$currentCat = 'Equipamentos';
 		$currentItemId = null;
 		$currentVocId = null;
 
 		foreach($lines as $line)
 		{
-			if(preg_match('/^\s*--\s*===\s*([^=]+?)\s*===\s*$/', $line, $mCat))
-			{
-				$rawCat = trim($mCat[1]);
-				$currentCat = isset($categoryLabels[$rawCat]) ? $categoryLabels[$rawCat] : $rawCat;
-				continue;
-			}
 			if(preg_match('/^\t\[(\d+)\]\s*=\s*\{\s*(?:--\s*(.+?))?\s*$/', $line, $mItem))
 			{
 				$currentItemId = (int)$mItem[1];
@@ -144,8 +212,12 @@ if($luaRaw)
 				$affinityItems[$currentItemId] = array(
 					'id' => $currentItemId,
 					'name' => $rawName !== '' ? $rawName : ('Item #' . $currentItemId),
-					'category' => $currentCat,
+					'catKey' => 'relics',
 					'tier' => 1,
+					'reqLevel' => 0,
+					'powerScore' => 0,
+					'attrs' => array(),
+					'statBadges' => array(),
 					'classes' => array(),
 					'entries' => array()
 				);
@@ -204,21 +276,308 @@ if($luaRaw)
 	}
 }
 
-$usedCategories = array();
-foreach($affinityItems as $it)
+// Parse real item definitions from server/data/items/items.xml, weapons.xml & movements.xml
+$xmlReqLvl = array();
+foreach(array('weapons/weapons.xml', 'movements/movements.xml') as $relXml)
 {
-	$usedCategories[$it['category']] = true;
-	if((int)$it['tier'] === 2)
+	$xp = ha_find_readable_path($relXml);
+	if(!$xp)
+		continue;
+	$rawXml = @file_get_contents($xp);
+	if(!$rawXml)
+		continue;
+	if(preg_match_all('/<(?:melee|distance|wand|ammunition|weapon|movevent)\b([^>]+)>/i', $rawXml, $tagMatches))
 	{
-		$tier2ItemsCount++;
-		$tier2PairsCount += count($it['classes']);
+		foreach($tagMatches[1] as $attrStr)
+		{
+			if(!preg_match('/\blevel\s*=\s*"(\d+)"/i', $attrStr, $mLvl))
+				continue;
+			$lvl = (int)$mLvl[1];
+			if(preg_match('/\b(?:item)?id\s*=\s*"(\d+)"/i', $attrStr, $mId))
+			{
+				$iid = (int)$mId[1];
+				if(!isset($xmlReqLvl[$iid]) || $lvl > $xmlReqLvl[$iid])
+					$xmlReqLvl[$iid] = $lvl;
+			}
+			elseif(preg_match('/\bfromid\s*=\s*"(\d+)"/i', $attrStr, $mFrom) && preg_match('/\btoid\s*=\s*"(\d+)"/i', $attrStr, $mTo))
+			{
+				$a = (int)$mFrom[1];
+				$b = (int)$mTo[1];
+				for($k = $a; $k <= $b; $k++)
+				{
+					if(isset($affinityItems[$k]) && (!isset($xmlReqLvl[$k]) || $lvl > $xmlReqLvl[$k]))
+						$xmlReqLvl[$k] = $lvl;
+				}
+			}
+		}
+	}
+}
+
+$itemsXmlPath = ha_find_readable_path('items/items.xml');
+if($itemsXmlPath && count($affinityItems) > 0)
+{
+	if(class_exists('XMLReader'))
+	{
+		$xr = new XMLReader();
+		if(@$xr->open($itemsXmlPath))
+		{
+			while($xr->read())
+			{
+				if($xr->nodeType !== XMLReader::ELEMENT || $xr->name !== 'item')
+					continue;
+				$sid = $xr->getAttribute('id');
+				if(!$sid)
+					continue;
+				$iid = (int)$sid;
+				if(!isset($affinityItems[$iid]))
+					continue;
+				$xmlName = trim((string)$xr->getAttribute('name'));
+				if($xmlName !== '')
+					$affinityItems[$iid]['name'] = ucwords(ha_to_utf8($xmlName));
+				$nodeXml = $xr->readOuterXml();
+				$attrs = array();
+				if($nodeXml && preg_match_all('/<attribute\s+key="([^"]+)"\s+value="([^"]*)"/i', $nodeXml, $am, PREG_SET_ORDER))
+				{
+					foreach($am as $row)
+					{
+						$attrs[strtolower($row[1])] = ha_to_utf8($row[2]);
+					}
+				}
+				$affinityItems[$iid]['attrs'] = $attrs;
+			}
+			$xr->close();
+		}
 	}
 	else
 	{
-		$tier1ItemsCount++;
-		$tier1PairsCount += count($it['classes']);
+		$ixRaw = @file_get_contents($itemsXmlPath);
+		if($ixRaw && preg_match_all('/<item\s+[^>]*id="(\d+)"([^>]*)>(.*?)<\/item>/is', $ixRaw, $im, PREG_SET_ORDER))
+		{
+			foreach($im as $m)
+			{
+				$iid = (int)$m[1];
+				if(!isset($affinityItems[$iid]))
+					continue;
+				if(preg_match('/\bname="([^"]+)"/i', $m[2], $nm))
+					$affinityItems[$iid]['name'] = ucwords(ha_to_utf8($nm[1]));
+				$attrs = array();
+				if(preg_match_all('/<attribute\s+key="([^"]+)"\s+value="([^"]*)"/i', $m[3], $am, PREG_SET_ORDER))
+				{
+					foreach($am as $row)
+						$attrs[strtolower($row[1])] = ha_to_utf8($row[2]);
+				}
+				$affinityItems[$iid]['attrs'] = $attrs;
+			}
+		}
 	}
 }
+
+$elementMap = array(
+	'elementfire'   => 'Fire',
+	'elementice'    => 'Ice',
+	'elementenergy' => 'Energy',
+	'elementearth'  => 'Earth',
+	'elementdeath'  => 'Death',
+	'elementholy'   => 'Holy'
+);
+$absorbMap = array(
+	'absorbpercentall'       => 'Todos',
+	'absorbpercentphysical'  => 'Físico',
+	'absorbpercentfire'      => 'Fogo',
+	'absorbpercentice'       => 'Gelo',
+	'absorbpercentenergy'    => 'Energia',
+	'absorbpercentearth'     => 'Terra',
+	'absorbpercentdeath'     => 'Death',
+	'absorbpercentholy'      => 'Holy',
+	'absorbpercentmagic'     => 'Mágico',
+	'absorbpercentmanadrain' => 'Mana Drain',
+	'absorbpercentlifedrain' => 'Life Drain',
+	'absorbpercentdrown'     => 'Drown'
+);
+
+foreach($affinityItems as $iid => &$it)
+{
+	$attrs = $it['attrs'];
+	$reqLvl = isset($xmlReqLvl[$iid]) ? $xmlReqLvl[$iid] : 0;
+	foreach(array('level', 'minlevel', 'requiredlevel') as $lk)
+	{
+		if(isset($attrs[$lk]))
+			$reqLvl = max($reqLvl, (int)$attrs[$lk]);
+	}
+	$it['reqLevel'] = $reqLvl;
+	$it['catKey'] = ha_classify_item_category($it['name'], $attrs);
+
+	$badges = array();
+	$badges[] = array(
+		'text' => $reqLvl > 0 ? ('Lv. ' . $reqLvl . '+') : 'Qualquer Nv.',
+		'cls' => $reqLvl >= 401 ? 'is-lvl-t3' : ($reqLvl >= 300 ? 'is-lvl-t2' : 'is-lvl')
+	);
+
+	$atk = isset($attrs['attack']) ? (int)$attrs['attack'] : 0;
+	$elemDmg = 0;
+	$elemNotes = array();
+	foreach($elementMap as $ek => $eLabel)
+	{
+		if(!empty($attrs[$ek]))
+		{
+			$ev = (int)$attrs[$ek];
+			$elemDmg += $ev;
+			$elemNotes[] = '+' . $ev . ' ' . $eLabel;
+		}
+	}
+	if($atk > 0 || $elemDmg > 0)
+	{
+		$atkTxt = 'Atk: ' . $atk;
+		if(count($elemNotes) > 0)
+			$atkTxt .= ' (' . implode(', ', $elemNotes) . ')';
+		$badges[] = array('text' => $atkTxt, 'cls' => 'is-off');
+	}
+
+	$arm = isset($attrs['armor']) ? (int)$attrs['armor'] : 0;
+	if($arm > 0)
+		$badges[] = array('text' => 'Arm: ' . $arm, 'cls' => 'is-arm');
+
+	$def = isset($attrs['defense']) ? (int)$attrs['defense'] : 0;
+	$edef = isset($attrs['extradef']) ? (int)$attrs['extradef'] : 0;
+	if($def > 0 || $edef != 0)
+	{
+		$defTxt = 'Def: ' . $def . ($edef != 0 ? (' ' . ($edef > 0 ? '+' : '') . $edef) : '');
+		$badges[] = array('text' => $defTxt, 'cls' => 'is-def');
+	}
+
+	$ml = isset($attrs['magiclevelpoints']) ? (int)$attrs['magiclevelpoints'] : 0;
+	if($ml != 0)
+		$badges[] = array('text' => ($ml > 0 ? '+' : '') . $ml . ' ML', 'cls' => 'is-stat');
+
+	$skillsBonus = 0;
+	foreach(array('skillsword' => 'Sword', 'skillaxe' => 'Axe', 'skillclub' => 'Club', 'skilldist' => 'Dist', 'skillfist' => 'Fist', 'skillshield' => 'Shield') as $sk => $sLbl)
+	{
+		if(!empty($attrs[$sk]))
+		{
+			$sv = (int)$attrs[$sk];
+			$skillsBonus += abs($sv);
+			$badges[] = array('text' => ($sv > 0 ? '+' : '') . $sv . ' ' . $sLbl, 'cls' => 'is-stat');
+		}
+	}
+
+	$range = isset($attrs['range']) ? (int)$attrs['range'] : 0;
+	if($range > 0)
+		$badges[] = array('text' => 'Range: ' . $range, 'cls' => 'is-util');
+
+	$hc = isset($attrs['maxhitchance']) ? (int)$attrs['maxhitchance'] : (isset($attrs['hitchance']) ? (int)$attrs['hitchance'] : 0);
+	if($hc != 0)
+		$badges[] = array('text' => ($hc > 0 ? '+' : '') . $hc . '% Hit', 'cls' => 'is-util');
+
+	$critC = isset($attrs['skillcriticalchance']) ? (int)$attrs['skillcriticalchance'] : 0;
+	$critD = isset($attrs['skillcriticaldamage']) ? (int)$attrs['skillcriticaldamage'] : 0;
+	if($critC > 0 || $critD > 0)
+		$badges[] = array('text' => sprintf('Crit +%d%% / +%d%%', $critC, $critD), 'cls' => 'is-off');
+
+	$lifeC = isset($attrs['skilllifechance']) ? (int)$attrs['skilllifechance'] : 0;
+	$lifeA = isset($attrs['skilllifeamount']) ? (int)$attrs['skilllifeamount'] : 0;
+	if($lifeC > 0 && $lifeA > 0)
+		$badges[] = array('text' => sprintf('Life Leech %d%%', $lifeA), 'cls' => 'is-stat');
+
+	$manaC = isset($attrs['skillmanachance']) ? (int)$attrs['skillmanachance'] : 0;
+	$manaA = isset($attrs['skillmanaamount']) ? (int)$attrs['skillmanaamount'] : 0;
+	if($manaC > 0 && $manaA > 0)
+		$badges[] = array('text' => sprintf('Mana Leech %d%%', $manaA), 'cls' => 'is-stat');
+
+	$spd = isset($attrs['speed']) ? (int)$attrs['speed'] : 0;
+	if($spd != 0)
+		$badges[] = array('text' => ($spd > 0 ? '+' : '') . $spd . ' Speed', 'cls' => 'is-util');
+
+	$absorbScore = 0;
+	$absList = array();
+	foreach($absorbMap as $ak => $aLbl)
+	{
+		if(!empty($attrs[$ak]))
+		{
+			$av = (int)$attrs[$ak];
+			$absorbScore += $av;
+			$absList[] = $aLbl . ' ' . ($av > 0 ? '+' : '') . $av . '%';
+		}
+	}
+	if(count($absList) > 0)
+		$badges[] = array('text' => 'Prot: ' . implode(', ', $absList), 'cls' => 'is-prot');
+
+	$imbui = isset($attrs['imbuingslots']) ? (int)$attrs['imbuingslots'] : 0;
+	if($imbui > 0)
+		$badges[] = array('text' => 'Imbuements: ' . $imbui, 'cls' => 'is-util');
+
+	$vol = isset($attrs['containersize']) ? (int)$attrs['containersize'] : 0;
+	if($vol > 0)
+		$badges[] = array('text' => 'Slots: ' . $vol, 'cls' => 'is-util');
+
+	$chg = isset($attrs['charges']) ? (int)$attrs['charges'] : 0;
+	if($chg > 0)
+		$badges[] = array('text' => 'Cargas: ' . $chg, 'cls' => 'is-util');
+
+	$dur = isset($attrs['duration']) ? (int)$attrs['duration'] : 0;
+	if($dur > 0)
+		$badges[] = array('text' => 'Duração: ' . ha_format_duration($dur), 'cls' => 'is-util');
+
+	if(!empty($attrs['healthgain']) || !empty($attrs['managain']))
+	{
+		$rgParts = array();
+		if(!empty($attrs['healthgain'])) $rgParts[] = '+' . (int)$attrs['healthgain'] . ' HP';
+		if(!empty($attrs['managain'])) $rgParts[] = '+' . (int)$attrs['managain'] . ' MP';
+		$badges[] = array('text' => 'Regen: ' . implode(' / ', $rgParts), 'cls' => 'is-stat');
+	}
+	if(!empty($attrs['manashield']))
+		$badges[] = array('text' => 'Mana Shield', 'cls' => 'is-util');
+
+	$wOz = isset($attrs['weight']) ? ((int)$attrs['weight'] / 100.0) : 0;
+	if($wOz > 0)
+		$badges[] = array('text' => number_format($wOz, 2, '.', '') . ' oz', 'cls' => 'is-wt');
+
+	$it['statBadges'] = $badges;
+
+	// Progressive sorting score inside category: weakest -> strongest
+	$it['powerScore'] = ($reqLvl * 10000)
+		+ (($atk + $elemDmg) * 65)
+		+ ($arm * 55)
+		+ (($def + $edef) * 28)
+		+ ($ml * 90)
+		+ ($skillsBonus * 75)
+		+ ($critC + $critD * 2 + $lifeA + $manaA)
+		+ ($absorbScore * 12)
+		+ ($spd * 2)
+		+ ($imbui * 15)
+		+ ($vol * 5);
+
+	$t = (int)$it['tier'];
+	if(!isset($tierCounts[$t])) $tierCounts[$t] = 0;
+	if(!isset($tierPairs[$t])) $tierPairs[$t] = 0;
+	$tierCounts[$t]++;
+	$tierPairs[$t] += count($it['classes']);
+}
+unset($it);
+
+// Group items by explicit category & sort weakest -> strongest within each category
+$groupedItems = array();
+foreach($categoryDefs as $cKey => $cMeta)
+{
+	$groupedItems[$cKey] = array();
+}
+foreach($affinityItems as $it)
+{
+	$k = isset($groupedItems[$it['catKey']]) ? $it['catKey'] : 'relics';
+	$groupedItems[$k][] = $it;
+}
+foreach($groupedItems as $cKey => &$arr)
+{
+	usort($arr, function($a, $b) {
+		if($a['reqLevel'] !== $b['reqLevel'])
+			return ($a['reqLevel'] < $b['reqLevel']) ? -1 : 1;
+		if($a['powerScore'] !== $b['powerScore'])
+			return ($a['powerScore'] < $b['powerScore']) ? -1 : 1;
+		if($a['tier'] !== $b['tier'])
+			return ($a['tier'] < $b['tier']) ? -1 : 1;
+		return ($a['id'] < $b['id']) ? -1 : ($a['id'] > $b['id'] ? 1 : 0);
+	});
+}
+unset($arr);
 
 $viewerAccountId = (isset($logged) && $logged && isset($account_logged) && $account_logged && method_exists($account_logged, 'isLoaded') && $account_logged->isLoaded())
 	? (int)$account_logged->getId()
@@ -247,9 +606,13 @@ if($viewerAccountId > 0 && isset($SQL) && $SQL)
 	catch(PDOException $e) {}
 }
 
+// Regra de Sigilo: site mantém Poderes Ocultos em sigilo até o jogador dar Look in-game
+// (Admin pode optar explicitamente por ?spoilers=1 se precisar auditar)
+$showAdminSpoilers = $isAdminView && isset($_GET['spoilers']) && (string)$_GET['spoilers'] === '1';
+
 $discoveredMap = array();
 $discoveredPairsCount = 0;
-if(!$isAdminView && $viewerAccountId > 0 && isset($SQL) && $SQL)
+if($viewerAccountId > 0 && isset($SQL) && $SQL)
 {
 	try
 	{
@@ -287,7 +650,7 @@ $main_content .= '
 .ha-intro { background: #e9d6b5; border: 1px solid #8a7352; border-radius: 3px; padding: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .ha-intro-copy { flex: 1 1 420px; line-height: 1.5; }
 .ha-intro-title { font-size: 15px; font-weight: bold; color: #5a2800; margin-bottom: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.ha-admin-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #2d572c; color: #e8ffdc; border: 1px solid #1e3d1d; font-size: 10px; font-weight: bold; letter-spacing: 0.3px; }
+.ha-admin-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #2d572c; color: #e8ffdc; border: 1px solid #1e3d1d; font-size: 10px; font-weight: bold; letter-spacing: 0.3px; text-decoration: none; }
 .ha-codex-badge { display: inline-block; padding: 2px 8px; border-radius: 3px; background: #5a2800; color: #ffe08a; border: 1px solid #3a1a00; font-size: 10px; font-weight: bold; }
 .ha-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: linear-gradient(to bottom, #7b614b, #543e2d); border: 1px solid #3d2405; border-radius: 3px; color: #ffe08a !important; font-weight: bold; font-size: 11px; text-decoration: none !important; white-space: nowrap; }
 .ha-back-btn:hover { filter: brightness(1.12); }
@@ -300,17 +663,28 @@ $main_content .= '
 .ha-lore-sub { font-size: 10.5px; font-weight: normal; color: #e6cfa7; }
 .ha-lore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .ha-lore-pillar { background: rgba(25, 16, 9, 0.55); border: 1px solid rgba(200, 155, 84, 0.4); border-left: 3px solid #d4a44a; border-radius: 3px; padding: 7px 9px; font-size: 11px; line-height: 1.45; color: #ead9b8; }
+.ha-lore-pillar.is-t2 { border-left-color: #34d399; }
+.ha-lore-pillar.is-t3 { border-left-color: #c084fc; }
 .ha-lore-pillar b { color: #ffe299; }
 .ha-lore-pillar-title { font-weight: bold; color: #ffd56b; font-size: 11.5px; margin-bottom: 3px; }
+.ha-lore-pillar.is-t2 .ha-lore-pillar-title { color: #86efac; }
+.ha-lore-pillar.is-t3 .ha-lore-pillar-title { color: #e9d5ff; }
 
-.ha-filters { background: #f1e0c6; border: 1px solid #9e8462; border-radius: 3px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
-.ha-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.ha-filter-lbl { font-weight: bold; font-size: 11px; color: #5a2800; min-width: 85px; }
+.ha-filters { background: #f1e0c6; border: 1px solid #9e8462; border-radius: 3px; padding: 10px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ha-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ha-filter-lbl { font-weight: bold; font-size: 11px; color: #5a2800; min-width: 90px; }
 .ha-pill { padding: 4px 10px; border: 1px solid #6b4e35; background: #e2cca8; color: #3a2614; border-radius: 3px; font-family: Verdana, Arial, sans-serif; font-size: 10px; font-weight: bold; cursor: pointer; transition: filter .12s ease; }
 .ha-pill:hover { filter: brightness(0.95); }
 .ha-pill.is-active { background: #5a2800; color: #ffe08a; border-color: #2b1d12; }
-.ha-search { padding: 5px 8px; border: 1px solid #8a7352; border-radius: 3px; background: #fff9ee; font-family: Verdana, Arial, sans-serif; font-size: 11px; color: #2b2117; min-width: 210px; }
+.ha-pill[data-ha-tier="2"].is-active { background: #14532d; color: #bbf7d0; border-color: #064e3b; }
+.ha-pill[data-ha-tier="3"].is-active { background: #4c1d95; color: #f3e8ff; border-color: #2e1065; }
+.ha-search { padding: 5px 8px; border: 1px solid #8a7352; border-radius: 3px; background: #fff9ee; font-family: Verdana, Arial, sans-serif; font-size: 11px; color: #2b2117; min-width: 205px; }
 .ha-count { margin-left: auto; font-size: 11px; font-weight: bold; color: #5a2800; }
+
+.ha-cat-section { margin-bottom: 14px; }
+.ha-cat-section.is-hidden { display: none; }
+.ha-cat-head { background: linear-gradient(to right, #5a381d, #734a27); border: 1px solid #3d2405; border-radius: 3px; padding: 6px 10px; margin-bottom: 8px; color: #ffe08a; font-weight: bold; font-size: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.ha-cat-count { font-size: 10px; font-weight: normal; background: rgba(0, 0, 0, 0.35); color: #f7ead2; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255, 224, 138, 0.35); }
 
 .ha-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
 .ha-card { background: #f1e0c6; border: 1px solid #9e8462; border-radius: 3px; padding: 9px; display: flex; gap: 10px; align-items: flex-start; }
@@ -319,15 +693,31 @@ $main_content .= '
 .ha-sprite { width: 42px; height: 42px; background: #d4c0a1; border: 1px solid #8a7352; border-radius: 3px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ha-sprite img { width: 32px; height: 32px; image-rendering: pixelated; }
 .ha-card-body { flex: 1; min-width: 0; }
-.ha-item-name { font-weight: bold; font-size: 12px; color: #4a2100; margin-bottom: 2px; word-break: break-word; }
-.ha-item-meta { font-size: 10px; color: #5f4d41; margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.ha-item-name { font-weight: bold; font-size: 12px; color: #4a2100; margin-bottom: 3px; word-break: break-word; }
+.ha-item-meta { font-size: 10px; color: #5f4d41; margin-bottom: 5px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .ha-tier-badge { padding: 1px 6px; border-radius: 2px; font-size: 9px; font-weight: bold; border: 1px solid transparent; }
 .ha-tier-badge.is-t1 { background: #e8cfa4; color: #4a2100; border-color: #b48a54; }
 .ha-tier-badge.is-t2 { background: #14532d; color: #bbf7d0; border-color: #064e3b; }
-.ha-tier2-req { font-size: 9.5px; color: #0f5132; background: #d1e7dd; border-left: 2px solid #198754; padding: 2px 6px; border-radius: 2px; margin-bottom: 4px; }
+.ha-tier-badge.is-t3 { background: #4c1d95; color: #f3e8ff; border-color: #2e1065; }
+.ha-tier-req { font-size: 9.5px; padding: 2px 6px; border-radius: 2px; margin-bottom: 5px; }
+.ha-tier-req.is-t2 { color: #0f5132; background: #d1e7dd; border-left: 2px solid #198754; }
+.ha-tier-req.is-t3 { color: #3b0764; background: #f3e8ff; border-left: 2px solid #7e22ce; }
 .ha-dual-tag { background: #5a2800; color: #ffe08a; padding: 1px 5px; border-radius: 2px; font-size: 9px; font-weight: bold; }
+
+.ha-base-attrs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
+.ha-attr-chip { display: inline-block; padding: 1px 5px; border-radius: 2px; font-size: 9.5px; font-weight: bold; background: #e5d2b3; color: #3a2614; border: 1px solid #b59a72; }
+.ha-attr-chip.is-lvl { background: #fff4dd; color: #5a2800; border-color: #c2a06b; }
+.ha-attr-chip.is-lvl-t2 { background: #dcfce7; color: #166534; border-color: #86efac; }
+.ha-attr-chip.is-lvl-t3 { background: #f3e8ff; color: #581c87; border-color: #c084fc; }
+.ha-attr-chip.is-off { background: #fde2e2; color: #7f1d1d; border-color: #fca5a5; }
+.ha-attr-chip.is-arm { background: #e0e7ff; color: #1e3a8a; border-color: #a5b4fc; }
+.ha-attr-chip.is-def { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+.ha-attr-chip.is-stat { background: #fef3c7; color: #78350f; border-color: #fcd34d; }
+.ha-attr-chip.is-prot { background: #ecfccb; color: #365314; border-color: #bef264; }
+.ha-attr-chip.is-wt { background: #ece2d2; color: #5f4d41; border-color: #c6b499; font-weight: normal; }
+
 .ha-classes { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
-.ha-class-badge { display: inline-block; padding: 2px 7px; border-radius: 2px; font-size: 10px; font-weight: bold; color: #ffffff; }
+.ha-class-badge { display: inline-block; padding: 2px 7px; border-radius: 2px; font-size: 9.5px; font-weight: bold; color: #ffffff; }
 .ha-power-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 4px; }
 .ha-power-box { background: #fff7e6; border: 1px solid #cbb28b; border-left: 3px solid #5a2800; border-radius: 2px; padding: 4px 6px; font-size: 10px; line-height: 1.4; color: #2b2117; }
 .ha-power-box.is-hidden { display: none; }
@@ -338,76 +728,79 @@ $main_content .= '
 .ha-desc-line { line-height: 1.38; }
 .ha-desc-tag { display: inline-block; font-weight: bold; color: #5a2800; background: #ecd8b8; padding: 0 3px; border-radius: 2px; font-size: 9.5px; }
 .ha-desc-tag.is-tradeoff { color: #8c1d18; background: #f8d7da; }
-.ha-mystery-note { font-size: 10px; color: #4e3b28; font-style: italic; background: #e4cfa9; border-left: 2px solid #8a6d3b; padding: 3px 6px; border-radius: 2px; }
+.ha-mystery-note { font-size: 10px; color: #4e3b28; font-style: italic; background: #e4cfa9; border-left: 2px solid #8a6d3b; padding: 4px 6px; border-radius: 2px; }
 
-@media screen and (max-width: 1020px) {
+@media screen and (max-width: 1060px) {
 	.ha-grid { grid-template-columns: repeat(2, 1fr); }
 	.ha-lore-grid { grid-template-columns: 1fr; }
 }
-@media screen and (max-width: 660px) {
+@media screen and (max-width: 680px) {
 	.ha-grid { grid-template-columns: 1fr; }
 }
 </style>
 
 <div class="ha-wrap">
 <div class="TableContainer">
-	' . ha_caption_box('Afinidades Ocultas — Catálogo de Equipamentos Despertáveis') . '
+	' . ha_caption_box('Codex de Afinidades Ocultas — Equipamentos por Categoria e Tier') . '
 	<table class="Table1" cellpadding="0" cellspacing="0" width="100%">
 		<tr>
 			<td class="InnerTableContainer">
 				<div class="ha-intro">
 					<div class="ha-intro-copy">';
 
-if($isAdminView)
+if($showAdminSpoilers)
 {
 	$main_content .= '
 						<div class="ha-intro-title">
-							<span>Catálogo Completo de Poderes Ocultos</span>
-							<span class="ha-admin-badge">Modo Admin</span>
+							<span>Codex Completo (Inspeção Admin)</span>
+							<a href="?subtopic=hidden_affinities" class="ha-admin-badge">Ocultar Spoilers &times;</a>
 						</div>
-						Visualizando integralmente os <b>' . count($affinityItems) . ' equipamentos</b> cujas forjas preservam potencial adormecido e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> extraíveis pela maestria das 11 Super Classes.';
+						Visualizando <b>' . count($affinityItems) . ' equipamentos</b> e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> ordenadas do mais fraco ao mais forte com atributos base sincronizados do servidor.';
 }
 elseif($viewerAccountId > 0)
 {
 	$main_content .= '
 						<div class="ha-intro-title">
 							<span>Codex de Afinidades da Sua Conta</span>
-							<span class="ha-codex-badge">' . $discoveredPairsCount . ' / ' . $totalCatalogPairs . ' reveladas (' . $discoveryPct . '%)</span>
+							<span class="ha-codex-badge">' . $discoveredPairsCount . ' / ' . $totalCatalogPairs . ' reveladas (' . $discoveryPct . '%)</span>';
+	if($isAdminView)
+		$main_content .= ' <a href="?subtopic=hidden_affinities&amp;spoilers=1" class="ha-admin-badge">Modo Admin: Ver Spoilers</a>';
+	$main_content .= '
 						</div>
-						Abaixo estão os <b>' . count($affinityItems) . ' equipamentos</b> que guardam potencial adormecido em sua forja. Ao dar <b>Look</b> in-game com sua Super Classe, você extrai e grava essa ressonância permanentemente no Codex da sua conta!';
+						Os <b>' . count($affinityItems) . ' equipamentos</b> abaixo exibem seus <b>atributos base reais</b> do servidor. Por sigilo, os <b>Poderes Ocultos</b> permanecem secretos no site e só são gravados no Codex da sua conta quando você dá <b>Look</b> no item in-game!';
 }
 else
 {
 	$main_content .= '
-						<div class="ha-intro-title">Descubra o potencial adormecido que sua Super Classe pode extrair</div>
-						Abaixo estão listados os <b>' . count($affinityItems) . ' equipamentos</b> que preservam uma essência adormecida em sua forja &mdash; despertável apenas pela maestria de uma Super Classe compatível.<br>
-						<b style="color:#7a1c1c;">Sem Spoilers:</b> <a href="?subtopic=accountmanagement">Faça login</a> ou dê <b>Look</b> no item in-game após ascender para extrair e consultar os poderes descobertos no Codex.';
+						<div class="ha-intro-title">Codex de Equipamentos Despertáveis (Sigilo Preservado)</div>
+						Confira os <b>' . count($affinityItems) . ' equipamentos</b> separados por categoria e ordenados progressivamente com seus <b>atributos base reais</b>.<br>
+						<b style="color:#7a1c1c;">Poderes Ocultos Secretos:</b> Os efeitos despertáveis continuam ocultos no site e são revelados apenas ao dar <b>Look</b> no item in-game após ascender (<a href="?subtopic=accountmanagement">faça login</a> para ver os que você já descobriu).';
 }
 
 $main_content .= '
 					</div>
 					<div class="ha-intro-actions">
-						<a href="?subtopic=super_promotions&amp;tab=tier2#tier2-quest" class="ha-tutorial-btn">Tutorial: Despertar Primordial (Lv. 800+) &rarr;</a>
+						<a href="?subtopic=super_promotions&amp;tab=tier2#tier2-quest" class="ha-tutorial-btn">Quests Tier 2 (550+) &amp; Tier 3 (700+) &rarr;</a>
 						<a href="?subtopic=super_promotions" class="ha-back-btn">&larr; Voltar para Super Promoções</a>
 					</div>
 				</div>
 				<div class="ha-lore-card">
 					<div class="ha-lore-head">
-						<span>Crônica da Ressonância &mdash; Despertar Inicial &amp; Despertar Primordial</span>
-						<span class="ha-lore-sub">Classificação Técnica: Tier 1 (&lt; Nv. 300) na Ascensão &bull; Tier 2 (Lv. 300+) no Despertar Primordial Lv. 800+</span>
+						<span>Estrutura em 3 Tiers &mdash; Progressão Completa das Super Classes</span>
+						<span class="ha-lore-sub">T1 (&lt; Nv. 300) Automático &bull; T2 (300–400) Lv. 550+ &bull; T3 (401+) Lv. 700+</span>
 					</div>
 					<div class="ha-lore-grid">
 						<div class="ha-lore-pillar">
 							<div class="ha-lore-pillar-title">1. Despertar Inicial (Tier 1 &bull; &lt; Lv. 300)</div>
-							São <b>' . $tier1ItemsCount . ' equipamentos</b> (' . $tier1PairsCount . ' ressonâncias) forjados abaixo do Nível 300. Ao ascender para uma Super Classe em <b>Archon Aurelius</b>, você desperta o potencial dessas relíquias <b>automaticamente</b> sem quest extra.
+							São <b>' . (int)$tierCounts[1] . ' equipamentos</b> (' . (int)$tierPairs[1] . ' ressonâncias) clássicos abaixo do Nível 300. Liberados <b>automaticamente</b> assim que você ascender para uma Super Classe (Lv. 400+).
 						</div>
-						<div class="ha-lore-pillar">
-							<div class="ha-lore-pillar-title">2. Relíquias Primordiais (Tier 2 &bull; Lv. 300+)</div>
-							As <b>' . $tier2ItemsCount . ' peças endgame</b> de Nível 300+ (<i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i> &mdash; ' . $tier2PairsCount . ' ressonâncias) concentram energia primordial e ficam <b>inativas</b> até o despertar supremo.
+						<div class="ha-lore-pillar is-t2">
+							<div class="ha-lore-pillar-title">2. Despertar Primordial (Tier 2 &bull; Lv. 300–400)</div>
+							São <b>' . (int)$tierCounts[2] . ' relíquias</b> (' . (int)$tierPairs[2] . ' ressonâncias — <i>Falcon, Eldritch, Naga, Soul War, Primal &amp; Monk</i>). Exigem Super Classe + <b>Nível 550+</b> + Quest <span style="color:#86efac;">{primordial}</span> em Thais.
 						</div>
-						<div class="ha-lore-pillar">
-							<div class="ha-lore-pillar-title">3. Quest: Despertar Primordial (Nível 800+)</div>
-							Somente uma <b>Super Classe no Nível 800+</b> que concluir o ritual do <b>Despertar Primordial</b> (fale <span style="color:#ffe299;">{primordial}</span> com <b>Archon Aurelius</b> no terraço sul de Thais: <code>32342, 32269, 6</code>) libera os itens 300+! <a href="?subtopic=super_promotions&amp;tab=tier2#tier2-quest" style="color:#86efac; font-weight:bold;">Abrir tutorial ilustrado com mapa e chefes &rarr;</a>
+						<div class="ha-lore-pillar is-t3">
+							<div class="ha-lore-pillar-title">3. Despertar Astral (Tier 3 &bull; Lv. 401+)</div>
+							São <b>' . (int)$tierCounts[3] . ' artefatos supremos</b> (' . (int)$tierPairs[3] . ' ressonâncias — <i>Crypt, Sanguine &amp; Moonsilver</i>). Exigem Tier 2 ativo + <b>Nível 700+</b> + Quest solo <span style="color:#e9d5ff;">{astral}</span> em Thais.
 						</div>
 					</div>
 				</div>
@@ -416,8 +809,9 @@ $main_content .= '
 					<div class="ha-filter-row">
 						<span class="ha-filter-lbl">Tier:</span>
 						<button type="button" class="ha-pill is-active" data-ha-tier="all" onclick="haSetTier(\'all\')">Todos (' . count($affinityItems) . ')</button>
-						<button type="button" class="ha-pill" data-ha-tier="1" onclick="haSetTier(\'1\')">Tier 1 &mdash; &lt; Lv. 300 (' . $tier1ItemsCount . ')</button>
-						<button type="button" class="ha-pill" data-ha-tier="2" onclick="haSetTier(\'2\')">Tier 2 &mdash; Lv. 300+ (' . $tier2ItemsCount . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="1" onclick="haSetTier(\'1\')">Tier 1 &mdash; &lt; Lv. 300 (' . (int)$tierCounts[1] . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="2" onclick="haSetTier(\'2\')">Tier 2 &mdash; Lv. 300–400 (' . (int)$tierCounts[2] . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="3" onclick="haSetTier(\'3\')">Tier 3 &mdash; Lv. 401+ (' . (int)$tierCounts[3] . ')</button>
 					</div>
 					<div class="ha-filter-row">
 						<span class="ha-filter-lbl">Super Classe:</span>
@@ -432,20 +826,23 @@ foreach($superClasses as $cid => $cinfo)
 $main_content .= '
 					</div>
 					<div class="ha-filter-row">
-						<span class="ha-filter-lbl">Slot / Tipo:</span>
-						<select id="haCatSelect" class="ha-search" style="min-width:190px;" onchange="haApplyFilters()">
-							<option value="all">Todas as categorias</option>';
+						<span class="ha-filter-lbl">Categoria:</span>
+						<button type="button" class="ha-pill is-active" data-ha-cat="all" onclick="haSetCat(\'all\')">Todas</button>';
 
-foreach(array_keys($usedCategories) as $catName)
+foreach($categoryDefs as $cKey => $cMeta)
 {
+	if(count($groupedItems[$cKey]) === 0)
+		continue;
 	$main_content .= '
-							<option value="' . htmlspecialchars($catName, ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($catName, ENT_QUOTES, 'UTF-8') . '</option>';
+						<button type="button" class="ha-pill" data-ha-cat="' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '" onclick="haSetCat(\'' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '\')">' . htmlspecialchars($cMeta['short'], ENT_QUOTES, 'UTF-8') . ' (' . count($groupedItems[$cKey]) . ')</button>';
 }
 
 $main_content .= '
-						</select>';
+					</div>
+					<div class="ha-filter-row">
+						<span class="ha-filter-lbl">Busca &amp; Codex:</span>';
 
-if($isAdminView)
+if($showAdminSpoilers)
 {
 	$main_content .= '
 						<select id="haStateSelect" class="ha-search" style="min-width:175px;" onchange="haApplyFilters()">
@@ -459,132 +856,169 @@ elseif($viewerAccountId > 0)
 	$main_content .= '
 						<select id="haStateSelect" class="ha-search" style="min-width:175px;" onchange="haApplyFilters()">
 							<option value="all">Codex: Todos os itens</option>
-							<option value="discovered">Apenas Descobertos</option>
+							<option value="discovered">Já Descobertos no Look</option>
 							<option value="undiscovered">Ainda Ocultos</option>
 						</select>';
 }
 
-$searchPlaceholder = $isAdminView ? 'Buscar item ou poder oculto...' : ($viewerAccountId > 0 ? 'Buscar item ou poder descoberto...' : 'Buscar item pelo nome...');
+$searchPlaceholder = $showAdminSpoilers ? 'Buscar item, poder ou atributo...' : ($viewerAccountId > 0 ? 'Buscar item, atributo ou poder descoberto...' : 'Buscar item pelo nome ou atributo...');
 $main_content .= '
 						<input type="text" id="haSearchInput" class="ha-search" placeholder="' . $searchPlaceholder . '" oninput="haApplyFilters()">
-						<span id="haVisibleCount" class="ha-count">Exibindo ' . count($affinityItems) . ' de ' . count($affinityItems) . ' itens</span>
+						<span id="haVisibleCount" class="ha-count">Exibindo ' . count($affinityItems) . ' de ' . count($affinityItems) . ' itens (ordem crescente)</span>
 					</div>
-				</div>
+				</div>';
 
-				<div id="haGrid" class="ha-grid">';
-
-foreach($affinityItems as $item)
+foreach($categoryDefs as $cKey => $cMeta)
 {
-	$clsListStr = implode(',', $item['classes']);
-	$clsCount = count($item['classes']);
-	$resLabel = $clsCount >= 3 ? 'Ressonância Múltipla (' . $clsCount . ')' : ($clsCount === 2 ? 'Ressonância Dupla' : '');
+	$catItems = $groupedItems[$cKey];
+	if(count($catItems) === 0)
+		continue;
 
-	$revealedClasses = array();
-	$hiddenClassesCount = 0;
-	$searchBlobParts = array($item['name']);
+	$main_content .= '
+				<div class="ha-cat-section" data-cat-section="' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '">
+					<div class="ha-cat-head">
+						<span>' . htmlspecialchars($cMeta['label'], ENT_QUOTES, 'UTF-8') . '</span>
+						<span class="ha-cat-count" data-cat-count="1">' . count($catItems) . ' ' . (count($catItems) === 1 ? 'item' : 'itens') . ' &bull; Do mais fraco ao mais forte</span>
+					</div>
+					<div class="ha-grid">';
 
-	foreach($item['classes'] as $vocId)
+	foreach($catItems as $item)
 	{
-		$isVocDiscovered = !$isAdminView && $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId]);
-		if($isAdminView || $isVocDiscovered)
+		$clsListStr = implode(',', $item['classes']);
+		$clsCount = count($item['classes']);
+		$resLabel = $clsCount >= 3 ? 'Ressonância Múltipla (' . $clsCount . ')' : ($clsCount === 2 ? 'Ressonância Dupla' : '');
+
+		$revealedClasses = array();
+		$hiddenClassesCount = 0;
+		$searchBlobParts = array($item['name'], $cMeta['label']);
+		foreach($item['statBadges'] as $sb)
 		{
-			$revealedClasses[] = $vocId;
-			if(isset($item['entries'][$vocId]))
+			$searchBlobParts[] = $sb['text'];
+		}
+
+		foreach($item['classes'] as $vocId)
+		{
+			$isVocDiscovered = $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId]);
+			if($showAdminSpoilers || $isVocDiscovered)
 			{
-				$searchBlobParts[] = $item['entries'][$vocId]['power'];
-				$searchBlobParts[] = $item['entries'][$vocId]['desc'];
+				$revealedClasses[] = $vocId;
+				if(isset($item['entries'][$vocId]))
+				{
+					$searchBlobParts[] = $item['entries'][$vocId]['power'];
+					$searchBlobParts[] = $item['entries'][$vocId]['desc'];
+				}
+			}
+			else
+			{
+				$hiddenClassesCount++;
 			}
 		}
+
+		$hasAnyDiscovered = !$showAdminSpoilers && count($revealedClasses) > 0;
+		$stateAttr = $showAdminSpoilers
+			? ($clsCount > 1 ? 'multi' : 'single')
+			: ($hasAnyDiscovered ? 'discovered' : 'undiscovered');
+		$revealedClsStr = implode(',', $revealedClasses);
+		$searchBlobRaw = implode(' ', $searchBlobParts);
+		$searchBlob = function_exists('mb_strtolower') ? mb_strtolower($searchBlobRaw, 'UTF-8') : strtolower($searchBlobRaw);
+
+		$itemTier = isset($item['tier']) ? (int)$item['tier'] : 1;
+		if($itemTier === 3)
+			$tierBadgeHtml = '<span class="ha-tier-badge is-t3">TIER 3 &bull; Lv. 401+</span>';
+		elseif($itemTier === 2)
+			$tierBadgeHtml = '<span class="ha-tier-badge is-t2">TIER 2 &bull; Lv. 300–400</span>';
 		else
-		{
-			$hiddenClassesCount++;
-		}
-	}
+			$tierBadgeHtml = '<span class="ha-tier-badge is-t1">TIER 1 &bull; &lt;300</span>';
 
-	$hasAnyDiscovered = !$isAdminView && count($revealedClasses) > 0;
-	$stateAttr = $isAdminView
-		? ($clsCount > 1 ? 'multi' : 'single')
-		: ($hasAnyDiscovered ? 'discovered' : 'undiscovered');
-	$revealedClsStr = implode(',', $revealedClasses);
-	$searchBlobRaw = implode(' ', $searchBlobParts);
-	$searchBlob = function_exists('mb_strtolower') ? mb_strtolower($searchBlobRaw, 'UTF-8') : strtolower($searchBlobRaw);
+		$tierReqHtml = '';
+		if($itemTier === 3)
+			$tierReqHtml = '<div class="ha-tier-req is-t3">Despertar Astral: Tier 2 + Nível 700+ + {astral} em Thais.</div>';
+		elseif($itemTier === 2)
+			$tierReqHtml = '<div class="ha-tier-req is-t2">Despertar Primordial: Super Classe + Nível 550+ + {primordial}.</div>';
 
-	$itemTier = isset($item['tier']) ? (int)$item['tier'] : 1;
-	$tierBadgeHtml = $itemTier === 2
-		? '<span class="ha-tier-badge is-t2">TIER 2 &bull; 300+</span>'
-		: '<span class="ha-tier-badge is-t1">TIER 1 &bull; &lt;300</span>';
-
-	$main_content .= '
-					<div class="ha-card' . ($hasAnyDiscovered ? ' is-discovered' : '') . '" data-tier="' . $itemTier . '" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-revealed-classes="' . htmlspecialchars($revealedClsStr, ENT_QUOTES, 'UTF-8') . '" data-state="' . htmlspecialchars($stateAttr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8') . '">
-						<div class="ha-sprite"><img src="./images/items/' . (int)$item['id'] . '.gif" width="32" height="32" alt="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"></div>
-						<div class="ha-card-body">
-							<div class="ha-item-name">' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '</div>
-							<div class="ha-item-meta">
-								' . $tierBadgeHtml . '
-								<span>' . htmlspecialchars($item['category'], ENT_QUOTES, 'UTF-8') . '</span>'
-								. ($resLabel !== '' ? '<span class="ha-dual-tag">' . htmlspecialchars($resLabel, ENT_QUOTES, 'UTF-8') . '</span>' : '') . '
-							</div>'
-							. ($itemTier === 2 ? '<div class="ha-tier2-req">Despertar Primordial: Super Classe + Nível 800+ + Provação em Thais.</div>' : '') . '
-							<div class="ha-classes">';
-
-	foreach($item['classes'] as $vocId)
-	{
-		$cinfo = $superClasses[$vocId];
-		$badgeMark = (!$isAdminView && $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId])) ? ' &#10003;' : '';
-		$main_content .= '<span class="ha-class-badge" style="background:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . $badgeMark . '</span>';
-	}
-
-	$main_content .= '
-							</div>';
-
-	if(count($revealedClasses) > 0)
-	{
 		$main_content .= '
-							<div class="ha-power-list">';
-		foreach($revealedClasses as $vocId)
+						<div class="ha-card' . ($hasAnyDiscovered ? ' is-discovered' : '') . '" data-tier="' . $itemTier . '" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-revealed-classes="' . htmlspecialchars($revealedClsStr, ENT_QUOTES, 'UTF-8') . '" data-state="' . htmlspecialchars($stateAttr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8') . '">
+							<div class="ha-sprite"><img src="./images/items/' . (int)$item['id'] . '.gif" width="32" height="32" alt="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"></div>
+							<div class="ha-card-body">
+								<div class="ha-item-name">' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '</div>
+								<div class="ha-item-meta">
+									' . $tierBadgeHtml
+									. ($resLabel !== '' ? '<span class="ha-dual-tag">' . htmlspecialchars($resLabel, ENT_QUOTES, 'UTF-8') . '</span>' : '') . '
+								</div>
+								' . $tierReqHtml . '
+								<div class="ha-base-attrs">';
+
+		foreach($item['statBadges'] as $sb)
+		{
+			$main_content .= '<span class="ha-attr-chip ' . htmlspecialchars($sb['cls'], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($sb['text'], ENT_QUOTES, 'UTF-8') . '</span>';
+		}
+
+		$main_content .= '
+								</div>
+								<div class="ha-classes">';
+
+		foreach($item['classes'] as $vocId)
 		{
 			$cinfo = $superClasses[$vocId];
-			$entryData = isset($item['entries'][$vocId]) ? $item['entries'][$vocId] : array('power' => '', 'desc' => '');
-			$powTitle = $entryData['power'] !== '' ? $entryData['power'] : 'Afinidade Despertada';
-			$powDesc = $entryData['desc'] !== '' ? $entryData['desc'] : 'Consulte in-game via Look.';
+			$badgeMark = ($viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId])) ? ' &#10003;' : '';
+			$main_content .= '<span class="ha-class-badge" style="background:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . $badgeMark . '</span>';
+		}
+
+		$main_content .= '
+								</div>';
+
+		if(count($revealedClasses) > 0)
+		{
 			$main_content .= '
-								<div class="ha-power-box" data-power-voc="' . (int)$vocId . '" style="border-left-color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">
-									<div class="ha-power-head">
-										<span class="ha-power-cls" style="color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . ':</span>
-										<span class="ha-power-title">' . htmlspecialchars($powTitle, ENT_QUOTES, 'UTF-8') . '</span>
-									</div>
-									<div class="ha-power-desc">' . ha_format_power_desc($powDesc) . '</div>
+								<div class="ha-power-list">';
+			foreach($revealedClasses as $vocId)
+			{
+				$cinfo = $superClasses[$vocId];
+				$entryData = isset($item['entries'][$vocId]) ? $item['entries'][$vocId] : array('power' => '', 'desc' => '');
+				$powTitle = $entryData['power'] !== '' ? $entryData['power'] : 'Afinidade Despertada';
+				$powDesc = $entryData['desc'] !== '' ? $entryData['desc'] : 'Consulte in-game via Look.';
+				$main_content .= '
+									<div class="ha-power-box" data-power-voc="' . (int)$vocId . '" style="border-left-color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">
+										<div class="ha-power-head">
+											<span class="ha-power-cls" style="color:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . ':</span>
+											<span class="ha-power-title">' . htmlspecialchars($powTitle, ENT_QUOTES, 'UTF-8') . '</span>
+										</div>
+										<div class="ha-power-desc">' . ha_format_power_desc($powDesc) . '</div>
+									</div>';
+			}
+			$main_content .= '
 								</div>';
 		}
-		$main_content .= '
-							</div>';
-	}
 
-	if($hiddenClassesCount > 0)
-	{
-		if(count($revealedClasses) === 0)
+		if($hiddenClassesCount > 0)
 		{
-			$mysteryMsg = $viewerAccountId > 0
-				? 'Potencial adormecido secreto — dê <b>Look</b> in-game com uma Super Classe compatível para extraí-lo.'
-				: 'Potencial adormecido secreto — <a href="?subtopic=accountmanagement">faça login</a> ou dê <b>Look</b> in-game após ascender para extraí-lo.';
+			if(count($revealedClasses) === 0)
+			{
+				$mysteryMsg = $viewerAccountId > 0
+					? 'Poder Oculto em sigilo — dê <b>Look</b> in-game com uma Super Classe compatível para revelá-lo.'
+					: 'Poder Oculto em sigilo — revelado apenas via <b>Look</b> in-game (ou <a href="?subtopic=accountmanagement">faça login</a> após descobrir).';
+			}
+			else
+			{
+				$mysteryMsg = $hiddenClassesCount === 1
+					? '+1 poder oculto de outra Super Classe ainda em sigilo — revele no <b>Look</b> in-game.'
+					: '+' . $hiddenClassesCount . ' poderes ocultos de outras Super Classes ainda em sigilo — revele no <b>Look</b> in-game.';
+			}
+			$main_content .= '
+								<div class="ha-mystery-note">' . $mysteryMsg . '</div>';
 		}
-		else
-		{
-			$mysteryMsg = $hiddenClassesCount === 1
-				? '+1 extração de outra Super Classe ainda adormecida — revele no <b>Look</b> in-game.'
-				: '+' . $hiddenClassesCount . ' extrações de outras Super Classes ainda adormecidas — revele no <b>Look</b> in-game.';
-		}
+
 		$main_content .= '
-							<div class="ha-mystery-note">' . $mysteryMsg . '</div>';
+							</div>
+						</div>';
 	}
 
 	$main_content .= '
-						</div>
-					</div>';
+					</div>
+				</div>';
 }
 
 $main_content .= '
-				</div>
 			</td>
 		</tr>
 	</table>
@@ -594,15 +1028,12 @@ $main_content .= '
 <script type="text/javascript">
 var haSelectedClass = "all";
 var haSelectedTier = "all";
+var haSelectedCat = "all";
 function haSetTier(val) {
 	haSelectedTier = String(val);
 	var btns = document.querySelectorAll(".ha-pill[data-ha-tier]");
 	for (var i = 0; i < btns.length; i++) {
-		if (btns[i].getAttribute("data-ha-tier") === haSelectedTier) {
-			btns[i].classList.add("is-active");
-		} else {
-			btns[i].classList.remove("is-active");
-		}
+		btns[i].classList.toggle("is-active", btns[i].getAttribute("data-ha-tier") === haSelectedTier);
 	}
 	haApplyFilters();
 }
@@ -610,64 +1041,77 @@ function haSetClass(val) {
 	haSelectedClass = String(val);
 	var btns = document.querySelectorAll(".ha-pill[data-ha-class]");
 	for (var i = 0; i < btns.length; i++) {
-		if (btns[i].getAttribute("data-ha-class") === haSelectedClass) {
-			btns[i].classList.add("is-active");
-		} else {
-			btns[i].classList.remove("is-active");
-		}
+		btns[i].classList.toggle("is-active", btns[i].getAttribute("data-ha-class") === haSelectedClass);
+	}
+	haApplyFilters();
+}
+function haSetCat(val) {
+	haSelectedCat = String(val);
+	var btns = document.querySelectorAll(".ha-pill[data-ha-cat]");
+	for (var i = 0; i < btns.length; i++) {
+		btns[i].classList.toggle("is-active", btns[i].getAttribute("data-ha-cat") === haSelectedCat);
 	}
 	haApplyFilters();
 }
 function haApplyFilters() {
-	var catEl = document.getElementById("haCatSelect");
 	var stateEl = document.getElementById("haStateSelect");
 	var searchEl = document.getElementById("haSearchInput");
-	var catVal = catEl ? catEl.value : "all";
 	var stateVal = stateEl ? stateEl.value : "all";
 	var query = searchEl ? searchEl.value.toLowerCase().trim() : "";
-	var cards = document.querySelectorAll(".ha-card");
+	var totalCards = 0;
 	var visible = 0;
-	for (var i = 0; i < cards.length; i++) {
-		var card = cards[i];
-		var itemTier = card.getAttribute("data-tier") || "1";
-		var clsAttr = card.getAttribute("data-classes") || "";
-		var clsArr = clsAttr ? clsAttr.split(",") : [];
-		var revAttr = card.getAttribute("data-revealed-classes") || "";
-		var revArr = revAttr ? revAttr.split(",") : [];
-		var itemState = card.getAttribute("data-state") || "";
-		var itemCat = card.getAttribute("data-cat") || "";
-		var itemName = card.getAttribute("data-name") || "";
-		var okTier = (haSelectedTier === "all") || (itemTier === haSelectedTier);
-		var okClass = (haSelectedClass === "all") || (clsArr.indexOf(haSelectedClass) !== -1);
-		var okCat = (catVal === "all") || (itemCat === catVal);
-		var okName = (query === "") || (itemName.indexOf(query) !== -1);
-		var okState = true;
-		if (stateVal === "discovered") {
-			okState = (haSelectedClass === "all") ? (revArr.length > 0) : (revArr.indexOf(haSelectedClass) !== -1);
-		} else if (stateVal === "undiscovered") {
-			okState = (haSelectedClass === "all") ? (revArr.length === 0) : (okClass && revArr.indexOf(haSelectedClass) === -1);
-		} else if (stateVal !== "all") {
-			okState = (itemState === stateVal);
-		}
-		if (okTier && okClass && okCat && okState && okName) {
-			card.classList.remove("is-hidden");
-			var pBoxes = card.querySelectorAll(".ha-power-box");
-			for (var j = 0; j < pBoxes.length; j++) {
-				var pVoc = pBoxes[j].getAttribute("data-power-voc") || "";
-				if (haSelectedClass === "all" || pVoc === haSelectedClass) {
-					pBoxes[j].classList.remove("is-hidden");
-				} else {
-					pBoxes[j].classList.add("is-hidden");
-				}
+
+	var sections = document.querySelectorAll(".ha-cat-section[data-cat-section]");
+	for (var s = 0; s < sections.length; s++) {
+		var sec = sections[s];
+		var secCat = sec.getAttribute("data-cat-section") || "";
+		var okCat = (haSelectedCat === "all") || (secCat === haSelectedCat);
+		var secVisible = 0;
+		var cards = sec.querySelectorAll(".ha-card");
+		for (var i = 0; i < cards.length; i++) {
+			totalCards++;
+			var card = cards[i];
+			var itemTier = card.getAttribute("data-tier") || "1";
+			var clsAttr = card.getAttribute("data-classes") || "";
+			var clsArr = clsAttr ? clsAttr.split(",") : [];
+			var revAttr = card.getAttribute("data-revealed-classes") || "";
+			var revArr = revAttr ? revAttr.split(",") : [];
+			var itemState = card.getAttribute("data-state") || "";
+			var itemName = card.getAttribute("data-name") || "";
+			var okTier = (haSelectedTier === "all") || (itemTier === haSelectedTier);
+			var okClass = (haSelectedClass === "all") || (clsArr.indexOf(haSelectedClass) !== -1);
+			var okName = (query === "") || (itemName.indexOf(query) !== -1);
+			var okState = true;
+			if (stateVal === "discovered") {
+				okState = (haSelectedClass === "all") ? (revArr.length > 0) : (revArr.indexOf(haSelectedClass) !== -1);
+			} else if (stateVal === "undiscovered") {
+				okState = (haSelectedClass === "all") ? (revArr.length === 0) : (okClass && revArr.indexOf(haSelectedClass) === -1);
+			} else if (stateVal !== "all") {
+				okState = (itemState === stateVal);
 			}
-			visible++;
-		} else {
-			card.classList.add("is-hidden");
+			if (okCat && okTier && okClass && okState && okName) {
+				card.classList.remove("is-hidden");
+				var pBoxes = card.querySelectorAll(".ha-power-box");
+				for (var j = 0; j < pBoxes.length; j++) {
+					var pVoc = pBoxes[j].getAttribute("data-power-voc") || "";
+					pBoxes[j].classList.toggle("is-hidden", !(haSelectedClass === "all" || pVoc === haSelectedClass));
+				}
+				visible++;
+				secVisible++;
+			} else {
+				card.classList.add("is-hidden");
+			}
+		}
+		sec.classList.toggle("is-hidden", secVisible === 0);
+		var cntBadge = sec.querySelector("[data-cat-count]");
+		if (cntBadge) {
+			cntBadge.textContent = secVisible + (secVisible === 1 ? " item" : " itens") + " \u2022 Do mais fraco ao mais forte";
 		}
 	}
+
 	var cntEl = document.getElementById("haVisibleCount");
 	if (cntEl) {
-		cntEl.textContent = "Exibindo " + visible + " de " + cards.length + " itens";
+		cntEl.textContent = "Exibindo " + visible + " de " + totalCards + " itens (ordem crescente)";
 	}
 }
 </script>

@@ -16,6 +16,7 @@ SpelllistSettings = {
 
 SpellInfo = {
   ['Default'] = {
+  ['Practise Healing'] =       {id = 166, words = 'exura dis', exhaustion = 1000, premium = false, type = 'Instant', icon = 'lighthealing', mana = 5, level = 1, soul = 0, group = {[2] = 1000}, vocations = {0}, description = 'Beginner practice healing spell.'},
   ['Swift Jab'] = {id = 256, words = 'exori monk', exhaustion = 2000, premium = false, type = 'Instant', icon = 'swiftjab', mana = 25, level = 8, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Fast martial palm strike generating +1 Harmony.'},
   ['Spirit Mend'] = {id = 259, words = 'exura monk', exhaustion = 1000, premium = false, type = 'Instant', icon = 'spiritmend', mana = 45, level = 18, soul = 0, group = {[2] = 1000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Spirit healing amplified by Harmony & Serenity.'},
   ['Double Jab'] = {id = 257, words = 'exori gran monk', exhaustion = 4000, premium = false, type = 'Instant', icon = 'doublejab', mana = 45, level = 20, soul = 0, group = {[1] = 2000}, parameter = false, vocations = {20, 21, 22, 23}, description = 'Official Monk: Twin unarmed/fist strike generating +1 Harmony.'},
@@ -837,11 +838,11 @@ end
 
 function Spells.getEffectivePrimaryVocationId(player)
   local sid = tonumber(superPromoState.superId) or 0
-  if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 then
+  if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 or sid == 24 then
     return sid
   end
   local sv = tonumber(superPromoState.vocationId) or 0
-  if sv >= 1 and sv <= 23 then
+  if sv >= 1 and sv <= 24 then
     return sv
   end
   local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())
@@ -855,13 +856,20 @@ function Spells.getEffectivePrimaryVocationId(player)
   return 0
 end
 
+local ALL_VOCATIONS_WILDCARD = {0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24}
+
 function Spells.getPlayerAllowedVocations(player)
   local sid = tonumber(superPromoState.superId) or 0
+  if sid == 24 then
+    return ALL_VOCATIONS_WILDCARD
+  end
   if ((sid >= 11 and sid <= 19) or sid == 22 or sid == 23) and SUPER_ALLOWED_VOCS[sid] then
     return SUPER_ALLOWED_VOCS[sid]
   end
   local sv = tonumber(superPromoState.vocationId) or 0
-  if sv == 1 or sv == 5 then return {1, 5}
+  if sv == 24 then
+    return ALL_VOCATIONS_WILDCARD
+  elseif sv == 1 or sv == 5 then return {1, 5}
   elseif sv == 2 or sv == 6 then return {2, 6}
   elseif sv == 3 or sv == 7 then return {3, 7}
   elseif sv == 4 or sv == 8 then return {4, 8}
@@ -873,6 +881,9 @@ function Spells.getPlayerAllowedVocations(player)
 end
 
 function Spells.isSpellAllowedForPlayer(spellVocs, player)
+  if Spells.getEffectivePrimaryVocationId(player) == 24 then
+    return true
+  end
   if type(spellVocs) ~= 'table' then
     return false
   end
@@ -998,6 +1009,11 @@ if g_game then
       superPromoState = { vocationId = 0, superId = 0, name = '' }
       scheduleEvent(function()
         Spells.requestSuperPromoSync()
+      end, 350)
+      scheduleEvent(function()
+        if (tonumber(superPromoState.vocationId) or 0) <= 0 then
+          Spells.requestSuperPromoSync()
+        end
       end, 2500)
     end,
     onGameEnd = function()

@@ -71,7 +71,7 @@ SuperPromotions.config = {
 	sealActionId = 65002,
 	summonCooldownSec = 60,
 	sentinelTimeoutMs = 5 * 60 * 1000,
-	tier2RequiredLevel = 800,
+	tier2RequiredLevel = 550,
 	tier2RequiredKills = 30,
 	tier2CatalystItemId = 9941,
 	tier2CatalystActionId = 65003,
@@ -79,6 +79,14 @@ SuperPromotions.config = {
 	tier2CoreActionId = 65004,
 	tier2SummonCooldownSec = 60,
 	tier2TrialTimeoutMs = 7 * 60 * 1000,
+	tier3RequiredLevel = 700,
+	tier3RequiredKills = 40,
+	tier3CatalystItemId = 10158,
+	tier3CatalystActionId = 65005,
+	tier3CoreItemId = 10155,
+	tier3CoreActionId = 65006,
+	tier3SummonCooldownSec = 60,
+	tier3TrialTimeoutMs = 8 * 60 * 1000,
 	opcode = 54,
 	affinityHudOpcode = 55,
 	modalSelectId = 7950,
@@ -135,7 +143,18 @@ SuperPromotions.config = {
 		tier2ReturnX = 650047,
 		tier2ReturnY = 650048,
 		tier2ReturnZ = 650049,
-		tier2Cooldown = 650050
+		tier2Cooldown = 650050,
+		tier3Unlocked = 650051,
+		tier3Stage = 650052,
+		tier3Kills = 650053,
+		tier3BossKilled = 650054,
+		tier3InArena = 650055,
+		tier3ArenaSlot = 650056,
+		tier3TrialFailed = 650057,
+		tier3ReturnX = 650058,
+		tier3ReturnY = 650059,
+		tier3ReturnZ = 650060,
+		tier3Cooldown = 650061
 	}
 }
 
@@ -452,12 +471,69 @@ SuperPromotions.TRIAL_MONSTERS = {
 SuperPromotions.activeSentinels = SuperPromotions.activeSentinels or {}
 SuperPromotions.AFFINITY_ITEMS = SuperPromotions.AFFINITY_ITEMS or {}
 
+local THE_OTHERS_VOC_ID = 24
+local THE_OTHERS_CLASS_INFO = {
+	id = 24,
+	parentVocId = 5,
+	lineage = "The Others",
+	name = "The Others",
+	desc = "The Others"
+}
+local THE_OTHERS_ORDER = { 11, 12, 19, 13, 14, 15, 16, 17, 18, 22, 23 }
+
+local function isStaffTheOthers(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	if player:getVocation():getId() ~= THE_OTHERS_VOC_ID then
+		return false
+	end
+	local grp = player:getGroup()
+	return grp ~= nil and grp:getAccess() and grp:getId() >= 4
+end
+
+local function isActualSuperClass(player)
+	if not player then
+		return false
+	end
+	return SuperPromotions.CLASSES[player:getVocation():getId()] ~= nil
+end
+
+local function getEffectiveClassInfo(player, vocId)
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(player) then
+		return THE_OTHERS_CLASS_INFO
+	end
+	return SuperPromotions.CLASSES[vocId]
+end
+
+local function getPlayerAffinitiesForItem(vocId, entry, player)
+	if not entry then
+		return {}
+	end
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(player) then
+		local out = {}
+		for i = 1, #THE_OTHERS_ORDER do
+			local subVoc = THE_OTHERS_ORDER[i]
+			local aff = entry[subVoc]
+			if aff then
+				out[#out + 1] = { vocId = subVoc, aff = aff }
+			end
+		end
+		return out
+	end
+	local aff = entry[vocId]
+	if aff then
+		return { { vocId = vocId, aff = aff } }
+	end
+	return {}
+end
+
 function SuperPromotions.isSuperPromoted(player)
 	if not player then
 		return false
 	end
 	local vocId = player:getVocation():getId()
-	return SuperPromotions.CLASSES[vocId] ~= nil
+	return SuperPromotions.CLASSES[vocId] ~= nil or isStaffTheOthers(player)
 end
 
 function SuperPromotions.getClassInfo(vocId)
@@ -466,7 +542,9 @@ end
 
 function SuperPromotions.getItemTier(canonicalId, entry)
 	local e = entry or (canonicalId and SuperPromotions.AFFINITY_ITEMS[canonicalId]) or nil
-	if e and e.tier == 2 then
+	if e and e.tier == 3 then
+		return 3
+	elseif e and e.tier == 2 then
 		return 2
 	end
 	return 1
@@ -476,10 +554,13 @@ function SuperPromotions.hasTier2Unlocked(player)
 	if not player or not player:isPlayer() then
 		return false
 	end
+	if isStaffTheOthers(player) then
+		return true
+	end
 	if not SuperPromotions.isSuperPromoted(player) then
 		return false
 	end
-	if player:getLevel() < (SuperPromotions.config.tier2RequiredLevel or 800) then
+	if player:getLevel() < (SuperPromotions.config.tier2RequiredLevel or 550) then
 		return false
 	end
 	return player:getStorageValue(SuperPromotions.config.storages.tier2Unlocked) == 1
@@ -489,7 +570,7 @@ function SuperPromotions.getTier2Status(player)
 	local cfg = SuperPromotions.config
 	local st = cfg.storages
 	if not player or not player:isPlayer() then
-		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier2RequiredKills, reqLevel = cfg.tier2RequiredLevel, bossKilled = false, levelOk = false }
+		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier2RequiredKills or 30, reqLevel = cfg.tier2RequiredLevel or 550, bossKilled = false, levelOk = false }
 	end
 	local lvl = player:getLevel()
 	local stage = math.max(0, player:getStorageValue(st.tier2Stage))
@@ -501,9 +582,47 @@ function SuperPromotions.getTier2Status(player)
 		stage = stage,
 		kills = kills,
 		reqKills = cfg.tier2RequiredKills or 30,
-		reqLevel = cfg.tier2RequiredLevel or 800,
+		reqLevel = cfg.tier2RequiredLevel or 550,
 		bossKilled = bossKilled,
-		levelOk = lvl >= (cfg.tier2RequiredLevel or 800)
+		levelOk = lvl >= (cfg.tier2RequiredLevel or 550)
+	}
+end
+
+function SuperPromotions.hasTier3Unlocked(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	if isStaffTheOthers(player) then
+		return true
+	end
+	if not SuperPromotions.hasTier2Unlocked(player) then
+		return false
+	end
+	if player:getLevel() < (SuperPromotions.config.tier3RequiredLevel or 700) then
+		return false
+	end
+	return player:getStorageValue(SuperPromotions.config.storages.tier3Unlocked) == 1
+end
+
+function SuperPromotions.getTier3Status(player)
+	local cfg = SuperPromotions.config
+	local st = cfg.storages
+	if not player or not player:isPlayer() then
+		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier3RequiredKills or 40, reqLevel = cfg.tier3RequiredLevel or 700, bossKilled = false, levelOk = false }
+	end
+	local lvl = player:getLevel()
+	local stage = math.max(0, player:getStorageValue(st.tier3Stage))
+	local kills = math.max(0, player:getStorageValue(st.tier3Kills))
+	local bossKilled = player:getStorageValue(st.tier3BossKilled) == 1
+	local unlocked = SuperPromotions.hasTier3Unlocked(player)
+	return {
+		unlocked = unlocked,
+		stage = stage,
+		kills = kills,
+		reqKills = cfg.tier3RequiredKills or 40,
+		reqLevel = cfg.tier3RequiredLevel or 700,
+		bossKilled = bossKilled,
+		levelOk = lvl >= (cfg.tier3RequiredLevel or 700)
 	}
 end
 
@@ -539,7 +658,12 @@ local function isDirectSoulboundItem(item)
 		return false
 	end
 	local aid = item:getActionId()
-	return aid == SuperPromotions.config.crystalActionId or aid == SuperPromotions.config.sealActionId or aid == SuperPromotions.config.tier2CatalystActionId or aid == SuperPromotions.config.tier2CoreActionId
+	return aid == SuperPromotions.config.crystalActionId
+		or aid == SuperPromotions.config.sealActionId
+		or aid == SuperPromotions.config.tier2CatalystActionId
+		or aid == SuperPromotions.config.tier2CoreActionId
+		or aid == SuperPromotions.config.tier3CatalystActionId
+		or aid == SuperPromotions.config.tier3CoreActionId
 end
 
 local function collectSoulboundItems(item, outList)
@@ -605,6 +729,10 @@ local function canStampLegacyQuestItem(player, item)
 		return player:getStorageValue(st.tier2Stage) == 2 and player:getStorageValue(st.tier2BossKilled) ~= 1 and player:getStorageValue(st.tier2Unlocked) ~= 1 and SuperPromotions.isSuperPromoted(player)
 	elseif aid == SuperPromotions.config.tier2CoreActionId then
 		return (player:getStorageValue(st.tier2Stage) == 3 or player:getStorageValue(st.tier2BossKilled) == 1) and player:getStorageValue(st.tier2Unlocked) ~= 1 and SuperPromotions.isSuperPromoted(player)
+	elseif aid == SuperPromotions.config.tier3CatalystActionId then
+		return player:getStorageValue(st.tier3Stage) == 2 and player:getStorageValue(st.tier3BossKilled) ~= 1 and player:getStorageValue(st.tier3Unlocked) ~= 1 and SuperPromotions.hasTier2Unlocked(player)
+	elseif aid == SuperPromotions.config.tier3CoreActionId then
+		return (player:getStorageValue(st.tier3Stage) == 3 or player:getStorageValue(st.tier3BossKilled) == 1) and player:getStorageValue(st.tier3Unlocked) ~= 1 and SuperPromotions.hasTier2Unlocked(player)
 	end
 	return false
 end
@@ -695,6 +823,10 @@ local function isQuestItemValidForState(player, item)
 		return SuperPromotions.isSuperPromoted(player) and player:getStorageValue(st.tier2Unlocked) ~= 1 and player:getStorageValue(st.tier2BossKilled) ~= 1
 	elseif aid == SuperPromotions.config.tier2CoreActionId then
 		return SuperPromotions.isSuperPromoted(player) and player:getStorageValue(st.tier2Unlocked) ~= 1
+	elseif aid == SuperPromotions.config.tier3CatalystActionId then
+		return SuperPromotions.hasTier2Unlocked(player) and player:getStorageValue(st.tier3Unlocked) ~= 1 and player:getStorageValue(st.tier3BossKilled) ~= 1
+	elseif aid == SuperPromotions.config.tier3CoreActionId then
+		return SuperPromotions.hasTier2Unlocked(player) and player:getStorageValue(st.tier3Unlocked) ~= 1
 	end
 	return false
 end
@@ -1225,6 +1357,10 @@ function SuperPromotions.onUseCrystal(player, item)
 	end
 
 	local vocId = player:getVocation():getId()
+	if vocId == THE_OTHERS_VOC_ID then
+		player:sendCancelMessage("Sua classe secreta não participa da Prova da Ascensão.")
+		return true
+	end
 	local trial = SuperPromotions.CLASS_TRIALS[vocId]
 	if not trial then
 		player:sendCancelMessage("É necessário possuir uma promoção tradicional (Master Sorcerer, Elder Druid, Royal Paladin ou Elite Knight).")
@@ -1360,6 +1496,9 @@ function SuperPromotions.onKill(player, target)
 		end
 	end
 	if SuperPromotions.onTier2Kill and SuperPromotions.onTier2Kill(player, target) then
+		return
+	end
+	if SuperPromotions.onTier3Kill and SuperPromotions.onTier3Kill(player, target) then
 		return
 	end
 	if SuperPromotions.handleAffinityKill then
@@ -1716,7 +1855,7 @@ function SuperPromotions.syncClientVocation(player)
 	end
 	local voc = player:getVocation()
 	local vocId = voc and voc:getId() or 0
-	local classInfo = SuperPromotions.CLASSES[vocId]
+	local classInfo = getEffectiveClassInfo(player, vocId)
 	local payload = string.format(
 		'{"action":"sync","vocationId":%d,"superId":%d,"name":"%s"}',
 		vocId,
@@ -1979,9 +2118,9 @@ function SuperPromotions.onLogin(player)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você foi derrotado na arena e retornou ao templo. Fale com Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
 	end
 
-	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo)
+	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo; exceto The Others)
 	local curStage = player:getStorageValue(st.stage)
-	if SuperPromotions.isSuperPromoted(player) then
+	if isActualSuperClass(player) then
 		if curStage < 3 then
 			player:setStorageValue(st.stage, 3)
 			curStage = 3
@@ -2001,20 +2140,23 @@ function SuperPromotions.onLogin(player)
 	end
 
 	if player.addAchievement then
-		if killed or curStage >= 2 or SuperPromotions.isSuperPromoted(player) then
+		if killed or curStage >= 2 or isActualSuperClass(player) then
 			player:addAchievement("Ascension Challenger")
 		end
-		if SuperPromotions.isSuperPromoted(player) or curStage >= 3 then
+		if isActualSuperClass(player) or curStage >= 3 then
 			player:addAchievement("Ascended Sovereign")
 		end
 	end
 
-	if SuperPromotions.isSuperPromoted(player) then
+	if isActualSuperClass(player) then
 		SuperPromotions.ensureAccountDiscoveriesLoaded(player:getAccountId())
 		SuperPromotions.grantSuperOutfit(player, player:getVocation():getId(), false)
 	end
 	if SuperPromotions.onTier2Login then
 		SuperPromotions.onTier2Login(player)
+	end
+	if SuperPromotions.onTier3Login then
+		SuperPromotions.onTier3Login(player)
 	end
 	if SuperPromotions.sanitizePlayerQuestItems then
 		SuperPromotions.sanitizePlayerQuestItems(player)
@@ -2117,6 +2259,9 @@ function SuperPromotions.onGlobalTick()
 	end
 	if SuperPromotions.onTier2Tick then
 		SuperPromotions.onTier2Tick()
+	end
+	if SuperPromotions.onTier3Tick then
+		SuperPromotions.onTier3Tick()
 	end
 	if SuperPromotions.onAffinityTick then
 		SuperPromotions.onAffinityTick()
@@ -6486,7 +6631,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	-- ============================================================================
-	-- TIER 2: DESPERTAR PRIMORDIAL (EQUIPAMENTOS LEVEL 300+ | QUEST LV 800+)
+	-- TIER 2 (LV 300-400 | QUEST LV 550+) & TIER 3 (LV 401+ | QUEST LV 700+)
 	-- ============================================================================
 
 	-- === TIER 2: LEVEL 300 (FALCON, ELDRITCH & NAGA) ===
@@ -7377,9 +7522,9 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
-	-- === TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE) ===
+	-- === TIER 3: LEVEL 500-600 (SANGUINE & GRAND SANGUINE) ===
 	[39157] = { -- Sanguine Legs
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Grevas Sanguíneas Carmesins",
 			desc = "[Passivo] +2 Melee, +4% Execução (<=40% HP), +160 HP Máx.",
@@ -7392,7 +7537,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39162] = { -- Sanguine Greaves
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Grevas Sanguíneas Seráficas",
 			desc = "[Passivo] +2 Distance, +4% Dano Holy, +3% Esquiva",
@@ -7405,7 +7550,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39165] = { -- Sanguine Boots
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Botas Sanguíneas Solares",
 			desc = "[Passivo] +1 ML, +12 Velocidade, +4% Dano Fogo",
@@ -7423,7 +7568,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39168] = { -- Sanguine Galoshes
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Galochas Sanguíneas de Gaia",
 			desc = "[Passivo] +1 ML, +12 Velocidade, +5% Cura Recebida/Lançada",
@@ -7436,7 +7581,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39145] = { -- Sanguine Blade
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Lâmina Sanguínea Ardente",
 			desc = "[Passivo] +2 Sword, +5% Dano vs DoT | [Ao acertar Fogo/Físico: 16% chance] Queimadura de 105/s por 3s (50% PvP; Recarga: 2s)",
@@ -7452,7 +7597,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39146] = { -- Grand Sanguine Blade
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Lâmina Grã-Sanguínea Rubra",
 			desc = "[Passivo] +2 Sword, +6% Dano vs DoT, +4% Execução (<=40% HP) | [Ao acertar com HP <=70%: 18% chance] Dreno de 3% HP Máx. (Recarga: 3.5s)",
@@ -7471,7 +7616,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39147] = { -- Sanguine Cudgel
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Clava Sanguínea Maldita",
 			desc = "[Passivo] +2 Club, +4% Dano Death, +4% Execução (<=40% HP) | [Alvo sob Sangramento] +20% do golpe + 65 em Death (máx. 440; 50% PvP; Recarga: 2.4s)",
@@ -7490,7 +7635,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39148] = { -- Grand Sanguine Cudgel
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Clava Grã-Sanguínea Sombria",
 			desc = "[Passivo] +2 Club, +5% Dano Death, +5% Dano HP <=50% | [Ao acertar: 20% chance] Eco após 160ms de 34% do golpe em Death (máx. 450; 50% PvP; Recarga: 2.6s)",
@@ -7509,7 +7654,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39149] = { -- Sanguine Hatchet
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado Sanguíneo das Chamas",
 			desc = "[Passivo] +2 Axe, +5% Dano vs DoT | [Ao acertar: 16% chance] Sangramento de 105/s por 3s (50% PvP; Recarga: 2s)",
@@ -7525,7 +7670,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39150] = { -- Grand Sanguine Hatchet
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado Grã-Sanguíneo da Pira",
 			desc = "[Passivo] +2 Axe, +6% Dano Curta Distância (<=1 SQM), +4% Execução (<=40% HP) | [Ao acertar: 18% chance] Corte em área 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.5s)",
@@ -7544,7 +7689,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39151] = { -- Sanguine Razor
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Espada Sanguínea Voltaica",
 			desc = "[Passivo] +2 Sword, +5% Dano Energia, +4% Dano Crítico | [Ao acertar: 18% chance] Descarga Energy em até 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.6s)",
@@ -7563,7 +7708,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39152] = { -- Grand Sanguine Razor
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Espada Grã-Sanguínea Tempestuosa",
 			desc = "[Passivo] +2 Sword, +5% Dano Energia, +5% Pen. Armadura | [Ao acertar: 20% chance] Eco após 160ms de 35% do golpe em Energia (máx. 450; 50% PvP; Recarga: 2.6s)",
@@ -7582,7 +7727,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39153] = { -- Sanguine Bludgeon
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Martelo Sanguíneo Telúrico",
 			desc = "[Passivo] +2 Club, +5% Pen. Armadura, +4% Execução (<=40% HP) | [Ao acertar: 18% chance] Impacto Físico em até 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.6s)",
@@ -7601,7 +7746,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39154] = { -- Grand Sanguine Bludgeon
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Martelo Grã-Sanguíneo Sísmico",
 			desc = "[Passivo] +2 Club, +6% Dano Físico, +5% Dano HP <=50% | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Físico 3x3 (125 + 1.4x Melee; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
@@ -7620,7 +7765,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39155] = { -- Sanguine Battleaxe
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado de Guerra Sanguíneo",
 			desc = "[Passivo] +2 Axe, +5% Dano Death, +4% Dano HP <=50% | [Ao acertar: 18% chance] Eco após 160ms de 34% do golpe em Death (máx. 440; 50% PvP; Recarga: 2.6s)",
@@ -7639,7 +7784,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39156] = { -- Grand Sanguine Battleaxe
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado Grã-Sanguíneo Carniceiro",
 			desc = "[Passivo] +2 Axe, +5% Dano Death, +5% Execução (<=40% HP) | [Alvo sob Sangramento] +22% do golpe + 70 em Death (máx. 460; 50% PvP; Recarga: 2.4s)",
@@ -7658,7 +7803,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39158] = { -- Sanguine Bow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Arco Sanguíneo Seráfico",
 			desc = "[Passivo] +2 Distance, +5% Dano Holy, +4% Dano Sniper (>=4 SQMs) | [Alvo com Selo Seráfico] +22% do golpe + 65 em Holy (máx. 450; 50% PvP; Recarga: 2.4s)",
@@ -7677,7 +7822,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39159] = { -- Grand Sanguine Bow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Arco Grã-Sanguíneo Celestial",
 			desc = "[Passivo] +2 Distance, +5% Dano Holy, +4% Proc Sagrado | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (125 + 1.5x Distance; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
@@ -7696,7 +7841,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39160] = { -- Sanguine Crossbow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Besta Sanguínea Perfurante",
 			desc = "[Passivo] +2 Distance, +5% Pen. Armadura, +4% Dano Holy | [Ao acertar: 18% chance] Eco após 160ms de 35% do golpe em Holy (máx. 450; 50% PvP; Recarga: 2.6s)",
@@ -7715,7 +7860,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39161] = { -- Grand Sanguine Crossbow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Besta Grã-Sanguínea Radiante",
 			desc = "[Passivo] +2 Distance, +6% Pen. Armadura, +5% Dano Sniper (>=4 SQMs) | [Ao acertar: 20% chance] Ricochete Holy em até 2 monstros (45% do golpe, máx. 430; Recarga: 2.6s)",
@@ -7734,7 +7879,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39163] = { -- Sanguine Coil
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Espiral Sanguínea Solar",
 			desc = "[Passivo] +2 ML, +5% Dano Fogo, +4% Dano vs DoT | [Alvo com Escaldar] +22% do golpe + 65 em Fogo (máx. 440; 50% PvP; Recarga: 2.4s)",
@@ -7761,7 +7906,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39164] = { -- Grand Sanguine Coil
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Espiral Grã-Sanguínea Supernova",
 			desc = "[Passivo] +2 ML, +6% Dano Fogo, +5% Dano vs DoT | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fire 3x3 (125 + 1.5x ML; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
@@ -7788,7 +7933,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39166] = { -- Sanguine Rod
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Cajado Sanguíneo Silvestre",
 			desc = "[Passivo] +2 ML, +5% Dano Terra, +5% Cura Recebida/Lançada | [Alvo com Esporos] +22% do golpe + 65 em Terra (máx. 440; 50% PvP; Recarga: 2.4s)",
@@ -7807,7 +7952,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39167] = { -- Grand Sanguine Rod
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Cajado Grã-Sanguíneo de Gaia",
 			desc = "[Passivo] +2 ML, +5% Dano Terra, +6% Cura Recebida/Lançada | [Ao curar] +1 carga (máx. 3, 6.5s); na 3ª pulso aliado 3x3 (135 + 1.5x ML; 70% solo; Recarga: 5s)",
@@ -7825,7 +7970,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	-- === EXPANSÃO: MONGE & NOVOS SETS (TIER 1 & TIER 2) ===
+	-- === EXPANSÃO: MONGE & NOVOS SETS (TIER 1, TIER 2 & TIER 3) ===
 	[40050] = { -- amber bludgeon (Lv 330)
 		tier = 2,
 		[17] = {
@@ -7865,7 +8010,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40052] = { -- crypt breaker (Lv 450)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "crypt breaker Carmesim",
 			desc = "[Passivo] +2 Club, +4% Dano Death, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (120 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8146,7 +8291,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40074] = { -- Crypt Spine (Lv 450)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Crypt Spine Seráfica",
 			desc = "[Passivo] +2 Distance, +4% Dano Holy, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (120 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -8259,7 +8404,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40081] = { -- Moonsilver Bow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Moonsilver Bow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8278,7 +8423,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40082] = { -- Moonsilver Crossbow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Moonsilver Crossbow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +4% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (155 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -8373,7 +8518,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40089] = { -- Stellar Moonsilver Bow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Stellar Moonsilver Bow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8392,7 +8537,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40090] = { -- Stellar Moonsilver Crossbow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Stellar Moonsilver Crossbow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (155 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -8449,7 +8594,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40096] = { -- Crypt Slicer (Lv 450)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Crypt Slicer Carmesim",
 			desc = "[Passivo] +2 Sword, +4% Dano Death, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (120 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8544,7 +8689,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40105] = { -- Moonsilver Claymore (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Claymore Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8563,7 +8708,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40106] = { -- Moonsilver Epee (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Epee Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +4% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8658,7 +8803,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40112] = { -- Stellar Moonsilver Claymore (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Claymore Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8677,7 +8822,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40113] = { -- Stellar Moonsilver Epee (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Epee Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8752,7 +8897,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40117] = { -- Crypt Splitter (Lv 450)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Crypt Splitter Carmesim",
 			desc = "[Passivo] +2 Axe, +4% Dano Death, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
@@ -8847,7 +8992,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40123] = { -- Moonsilver Axe (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Axe Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8866,7 +9011,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40124] = { -- Moonsilver Chopper (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Chopper Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +4% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8979,7 +9124,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40130] = { -- Stellar Moonsilver Axe (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Axe Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8998,7 +9143,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40131] = { -- Stellar Moonsilver Chopper (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Chopper Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -9054,7 +9199,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40134] = { -- Crypt Jaw (Lv 450)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Crypt Jaw Silvestre",
 			desc = "[Passivo] +2 ML, +6% Eficácia Cura, +3% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -9129,7 +9274,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40138] = { -- Moonsilver Sceptre (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Moonsilver Sceptre Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (135 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -9186,7 +9331,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40141] = { -- Stellar Moonsilver Sceptre (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Stellar Moonsilver Sceptre Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (135 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -9232,7 +9377,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40143] = { -- Crypt Bile (Lv 450)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Crypt Bile Solar",
 			desc = "[Passivo] +2 ML, +4% Dano Fogo, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
@@ -9339,7 +9484,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40147] = { -- Moonsilver Channeler (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Moonsilver Channeler Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -9420,7 +9565,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40151] = { -- Stellar Moonsilver Channeler (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Stellar Moonsilver Channeler Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -9973,7 +10118,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40206] = { -- Corrupted Moonsilver Footwraps (Lv 700)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Corrupted Moonsilver Footwraps da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -9992,7 +10137,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40207] = { -- Corrupted Moonsilver Sabatons (Lv 700)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Corrupted Moonsilver Sabatons Carmesim",
 			desc = "[Passivo] +3 Melee, +5% Dano Death, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10011,7 +10156,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40208] = { -- Corrupted Moonsilver Scorchsteps (Lv 700)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Corrupted Moonsilver Scorchsteps Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (145 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -10305,7 +10450,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40231] = { -- Corrupted Moonsilver Ashstrider (Lv 700)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Corrupted Moonsilver Ashstrider Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (125 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -10324,7 +10469,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40232] = { -- Corrupted Moonsilver Flamestrider (Lv 700)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Corrupted Moonsilver Flamestrider Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fogo 3x3 (145 + 1.4x ML; 50% PvP; Recarga: 4.5s)",
@@ -10507,7 +10652,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40247] = { -- Sanguine Trousers (Lv 500)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Sanguine Trousers da Tormenta",
 			desc = "[Passivo] +2 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (135 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -10755,7 +10900,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40275] = { -- Moonsilver Battle Visor (Lv 800)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Battle Visor Carmesim",
 			desc = "[Passivo] +3 Melee, +5% Dano Death, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10774,7 +10919,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40276] = { -- Moonsilver Nimbus Hat (Lv 800)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Moonsilver Nimbus Hat Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fogo 3x3 (145 + 1.4x ML; 50% PvP; Recarga: 4.5s)",
@@ -10801,7 +10946,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40277] = { -- Moonsilver Spirit Mask (Lv 800)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Moonsilver Spirit Mask Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (125 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -10820,7 +10965,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40278] = { -- Moonsilver Strike Helm (Lv 800)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Moonsilver Strike Helm da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10839,7 +10984,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40279] = { -- Moonsilver Trail Hood (Lv 800)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Moonsilver Trail Hood Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -11018,7 +11163,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40330] = { -- Crypt Strike (Lv 450)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Crypt Strike da Tormenta",
 			desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
@@ -11129,7 +11274,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40337] = { -- Grand Sanguine Claws (Lv 600)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Grand Sanguine Claws da Tormenta",
 			desc = "[Passivo] +2 Fist, +5% Dano Energia, +5% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (135 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -11185,7 +11330,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40342] = { -- Moonsilver Katar (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Moonsilver Katar da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -11332,7 +11477,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40351] = { -- Sanguine Claws (Lv 600)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Sanguine Claws da Tormenta",
 			desc = "[Passivo] +2 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (135 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -11389,7 +11534,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40355] = { -- Stellar Moonsilver Katar (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Stellar Moonsilver Katar da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (155 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -11704,9 +11849,12 @@ SuperPromotions.AFFINITY_ALIASES = {
 
 -- Divisao oficial em 2 Tiers:
 -- Tier 1 (Despertar Inicial): equipamentos abaixo de Level 300 (automatico na Super Classe).
--- Tier 2 (Despertar Primordial): equipamentos Level 300+ (requer Super Classe + Level 800+ + Quest Tier 2).
+-- Tier 2 (Despertar Primordial): equipamentos Level 300 a 400 (requer Super Classe + Level 550+ + Quest Tier 2).
+-- Tier 3 (Despertar Astral): equipamentos acima do Level 400 (requer Super Classe + Tier 2 + Level 700+ + Quest Tier 3).
 SuperPromotions.AFFINITY_TIER1_MAX_ITEM_LEVEL = 299
 SuperPromotions.AFFINITY_TIER2_MIN_ITEM_LEVEL = 300
+SuperPromotions.AFFINITY_TIER2_MAX_ITEM_LEVEL = 400
+SuperPromotions.AFFINITY_TIER3_MIN_ITEM_LEVEL = 401
 
 for aliasId, baseId in pairs(SuperPromotions.AFFINITY_ALIASES) do
 	if SuperPromotions.AFFINITY_ITEMS[baseId] then
@@ -11851,7 +11999,7 @@ local function preserveAwakenedItemWear(player, st, phase)
 		return
 	end
 	local vocId = player:getVocation():getId()
-	if not SuperPromotions.CLASSES[vocId] then
+	if not getEffectiveClassInfo(player, vocId) then
 		return
 	end
 	local snaps = st.wearSnapshots
@@ -11865,7 +12013,11 @@ local function preserveAwakenedItemWear(player, st, phase)
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
 			local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-			local awakened = entry and entry[vocId] ~= nil and (itemTier ~= 2 or SuperPromotions.hasTier2Unlocked(player))
+			local affList = getPlayerAffinitiesForItem(vocId, entry, player)
+			local tierOk = (itemTier == 1)
+				or (itemTier == 2 and SuperPromotions.hasTier2Unlocked(player))
+				or (itemTier == 3 and SuperPromotions.hasTier3Unlocked(player))
+			local awakened = (#affList > 0) and tierOk
 			if not spec or spec.hintOnly or not awakened then
 				snaps[slot] = nil
 			else
@@ -12805,7 +12957,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 	end
 	local pid = player:getId()
 	local vocId = player:getVocation():getId()
-	local classInfo = SuperPromotions.CLASSES[vocId]
+	local classInfo = getEffectiveClassInfo(player, vocId)
 	local stats = SuperPromotions.playerStats[pid]
 	if not classInfo or not stats then
 		return false
@@ -12813,6 +12965,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 	local st = getCombatState(pid)
 	local nowMs = os.mtime()
 	local t2Status = SuperPromotions.getTier2Status(player)
+	local t3Status = SuperPromotions.getTier3Status(player)
 
 	local outStats = {}
 	for i = 1, #HUD_STAT_KEYS do
@@ -12913,6 +13066,14 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 		tier2ReqKills = t2Status.reqKills,
 		tier2ReqLevel = t2Status.reqLevel,
 		tier2BossKilled = t2Status.bossKilled,
+		tier2LevelOk = t2Status.levelOk,
+		tier3Unlocked = t3Status.unlocked,
+		tier3Stage = t3Status.stage,
+		tier3Kills = t3Status.kills,
+		tier3ReqKills = t3Status.reqKills,
+		tier3ReqLevel = t3Status.reqLevel,
+		tier3BossKilled = t3Status.bossKilled,
+		tier3LevelOk = t3Status.levelOk,
 		items = stats.hudItems or {},
 		stats = outStats,
 		buffs = activeBuffs
@@ -12940,7 +13101,7 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 	local pid = player:getId()
 	local vocId = player:getVocation():getId()
 
-	if not SuperPromotions.CLASSES[vocId] then
+	if not getEffectiveClassInfo(player, vocId) then
 		if SuperPromotions.activeSignatures[pid] then
 			clearAffinityConditions(player)
 			clearTemporaryAffinityConditions(player)
@@ -12952,13 +13113,19 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 	end
 
 	local t2Status = SuperPromotions.getTier2Status(player)
+	local t3Status = SuperPromotions.getTier3Status(player)
 	local tier2Active = t2Status.unlocked
+	local tier3Active = t3Status.unlocked
 	local sigParts = {
 		tostring(vocId),
 		tier2Active and "1" or "0",
 		tostring(t2Status.stage),
 		tostring(t2Status.kills),
-		t2Status.levelOk and "1" or "0"
+		t2Status.levelOk and "1" or "0",
+		tier3Active and "1" or "0",
+		tostring(t3Status.stage),
+		tostring(t3Status.kills),
+		t3Status.levelOk and "1" or "0"
 	}
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
@@ -13008,32 +13175,52 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 			local iid = item:getId()
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
-			local aff = entry and entry[vocId]
-			if aff and not seenCanonical[canonicalId] then
+			local affList = getPlayerAffinitiesForItem(vocId, entry, player)
+			if #affList > 0 and not seenCanonical[canonicalId] then
 				seenCanonical[canonicalId] = true
 				local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-				local isLocked = (itemTier == 2 and not tier2Active)
+				local isLocked = (itemTier == 2 and not tier2Active) or (itemTier == 3 and not tier3Active)
 				local itType = ItemType(iid)
 				local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or iid
 				local itemName = item:getName()
+				local powerLabels = {}
+				for _, pairAff in ipairs(affList) do
+					if pairAff.aff and pairAff.aff.power and not isInArray(powerLabels, pairAff.aff.power) then
+						powerLabels[#powerLabels + 1] = pairAff.aff.power
+					end
+				end
+				local powerTitle = (#powerLabels > 0) and table.concat(powerLabels, " + ") or ""
+				local lockedText = powerTitle
+				if isLocked then
+					if itemTier == 3 then
+						lockedText = tier2Active
+							and string.format("Adormecido (Despertar Astral: Nv. %d+)", SuperPromotions.config.tier3RequiredLevel or 700)
+							or string.format("Adormecido (Requer Tier 2 + Despertar Astral Nv. %d+)", SuperPromotions.config.tier3RequiredLevel or 700)
+					else
+						lockedText = string.format("Adormecido (Despertar Primordial: Nv. %d+)", SuperPromotions.config.tier2RequiredLevel or 550)
+					end
+				end
 				acc.hudItems[#acc.hudItems + 1] = {
 					id = iid,
 					cid = cid,
 					name = itemName,
-					power = isLocked and "Adormecido (Despertar Primordial: Nv. 800+)" or (aff.power or ""),
+					power = lockedText,
 					tier = itemTier,
 					locked = isLocked
 				}
 				if not isLocked then
-					accumulateEquipStats(acc, aff.stats)
-					local mechList = aff.mechanics
-					if mechList then
-						for i = 1, #mechList do
-							local m = mechList[i]
-							acc.mechanics[#acc.mechanics + 1] = m
-							acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = itemTier }
-							if m.kind == "charge" and m.id then
-								acc.hasChargeId[m.id] = true
+					for _, pairAff in ipairs(affList) do
+						local aff = pairAff.aff
+						accumulateEquipStats(acc, aff.stats)
+						local mechList = aff.mechanics
+						if mechList then
+							for i = 1, #mechList do
+								local m = mechList[i]
+								acc.mechanics[#acc.mechanics + 1] = m
+								acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = itemTier }
+								if m.kind == "charge" and m.id then
+									acc.hasChargeId[m.id] = true
+								end
 							end
 						end
 					end
@@ -13139,7 +13326,7 @@ end
 
 function SuperPromotions.syncAllOnline()
 	for _, p in ipairs(Game.getPlayers()) do
-		if p and SuperPromotions.CLASSES[p:getVocation():getId()] then
+		if p and SuperPromotions.isSuperPromoted(p) then
 			SuperPromotions.syncAffinity(p)
 		end
 	end
@@ -13205,6 +13392,9 @@ function SuperPromotions.onDeath(player)
 	if SuperPromotions.onTier2Death then
 		SuperPromotions.onTier2Death(player)
 	end
+	if SuperPromotions.onTier3Death then
+		SuperPromotions.onTier3Death(player)
+	end
 	clearTemporaryAffinityConditions(player)
 	SuperPromotions.sendAffinityHudClear(player)
 end
@@ -13218,6 +13408,9 @@ function SuperPromotions.onLogout(player)
 	end
 	if SuperPromotions.onTier2Logout then
 		SuperPromotions.onTier2Logout(player)
+	end
+	if SuperPromotions.onTier3Logout then
+		SuperPromotions.onTier3Logout(player)
 	end
 	local st = SuperPromotions.config.storages
 	local inside = player:getStorageValue(st.inArena) == 1 or isPositionInArenaRegion(player:getPosition())
@@ -14675,7 +14868,10 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	end
 
 	local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-	local tierLabel = (itemTier == 2) and "Despertar Primordial" or "Despertar Inicial"
+	local tierLabel = (itemTier == 3) and "Despertar Astral"
+		or ((itemTier == 2) and "Despertar Primordial" or "Despertar Inicial")
+	local t2ReqLvl = SuperPromotions.config.tier2RequiredLevel or 550
+	local t3ReqLvl = SuperPromotions.config.tier3RequiredLevel or 700
 
 	local compatNames = {}
 	local displayOrder = { 11, 12, 19, 13, 14, 15, 16, 17, 18, 22, 23 }
@@ -14688,14 +14884,22 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	local compatStr = formatAffinityClassList(compatNames)
 
 	if not SuperPromotions.isSuperPromoted(viewer) then
-		if itemTier == 2 then
+		if itemTier == 3 then
 			if compatStr ~= "" then
 				return string.format(
-					"\n[Potencial Adormecido (%s)]: Esta relíquia 300+ guarda uma essência primordial compatível com %s. Requer Super Classe, Nível 800+ e a jornada do Despertar Primordial.",
-					tierLabel, compatStr
+					"\n[Potencial Adormecido (%s)]: Esta relíquia suprema 401+ guarda uma essência astral compatível com %s. Requer Super Classe, Despertar Primordial (Tier 2), Nível %d+ e a jornada do Despertar Astral.",
+					tierLabel, compatStr, t3ReqLvl
 				)
 			end
-			return "\n[Potencial Adormecido (Despertar Primordial)]: Requer Super Classe, Nível 800+ e concluir o Despertar Primordial."
+			return string.format("\n[Potencial Adormecido (Despertar Astral)]: Requer Super Classe, Despertar Primordial (Tier 2), Nível %d+ e concluir o Despertar Astral.", t3ReqLvl)
+		elseif itemTier == 2 then
+			if compatStr ~= "" then
+				return string.format(
+					"\n[Potencial Adormecido (%s)]: Esta relíquia (Lv. 300-400) guarda uma essência primordial compatível com %s. Requer Super Classe, Nível %d+ e a jornada do Despertar Primordial.",
+					tierLabel, compatStr, t2ReqLvl
+				)
+			end
+			return string.format("\n[Potencial Adormecido (Despertar Primordial)]: Requer Super Classe, Nível %d+ e concluir o Despertar Primordial.", t2ReqLvl)
 		end
 		if compatStr ~= "" then
 			return string.format(
@@ -14707,13 +14911,35 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 	end
 
 	local vocId = viewer:getVocation():getId()
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(viewer) then
+		local affList = getPlayerAffinitiesForItem(vocId, entry, viewer)
+		if #affList > 0 then
+			local parts = {}
+			for _, pairAff in ipairs(affList) do
+				local srcCls = SuperPromotions.CLASSES[pairAff.vocId]
+				parts[#parts + 1] = string.format("[%s] %s: %s", srcCls and srcCls.name or ("Vocação " .. pairAff.vocId), pairAff.aff.power or "", pairAff.aff.desc or "")
+			end
+			return string.format("\n[Poder Oculto Extraído (Tier %d - The Others)]:\n%s", itemTier, table.concat(parts, "\n"))
+		end
+	end
 	local aff = entry[vocId]
 	if aff then
 		local classInfo = SuperPromotions.CLASSES[vocId]
 		if itemTier == 2 and not SuperPromotions.hasTier2Unlocked(viewer) then
 			return string.format(
-				"\n[Potencial Oculto Adormecido (Despertar Primordial - %s)]: Compatível com sua Super Classe, mas sua essência primordial (Tier 2) permanece selada e requer Nível %d+ e o Despertar Primordial (fale {primordial} com Archon Aurelius em Thais).",
-				classInfo.name, SuperPromotions.config.tier2RequiredLevel or 800
+				"\n[Potencial Oculto Adormecido (Despertar Primordial - %s)]: Compatível com sua Super Classe, mas sua essência primordial (Tier 2, Lv. 300-400) permanece selada e requer Nível %d+ e o Despertar Primordial (fale {primordial} com Archon Aurelius em Thais).",
+				classInfo.name, t2ReqLvl
+			)
+		elseif itemTier == 3 and not SuperPromotions.hasTier3Unlocked(viewer) then
+			if not SuperPromotions.hasTier2Unlocked(viewer) then
+				return string.format(
+					"\n[Potencial Oculto Adormecido (Despertar Astral - %s)]: Relíquia suprema (Tier 3, Lv. 401+) compatível com sua Super Classe! Para despertá-la, conclua primeiro o Despertar Primordial (Tier 2, Nv. %d+ - {primordial}) e depois o Despertar Astral no Nível %d+ ({astral} com Archon Aurelius em Thais).",
+					classInfo.name, t2ReqLvl, t3ReqLvl
+				)
+			end
+			return string.format(
+				"\n[Potencial Oculto Adormecido (Despertar Astral - %s)]: Compatível com sua Super Classe, mas sua essência astral (Tier 3, Lv. 401+) permanece selada e requer Nível %d+ e o Despertar Astral (fale {astral} com Archon Aurelius em Thais).",
+				classInfo.name, t3ReqLvl
 			)
 		end
 
@@ -14749,6 +14975,8 @@ local RESET_STORAGE_KEYS = {
 	650029, 650030, 650031, 650032, 650033,
 	650040, 650041, 650042, 650043, 650044, 650045,
 	650046, 650047, 650048, 650049, 650050,
+	650051, 650052, 650053, 650054, 650055,
+	650056, 650057, 650058, 650059, 650060, 650061,
 	55001, 55002, 55003, 55004, 55005, 55006, 55007, 55008, 55009
 }
 
@@ -14761,11 +14989,19 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 	if target and target:isPlayer() then
 		local guid = target:getGuid()
 		local st = SuperPromotions.config.storages
-		local wasInArena = (target:getStorageValue(st.inArena) == 1) or isPositionInArenaRegion(target:getPosition()) or (target:getStorageValue(st.tier2InArena) == 1) or (SuperPromotions.isPositionInTier2ArenaRegion and SuperPromotions.isPositionInTier2ArenaRegion(target:getPosition()))
+		local wasInArena = (target:getStorageValue(st.inArena) == 1)
+			or isPositionInArenaRegion(target:getPosition())
+			or (target:getStorageValue(st.tier2InArena) == 1)
+			or (SuperPromotions.isPositionInTier2ArenaRegion and SuperPromotions.isPositionInTier2ArenaRegion(target:getPosition()))
+			or (target:getStorageValue(st.tier3InArena) == 1)
+			or (SuperPromotions.isPositionInTier3ArenaRegion and SuperPromotions.isPositionInTier3ArenaRegion(target:getPosition()))
 
 		releaseArenasOwnedBy(guid)
 		if SuperPromotions.releaseTier2ArenasOwnedBy then
 			SuperPromotions.releaseTier2ArenasOwnedBy(guid)
+		end
+		if SuperPromotions.releaseTier3ArenasOwnedBy then
+			SuperPromotions.releaseTier3ArenasOwnedBy(guid)
 		end
 		if wasInArena then
 			local tPos = getSafeTemplePos(target)
@@ -14780,6 +15016,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 			target:removeAchievement("Ascension Challenger")
 			target:removeAchievement("Ascended Sovereign")
 			target:removeAchievement("Primordial Awakener")
+			target:removeAchievement("Astral Sovereign")
 		end
 
 		local oldVocId = target:getVocation():getId()
@@ -14850,7 +15087,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 	if px >= 28050 and py >= 28050 and pz == 7 then
 		db.query(string.format("UPDATE `players` SET `posx` = 0, `posy` = 0, `posz` = 0 WHERE `id` = %d;", guid))
 	end
-	db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` BETWEEN 650000 AND 650050;", guid))
+	db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` BETWEEN 650000 AND 650099;", guid))
 	print(string.format("[SuperPromotions] Reset administrativo aplicado via DB em '%s' (GUID %d) por '%s'.", targetName, guid, tostring(requestedBy or "Admin")))
 	return true
 end

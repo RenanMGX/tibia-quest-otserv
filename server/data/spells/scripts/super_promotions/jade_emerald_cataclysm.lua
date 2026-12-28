@@ -1,5 +1,5 @@
 dofile('data/lib/miscellaneous/warPrivate_lib.lua')
-local spentByCid = {}
+local pendingByCid = {}
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_EARTHDAMAGE)
 combat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
@@ -8,7 +8,7 @@ combat:setParameter(COMBAT_PARAM_USECHARGES, 1)
 combat:setArea(createCombatArea(AREA_CROSS5X5))
 
 function onGetFormulaValues(player, skill, attack, factor)
-	local used = spentByCid[player:getId()] or 0
+	local used = pendingByCid[player:getId()] or 0
 	return MonkSystem.calcFistFormula(player, skill, attack, 0.168, 0.212, 78, 120, { levelDiv = 3.6, mlCoeff = 3.2, harmonyUsed = used })
 end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
@@ -31,12 +31,18 @@ function onCastSpell(creature, variant)
 		return false
 	end
 	local cid = player:getId()
-	spentByCid[cid] = MonkSystem.consumeHarmony(player)
+	pendingByCid[cid] = MonkSystem.getHarmony(player)
 	local ok = combat:execute(creature, variant)
-	if ok and SuperPromotions and SuperPromotions.grantBarrier then
-		local amt = math.min(SuperPromotions.CAPS.barrierHardCap, math.max(220, math.floor(player:getMaxHealth() * 0.10)))
-		SuperPromotions.grantBarrier(player, amt, 6000)
+	local used = pendingByCid[cid] or 0
+	pendingByCid[cid] = nil
+	if ok then
+		if used > 0 then
+			MonkSystem.consumeHarmony(player)
+		end
+		if SuperPromotions and SuperPromotions.grantBarrier then
+			local amt = math.min(SuperPromotions.CAPS.barrierHardCap, math.max(220, math.floor(player:getMaxHealth() * 0.10)))
+			SuperPromotions.grantBarrier(player, amt, 6000)
+		end
 	end
-	spentByCid[cid] = nil
 	return ok
 end

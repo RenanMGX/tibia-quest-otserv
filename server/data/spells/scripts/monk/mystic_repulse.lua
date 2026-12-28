@@ -1,3 +1,4 @@
+local hitByCid = {}
 local combat = Combat()
 combat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
 combat:setParameter(COMBAT_PARAM_EFFECT, CONST_ME_WHITE_ENERGY_SPARK or 230)
@@ -14,8 +15,12 @@ end
 combat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
 
 function onTargetCreature(creature, target)
-	if target and target:isMonster() and not target:getMaster() then
-		target:addCondition(slow)
+	local player = creature:getPlayer()
+	if player and target and target ~= player then
+		hitByCid[player:getId()] = true
+		if target:isMonster() and not target:getMaster() then
+			target:addCondition(slow)
+		end
 	end
 	return true
 end
@@ -23,8 +28,12 @@ combat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 function onCastSpell(creature, variant)
 	local player = creature:getPlayer()
+	local cid = player and player:getId() or 0
+	hitByCid[cid] = nil
 	local ok = combat:execute(creature, variant)
-	if ok and player then
+	local didHit = hitByCid[cid] == true
+	hitByCid[cid] = nil
+	if ok and didHit and player then
 		MonkSystem.addHarmony(player, 1)
 	end
 	return ok

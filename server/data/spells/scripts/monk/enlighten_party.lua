@@ -15,9 +15,12 @@ function onCastSpell(creature, variant)
 		local members = party:getMembers()
 		table.insert(members, party:getLeader())
 		for _, ally in ipairs(members) do
-			if ally and ally ~= player and ally:getPosition():getDistance(pPos) <= 7 then
-				ally:addCondition(condition)
-				ally:getPosition():sendMagicEffect(CONST_ME_SPIRIT_MEND or 232)
+			if ally and ally ~= player and not ally:isRemoved() and ally:getHealth() > 0 then
+				local aPos = ally:getPosition()
+				if aPos.z == pPos.z and aPos:getDistance(pPos) <= 7 then
+					ally:addCondition(condition)
+					aPos:sendMagicEffect(CONST_ME_SPIRIT_MEND or 232)
+				end
 			end
 		end
 	end

@@ -1,5 +1,5 @@
 -- Grand Master Oberon 5-Player Boss Lever (20h cooldown, 20m fight limit)
-function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+local function runOberonLever(player, item, fromPosition, bypassConfirm)
 	if item.actionid ~= FalconBastion.AID.OBERON_LEVER then
 		return false
 	end
@@ -36,6 +36,23 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 		player:sendCancelMessage("Step onto the waiting tiles before pulling the lever.")
 		return true
 	end
+	if not bypassConfirm and LeverConfirm and #queue < #FalconBastion.WAITING_POSITIONS then
+		local leverPos = fromPosition
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "Grand Master Oberon",
+			bossOrGoal = "Grand Master Oberon",
+			currentCount = #queue,
+			recommendedCount = #FalconBastion.WAITING_POSITIONS,
+			refPos = leverPos,
+			maxDist = 8,
+			onExecute = function(confirmedPlayer)
+				local t = Tile(leverPos)
+				local curItem = t and (t:getItemById(1945) or t:getItemById(1946))
+				if not curItem then return true end
+				return runOberonLever(confirmedPlayer, curItem, leverPos, true)
+			end
+		})
+	end
 
 	FalconBastion.clearOberonRoom(false)
 
@@ -64,4 +81,8 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	end, 20 * 60 * 1000)
 
 	return true
+end
+
+function onUse(player, item, fromPosition, target, toPosition, isHotkey)
+	return runOberonLever(player, item, fromPosition, false)
 end

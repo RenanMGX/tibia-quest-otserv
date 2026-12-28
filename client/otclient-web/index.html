@@ -223,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.5");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.8");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -245,6 +245,7 @@
     var rewardConfirmAssets = {};
     var rewardConfirmFiles = ["rewardconfirm.otmod", "rewardconfirm.otui", "rewardconfirm.lua"];
     var dynamicUiModules = [
+      { id: "game_leverconfirm", files: ["leverconfirm.otmod", "leverconfirm.otui", "leverconfirm.lua"], assets: {} },
       { id: "game_tasksystem", files: ["tasksystem.otmod", "tasksystem.otui", "tasksystem.lua"], assets: {} },
       { id: "game_mastery", files: ["mastery.otmod", "mastery.otui", "mastery.lua"], assets: {} },
       { id: "game_progression", files: ["progression.otmod", "progression.otui", "progression.lua"], assets: {} },
@@ -264,11 +265,13 @@
       "functions/otserver_tools.lua",
       "functions/player.lua",
       "functions/player_inventory.lua",
+      "panels/attacking.lua",
       "panels/healing.lua",
       "panels/looting.lua",
       "panels/waypoints.lua",
       "default_configs/vBot_4.8/vBot/HealBot.lua",
       "default_configs/vBot_4.8/vBot/AttackBot.lua",
+      "default_configs/vBot_4.8/vBot/hold_target.lua",
       "default_configs/vBot_4.8/vBot/new_healer.lua",
       "default_configs/vBot_4.8/vBot/Sio.lua",
       "default_configs/vBot_4.8/vBot/combo.lua",
@@ -280,10 +283,16 @@
       "default_configs/vBot_4.8/vBot/Containers.lua",
       "default_configs/vBot_4.8/vBot/vlib.lua",
       "default_configs/vBot_4.8/cavebot/editor.lua",
+      "default_configs/vBot_4.8/cavebot/actions.lua",
+      "default_configs/vBot_4.8/cavebot/clear_tile.lua",
       "default_configs/vBot_4.8/cavebot/imbuing.lua",
+      "default_configs/vBot_4.8/cavebot/stand_lure.lua",
+      "default_configs/vBot_4.8/targetbot/creature_attack.lua",
       "default_configs/vBot_4.8/targetbot/looting.lua",
+      "default_configs/vBot_4.8/targetbot/target.lua",
       "default_configs/vBot_4.7/vBot/HealBot.lua",
       "default_configs/vBot_4.7/vBot/AttackBot.lua",
+      "default_configs/vBot_4.7/vBot/hold_target.lua",
       "default_configs/vBot_4.7/vBot/new_healer.lua",
       "default_configs/vBot_4.7/vBot/Sio.lua",
       "default_configs/vBot_4.7/vBot/combo.lua",
@@ -294,11 +303,19 @@
       "default_configs/vBot_4.7/vBot/antiRs.lua",
       "default_configs/vBot_4.7/vBot/Containers.lua",
       "default_configs/vBot_4.7/vBot/vlib.lua",
+      "default_configs/vBot_4.7/cavebot/actions.lua",
+      "default_configs/vBot_4.7/cavebot/clear_tile.lua",
       "default_configs/vBot_4.7/cavebot/imbuing.lua",
+      "default_configs/vBot_4.7/cavebot/stand_lure.lua",
+      "default_configs/vBot_4.7/targetbot/creature_attack.lua",
       "default_configs/vBot_4.7/targetbot/looting.lua",
+      "default_configs/vBot_4.7/targetbot/target.lua",
       "default_configs/cavebot_1.3/hp.lua",
+      "default_configs/cavebot_1.3/cavebot/actions.lua",
       "default_configs/cavebot_1.3/cavebot/editor.lua",
-      "default_configs/cavebot_1.3/targetbot/looting.lua"
+      "default_configs/cavebot_1.3/targetbot/creature_attack.lua",
+      "default_configs/cavebot_1.3/targetbot/looting.lua",
+      "default_configs/cavebot_1.3/targetbot/target.lua"
     ];
     var defaultSpellsPngBytes = null;
     var retroUiFiles = [
@@ -473,6 +490,91 @@
         console.warn("Failed to patch characterlist.lua:", err);
       }
 
+
+      try {
+        if (FS.analyzePath("/modules/gamelib/creature.lua").exists) {
+          var cr = FS.readFile("/modules/gamelib/creature.lua", { encoding: "utf8" });
+          if (cr.indexOf("_OTFamiliarNames") === -1) {
+            var famLua = [
+              "",
+              "local _OTFamiliarNames = {",
+              "  ['emberwing'] = true, ['grovebeast'] = true, ['thundergiant'] = true, ['skullfrost'] = true,",
+              "  ['omniphant'] = true, ['moonhunter'] = true,",
+              "  ['pyro sprite'] = true, ['void wisp'] = true, ['tempest sprite'] = true,",
+              "  ['grove wisp'] = true, ['frost crystal'] = true, ['seraphic wisp'] = true,",
+              "  ['iron sentinel'] = true, ['blood bat'] = true, ['holy wisp'] = true",
+              "}",
+              "local _OTSummonMeta = {}",
+              "function g_game.registerSummonMetadata(list)",
+              "  if type(list) ~= 'table' then return end",
+              "  for _, entry in ipairs(list) do",
+              "    local cid = tonumber(entry.id or entry.cid)",
+              "    if cid and cid > 0 then",
+              "      _OTSummonMeta[cid] = { masterId = tonumber(entry.masterId) or 0, own = (entry.own == true), sameParty = (entry.sameParty == true), familiar = (entry.familiar == true) }",
+              "    end",
+              "  end",
+              "end",
+              "function g_game.clearSummonMetadata() _OTSummonMeta = {} end",
+              "function g_game.getSummonMetadata(cid) return _OTSummonMeta[tonumber(cid) or 0] end",
+              "function Creature:isFamiliarName()",
+              "  local n = self:getName()",
+              "  return type(n) == 'string' and _OTFamiliarNames[n:lower()] == true or false",
+              "end",
+              "function Creature:isOwnSummon()",
+              "  local meta = _OTSummonMeta[self:getId()]",
+              "  if meta then return meta.own == true end",
+              "  if CreatureTypeSummonOwn and self.getType and self:getType() == CreatureTypeSummonOwn then return true end",
+              "  return false",
+              "end",
+              "function Creature:isOwnFamiliar() return self:isOwnSummon() and self:isFamiliarName() end",
+              "function Creature:isFamiliarOrSummon()",
+              "  if self:isPlayer() or self:isNpc() then return false end",
+              "  if self:isFamiliarName() then return true end",
+              "  if _OTSummonMeta[self:getId()] then return true end",
+              "  if self.isSummon and self:isSummon() then return true end",
+              "  local t = self.getType and self:getType() or 0",
+              "  return (CreatureTypeSummonOwn and t == CreatureTypeSummonOwn) or (CreatureTypeSummonOther and t == CreatureTypeSummonOther) or false",
+              "end",
+              "function Creature:isFriendlySummon()",
+              "  if self:isPlayer() or self:isNpc() then return false end",
+              "  if self:isOwnSummon() then return true end",
+              "  local meta = _OTSummonMeta[self:getId()]",
+              "  if meta then",
+              "    if meta.sameParty then return true end",
+              "    local lp = g_game.getLocalPlayer and g_game.getLocalPlayer()",
+              "    if lp and lp.hasSafeMode and lp:hasSafeMode() then return true end",
+              "  end",
+              "  if self:isFamiliarName() then",
+              "    local lp = g_game.getLocalPlayer and g_game.getLocalPlayer()",
+              "    if (lp and lp.hasSafeMode and lp:hasSafeMode()) or not (self.isMonster and self:isMonster()) then return true end",
+              "  end",
+              "  return false",
+              "end",
+              "_G._otIsFriendlySummon = function(c) return c and c.isFriendlySummon and c:isFriendlySummon() or false end",
+              "connect(Creature, { onDisappear = function(c) if c then _OTSummonMeta[c:getId()] = nil end end })",
+              "if ProtocolGame and ProtocolGame.registerExtendedOpcode then",
+              "  pcall(ProtocolGame.unregisterExtendedOpcode, 62)",
+              "  ProtocolGame.registerExtendedOpcode(62, function(protocol, opcode, buffer)",
+              "    if type(buffer) ~= 'string' or #buffer == 0 then return end",
+              "    local ok, data = pcall(function() return json.decode(buffer) end)",
+              "    if not ok or type(data) ~= 'table' then return end",
+              "    if data.action == 'summons' and type(data.list) == 'table' then",
+              "      g_game.registerSummonMetadata(data.list)",
+              "      if modules and modules.game_battle and modules.game_battle.checkCreatures then pcall(modules.game_battle.checkCreatures, true) end",
+              "    elseif data.action == 'vocationSync' then",
+              "      if _G._otApplyOpcode62VocSync then pcall(_G._otApplyOpcode62VocSync, data) end",
+              "    end",
+              "  end)",
+              "end",
+              "connect(g_game, { onGameEnd = function() _OTSummonMeta = {} end })"
+            ].join("\n");
+            FS.writeFile("/modules/gamelib/creature.lua", cr + famLua);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to patch creature.lua:", err);
+      }
+
       try {
         if (FS.analyzePath("/modules/gamelib/spells.lua").exists) {
           var sp = FS.readFile("/modules/gamelib/spells.lua", { encoding: "utf8" });
@@ -580,6 +682,7 @@
               "        ['Buzz'] = { id = 177, words = 'exori infir vis', exhaustion = 2000, premium = false, type = 'Instant', icon = 'energystrike', mana = 6, level = 1, soul = 0, group = {[1] = 2000}, vocations = {1, 5, 19} },",
               "        ['scorch'] = { id = 178, words = 'exevo infir flam hur', exhaustion = 4000, premium = false, type = 'Instant', icon = 'firewave', mana = 8, level = 1, soul = 0, group = {[1] = 2000}, vocations = {1, 5, 11} },",
               "        ['Chill Out'] = { id = 173, words = 'exevo infir frigo hur', exhaustion = 4000, premium = false, type = 'Instant', icon = 'icewave', mana = 8, level = 1, soul = 0, group = {[1] = 2000}, vocations = {2, 6, 14} },",
+              "        ['Practice Healing'] = { id = 166, words = 'exura infir min', exhaustion = 1000, premium = false, type = 'Instant', icon = 'lighthealing', mana = 6, level = 1, soul = 0, group = {[2] = 1000}, vocations = {0} },",
               "        ['Magic Patch'] = { id = 172, words = 'exura infir', exhaustion = 1000, premium = false, type = 'Instant', icon = 'lighthealing', mana = 6, level = 1, soul = 0, group = {[2] = 1000}, vocations = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19} },",
               "        ['Mud Attack'] = { id = 174, words = 'exori infir tera', exhaustion = 2000, premium = false, type = 'Instant', icon = 'terrastrike', mana = 6, level = 1, soul = 0, group = {[1] = 2000}, vocations = {2, 6, 13} },",
               "        ['Bruise Bane'] = { id = 170, words = 'exura infir ico', exhaustion = 1000, premium = false, type = 'Instant', icon = 'woundcleansing', mana = 10, level = 1, soul = 0, group = {[2] = 1000}, vocations = {4, 8, 17, 18} },",
@@ -810,7 +913,8 @@
                 "    [20] = 'Monk',",
                 "    [21] = 'Exalted Monk',",
                 "    [22] = 'Storm Monk',",
-                "    [23] = 'Jade Monk'",
+                "    [23] = 'Jade Monk',",
+                "    [24] = 'The Others'",
                 "}"
               ].join("\n")
             );
@@ -820,14 +924,14 @@
               "local _spState = { vocationId = 0, superId = 0, name = '' }",
               "local _spListeners = {}",
               "local _spLineage = { [1] = {1, 5, 11, 12, 19}, [2] = {2, 6, 13, 14}, [3] = {3, 7, 15, 16}, [4] = {4, 8, 17, 18}, [5] = {20, 21, 22, 23} }",
-              "local _spSuperAllowed = { [11] = {11}, [12] = {12}, [13] = {13}, [14] = {14}, [15] = {15}, [16] = {16}, [17] = {17}, [18] = {18}, [19] = {19}, [22] = {22}, [23] = {23} }",
+              "local _spSuperAllowed = { [11] = {11}, [12] = {12}, [13] = {13}, [14] = {14}, [15] = {15}, [16] = {16}, [17] = {17}, [18] = {18}, [19] = {19}, [22] = {22}, [23] = {23}, [24] = {24} }",
               "local _spClientAllowed = { [1] = {4, 8}, [11] = {4, 8}, [2] = {3, 7}, [12] = {3, 7}, [3] = {1, 5}, [13] = {1, 5}, [4] = {2, 6}, [14] = {2, 6}, [5] = {20, 21}, [15] = {20, 21} }",
               "local _otVocSync = { ['Absolute Borealis'] = {14}, ['Abyssal Oblivion'] = {12}, ['Abyssal Singularity'] = {12}, ['Abyssal Wave'] = {12}, ['Aegis Bash'] = {18}, ['Aegis Benediction'] = {16}, ['Aegis of the Void'] = {12}, ['Animate Dead'] = {1, 2, 5, 12, 6, 13, 14, 19}, ['Annihilation'] = {4, 8, 17, 18}, [\"Apprentice's Strike\"] = {1, 2, 5, 11, 6}, ['Arc Overload'] = {19}, ['Arc Strike'] = {19}, ['Arcana Tempest'] = {19}, ['Arrow Call'] = {3, 7, 15, 16}, ['Avalanche'] = {2, 6, 14}, ['Avatar of Balance'] = {21, 22, 23}, ['Balanced Brawl'] = {21, 22, 23}, ['Barkskin Aegis'] = {13}, ['Bastion Overload'] = {16}, ['Berserk'] = {4, 8, 17, 18}, ['Blazing Tether'] = {11}, ['Blizzard Wave'] = {14}, ['Blood Chains'] = {17}, ['Blood Rage'] = {4, 8, 17}, ['Bloodlust Ascendant'] = {17}, ['Bramble Wave'] = {13}, ['Briar Strike'] = {13}, ['Bruise Bane'] = {4, 8, 17, 18}, ['Brutal Strike'] = {4, 8, 17, 18}, ['Bulwark Cannon'] = {16}, ['Buzz'] = {1, 5, 19}, ['Cancel Invisibility'] = {3, 7, 15, 16}, ['Carnage Apocalypse'] = {17}, ['Cataclysm Tempest'] = {22}, ['Cataclysmic Cleave'] = {17}, ['Celestial Quiver'] = {15}, ['Chained Penance'] = {20, 21, 22, 23}, ['Challenge'] = {8, 17, 18}, ['Chameleon'] = {2, 6, 13, 14}, ['Charge'] = {4, 8, 17, 18}, ['Chill Out'] = {2, 6, 14}, ['Chivalrous Challenge'] = {8, 17, 18}, ['Cinder Meteor'] = {11}, ['Colossus Judgement'] = {16}, ['Conjure Arrow'] = {3, 7, 15, 16}, ['Conjure Bastion Bolt'] = {16}, ['Conjure Bolt'] = {3, 7, 15, 16}, ['Conjure Diamond Arrow'] = {3, 7, 15, 16}, ['Conjure Explosive Arrow'] = {3, 7, 15, 16}, ['Conjure Piercing Bolt'] = {3, 7, 15, 16}, ['Conjure Poisoned Arrow'] = {3, 7, 15, 16}, ['Conjure Power Bolt'] = {7, 15, 16}, ['Conjure Royal Star'] = {3, 7, 15, 16}, ['Conjure Sanctified Arrow'] = {15}, ['Conjure Sniper Arrow'] = {3, 7, 15, 16}, ['Conjure Spectral Bolt'] = {3, 7, 15, 16}, ['Conjure Wand of Darkness'] = {1, 5, 12}, ['Consecrated Recovery'] = {18}, ['Convince Creature'] = {2, 6, 13, 14}, ['Cosmic Eclipse'] = {12}, ['Creature Illusion'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Crimson Frenzy'] = {17}, ['Crusader Zeal'] = {18}, ['Cryo Lance'] = {14}, ['Cure Bleeding'] = {2, 4, 6, 13, 14, 8, 17, 18}, ['Cure Burning'] = {2, 6, 13, 14}, ['Cure Curse'] = {3, 7, 15, 16}, ['Cure Electrification'] = {2, 6, 13, 14}, ['Cure Poison'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Cure Poison Rune'] = {2, 6, 13, 14}, ['Curse'] = {1, 5, 12}, ['Death Strike'] = {1, 5, 12}, ['Desintegrate'] = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19}, ['Destroy Field'] = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19}, ['Devastating Knockout'] = {21, 22, 23}, ['Divine Caldera'] = {3, 7, 15, 16}, ['Divine Dazzle'] = {7, 15, 16}, ['Divine Healing'] = {3, 7, 15, 16}, ['Divine Lance'] = {15}, ['Divine Missile'] = {3, 7, 15, 16}, ['Double Jab'] = {20, 21, 22, 23}, ['Electrify'] = {1, 5, 19}, ['Ember Brand'] = {11}, ['Emerald Cataclysm'] = {23}, ['Enchant Party'] = {1, 5, 11, 12, 19}, ['Enchant Spear'] = {3, 7, 16}, ['Enchant Staff'] = {5, 19}, ['Energy Beam'] = {1, 5, 19}, ['Energy Field'] = {1, 2, 5, 6, 19}, ['Energy Strike'] = {1, 2, 5, 6, 19}, ['Energy Wall'] = {1, 2, 5, 6, 19}, ['Energy Wave'] = {1, 5, 19}, ['Energybomb'] = {1, 5, 19}, ['Enlighten Party'] = {20, 21, 22, 23}, ['Entropic Collapse'] = {12}, ['Envenom'] = {2, 6, 13}, ['Eternal Winter'] = {2, 6, 14}, ['Ethereal Spear'] = {3, 7, 16}, ['Explosion'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Expose Weakness'] = {5, 11, 12, 19}, ['Fair Wound Cleansing'] = {4, 8, 17, 18}, ['Fierce Berserk'] = {4, 8, 17, 18}, ['Find Person'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Fire Field'] = {1, 2, 5, 11, 6}, ['Fire Wall'] = {1, 2, 5, 11, 6}, ['Fire Wave'] = {1, 5, 11}, ['Fireball'] = {1, 5, 11}, ['Firebomb'] = {1, 2, 5, 11, 6}, ['Flame Strike'] = {1, 2, 5, 11, 6}, ['Flurry of Blows'] = {20, 21, 22, 23}, ['Focus Harmony'] = {20, 21, 22, 23}, ['Focus Serenity'] = {21, 22, 23}, ['Food'] = {2, 6, 13, 14}, ['Forceful Uppercut'] = {20, 21, 22, 23}, ['Front Sweep'] = {4, 8, 17, 18}, ['Frost Spark'] = {14}, ['Frostbite Strike'] = {14}, ['Frostburn'] = {14}, ['Gaia Wrath'] = {13}, ['Gale Pierce'] = {22}, ['Gale Step'] = {19}, ['Glacial Cone'] = {14}, ['Glacial Rupture'] = {14}, ['Glacial Shatter'] = {14}, ['Great Energy Beam'] = {1, 5, 19}, ['Great Fire Wave'] = {1, 5, 11}, ['Great Fireball'] = {1, 5, 11}, ['Great Light'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Great Void Beam'] = {12}, ['Greater Flurry of Blows'] = {21, 22, 23}, ['Greater Tiger Clash'] = {21, 22, 23}, ['Groundshaker'] = {4, 8, 17, 18}, ['Grove Totem'] = {13}, ['Hallowed Shot'] = {15}, ['Haste'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Heal Friend'] = {2, 6, 13, 14}, ['Heal Party'] = {2, 6, 13, 14}, ['Heaven Decree'] = {15}, ['Heavy Magic Missile'] = {1, 5, 2, 6, 19}, ['Hells Core'] = {1, 5, 11}, ['Hemorrhage Strike'] = {17}, ['Holy Flash'] = {3, 7, 15, 16}, ['Holy Missile'] = {3, 7, 15, 16}, ['Ice Strike'] = {1, 5, 2, 6, 14}, ['Ice Wave'] = {2, 6, 14}, ['Icicle'] = {2, 6, 14}, ['Ignis Lance'] = {11}, ['Ignite'] = {1, 5, 11}, ['Infernal Cataclysm'] = {11}, ['Inflict Wound'] = {4, 8, 17}, ['Intense Healing'] = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19, 20, 21, 22, 23}, ['Intense Healing Rune'] = {2, 6, 13, 14}, ['Intense Recovery'] = {3, 4, 7, 15, 16, 8, 17, 18}, ['Intense Wound Cleansing'] = {4, 8, 17, 18}, ['Invisibility'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Ion Railbeam'] = {19}, ['Iron Bamboo Shield'] = {23}, ['Iron March'] = {16}, ['Ironwarden Stance'] = {16}, ['Jade Mantra'] = {23}, ['Jade Palm'] = {23}, ['Judgement Volley'] = {15}, ['Justiciar Hammer'] = {18}, ['Levitate'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Light'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Light Healing'] = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19, 20, 21, 22, 23}, ['Light Magic Missile'] = {1, 2, 5, 6, 19}, ['Lightning'] = {1, 5, 19}, ['Lightning Ascension'] = {22}, ['Lotus Wave'] = {23}, ['Luminous Cascade'] = {15}, ['Maelstrom Apocalypse'] = {19}, ['Magic Patch'] = {1, 2, 3, 5, 11, 12, 6, 13, 14, 7, 15, 16, 19, 20, 21, 22, 23}, ['Magic Rope'] = {1, 2, 3, 4, 5, 11, 12, 6, 13, 14, 7, 15, 16, 8, 17, 18, 19, 20, 21, 22, 23}, ['Magic Shield'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Magic Wall'] = {1, 5, 11, 12, 19}, ['Magma Beam'] = {11}, ['Mass Healing'] = {2, 6, 13, 14}, ['Mass Spirit Mend'] = {21, 22, 23}, ['Mentor Other'] = {21, 22, 23}, ['Mud Attack'] = {2, 6, 13}, ['Mystic Repulse'] = {20, 21, 22, 23}, [\"Nature's Embrace\"] = {2, 6, 13, 14}, ['Paralyze'] = {2, 6, 13, 14}, ['Permafrost Mirror'] = {14}, ['Permafrost Surge'] = {14}, ['Permafrost Wrath'] = {14}, ['Physical Strike'] = {2, 6, 13, 14}, ['Piercing Seraph'] = {15}, ['Plasma Cataclysm'] = {11}, ['Poison Bomb'] = {2, 6, 13}, ['Poison Field'] = {1, 2, 5, 6, 13}, ['Poison Wall'] = {1, 2, 5, 6, 13}, ['Pollen Tempest'] = {13}, ['Protect Party'] = {3, 7, 15, 16}, ['Protector'] = {4, 8, 18}, ['Pyre Burst'] = {11}, ['Pyroclastic Wave'] = {11}, ['Radiant Citadel'] = {18}, ['Radiant Focus'] = {15}, ['Rage of the Skies'] = {1, 5, 19}, ['Recovery'] = {3, 4, 7, 15, 16, 8, 17, 18}, ['Restoration'] = {1, 2, 5, 6, 11, 12, 13, 14, 19}, ['Restore Balance'] = {21, 22, 23}, ['Rift Bolt'] = {12}, ['Rime Cascade'] = {14}, ['Rootbind Wave'] = {13}, ['Sacred Censure'] = {18}, ['Salvation'] = {3, 7, 15, 16}, ['Sanctified Guard'] = {16}, ['Sanctified Spearstorm'] = {16}, ['Sanctuary Bloom'] = {13}, ['Sap Strenght'] = {5, 11, 12, 19}, ['Savage Leap'] = {17}, ['scorch'] = {1, 5, 11}, ['Seraphic Arrow'] = {15}, ['Serenity Bloom'] = {23}, ['Shadow Blast'] = {12}, ['Shadow Lash'] = {12}, ['Shadow Spark'] = {12}, ['Shadow Wave'] = {12}, ['Sharpshooter'] = {3, 7, 15}, ['Shatter Spike'] = {14}, ['Solar Beam'] = {11}, ['Solar Flare'] = {11}, ['Solar Overdrive'] = {11}, ['Solar Scorch'] = {11}, ['Solar Spark'] = {11}, ['Soul Devourer'] = {12}, ['Soulfire'] = {1, 2, 5, 11, 6}, ['Sovereign Crusade'] = {18}, ['Spirit Mend'] = {20, 21, 22, 23}, ['Spiritual Outburst'] = {21, 22, 23}, ['Stalagmite'] = {1, 5, 2, 6, 13}, ['Static Barrier'] = {19}, ['Static Coil'] = {19}, ['Stone Shower'] = {2, 6, 13}, ['Storm Palm'] = {22}, ['Storm Step'] = {22}, ['Stormsurge Wave'] = {19}, ['Strong Death Strike'] = {12}, ['Strong Energy Strike'] = {1, 5, 19}, ['Strong Ethereal Spear'] = {3, 7, 16}, ['Strong Flame Strike'] = {1, 5, 11}, ['Strong Haste'] = {1, 2, 5, 11, 12, 6, 13, 14, 19, 20, 21, 22, 23}, ['Strong Ice Strike'] = {2, 6, 14}, ['Strong Ice Wave'] = {2, 6, 14}, ['Strong Terra Strike'] = {2, 6, 13}, ['Sudden Death'] = {1, 5, 12}, ['Summon Creature'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Summon Druid Familiar'] = {6, 13, 14}, ['Summon Knight Familiar'] = {8, 17, 18}, ['Summon Monk Familiar'] = {21, 22, 23}, ['Summon Paladin Familiar'] = {7, 15, 16}, ['Summon Sorcerer Familiar'] = {5, 11, 12, 19}, ['Supernova Apocalypse'] = {11}, ['Sweeping Takedown'] = {21, 22, 23}, ['Swift Foot'] = {3, 7, 15}, ['Swift Jab'] = {20, 21, 22, 23}, ['Tempest Cyclone'] = {22}, ['Templar Decree'] = {18}, ['Terra Strike'] = {1, 5, 2, 6, 13}, ['Terra Wave'] = {2, 6, 13}, ['Thermal Rupture'] = {11}, ['Thorn Pierce'] = {13}, ['Thunder Kick'] = {22}, ['Thunderstorm'] = {1, 5, 19}, ['Thunderstorm Vortex'] = {19}, ['Tiger Clash'] = {20, 21, 22, 23}, ['Train Party'] = {4, 8, 17, 18}, ['Tranquil Strike'] = {23}, ['Ultimate Death Strike'] = {12}, ['Ultimate Energy Strike'] = {1, 5, 19}, ['Ultimate Flame Strike'] = {1, 5, 11}, ['Ultimate Healing'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Ultimate Healing Rune'] = {2, 6, 13, 14}, ['Ultimate Ice Strike'] = {2, 6, 14}, ['Ultimate Light'] = {1, 2, 5, 11, 12, 6, 13, 14, 19}, ['Ultimate Terra Strike'] = {2, 6, 13}, ['Verdant Sanctuary'] = {23}, ['Verdant Spark'] = {13}, ['Verdant Surge'] = {13}, ['Virtue of Harmony'] = {21, 22, 23}, ['Virtue of Justice'] = {21, 22, 23}, ['Virtue of Sustain'] = {21, 22, 23}, ['Void Beam'] = {12}, ['Void Step'] = {12}, ['Volt Bolt'] = {19}, ['Voltaic Mantra'] = {22}, ['Whirlwind Throw'] = {4, 8, 17, 18}, ['Wild Growth'] = {2, 6, 13, 14}, ['Worldtree Cataclysm'] = {13}, ['Wound Cleansing'] = {4, 8, 17, 18}, ['Wrath of Nature'] = {2, 6, 13} } if SpellInfo and SpellInfo['Default'] then for _sn, _sv in pairs(_otVocSync) do if SpellInfo['Default'][_sn] then SpellInfo['Default'][_sn].vocations = _sv end end end",
               "function Spells.getEffectivePrimaryVocationId(player)",
               "    local sid = tonumber(_spState.superId) or 0",
-              "    if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 then return sid end",
+              "    if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 or sid == 24 then return sid end",
               "    local sv = tonumber(_spState.vocationId) or 0",
-              "    if sv >= 1 and sv <= 23 then return sv end",
+              "    if sv >= 1 and sv <= 24 then return sv end",
               "    local p = player or (g_game and g_game.getLocalPlayer and g_game.getLocalPlayer())",
               "    local raw = p and p:getVocation() or 0",
               "    if raw == 1 or raw == 11 then return 8",
@@ -839,7 +943,8 @@
               "end",
               "function Spells.getPlayerAllowedVocations(player)",
               "    local sid = tonumber(_spState.superId) or 0",
-              "    if ((sid >= 11 and sid <= 19) or sid == 22 or sid == 23) and _spSuperAllowed[sid] then return _spSuperAllowed[sid] end",
+              "    if ((sid >= 11 and sid <= 19) or sid == 22 or sid == 23 or sid == 24) and _spSuperAllowed[sid] then return _spSuperAllowed[sid] end",
+              "    if tonumber(_spState.vocationId) == 24 then return {24} end",
               "    local sv = tonumber(_spState.vocationId) or 0",
               "    if sv == 1 or sv == 5 then return {1, 5}",
               "    elseif sv == 2 or sv == 6 then return {2, 6}",
@@ -852,6 +957,7 @@
               "end",
               "function Spells.isSpellAllowedForPlayer(spellVocs, player)",
               "    if type(spellVocs) ~= 'table' then return false end",
+              "    if Spells.getEffectivePrimaryVocationId(player) == 24 then return true end",
               "    local allowed = Spells.getPlayerAllowedVocations(player)",
               "    for _, v in ipairs(allowed) do",
               "        if table.find(spellVocs, v) then return true end",
@@ -950,6 +1056,13 @@
               "        onGameStart = function() _spState = { vocationId = 0, superId = 0, name = '' }; end,",
               "        onGameEnd = function() _spState = { vocationId = 0, superId = 0, name = '' } end",
               "    })",
+              "end",
+              "_G._otApplyOpcode62VocSync = function(data)",
+              "    _spState.vocationId = tonumber(data.vocationId) or 0",
+              "    _spState.superId = tonumber(data.superId) or 0",
+              "    _spState.name = tostring(data.name or '')",
+              "    for id, cb in pairs(_spListeners) do pcall(cb, _spState, data) end",
+              "    if _G._otOnServerVocSyncActionBar then pcall(_G._otOnServerVocSyncActionBar) end",
               "end"
             ].join("\n");
             sp = sp
@@ -1237,30 +1350,32 @@
             "    local lvl = tonumber(playerLevel) or 0",
             "    local hpId = 266",
             "    local mpId = 268",
+            "    local sovId = nil",
+            "    if vocId == 24 then return 31227, 31228, 31230 end",
             "    if vocId == 4 or vocId == 8 or vocId == 17 or vocId == 18 then",
-            "        if vocId >= 17 and lvl >= 400 then hpId = 12850",
+            "        if (vocId == 17 or vocId == 18) and lvl >= 400 then hpId = 31227",
             "        elseif lvl >= 200 then hpId = 23375",
             "        elseif lvl >= 130 then hpId = 7643",
             "        elseif lvl >= 80 then hpId = 239",
             "        elseif lvl >= 50 then hpId = 236 end",
             "        if lvl >= 50 then mpId = 237 end",
             "    elseif vocId == 3 or vocId == 7 or vocId == 15 or vocId == 16 then",
-            "        if (vocId == 15 or vocId == 16) and lvl >= 400 then hpId = 12879",
+            "        if (vocId == 15 or vocId == 16) and lvl >= 400 then hpId = 31229",
             "        elseif lvl >= 130 then hpId = 23374",
             "        elseif lvl >= 80 then hpId = 7642",
             "        elseif lvl >= 50 then hpId = 236 end",
             "        if lvl >= 50 then mpId = 237 end",
             "    elseif vocId == 20 or vocId == 21 or vocId == 22 or vocId == 23 then",
-            "        if (vocId == 22 or vocId == 23) and lvl >= 400 then hpId = 12879 elseif lvl >= 130 then hpId = 23374 elseif lvl >= 80 then hpId = 7642 elseif lvl >= 50 then hpId = 236 end",
+            "        if (vocId == 22 or vocId == 23) and lvl >= 400 then hpId = 31229 elseif lvl >= 130 then hpId = 23374 elseif lvl >= 80 then hpId = 7642 elseif lvl >= 50 then hpId = 236 end",
             "        if lvl >= 50 then mpId = 237 end",
             "    elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and ((vocId >= 11 and vocId <= 14) or vocId == 19)) then",
-            "        if lvl >= 50 then hpId = 236 end",
-            "        if ((vocId >= 11 and vocId <= 14) or vocId == 19) and lvl >= 400 then mpId = 12878",
+            "        if ((vocId >= 11 and vocId <= 14) or vocId == 19) and lvl >= 400 then mpId = 31228",
             "        elseif lvl >= 130 then mpId = 23373",
             "        elseif lvl >= 80 then mpId = 238",
             "        elseif lvl >= 50 then mpId = 237 end",
             "    end",
-            "    return hpId, mpId",
+            "    if ((vocId >= 11 and vocId <= 19) or vocId == 22 or vocId == 23) and lvl >= 450 then sovId = 31230 end",
+            "    return hpId, mpId, sovId",
             "end",
             "local function _otHasVoc(vocs, id)",
             "    if type(vocs) ~= 'table' then return false end",
@@ -1283,7 +1398,7 @@
             "    local rawVoc = player and player:getVocation() or 0",
             "    local playerLevel = player and (tonumber(player:getLevel()) or 0) or 0",
             "    local vocId = (spellsLib and spellsLib.getEffectivePrimaryVocationId) and spellsLib.getEffectivePrimaryVocationId(player) or _otTranslateVocation(rawVoc)",
-            "    local hpPotionId, mpPotionId = _otGetDefaultPotions(vocId, playerLevel)",
+            "    local hpPotionId, mpPotionId, sovPotionId = _otGetDefaultPotions(vocId, playerLevel)",
             "    local s1 = actionBarPanel:getChildById('slot1')",
             "    if s1 and (force or (not s1.itemId and not s1.words and not s1.text)) then",
             "        s1.itemId = hpPotionId",
@@ -1318,13 +1433,16 @@
             "    end",
             "    local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or (vocId and { vocId } or {})",
             "    local spellsCount = 0",
-            "    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId and vocId > 0 then",
+            "    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId and vocId >= 0 then",
             "        local spells = {}",
+            "        local isWild = (vocId == 24)",
             "        for spellName, info in pairs(spellInfoRoot['Default']) do",
             "            if info.vocations and info.words then",
-            "                local matched = false",
-            "                for _, av in ipairs(allowedVocs) do",
-            "                    if _otHasVoc(info.vocations, av) then matched = true; break end",
+            "                local matched = isWild or (vocId == 0 and _otHasVoc(info.vocations, 0))",
+            "                if not matched then",
+            "                    for _, av in ipairs(allowedVocs) do",
+            "                        if _otHasVoc(info.vocations, av) then matched = true; break end",
+            "                    end",
             "                end",
             "                local reqLevel = tonumber(info.level) or 0",
             "                if matched and (playerLevel <= 0 or reqLevel <= playerLevel) then",
@@ -1339,6 +1457,15 @@
             "        spellsCount = #spells",
             "        local hkList = _otBuildSpellHotkeys()",
             "        local slotIdx = 3",
+            "        if sovPotionId then",
+            "            local s3 = actionBarPanel:getChildById('slot3')",
+            "            if s3 and (force or (not s3.itemId and not s3.words and not s3.text)) then",
+            "                s3.itemId = sovPotionId; s3.useType = HOTKEY_USEONSELF",
+            "                s3.hotkey = (not force and s3.hotkey) or 'F3'",
+            "                s3:getChildById('key'):setText(_otFormatHotkeyLabel(s3.hotkey))",
+            "                loadObject(s3); changed = true; slotIdx = 4",
+            "            end",
+            "        end",
             "        for _, sp in ipairs(spells) do",
             "            if slotIdx > maxSlots then break end",
             "            local sl = actionBarPanel:getChildById('slot' .. slotIdx)",
@@ -1417,7 +1544,7 @@
           ].join("\n");
           ab = ab.replace(
             "function loadActionBar()",
-            function() { return defaultActionBarPatch + "\n\nfunction loadActionBar()"; }
+            function() { return defaultActionBarPatch + "\n\n_G._otOnServerVocSyncActionBar = function() if g_game.isOnline() and actionBarPanel then _otResetToClassDefault() end end\nfunction loadActionBar()\n    _otClearAllActionSlots()"; }
           );
           ab = ab.replace(
             "    setupHotkeys()\nend\n\nfunction setActionBarVisible",
@@ -1429,7 +1556,7 @@
           );
           ab = ab.replace(
             "function offline()",
-            "function offline()\n    _otUnregisterConsoleFilter()"
+            "function offline()\n    _otUnregisterConsoleFilter()\n    if actionBarPanel then pcall(unbindHotkeys); pcall(_otClearAllActionSlots) end"
           );
           ab = ab.replace(
             "function terminate()\n    actionBar:destroy()",
@@ -1967,6 +2094,15 @@
             "})"
           ].join("\n");
           gi = giCliportPatch + "\n" + gi;
+          gi = gi.replace(
+            "if g_game.getAttackingCreature() ~= creatureThing then\n                    menu:addOption(tr('Attack'), function()\n                        g_game.attack(creatureThing)\n                    end, shortcut)",
+            "if creatureThing and creatureThing.isOwnFamiliar and creatureThing:isOwnFamiliar() then\n                    menu:addOption(tr('Dispensar Familiar'), function() g_game.talk('!dismiss') end)\n                elseif creatureThing and creatureThing.isOwnSummon and creatureThing:isOwnSummon() then\n                    menu:addOption(tr('Dispensar Summon'), function() g_game.talk('!dismiss') end)\n                elseif not (creatureThing and creatureThing.isFriendlySummon and creatureThing:isFriendlySummon()) then\n                    if g_game.getAttackingCreature() ~= creatureThing then\n                        menu:addOption(tr('Attack'), function() g_game.attack(creatureThing) end, shortcut)"
+          );
+          gi = gi.replace(
+            "                else\n                    menu:addOption(tr('Stop Attack'), function()\n                        g_game.cancelAttack()\n                    end, shortcut)\n                end\n\n                if g_game.getFollowingCreature()",
+            "                    else\n                        menu:addOption(tr('Stop Attack'), function() g_game.cancelAttack() end, shortcut)\n                    end\n                end\n\n                if g_game.getFollowingCreature()"
+          );
+          gi = gi + "\nlocal _otOrigGameAttack = g_game.attack\nif type(_otOrigGameAttack) == 'function' then\n  function g_game.attack(c)\n    if c and c.isFriendlySummon and c:isFriendlySummon() then return end\n    return _otOrigGameAttack(c)\n  end\nend\n";
           FS.writeFile("/modules/game_interface/gameinterface.lua", gi);
         }
       } catch (err) {
@@ -1988,6 +2124,10 @@
           bat = bat.replace(
             "            else\n                assert(index ~= nil,\n                    'Not able to update HealthPercent Change. Creature: id ' .. creatureId ..\n                        ' not found in binary search using ' .. sortType .. ' to find value ' .. oldHealthPercent .. '.')\n            end",
             "            else\n                _otScheduleBattleRebuild()\n            end"
+          );
+          bat = bat.replace(
+            "if creature:isLocalPlayer() then\n        return false\n    end",
+            "if creature:isLocalPlayer() or (creature.isFriendlySummon and creature:isFriendlySummon()) then\n        return false\n    end"
           );
           FS.writeFile("/modules/game_battle/battle.lua", bat);
         }

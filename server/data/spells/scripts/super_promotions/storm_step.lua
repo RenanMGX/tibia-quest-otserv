@@ -1,3 +1,4 @@
+local hitByCid = {}
 local arrivalCombat = Combat()
 arrivalCombat:setParameter(COMBAT_PARAM_TYPE, COMBAT_ENERGYDAMAGE)
 arrivalCombat:setParameter(COMBAT_PARAM_SUPER_IMMUNITY_CONVERSION, 1)
@@ -8,6 +9,15 @@ function onGetFormulaValues(player, skill, attack, factor)
 	return MonkSystem.calcFistFormula(player, skill, attack, 0.105, 0.135, 32, 52, { levelDiv = 4.2, mlCoeff = 2.0 })
 end
 arrivalCombat:setCallback(CALLBACK_PARAM_SKILLVALUE, "onGetFormulaValues")
+
+function onTargetCreature(creature, target)
+	local player = creature:getPlayer()
+	if player and target and target ~= player then
+		hitByCid[player:getId()] = true
+	end
+	return true
+end
+arrivalCombat:setCallback(CALLBACK_PARAM_TARGETCREATURE, "onTargetCreature")
 
 local stepHaste = Condition(CONDITION_HASTE)
 stepHaste:setParameter(CONDITION_PARAM_SUBID, 595)
@@ -48,7 +58,13 @@ function onCastSpell(creature, variant)
 		dest:sendMagicEffect(CONST_ME_STORM_PALM or 235)
 	end
 	player:addCondition(stepHaste)
+	local cid = player:getId()
+	hitByCid[cid] = nil
 	arrivalCombat:execute(player, Variant(player:getPosition()))
-	MonkSystem.addHarmony(player, 1)
+	local didHit = hitByCid[cid] == true
+	hitByCid[cid] = nil
+	if dest ~= nil or didHit then
+		MonkSystem.addHarmony(player, 1)
+	end
 	return true
 end

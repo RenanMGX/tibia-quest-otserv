@@ -9,11 +9,11 @@ $light = $config['site']['lightborder'];
 $main_content .= '
 <table border="0" cellspacing="1" cellpadding="4" width="100%">
 	<tr bgcolor="' . $vdark . '">
-		<td class="white"><b>Eventos Especiais (Loteria Online, Mystery Box &amp; Happy Hour)</b></td>
+		<td class="white"><b>Eventos Especiais (Loteria Online Dinâmica, Mystery Box &amp; Happy Hour)</b></td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
 		<td>
-			Além dos eventos de arena (BattleField, Capture The Flag, Zombie Event e Last Man Standing), o servidor conta com <b>3 eventos automáticos contínuos</b> que recompensam quem está online e caçando!
+			Além dos eventos de arena (BattleField, Capture The Flag, Zombie Event e Last Man Standing), o servidor conta com <b>3 eventos automáticos contínuos</b> com balanceamento dinâmico para recompensar quem está online e caçando sem inflacionar a economia!
 		</td>
 	</tr>
 </table>
@@ -21,19 +21,23 @@ $main_content .= '
 
 <table border="0" cellspacing="1" cellpadding="4" width="100%">
 	<tr bgcolor="' . $vdark . '">
-		<td class="white" colspan="2"><b>1. Loteria Online (A cada 2 horas)</b></td>
+		<td class="white" colspan="2"><b>1. Loteria Online Dinâmica (A cada 2 horas)</b></td>
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td width="28%"><b>Como participar</b></td>
-		<td>Basta estar <b>online no jogo</b> com um personagem nível <b>20+</b>.</td>
+		<td>Basta estar <b>online no jogo</b> com personagem nível <b>20+</b> (1 participação por conta para evitar abuso de multiclients).</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
-		<td><b>Funcionamento</b></td>
-		<td>A cada 2 horas, o sistema sorteia automaticamente 1 jogador conectado e anuncia o vencedor para todo o servidor.</td>
+		<td><b>Escala por População</b></td>
+		<td>
+			&bull; <b>1 a 15 contas online:</b> 1 vencedor (Mystery Box + Golden Raid Token + 50k Gold) e <b>8%</b> de bônus raro.<br>
+			&bull; <b>16 a 50 contas online:</b> 2 vencedores (#1 Mystery Box + Token; #2 Mystery Box + 2 Silver Tokens) e <b>5%</b> de bônus raro.<br>
+			&bull; <b>51+ contas online:</b> 3 vencedores (#1 Box + Token; #2 Box; #3 Token + 30k) e <b>3%</b> de bônus raro no #1.
+		</td>
 	</tr>
 	<tr bgcolor="' . $light . '">
-		<td><b>Prêmio</b></td>
-		<td><b>1x Golden Raid Token</b> + <b>1x Mystery Box</b> entregues direto na backpack.</td>
+		<td><b>Resgate Anti-AFK</b></td>
+		<td>O vencedor tem 3 minutos para confirmar o prêmio na tela (ou com <b>!confirmar</b>).</td>
 	</tr>
 </table>
 <br>
@@ -59,15 +63,16 @@ $main_content .= '
 	</tr>
 	<tr bgcolor="' . $light . '">
 		<td width="28%"><b>Onde conseguir</b></td>
-		<td>Ganhando a <b>Loteria Online</b> ou trocando por <b>2 Tokens</b> no <a href="?subtopic=eventshop"><b>Event Shop (!eventshop)</b></a>.</td>
+		<td>Ganhando a <b>Loteria Online</b>, completando 7 dias no <b>!daily</b> ou trocando por <b>2 Tokens</b> no <a href="?subtopic=eventshop"><b>Event Shop (!eventshop)</b></a>.</td>
 	</tr>
 	<tr bgcolor="' . $dark . '">
-		<td><b>Possíveis Prêmios</b></td>
+		<td><b>Chances Calibradas (100%)</b></td>
 		<td>
 			<ul style="margin: 4px 0 4px 18px; padding: 0;">
-				<li><b>Comuns:</b> 2x Crystal Coins, 3x Blood Herbs, 1x Golden Raid Token</li>
-				<li><b>Incomuns:</b> 5x Crystal Coins, Stamina Refill (42h), Experience Card (12h)</li>
-				<li><b>Raros / Épicos (anúncio global!):</b> Backpack of Holding, Pair of Soft Boots, Rift Runner Mount Doll ou Vibrant Egg (Mount)</li>
+				<li><b>Comuns (62%):</b> 1x Golden Raid Token + 30k, 50k Gold, 4x Silver Tokens ou Stamina Refill (42h)</li>
+				<li><b>Incomuns (28%):</b> Experience Card (12h), 2x Gold Tokens ou Arma de Treino Durável (adaptada à sua vocação)</li>
+				<li><b>Raros (8,5%):</b> Backpacks especiais, Equipamentos Raros (BoH, Zaoan Helmet, Yalahari Mask, Zaoan Monk Robe, Royal/Master Armors), Soft Boots ou Épicos mid-high (Ornate, Depth, Prismatic, Gill, Eldritch)</li>
+				<li><b>Míticos (1,5% — anúncio global!):</b> Rift Runner Mount Doll ou Vibrant Egg (Mount)</li>
 			</ul>
 		</td>
 	</tr>
