@@ -26,6 +26,9 @@ g_app.setCompactName("otclient");
 g_app.setOrganizationName("otcr");
 
 g_app.hasUpdater = function()
+    if g_app.getOs() == "wasm" or g_resources.fileExists('/web_config.json') then
+        return false
+    end
     return (Services.updater and Services.updater ~= "" and g_modules.getModule("updater"))
 end
 

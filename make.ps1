@@ -187,6 +187,8 @@ function Show-Help {
     Write-Host "  make.ps1 build-fast      Build com cache"
     Write-Host "  make.ps1 build-up        Build + start de todos os servicos"
     Write-Host "  make.ps1 build-game      Build apenas do game server"
+    Write-Host "  make.ps1 build-client    Build e restart do OTClient Redemption (WebClient/Updater)"
+    Write-Host "  make.ps1 reload-webclient Rebuild/reload rapido do WebClient (otserver-client)"
     Write-Host "  make.ps1 build-web       Build apenas do website"
     Write-Host "  make.ps1 build-security  Build apenas do container de seguranca"
     Write-Host ""
@@ -382,6 +384,24 @@ function Execute-BuildGame {
     Write-Host "[OK] Game server image built" -ForegroundColor Green
 }
 
+function Execute-BuildClient {
+    Write-Host "Building OTClient Redemption image (otserver-client)..." -ForegroundColor Green
+    Invoke-Compose build otserver-client
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Execute-PruneImages
+    Write-Host "Restarting client service..." -ForegroundColor Green
+    Invoke-Compose up -d --no-deps otserver-client
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host "[OK] Client service rebuilt and restarted" -ForegroundColor Green
+}
+
+function Execute-ReloadWebClient {
+    Write-Host "Rebuilding and reloading browser client (otserver-client)..." -ForegroundColor Green
+    Invoke-Compose up -d --build --no-deps otserver-client
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host "[OK] Browser client updated and reloaded" -ForegroundColor Green
+}
+
 function Execute-BuildWeb {
     Write-Host "Building website image..." -ForegroundColor Green
     Invoke-Compose build otserver-web
@@ -482,7 +502,15 @@ function Execute-Validate {
         exit 1
     }
     Write-Host "Validating Client <-> Server <-> Website sync..." -ForegroundColor Green
-    python -B scripts/validate_client_server_sync.py
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        & py -3 -B scripts/validate_client_server_sync.py
+    }
+    elseif (Get-Command python3 -ErrorAction SilentlyContinue) {
+        & python3 -B scripts/validate_client_server_sync.py
+    }
+    else {
+        & python -B scripts/validate_client_server_sync.py
+    }
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[ERROR] Client/Server/Website sync check failed" -ForegroundColor Red
         exit 1
@@ -691,6 +719,8 @@ switch -CaseSensitive ($Command.ToLower()) {
     "start-game" { Execute-StartGame }
     "restart-game" { Execute-RestartGame }
     "build-game" { Execute-BuildGame }
+    "build-client" { Execute-BuildClient }
+    "reload-webclient" { Execute-ReloadWebClient }
     "build-web" { Execute-BuildWeb }
     "build-security" { Execute-BuildSecurity }
     "logs" { Execute-Logs }

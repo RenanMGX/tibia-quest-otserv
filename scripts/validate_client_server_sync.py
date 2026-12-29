@@ -16,8 +16,9 @@ from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
-DAT_PATH = ROOT / "client" / "otclientv8" / "data" / "things" / "1100" / "Tibia.dat"
-SPR_PATH = ROOT / "client" / "otclientv8" / "data" / "things" / "1100" / "Tibia.spr"
+CLIENT_ROOT = ROOT / "client" / "redemption"
+DAT_PATH = CLIENT_ROOT / "data" / "things" / "1100" / "Tibia.dat"
+SPR_PATH = CLIENT_ROOT / "data" / "things" / "1100" / "Tibia.spr"
 OTB_PATH = ROOT / "server" / "data" / "items" / "items.otb"
 ITEMS_XML_PATH = ROOT / "server" / "data" / "items" / "items.xml"
 MAP_PATH = ROOT / "server" / "data" / "world" / "realmap.otbm"
@@ -168,33 +169,31 @@ def parse_otb(otb_path: Path) -> Dict[int, Tuple[int, int, int]]:
 
 
 def check_client_versions(errors: List[str]) -> None:
-    ver = (ROOT / "client" / "otclientv8" / "VERSION").read_text(encoding="utf-8").strip()
+    ver = (CLIENT_ROOT / "VERSION").read_text(encoding="utf-8").strip()
     m = re.match(r"^(\d+)\.(\d+)\.(\d+)$", ver)
     if not m:
-        errors.append(f"client/otclientv8/VERSION invalido: {ver!r}")
+        errors.append(f"client/redemption/VERSION invalido: {ver!r}")
         return
     expected_code = int(m.group(1)) * 10000 + int(m.group(2)) * 100 + int(m.group(3))
 
-    init_lua = (ROOT / "client" / "otclientv8" / "init.lua").read_text(encoding="latin-1")
+    init_lua = (CLIENT_ROOT / "init.lua").read_text(encoding="latin-1")
     m_str = re.search(r'APP_VERSION_STR\s*=\s*"([^"]+)"', init_lua)
     m_code = re.search(r"APP_VERSION\s*=\s*(\d+)", init_lua)
     if not m_str or m_str.group(1) != ver:
-        errors.append(f"client/otclientv8/init.lua APP_VERSION_STR != VERSION ({ver})")
+        errors.append(f"client/redemption/init.lua APP_VERSION_STR != VERSION ({ver})")
     if not m_code or int(m_code.group(1)) != expected_code:
-        errors.append(f"client/otclientv8/init.lua APP_VERSION != {expected_code}")
+        errors.append(f"client/redemption/init.lua APP_VERSION != {expected_code}")
 
-    cfg_js = (ROOT / "client" / "otclient-web" / "config.js").read_text(encoding="utf-8")
-    m_wstr = re.search(r'clientAppVersion\s*:\s*"([^"]+)"', cfg_js)
-    m_wcode = re.search(r"clientAppVersionCode\s*:\s*(\d+)", cfg_js)
-    if not m_wstr or m_wstr.group(1) != ver:
-        errors.append(f"client/otclient-web/config.js clientAppVersion != {ver}")
-    if not m_wcode or int(m_wcode.group(1)) != expected_code:
-        errors.append(f"client/otclient-web/config.js clientAppVersionCode != {expected_code}")
-
-    idx_html = (ROOT / "client" / "otclient-web" / "index.html").read_text(encoding="utf-8")
+    idx_html = (CLIENT_ROOT / "web-shell" / "index.html").read_text(encoding="utf-8")
     m_hver = re.search(r'WEB_ASSET_VER\s*=\s*String\([^)]*\|\|\s*"([^"]+)"\)', idx_html)
     if m_hver and m_hver.group(1) != ver:
-        errors.append(f"client/otclient-web/index.html fallback WEB_ASSET_VER ({m_hver.group(1)}) != {ver}")
+        errors.append(f"client/redemption/web-shell/index.html fallback WEB_ASSET_VER ({m_hver.group(1)}) != {ver}")
+    m_wstr = re.search(r'clientAppVersion\s*:\s*"([^"]+)"', idx_html)
+    m_wcode = re.search(r"clientAppVersionCode\s*:\s*(\d+)", idx_html)
+    if m_wstr and m_wstr.group(1) != ver:
+        errors.append(f"client/redemption/web-shell/index.html fallback clientAppVersion != {ver}")
+    if m_wcode and int(m_wcode.group(1)) != expected_code:
+        errors.append(f"client/redemption/web-shell/index.html fallback clientAppVersionCode != {expected_code}")
 
 
 def check_items_xml(otb: Optional[Dict[int, Tuple[int, int, int]]], errors: List[str]) -> Tuple[Set[int], Set[int]]:
@@ -302,7 +301,7 @@ def main() -> int:
             )
 
         # Verify items_id_map.tsv covers all named OTB client items
-        tsv_path = ROOT / "client" / "otclientv8" / "modules" / "game_itemselector" / "items_id_map.tsv"
+        tsv_path = CLIENT_ROOT / "mods" / "game_itemselector" / "items_id_map.tsv"
         if tsv_path.is_file():
             tsv_map = {}
             for line in tsv_path.read_text(encoding="utf-8", errors="replace").splitlines():

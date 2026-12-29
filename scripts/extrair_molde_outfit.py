@@ -212,8 +212,8 @@ def render_outfit_frame_64(
 
 def extract_template_spritesheet(
     looktype: int = 633,
-    dat_path: str = "client/otclientv8/data/things/1100/Tibia.dat",
-    spr_path: str = "client/otclientv8/data/things/1100/Tibia.spr",
+    dat_path: str = "client/redemption/data/things/1100/Tibia.dat",
+    spr_path: str = "client/redemption/data/things/1100/Tibia.spr",
     xml_path: str = "server/data/XML/outfits.xml",
     out_png: str = "scripts/templates/walk_64x64_base.png",
     include_idle: bool = True,
@@ -286,8 +286,8 @@ def main() -> int:
         description="Extrai spritesheet molde 64x64 (Norte, Leste, Sul, Oeste) de uma outfit do projeto."
     )
     parser.add_argument("--looktype", type=int, default=633, help="LookType da outfit molde (padrão: 633 - Champion Male)")
-    parser.add_argument("--dat", default="client/otclientv8/data/things/1100/Tibia.dat", help="Caminho do Tibia.dat")
-    parser.add_argument("--spr", default="client/otclientv8/data/things/1100/Tibia.spr", help="Caminho do Tibia.spr")
+    parser.add_argument("--dat", default="client/redemption/data/things/1100/Tibia.dat", help="Caminho do Tibia.dat")
+    parser.add_argument("--spr", default="client/redemption/data/things/1100/Tibia.spr", help="Caminho do Tibia.spr")
     parser.add_argument("--xml", default="server/data/XML/outfits.xml", help="Caminho do outfits.xml")
     parser.add_argument("--out", default="scripts/templates/walk_64x64_base.png", help="PNG 64x64 de saída")
     parser.add_argument("--no-idle", action="store_true", help="Exportar apenas os frames de caminhada (sem o frame 0 idle)")

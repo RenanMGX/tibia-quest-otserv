@@ -145,10 +145,11 @@ jobs:
           Copy-Item "client\redemption\modules" (Join-Path $stage "modules") -Recurse
           Copy-Item "client\redemption\mods" (Join-Path $stage "mods") -Recurse
 
-          New-Item -ItemType Directory -Force -Path (Join-Path $stage "data\things\1100") | Out-Null
-          Copy-Item "client\otclientv8\data\things\1100\Tibia.dat" (Join-Path $stage "data\things\1100\Tibia.dat")
-          Copy-Item "client\otclientv8\data\things\1100\Tibia.spr" (Join-Path $stage "data\things\1100\Tibia.spr")
-          Copy-Item "client\otclientv8\data\minimap.otmm" (Join-Path $stage "data\minimap.otmm")
+          foreach ($req in @("otclient.exe", "data\things\1100\Tibia.dat", "data\things\1100\Tibia.spr", "data\minimap.otmm")) {
+            if (-not (Test-Path (Join-Path $stage $req))) {
+              throw "Required packaged asset missing: $req"
+            }
+          }
 
       - name: Upload OTServer-Redemption-Windows-x64 artifact
         uses: actions/upload-artifact@v4

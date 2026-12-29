@@ -57,7 +57,9 @@ $platform = strtoupper((string)($requestData['platform'] ?? ''));
 $binaries = is_array($manifest['binaries'] ?? null) ? $manifest['binaries'] : [];
 $selectedBinary = null;
 
-if ($platform === 'WIN32-WGL' && isset($binaries['gl']) && is_array($binaries['gl'])) {
+if (isset($binaries['win64']) && is_array($binaries['win64'])) {
+    $selectedBinary = $binaries['win64'];
+} elseif ($platform === 'WIN32-WGL' && isset($binaries['gl']) && is_array($binaries['gl'])) {
     $selectedBinary = $binaries['gl'];
 } elseif (isset($binaries['dx']) && is_array($binaries['dx'])) {
     $selectedBinary = $binaries['dx'];

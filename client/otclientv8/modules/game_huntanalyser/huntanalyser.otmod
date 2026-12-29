@@ -1,8 +1,0 @@
-Module
-  name: game_huntanalyser
-  description: Hunt Analyser with XP/h, kills, NPC loot valuation, supply waste and profit tracking
-  author: OTServer
-  sandboxed: true
-  scripts: [ huntanalyser ]
-  @onLoad: init()
-  @onUnload: terminate()

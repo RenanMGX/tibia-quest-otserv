@@ -171,6 +171,12 @@ end
 
 -- public functions
 function Updater.init(loadModulesFunc)
+  if g_app.getOs() == "wasm" or g_resources.fileExists('/web_config.json') then
+    if loadModulesFunc then
+      loadModulesFunc()
+    end
+    return
+  end
   g_logger.setOnLog(onLog)
   loadModulesFunction = loadModulesFunc
   Updater.check()
@@ -208,7 +214,7 @@ function Updater.check(args)
     if value == 100 then
       return Updater.error(tr("Timeout"))
     end
-    if updateData and (value > 60 or (not g_platform.isMobile() or not ALLOW_CUSTOM_SERVERS or not loadModulesFunc)) then -- gives 3s to set custom updater for mobile version
+    if updateData and (value > 60 or (not g_platform.isMobile() or not ALLOW_CUSTOM_SERVERS or not loadModulesFunction)) then -- gives 3s to set custom updater for mobile version
       return updateFiles(updateData)
     end
     scheduledEvent = scheduleEvent(function() progressUpdater(value + 1) end, 50)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate client/otclientv8/data/minimap.otmm with 100% of realmap.otbm revealed."""
+"""Generate client/redemption/data/minimap.otmm with 100% of realmap.otbm revealed."""
 
 import re
 import struct
@@ -10,8 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OTBM_PATH = ROOT / "server" / "data" / "world" / "realmap.otbm"
 OTB_PATH = ROOT / "server" / "data" / "items" / "items.otb"
-DAT_PATH = ROOT / "client" / "otclientv8" / "data" / "things" / "1100" / "Tibia.dat"
-OUT_OTMM = ROOT / "client" / "otclientv8" / "data" / "minimap.otmm"
+DAT_PATH = ROOT / "client" / "redemption" / "data" / "things" / "1100" / "Tibia.dat"
+OUT_OTMM = ROOT / "client" / "redemption" / "data" / "minimap.otmm"
 
 MINIMAP_TILE_WAS_SEEN = 8
 MINIMAP_TILE_NOT_WALKABLE = 1

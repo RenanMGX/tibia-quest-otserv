@@ -152,7 +152,7 @@ services:
     volumes:
       - ./server/data:/opt/otserver/data
       - ./.env:/opt/otserver/.env:ro
-      - ./client/otclientv8/VERSION:/opt/otserver/client_version.txt:ro
+      - ./client/redemption/VERSION:/opt/otserver/client_version.txt:ro
       - otserver-game-logs:/opt/otserver/logs
     networks:
       - otserver-net
@@ -281,7 +281,7 @@ services:
       - otserver-web-logs:/var/log/nginx
       - ./server/config.lua:/opt/otserver/config.lua:ro
       - ./server/data:/opt/otserver/data:ro
-      - ./client/otclientv8/VERSION:/opt/otserver/client_version.txt:ro
+      - ./client/redemption/VERSION:/opt/otserver/client_version.txt:ro
     networks:
       - otserver-net
     restart: unless-stopped

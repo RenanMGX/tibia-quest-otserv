@@ -4,15 +4,20 @@ $clientVersion = htmlspecialchars($config['server']['clientVersionStr'] ?? '14.1
 $clientAppVersion = $config['site']['clientAppVersion'] ?? ($config['server']['clientAppVersion'] ?? '1.0.0');
 $manifestCtx = stream_context_create(['http' => ['timeout' => 1, 'ignore_errors' => true]]);
 $manifestRaw = @file_get_contents('http://otserver-client/updater/manifest.json', false, $manifestCtx);
+$exeName = 'otclient.exe';
 if ($manifestRaw !== false && $manifestRaw !== '') {
 	$manifestData = json_decode($manifestRaw, true);
-	if (is_array($manifestData) && !empty($manifestData['appVersion'])) {
-		$clientAppVersion = (string)$manifestData['appVersion'];
+	if (is_array($manifestData)) {
+		if (!empty($manifestData['appVersion'])) {
+			$clientAppVersion = (string)$manifestData['appVersion'];
+		}
+		if (!empty($manifestData['exeName'])) {
+			$exeName = htmlspecialchars((string)$manifestData['exeName']);
+		}
 	}
 }
 $clientAppVersionEsc = htmlspecialchars($clientAppVersion);
 $serverName = htmlspecialchars($config['server']['serverName'] ?? 'OTServer');
-$exeName = $serverName . '-' . $clientVersion . '.exe';
 $isWebClientOnline = isset($config['status']['serverStatus_online']) && (int)$config['status']['serverStatus_online'] === 1;
 $webClientBtnAttrs = $isWebClientOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"';
 $webClientBtnClass = $isWebClientOnline ? '' : ' is-disabled';
@@ -49,7 +54,7 @@ $main_content .= '
 				</tr>
 				<tr>
 					<td style="padding:15px;text-align:center;">
-						O client (OTClientV8) ja vem configurado automaticamente para este servidor e possui <b>atualizacao automatica</b> ao abrir. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.<br/>
+						O client unificado (OTClient Redemption) ja vem configurado automaticamente para este servidor e possui <b>atualizacao automatica</b> ao abrir. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.<br/>
 						<span style="font-size:12px;">Caso esteja usando uma versao antiga ou a atualizacao automatica falhe, baixe esta versao mais recente para conseguir logar.</span>
 					</td>
 				</tr>
