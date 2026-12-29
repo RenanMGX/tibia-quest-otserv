@@ -124,9 +124,55 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
   context.isMobile = g_app.isMobile or g_platform.isMobile
   context.getVersion = g_app.getVersion
 
+  -- Protected summon/familiar guard (opcode 62 + CreatureType + name fallback)
+  local PROTECTED_FAMILIAR_NAMES = {
+    ["emberwing"] = true,
+    ["skullfrost"] = true,
+    ["thundergiant"] = true,
+    ["grovebeast"] = true,
+    ["omniphant"] = true,
+    ["moonhunter"] = true,
+    ["monk familiar"] = true
+  }
+
+  local function isProtectedSummon(creature)
+    if not creature then return false end
+    if creature.isPlayer and creature:isPlayer() then return false end
+    if creature.isFamiliarOrSummon and creature:isFamiliarOrSummon() then return true end
+    if creature.isFriendlySummon and creature:isFriendlySummon() then return true end
+    if creature.isOwnSummon and creature:isOwnSummon() then return true end
+    if creature.isFamiliar and creature:isFamiliar() then return true end
+    if creature.isAlly and creature:isAlly() then return true end
+    if creature.getType then
+      local ctype = creature:getType()
+      if ctype == CreatureTypeSummonOwn or ctype == CreatureTypeSummonOther or ctype == 3 or ctype == 4 then
+        return true
+      end
+    end
+    if creature.getName then
+      local cname = creature:getName()
+      if type(cname) == "string" and PROTECTED_FAMILIAR_NAMES[cname:lower()] then
+        return true
+      end
+    end
+    return false
+  end
+
+  context.isProtectedSummon = isProtectedSummon
+
   -- classes
   context.g_resources = g_resources
-  context.g_game = g_game
+  context.g_game = setmetatable({
+    attack = function(creature, ...)
+      if creature and isProtectedSummon(creature) then
+        if g_game.getAttackingCreature() == creature then
+          g_game.cancelAttack()
+        end
+        return
+      end
+      return g_game.attack(creature, ...)
+    end
+  }, { __index = g_game })
   context.g_map = g_map
   context.g_ui = g_ui
   context.g_sounds = g_sounds
@@ -204,6 +250,11 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
     script = function()
       context.now = g_clock.millis()
       context.time = g_clock.millis()
+
+      local curTarget = g_game.getAttackingCreature()
+      if curTarget and isProtectedSummon(curTarget) then
+        g_game.cancelAttack()
+      end
 
       for i, macro in ipairs(context._macros) do
         if macro.lastExecution + macro.timeout <= context.now and macro.enabled then

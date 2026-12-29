@@ -291,7 +291,7 @@ onTalk(function(name, level, mode, text, channelId, pos)
       if #attParams == 2 then
         local atTarget = attParams[2]:trim()
         if getCreatureByName(atTarget) and config.attack == "COMMAND TARGET" then
-          g_game.attack(getCreatureByName(atTarget))
+          do local _ct = getCreatureByName(atTarget); if _ct and not isProtectedSummon(_ct) then g_game.attack(_ct) end end
         end
       end
     end
@@ -338,13 +338,13 @@ macro(10, function()
   if not config.enabled or not config.attackLeaderTargetEnabled then return end
   if leaderTarget and config.attack == "LEADER TARGET" then
     if not getTarget() or (getTarget() and getTarget():getName() ~= leaderTarget:getName()) then
-      g_game.attack(leaderTarget)
+      do local _ct = leaderTarget; if _ct and not isProtectedSummon(_ct) then g_game.attack(_ct) end end
     end
   end
   if config.enabled and config.serverEnabled and config.attack == "SERVER LEADER TARGET" and serverTarget then
     if serverTarget and not getTarget() or (getTarget() and getTarget():getname() ~= serverTarget)
     then
-      g_game.attack(serverTarget)
+      do local _ct = serverTarget; if _ct and not isProtectedSummon(_ct) then g_game.attack(_ct) end end
     end
   end
 end)
@@ -429,7 +429,7 @@ if BotServer._websocket and config.enabled and config.serverEnabled then
       if not target() or target():getName() == getCreatureByName(message) then
         if config.serverLeaderTarget then
           serverTarget = getCreatureByName(message)
-          g_game.attack(getCreatureByName(message))
+          do local _ct = getCreatureByName(message); if _ct and not isProtectedSummon(_ct) then g_game.attack(_ct) end end
         end
       end
     end

@@ -33,6 +33,10 @@ end
 
 -- main loop, controlled by config
 targetbotMacro = macro(100, function()
+  local curTarget = g_game.getAttackingCreature()
+  if curTarget and isProtectedSummon(curTarget) then
+    g_game.cancelAttack()
+  end
   local pos = player:getPosition()
   local creatures = g_map.getSpectatorsInRange(pos, false, 6, 6) -- 12x12 area
   if #creatures > 10 then -- if there are too many monsters around, limit area
@@ -44,7 +48,7 @@ targetbotMacro = macro(100, function()
   local highestPriorityParams = nil
   for i, creature in ipairs(creatures) do
     local path = findPath(player:getPosition(), creature:getPosition(), 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true})
-    if creature:isMonster() and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) and path then
+    if creature:isMonster() and not isProtectedSummon(creature) and path then
       local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
       dangerLevel = dangerLevel + params.danger
       if params.priority > 0 then

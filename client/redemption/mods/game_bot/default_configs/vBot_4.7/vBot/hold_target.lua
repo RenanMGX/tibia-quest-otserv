@@ -11,7 +11,7 @@ end)
 
 macro(100, "Hold Target", function()
     -- if attacking then save it as target, but check pos z in case of marking by mistake on other floor
-    if target() and target():getPosition().z == posz() and not target():isNpc() and not (target().isFriendlySummon and target():isFriendlySummon()) then
+    if target() and target():getPosition().z == posz() and not target():isNpc() and not isProtectedSummon(target()) then
         targetID = target():getId()
     elseif not target() then
         -- there is no saved data, do nothing
@@ -22,7 +22,7 @@ macro(100, "Hold Target", function()
             local sameFloor = spec:getPosition().z == posz()
             local oldTarget = spec:getId() == targetID
             
-            if sameFloor and oldTarget and not (spec.isFriendlySummon and spec:isFriendlySummon()) then
+            if sameFloor and oldTarget and not isProtectedSummon(spec) then
                 attack(spec)
             end
         end

@@ -770,7 +770,7 @@ Panel
     if not config.attack then
       return false
     end
-    if (monster.isFamiliarOrSummon and monster:isFamiliarOrSummon()) or (monster.isFriendlySummon and monster:isFriendlySummon()) then
+    if (context.isProtectedSummon and context.isProtectedSummon(monster)) or (monster.isFamiliarOrSummon and monster:isFamiliarOrSummon()) or (monster.isFriendlySummon and monster:isFriendlySummon()) then
       return false
     end
     if monster:isPlayer() and (config.monstersOnly == true or config.monstersOnly == nil) then
@@ -978,7 +978,7 @@ Panel
   end
 
   context.onCreatureDisappear(function(creature)
-    if not creature:isMonster() or (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
+    if not creature:isMonster() or (context.isProtectedSummon and context.isProtectedSummon(creature)) or (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
       return
     end
     local pos = context.player:getPosition()
@@ -1035,6 +1035,10 @@ Panel
     local attacking = nil
     local following = nil
     local attackingCandidate = g_game.getAttackingCreature()
+    if attackingCandidate and context.isProtectedSummon and context.isProtectedSummon(attackingCandidate) then
+      g_game.cancelAttack()
+      attackingCandidate = nil
+    end
     local followingCandidate = g_game.getFollowingCreature()
     local spectators = context.getSpectators()
     local monsters = {}
@@ -1047,7 +1051,7 @@ Panel
       if followingCandidate and followingCandidate:getId() == spec:getId() then
         following = spec
       end
-      if (spec:isMonster() and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon())) or (spec:isPlayer() and not spec:isLocalPlayer()) then
+      if (spec:isMonster() and not (context.isProtectedSummon and context.isProtectedSummon(spec)) and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon())) or (spec:isPlayer() and not spec:isLocalPlayer()) then
         danger = danger + calculateMonsterDanger(spec)
         spec.attackingPriority = calculatePriority(spec)
         table.insert(monsters, spec)

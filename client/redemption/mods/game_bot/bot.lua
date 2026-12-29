@@ -389,10 +389,40 @@ function edit()
   editWindow:raise()
 end
 
+local BUILTIN_ANTI_FAMILIAR_SYNC_FILES = {
+  "targetbot/target.lua",
+  "targetbot/creature_attack.lua",
+  "targetbot/looting.lua",
+  "cavebot/actions.lua",
+  "cavebot/clear_tile.lua",
+  "cavebot/stand_lure.lua",
+  "vBot/hold_target.lua",
+  "vBot/combo.lua",
+  "tools.lua"
+}
+
+local function syncBuiltinAntiFamiliarScripts(config_name)
+  for _, rel in ipairs(BUILTIN_ANTI_FAMILIAR_SYNC_FILES) do
+    local src = "default_configs/" .. config_name .. "/" .. rel
+    local dst = "/bot/" .. config_name .. "/" .. rel
+    if g_resources.fileExists(src) and g_resources.fileExists(dst) then
+      local existing = g_resources.readFileContents(dst) or ""
+      if not existing:find("isProtectedSummon", 1, true) then
+        local updated = g_resources.readFileContents(src) or ""
+        if updated:len() > 0 then
+          g_resources.writeFileContents(dst, updated)
+        end
+      end
+    end
+  end
+end
+
 function createDefaultConfigs()
   local defaultConfigFiles = g_resources.listDirectoryFiles("default_configs", false, false)
   for i, config_name in ipairs(defaultConfigFiles) do
-    if not g_resources.directoryExists("/bot/" .. config_name) then
+    if g_resources.directoryExists("/bot/" .. config_name) then
+      syncBuiltinAntiFamiliarScripts(config_name)
+    else
       g_resources.makeDir("/bot/" .. config_name)
       if not g_resources.directoryExists("/bot/" .. config_name) then
         return onError("Can't create /bot/" .. config_name .. " directory in " .. g_resources.getWriteDir())

@@ -37,11 +37,15 @@ local oldTibia = g_game.getClientVersion() < 960
 
 -- main loop, controlled by config
 targetbotMacro = macro(100, function()
+  local curTarget = g_game.getAttackingCreature()
+  if curTarget and isProtectedSummon(curTarget) then
+    g_game.cancelAttack()
+  end
   local pos = player:getPosition()
   local specs = g_map.getSpectatorsInRange(pos, false, 6, 6) -- 12x12 area
   local creatures = 0
   for i, spec in ipairs(specs) do
-    if spec:isMonster() and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) then
+    if spec:isMonster() and not isProtectedSummon(spec) then
       creatures = creatures + 1
     end
   end
@@ -58,7 +62,7 @@ targetbotMacro = macro(100, function()
     local hppc = creature:getHealthPercent()
     if hppc and hppc > 0 then
       local path = findPath(player:getPosition(), creature:getPosition(), 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true, ignoreCreatures=true})
-      if creature:isMonster() and (oldTibia or creature:getType() < 3) and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) and path then
+      if creature:isMonster() and (oldTibia or creature:getType() < 3) and not isProtectedSummon(creature) and path then
         local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
         dangerLevel = dangerLevel + params.danger
         if params.priority > 0 then

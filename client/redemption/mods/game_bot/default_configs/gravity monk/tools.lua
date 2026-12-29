@@ -341,13 +341,17 @@ local function runMonkRotation(isKite)
   if not player or (isInPz and isInPz()) then return end
   local tg = g_game.getAttackingCreature()
   if not tg or (tg.isDead and tg:isDead()) then return end
+  if isProtectedSummon(tg) then
+    g_game.cancelAttack()
+    return
+  end
 
   local pPos, tPos = player:getPosition(), tg:getPosition()
   if not pPos or not tPos or pPos.z ~= tPos.z then return end
 
   local monsters = {}
   for _, sp in ipairs(getSpectators()) do
-    if sp:isMonster() and not (sp.isDead and sp:isDead()) and not (sp.isFamiliarOrSummon and sp:isFamiliarOrSummon()) then
+    if sp:isMonster() and not (sp.isDead and sp:isDead()) and not isProtectedSummon(sp) then
       local s = sp:getPosition()
       if s and s.z == pPos.z then
         table.insert(monsters, s)

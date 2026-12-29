@@ -5,6 +5,12 @@ TargetBot.Creature.attack = function(params, targets, isLooting) -- params {conf
 
   local config = params.config
   local creature = params.creature
+  if not creature or isProtectedSummon(creature) then
+    if creature and g_game.getAttackingCreature() == creature then
+      g_game.cancelAttack()
+    end
+    return
+  end
 
   if g_game.getAttackingCreature() ~= creature then
     g_game.attack(creature)
@@ -23,7 +29,7 @@ TargetBot.Creature.attack = function(params, targets, isLooting) -- params {conf
     for _, creature in ipairs(creatures) do
       if not creature:isLocalPlayer() and creature:isPlayer() and (not config.groupAttackIgnoreParty or creature:getShield() <= 2) then
         playersAround = true
-      elseif creature:isMonster() and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
+      elseif creature:isMonster() and not isProtectedSummon(creature) then
         monsters = monsters + 1
       end
     end
@@ -41,7 +47,7 @@ TargetBot.Creature.attack = function(params, targets, isLooting) -- params {conf
     for _, creature in ipairs(creatures) do
       if not creature:isLocalPlayer() and creature:isPlayer() and (not config.groupAttackIgnoreParty or creature:getShield() <= 2) then
         playersAround = true
-      elseif creature:isMonster() and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
+      elseif creature:isMonster() and not isProtectedSummon(creature) then
         monsters = monsters + 1
       end
     end

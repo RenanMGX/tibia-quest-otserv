@@ -62,7 +62,7 @@ CaveBot.Extensions.ClearTile.setup = function()
     -- monster
     if (tile.hasCreatures and tile:hasCreatures() or (tile.hasCreature and tile:hasCreature())) then
       local c = tile:getCreatures()[1]
-      if c:isMonster() and not (c.isFamiliarOrSummon and c:isFamiliarOrSummon()) then
+      if c:isMonster() and not isProtectedSummon(c) then
         attack(c)
         return "retry"
       end

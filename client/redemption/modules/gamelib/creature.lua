@@ -149,7 +149,8 @@ local FAMILIAR_NAMES = {
     ['emberwing'] = true,
     ['skullfrost'] = true,
     ['omniphant'] = true,
-    ['moonhunter'] = true
+    ['moonhunter'] = true,
+    ['monk familiar'] = true
 }
 
 local SummonMetadata = {}
@@ -177,15 +178,24 @@ function Creature:getSummonMeta()
 end
 
 function Creature:isFamiliarName()
-    if not self:isMonster() then
+    if self.isPlayer and self:isPlayer() then
         return false
     end
     local name = self:getName()
     return name ~= nil and FAMILIAR_NAMES[name:lower()] == true
 end
 
+function Creature:isFamiliar()
+    local meta = SummonMetadata[self:getId()]
+    if meta and meta.pet then
+        return true
+    end
+    return self:isFamiliarName()
+end
+
 function Creature:isOwnSummon()
-    if self:getType() == CreatureTypeSummonOwn then
+    local t = self.getType and self:getType() or nil
+    if t == CreatureTypeSummonOwn or t == 3 then
         return true
     end
     local lp = g_game.getLocalPlayer()
@@ -208,8 +218,8 @@ function Creature:isOwnFamiliar()
 end
 
 function Creature:isFamiliarOrSummon()
-    local t = self:getType()
-    if t == CreatureTypeSummonOwn or t == CreatureTypeSummonOther then
+    local t = self.getType and self:getType() or nil
+    if t == CreatureTypeSummonOwn or t == CreatureTypeSummonOther or t == 3 or t == 4 then
         return true
     end
     if SummonMetadata[self:getId()] ~= nil then
@@ -219,6 +229,10 @@ function Creature:isFamiliarOrSummon()
         return true
     end
     return false
+end
+
+function Creature:isAlly()
+    return self:isFriendlySummon()
 end
 
 function Creature:isFriendlySummon()

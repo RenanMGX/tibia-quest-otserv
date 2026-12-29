@@ -189,7 +189,9 @@ context.findItem = function(itemId, subType)
   return g_game.findItemInContainers(itemId, subType)
 end
 
-context.attack = g_game.attack
+context.attack = function(creature, ...)
+  return context.g_game.attack(creature, ...)
+end
 context.cancelAttack = g_game.cancelAttack
 context.follow = g_game.follow
 context.cancelFollow = g_game.cancelFollow
