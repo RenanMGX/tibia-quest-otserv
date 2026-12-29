@@ -27,6 +27,7 @@
 #include "browserwindow.h"
 #include <framework/core/eventdispatcher.h>
 #include <framework/core/resourcemanager.h>
+#include <framework/stdext/string.h>
 #include <framework/util/crypt.h>
 #include "framework/core/graphicalapplication.h"
 
@@ -314,7 +315,7 @@ void BrowserWindow::poll() {
 extern "C" {
     //Called from javascript
     EMSCRIPTEN_KEEPALIVE inline int paste_return(char const* paste_data, void* callback_data) {
-        static_cast<BrowserWindow*>(callback_data)->setClipboardText(paste_data);
+        static_cast<BrowserWindow*>(callback_data)->receiveClipboardText(paste_data ? paste_data : "");
         return 1;
     }
 }
@@ -461,9 +462,12 @@ bool  string_eq(const char* a, const char* b) {
 void BrowserWindow::handleKeyboardCallback(int eventType, const EmscriptenKeyboardEvent* keyboardEvent) {
     if (eventType == EMSCRIPTEN_EVENT_KEYPRESS) {
         if (m_onInputEvent && keyboardEvent->key[0] && number_of_characters_in_utf8_string(keyboardEvent->key) == 1) {
-            m_inputEvent.reset(Fw::KeyTextInputEvent);
-            m_inputEvent.keyText = keyboardEvent->key;
-            m_onInputEvent(m_inputEvent);
+            const std::string latin1Text = stdext::utf8_to_latin1(keyboardEvent->key);
+            if (!latin1Text.empty()) {
+                m_inputEvent.reset(Fw::KeyTextInputEvent);
+                m_inputEvent.keyText = latin1Text;
+                m_onInputEvent(m_inputEvent);
+            }
         }
     }
     if (!keyboardEvent->repeat || eventType == EMSCRIPTEN_EVENT_KEYDOWN) {
@@ -501,13 +505,19 @@ std::string BrowserWindow::getClipboardText() {
     return m_clipboardText;
 }
 
+void BrowserWindow::receiveClipboardText(const std::string_view utf8Text) {
+    m_clipboardText = stdext::utf8_to_latin1(utf8Text);
+}
+
 void BrowserWindow::setClipboardText(const std::string_view text) {
-    m_clipboardText = text.data();
-    std::string const& content = text.data();
+    m_clipboardText = std::string(text);
+    const std::string utf8Content = stdext::latin1_to_utf8(text);
     // clang-format off
     MAIN_THREAD_EM_ASM({
-        navigator.clipboard.writeText(UTF8ToString($0));
-    }, content.c_str());
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(UTF8ToString($0)).catch(function() {});
+        }
+    }, utf8Content.c_str());
     // clang-format on
 }
 

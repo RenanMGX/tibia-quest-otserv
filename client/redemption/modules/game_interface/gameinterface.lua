@@ -339,6 +339,8 @@ function onGameStart()
 end
 
 function onGameEnd()
+    save()
+    g_settings.save()
     hide()
 end
 

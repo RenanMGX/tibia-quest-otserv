@@ -91,6 +91,27 @@ local function toggleDisplays()
     end
 end
 
+local pendingSettingsSaveEvent = nil
+
+local function flushSettingsSave()
+    if pendingSettingsSaveEvent then
+        removeEvent(pendingSettingsSaveEvent)
+        pendingSettingsSaveEvent = nil
+    end
+    g_settings.save()
+end
+
+local function scheduleSettingsSave()
+    if pendingSettingsSaveEvent then
+        removeEvent(pendingSettingsSaveEvent)
+        pendingSettingsSaveEvent = nil
+    end
+    pendingSettingsSaveEvent = scheduleEvent(function()
+        pendingSettingsSaveEvent = nil
+        g_settings.save()
+    end, 150)
+end
+
 local function toggleOption(key)
     setOption(key, not getOption(key))
 end
@@ -214,13 +235,16 @@ function controller:onInit()
 
     self.ui:hide()
 
+    local migratedSettings = false
     if (g_app and g_app.getOs and g_app.getOs() == 'browser') or (g_resources and g_resources.fileExists and g_resources.fileExists('/web_config.json')) then
         g_settings.set('enableAudio', false)
         g_settings.set('enableMusicSound', false)
+        migratedSettings = true
     end
     if not g_settings.getBoolean('classicControlMigrated', false) then
         g_settings.set('classicControl', true)
         g_settings.set('classicControlMigrated', true)
+        migratedSettings = true
     end
     if not g_settings.getBoolean('perfMigratedV1', false) then
         g_settings.set('backgroundFrameRate', 60)
@@ -230,6 +254,10 @@ function controller:onInit()
         g_settings.set('optimizeFps', true)
         g_settings.set('forceEffectOptimization', true)
         g_settings.set('perfMigratedV1', true)
+        migratedSettings = true
+    end
+    if migratedSettings then
+        g_settings.save()
     end
     configureCharacterCategories()
     addEvent(setup)
@@ -269,6 +297,7 @@ function controller:onInit()
 end
 
 function controller:onTerminate()
+    flushSettingsSave()
     extraWidgets.optionsButton:destroy()
     extraWidgets.audioButton:destroy()
     panels = {}
@@ -289,6 +318,10 @@ function controller:onGameStart()
             updateKeybinds()
         end
     end
+end
+
+function controller:onGameEnd()
+    flushSettingsSave()
 end
 
 function setOption(key, value, force)
@@ -323,6 +356,9 @@ function setOption(key, value, force)
 
     option.value = value
     g_settings.set(key, value)
+    if not force then
+        scheduleSettingsSave()
+    end
 end
 
 function setupOptionsMainButton()
@@ -346,6 +382,7 @@ end
 
 function hide()
     controller.ui:hide()
+    flushSettingsSave()
 end
 
 function toggle()

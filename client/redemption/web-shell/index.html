@@ -228,18 +228,46 @@
     var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.14");
     var gameStarted = false;
     var _idbfsSyncing = false;
+    var _idbfsPending = false;
+    var _idbfsTimer = null;
 
-    function syncUserFsSafe() {
-      if (_idbfsSyncing || typeof FS === "undefined" || !FS.syncfs) return;
+    function runUserFsSyncNow() {
+      if (typeof FS === "undefined" || !FS.syncfs) return;
+      if (_idbfsSyncing) {
+        _idbfsPending = true;
+        return;
+      }
       _idbfsSyncing = true;
+      _idbfsPending = false;
       try {
         FS.syncfs(false, function(err) {
           _idbfsSyncing = false;
           if (err) console.warn("[WebClient] IDBFS sync error:", err);
+          if (_idbfsPending) {
+            _idbfsPending = false;
+            runUserFsSyncNow();
+          }
         });
       } catch (e) {
         _idbfsSyncing = false;
       }
+    }
+
+    function syncUserFsSafe(immediate) {
+      if (typeof FS === "undefined" || !FS.syncfs) return;
+      if (immediate === true) {
+        if (_idbfsTimer) {
+          clearTimeout(_idbfsTimer);
+          _idbfsTimer = null;
+        }
+        runUserFsSyncNow();
+        return;
+      }
+      if (_idbfsTimer) return;
+      _idbfsTimer = setTimeout(function() {
+        _idbfsTimer = null;
+        runUserFsSyncNow();
+      }, 100);
     }
     window.__otSyncFs = syncUserFsSafe;
 
@@ -274,7 +302,7 @@
       if (_crashShown || !text) return;
       if (!/memory access out of bounds|unreachable|pthread exception|worker sent an error/i.test(text)) return;
       _crashShown = true;
-      try { syncUserFsSafe(); } catch (e) {}
+      try { syncUserFsSafe(true); } catch (e) {}
       var statusEl = document.getElementById("title-text");
       if (statusEl) {
         statusEl.textContent = "O cliente travou inesperadamente. Recarregando em 5s...";
@@ -386,9 +414,11 @@
           });
           setInterval(syncUserFsSafe, 15000);
           document.addEventListener("visibilitychange", function() {
-            if (document.visibilityState === "hidden") syncUserFsSafe();
+            if (document.visibilityState === "hidden") syncUserFsSafe(true);
           });
-          window.addEventListener("pagehide", syncUserFsSafe);
+          window.addEventListener("pagehide", function() {
+            syncUserFsSafe(true);
+          });
         },
         function() {
           try {

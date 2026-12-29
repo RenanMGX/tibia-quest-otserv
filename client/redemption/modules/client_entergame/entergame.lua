@@ -64,6 +64,8 @@ local function onCharacterList(protocol, characters, account, otui)
         EnterGame.clearAccountFields()
     end
 
+    g_settings.save()
+
     if loadBox then
         loadBox:destroy()
         loadBox = nil
@@ -726,6 +728,7 @@ function EnterGame.doLogin()
     g_settings.set('host', G.host)
     g_settings.set('port', G.port)
     g_settings.set('client-version', clientVersion)
+    g_settings.save()
 
     if clientVersion >= 1281 and G.port ~= 7171 then
         EnterGame.tryHttpLogin(clientVersion, httpLogin)

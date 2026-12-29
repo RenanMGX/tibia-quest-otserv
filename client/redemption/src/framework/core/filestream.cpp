@@ -27,6 +27,10 @@
 
 #include <physfs.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
+
 inline void grow(std::vector<uint8_t>& data, const size_t size) {
     if (size > data.size())
         data.resize(size);
@@ -102,6 +106,15 @@ void FileStream::close()
         if (!PHYSFS_close(m_fileHandle))
             throwError("close failed", true);
         m_fileHandle = nullptr;
+#ifdef __EMSCRIPTEN__
+        if (m_writeable) {
+            MAIN_THREAD_ASYNC_EM_ASM({
+                if (typeof window !== "undefined" && window.__otSyncFs) {
+                    window.__otSyncFs();
+                }
+            });
+        }
+#endif
     }
 
     m_data.clear();

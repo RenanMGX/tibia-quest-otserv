@@ -7,6 +7,8 @@ local checkEvent = nil
 
 local botStorage = {}
 local botStorageFile = nil
+local lastSavedStorageJson = nil
+local lastAutoSaveAt = 0
 local botWebSockets = {}
 local botMessages = nil
 local botTabs = nil
@@ -228,14 +230,20 @@ function refresh()
   end
 
   botStorageFile = path.."profile_" .. g_settings.getNumber('profile') .. ".json"
+  lastSavedStorageJson = nil
   if g_resources.fileExists(botStorageFile) then
-    local status, result = pcall(function() 
-      return json.decode(g_resources.readFileContents(botStorageFile)) 
+    local rawStorage = g_resources.readFileContents(botStorageFile)
+    local status, result = pcall(function()
+      return json.decode(rawStorage)
     end)
     if not status then
       return onError("Error while reading storage (" .. botStorageFile .. "). To fix this problem you can delete storage.json. Details: " .. result)
     end
     botStorage = result
+    local okEnc, normalizedJson = pcall(function() return json.encode(botStorage, 2) end)
+    if okEnc then
+      lastSavedStorageJson = normalizedJson
+    end
   end
 
   -- run script
@@ -248,11 +256,12 @@ function refresh()
   
   statusLabel:setOn(false)
   botExecutor = result
+  lastAutoSaveAt = g_clock and g_clock.millis and g_clock.millis() or 0
   check()
 end
 
 function save()
-  if not botExecutor then
+  if not botExecutor or not botStorageFile then
     return
   end
   
@@ -272,8 +281,14 @@ function save()
   if result:len() > 100 * 1024 * 1024 then
     return onError("Storage file is too big, above 100MB, it won't be saved")
   end
-  
+
+  lastAutoSaveAt = g_clock and g_clock.millis and g_clock.millis() or 0
+  if result == lastSavedStorageJson and g_resources.fileExists(botStorageFile) then
+    return
+  end
+
   g_resources.writeFileContents(botStorageFile, result)
+  lastSavedStorageJson = result
 end
 
 function onMiniWindowClose()
@@ -590,6 +605,10 @@ function check()
   if not status then  
     botExecutor = nil -- critical
     return onError(result)
+  end
+
+  if g_clock and g_clock.millis and (g_clock.millis() - lastAutoSaveAt) >= 10000 then
+    save()
   end 
   
   -- remove old messages

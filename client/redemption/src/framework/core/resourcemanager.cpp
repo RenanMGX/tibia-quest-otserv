@@ -37,6 +37,10 @@
 
 #include <physfs.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
+
 ResourceManager g_resources;
 
 void ResourceManager::init(const char* argv0)
@@ -267,6 +271,13 @@ bool ResourceManager::writeFileBuffer(const std::string& fileName, const uint8_t
 
     PHYSFS_writeBytes(file, data, size);
     PHYSFS_close(file);
+#ifdef __EMSCRIPTEN__
+    MAIN_THREAD_ASYNC_EM_ASM({
+        if (typeof window !== "undefined" && window.__otSyncFs) {
+            window.__otSyncFs();
+        }
+    });
+#endif
     return true;
 }
 

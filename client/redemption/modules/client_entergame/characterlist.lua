@@ -93,6 +93,7 @@ local function tryLogin(charInfo, tries)
     -- save last used character
     g_settings.set('last-used-character', charInfo.characterName)
     g_settings.set('last-used-world', charInfo.worldName)
+    g_settings.save()
     removeAutoReconnectEvent()
 end
 
@@ -437,6 +438,7 @@ function CharacterList.create(characters, account, otui)
         local autoReconnect = not g_settings.getBoolean('autoReconnect', true)
         autoReconnectButton:setOn(autoReconnect)
         g_settings.set('autoReconnect', autoReconnect)
+        g_settings.save()
         local statusText = autoReconnect and 'Auto reconnect: On' or 'Auto reconnect: off'
         if not g_game.getFeature(GameEnterGameShowAppearance) then
             statusText = autoReconnect and 'Auto reconnect:\n On' or 'Auto reconnect:\n off'

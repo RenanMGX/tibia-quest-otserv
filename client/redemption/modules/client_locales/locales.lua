@@ -77,6 +77,7 @@ function init()
     else
         setLocale(defaultLocaleName)
         g_settings.set('locale', defaultLocaleName)
+        g_settings.save()
     end
 
     ProtocolGame.registerExtendedOpcode(ExtendedIds.Locale, onExtendedLocales)
@@ -167,6 +168,7 @@ function setLocale(name)
     local locale = installedLocales[name]
     if locale == currentLocale then
         g_settings.set('locale', name)
+        g_settings.save()
         return
     end
     if not locale then
@@ -178,6 +180,7 @@ function setLocale(name)
     end
     currentLocale = locale
     g_settings.set('locale', name)
+    g_settings.save()
     if onLocaleChanged then
         onLocaleChanged(name)
     end
