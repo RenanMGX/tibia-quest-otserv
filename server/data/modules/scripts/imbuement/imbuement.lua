@@ -48,7 +48,7 @@ local Imbuements = {
 		Description = "Converts % of the physical damage to fire damage.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {10, 25, 50},
-		Weapons = {"axe", "club", "sword"},
+		Weapons = {"axe", "club", "sword", "fist"},
 		Items = {{10553, 25}, {5920, 5}, {5954, 5}}
 	},
 	{
@@ -59,7 +59,7 @@ local Imbuements = {
 		Description = "Converts % of the physical damage to earth damage.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {10, 25, 50},
-		Weapons = {"axe", "club", "sword"},
+		Weapons = {"axe", "club", "sword", "fist"},
 		Items = {{10603, 25}, {10557, 5}, {23565, 5}}
 	},
 	{
@@ -70,7 +70,7 @@ local Imbuements = {
 		Description = "Converts % of the physical damage to ice damage.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {10, 25, 50},
-		Weapons = {"axe", "club", "sword"},
+		Weapons = {"axe", "club", "sword", "fist"},
 		Items = {{10567, 25}, {10578, 20}, {24170, 1}}
 	},
 	{
@@ -81,7 +81,7 @@ local Imbuements = {
 		Description = "Converts % of the physical damage to energy damage.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {10, 25, 50},
-		Weapons = {"axe", "club", "sword"},
+		Weapons = {"axe", "club", "sword", "fist"},
 		Items = {{21310, 25}, {24631, 5}, {26164, 1}}
 	},
 	{
@@ -92,7 +92,7 @@ local Imbuements = {
 		Description = "Converts % of the physical damage to death damage.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {10, 25, 50},
-		Weapons = {"axe", "club", "sword"},
+		Weapons = {"axe", "club", "sword", "fist"},
 		Items = {{12440, 25}, {10564, 20}, {11337, 5}}
 	},
 	{
@@ -103,7 +103,7 @@ local Imbuements = {
 		Description = "converts % of damage to HP with a chance of 100%.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {5, 10, 25},
-		Weapons = {"axe", "club", "sword", "wand", "rod", "bow", "armor", "specialwands"},
+		Weapons = {"axe", "club", "sword", "fist", "wand", "rod", "bow", "armor", "specialwands"},
 		Items = {{10602, 25}, {10550, 15}, {10580, 5}}
 	},
 	{
@@ -114,7 +114,7 @@ local Imbuements = {
 		Description = "converts % of damage to MP with a chance of 100%.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {3, 5, 8},
-		Weapons = {"axe", "club", "sword", "wand", "rod", "bow", "helmet", "helmetmage", "specialwands"},
+		Weapons = {"axe", "club", "sword", "fist", "wand", "rod", "bow", "helmet", "helmetmage", "specialwands"},
 		Items = {{12448, 25}, {22534, 25}, {25386, 5}}
 	},
 	{
@@ -125,7 +125,7 @@ local Imbuements = {
 		Description = "raises crit hit damage by % and crit hit chance by 10%.",
 		Levels = {"Basic", "Intricate", "Powerful"},
 		LevelsPercent = {15, 25, 50},
-		Weapons = {"axe", "club", "sword", "bow", "specialwands"},
+		Weapons = {"axe", "club", "sword", "fist", "bow", "specialwands"},
 		Items = {{12400, 20}, {11228, 25}, {25384, 5}}
 	},
 	{
@@ -391,6 +391,8 @@ local function getEquipById(id)
 		return "axe"
 	elseif wt == WEAPON_CLUB then
 		return "club"
+	elseif wt == WEAPON_FIST then
+		return "fist"
 	elseif wt == WEAPON_DISTANCE then
 		return "bow"
 	elseif wt == WEAPON_WAND then
