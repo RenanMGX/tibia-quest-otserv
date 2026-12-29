@@ -40,7 +40,7 @@
       user-select: none;
     }
   </style>
-  <script src="config.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
 </head>
 <body>
   <div class="hud-status" id="title-text">Carregando...</div>
@@ -223,7 +223,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.12");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.14");
     var customBgBytes = null;
     var customFontBytes = null;
     var retroUiAssets = {};
@@ -2462,6 +2462,8 @@
     var Module = {
       locateFile: function(path) {
         var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
+        // O navegador guarda o .wasm por 7 dias: subir o numero sempre que o binario mudar.
+        if (path === "otclient.wasm") path += "?v=5";
         return window.location.origin + base + "/" + path;
       },
       websocket: {

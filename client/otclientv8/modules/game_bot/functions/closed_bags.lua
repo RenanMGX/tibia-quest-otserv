@@ -48,12 +48,19 @@ local MAX_SCAN_DEPTH = 6
 local MAX_SCAN_JOBS = 120
 local MAX_QUEUE_SIZE = 24
 local OPEN_TIMEOUT_MS = 1200
-local STEP_DELAY_MS = 70
+local STEP_DELAY_MS = 250 -- Must stay above the server action delay (200ms) so opening bags never replaces a queued potion/rune.
 local ACTION_DELAY_MS = 90
 local CLOSE_DELAY_MS = 60
 local WORKER_WATCHDOG_MS = 10000
 local STACK_COOLDOWN_MS = 15000
 local CONSUMED_REFRESH_COOLDOWN_MS = 15000
+local SCAN_COOLDOWN_MS = 10000
+local KNOWN_BAG_RESCAN_MS = 60000
+local BACKGROUND_TICK_MS = 500
+local PLAYER_BUSY_MS = 2000 -- Player counts as busy for this long after walking or using an item.
+local USE_QUIET_MS = 1000
+local ACTION_GAP_MS = 300
+local MAX_BUSY_DEFER_MS = 60000 -- Upper bound for how long background work waits for a calm moment.
 
 local sessionGen = 1
 local busyWorker = false
@@ -63,6 +70,12 @@ local pendingMoves = {}
 local failedStackUntil = {}
 local lastConsumedRefresh = {}
 local lastStackRun = 0
+local lastUseAt = 0
+local lastWalkAt = 0
+local backgroundActive = false
+local scanRequest = nil
+local dirtyEntries = {}
+local marketNames = {}
 
 local function currentTime()
   if g_clock and g_clock.millis then
@@ -131,6 +144,25 @@ local function getCharCache()
   cache.containers = cache.containers or {}
   cache.openPaths = cache.openPaths or {}
   return cache
+end
+
+-- Opening a bag is a server action: it stops the walk and replaces any queued potion/rune.
+local function isPlayerBusy()
+  local nowMs = currentTime()
+  if nowMs - lastUseAt < PLAYER_BUSY_MS or nowMs - lastWalkAt < PLAYER_BUSY_MS then
+    return true
+  end
+  if g_game.isAttacking and g_game.isAttacking() then
+    return true
+  end
+  local player = g_game.getLocalPlayer()
+  if not player then
+    return false
+  end
+  return (player.isWalking and player:isWalking() == true)
+    or (player.isAutoWalking and player:isAutoWalking() == true)
+    or (player.isServerWalking and player:isServerWalking() == true)
+    or false
 end
 
 local function safeSchedule(delayMs, fn)
@@ -813,6 +845,102 @@ local function countClosedCacheOnly(itemId, subType)
   return total
 end
 
+local function getMarketName(itemId)
+  local name = marketNames[itemId]
+  if name == nil then
+    local ok, res = pcall(function()
+      return Item.create(itemId):getMarketData().name
+    end)
+    name = ok and type(res) == "string" and res:lower() or ""
+    marketNames[itemId] = name
+  end
+  return name
+end
+
+local function countVisibleItems(itemId)
+  local total = 0
+  local player = g_game.getLocalPlayer()
+  if player then
+    for slot = InventorySlotFirst or 1, InventorySlotLast or InventorySlotAmmo or 10 do
+      local eq = player:getInventoryItem(slot)
+      if eq and eq:getId() == itemId then
+        total = total + (eq:getCount() or 1)
+      end
+    end
+  end
+  for _, open in ipairs(getSortedOpenContainers()) do
+    if not isExcludedContainer(open.cont) then
+      for _, it in ipairs(open.cont:getItems() or {}) do
+        if it and it:getId() == itemId then
+          total = total + (it:getCount() or 1)
+        end
+      end
+    end
+  end
+  return total
+end
+
+-- The server reports the carried total on every use ("Using one of 34 mana potions..."),
+-- so closed bag counts stay right without opening any bag.
+local function syncCountFromUseMessage(text)
+  local amount, name = text:match("^using one of (%d+) (.+)%.%.%.$")
+  if not amount then
+    amount, name = 1, text:match("^using the last (.+)%.%.%.$")
+  end
+  if not name or not isEnabled() then
+    return
+  end
+  local cache = getCharCache()
+  if not cache then
+    return
+  end
+
+  local openKeySet = buildOpenKeySet(cache)
+  local itemId, stacks, cached = nil, {}, 0
+  for key, entry in pairs(cache.containers) do
+    if not openKeySet[key] and type(entry.items) == "table" then
+      for _, it in ipairs(entry.items) do
+        if it.stackable and not itemId then
+          local marketName = getMarketName(it.id)
+          if marketName ~= "" and (name == marketName or name == marketName .. "s") then
+            itemId = it.id
+          end
+        end
+        if itemId and it.id == itemId then
+          table.insert(stacks, it)
+          cached = cached + (it.count or 1)
+        end
+      end
+    end
+  end
+  if not itemId then
+    return
+  end
+
+  local visible = countVisibleItems(itemId)
+  local expected = tonumber(amount) - visible
+  if visible == 0 then
+    expected = expected - 1 -- The message is sent before the item is consumed.
+  end
+  local diff = math.max(0, expected) - cached
+  if diff == 0 then
+    return
+  end
+  if diff > 0 then
+    stacks[1].count = (stacks[1].count or 1) + diff
+  else
+    for _, it in ipairs(stacks) do
+      local take = math.min(it.count or 1, -diff)
+      it.count = (it.count or 1) - take
+      diff = diff + take
+      if diff == 0 then
+        break
+      end
+    end
+  end
+  refreshActionBarCounts()
+end
+
 function G._getClosedBagsItemCount(itemId, subType)
   return countClosedCacheOnly(itemId, subType)
 end
@@ -950,6 +1078,9 @@ function G._closedBagsCleanup()
   busyStartedAt = 0
   workerQueue = {}
   pendingMoves = {}
+  backgroundActive = false
+  scanRequest = nil
+  dirtyEntries = {}
   cleanupTempContainersNow()
   G._closedBagsPlayerIds = {}
   local cache = getCharCache()
@@ -1226,7 +1357,10 @@ local function enqueueWorker(fn)
   return true
 end
 
-function context.scanClosedContainers(force)
+local requestBackgroundScan
+
+-- yieldToPlayer: stop as soon as the player walks, fights or uses an item, and resume later.
+function context.scanClosedContainers(force, yieldToPlayer)
   if not isEnabled() or not isOnline() or isLayoutRestoring() then
     return false
   end
@@ -1238,7 +1372,7 @@ function context.scanClosedContainers(force)
     return false
   end
   local nowMs = currentTime()
-  if not force and cache.lastFullScan > 0 and (nowMs - cache.lastFullScan) < 10000 then
+  if not force and cache.lastFullScan > 0 and (nowMs - cache.lastFullScan) < SCAN_COOLDOWN_MS then
     return false
   end
 
@@ -1368,6 +1502,16 @@ function context.scanClosedContainers(force)
         finishScan()
         return
       end
+      busyStartedAt = currentTime() -- Long scans are progressing, not stuck: keep the watchdog away.
+      if yieldToPlayer and isPlayerBusy() then
+        finishScan()
+        requestBackgroundScan(SCAN_COOLDOWN_MS, false)
+        return
+      end
+      if currentTime() - lastUseAt < ACTION_GAP_MS then
+        safeSchedule(100, stepScan)
+        return
+      end
 
       local node = table.remove(dfsStack)
       scannedCount = scannedCount + 1
@@ -1414,26 +1558,8 @@ function context.scanClosedContainers(force)
   end)
 end
 
-local function maybeScheduleConsumedRefresh(itemId)
-  if not isEnabled() or not isOnline() or busyWorker or isLayoutRestoring() then
-    return
-  end
-  if findOpenItem(itemId, nil, true) ~= nil then
-    return
-  end
-  local entry = findCachedEntry(itemId, nil, true)
-  if not entry or not entry.key or not entry.path then
-    return
-  end
-  local nowMs = currentTime()
-  local lastMs = lastConsumedRefresh[entry.key] or 0
-  if nowMs - lastMs < CONSUMED_REFRESH_COOLDOWN_MS then
-    return
-  end
-  if getOpenContainerCount() >= MAX_OPEN_CONTAINERS - 1 then
-    return
-  end
-  lastConsumedRefresh[entry.key] = nowMs
+local function refreshClosedEntry(entry)
+  lastConsumedRefresh[entry.key] = currentTime()
 
   enqueueWorker(function(releaseWorker)
     openPathSilently(entry.path, function(ok, cont, openedByUs)
@@ -1444,6 +1570,94 @@ local function maybeScheduleConsumedRefresh(itemId)
       closeContainerIdsList(openedByUs, #openedByUs, releaseWorker)
     end)
   end)
+end
+
+local function runScanRequest(nowMs, calm, useQuiet)
+  if not scanRequest or nowMs < scanRequest.notBefore then
+    return false
+  end
+  local overdue = scanRequest.essential or nowMs - scanRequest.notBefore >= MAX_BUSY_DEFER_MS
+  if not calm and not (overdue and useQuiet) then
+    return false
+  end
+  scanRequest = nil
+  dirtyEntries = {}
+  context.scanClosedContainers(true, not overdue)
+  return true
+end
+
+local function runDirtyRefresh(nowMs, calm, useQuiet)
+  local cache = getCharCache()
+  if not cache or getOpenContainerCount() >= MAX_OPEN_CONTAINERS - 1 then
+    return
+  end
+  for key, since in pairs(dirtyEntries) do
+    local entry = cache.containers[key]
+    if not entry or findOpenContainerByKey(key) then
+      dirtyEntries[key] = nil
+    elseif nowMs - (lastConsumedRefresh[key] or 0) >= CONSUMED_REFRESH_COOLDOWN_MS
+        and (calm or (useQuiet and nowMs - since >= MAX_BUSY_DEFER_MS)) then
+      dirtyEntries[key] = nil
+      refreshClosedEntry(entry)
+      return
+    end
+  end
+end
+
+local function backgroundTick()
+  if not isOnline() or not isEnabled() then
+    scanRequest = nil
+    dirtyEntries = {}
+  end
+  if not scanRequest and next(dirtyEntries) == nil then
+    backgroundActive = false
+    return
+  end
+  local nowMs = currentTime()
+  local workerBusy = busyWorker and nowMs - busyStartedAt <= WORKER_WATCHDOG_MS
+  if not workerBusy and not isLayoutRestoring() then
+    local calm = not isPlayerBusy()
+    local useQuiet = nowMs - lastUseAt >= USE_QUIET_MS
+    if not runScanRequest(nowMs, calm, useQuiet) then
+      runDirtyRefresh(nowMs, calm, useQuiet)
+    end
+  end
+  safeSchedule(BACKGROUND_TICK_MS, backgroundTick)
+end
+
+local function ensureBackgroundLoop(delayMs)
+  if backgroundActive then
+    return
+  end
+  backgroundActive = true
+  safeSchedule(math.min(delayMs, BACKGROUND_TICK_MS), backgroundTick)
+end
+
+-- essential: the bag content is still unknown, so do not wait for the fight/walk to end.
+requestBackgroundScan = function(delayMs, essential)
+  local notBefore = currentTime() + delayMs
+  local cache = getCharCache()
+  if cache and cache.lastFullScan > 0 then
+    notBefore = math.max(notBefore, cache.lastFullScan + SCAN_COOLDOWN_MS)
+  end
+  if scanRequest then
+    scanRequest.essential = scanRequest.essential or essential
+    scanRequest.notBefore = math.min(scanRequest.notBefore, notBefore)
+  else
+    scanRequest = { notBefore = notBefore, essential = essential }
+  end
+  ensureBackgroundLoop(delayMs)
+end
+
+local function markConsumed(itemId)
+  if not isEnabled() or not isOnline() or findOpenItem(itemId, nil, true) ~= nil then
+    return
+  end
+  local entry = findCachedEntry(itemId, nil, true)
+  if entry and entry.key and entry.path then
+    dirtyEntries[entry.key] = dirtyEntries[entry.key] or currentTime()
+    ensureBackgroundLoop(BACKGROUND_TICK_MS)
+  end
 end
 
 local function validateUseTarget(target)
@@ -1572,11 +1786,7 @@ local function installEventHooks()
               if it.isContainer then
                 local childKey = entry.key .. "/" .. tostring(it.slot)
                 if not charCache.containers[childKey] then
-                  safeSchedule(450, function()
-                    if isOnline() and isEnabled() then
-                      context.scanClosedContainers(false)
-                    end
-                  end)
+                  requestBackgroundScan(450, false)
                   break
                 end
               end
@@ -1643,6 +1853,7 @@ local function installEventHooks()
       end
       local key = "inv:" .. tostring(slot)
       local prev = cache.containers[key]
+      local unknownBag = not prev or (item and prev.itemId ~= item:getId())
       if not item or not item:isContainer() then
         pruneSubtree(cache, key)
         refreshActionBarCounts()
@@ -1653,9 +1864,23 @@ local function installEventHooks()
         refreshActionBarCounts()
       end
       if isEnabled() and not findOpenContainerByKey(key) then
-        safeSchedule(250, function()
-          context.scanClosedContainers(true)
-        end)
+        requestBackgroundScan(unknownBag and 250 or KNOWN_BAG_RESCAN_MS, unknownBag)
+      end
+    end)
+  end
+
+  if type(context.onPlayerPositionChange) == "function" then
+    context.onPlayerPositionChange(function()
+      lastWalkAt = currentTime()
+    end)
+  end
+
+  if type(context.onTextMessage) == "function" then
+    context.onTextMessage(function(_, text)
+      local lowerText = type(text) == "string" and text:lower() or ""
+      if lowerText:sub(1, 6) == "using " then
+        lastUseAt = currentTime()
+        syncCountFromUseMessage(lowerText)
       end
     end)
   end
@@ -1752,6 +1977,7 @@ function context._installClosedBagsHooks()
     if not thing or not isOnline() then
       return false
     end
+    lastUseAt = currentTime()
     if type(thing) ~= "number" then
       if origUse then
         local ok, res = pcall(origUse, thing, subtype)
@@ -1778,8 +2004,8 @@ function context._installClosedBagsHooks()
     local ver = g_game.getClientVersion and g_game.getClientVersion() or 1098
     if ver >= 780 then
       local ok = pcall(g_game.useInventoryItem, thing, subtype)
-      if ok and isEnabled() then
-        maybeScheduleConsumedRefresh(thing)
+      if ok then
+        markConsumed(thing)
       end
       return ok
     end
@@ -1817,6 +2043,7 @@ function context._installClosedBagsHooks()
     if not thing or not isOnline() or not validateUseTarget(target) then
       return false
     end
+    lastUseAt = currentTime()
     if type(thing) ~= "number" then
       if origUseWith then
         local ok, res = pcall(origUseWith, thing, target, subtype)
@@ -1843,8 +2070,8 @@ function context._installClosedBagsHooks()
     local ver = g_game.getClientVersion and g_game.getClientVersion() or 1098
     if ver >= 780 then
       local ok = pcall(g_game.useInventoryItemWith, thing, target, subtype)
-      if ok and isEnabled() then
-        maybeScheduleConsumedRefresh(thing)
+      if ok then
+        markConsumed(thing)
       end
       return ok
     end
@@ -1913,6 +2140,7 @@ function context._installClosedBagsHooks()
     local isContainerSlot = (slot == (InventorySlotBack or 3)) or (slot == (InventorySlotPurse or 11))
     local ver = g_game.getClientVersion and g_game.getClientVersion() or 1098
     if not isContainerSlot and ver >= 910 and g_game.equipItemId then
+      lastUseAt = currentTime()
       return pcall(g_game.equipItemId, itemId)
     end
 
@@ -1979,7 +2207,14 @@ function context._installClosedBagsHooks()
       return
     end
     refreshAllOpenMappings()
-    context.scanClosedContainers(false)
+    local cache = getCharCache()
+    if not cache or scanRequest or cache.scanning then
+      return
+    end
+    local neverScanned = cache.lastFullScan == 0
+    if neverScanned or currentTime() - cache.lastFullScan >= SCAN_COOLDOWN_MS then
+      requestBackgroundScan(10, neverScanned)
+    end
   end
 
   if modules and modules.game_layout_saver and modules.game_layout_saver.onRestoreFinished then

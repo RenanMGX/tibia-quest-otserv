@@ -1800,7 +1800,7 @@ $main_content .= '
 						<p>Tanto no Santuário Primordial (<b>7 min</b>) quanto no Santuário Astral (<b>8 min</b>), morrer ou desconectar encerra a instância com segurança — basta solicitar novo Catalisador ao NPC sem refazer os abates. Todos os itens da quest são <b>100% Soulbound</b>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Sistema Multi-Tier &amp; Look Inteligente (Client v1.4.12)</h4>
+						<h4>Sistema Multi-Tier &amp; Look Inteligente (Client v1.4.14)</h4>
 						<p>Em equipamentos <b>Multi-Tier</b>, a moldura pulsante (<b>Verde / Roxo / Dourado-Alaranjado</b>) e o poder ativo refletem sempre o <b>maior Tier desbloqueado</b>, enquanto o <b>Look</b> indica discretamente quando ainda há uma evolução Primordial ou Astral adormecida. No painel <b>Poderes Ocultos</b> in-game, acompanhe o progresso e filtre entre <span class="sp-code-pill">Todos | T1 | T2 | T3</span>.</p>
 					</div>
 					<div class="sp-feature-box">

@@ -71,7 +71,7 @@ end
 function MonkSystem.isSerene(player)
 	if not player then return false end
 	local exp = player:getStorageValue(MonkSystem.STORAGES.SerenityUntil)
-	return exp > os.mtime()
+	return exp > os.time()
 end
 
 function MonkSystem.getVirtue(player)
@@ -120,8 +120,9 @@ end
 
 function MonkSystem.activateSerenity(player, seconds)
 	if not player then return false end
-	local durMs = math.max(1000, (seconds or 8) * 1000)
-	player:setStorageValue(MonkSystem.STORAGES.SerenityUntil, os.mtime() + durMs)
+	-- Storage é int32: gravar em segundos (os.time). os.mtime() estoura o limite e a Serenidade nunca ativaria.
+	local sec = math.max(1, seconds or 8)
+	player:setStorageValue(MonkSystem.STORAGES.SerenityUntil, os.time() + sec)
 	player:getPosition():sendMagicEffect(CONST_ME_SPIRIT_MEND)
 	player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, string.format("[Serenidade] Chi desperto por %ds (+6%% Dano/Cura e sustento espiritual por golpe).", seconds or 8))
 	MonkSystem.syncHud(player)
@@ -300,7 +301,7 @@ function MonkSystem.syncHud(player)
 	local now = os.time()
 	local h = MonkSystem.getHarmony(player)
 	local hRemMs = (h > 0) and math.max(1000, (player:getStorageValue(st.HarmonyUntil) - now) * 1000) or 0
-	local ser = MonkSystem.isSerene(player) and math.max(0, math.ceil((player:getStorageValue(st.SerenityUntil) - os.mtime()) / 1000)) or 0
+	local ser = MonkSystem.isSerene(player) and math.max(0, player:getStorageValue(st.SerenityUntil) - now) or 0
 	local vir = MonkSystem.getVirtue(player)
 	local ava = MonkSystem.isAvatar(player) and math.max(0, player:getStorageValue(st.AvatarUntil) - now) or 0
 	local brawl = math.max(0, player:getStorageValue(st.BrawlUntil) - now)

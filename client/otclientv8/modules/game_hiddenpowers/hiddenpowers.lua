@@ -958,6 +958,35 @@ local function destroyHiddenPowerFrames(widget)
   end
 end
 
+local function getActiveTierForClientId(cid)
+  if not isSuperPromoted or not cid or cid <= 0 then
+    return nil
+  end
+  local tiers = tierCatalog[cid]
+  if not tiers then
+    return nil
+  end
+  if type(tiers) == 'table' then
+    -- Sempre prioriza o maior Tier efetivamente desbloqueado no personagem
+    if tiers[3] and state.tier2Unlocked and state.tier3Unlocked then
+      return 3
+    elseif tiers[2] and state.tier2Unlocked then
+      return 2
+    elseif tiers[1] then
+      return 1
+    end
+    return nil
+  end
+  if tiers == 1 then
+    return 1
+  elseif tiers == 2 then
+    return state.tier2Unlocked and 2 or nil
+  elseif tiers == 3 then
+    return (state.tier2Unlocked and state.tier3Unlocked) and 3 or nil
+  end
+  return nil
+end
+
 local function onPulseTick()
   if not isSuperPromoted or next(framedWidgets) == nil then
     stopPulseTick()
@@ -1016,35 +1045,6 @@ local function ensurePulseTickRunning()
     return
   end
   pulseEvent = cycleEvent(onPulseTick, PULSE_INTERVAL_MS)
-end
-
-local function getActiveTierForClientId(cid)
-  if not isSuperPromoted or not cid or cid <= 0 then
-    return nil
-  end
-  local tiers = tierCatalog[cid]
-  if not tiers then
-    return nil
-  end
-  if type(tiers) == 'table' then
-    -- Sempre prioriza o maior Tier efetivamente desbloqueado no personagem
-    if tiers[3] and state.tier2Unlocked and state.tier3Unlocked then
-      return 3
-    elseif tiers[2] and state.tier2Unlocked then
-      return 2
-    elseif tiers[1] then
-      return 1
-    end
-    return nil
-  end
-  if tiers == 1 then
-    return 1
-  elseif tiers == 2 then
-    return state.tier2Unlocked and 2 or nil
-  elseif tiers == 3 then
-    return (state.tier2Unlocked and state.tier3Unlocked) and 3 or nil
-  end
-  return nil
 end
 
 local WEB_INVENTORY_SLOT_NAMES = {

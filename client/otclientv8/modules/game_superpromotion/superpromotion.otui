@@ -434,6 +434,7 @@ SuperPromotionWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 4
       text: Ascensão Disponível (Nv. 400+)
+      text-auto-resize: true
       color: #6ee7b7
       font: verdana-11px-rounded
 
@@ -443,6 +444,7 @@ SuperPromotionWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       margin-right: 4
       text: Selecione 1 caminho (Irreversível)
+      text-auto-resize: true
       color: #cbd5e1
       font: verdana-11px-rounded
 
@@ -954,7 +956,7 @@ SuperPromotionWindow < MainWindow
       anchors.verticalCenter: parent.verticalCenter
       margin-left: 10
       margin-right: 10
-      text: Clique em um card para selecionar ou use as abas acima para inspecionar.
+      text: Clique em um card ou use as abas para comparar.
       color: #9aa4b2
       font: verdana-11px-rounded
 

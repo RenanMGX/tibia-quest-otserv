@@ -54,7 +54,14 @@ end
 context.changeOutfit = context.setOutfit
 context.setSpeed = function(value) context.player:setSpeed(value) end
 
-context.walk = function(dir) return modules.game_walking.walk(dir) end
+-- game_walking only exists on the desktop client; the WebClient walks through game_interface.
+context.walk = function(dir)
+  local walking = modules.game_walking
+  if walking and walking.walk then
+    return walking.walk(dir)
+  end
+  return modules.game_interface.smartWalk(dir)
+end
 context.turn = function(dir) return g_game.turn(dir) end
 
 -- game releated
