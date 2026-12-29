@@ -513,7 +513,7 @@ function SuperPromotions.completeTier2Awakening(player)
 	SuperPromotions.sanitizePlayerQuestItems(player)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"DESPERTAR PRIMORDIAL CONCLUÍDO! Seu espírito transcendeu o limite arcano e despertou os Poderes Ocultos (Tier 2) de todas as relíquias Nível 300 a 400 (Falcon, Eldritch, Naga, Soul War e Primal) compatíveis com sua Super Classe!")
+		"DESPERTAR PRIMORDIAL CONCLUÍDO! Você despertou os Poderes Ocultos (Tier 2) de todas as relíquias Nível 300 a 400 (Falcon, Eldritch, Naga, Soul War, Primal) e das evoluções Multi-Tier Tier 2 compatíveis com sua Super Classe!")
 	player:save()
 	return true
 end

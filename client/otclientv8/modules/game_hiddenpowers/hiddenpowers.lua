@@ -655,7 +655,9 @@ local function rebuildStatsList(resetScroll)
     for _, it in ipairs(items) do
       local t = tonumber(it.tier) or 1
       local tag = (t == 3) and '[T3]' or ((t == 2) and '[T2]' or '[T1]')
-      tipLines[#tipLines + 1] = string.format('- %s %s: %s', tag, tostring(it.name or it.id), tostring(it.power or ''))
+      local nextT = tonumber(it.nextTier)
+      local nextTag = (nextT and nextT > t) and string.format(' (+T%d adormecido)', nextT) or ''
+      tipLines[#tipLines + 1] = string.format('- %s %s: %s%s', tag, tostring(it.name or it.id), tostring(it.power or ''), nextTag)
     end
     tipLines[#tipLines + 1] = LORE_TOOLTIP
     statusBar:setTooltip(table.concat(tipLines, '\n'))
@@ -799,6 +801,8 @@ local function rebuildStatsList(resetScroll)
         end
         local powerLbl = row:getChildById('itemPower')
         local nameLbl = row:getChildById('itemName')
+        local nextT = tonumber(it.nextTier)
+        local curT = tonumber(it.tier) or 1
         if it.locked then
           row:setBackgroundColor('#241416')
           row:setBorderColor('#5c2828')
@@ -806,9 +810,21 @@ local function rebuildStatsList(resetScroll)
           powerLbl:setText('[BLOQUEADO] ' .. tostring(it.power or 'Requer Despertar'))
         else
           powerLbl:setColor(defaultPowerColor)
-          powerLbl:setText(tostring(it.power or 'Poder Oculto'))
+          local pText = tostring(it.power or 'Poder Oculto')
+          if nextT and nextT > curT then
+            pText = string.format('%s [+T%d adorm.]', pText, nextT)
+          end
+          powerLbl:setText(pText)
         end
         nameLbl:setText(tostring(it.name or ('ID ' .. tostring(it.id))))
+        if row.setTooltip then
+          local tip = string.format('%s\nTier ativo: T%d - %s', tostring(it.name or ''), curT, tostring(it.power or ''))
+          if nextT and nextT > curT then
+            local reqDesc = (nextT == 3) and 'Quest Despertar Astral ({astral} | Requer Quest T2 + Nv. 700+)' or 'Quest Despertar Primordial ({primordial} | Requer Nv. 550+)'
+            tip = tip .. string.format('\nEvolução disponível: Tier %d (%s)', nextT, reqDesc)
+          end
+          row:setTooltip(tip)
+        end
       end
     end
 
@@ -912,6 +928,65 @@ local function stopPulseTick()
   end
 end
 
+local function destroyHiddenPowerFrames(widget)
+  if not widget or widget:isDestroyed() then
+    return
+  end
+  if widget.getChildren then
+    local children = widget:getChildren()
+    if type(children) == 'table' then
+      for i = #children, 1, -1 do
+        local ch = children[i]
+        if ch and not ch:isDestroyed() and ch.getId and ch:getId() == 'hiddenPowerFrame' then
+          ch:hide()
+          ch:destroy()
+        end
+      end
+      return
+    end
+  end
+  if widget.getChildById then
+    for _ = 1, 4 do
+      local ch = widget:getChildById('hiddenPowerFrame')
+      if not ch or ch:isDestroyed() then
+        break
+      end
+      ch:setId('hiddenPowerFrame_removed')
+      ch:hide()
+      ch:destroy()
+    end
+  end
+end
+
+local function getActiveTierForClientId(cid)
+  if not isSuperPromoted or not cid or cid <= 0 then
+    return nil
+  end
+  local tiers = tierCatalog[cid]
+  if not tiers then
+    return nil
+  end
+  if type(tiers) == 'table' then
+    -- Sempre prioriza o maior Tier efetivamente desbloqueado no personagem
+    if tiers[3] and state.tier2Unlocked and state.tier3Unlocked then
+      return 3
+    elseif tiers[2] and state.tier2Unlocked then
+      return 2
+    elseif tiers[1] then
+      return 1
+    end
+    return nil
+  end
+  if tiers == 1 then
+    return 1
+  elseif tiers == 2 then
+    return state.tier2Unlocked and 2 or nil
+  elseif tiers == 3 then
+    return (state.tier2Unlocked and state.tier3Unlocked) and 3 or nil
+  end
+  return nil
+end
+
 local function onPulseTick()
   if not isSuperPromoted or next(framedWidgets) == nil then
     stopPulseTick()
@@ -922,13 +997,36 @@ local function onPulseTick()
   for widget, info in pairs(framedWidgets) do
     local frame = info and info.frame
     if not widget or widget:isDestroyed() or not frame or frame:isDestroyed() then
+      if widget and not widget:isDestroyed() then
+        destroyHiddenPowerFrames(widget)
+      elseif frame and not frame:isDestroyed() then
+        frame:hide()
+        frame:destroy()
+      end
       toRemove = toRemove or {}
       toRemove[#toRemove + 1] = widget
-    elseif widget:isVisible() and frame:isVisible() then
-      local c = colors[info.tier]
-      if c then
-        frame:setBorderColor(c.border)
-        frame:setBackgroundColor(c.bg)
+    else
+      local item = widget.getItem and widget:getItem() or nil
+      local cid = item and item.getId and tonumber(item:getId()) or 0
+      local liveTier = getActiveTierForClientId(cid)
+      if not liveTier then
+        destroyHiddenPowerFrames(widget)
+        toRemove = toRemove or {}
+        toRemove[#toRemove + 1] = widget
+      else
+        if liveTier ~= info.tier then
+          info.tier = liveTier
+        end
+        if widget:isVisible() then
+          if not frame:isVisible() then
+            frame:show()
+          end
+          local c = colors[liveTier]
+          if c then
+            frame:setBorderColor(c.border)
+            frame:setBackgroundColor(c.bg)
+          end
+        end
       end
     end
   end
@@ -947,24 +1045,6 @@ local function ensurePulseTickRunning()
     return
   end
   pulseEvent = cycleEvent(onPulseTick, PULSE_INTERVAL_MS)
-end
-
-local function getActiveTierForClientId(cid)
-  if not isSuperPromoted or not cid or cid <= 0 then
-    return nil
-  end
-  local tier = tierCatalog[cid]
-  if not tier then
-    return nil
-  end
-  if tier == 1 then
-    return 1
-  elseif tier == 2 then
-    return state.tier2Unlocked and 2 or nil
-  elseif tier == 3 then
-    return (state.tier2Unlocked and state.tier3Unlocked) and 3 or nil
-  end
-  return nil
 end
 
 local WEB_INVENTORY_SLOT_NAMES = {
@@ -1015,18 +1095,28 @@ local function isEligibleItemWidget(widget)
 end
 
 local function updateItemWidgetFrame(widget)
+  if not widget or widget:isDestroyed() then
+    if widget then
+      framedWidgets[widget] = nil
+    end
+    return
+  end
   if not isEligibleItemWidget(widget) then
+    if framedWidgets[widget] then
+      destroyHiddenPowerFrames(widget)
+      framedWidgets[widget] = nil
+      if next(framedWidgets) == nil then
+        stopPulseTick()
+      end
+    end
     return
   end
   local item = widget.getItem and widget:getItem() or nil
   local cid = item and item.getId and tonumber(item:getId()) or 0
   local tier = getActiveTierForClientId(cid)
-  local frame = widget.getChildById and widget:getChildById('hiddenPowerFrame') or nil
 
   if not tier then
-    if frame and not frame:isDestroyed() then
-      frame:hide()
-    end
+    destroyHiddenPowerFrames(widget)
     framedWidgets[widget] = nil
     if next(framedWidgets) == nil then
       stopPulseTick()
@@ -1034,7 +1124,9 @@ local function updateItemWidgetFrame(widget)
     return
   end
 
+  local frame = widget.getChildById and widget:getChildById('hiddenPowerFrame') or nil
   if not frame or frame:isDestroyed() then
+    destroyHiddenPowerFrames(widget)
     frame = g_ui.createWidget('HiddenPowerItemFrame', widget)
     frame:setId('hiddenPowerFrame')
   end
@@ -1052,11 +1144,19 @@ local function clearAllItemFrames()
     local frame = info and info.frame
     if frame and not frame:isDestroyed() then
       frame:hide()
+      frame:destroy()
     end
-    if widget and not widget:isDestroyed() and widget.getChildById then
-      local child = widget:getChildById('hiddenPowerFrame')
-      if child and not child:isDestroyed() then
-        child:hide()
+    if widget and not widget:isDestroyed() then
+      destroyHiddenPowerFrames(widget)
+    end
+  end
+  if g_game and g_game.getContainers then
+    for _, cont in pairs(g_game.getContainers() or {}) do
+      local panel = cont and cont.itemsPanel
+      if panel and not panel:isDestroyed() and panel.getChildren then
+        for _, child in ipairs(panel:getChildren() or {}) do
+          destroyHiddenPowerFrames(child)
+        end
       end
     end
   end
@@ -1131,8 +1231,78 @@ local function refreshAllItemFrames()
   end
 end
 
-local function onAnyContainerOpen()
-  scheduleEvent(refreshAllItemFrames, 1)
+local containerRefreshEvent = nil
+local containerDelayedSweepEvent = nil
+
+local function stopContainerRefreshEvents()
+  if containerRefreshEvent then
+    removeEvent(containerRefreshEvent)
+    containerRefreshEvent = nil
+  end
+  if containerDelayedSweepEvent then
+    removeEvent(containerDelayedSweepEvent)
+    containerDelayedSweepEvent = nil
+  end
+end
+
+local function refreshContainerWidgetFrames(cont)
+  if not cont then
+    return
+  end
+  local panel = cont.itemsPanel
+  if panel and not panel:isDestroyed() and panel.getChildren then
+    for _, child in ipairs(panel:getChildren() or {}) do
+      if child and not child:isDestroyed() then
+        updateItemWidgetFrame(child)
+      else
+        framedWidgets[child] = nil
+      end
+    end
+  end
+end
+
+local function scheduleContainerRefresh(container)
+  if container and isSuperPromoted then
+    refreshContainerWidgetFrames(container)
+  end
+  if not containerRefreshEvent then
+    containerRefreshEvent = scheduleEvent(function()
+      containerRefreshEvent = nil
+      refreshAllItemFrames()
+    end, 1)
+  end
+  if containerDelayedSweepEvent then
+    removeEvent(containerDelayedSweepEvent)
+    containerDelayedSweepEvent = nil
+  end
+  containerDelayedSweepEvent = scheduleEvent(function()
+    containerDelayedSweepEvent = nil
+    refreshAllItemFrames()
+  end, 45)
+end
+
+local function onAnyContainerOpen(container)
+  scheduleContainerRefresh(container)
+end
+
+local function onAnyContainerChanged(container)
+  scheduleContainerRefresh(container)
+end
+
+local function onAnyContainerClosed(container)
+  if container and container.itemsPanel and not container.itemsPanel:isDestroyed() and container.itemsPanel.getChildren then
+    for _, child in ipairs(container.itemsPanel:getChildren() or {}) do
+      framedWidgets[child] = nil
+      destroyHiddenPowerFrames(child)
+    end
+  end
+  if next(framedWidgets) == nil then
+    stopPulseTick()
+  end
+end
+
+local function onLocalInventoryChange()
+  scheduleContainerRefresh(nil)
 end
 
 local function stopTick()
@@ -1321,24 +1491,23 @@ local function handleDecodedMessage(data)
 
     if type(data.tierMap) == 'table' then
       local nextCat = {}
-      if type(data.tierMap.t1) == 'table' then
-        for _, cid in ipairs(data.tierMap.t1) do
+      local function addTierBucket(arr, tNum)
+        if type(arr) ~= 'table' then return end
+        for _, cid in ipairs(arr) do
           local n = tonumber(cid)
-          if n and n > 0 then nextCat[n] = 1 end
+          if n and n > 0 then
+            local ent = nextCat[n]
+            if not ent then
+              ent = {}
+              nextCat[n] = ent
+            end
+            ent[tNum] = true
+          end
         end
       end
-      if type(data.tierMap.t2) == 'table' then
-        for _, cid in ipairs(data.tierMap.t2) do
-          local n = tonumber(cid)
-          if n and n > 0 then nextCat[n] = 2 end
-        end
-      end
-      if type(data.tierMap.t3) == 'table' then
-        for _, cid in ipairs(data.tierMap.t3) do
-          local n = tonumber(cid)
-          if n and n > 0 then nextCat[n] = 3 end
-        end
-      end
+      addTierBucket(data.tierMap.t1, 1)
+      addTierBucket(data.tierMap.t2, 2)
+      addTierBucket(data.tierMap.t3, 3)
       tierCatalog = nextCat
     end
 
@@ -1485,6 +1654,7 @@ local function onGameStart()
 end
 
 local function onGameEnd()
+  stopContainerRefreshEvents()
   chunkBuffers = {}
   tierCatalog = {}
   applySuperVisibility(false)
@@ -1496,7 +1666,7 @@ function init()
     origUIItemOnItemChange = UIItem.onItemChange
     UIItem.onItemChange = function(self, ...)
       if origUIItemOnItemChange then
-        origUIItemOnItemChange(self, ...)
+        pcall(origUIItemOnItemChange, self, ...)
       end
       updateItemWidgetFrame(self)
     end
@@ -1507,18 +1677,26 @@ function init()
         stopPulseTick()
       end
       if origUIItemOnDestroy then
-        origUIItemOnDestroy(self, ...)
+        pcall(origUIItemOnDestroy, self, ...)
       end
     end
   end
   if Container then
-    connect(Container, { onOpen = onAnyContainerOpen })
+    connect(Container, {
+      onOpen = onAnyContainerOpen,
+      onClose = onAnyContainerClosed,
+      onSizeChange = onAnyContainerChanged,
+      onUpdateItem = onAnyContainerChanged,
+      onAddItem = onAnyContainerChanged,
+      onRemoveItem = onAnyContainerChanged
+    })
   end
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   connect(LocalPlayer, {
     onHealthChange = onLocalConditionCheck,
     onManaChange = onLocalConditionCheck,
-    onStatesChange = onLocalConditionCheck
+    onStatesChange = onLocalConditionCheck,
+    onInventoryChange = onLocalInventoryChange
   })
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
@@ -1567,6 +1745,7 @@ end
 
 function terminate()
   stopTick()
+  stopContainerRefreshEvents()
   clearAllItemFrames()
   for widget, _ in pairs(framedWidgets) do
     framedWidgets[widget] = nil
@@ -1582,13 +1761,21 @@ function terminate()
     end
   end
   if Container then
-    disconnect(Container, { onOpen = onAnyContainerOpen })
+    disconnect(Container, {
+      onOpen = onAnyContainerOpen,
+      onClose = onAnyContainerClosed,
+      onSizeChange = onAnyContainerChanged,
+      onUpdateItem = onAnyContainerChanged,
+      onAddItem = onAnyContainerChanged,
+      onRemoveItem = onAnyContainerChanged
+    })
   end
   disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   disconnect(LocalPlayer, {
     onHealthChange = onLocalConditionCheck,
     onManaChange = onLocalConditionCheck,
-    onStatesChange = onLocalConditionCheck
+    onStatesChange = onLocalConditionCheck,
+    onInventoryChange = onLocalInventoryChange
   })
   pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_HIDDEN_POWERS)
 

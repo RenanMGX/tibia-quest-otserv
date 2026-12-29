@@ -530,7 +530,8 @@ if($selectedPlayerId > 0)
 			$itemId = (int)$row['itemtype'];
 			$count = max(1, (int)$row['count']);
 			$itemName = isset($itemNames[(string)$itemId]) ? $itemNames[(string)$itemId] : ('Item #' . $itemId);
-			$imgSrc = htmlspecialchars($itemImgBase . $itemId . $itemImgExt);
+			$imgRawUrl = function_exists('ot_item_img_url') ? ot_item_img_url($itemId, $itemImgBase, $itemImgExt) : ($itemImgBase . $itemId . $itemImgExt);
+			$imgSrc = htmlspecialchars($imgRawUrl);
 			$attrHtml = adminInvAttrPreview($row['attributes']);
 			$actionVerbSuffix = $isOnline ? 'O jogador será kickado automaticamente antes da correção.' : 'Aplicação imediata direta no banco (jogador offline).';
 			$confirmDelText = $isContainerHint

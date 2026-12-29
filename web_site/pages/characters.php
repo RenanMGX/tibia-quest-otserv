@@ -259,13 +259,15 @@ if(!empty($name) && empty($stop_character_search))
 			}
 			if($itemsList->getSlot($slot) === false) // item does not exist in database
 			{
-				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';"><img src="' . $config['site']['item_images_url'] . $slot . $config['site']['item_images_extension'] . '" width="45"/></TD>';
+				$slotSrc = function_exists('ot_item_img_url') ? ot_item_img_url($slot, $config['site']['item_images_url'], $config['site']['item_images_extension']) : ($config['site']['item_images_url'] . $slot . $config['site']['item_images_extension']);
+				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';"><img src="' . htmlspecialchars($slotSrc, ENT_QUOTES, 'UTF-8') . '" width="45"/></TD>';
 			}
 			else
 			{
 				$slotItemId = (int)$itemsList->getSlot($slot)->getID();
 				$activeTier = ha_resolve_active_item_tier($slotItemId, $charVocId, $charGroupId, $charLevel, $charT2Storage, $charT3Storage);
-				$itemImgHtml = '<img src="' . $config['site']['item_images_url'] . $slotItemId . $config['site']['item_images_extension'] . '" width="45"/>';
+				$itemSrc = function_exists('ot_item_img_url') ? ot_item_img_url($slotItemId, $config['site']['item_images_url'], $config['site']['item_images_extension']) : ($config['site']['item_images_url'] . $slotItemId . $config['site']['item_images_extension']);
+				$itemImgHtml = '<img src="' . htmlspecialchars($itemSrc, ENT_QUOTES, 'UTF-8') . '" width="45"/>';
 				if($activeTier >= 1 && $activeTier <= 3)
 					$itemImgHtml = '<div class="char-hp-slot is-t' . $activeTier . '">' . $itemImgHtml . '</div>';
 				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';">' . $itemImgHtml . '</TD>';

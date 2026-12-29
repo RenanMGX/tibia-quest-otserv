@@ -558,27 +558,27 @@ $news_content .= '
 					</div>
 					<div class="endgame-strip-grid">
 						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-							<img src="/images/items/39170.gif" alt="Rotten Blood" loading="lazy">
+							<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/39170.gif') : '/images/items/39170.gif', ENT_QUOTES, 'UTF-8') . '" alt="Rotten Blood" loading="lazy">
 							<strong>Rotten Blood</strong>
 							<span>Sanguine Lv 500-600</span>
 						</a>
 						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-							<img src="/images/items/38768.gif" alt="Primal Ordeal" loading="lazy">
+							<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/38768.gif') : '/images/items/38768.gif', ENT_QUOTES, 'UTF-8') . '" alt="Primal Ordeal" loading="lazy">
 							<strong>Gnomprona</strong>
 							<span>Set Primal Lv 400</span>
 						</a>
 						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-							<img src="/images/items/37049.gif" alt="Soul War" loading="lazy">
+							<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/37049.gif') : '/images/items/37049.gif', ENT_QUOTES, 'UTF-8') . '" alt="Soul War" loading="lazy">
 							<strong>Soul War</strong>
 							<span>Goshnar &amp; Taints</span>
 						</a>
 						<a class="endgame-strip-card" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-							<img src="/images/items/37481.gif" alt="Eldritch e Naga" loading="lazy">
+							<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/37481.gif') : '/images/items/37481.gif', ENT_QUOTES, 'UTF-8') . '" alt="Eldritch e Naga" loading="lazy">
 							<strong>Eldritch &amp; Naga</strong>
 							<span>WZ 7-9 &amp; Marapur</span>
 						</a>
 						<a class="endgame-strip-card" href="?subtopic=shopsystem">
-							<img src="/images/items/39152.gif" alt="Loja 14.12" loading="lazy">
+							<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/39152.gif') : '/images/items/39152.gif', ENT_QUOTES, 'UTF-8') . '" alt="Loja 14.12" loading="lazy">
 							<strong>Loja 14.12</strong>
 							<span>112 Novos Itens</span>
 						</a>

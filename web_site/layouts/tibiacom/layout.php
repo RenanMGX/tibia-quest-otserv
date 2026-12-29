@@ -876,19 +876,19 @@ $skills = $SQL->query(
   <div class="endgame-1412-head">META <?PHP echo $siteClientVersion; ?> END-GAME</div>
   <div class="endgame-1412-list">
     <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-      <img src="images/items/39170.gif" alt="Rotten Blood" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/39170.gif') : 'images/items/39170.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Rotten Blood" />
       <div><strong>Rotten Blood</strong><span>Sanguine Lv 500-600</span></div>
     </a>
     <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-      <img src="images/items/38768.gif" alt="Primal Ordeal" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/38768.gif') : 'images/items/38768.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Primal Ordeal" />
       <div><strong>Primal Ordeal</strong><span>Gnomprona Lv 400</span></div>
     </a>
     <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-      <img src="images/items/37049.gif" alt="Soul War" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/37049.gif') : 'images/items/37049.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Soul War" />
       <div><strong>Soul War</strong><span>Goshnar &amp; 5 Taints</span></div>
     </a>
     <a class="endgame-1412-item" href="?subtopic=shopsystem">
-      <img src="images/items/39152.gif" alt="Loja 14.12" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/39152.gif') : 'images/items/39152.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Loja 14.12" />
       <div><strong>Loja <?PHP echo $siteClientVersion; ?></strong><span>112 Novos Itens</span></div>
     </a>
   </div>

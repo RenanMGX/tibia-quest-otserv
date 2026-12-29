@@ -34,6 +34,22 @@ if(!function_exists('ha_to_utf8'))
 	}
 }
 
+if(!function_exists('ha_item_img_url'))
+{
+	function ha_item_img_url($itemId, $base = './images/items/', $ext = '.gif')
+	{
+		if(function_exists('ot_item_img_url'))
+			return ot_item_img_url($itemId, $base, $ext);
+		$id = (int)$itemId;
+		$baseStr = ($base !== null && $base !== '') ? (string)$base : './images/items/';
+		$extStr = ($ext !== null && $ext !== '') ? (string)$ext : '.gif';
+		$fsPath = __DIR__ . '/../images/items/' . $id . $extStr;
+		$ver = @is_file($fsPath) ? (int)@filemtime($fsPath) : 0;
+		$url = $baseStr . $id . $extStr;
+		return $ver > 0 ? ($url . '?v=' . $ver) : $url;
+	}
+}
+
 if(!function_exists('ha_load_affinity_catalog'))
 {
 	/**
@@ -81,22 +97,81 @@ if(!function_exists('ha_load_affinity_catalog'))
 							'id' => $currentItemId,
 							'name' => $rawName !== '' ? $rawName : ('Item #' . $currentItemId),
 							'tier' => 1,
+							'tiers' => array(),
 							'classes' => array(),
-							'entries' => array()
+							'tierClasses' => array(),
+							'entries' => array(),
+							'entriesByTier' => array()
 						);
+						$inTiersBlock = false;
+						$currentSubTier = null;
 						continue;
 					}
-					if($currentItemId !== null && $currentVocId === null && preg_match('/^\t\ttier\s*=\s*(\d+)/', $line, $mTier))
+					if($currentItemId !== null && $currentVocId === null && $currentSubTier === null && !$inTiersBlock && preg_match('/^\t\ttier\s*=\s*(\d+)/', $line, $mTier))
 					{
 						$items[$currentItemId]['tier'] = (int)$mTier[1];
 						continue;
 					}
-					if($currentItemId !== null && preg_match('/^\t\t\[(1[1-9]|2[23])\]\s*=\s*\{/', $line, $mVoc))
+					if($currentItemId !== null && $currentSubTier === null && preg_match('/^\t\ttiers\s*=\s*\{/', $line))
 					{
-						$vocId = (int)$mVoc[1];
-						$currentVocId = $vocId;
+						$inTiersBlock = true;
+						continue;
+					}
+					if($currentItemId !== null && $inTiersBlock && $currentSubTier === null && $currentVocId === null && preg_match('/^\t\t\[([1-3])\]\s*=\s*\{/', $line, $mSub))
+					{
+						$currentSubTier = (int)$mSub[1];
+						if(!in_array($currentSubTier, $items[$currentItemId]['tiers'], true))
+							$items[$currentItemId]['tiers'][] = $currentSubTier;
+						if(!isset($items[$currentItemId]['tierClasses'][$currentSubTier]))
+							$items[$currentItemId]['tierClasses'][$currentSubTier] = array();
+						if(!isset($items[$currentItemId]['entriesByTier'][$currentSubTier]))
+							$items[$currentItemId]['entriesByTier'][$currentSubTier] = array();
+						continue;
+					}
+					if($currentItemId !== null && $inTiersBlock && $currentSubTier !== null && $currentVocId === null && preg_match('/^\t\t\t\[(1[1-9]|2[23])\]\s*=\s*\{(.*)$/', $line, $mMtVoc))
+					{
+						$vocId = (int)$mMtVoc[1];
+						$rest = $mMtVoc[2];
 						if(!in_array($vocId, $items[$currentItemId]['classes'], true))
 							$items[$currentItemId]['classes'][] = $vocId;
+						if(!in_array($vocId, $items[$currentItemId]['tierClasses'][$currentSubTier], true))
+							$items[$currentItemId]['tierClasses'][$currentSubTier][] = $vocId;
+						if($includeEntries && !isset($items[$currentItemId]['entriesByTier'][$currentSubTier][$vocId]))
+						{
+							$items[$currentItemId]['entriesByTier'][$currentSubTier][$vocId] = array(
+								'power' => '',
+								'desc' => ''
+							);
+						}
+						if($includeEntries && preg_match('/power\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $rest, $mp1))
+						{
+							$pv = stripcslashes($mp1[1]);
+							$items[$currentItemId]['entries'][$vocId]['power'] = $pv;
+							$items[$currentItemId]['entriesByTier'][$currentSubTier][$vocId]['power'] = $pv;
+						}
+						if($includeEntries && preg_match('/desc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $rest, $md1))
+						{
+							$dv = stripcslashes($md1[1]);
+							$items[$currentItemId]['entries'][$vocId]['desc'] = $dv;
+							$items[$currentItemId]['entriesByTier'][$currentSubTier][$vocId]['desc'] = $dv;
+						}
+						if(substr_count($line, '{') > substr_count($line, '}'))
+							$currentVocId = $vocId;
+						continue;
+					}
+					if($currentItemId !== null && !$inTiersBlock && preg_match('/^\t\t\[(1[1-9]|2[23])\]\s*=\s*\{(.*)$/', $line, $mVoc))
+					{
+						$vocId = (int)$mVoc[1];
+						$rest = $mVoc[2];
+						$sTier = $items[$currentItemId]['tier'];
+						if(!in_array($sTier, $items[$currentItemId]['tiers'], true))
+							$items[$currentItemId]['tiers'][] = $sTier;
+						if(!in_array($vocId, $items[$currentItemId]['classes'], true))
+							$items[$currentItemId]['classes'][] = $vocId;
+						if(!isset($items[$currentItemId]['tierClasses'][$sTier]))
+							$items[$currentItemId]['tierClasses'][$sTier] = array();
+						if(!in_array($vocId, $items[$currentItemId]['tierClasses'][$sTier], true))
+							$items[$currentItemId]['tierClasses'][$sTier][] = $vocId;
 						if($includeEntries && !isset($items[$currentItemId]['entries'][$vocId]))
 						{
 							$items[$currentItemId]['entries'][$vocId] = array(
@@ -104,30 +179,80 @@ if(!function_exists('ha_load_affinity_catalog'))
 								'desc' => ''
 							);
 						}
+						if($includeEntries && !isset($items[$currentItemId]['entriesByTier'][$sTier][$vocId]))
+						{
+							$items[$currentItemId]['entriesByTier'][$sTier][$vocId] = array(
+								'power' => '',
+								'desc' => ''
+							);
+						}
+						if($includeEntries && preg_match('/power\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $rest, $mp2))
+						{
+							$pv = stripcslashes($mp2[1]);
+							$items[$currentItemId]['entries'][$vocId]['power'] = $pv;
+							$items[$currentItemId]['entriesByTier'][$sTier][$vocId]['power'] = $pv;
+						}
+						if($includeEntries && preg_match('/desc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $rest, $md2))
+						{
+							$dv = stripcslashes($md2[1]);
+							$items[$currentItemId]['entries'][$vocId]['desc'] = $dv;
+							$items[$currentItemId]['entriesByTier'][$sTier][$vocId]['desc'] = $dv;
+						}
+						if(substr_count($line, '{') > substr_count($line, '}'))
+							$currentVocId = $vocId;
 						continue;
 					}
 					if($currentItemId !== null && $currentVocId !== null)
 					{
-						if($includeEntries && preg_match('/^\t\t\tpower\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $line, $mPower))
+						$powerPat = $inTiersBlock
+							? '/^\t\t\t\tpower\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/'
+							: '/^\t\t\tpower\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/';
+						$descPat = $inTiersBlock
+							? '/^\t\t\t\tdesc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/'
+							: '/^\t\t\tdesc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/';
+						$targetTier = $inTiersBlock ? $currentSubTier : $items[$currentItemId]['tier'];
+						if($includeEntries && preg_match($powerPat, $line, $mPower))
 						{
-							$items[$currentItemId]['entries'][$currentVocId]['power'] = stripcslashes($mPower[1]);
+							$val = stripcslashes($mPower[1]);
+							$items[$currentItemId]['entries'][$currentVocId]['power'] = $val;
+							$items[$currentItemId]['entriesByTier'][$targetTier][$currentVocId]['power'] = $val;
 							continue;
 						}
-						if($includeEntries && preg_match('/^\t\t\tdesc\s*=\s*"((?:[^"\\\\]|\\\\.)*)"/', $line, $mDesc))
+						if($includeEntries && preg_match($descPat, $line, $mDesc))
 						{
-							$items[$currentItemId]['entries'][$currentVocId]['desc'] = stripcslashes($mDesc[1]);
+							$val = stripcslashes($mDesc[1]);
+							$items[$currentItemId]['entries'][$currentVocId]['desc'] = $val;
+							$items[$currentItemId]['entriesByTier'][$targetTier][$currentVocId]['desc'] = $val;
 							continue;
 						}
-						if(preg_match('/^\t\t\}\s*,?\s*$/', $line))
+						$vocClosePat = $inTiersBlock ? '/^\t\t\t\}\s*,?\s*$/' : '/^\t\t\}\s*,?\s*$/';
+						if(preg_match($vocClosePat, $line))
 						{
 							$currentVocId = null;
 							continue;
 						}
 					}
+					if($currentItemId !== null && $inTiersBlock && $currentVocId === null && $currentSubTier !== null && preg_match('/^\t\t\}\s*,?\s*$/', $line))
+					{
+						$currentSubTier = null;
+						continue;
+					}
+					if($currentItemId !== null && $inTiersBlock && $currentVocId === null && $currentSubTier === null && preg_match('/^\t\t\}\s*,?\s*$/', $line))
+					{
+						$inTiersBlock = false;
+						continue;
+					}
 					if(preg_match('/^\t\}\s*,?\s*$/', $line))
 					{
+						if($currentItemId !== null && !empty($items[$currentItemId]['tiers']))
+						{
+							sort($items[$currentItemId]['tiers'], SORT_NUMERIC);
+							$items[$currentItemId]['tier'] = (int)end($items[$currentItemId]['tiers']);
+						}
 						$currentItemId = null;
 						$currentVocId = null;
+						$currentSubTier = null;
+						$inTiersBlock = false;
 					}
 				}
 			}
@@ -201,26 +326,25 @@ if(!function_exists('ha_resolve_active_item_tier'))
 			return 0;
 
 		$isTheOthers = ($vocId === 24 && $groupId >= 4);
-		if(!$isTheOthers && !in_array($vocId, $entry['classes'], true))
-			return 0;
-
-		$itemTier = isset($entry['tier']) ? (int)$entry['tier'] : 1;
-		if($itemTier < 1 || $itemTier > 3)
-			$itemTier = 1;
-
-		if($isTheOthers)
-			return $itemTier;
+		$tiers = !empty($entry['tiers']) ? $entry['tiers'] : array(isset($entry['tier']) ? (int)$entry['tier'] : 1);
+		sort($tiers, SORT_NUMERIC);
 
 		$t2Active = ($level >= 550 && (int)$t2StorageVal === 1);
 		$t3Active = ($t2Active && $level >= 700 && (int)$t3StorageVal === 1);
 
-		if($itemTier === 1)
-			return 1;
-		if($itemTier === 2)
-			return $t2Active ? 2 : 0;
-		if($itemTier === 3)
-			return $t3Active ? 3 : 0;
-
-		return 0;
+		$bestTier = 0;
+		foreach($tiers as $t)
+		{
+			$t = (int)$t;
+			if($t < 1 || $t > 3)
+				continue;
+			$tierClasses = isset($entry['tierClasses'][$t]) ? $entry['tierClasses'][$t] : $entry['classes'];
+			if(!$isTheOthers && !in_array($vocId, $tierClasses, true))
+				continue;
+			$unlocked = ($t === 1) || ($t === 2 && $t2Active) || ($t === 3 && $t3Active) || $isTheOthers;
+			if($unlocked && $t > $bestTier)
+				$bestTier = $t;
+		}
+		return $bestTier;
 	}
 }

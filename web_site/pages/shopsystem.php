@@ -69,14 +69,29 @@ if ($logged) {
         $id = (int) $offer['item_id'];
         if ($type === 'mount') {
             $rel = './images/mounts/' . $id . '.gif';
-            return file_exists(__DIR__ . '/../images/mounts/' . $id . '.gif') ? $rel : './images/mounts/1.gif';
+            $fs = __DIR__ . '/../images/mounts/' . $id . '.gif';
+            if (file_exists($fs)) {
+                $mt = (int) @filemtime($fs);
+                return $mt > 0 ? ($rel . '?v=' . $mt) : $rel;
+            }
+            return './images/mounts/1.gif';
         }
         if ($type === 'addon' || $type === 'outfit') {
             $rel = './images/addons/' . $id . '.gif';
-            return file_exists(__DIR__ . '/../images/addons/' . $id . '.gif') ? $rel : './images/addons/130.gif';
+            $fs = __DIR__ . '/../images/addons/' . $id . '.gif';
+            if (file_exists($fs)) {
+                $mt = (int) @filemtime($fs);
+                return $mt > 0 ? ($rel . '?v=' . $mt) : $rel;
+            }
+            return './images/addons/130.gif';
         }
         $rel = './images/items/' . $id . '.gif';
-        return file_exists(__DIR__ . '/../images/items/' . $id . '.gif') ? $rel : './images/items/2160.gif';
+        $fs = __DIR__ . '/../images/items/' . $id . '.gif';
+        if (file_exists($fs)) {
+            $mt = (int) @filemtime($fs);
+            return $mt > 0 ? ($rel . '?v=' . $mt) : $rel;
+        }
+        return './images/items/2160.gif';
     }
 
     function getOfferArray() {

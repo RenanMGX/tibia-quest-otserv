@@ -183,35 +183,64 @@ $categoryDefs = array(
 
 $rawCatalog = ha_load_affinity_catalog(true);
 $affinityItems = array();
+$multiTierItemsCount = 0;
 $totalCatalogPairs = 0;
 $tierCounts = array(1 => 0, 2 => 0, 3 => 0);
 $tierPairs = array(1 => 0, 2 => 0, 3 => 0);
 
 foreach($rawCatalog['items'] as $cid => $rawIt)
 {
+	$itemTiers = !empty($rawIt['tiers']) ? $rawIt['tiers'] : array(isset($rawIt['tier']) ? (int)$rawIt['tier'] : 1);
+	sort($itemTiers, SORT_NUMERIC);
+	if(count($itemTiers) > 1)
+		$multiTierItemsCount++;
+
 	$validClasses = array();
 	$validEntries = array();
-	foreach($rawIt['classes'] as $vocId)
+	$validTierClasses = array();
+	$validEntriesByTier = array();
+
+	foreach($itemTiers as $tNum)
 	{
-		if(isset($superClasses[$vocId]))
+		$tNum = (int)$tNum;
+		$tClsList = isset($rawIt['tierClasses'][$tNum]) ? $rawIt['tierClasses'][$tNum] : $rawIt['classes'];
+		$validTierClasses[$tNum] = array();
+		$validEntriesByTier[$tNum] = array();
+		foreach($tClsList as $vocId)
 		{
-			$validClasses[] = $vocId;
-			$totalCatalogPairs++;
-			if(isset($rawIt['entries'][$vocId]))
-				$validEntries[$vocId] = $rawIt['entries'][$vocId];
+			if(isset($superClasses[$vocId]))
+			{
+				if(!in_array($vocId, $validClasses, true))
+					$validClasses[] = $vocId;
+				$validTierClasses[$tNum][] = $vocId;
+				if(isset($rawIt['entriesByTier'][$tNum][$vocId]))
+					$validEntriesByTier[$tNum][$vocId] = $rawIt['entriesByTier'][$tNum][$vocId];
+				elseif(isset($rawIt['entries'][$vocId]))
+					$validEntriesByTier[$tNum][$vocId] = $rawIt['entries'][$vocId];
+			}
 		}
 	}
+	foreach($validClasses as $vocId)
+	{
+		if(isset($rawIt['entries'][$vocId]))
+			$validEntries[$vocId] = $rawIt['entries'][$vocId];
+	}
+
 	$affinityItems[$cid] = array(
 		'id' => $cid,
 		'name' => $rawIt['name'],
 		'catKey' => 'relics',
-		'tier' => $rawIt['tier'],
+		'tier' => (int)end($itemTiers),
+		'minTier' => (int)$itemTiers[0],
+		'tiers' => $itemTiers,
 		'reqLevel' => 0,
 		'powerScore' => 0,
 		'attrs' => array(),
 		'statBadges' => array(),
 		'classes' => $validClasses,
-		'entries' => $validEntries
+		'tierClasses' => $validTierClasses,
+		'entries' => $validEntries,
+		'entriesByTier' => $validEntriesByTier
 	);
 }
 
@@ -484,16 +513,10 @@ foreach($affinityItems as $iid => &$it)
 		+ ($spd * 2)
 		+ ($imbui * 15)
 		+ ($vol * 5);
-
-	$t = (int)$it['tier'];
-	if(!isset($tierCounts[$t])) $tierCounts[$t] = 0;
-	if(!isset($tierPairs[$t])) $tierPairs[$t] = 0;
-	$tierCounts[$t]++;
-	$tierPairs[$t] += count($it['classes']);
 }
 unset($it);
 
-// Group items by explicit category & sort weakest -> strongest within each category
+// Emit one Codex entry per (itemId, tier) so Multi-Tier items appear in every tier tab they belong to
 $groupedItems = array();
 foreach($categoryDefs as $cKey => $cMeta)
 {
@@ -502,8 +525,28 @@ foreach($categoryDefs as $cKey => $cMeta)
 foreach($affinityItems as $it)
 {
 	$k = isset($groupedItems[$it['catKey']]) ? $it['catKey'] : 'relics';
-	$groupedItems[$k][] = $it;
+	$itTiers = !empty($it['tiers']) ? $it['tiers'] : array((int)$it['tier']);
+	foreach($itTiers as $tNum)
+	{
+		$tNum = (int)$tNum;
+		$tierCls = isset($it['tierClasses'][$tNum]) ? $it['tierClasses'][$tNum] : $it['classes'];
+		$tierEnt = isset($it['entriesByTier'][$tNum]) ? $it['entriesByTier'][$tNum] : $it['entries'];
+		if(!isset($tierCounts[$tNum])) $tierCounts[$tNum] = 0;
+		if(!isset($tierPairs[$tNum])) $tierPairs[$tNum] = 0;
+		$tierCounts[$tNum]++;
+		$tierPairs[$tNum] += count($tierCls);
+		$totalCatalogPairs += count($tierCls);
+
+		$cardItem = $it;
+		$cardItem['tier'] = $tNum;
+		$cardItem['allTiers'] = $itTiers;
+		$cardItem['classes'] = $tierCls;
+		$cardItem['entries'] = $tierEnt;
+		$groupedItems[$k][] = $cardItem;
+	}
 }
+$uniqueItemsCount = count($affinityItems);
+$totalCardsCount = array_sum($tierCounts);
 foreach($groupedItems as $cKey => &$arr)
 {
 	usort($arr, function($a, $b) {
@@ -559,21 +602,43 @@ if($viewerAccountId > 0 && isset($SQL) && $SQL)
 			`account_id` INT(11) NOT NULL,
 			`item_id` INT(11) UNSIGNED NOT NULL,
 			`vocation_id` TINYINT(3) UNSIGNED NOT NULL,
+			`tier` TINYINT(3) UNSIGNED NOT NULL DEFAULT 1,
 			`discovered_at` INT(11) UNSIGNED NOT NULL,
-			PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
-			KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+			PRIMARY KEY (`account_id`, `item_id`, `vocation_id`, `tier`),
+			KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`, `tier`),
 			CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
 
-		$stmt = $SQL->prepare('SELECT `item_id`, `vocation_id` FROM `super_promo_discoveries` WHERE `account_id` = ?');
+		$colChk = $SQL->query("SHOW COLUMNS FROM `super_promo_discoveries` LIKE 'tier'")->fetch(PDO::FETCH_ASSOC);
+		if(!$colChk)
+		{
+			$SQL->query("ALTER TABLE `super_promo_discoveries` ADD COLUMN `tier` TINYINT(3) UNSIGNED NOT NULL DEFAULT 1 AFTER `vocation_id`");
+			try {
+				$SQL->query("ALTER TABLE `super_promo_discoveries` DROP PRIMARY KEY, ADD PRIMARY KEY (`account_id`, `item_id`, `vocation_id`, `tier`)");
+			} catch(PDOException $e2) {}
+			$migT2 = array();
+			$migT3 = array();
+			foreach($affinityItems as $mIid => $mIt)
+			{
+				if((int)$mIt['minTier'] === 2) $migT2[] = (int)$mIid;
+				elseif((int)$mIt['minTier'] === 3) $migT3[] = (int)$mIid;
+			}
+			if(!empty($migT2))
+				$SQL->query("UPDATE `super_promo_discoveries` SET `tier` = 2 WHERE `tier` = 1 AND `item_id` IN (" . implode(',', $migT2) . ")");
+			if(!empty($migT3))
+				$SQL->query("UPDATE `super_promo_discoveries` SET `tier` = 3 WHERE `tier` = 1 AND `item_id` IN (" . implode(',', $migT3) . ")");
+		}
+
+		$stmt = $SQL->prepare('SELECT `item_id`, `vocation_id`, `tier` FROM `super_promo_discoveries` WHERE `account_id` = ?');
 		$stmt->execute(array($viewerAccountId));
 		while($row = $stmt->fetch(PDO::FETCH_ASSOC))
 		{
 			$iid = (int)$row['item_id'];
 			$vid = (int)$row['vocation_id'];
-			if(isset($affinityItems[$iid]['entries'][$vid]) && empty($discoveredMap[$iid][$vid]))
+			$dtier = isset($row['tier']) ? max(1, (int)$row['tier']) : 1;
+			if(isset($affinityItems[$iid]['entriesByTier'][$dtier][$vid]) && empty($discoveredMap[$iid][$dtier][$vid]))
 			{
-				$discoveredMap[$iid][$vid] = true;
+				$discoveredMap[$iid][$dtier][$vid] = true;
 				$discoveredPairsCount++;
 			}
 		}
@@ -645,6 +710,12 @@ $main_content .= '
 .ha-tier-req.is-t2 { color: #3b0764; background: #f3e8ff; border-left: 2px solid #9333ea; }
 .ha-tier-req.is-t3 { color: #7c2d12; background: #fef3c7; border-left: 2px solid #f59e0b; }
 .ha-dual-tag { background: #5a2800; color: #ffe08a; padding: 1px 5px; border-radius: 2px; font-size: 9px; font-weight: bold; }
+.ha-mt-pill { display: inline-flex; align-items: center; gap: 3px; background: #1e1915; border: 1px solid #6b4e35; border-radius: 3px; padding: 1px 5px; font-size: 9px; font-weight: bold; color: #e2d5be; }
+.ha-mt-dot { display: inline-block; padding: 0 3px; border-radius: 2px; font-size: 8.5px; font-weight: bold; opacity: 0.78; }
+.ha-mt-dot.is-cur { opacity: 1; box-shadow: 0 0 0 1px rgba(255,255,255,0.45); }
+.ha-mt-dot.is-t1 { background: #14532d; color: #bbf7d0; border: 1px solid #16a34a; }
+.ha-mt-dot.is-t2 { background: #4c1d95; color: #f3e8ff; border: 1px solid #7e22ce; }
+.ha-mt-dot.is-t3 { background: linear-gradient(135deg, #9a3412, #b45309); color: #fef3c7; border: 1px solid #f59e0b; }
 
 .ha-base-attrs { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 6px; }
 .ha-attr-chip { display: inline-block; padding: 1px 5px; border-radius: 2px; font-size: 9.5px; font-weight: bold; background: #e5d2b3; color: #3a2614; border: 1px solid #b59a72; }
@@ -697,7 +768,7 @@ if($showAdminSpoilers)
 							<span>Codex Completo (Inspeção Admin)</span>
 							<a href="?subtopic=hidden_affinities" class="ha-admin-badge">Ocultar Spoilers &times;</a>
 						</div>
-						Visualizando <b>' . count($affinityItems) . ' equipamentos</b> e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> ordenadas do mais fraco ao mais forte com atributos base sincronizados do servidor.';
+						Visualizando <b>' . $uniqueItemsCount . ' equipamentos</b> (' . $multiTierItemsCount . ' itens <b>Multi-Tier</b> em ' . $totalCardsCount . ' entradas de Tier) e todas as <b>' . $totalCatalogPairs . ' ressonâncias</b> ordenadas do mais fraco ao mais forte com atributos base sincronizados.';
 }
 elseif($viewerAccountId > 0)
 {
@@ -709,14 +780,14 @@ elseif($viewerAccountId > 0)
 		$main_content .= ' <a href="?subtopic=hidden_affinities&amp;spoilers=1" class="ha-admin-badge">Modo Admin: Ver Spoilers</a>';
 	$main_content .= '
 						</div>
-						Os <b>' . count($affinityItems) . ' equipamentos</b> abaixo exibem seus <b>atributos base reais</b> do servidor. Por sigilo, os <b>Poderes Ocultos</b> permanecem secretos no site e só são gravados no Codex da sua conta quando você dá <b>Look</b> no item in-game!';
+						Os <b>' . $uniqueItemsCount . ' equipamentos</b> (' . $multiTierItemsCount . ' com evolução <b>Multi-Tier</b> entre T1/T2/T3) exibem seus <b>atributos base reais</b>. Por sigilo, os <b>Poderes Ocultos</b> de cada Tier permanecem secretos no site e só são gravados no Codex quando você dá <b>Look</b> in-game com o respectivo Tier ativo!';
 }
 else
 {
 	$main_content .= '
 						<div class="ha-intro-title">Codex de Equipamentos Despertáveis (Sigilo Preservado)</div>
-						Confira os <b>' . count($affinityItems) . ' equipamentos</b> separados por categoria e ordenados progressivamente com seus <b>atributos base reais</b>.<br>
-						<b style="color:#7a1c1c;">Poderes Ocultos Secretos:</b> Os efeitos despertáveis continuam ocultos no site e são revelados apenas ao dar <b>Look</b> no item in-game após ascender (<a href="?subtopic=accountmanagement">faça login</a> para ver os que você já descobriu).';
+						Confira os <b>' . $uniqueItemsCount . ' equipamentos</b> (' . $multiTierItemsCount . ' itens <b>Multi-Tier</b> que evoluem entre Tiers 1, 2 e 3) separados por categoria e ordenados progressivamente com seus <b>atributos base reais</b>.<br>
+						<b style="color:#7a1c1c;">Poderes Ocultos Secretos:</b> Os efeitos despertáveis continuam ocultos no site e são revelados por Tier apenas ao dar <b>Look</b> no item in-game após ascender (<a href="?subtopic=accountmanagement">faça login</a> para ver os que você já descobriu).';
 }
 
 $main_content .= '
@@ -750,14 +821,14 @@ $main_content .= '
 				<div class="ha-filters">
 					<div class="ha-filter-row">
 						<span class="ha-filter-lbl">Tier:</span>
-						<button type="button" class="ha-pill is-active" data-ha-tier="all" onclick="haSetTier(\'all\')">Todos (' . count($affinityItems) . ')</button>
+						<button type="button" class="ha-pill is-active" data-ha-tier="all" onclick="haSetTier(\'all\')">Todos (' . $uniqueItemsCount . ' itens / ' . $totalCardsCount . ' Tiers)</button>
 						<button type="button" class="ha-pill" data-ha-tier="1" onclick="haSetTier(\'1\')">Tier 1 &mdash; &lt; Lv. 300 (' . (int)$tierCounts[1] . ')</button>
-						<button type="button" class="ha-pill" data-ha-tier="2" onclick="haSetTier(\'2\')">Tier 2 &mdash; Lv. 300–400 (' . (int)$tierCounts[2] . ')</button>
-						<button type="button" class="ha-pill" data-ha-tier="3" onclick="haSetTier(\'3\')">Tier 3 &mdash; Lv. 401+ (' . (int)$tierCounts[3] . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="2" onclick="haSetTier(\'2\')">Tier 2 &mdash; Primordial (' . (int)$tierCounts[2] . ')</button>
+						<button type="button" class="ha-pill" data-ha-tier="3" onclick="haSetTier(\'3\')">Tier 3 &mdash; Astral (' . (int)$tierCounts[3] . ')</button>
 					</div>
 					<div class="ha-filter-row">
 						<span class="ha-filter-lbl">Super Classe:</span>
-						<button type="button" class="ha-pill is-active" data-ha-class="all" onclick="haSetClass(\'all\')">Todas (' . count($affinityItems) . ')</button>';
+						<button type="button" class="ha-pill is-active" data-ha-class="all" onclick="haSetClass(\'all\')">Todas (' . $totalCardsCount . ')</button>';
 
 foreach($superClasses as $cid => $cinfo)
 {
@@ -806,7 +877,7 @@ elseif($viewerAccountId > 0)
 $searchPlaceholder = $showAdminSpoilers ? 'Buscar item, poder ou atributo...' : ($viewerAccountId > 0 ? 'Buscar item, atributo ou poder descoberto...' : 'Buscar item pelo nome ou atributo...');
 $main_content .= '
 						<input type="text" id="haSearchInput" class="ha-search" placeholder="' . $searchPlaceholder . '" oninput="haApplyFilters()">
-						<span id="haVisibleCount" class="ha-count">Exibindo ' . count($affinityItems) . ' de ' . count($affinityItems) . ' itens (ordem crescente)</span>
+						<span id="haVisibleCount" class="ha-count">Exibindo ' . $totalCardsCount . ' de ' . $totalCardsCount . ' entradas (ordem crescente)</span>
 					</div>
 				</div>';
 
@@ -838,9 +909,12 @@ foreach($categoryDefs as $cKey => $cMeta)
 			$searchBlobParts[] = $sb['text'];
 		}
 
+		$itemTier = isset($item['tier']) ? (int)$item['tier'] : 1;
+		$allTiers = !empty($item['allTiers']) ? $item['allTiers'] : array($itemTier);
+		$minItemTier = (int)$allTiers[0];
 		foreach($item['classes'] as $vocId)
 		{
-			$isVocDiscovered = $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId]);
+			$isVocDiscovered = $viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$itemTier][$vocId]);
 			if($showAdminSpoilers || $isVocDiscovered)
 			{
 				$revealedClasses[] = $vocId;
@@ -864,27 +938,41 @@ foreach($categoryDefs as $cKey => $cMeta)
 		$searchBlobRaw = implode(' ', $searchBlobParts);
 		$searchBlob = function_exists('mb_strtolower') ? mb_strtolower($searchBlobRaw, 'UTF-8') : strtolower($searchBlobRaw);
 
-		$itemTier = isset($item['tier']) ? (int)$item['tier'] : 1;
+		$isEvolvedCard = ($minItemTier < $itemTier);
 		if($itemTier === 3)
-			$tierBadgeHtml = '<span class="ha-tier-badge is-t3">TIER 3 &bull; Lv. 401+</span>';
+			$tierBadgeHtml = '<span class="ha-tier-badge is-t3">' . ($isEvolvedCard ? 'TIER 3 &bull; Evolução Astral' : 'TIER 3 &bull; Lv. 401+') . '</span>';
 		elseif($itemTier === 2)
-			$tierBadgeHtml = '<span class="ha-tier-badge is-t2">TIER 2 &bull; Lv. 300–400</span>';
+			$tierBadgeHtml = '<span class="ha-tier-badge is-t2">' . ($isEvolvedCard ? 'TIER 2 &bull; Evolução Primordial' : 'TIER 2 &bull; Lv. 300–400') . '</span>';
 		else
 			$tierBadgeHtml = '<span class="ha-tier-badge is-t1">TIER 1 &bull; &lt;300</span>';
 
+		$multiTierHtml = '';
+		if(count($allTiers) > 1)
+		{
+			$dots = array();
+			foreach($allTiers as $mtVal)
+			{
+				$mtVal = (int)$mtVal;
+				$curCls = ($mtVal === $itemTier) ? ' is-cur' : '';
+				$dots[] = '<span class="ha-mt-dot is-t' . $mtVal . $curCls . '">T' . $mtVal . '</span>';
+			}
+			$multiTierHtml = '<span class="ha-mt-pill" title="Equipamento Multi-Tier: ativa sempre o maior Tier desbloqueado no personagem">' . implode(' &bull; ', $dots) . '</span>';
+		}
+
 		$tierReqHtml = '';
 		if($itemTier === 3)
-			$tierReqHtml = '<div class="ha-tier-req is-t3">Despertar Astral: Tier 2 + Nível 700+ + {astral} em Thais.</div>';
+			$tierReqHtml = '<div class="ha-tier-req is-t3">' . ($isEvolvedCard ? 'Evolução Astral: substitui a forma anterior apenas com Quest Tier 2 + Nível 700+ E concluindo a Quest {astral} em Thais.' : 'Despertar Astral: requer Quest Tier 2 + Nível 700+ e concluir a Quest {astral} em Thais.') . '</div>';
 		elseif($itemTier === 2)
-			$tierReqHtml = '<div class="ha-tier-req is-t2">Despertar Primordial: Super Classe + Nível 550+ + {primordial}.</div>';
+			$tierReqHtml = '<div class="ha-tier-req is-t2">' . ($isEvolvedCard ? 'Evolução Primordial: substitui o Tier 1 apenas com Nível 550+ E concluindo a Quest {primordial} em Thais.' : 'Despertar Primordial: requer Super Classe + Nível 550+ e concluir a Quest {primordial} em Thais.') . '</div>';
 
 		$main_content .= '
 						<div class="ha-card' . ($hasAnyDiscovered ? ' is-discovered' : '') . '" data-tier="' . $itemTier . '" data-classes="' . htmlspecialchars($clsListStr, ENT_QUOTES, 'UTF-8') . '" data-revealed-classes="' . htmlspecialchars($revealedClsStr, ENT_QUOTES, 'UTF-8') . '" data-state="' . htmlspecialchars($stateAttr, ENT_QUOTES, 'UTF-8') . '" data-cat="' . htmlspecialchars($cKey, ENT_QUOTES, 'UTF-8') . '" data-name="' . htmlspecialchars($searchBlob, ENT_QUOTES, 'UTF-8') . '">
-							<div class="ha-sprite"><img src="./images/items/' . (int)$item['id'] . '.gif" width="32" height="32" alt="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"></div>
+							<div class="ha-sprite"><img src="' . htmlspecialchars(ha_item_img_url((int)$item['id']), ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '"></div>
 							<div class="ha-card-body">
 								<div class="ha-item-name">' . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . '</div>
 								<div class="ha-item-meta">
 									' . $tierBadgeHtml
+									. $multiTierHtml
 									. ($resLabel !== '' ? '<span class="ha-dual-tag">' . htmlspecialchars($resLabel, ENT_QUOTES, 'UTF-8') . '</span>' : '') . '
 								</div>
 								' . $tierReqHtml . '
@@ -902,7 +990,7 @@ foreach($categoryDefs as $cKey => $cMeta)
 		foreach($item['classes'] as $vocId)
 		{
 			$cinfo = $superClasses[$vocId];
-			$badgeMark = ($viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$vocId])) ? ' &#10003;' : '';
+			$badgeMark = ($viewerAccountId > 0 && !empty($discoveredMap[$item['id']][$itemTier][$vocId])) ? ' &#10003;' : '';
 			$main_content .= '<span class="ha-class-badge" style="background:' . htmlspecialchars($cinfo['color'], ENT_QUOTES, 'UTF-8') . ';">' . htmlspecialchars($cinfo['name'], ENT_QUOTES, 'UTF-8') . $badgeMark . '</span>';
 		}
 
@@ -1053,7 +1141,7 @@ function haApplyFilters() {
 
 	var cntEl = document.getElementById("haVisibleCount");
 	if (cntEl) {
-		cntEl.textContent = "Exibindo " + visible + " de " + totalCards + " itens (ordem crescente)";
+		cntEl.textContent = "Exibindo " + visible + " de " + totalCards + " entradas (ordem crescente)";
 	}
 }
 </script>
