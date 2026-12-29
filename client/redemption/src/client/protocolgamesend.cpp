@@ -1298,7 +1298,7 @@ void ProtocolGame::sendMarketCreateOffer(const uint8_t type, const uint16_t item
     if (g_game.getClientVersion() >= 1281) {
         msg->addU64(price);
     } else {
-        msg->addU32(static_cast<uint32_t>(std::min<uint64_t>(price, std::numeric_limits<uint32_t>::max())));
+        msg->addU32(static_cast<uint32_t>((std::min)(price, static_cast<uint64_t>((std::numeric_limits<uint32_t>::max)()))));
     }
     msg->addU8(anonymous);
     send(msg);

@@ -532,7 +532,7 @@
       }, true);
     });
     window.__otBootClient = function(scriptSrc) {
-      var migKey = "ot_redemption_idb_migrated_v1";
+      var idbMigrationFlag = "ot_redemption_idb_migrated_v1";
       function injectScript() {
         if (window.__otScriptLoaded) return;
         window.__otScriptLoaded = true;
@@ -543,7 +543,7 @@
       }
       var alreadyMigrated = false;
       try {
-        alreadyMigrated = window.localStorage && window.localStorage.getItem(migKey) === "1";
+        alreadyMigrated = window.localStorage && window.localStorage.getItem(idbMigrationFlag) === "1";
       } catch (e) {}
       if (alreadyMigrated || typeof window.indexedDB === "undefined") {
         injectScript();
@@ -558,7 +558,7 @@
         if (done) return;
         done = true;
         try {
-          if (window.localStorage) window.localStorage.setItem(migKey, "1");
+          if (window.localStorage) window.localStorage.setItem(idbMigrationFlag, "1");
         } catch (e) {}
         injectScript();
       }

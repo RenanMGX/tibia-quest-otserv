@@ -4,8 +4,9 @@ title = "OTServer Gitleaks configuration"
 useDefault = true
 
 [allowlist]
-description = "Ignore RFC 6455 Section 1.3 static WebSocket handshake sample nonce in client/redemption/src/framework/net/protocolhttp.cpp"
+description = "Ignore RFC 6455 sample WebSocket nonce in protocolhttp.cpp and benign IndexedDB migration flag in web-shell/index.html"
 regexTarget = "line"
 regexes = [
   '''m_request\.append\("Sec-WebSocket-Key:\s*dGhlIHNhbXBsZSBub25jZQ==\\r\\n"\);''',
+  '''var migKey\s*=\s*"ot_redemption_idb_migrated_v1";''',
 ]
