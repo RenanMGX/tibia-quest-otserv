@@ -3,13 +3,9 @@ title = "OTServer Gitleaks configuration"
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Upstream OTClient Redemption RFC 6455 Section 1.3 static WebSocket handshake example nonce"
-condition = "AND"
+[allowlist]
+description = "Ignore RFC 6455 Section 1.3 static WebSocket handshake sample nonce in client/redemption/src/framework/net/protocolhttp.cpp"
 regexTarget = "line"
-paths = [
-  '''^client/redemption/src/framework/net/protocolhttp\.cpp$''',
-]
 regexes = [
-  '''Sec-WebSocket-Key:\s*dGhlIHNhbXBsZSBub25jZQ==''',
+  '''m_request\.append\("Sec-WebSocket-Key:\s*dGhlIHNhbXBsZSBub25jZQ==\\r\\n"\);''',
 ]
