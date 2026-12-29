@@ -39,7 +39,7 @@ foreach($players_online_data as $player)
 	$vocation_label = isset($vocation_name[$vocation_id]) ? $vocation_name[$vocation_id] : 'Unknown';
 	$players_rows .= '<tr bgcolor="'.$bgcolor.'" class="who-row" data-name="'.htmlspecialchars(strtolower($player['name'])).'" data-voc="'.$vocation_id.'" data-level="'.(int)$player['level'].'" data-vocname="'.htmlspecialchars(strtolower($vocation_label)).'">
 		<td width="60%"><a href="?subtopic=characters&name='.urlencode($player['name']).'"><b>'.htmlspecialchars($player['name']).'</b></a>'.$skull.'</td>
-		<td width="12%" align="center">'.(int)$player['level'].'</td>
+		<td width="12%" align="center">'.($vocation_id === 24 ? '—' : (int)$player['level']).'</td>
 		<td width="28%">'.htmlspecialchars($vocation_label).'</td>
 	</tr>';
 }

@@ -316,7 +316,7 @@ HuntVaults.DREAM_DAILY_SCHEDULE = {
 	}},
 }
 
-function HuntVaults.useDreamBossLever(player, aid)
+function HuntVaults.useDreamBossLever(player, aid, bypassConfirm)
 	local cfg
 	if aid == HuntVaults.AID.DREAMSCAR_LEVER then
 		local day = HuntVaults.DREAM_DAILY_SCHEDULE[os.date("%A")] or HuntVaults.DREAM_DAILY_SCHEDULE["Sunday"]
@@ -411,6 +411,20 @@ function HuntVaults.useDreamBossLever(player, aid)
 			player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("%s precisa aguardar %dh %dm para enfrentar %s novamente.", p:getName(), math.floor(rem / 3600), math.floor((rem % 3600) / 60), cfg.bossName))
 			return true
 		end
+	end
+
+	if not bypassConfirm and LeverConfirm and #active < #cfg.pads then
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "The Dream Courts - " .. cfg.bossName,
+			bossOrGoal = cfg.bossName,
+			currentCount = #active,
+			recommendedCount = #cfg.pads,
+			refPos = cfg.pads[1].pos,
+			maxDist = 8,
+			onExecute = function(cp)
+				return HuntVaults.useDreamBossLever(cp, aid, true)
+			end
+		})
 	end
 
 	if cfg.key == "dreamscar" then

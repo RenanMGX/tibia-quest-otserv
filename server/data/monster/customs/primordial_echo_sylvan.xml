@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Eco Primordial de Sylvan" nameDescription="Eco Primordial de Sylvan" race="venom" experience="120000" speed="325" manacost="0">
-	<health now="68000" max="68000" />
+<monster name="Eco Primordial de Sylvan" nameDescription="Eco Primordial de Sylvan" race="venom" experience="85000" speed="305" manacost="0">
+	<health now="44000" max="44000" />
 	<look type="433" head="81" body="86" legs="88" feet="79" addons="2" corpse="6068" />
 	<targetchange interval="3500" chance="18" />
 	<flags>
@@ -17,21 +17,21 @@
 		<flag runonhealth="0" />
 	</flags>
 	<attacks>
-		<attack name="melee" interval="2000" min="-240" max="-420" />
-		<attack name="ice" interval="2000" chance="26" range="7" radius="3" target="1" min="-320" max="-610">
+		<attack name="melee" interval="2000" min="-195" max="-345" />
+		<attack name="ice" interval="2100" chance="24" range="7" radius="3" target="1" min="-245" max="-470">
 			<attribute key="shootEffect" value="ice" />
 			<attribute key="areaEffect" value="icearea" />
 		</attack>
-		<attack name="earth" interval="2200" chance="24" length="6" spread="2" min="-310" max="-600">
+		<attack name="earth" interval="2300" chance="22" length="6" spread="2" min="-240" max="-460">
 			<attribute key="areaEffect" value="plantattack" />
 		</attack>
-		<attack name="death" interval="2600" chance="16" range="7" target="1" min="-260" max="-490">
+		<attack name="death" interval="2700" chance="16" range="7" target="1" min="-205" max="-385">
 			<attribute key="shootEffect" value="death" />
 			<attribute key="areaEffect" value="smallclouds" />
 		</attack>
 	</attacks>
-	<defenses armor="44" defense="44">
-		<defense name="healing" interval="3200" chance="16" min="250" max="430">
+	<defenses armor="40" defense="40">
+		<defense name="healing" interval="3400" chance="14" min="185" max="310">
 			<attribute key="areaEffect" value="greenshimmer" />
 		</defense>
 	</defenses>

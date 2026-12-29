@@ -22,6 +22,7 @@
 #include "protocolgamebase.h"
 #include "configmanager.h"
 #include "game.h"
+#include "monster.h"
 #include "iologindata.h"
 #include "tile.h"
 #include "outputmessage.h"
@@ -167,12 +168,18 @@ void ProtocolGameBase::AddCreature(NetworkMessage& msg, const Creature* creature
 		msg.addByte(player->getGuildEmblem(otherPlayer));
 	}
 
-	if (player->getProtocolVersion() >= 1120) {
-		if (creatureType == CREATURETYPE_MONSTER) {
-			const Creature* master = creature->getMaster();
-			if (master) {
-				const Player* masterPlayer = master->getPlayer();
-				if (masterPlayer) {
+	if (creatureType == CREATURETYPE_MONSTER) {
+		const Creature* master = creature->getMaster();
+		if (master) {
+			const Player* masterPlayer = master->getPlayer();
+			if (masterPlayer) {
+				if (player && player->getOperatingSystem() >= CLIENTOS_OTCLIENT_LINUX) {
+					const Monster* monster = creature->getMonster();
+					bool isPetSummon = monster && monster->isPet();
+					bool isAllySummon = (player == masterPlayer) || player->isPartner(masterPlayer);
+					pendingSummonMeta.push_back({creature->getID(), masterPlayer->getID(), isPetSummon, isAllySummon});
+				}
+				if (player->getProtocolVersion() >= 1120) {
 					creatureType = CREATURETYPE_SUMMONPLAYER;
 				}
 			}

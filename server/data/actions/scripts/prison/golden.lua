@@ -1,53 +1,79 @@
-local function isPlayerInArea(fromPos, toPos)
-    for _x = fromPos.x, toPos.x do
-        for _y = fromPos.y, toPos.y do
-            for _z = fromPos.z, toPos.z do
-                creature = getTopCreature({x = _x, y = _y, z = _z})
-                    if (isPlayer(creature.uid)) then
-                    return true
-                end
-            end
-        end
-    end
-    return false
+local waitPositions = {
+	Position(33607, 32362, 11),
+	Position(33608, 32362, 11),
+	Position(33609, 32362, 11),
+	Position(33610, 32362, 11),
+	Position(33611, 32362, 11)
+}
+local destPos = Position(33528, 32341, 12)
+local roomCenter = Position(33528, 32336, 12)
+
+local function tryPrisonGolden(player, targetPos, bypassConfirm)
+	if not player then return true end
+	if player:getItemCount(22607) < 1 then
+		player:sendCancelMessage("Você precisa estar carregando a Golden Prison Key.")
+		return true
+	end
+	local tileTarget = Tile(targetPos)
+	if not tileTarget or not tileTarget:getItemById(22641) then
+		return false
+	end
+
+	local occ = Game.getSpectators(roomCenter, false, true, 12, 60, 12, 110)
+	if #occ > 0 then
+		player:sendCancelMessage("Já existe um grupo enfrentando Prince Drazzak.")
+		return true
+	end
+
+	local active = {}
+	for i = 1, #waitPositions do
+		local tile = Tile(waitPositions[i])
+		local cr = tile and tile:getTopCreature()
+		if cr and cr:isPlayer() then
+			active[#active + 1] = cr
+		end
+	end
+	if #active == 0 then
+		player:sendTextMessage(MESSAGE_STATUS_SMALL, "Fique sobre os pisos diante da fechadura dourada.")
+		return true
+	end
+
+	if not bypassConfirm and LeverConfirm and #active < #waitPositions then
+		local refPos = Position(targetPos.x, targetPos.y, targetPos.z)
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "Roshamuul Prison - Prince Drazzak",
+			bossOrGoal = "Prince Drazzak",
+			currentCount = #active,
+			recommendedCount = #waitPositions,
+			extraNote = "A chave dourada só será consumida após sua confirmação.",
+			refPos = refPos,
+			maxDist = 8,
+			onExecute = function(cp)
+				return tryPrisonGolden(cp, refPos, true)
+			end
+		})
+	end
+
+	if not player:removeItem(22607, 1) then
+		player:sendCancelMessage("Não foi possível usar a Golden Prison Key.")
+		return true
+	end
+	local monster = Game.createMonster("Prince Drazzak", Position(33528, 32333, 12))
+	if monster and monster.setReward then
+		monster:setReward(true)
+	end
+	for i = 1, #active do
+		active[i]:getPosition():sendMagicEffect(CONST_ME_POFF)
+		active[i]:teleportTo(destPos)
+		destPos:sendMagicEffect(CONST_ME_ENERGYAREA)
+	end
+	return true
 end
-
-
 
 function onUse(cid, item, fromPosition, itemEx)
 	local player = Player(cid)
-	if not player then
-		return true
+	if not player or not itemEx or item.itemid ~= 22607 or itemEx.itemid ~= 22641 then
+		return false
 	end
-        if(item.itemid == 22607) then
-		if(itemEx.itemid == 22641) then
-	        if player:getStorageValue(1) and not isPlayerInArea({x = 33519, y = 32327, z = 12, stackpos = 255}, {x = 33538, y = 32442, z = 12, stackpos = 255}) then
-				pos1 = {x = 33607, y = 32362, z = getCreaturePosition(cid).z}
-				pos2 = {x = 33608, y = 32362, z = getCreaturePosition(cid).z}
-				pos3 = {x = 33609, y = 32362, z = getCreaturePosition(cid).z}
-				pos4 = {x = 33610, y = 32362, z = getCreaturePosition(cid).z}
-				pos5 = {x = 33611, y = 32362, z = getCreaturePosition(cid).z}
-				if(isPlayer(getTopCreature(pos1).uid)) then
-				if(isPlayer(getTopCreature(pos2).uid)) then
-				if(isPlayer(getTopCreature(pos3).uid)) then
-				if(isPlayer(getTopCreature(pos4).uid)) then
-				if(isPlayer(getTopCreature(pos5).uid)) then
-					doTeleportThing(getTopCreature(pos1).uid, {x = 33528, y = 32341, z = 12})
-					doTeleportThing(getTopCreature(pos2).uid, {x = 33528, y = 32341, z = 12})
-					doTeleportThing(getTopCreature(pos3).uid, {x = 33528, y = 32341, z = 12})
-					doTeleportThing(getTopCreature(pos4).uid, {x = 33528, y = 32341, z = 12})
-					doTeleportThing(getTopCreature(pos5).uid, {x = 33528, y = 32341, z = 12})
-	       -- doSummonCreature("prince drazzak", {x=33528, y=32333, z=12})
-		   local monster = Game.createMonster("Prince Drazzak", Position(33528, 32333, 12))  
-            monster:setReward(true)
-		    doRemoveItem(item.uid, 1)
-			end
-		    end
-	       end
-	  end
-     end
-end
-end
-end
-	return true
+	return tryPrisonGolden(player, itemEx:getPosition(), false)
 end

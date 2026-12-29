@@ -104,11 +104,61 @@ local function updateTabButtons()
   content:getChildById('panelSettings'):setVisible(currentTab == 'settings')
 end
 
+local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
+  if not scrollPanel or scrollPanel:isDestroyed() then
+    rebuildFn()
+    return
+  end
+  local sb = scrollBar or scrollPanel.verticalScrollBar
+  if not sb and scrollPanel.getParent then
+    local p = scrollPanel:getParent()
+    if p then
+      for _, child in ipairs(p:getChildren() or {}) do
+        if child.getClassName and child:getClassName() == 'UIScrollBar' then
+          sb = child
+          break
+        end
+      end
+    end
+  end
+  local savedVal = (sb and not sb:isDestroyed()) and (tonumber(sb:getValue()) or 0) or 0
+  rebuildFn()
+  if not scrollPanel or scrollPanel:isDestroyed() then return end
+  local layout = scrollPanel.getLayout and scrollPanel:getLayout() or nil
+  if layout and layout.update then
+    pcall(function() layout:update() end)
+  end
+  if scrollPanel.updateScrollBars then
+    pcall(function() scrollPanel:updateScrollBars() end)
+  end
+  if sb and not sb:isDestroyed() and savedVal > 0 then
+    local minV = tonumber(sb:getMinimum()) or 0
+    local maxV = tonumber(sb:getMaximum()) or 0
+    sb:setValue(math.max(minV, math.min(savedVal, maxV)))
+    local gen = (scrollPanel._scrollPreserveGen or 0) + 1
+    scrollPanel._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if scrollPanel and not scrollPanel:isDestroyed()
+        and scrollPanel._scrollPreserveGen == gen
+        and sb and not sb:isDestroyed() then
+        if scrollPanel.updateScrollBars then
+          pcall(function() scrollPanel:updateScrollBars() end)
+        end
+        local min2 = tonumber(sb:getMinimum()) or 0
+        local max2 = tonumber(sb:getMaximum()) or 0
+        sb:setValue(math.max(min2, math.min(savedVal, max2)))
+      end
+    end, 1)
+  end
+end
+
 local function renderListTab()
   if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelList')
   local scroll = panel:getChildById('listScroll')
-  scroll:destroyChildren()
+  local sb = panel:getChildById('listScrollBar')
+  preserveScrollDuring(scroll, sb, function()
+    scroll:destroyChildren()
 
   if not currentState then
     local loading = g_ui.createWidget('Label', scroll)
@@ -153,13 +203,16 @@ local function renderListTab()
       sendPayload({ action = 'remove', itemId = entry.id })
     end
   end
+  end)
 end
 
 local function renderSearchTab()
   if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelSearch')
   local scroll = panel:getChildById('searchScroll')
-  scroll:destroyChildren()
+  local sb = panel:getChildById('searchScrollBar')
+  preserveScrollDuring(scroll, sb, function()
+    scroll:destroyChildren()
 
   if loadingSearch then
     local loading = g_ui.createWidget('Label', scroll)
@@ -208,13 +261,16 @@ local function renderSearchTab()
       end
     end
   end
+  end)
 end
 
 local function renderBackpackTab()
   if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelBackpack')
   local scroll = panel:getChildById('bpScroll')
-  scroll:destroyChildren()
+  local sb = panel:getChildById('bpScrollBar')
+  preserveScrollDuring(scroll, sb, function()
+    scroll:destroyChildren()
 
   if loadingBackpack and not cachedBackpack then
     local loading = g_ui.createWidget('Label', scroll)
@@ -256,15 +312,18 @@ local function renderBackpackTab()
       sendPayload({ action = 'add', itemId = entry.id })
     end
   end
+  end)
 end
 
-local function renderCategoriesTab()
+local function renderCategoriesTab(resetScroll)
   if not autoLootWindow then return end
   local panel = autoLootWindow:getChildById('tabContent'):getChildById('panelCategories')
   local sidebar = panel:getChildById('catSidebar')
   local scroll = panel:getChildById('catScroll')
-  sidebar:destroyChildren()
-  scroll:destroyChildren()
+  local sb = panel:getChildById('catScrollBar')
+  local function rebuildCats()
+    sidebar:destroyChildren()
+    scroll:destroyChildren()
 
   local categories = cachedCategories or {}
   if #categories == 0 then
@@ -287,7 +346,7 @@ local function renderCategoriesTab()
     btn:setOn(idx == currentCategoryIndex)
     btn.onClick = function()
       currentCategoryIndex = idx
-      renderCategoriesTab()
+      renderCategoriesTab(true)
     end
   end
 
@@ -313,6 +372,14 @@ local function renderCategoriesTab()
         sendPayload({ action = 'add', itemId = entry.id })
       end
     end
+  end
+  end
+
+  if resetScroll then
+    rebuildCats()
+    if sb and not sb:isDestroyed() then sb:setValue(0) end
+  else
+    preserveScrollDuring(scroll, sb, rebuildCats)
   end
 end
 

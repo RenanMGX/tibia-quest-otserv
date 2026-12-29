@@ -21,5 +21,9 @@ function onAdvance(player, skill, oldLevel, newLevel)
 	if config.save then
 		player:save()
 	end
+
+	if SuperPromotions and SuperPromotions.isSuperPromoted and SuperPromotions.isSuperPromoted(player) and SuperPromotions.syncAffinity then
+		SuperPromotions.syncAffinity(player)
+	end
 	return true
 end

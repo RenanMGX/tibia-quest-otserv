@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Soberano Astral de Kailor" nameDescription="Soberano Astral de Kailor" race="energy" experience="220000" speed="335" manacost="0">
+	<health now="100000" max="100000" />
+	<look type="1255" corpse="6068" />
+	<targetchange interval="2800" chance="22" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="94" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="1800" min="-400" max="-740" />
+		<attack name="energy" interval="1900" chance="26" radius="3" target="0" min="-350" max="-650">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+		<attack name="earth" interval="2200" chance="23" radius="3" target="1" min="-320" max="-600">
+			<attribute key="areaEffect" value="stones" />
+		</attack>
+		<attack name="physical" interval="2500" chance="19" radius="2" target="1" min="-300" max="-570">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+	</attacks>
+	<defenses armor="58" defense="58">
+		<defense name="healing" interval="3000" chance="15" min="320" max="530">
+			<attribute key="areaEffect" value="greenshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-5" />
+		<element firePercent="-5" />
+		<element icePercent="-5" />
+		<element energyPercent="6" />
+		<element earthPercent="6" />
+		<element deathPercent="4" />
+		<element holyPercent="4" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="Equilíbrio sob o peso dos céus ou queda imediata!" />
+		<voice sentence="Desperte o ápice da senda de Kailor!" />
+	</voices>
+</monster>

@@ -45,7 +45,7 @@ local function describePaths(player)
 			end
 		end
 		return string.format(
-			"Você já ascendeu como %s (%s). Outros caminhos da sua linhagem (%s): %s. Canalize suas novas spells e sua maestria de extração ({affinities}): relíquias abaixo do Nível 300 respondem ao Despertar Inicial automático, enquanto artefatos primordiais (Lv. 300+) aguardam o {despertar} primordial no Nível 800+.",
+			"Você já ascendeu como %s (%s). Outros caminhos da sua linhagem (%s): %s. Canalize suas novas spells e sua maestria de extração ({affinities}): Tier 1 (< Nv. 300) desperta na Ascensão; Tier 2 (Lv. 300-400) requer Despertar {primordial} no Nv. 550+; Tier 3 (Lv. 401+) requer Despertar {astral} no Nv. 700+.",
 			chosen.name, chosen.archetype, chosen.parentName, table.concat(others, ", ")
 		)
 	end
@@ -78,7 +78,7 @@ local function handleTier2Progression(cid, isConfirm)
 
 	lastTopic[cid] = "tier2"
 	local st = SuperPromotions.config.storages
-	local reqLvl = SuperPromotions.config.tier2RequiredLevel or 800
+	local reqLvl = SuperPromotions.config.tier2RequiredLevel or 550
 	local reqKills = SuperPromotions.config.tier2RequiredKills or 30
 
 	if not SuperPromotions.isSuperPromoted(player) then
@@ -88,14 +88,14 @@ local function handleTier2Progression(cid, isConfirm)
 
 	if SuperPromotions.hasTier2Unlocked(player) then
 		lastTopic[cid] = nil
-		npcHandler:say("Seu espírito já selou o Despertar Primordial! Todas as relíquias Nível 300+ (Falcon, Eldritch, Naga, Soul War, Primal e Sanguine) compatíveis com sua Super Classe já despertam seus Poderes Ocultos automaticamente.", cid)
+		npcHandler:say("Seu espírito já selou o Despertar Primordial! Todas as relíquias Nível 300 a 400 (Falcon, Eldritch, Naga, Soul War e Primal) compatíveis despertam seus Poderes Ocultos automaticamente. Ao alcançar Nível 700+, busque o Despertar {astral} (Tier 3) para itens 401+!", cid)
 		return true
 	end
 
 	if player:getLevel() < reqLvl then
 		lastTopic[cid] = nil
 		npcHandler:say(string.format(
-			"As relíquias de Nível 300+ carregam uma ressonância primordial intensa demais para o seu corpo atual. Retorne no Nível %d+ para iniciar a provação do Despertar {primordial}!",
+			"As relíquias Nível 300 a 400 carregam uma ressonância primordial intensa demais para o seu corpo atual. Retorne no Nível %d+ para iniciar a provação do Despertar {primordial}!",
 			reqLvl
 		), cid)
 		return true
@@ -108,7 +108,7 @@ local function handleTier2Progression(cid, isConfirm)
 	if t2BossKilled or t2Stage == 3 then
 		if SuperPromotions.completeTier2Awakening(player) then
 			lastTopic[cid] = nil
-			npcHandler:say("O Núcleo Primordial fundiu-se ao seu juramento! O DESPERTAR PRIMORDIAL está completo - examine qualquer relíquia 300+ compatível para contemplar sua essência ativa!", cid)
+			npcHandler:say("O Núcleo Primordial fundiu-se ao seu juramento! O DESPERTAR PRIMORDIAL está completo - examine qualquer relíquia Nível 300 a 400 compatível para contemplar sua essência ativa!", cid)
 		else
 			npcHandler:say("Houve um impedimento ao selar seu Núcleo Primordial. Verifique se possui o item ou retorne em instantes.", cid)
 		end
@@ -153,7 +153,97 @@ local function handleTier2Progression(cid, isConfirm)
 		), cid)
 	else
 		npcHandler:say(string.format(
-			"Na ascensão inicial você desperta o potencial de relíquias abaixo de Nível 300. Para extrair a essência primordial de artefatos Nível 300+ (Falcon, Eldritch, Naga, Soul War, Primal e Sanguine), é exigido Nível %d+ e superar a Sintonização Primordial (%d criaturas 300+) seguida do duelo solo no Santuário Primordial. Deseja iniciar a jornada do Despertar Primordial agora? Diga {yes}.",
+			"No Despertar Inicial (Tier 1) você extrai relíquias abaixo de Nível 300. Para despertar relíquias Tier 2 (Lv. 300 a 400: Falcon, Eldritch, Naga, Soul War e Primal), é exigido Nível %d+ e superar a Sintonização Primordial (%d criaturas 300+) seguida do duelo solo no Santuário Primordial. Deseja iniciar o Despertar Primordial agora? Diga {yes}.",
+			reqLvl, reqKills
+		), cid)
+	end
+	return true
+end
+
+local function handleTier3Progression(cid, isConfirm)
+	local player = Player(cid)
+	if not player then
+		return false
+	end
+
+	lastTopic[cid] = "tier3"
+	local st = SuperPromotions.config.storages
+	local reqLvl = SuperPromotions.config.tier3RequiredLevel or 700
+	local reqKills = SuperPromotions.config.tier3RequiredKills or 40
+
+	if not SuperPromotions.isSuperPromoted(player) then
+		npcHandler:say("O Despertar {astral} (Tier 3) é reservado a Super Classes que já selaram a Ascensão ({mission}) e o Despertar {primordial} (Tier 2 - Lv. 550+).", cid)
+		return true
+	end
+	if not SuperPromotions.hasTier2Unlocked(player) then
+		npcHandler:say("Antes de encarar o Despertar {astral} (Tier 3), conclua primeiro o Despertar {primordial} (Tier 2 - Nível 550+) comigo!", cid)
+		return true
+	end
+	if SuperPromotions.hasTier3Unlocked(player) then
+		lastTopic[cid] = nil
+		npcHandler:say("Você já alcançou o Despertar Astral completo! Todas as relíquias supremas 401+ (Crypt, Sanguine e Moonsilver) já liberam seus Poderes Ocultos Tier 3 automaticamente!", cid)
+		return true
+	end
+	if player:getLevel() < reqLvl then
+		lastTopic[cid] = nil
+		npcHandler:say(string.format(
+			"Os artefatos Tier 3 (Nível 401+: Crypt, Sanguine e Moonsilver) carregam uma energia estelar destrutiva demais no seu nível atual. Alcance o Nível %d+ e fale {astral} novamente!",
+			reqLvl
+		), cid)
+		return true
+	end
+
+	local t3Stage = player:getStorageValue(st.tier3Stage)
+	local t3Kills = math.max(0, player:getStorageValue(st.tier3Kills))
+	local t3BossKilled = player:getStorageValue(st.tier3BossKilled) == 1
+
+	if t3BossKilled or t3Stage == 3 then
+		if SuperPromotions.completeTier3Awakening(player) then
+			lastTopic[cid] = nil
+			npcHandler:say("O Núcleo Astral fundiu-se ao seu espírito! O DESPERTAR ASTRAL (Tier 3) está ativo para todas as relíquias 401+ da sua Super Classe!", cid)
+		else
+			npcHandler:say("Houve um impedimento ao selar o Núcleo Astral. Tente novamente em instantes.", cid)
+		end
+		return true
+	end
+
+	if t3Stage == 1 or t3Stage == 2 then
+		if t3Kills < reqKills then
+			npcHandler:say(string.format(
+				"Sua Sintonização Astral está em %d/%d abates. Derrote criaturas apex de Soul War, Gnomprona (Primal) ou Rotten Blood e retorne falando {astral}!",
+				t3Kills, reqKills
+			), cid)
+			return true
+		end
+		if t3Stage < 2 then
+			player:setStorageValue(st.tier3Stage, 2)
+		end
+		local hasCat = SuperPromotions.findQuestItem(player, SuperPromotions.config.tier3CatalystItemId, SuperPromotions.config.tier3CatalystActionId)
+		if not hasCat then
+			if SuperPromotions.giveTier3Catalyst(player) then
+				npcHandler:say(string.format("Sintonização Astral %d/%d concluída! Entreguei o Catalisador Astral à sua mochila. Use-o (sem PZ Lock) para entrar no Santuário Astral solo contra o Soberano Astral da sua linhagem (fases aos 60%% e 25%% de HP)!", reqKills, reqKills), cid)
+			else
+				npcHandler:say("Você completou os 40 abates, mas não havia espaço/peso na mochila para o Catalisador Astral. Libere espaço e diga {astral} novamente.", cid)
+			end
+		else
+			npcHandler:say("Você já possui o Catalisador Astral! Use-o (sem PZ Lock) para enfrentar o Soberano Astral no santuário solo e volte dizendo {astral}.", cid)
+		end
+		return true
+	end
+
+	if isConfirm then
+		player:setStorageValue(st.tier3Stage, 1)
+		player:setStorageValue(st.tier3Kills, 0)
+		player:setStorageValue(st.tier3BossKilled, 0)
+		player:setStorageValue(st.tier3TrialFailed, -1)
+		lastTopic[cid] = nil
+		npcHandler:say(string.format(
+			"Iniciado o Despertar Astral (Tier 3)! Abata %d criaturas apex em Soul War, Gnomprona (Primal) ou Rotten Blood e retorne dizendo {astral} para receber o Catalisador Astral!",
+			reqKills
+		), cid)
+	else
+		npcHandler:say(string.format(
+			"As relíquias acima do Nível 400 (Tier 3: Crypt, Sanguine e Moonsilver) guardam os segredos mais profundos das Super Classes. Para despertá-las no Nível %d+, você precisará abater %d criaturas apex (Soul War, Gnomprona ou Rotten Blood) e vencer o Soberano Astral da sua linhagem solo. Aceita iniciar o Despertar Astral agora? Diga {yes}.",
 			reqLvl, reqKills
 		), cid)
 	end
@@ -253,19 +343,30 @@ function creatureSayCallback(cid, type, msg)
 		lastTopic[cid] = nil
 		npcHandler:say(describePaths(player), cid)
 		return true
+	elseif hasAnyKeyword(lowerMsg, {"tier 3", "tier3", "astral", "supremo", "401+", "700+"}) then
+		return handleTier3Progression(cid, false)
 	elseif hasAnyKeyword(lowerMsg, {"tier 2", "tier2", "primordial", "despertar", "awaken", "awakening", "catalyst", "catalisador", "nucleo", "core", "300+"}) then
 		return handleTier2Progression(cid, false)
 	elseif hasAnyKeyword(lowerMsg, {"affinit", "afinidade", "oculto", "ocultos", "extracao", "ressonancia", "potencial", "adormecido"}) then
-		lastTopic[cid] = "tier2"
-		npcHandler:say("Os Poderes Ocultos despertam em duas escalas (Tier 1 e Tier 2): relíquias abaixo de Nível 300 (Tier 1) despertam automaticamente ao conquistar sua {super promotion}. Já os artefatos de Nível 300+ (Tier 2: Falcon, Eldritch, Naga, Soul War, Primal e Sanguine) exigem Super Classe, Nível 800+ e a provação do Despertar {primordial} comigo!", cid)
+		lastTopic[cid] = SuperPromotions.hasTier2Unlocked(player) and "tier3" or "tier2"
+		npcHandler:say("Os Poderes Ocultos dividem-se em 3 Tiers: Tier 1 (< Nv. 300) desperta automaticamente na {super promotion}; Tier 2 (Lv. 300-400) exige Nível 550+ e o Despertar {primordial}; Tier 3 (Lv. 401+: Crypt, Sanguine e Moonsilver) exige Tier 2, Nível 700+ e o Despertar {astral}!", cid)
 		return true
 	elseif hasAnyKeyword(lowerMsg, {"yes", "accept", "start", "confirm", "sim", "aceito", "iniciar"}) then
+		if lastTopic[cid] == "tier3" then
+			return handleTier3Progression(cid, true)
+		end
 		if SuperPromotions.isSuperPromoted(player) or lastTopic[cid] == "tier2" then
+			if SuperPromotions.hasTier2Unlocked(player) then
+				return handleTier3Progression(cid, true)
+			end
 			return handleTier2Progression(cid, true)
 		end
 		return handleProgression(cid, true)
 	elseif hasAnyKeyword(lowerMsg, {"super promotion", "promotion", "super", "ascens", "mission", "quest", "task", "trial", "status", "progress", "advance", "complete", "done", "crystal", "seal", "choose", "select", "retry", "again", "boss", "arena", "missao", "prova", "escolher", "selo", "cristal", "avancar", "promoc", "tentar"}) then
 		if SuperPromotions.isSuperPromoted(player) and hasAnyKeyword(lowerMsg, {"mission", "quest", "task", "trial", "status", "progress", "advance", "missao", "prova", "boss", "arena", "avancar"}) then
+			if SuperPromotions.hasTier2Unlocked(player) then
+				return handleTier3Progression(cid, false)
+			end
 			return handleTier2Progression(cid, false)
 		end
 		lastTopic[cid] = nil
@@ -275,7 +376,7 @@ function creatureSayCallback(cid, type, msg)
 	return true
 end
 
-npcHandler:setMessage(MESSAGE_GREET, "Saudações, |PLAYERNAME|. Eu sou Archon Aurelius, guardião dos Onze Caminhos. Busca compreender a {super promotion}, conhecer seus {paths}, desvendar as {affinities}, iniciar sua {mission} ou buscar o Despertar {primordial} (Lv 800+)?")
+npcHandler:setMessage(MESSAGE_GREET, "Saudações, |PLAYERNAME|. Eu sou Archon Aurelius, guardião dos Onze Caminhos. Busca compreender a {super promotion}, conhecer seus {paths}, desvendar as {affinities}, iniciar sua {mission}, buscar o Despertar {primordial} (Lv 550+) ou o Despertar {astral} (Lv 700+)?")
 npcHandler:setMessage(MESSAGE_FAREWELL, "Que a chama da Ascensão guie seus passos, |PLAYERNAME|.")
 npcHandler:setMessage(MESSAGE_WALKAWAY, "Retorne quando estiver preparado para transcender.")
 npcHandler:setCallback(CALLBACK_MESSAGE_DEFAULT, creatureSayCallback)

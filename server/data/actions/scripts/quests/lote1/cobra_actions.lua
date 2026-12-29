@@ -76,15 +76,15 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 	end
 
 	-- Scarlett Etzel Boss Lever (aid 40004)
-	if aid == 40004 then
-		if player:getPosition() ~= Position(33395, 32661, 6) then
-			player:sendCancelMessage("Stand at the front tile to pull the lever.")
+	local function runScarlettLever(pExec, leverPos, bypassConfirm)
+		if not bypassConfirm and pExec:getPosition() ~= Position(33395, 32661, 6) then
+			pExec:sendCancelMessage("Stand at the front tile to pull the lever.")
 			return true
 		end
 		local specs = Game.getSpectators(CobraBastion.ROOM_CENTER, false, true, 12, 12, 12, 12)
 		if #specs > 0 then
-			player:sendCancelMessage("There is already someone fighting Scarlett Etzel.")
-			fromPosition:sendMagicEffect(CONST_ME_POFF)
+			pExec:sendCancelMessage("There is already someone fighting Scarlett Etzel.")
+			leverPos:sendMagicEffect(CONST_ME_POFF)
 			return true
 		end
 		local players = {}
@@ -96,6 +96,7 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 			end
 		end
 		if #players == 0 then
+			pExec:sendCancelMessage("Stand at the front tile to pull the lever.")
 			return true
 		end
 		local now = os.time()
@@ -104,21 +105,37 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 			if not pGod and (p:getStorageValue(Storage.TheOrderOfTheCobra.GaffirKilled) < 1
 				or p:getStorageValue(Storage.TheOrderOfTheCobra.CustodianKilled) < 1
 				or p:getStorageValue(Storage.TheOrderOfTheCobra.QuaidKilled) < 1) then
-				player:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " must defeat Gaffir, Custodian, and Guard Captain Quaid first.")
-				fromPosition:sendMagicEffect(CONST_ME_POFF)
+				pExec:sendTextMessage(MESSAGE_EVENT_ADVANCE, p:getName() .. " must defeat Gaffir, Custodian, and Guard Captain Quaid first.")
+				leverPos:sendMagicEffect(CONST_ME_POFF)
 				return true
 			end
 			local cd = p:getStorageValue(Storage.TheOrderOfTheCobra.ScarlettTimer)
 			if not pGod and cd > now then
-				player:sendCancelMessage(p:getName() .. " must wait before challenging Scarlett Etzel again.")
-				fromPosition:sendMagicEffect(CONST_ME_POFF)
+				pExec:sendCancelMessage(p:getName() .. " must wait before challenging Scarlett Etzel again.")
+				leverPos:sendMagicEffect(CONST_ME_POFF)
 				return true
 			end
 		end
+		if not bypassConfirm and LeverConfirm and #players < #CobraBastion.PLAYER_POSITIONS then
+			return LeverConfirm.requestOrProceed(pExec, {
+				questName = "Scarlett Etzel",
+				bossOrGoal = "Scarlett Etzel",
+				currentCount = #players,
+				recommendedCount = #CobraBastion.PLAYER_POSITIONS,
+				refPos = leverPos,
+				maxDist = 8,
+				onExecute = function(cp)
+					return runScarlettLever(cp, leverPos, true)
+				end
+			})
+		end
 		if not CobraBastion.startScarlett(players) then
-			player:sendCancelMessage("Unable to start the Scarlett Etzel encounter right now.")
+			pExec:sendCancelMessage("Unable to start the Scarlett Etzel encounter right now.")
 		end
 		return true
+	end
+	if aid == 40004 then
+		return runScarlettLever(player, fromPosition, false)
 	end
 
 	-- Cobra Bastion passage doors (36495-36496 horizontal, 36497-36498 vertical)

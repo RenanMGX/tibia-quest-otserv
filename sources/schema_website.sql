@@ -217,8 +217,9 @@ CREATE TABLE IF NOT EXISTS `super_promo_discoveries` (
   `account_id` INT(11) NOT NULL,
   `item_id` INT(11) UNSIGNED NOT NULL,
   `vocation_id` TINYINT(3) UNSIGNED NOT NULL,
+  `tier` TINYINT(3) UNSIGNED NOT NULL DEFAULT 1,
   `discovered_at` INT(11) UNSIGNED NOT NULL,
-  PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
-  KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+  PRIMARY KEY (`account_id`, `item_id`, `vocation_id`, `tier`),
+  KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`, `tier`),
   CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -71,7 +71,7 @@ SuperPromotions.config = {
 	sealActionId = 65002,
 	summonCooldownSec = 60,
 	sentinelTimeoutMs = 5 * 60 * 1000,
-	tier2RequiredLevel = 800,
+	tier2RequiredLevel = 550,
 	tier2RequiredKills = 30,
 	tier2CatalystItemId = 9941,
 	tier2CatalystActionId = 65003,
@@ -79,6 +79,14 @@ SuperPromotions.config = {
 	tier2CoreActionId = 65004,
 	tier2SummonCooldownSec = 60,
 	tier2TrialTimeoutMs = 7 * 60 * 1000,
+	tier3RequiredLevel = 700,
+	tier3RequiredKills = 40,
+	tier3CatalystItemId = 10158,
+	tier3CatalystActionId = 65005,
+	tier3CoreItemId = 10155,
+	tier3CoreActionId = 65006,
+	tier3SummonCooldownSec = 60,
+	tier3TrialTimeoutMs = 8 * 60 * 1000,
 	opcode = 54,
 	affinityHudOpcode = 55,
 	modalSelectId = 7950,
@@ -135,7 +143,18 @@ SuperPromotions.config = {
 		tier2ReturnX = 650047,
 		tier2ReturnY = 650048,
 		tier2ReturnZ = 650049,
-		tier2Cooldown = 650050
+		tier2Cooldown = 650050,
+		tier3Unlocked = 650051,
+		tier3Stage = 650052,
+		tier3Kills = 650053,
+		tier3BossKilled = 650054,
+		tier3InArena = 650055,
+		tier3ArenaSlot = 650056,
+		tier3TrialFailed = 650057,
+		tier3ReturnX = 650058,
+		tier3ReturnY = 650059,
+		tier3ReturnZ = 650060,
+		tier3Cooldown = 650061
 	}
 }
 
@@ -452,12 +471,129 @@ SuperPromotions.TRIAL_MONSTERS = {
 SuperPromotions.activeSentinels = SuperPromotions.activeSentinels or {}
 SuperPromotions.AFFINITY_ITEMS = SuperPromotions.AFFINITY_ITEMS or {}
 
+local THE_OTHERS_VOC_ID = 24
+local THE_OTHERS_CLASS_INFO = {
+	id = 24,
+	parentVocId = 5,
+	lineage = "The Others",
+	name = "The Others",
+	desc = "The Others"
+}
+local THE_OTHERS_ORDER = { 11, 12, 19, 13, 14, 15, 16, 17, 18, 22, 23 }
+
+local function isStaffTheOthers(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	if player:getVocation():getId() ~= THE_OTHERS_VOC_ID then
+		return false
+	end
+	local grp = player:getGroup()
+	return grp ~= nil and grp:getAccess() and grp:getId() >= 4
+end
+
+local function isActualSuperClass(player)
+	if not player then
+		return false
+	end
+	return SuperPromotions.CLASSES[player:getVocation():getId()] ~= nil
+end
+
+local function getEffectiveClassInfo(player, vocId)
+	if vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(player) then
+		return THE_OTHERS_CLASS_INFO
+	end
+	return SuperPromotions.CLASSES[vocId]
+end
+
+local function getPlayerAffinitiesForVocTable(vocId, vocTbl, player, forceOthers)
+	if type(vocTbl) ~= "table" then
+		return {}
+	end
+	local useOthers = (forceOthers ~= nil) and forceOthers or (vocId == THE_OTHERS_VOC_ID and isStaffTheOthers(player))
+	if useOthers and vocId == THE_OTHERS_VOC_ID then
+		local out = {}
+		for i = 1, #THE_OTHERS_ORDER do
+			local subVoc = THE_OTHERS_ORDER[i]
+			local aff = vocTbl[subVoc]
+			if aff then
+				out[#out + 1] = { vocId = subVoc, aff = aff }
+			end
+		end
+		return out
+	end
+	local aff = vocTbl[vocId]
+	if aff then
+		return { { vocId = vocId, aff = aff } }
+	end
+	return {}
+end
+
+function SuperPromotions.isMultiTierEntry(entry)
+	return type(entry) == "table" and type(entry.tiers) == "table"
+end
+
+function SuperPromotions.getEntryVocTableForTier(entry, tier)
+	if type(entry) ~= "table" then
+		return nil
+	end
+	if type(entry.tiers) == "table" then
+		return entry.tiers[tier]
+	end
+	local singleTier = (entry.tier == 3 and 3) or (entry.tier == 2 and 2) or 1
+	if tier == singleTier then
+		return entry
+	end
+	return nil
+end
+
+function SuperPromotions.getItemTiers(canonicalId, entry)
+	local e = entry or (canonicalId and SuperPromotions.AFFINITY_ITEMS[canonicalId]) or nil
+	if type(e) ~= "table" then
+		return { 1 }
+	end
+	if type(e.tiers) == "table" then
+		local out = {}
+		for t = 1, 3 do
+			if type(e.tiers[t]) == "table" then
+				out[#out + 1] = t
+			end
+		end
+		if #out > 0 then
+			return out
+		end
+	end
+	if e.tier == 3 then
+		return { 3 }
+	elseif e.tier == 2 then
+		return { 2 }
+	end
+	return { 1 }
+end
+
+local function getPlayerAffinitiesForItem(vocId, entry, player)
+	if type(entry) ~= "table" then
+		return {}
+	end
+	if type(entry.tiers) == "table" then
+		local tiers = SuperPromotions.getItemTiers(nil, entry)
+		for i = #tiers, 1, -1 do
+			local list = getPlayerAffinitiesForVocTable(vocId, entry.tiers[tiers[i]], player)
+			if #list > 0 then
+				return list
+			end
+		end
+		return {}
+	end
+	return getPlayerAffinitiesForVocTable(vocId, entry, player)
+end
+
 function SuperPromotions.isSuperPromoted(player)
 	if not player then
 		return false
 	end
 	local vocId = player:getVocation():getId()
-	return SuperPromotions.CLASSES[vocId] ~= nil
+	return SuperPromotions.CLASSES[vocId] ~= nil or isStaffTheOthers(player)
 end
 
 function SuperPromotions.getClassInfo(vocId)
@@ -465,21 +601,60 @@ function SuperPromotions.getClassInfo(vocId)
 end
 
 function SuperPromotions.getItemTier(canonicalId, entry)
+	local tiers = SuperPromotions.getItemTiers(canonicalId, entry)
+	return tiers[#tiers] or 1
+end
+
+-- Resolve maior Tier atualmente desbloqueado (substitui Tiers inferiores, sem acumular)
+-- Retorna: activeTierOrNil, activeAffList, nextLockedTierOrNil, allTiers, lowestCompatTier, lowestCompatList
+function SuperPromotions.getEffectiveTierForPlayer(canonicalId, player, vocId, entry, isOthers, t2Unlocked, t3Unlocked)
 	local e = entry or (canonicalId and SuperPromotions.AFFINITY_ITEMS[canonicalId]) or nil
-	if e and e.tier == 2 then
-		return 2
+	if type(e) ~= "table" then
+		return nil, {}, nil, {}, 1, {}
 	end
-	return 1
+	local tiers = SuperPromotions.getItemTiers(canonicalId, e)
+	local t2Ok = (t2Unlocked ~= nil) and t2Unlocked or SuperPromotions.hasTier2Unlocked(player)
+	local t3Ok = (t3Unlocked ~= nil) and t3Unlocked or (t2Ok and SuperPromotions.hasTier3Unlocked(player))
+
+	local activeTier = nil
+	local activeList = {}
+	local nextLockedTier = nil
+	local lowestTier = tiers[1] or 1
+	local lowestList = {}
+
+	for i = 1, #tiers do
+		local t = tiers[i]
+		local vocTbl = SuperPromotions.getEntryVocTableForTier(e, t)
+		local list = getPlayerAffinitiesForVocTable(vocId, vocTbl, player, isOthers)
+		if #list > 0 then
+			if #lowestList == 0 then
+				lowestTier = t
+				lowestList = list
+			end
+			local unlocked = (t == 1) or (t == 2 and t2Ok) or (t == 3 and t3Ok)
+			if unlocked then
+				activeTier = t
+				activeList = list
+			elseif not nextLockedTier then
+				nextLockedTier = t
+			end
+		end
+	end
+
+	return activeTier, activeList, nextLockedTier, tiers, lowestTier, lowestList
 end
 
 function SuperPromotions.hasTier2Unlocked(player)
 	if not player or not player:isPlayer() then
 		return false
 	end
+	if isStaffTheOthers(player) then
+		return true
+	end
 	if not SuperPromotions.isSuperPromoted(player) then
 		return false
 	end
-	if player:getLevel() < (SuperPromotions.config.tier2RequiredLevel or 800) then
+	if player:getLevel() < (SuperPromotions.config.tier2RequiredLevel or 550) then
 		return false
 	end
 	return player:getStorageValue(SuperPromotions.config.storages.tier2Unlocked) == 1
@@ -489,7 +664,7 @@ function SuperPromotions.getTier2Status(player)
 	local cfg = SuperPromotions.config
 	local st = cfg.storages
 	if not player or not player:isPlayer() then
-		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier2RequiredKills, reqLevel = cfg.tier2RequiredLevel, bossKilled = false, levelOk = false }
+		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier2RequiredKills or 30, reqLevel = cfg.tier2RequiredLevel or 550, bossKilled = false, levelOk = false }
 	end
 	local lvl = player:getLevel()
 	local stage = math.max(0, player:getStorageValue(st.tier2Stage))
@@ -501,9 +676,47 @@ function SuperPromotions.getTier2Status(player)
 		stage = stage,
 		kills = kills,
 		reqKills = cfg.tier2RequiredKills or 30,
-		reqLevel = cfg.tier2RequiredLevel or 800,
+		reqLevel = cfg.tier2RequiredLevel or 550,
 		bossKilled = bossKilled,
-		levelOk = lvl >= (cfg.tier2RequiredLevel or 800)
+		levelOk = lvl >= (cfg.tier2RequiredLevel or 550)
+	}
+end
+
+function SuperPromotions.hasTier3Unlocked(player)
+	if not player or not player:isPlayer() then
+		return false
+	end
+	if isStaffTheOthers(player) then
+		return true
+	end
+	if not SuperPromotions.hasTier2Unlocked(player) then
+		return false
+	end
+	if player:getLevel() < (SuperPromotions.config.tier3RequiredLevel or 700) then
+		return false
+	end
+	return player:getStorageValue(SuperPromotions.config.storages.tier3Unlocked) == 1
+end
+
+function SuperPromotions.getTier3Status(player)
+	local cfg = SuperPromotions.config
+	local st = cfg.storages
+	if not player or not player:isPlayer() then
+		return { unlocked = false, stage = 0, kills = 0, reqKills = cfg.tier3RequiredKills or 40, reqLevel = cfg.tier3RequiredLevel or 700, bossKilled = false, levelOk = false }
+	end
+	local lvl = player:getLevel()
+	local stage = math.max(0, player:getStorageValue(st.tier3Stage))
+	local kills = math.max(0, player:getStorageValue(st.tier3Kills))
+	local bossKilled = player:getStorageValue(st.tier3BossKilled) == 1
+	local unlocked = SuperPromotions.hasTier3Unlocked(player)
+	return {
+		unlocked = unlocked,
+		stage = stage,
+		kills = kills,
+		reqKills = cfg.tier3RequiredKills or 40,
+		reqLevel = cfg.tier3RequiredLevel or 700,
+		bossKilled = bossKilled,
+		levelOk = lvl >= (cfg.tier3RequiredLevel or 700)
 	}
 end
 
@@ -539,7 +752,12 @@ local function isDirectSoulboundItem(item)
 		return false
 	end
 	local aid = item:getActionId()
-	return aid == SuperPromotions.config.crystalActionId or aid == SuperPromotions.config.sealActionId or aid == SuperPromotions.config.tier2CatalystActionId or aid == SuperPromotions.config.tier2CoreActionId
+	return aid == SuperPromotions.config.crystalActionId
+		or aid == SuperPromotions.config.sealActionId
+		or aid == SuperPromotions.config.tier2CatalystActionId
+		or aid == SuperPromotions.config.tier2CoreActionId
+		or aid == SuperPromotions.config.tier3CatalystActionId
+		or aid == SuperPromotions.config.tier3CoreActionId
 end
 
 local function collectSoulboundItems(item, outList)
@@ -605,6 +823,10 @@ local function canStampLegacyQuestItem(player, item)
 		return player:getStorageValue(st.tier2Stage) == 2 and player:getStorageValue(st.tier2BossKilled) ~= 1 and player:getStorageValue(st.tier2Unlocked) ~= 1 and SuperPromotions.isSuperPromoted(player)
 	elseif aid == SuperPromotions.config.tier2CoreActionId then
 		return (player:getStorageValue(st.tier2Stage) == 3 or player:getStorageValue(st.tier2BossKilled) == 1) and player:getStorageValue(st.tier2Unlocked) ~= 1 and SuperPromotions.isSuperPromoted(player)
+	elseif aid == SuperPromotions.config.tier3CatalystActionId then
+		return player:getStorageValue(st.tier3Stage) == 2 and player:getStorageValue(st.tier3BossKilled) ~= 1 and player:getStorageValue(st.tier3Unlocked) ~= 1 and SuperPromotions.hasTier2Unlocked(player)
+	elseif aid == SuperPromotions.config.tier3CoreActionId then
+		return (player:getStorageValue(st.tier3Stage) == 3 or player:getStorageValue(st.tier3BossKilled) == 1) and player:getStorageValue(st.tier3Unlocked) ~= 1 and SuperPromotions.hasTier2Unlocked(player)
 	end
 	return false
 end
@@ -695,6 +917,10 @@ local function isQuestItemValidForState(player, item)
 		return SuperPromotions.isSuperPromoted(player) and player:getStorageValue(st.tier2Unlocked) ~= 1 and player:getStorageValue(st.tier2BossKilled) ~= 1
 	elseif aid == SuperPromotions.config.tier2CoreActionId then
 		return SuperPromotions.isSuperPromoted(player) and player:getStorageValue(st.tier2Unlocked) ~= 1
+	elseif aid == SuperPromotions.config.tier3CatalystActionId then
+		return SuperPromotions.hasTier2Unlocked(player) and player:getStorageValue(st.tier3Unlocked) ~= 1 and player:getStorageValue(st.tier3BossKilled) ~= 1
+	elseif aid == SuperPromotions.config.tier3CoreActionId then
+		return SuperPromotions.hasTier2Unlocked(player) and player:getStorageValue(st.tier3Unlocked) ~= 1
 	end
 	return false
 end
@@ -1225,6 +1451,10 @@ function SuperPromotions.onUseCrystal(player, item)
 	end
 
 	local vocId = player:getVocation():getId()
+	if vocId == THE_OTHERS_VOC_ID then
+		player:sendCancelMessage("Sua classe secreta não participa da Prova da Ascensão.")
+		return true
+	end
 	local trial = SuperPromotions.CLASS_TRIALS[vocId]
 	if not trial then
 		player:sendCancelMessage("É necessário possuir uma promoção tradicional (Master Sorcerer, Elder Druid, Royal Paladin ou Elite Knight).")
@@ -1360,6 +1590,9 @@ function SuperPromotions.onKill(player, target)
 		end
 	end
 	if SuperPromotions.onTier2Kill and SuperPromotions.onTier2Kill(player, target) then
+		return
+	end
+	if SuperPromotions.onTier3Kill and SuperPromotions.onTier3Kill(player, target) then
 		return
 	end
 	if SuperPromotions.handleAffinityKill then
@@ -1502,7 +1735,7 @@ function SuperPromotions.ensureAccountDiscoveriesLoaded(accountId)
 	SuperPromotions.discoveryCacheState[accountId] = "loading"
 	if db and db.asyncStoreQuery then
 		local q = string.format(
-			"SELECT `item_id`, `vocation_id` FROM `super_promo_discoveries` WHERE `account_id` = %d;",
+			"SELECT `item_id`, `vocation_id`, `tier` FROM `super_promo_discoveries` WHERE `account_id` = %d;",
 			accountId
 		)
 		db.asyncStoreQuery(q, function(resId)
@@ -1521,8 +1754,12 @@ function SuperPromotions.ensureAccountDiscoveriesLoaded(accountId)
 				repeat
 					local iid = result.getNumber(resId, "item_id")
 					local vid = result.getNumber(resId, "vocation_id")
+					local dtier = result.getNumber(resId, "tier")
+					if not dtier or dtier <= 0 then
+						dtier = 1
+					end
 					if iid and vid and iid > 0 and vid > 0 then
-						targetCache[iid .. ":" .. vid] = true
+						targetCache[iid .. ":" .. vid .. ":" .. dtier] = true
 					end
 				until not result.next(resId)
 				result.free(resId)
@@ -1535,9 +1772,13 @@ function SuperPromotions.ensureAccountDiscoveriesLoaded(accountId)
 	return cache
 end
 
-function SuperPromotions.recordAffinityDiscovery(player, canonicalItemId, vocId, powerName)
+function SuperPromotions.recordAffinityDiscovery(player, canonicalItemId, vocId, tier, powerName)
 	if not player or not player:isPlayer() then
 		return false
+	end
+	if type(tier) == "string" then
+		powerName = tier
+		tier = SuperPromotions.getItemTier(canonicalItemId)
 	end
 	local accId = player.getAccountId and player:getAccountId() or 0
 	if not accId or accId <= 0 then
@@ -1545,6 +1786,10 @@ function SuperPromotions.recordAffinityDiscovery(player, canonicalItemId, vocId,
 	end
 	canonicalItemId = tonumber(canonicalItemId) or 0
 	vocId = tonumber(vocId) or 0
+	tier = tonumber(tier) or 1
+	if tier < 1 or tier > 3 then
+		tier = 1
+	end
 	if canonicalItemId <= 0 or vocId <= 0 then
 		return false
 	end
@@ -1553,21 +1798,21 @@ function SuperPromotions.recordAffinityDiscovery(player, canonicalItemId, vocId,
 	if not cache then
 		return false
 	end
-	local key = canonicalItemId .. ":" .. vocId
+	local key = canonicalItemId .. ":" .. vocId .. ":" .. tier
 	if cache[key] then
 		return false
 	end
 	cache[key] = true
 	if db and db.asyncQuery then
 		db.asyncQuery(string.format(
-			"INSERT IGNORE INTO `super_promo_discoveries` (`account_id`, `item_id`, `vocation_id`, `discovered_at`) VALUES (%d, %d, %d, %d);",
-			accId, canonicalItemId, vocId, os.time()
+			"INSERT IGNORE INTO `super_promo_discoveries` (`account_id`, `item_id`, `vocation_id`, `tier`, `discovered_at`) VALUES (%d, %d, %d, %d, %d);",
+			accId, canonicalItemId, vocId, tier, os.time()
 		))
 	end
 	if wasReady then
 		player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, string.format(
-			"[Codex da Ascensão] Poder oculto '%s' extraído e registrado no Codex da sua conta!",
-			tostring(powerName or "Desconhecido")
+			"[Codex da Ascensão] Poder oculto '%s' (Tier %d) extraído e registrado no Codex da sua conta!",
+			tostring(powerName or "Desconhecido"), tier
 		))
 	end
 	return true
@@ -1716,7 +1961,7 @@ function SuperPromotions.syncClientVocation(player)
 	end
 	local voc = player:getVocation()
 	local vocId = voc and voc:getId() or 0
-	local classInfo = SuperPromotions.CLASSES[vocId]
+	local classInfo = getEffectiveClassInfo(player, vocId)
 	local payload = string.format(
 		'{"action":"sync","vocationId":%d,"superId":%d,"name":"%s"}',
 		vocId,
@@ -1833,7 +2078,11 @@ local function sendHudOpcode(player, tbl)
 end
 
 function SuperPromotions.sendAffinityHudReset(player)
-	if not player or not player:isPlayer() or not player:isUsingOtClient() then
+	if not player or not player:isPlayer() then
+		return false
+	end
+	SuperPromotions.hudSentCatalogVoc[player:getId()] = nil
+	if not player:isUsingOtClient() then
 		return false
 	end
 	return sendHudOpcode(player, { t = "s", super = false })
@@ -1979,9 +2228,9 @@ function SuperPromotions.onLogin(player)
 		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "[Prova da Ascensão] Você foi derrotado na arena e retornou ao templo. Fale com Archon Aurelius em Thais (32342, 32269, 6) e peça um novo {crystal} para tentar novamente.")
 	end
 
-	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo)
+	-- Sincronizacao do Quest Log & Achievements (inclui progresso retroativo; exceto The Others)
 	local curStage = player:getStorageValue(st.stage)
-	if SuperPromotions.isSuperPromoted(player) then
+	if isActualSuperClass(player) then
 		if curStage < 3 then
 			player:setStorageValue(st.stage, 3)
 			curStage = 3
@@ -2001,26 +2250,29 @@ function SuperPromotions.onLogin(player)
 	end
 
 	if player.addAchievement then
-		if killed or curStage >= 2 or SuperPromotions.isSuperPromoted(player) then
+		if killed or curStage >= 2 or isActualSuperClass(player) then
 			player:addAchievement("Ascension Challenger")
 		end
-		if SuperPromotions.isSuperPromoted(player) or curStage >= 3 then
+		if isActualSuperClass(player) or curStage >= 3 then
 			player:addAchievement("Ascended Sovereign")
 		end
 	end
 
-	if SuperPromotions.isSuperPromoted(player) then
+	if isActualSuperClass(player) then
 		SuperPromotions.ensureAccountDiscoveriesLoaded(player:getAccountId())
 		SuperPromotions.grantSuperOutfit(player, player:getVocation():getId(), false)
 	end
 	if SuperPromotions.onTier2Login then
 		SuperPromotions.onTier2Login(player)
 	end
+	if SuperPromotions.onTier3Login then
+		SuperPromotions.onTier3Login(player)
+	end
 	if SuperPromotions.sanitizePlayerQuestItems then
 		SuperPromotions.sanitizePlayerQuestItems(player)
 	end
 	if SuperPromotions.syncAffinity then
-		SuperPromotions.syncAffinity(player)
+		SuperPromotions.syncAffinity(player, false, true)
 	end
 	if player and player:isUsingOtClient() then
 		SuperPromotions.syncClientVocation(player)
@@ -2045,12 +2297,45 @@ function SuperPromotions.ensureDiscoveryTable()
 			`account_id` INT(11) NOT NULL,
 			`item_id` INT(11) UNSIGNED NOT NULL,
 			`vocation_id` TINYINT(3) UNSIGNED NOT NULL,
+			`tier` TINYINT(3) UNSIGNED NOT NULL DEFAULT 1,
 			`discovered_at` INT(11) UNSIGNED NOT NULL,
-			PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
-			KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+			PRIMARY KEY (`account_id`, `item_id`, `vocation_id`, `tier`),
+			KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`, `tier`),
 			CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 	]])
+	if db.storeQuery then
+		local colRes = db.storeQuery("SHOW COLUMNS FROM `super_promo_discoveries` LIKE 'tier';")
+		if not colRes then
+			db.query("ALTER TABLE `super_promo_discoveries` ADD COLUMN `tier` TINYINT(3) UNSIGNED NOT NULL DEFAULT 1 AFTER `vocation_id`;")
+			pcall(function()
+				db.query("ALTER TABLE `super_promo_discoveries` DROP PRIMARY KEY, ADD PRIMARY KEY (`account_id`, `item_id`, `vocation_id`, `tier`);")
+			end)
+			local t2Ids, t3Ids = {}, {}
+			local seenBase = {}
+			for sid, entry in pairs(SuperPromotions.AFFINITY_ITEMS) do
+				local canonical = SuperPromotions.resolveAffinityId(sid)
+				if not seenBase[canonical] and type(entry) == "table" then
+					seenBase[canonical] = true
+					local tiers = SuperPromotions.getItemTiers(canonical, entry)
+					local minTier = tiers[1] or 1
+					if minTier == 2 then
+						t2Ids[#t2Ids + 1] = tostring(canonical)
+					elseif minTier == 3 then
+						t3Ids[#t3Ids + 1] = tostring(canonical)
+					end
+				end
+			end
+			if #t2Ids > 0 then
+				db.query("UPDATE `super_promo_discoveries` SET `tier` = 2 WHERE `tier` = 1 AND `item_id` IN (" .. table.concat(t2Ids, ",") .. ");")
+			end
+			if #t3Ids > 0 then
+				db.query("UPDATE `super_promo_discoveries` SET `tier` = 3 WHERE `tier` = 1 AND `item_id` IN (" .. table.concat(t3Ids, ",") .. ");")
+			end
+		else
+			result.free(colRes)
+		end
+	end
 end
 
 local TOWER_NPCS = {
@@ -2118,6 +2403,9 @@ function SuperPromotions.onGlobalTick()
 	if SuperPromotions.onTier2Tick then
 		SuperPromotions.onTier2Tick()
 	end
+	if SuperPromotions.onTier3Tick then
+		SuperPromotions.onTier3Tick()
+	end
 	if SuperPromotions.onAffinityTick then
 		SuperPromotions.onAffinityTick()
 	end
@@ -2175,6 +2463,8 @@ SuperPromotions.CAPS = {
 }
 
 SuperPromotions.activeSignatures = SuperPromotions.activeSignatures or {}
+SuperPromotions.hudSentCatalogVoc = SuperPromotions.hudSentCatalogVoc or {}
+local vocTierClientMapCache = {}
 SuperPromotions.playerStats = SuperPromotions.playerStats or {}
 SuperPromotions.combatState = SuperPromotions.combatState or {}
 SuperPromotions.lastStandCds = SuperPromotions.lastStandCds or {}
@@ -2204,30 +2494,60 @@ SuperPromotions.CLASS_PASSIVES = {
 -- Cada poder respeita o tema da classe (elemento, estilo e papel); descricoes geradas a partir de stats/mechanics.
 SuperPromotions.AFFINITY_ITEMS = {
 	-- === WANDS & RODS ===
-	[30692] = { -- Wand of Destruction
-		[11] = {
-			power = "Forja da Supernova",
-			desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Fogo 3x3 (137 + 1.6x ML no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 4.5s)",
-			stats = { ml = 2, firePct = 5 },
-			mechanics = {
-				{ kind = "charge", id = "i30692_v11_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 137, scaleStat = "ml", scaleMult = 1.6, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+	[30692] = { -- Wand of Destruction (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[11] = {
+				power = "Forja da Supernova",
+				desc = "[Passivo] +2 ML, +5% Dano Fogo | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Fogo 3x3 (137 + 1.6x ML no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 4.5s)",
+				stats = { ml = 2, firePct = 5 },
+				mechanics = {
+					{ kind = "charge", id = "i30692_v11_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 137, scaleStat = "ml", scaleMult = 1.6, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Singularidade Destruidora",
+				desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar: 22% chance] Eco após 160ms de 44% do golpe em Death (máx. 504; 50% PvP; Recarga: 2.4s)",
+				stats = { ml = 2, deathPct = 5 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i30692_v12_echo", chance = 22, pctOfHit = 0.44, maxDmg = 504, delayMs = 160, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA, distEffect = CONST_ANI_DEATH }
+				}
+			},
+			[19] = {
+				power = "Cetro da Tormenta",
+				desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Energia 3x3 (140 + 1.6x ML no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 4.5s)",
+				stats = { ml = 2, energyPct = 5 },
+				mechanics = {
+					{ kind = "charge", id = "i30692_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 140, scaleStat = "ml", scaleMult = 1.6, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYAREA }
+				}
 			}
 		},
-		[12] = {
-			power = "Singularidade Destruidora",
-			desc = "[Passivo] +2 ML, +5% Dano Death | [Ao acertar: 22% chance] Eco após 160ms de 44% do golpe em Death (máx. 504; 50% PvP; Recarga: 2.4s)",
-			stats = { ml = 2, deathPct = 5 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i30692_v12_echo", chance = 22, pctOfHit = 0.44, maxDmg = 504, delayMs = 160, icdMs = 2400, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA, distEffect = CONST_ANI_DEATH }
+		[2] = {
+			[11] = {
+				power = "Forja da Supernova Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Fogo | [Ao acertar] +1 carga (4ª explode Fogo 3x3: 150 + 1.65x ML; Recarga: 4.3s)",
+				stats = { ml = 3, firePct = 6 },
+				mechanics = {
+					{ kind = "charge", id = "i30692_t2_v11_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4300, climaxType = "area_burst", baseDmg = 150, scaleStat = "ml", scaleMult = 1.65, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Singularidade Destruidora Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Death | [Ao acertar: 22% chance] Eco após 150ms de 46% do golpe em Death (máx. 520; 50% PvP; Recarga: 2.3s)",
+				stats = { ml = 3, deathPct = 6 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i30692_t2_v12_echo", chance = 22, pctOfHit = 0.46, maxDmg = 520, delayMs = 150, icdMs = 2300, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA, distEffect = CONST_ANI_DEATH }
+				}
+			},
+			[19] = {
+				power = "Cetro da Tormenta Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Energia | [Ao acertar] +1 carga (4ª explode Energia 3x3: 150 + 1.65x ML; Recarga: 4.3s)",
+				stats = { ml = 3, energyPct = 6 },
+				mechanics = {
+					{ kind = "charge", id = "i30692_t2_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4300, climaxType = "area_burst", baseDmg = 150, scaleStat = "ml", scaleMult = 1.65, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYAREA }
+				}
 			}
-		},
-		[19] = {
-			power = "Cetro da Tormenta",
-			desc = "[Passivo] +2 ML, +5% Dano Energia | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª explode Energia 3x3 (140 + 1.6x ML no alvo; 75% em até 3 monstros adjacentes; 50% PvP) (Recarga: 4.5s)",
-			stats = { ml = 2, energyPct = 5 },
-			mechanics = {
-				{ kind = "charge", id = "i30692_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 140, scaleStat = "ml", scaleMult = 1.6, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYAREA }
-			}
+		}
 		}
 	},
 	[18409] = { -- Wand of Everblazing
@@ -2267,22 +2587,44 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, earthPct = 6, poisonChance = 12, poisonDmg = 75, killHealHp = 165, killHealMana = 129 }
 		}
 	},
-	[30693] = { -- Rod of Destruction
-		[13] = {
-			power = "Erupção Telúrica",
-			desc = "[Passivo] +2 ML, +3% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 75/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar alvo sob Veneno] Dano extra Terra (23% do golpe + 53, máx. 436; 65% em até 3 monstros 3x3; 50% PvP; Recarga: 1.8s)",
-			stats = { ml = 2, earthPct = 3, poisonChance = 12, poisonDmg = 75 },
-			mechanics = {
-				{ kind = "cond_exploit", id = "i30693_v13_exp", requires = "poison", pctOfHit = 0.23, baseBonus = 53, splashRadius = 1, maxDmg = 436, icdMs = 1800, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
+	[30693] = { -- Rod of Destruction (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[13] = {
+				power = "Erupção Telúrica",
+				desc = "[Passivo] +2 ML, +3% Dano Terra | [Ao acertar Terra/Físico: 12% chance] Veneno de 75/s por 3s (50% PvP; Recarga: 1.6s) | [Ao acertar alvo sob Veneno] Dano extra Terra (23% do golpe + 53, máx. 436; 65% em até 3 monstros 3x3; 50% PvP; Recarga: 1.8s)",
+				stats = { ml = 2, earthPct = 3, poisonChance = 12, poisonDmg = 75 },
+				mechanics = {
+					{ kind = "cond_exploit", id = "i30693_v13_exp", requires = "poison", pctOfHit = 0.23, baseBonus = 53, splashRadius = 1, maxDmg = 436, icdMs = 1800, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
+				}
+			},
+			[14] = {
+				power = "Zero Absoluto",
+				desc = "[Passivo] +2 ML, +4% Dano Gelo | [Ao acertar Gelo/Físico: 18% chance] Slow de -32% por 2.6s (Recarga: 1.8s) | [Ao acertar alvo sob Slow] Dano extra Gelo (26% do golpe + 56, máx. 408; 50% PvP; Recarga: 1.8s)",
+				stats = { ml = 2, icePct = 4, frostSlowChance = 18, frostSlowPct = 32 },
+				mechanics = {
+					{ kind = "cond_exploit", id = "i30693_v14_exp", requires = "slow", pctOfHit = 0.26, baseBonus = 56, maxDmg = 408, icdMs = 1800, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+				}
 			}
 		},
-		[14] = {
-			power = "Zero Absoluto",
-			desc = "[Passivo] +2 ML, +4% Dano Gelo | [Ao acertar Gelo/Físico: 18% chance] Slow de -32% por 2.6s (Recarga: 1.8s) | [Ao acertar alvo sob Slow] Dano extra Gelo (26% do golpe + 56, máx. 408; 50% PvP; Recarga: 1.8s)",
-			stats = { ml = 2, icePct = 4, frostSlowChance = 18, frostSlowPct = 32 },
-			mechanics = {
-				{ kind = "cond_exploit", id = "i30693_v14_exp", requires = "slow", pctOfHit = 0.26, baseBonus = 56, maxDmg = 408, icdMs = 1800, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+		[2] = {
+			[13] = {
+				power = "Erupção Telúrica Primordial",
+				desc = "[Passivo] +3 ML, +4% Dano Terra | [14% chance] Veneno 90/s | [Alvo sob Veneno] Dano extra Terra (25% + 65, máx. 460; Recarga: 1.8s)",
+				stats = { ml = 3, earthPct = 4, poisonChance = 14, poisonDmg = 90 },
+				mechanics = {
+					{ kind = "cond_exploit", id = "i30693_t2_v13_exp", requires = "poison", pctOfHit = 0.25, baseBonus = 65, splashRadius = 1, maxDmg = 460, icdMs = 1800, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_GREEN_RINGS }
+				}
+			},
+			[14] = {
+				power = "Zero Absoluto Primordial",
+				desc = "[Passivo] +3 ML, +5% Dano Gelo | [20% chance] Slow -32% | [Alvo sob Slow] Dano extra Gelo (28% + 65, máx. 440; Recarga: 1.8s)",
+				stats = { ml = 3, icePct = 5, frostSlowChance = 20, frostSlowPct = 32 },
+				mechanics = {
+					{ kind = "cond_exploit", id = "i30693_t2_v14_exp", requires = "slow", pctOfHit = 0.28, baseBonus = 65, maxDmg = 440, icdMs = 1800, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK }
+				}
 			}
+		}
 		}
 	},
 	[18411] = { -- Muck Rod
@@ -2671,19 +3013,56 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2400] = { -- Magic Sword
-		[17] = {
-			power = "Lâmina da Bravura",
-			desc = "[Passivo] +3 Sword, +4% Dano Físico, +1% Dano em alvo <=40% HP | [Ao acertar Físico: 14% chance] Sangramento de 55/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { sword = 3, physicalPct = 4, executePct = 1, bleedChance = 14, bleedDmg = 55 }
-		},
-		[18] = {
-			power = "Fio do Valor",
-			desc = "[Passivo] +2 Sword, +2 Shielding, -2% Dano Recebido | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª gera Barreira de 4% Max HP (máx. 750, dura 4.5s) (Recarga: 5.5s)",
-			stats = { sword = 2, shielding = 2, reductionPct = 2 },
-			mechanics = {
-				{ kind = "charge", id = "i2400_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "barrier", barrierPct = 4, effect = CONST_ME_HOLYDAMAGE }
+	[2400] = { -- Magic Sword (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Lâmina da Bravura",
+				desc = "[Passivo] +3 Sword, +4% Dano Físico, +1% Dano em alvo <=40% HP | [Ao acertar Físico: 14% chance] Sangramento de 55/s por 3s (50% PvP; Recarga: 1.6s)",
+				stats = { sword = 3, physicalPct = 4, executePct = 1, bleedChance = 14, bleedDmg = 55 }
+			},
+			[18] = {
+				power = "Fio do Valor",
+				desc = "[Passivo] +2 Sword, +2 Shielding, -2% Dano Recebido | [Ao acertar] +1 carga (máx. 4, dura 6.5s, mín. 0.8s/carga); na 4ª gera Barreira de 4% Max HP (máx. 750, dura 4.5s) (Recarga: 5.5s)",
+				stats = { sword = 2, shielding = 2, reductionPct = 2 },
+				mechanics = {
+					{ kind = "charge", id = "i2400_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "barrier", barrierPct = 4, effect = CONST_ME_HOLYDAMAGE }
+				}
 			}
+		},
+		[2] = {
+			[17] = {
+				power = "Lâmina da Bravura Primordial",
+				desc = "[Passivo] +4 Sword, +5% Dano Físico, +2% Execução (<=40% HP) | [16% chance] Sangramento de 75/s por 3s (Recarga: 1.6s)",
+				stats = { sword = 4, physicalPct = 5, executePct = 2, bleedChance = 16, bleedDmg = 75 }
+			},
+			[18] = {
+				power = "Fio do Valor Primordial",
+				desc = "[Passivo] +3 Sword, +3 Shielding, -3% Dano Recebido | [Ao acertar] +1 carga (máx. 4); na 4ª gera Barreira de 5% Max HP (Recarga: 5.5s)",
+				stats = { sword = 3, shielding = 3, reductionPct = 3 },
+				mechanics = {
+					{ kind = "charge", id = "i2400_t2_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5500, climaxType = "barrier", barrierPct = 5, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Lâmina da Bravura Astral",
+				desc = "[Passivo] +5 Sword, +6% Dano Físico, +3% Execução (<=40% HP), +2% Chance Crítica | [18% chance] Sangramento 90/s | [Ao acertar: 18% chance] Eco Físico de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { sword = 5, physicalPct = 6, executePct = 3, critChance = 2, bleedChance = 18, bleedDmg = 90 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2400_t3_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				}
+			},
+			[18] = {
+				power = "Fio do Valor Astral",
+				desc = "[Passivo] +4 Sword, +3 Shielding, -4% Dano Recebido, +160 Max HP | [Ao acertar] +1 carga (máx. 4); na 4ª gera Barreira de 7% Max HP (Recarga: 5s)",
+				stats = { sword = 4, shielding = 3, reductionPct = 4, maxHp = 160 },
+				mechanics = {
+					{ kind = "charge", id = "i2400_t3_v18_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "barrier", barrierPct = 7, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
 		}
 	},
 	[7417] = { -- Runed Sword
@@ -2845,11 +3224,35 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2415] = { -- Great Axe
-		[17] = {
-			power = "Grande Machado de Guerra",
-			desc = "[Passivo] +3 Axe, +8% Dano Crítico, +11% Pen. Armadura",
-			stats = { axe = 3, critDamage = 8, armorPenPct = 11 }
+	[2415] = { -- Great Axe (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Grande Machado de Guerra",
+				desc = "[Passivo] +3 Axe, +8% Dano Crítico, +11% Pen. Armadura",
+				stats = { axe = 3, critDamage = 8, armorPenPct = 11 }
+			}
+		},
+		[2] = {
+			[17] = {
+				power = "Grande Machado de Guerra Primordial",
+				desc = "[Passivo] +4 Axe, +9% Dano Crítico, +12% Pen. Armadura | [Ao acertar: 18% chance] Corte Amplo 3x3 (30% do golpe, máx. 380; Recarga: 2.8s)",
+				stats = { axe = 4, critDamage = 9, armorPenPct = 12 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i2415_t2_v17_clv", chance = 18, pctOfHit = 0.3, maxDmg = 380, radius = 1, maxTargets = 3, icdMs = 2800, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Grande Machado de Guerra Astral",
+				desc = "[Passivo] +5 Axe, +10% Dano Crítico, +14% Pen. Armadura | [Ao acertar: 18% chance] Eco Físico de 35% (máx. 450; 50% PvP; Recarga: 2.6s)",
+				stats = { axe = 5, critDamage = 10, armorPenPct = 14 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2415_t3_v17_echo", chance = 18, pctOfHit = 0.35, maxDmg = 450, delayMs = 150, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				}
+			}
+		}
 		}
 	},
 	[2414] = { -- Dragon Lance
@@ -2893,14 +3296,28 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { club = 2, armorPenPct = 9, ccAmpPct = 7, frostSlowChance = 18, frostSlowPct = 30 }
 		}
 	},
-	[30688] = { -- Mace of Destruction
-		[17] = {
-			power = "Martelo Sanguíneo",
-			desc = "[Passivo] +2 Club, +3% Life Leech | [Ao acertar: 28% chance] Restaura +3% Max HP (Recarga: 2s)",
-			stats = { club = 2, lifeLeech = 3 },
-			mechanics = {
-				{ kind = "vital_leech_proc", id = "i30688_v17_vit", trigger = "hit", chance = 28, hpBelowPct = 100, healPctMaxHp = 3, icdMs = 2000, effect = CONST_ME_MAGIC_RED }
+	[30688] = { -- Mace of Destruction (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Martelo Sanguíneo",
+				desc = "[Passivo] +2 Club, +3% Life Leech | [Ao acertar: 28% chance] Restaura +3% Max HP (Recarga: 2s)",
+				stats = { club = 2, lifeLeech = 3 },
+				mechanics = {
+					{ kind = "vital_leech_proc", id = "i30688_v17_vit", trigger = "hit", chance = 28, hpBelowPct = 100, healPctMaxHp = 3, icdMs = 2000, effect = CONST_ME_MAGIC_RED }
+				}
 			}
+		},
+		[2] = {
+			[17] = {
+				power = "Martelo Sanguíneo Primordial",
+				desc = "[Passivo] +3 Club, +4% Life Leech, +2% Chance Crítica | [Ao acertar: 30% chance] Restaura +4% Max HP (Recarga: 2s)",
+				stats = { club = 3, lifeLeech = 4, critChance = 2 },
+				mechanics = {
+					{ kind = "vital_leech_proc", id = "i30688_t2_v17_vit", trigger = "hit", chance = 30, hpBelowPct = 100, healPctMaxHp = 4, icdMs = 2000, effect = CONST_ME_MAGIC_RED }
+				}
+			}
+		}
 		}
 	},
 	[30689] = { -- Hammer of Destruction
@@ -2965,14 +3382,28 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2424] = { -- Silver Mace
-		[18] = {
-			power = "Maça de Prata Sagrada",
-			desc = "[Passivo] +2 Club, +8% Dano Holy | [Ao acertar] Marca Sagrada (+8% dano Holy/Físico no alvo, dura 4s; Recarga: 3.5s)",
-			stats = { club = 2, holyPct = 8 },
-			mechanics = {
-				{ kind = "elemental_mark", id = "i2424_v18_mrk", markKind = "holy", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_HOLYDAMAGE }
+	[2424] = { -- Silver Mace (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[18] = {
+				power = "Maça de Prata Sagrada",
+				desc = "[Passivo] +2 Club, +8% Dano Holy | [Ao acertar] Marca Sagrada (+8% dano Holy/Físico no alvo, dura 4s; Recarga: 3.5s)",
+				stats = { club = 2, holyPct = 8 },
+				mechanics = {
+					{ kind = "elemental_mark", id = "i2424_v18_mrk", markKind = "holy", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_HOLYDAMAGE }
+				}
 			}
+		},
+		[3] = {
+			[18] = {
+				power = "Maça de Prata Sagrada Astral",
+				desc = "[Passivo] +4 Club, +2 Shielding, +10% Dano Holy, -2% Dano Recebido | [Ao acertar] Marca Sagrada (+10% dano Holy/Físico, 4s; Recarga: 3.2s)",
+				stats = { club = 4, shielding = 2, holyPct = 10, reductionPct = 2 },
+				mechanics = {
+					{ kind = "elemental_mark", id = "i2424_t3_v18_mrk", markKind = "holy", bonusPct = 10, durationSec = 4, icdMs = 3200, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
 		}
 	},
 	[7429] = { -- Blessed Sceptre
@@ -3013,14 +3444,38 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { distance = 3, critDamage = 5, armorPenPct = 6, sniperPct = 5 }
 		}
 	},
-	[8854] = { -- Warsinger Bow
-		[15] = {
-			power = "Cântico da Precisão",
-			desc = "[Passivo] +3 Distance, +4% Dano Holy | [Ao acertar: 22% chance] Eco após 150ms de 42% do golpe em Holy (máx. 446; 50% PvP; Recarga: 2.3s)",
-			stats = { distance = 3, holyPct = 4 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i8854_v15_echo", chance = 22, pctOfHit = 0.42, maxDmg = 446, delayMs = 150, icdMs = 2300, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_HOLY }
+	[8854] = { -- Warsinger Bow (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[15] = {
+				power = "Cântico da Precisão",
+				desc = "[Passivo] +3 Distance, +4% Dano Holy | [Ao acertar: 22% chance] Eco após 150ms de 42% do golpe em Holy (máx. 446; 50% PvP; Recarga: 2.3s)",
+				stats = { distance = 3, holyPct = 4 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i8854_v15_echo", chance = 22, pctOfHit = 0.42, maxDmg = 446, delayMs = 150, icdMs = 2300, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_HOLY }
+				}
 			}
+		},
+		[2] = {
+			[15] = {
+				power = "Cântico da Precisão Primordial",
+				desc = "[Passivo] +4 Distance, +5% Dano Holy | [Ao acertar: 22% chance] Eco após 150ms de 44% do golpe em Holy (máx. 460; 50% PvP; Recarga: 2.3s)",
+				stats = { distance = 4, holyPct = 5 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i8854_t2_v15_echo", chance = 22, pctOfHit = 0.44, maxDmg = 460, delayMs = 150, icdMs = 2300, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_HOLY }
+				}
+			}
+		},
+		[3] = {
+			[15] = {
+				power = "Cântico da Precisão Astral",
+				desc = "[Passivo] +5 Distance, +6% Dano Holy, +2% Chance Crítica | [Ao acertar: 22% chance] Eco após 150ms de 46% do golpe em Holy (máx. 485; 50% PvP; Recarga: 2.2s)",
+				stats = { distance = 5, holyPct = 6, critChance = 2 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i8854_t3_v15_echo", chance = 22, pctOfHit = 0.46, maxDmg = 485, delayMs = 150, icdMs = 2200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_HOLY }
+				}
+			}
+		}
 		}
 	},
 	[30690] = { -- Bow of Destruction
@@ -3329,27 +3784,57 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	-- === ESCUDOS & SPELLBOOKS ===
-	[22424] = { -- Umbral Master Spellbook
-		[12] = {
-			power = "Códice Umbral",
-			desc = "[Passivo] +2 ML, +5% Dano Death | [Sob Utamo Vita] -8% Dano Recebido",
-			stats = { ml = 2, deathPct = 5, manaShieldEffPct = 8 }
-		},
-		[14] = {
-			power = "Códice do Inverno",
-			desc = "[Passivo] +2 ML, +105 Max HP, +5% Dano Gelo | [Ao acertar: 18% chance] Eco após 160ms de 36% do golpe em Gelo (máx. 420; 50% PvP; Recarga: 2.4s)",
-			stats = { ml = 2, maxHp = 105, icePct = 5, frostSlowChance = 14, frostSlowPct = 28 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i22424_v14_echo", chance = 18, pctOfHit = 0.36, maxDmg = 420, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_ICE }
+	[22424] = { -- Umbral Master Spellbook (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[12] = {
+				power = "Códice Umbral",
+				desc = "[Passivo] +2 ML, +5% Dano Death | [Sob Utamo Vita] -8% Dano Recebido",
+				stats = { ml = 2, deathPct = 5, manaShieldEffPct = 8 }
+			},
+			[14] = {
+				power = "Códice do Inverno",
+				desc = "[Passivo] +2 ML, +105 Max HP, +5% Dano Gelo | [Ao acertar: 18% chance] Eco após 160ms de 36% do golpe em Gelo (máx. 420; 50% PvP; Recarga: 2.4s)",
+				stats = { ml = 2, maxHp = 105, icePct = 5, frostSlowChance = 14, frostSlowPct = 28 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i22424_v14_echo", chance = 18, pctOfHit = 0.36, maxDmg = 420, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_ICE }
+				}
+			},
+			[19] = {
+				power = "Grimório Umbral Tempestuoso",
+				desc = "[Passivo] +3 ML, +5% Dano Energia, +120 Mana Máx. | [Ao atacar com Mana <=80%] Restaura +72 Mana (Recarga: 2.4s)",
+				stats = { ml = 3, energyPct = 5, maxMana = 120 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i22424_v19_mrf", trigger = "attack", maxManaBelowPct = 80, refundMana = 72, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+				}
 			}
 		},
-		[19] = {
-			power = "Grimório Umbral Tempestuoso",
-			desc = "[Passivo] +3 ML, +5% Dano Energia, +120 Mana Máx. | [Ao atacar com Mana <=80%] Restaura +72 Mana (Recarga: 2.4s)",
-			stats = { ml = 3, energyPct = 5, maxMana = 120 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i22424_v19_mrf", trigger = "attack", maxManaBelowPct = 80, refundMana = 72, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+		[2] = {
+			[12] = {
+				power = "Códice Umbral Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Death | [Sob Utamo Vita] -10% Dano Recebido e restaura +100 Mana ao sofrer golpe (Recarga: 2.5s)",
+				stats = { ml = 3, deathPct = 6, manaShieldEffPct = 10 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i22424_t2_v12_msa", manaRestore = 100, icdMs = 2500, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[14] = {
+				power = "Códice do Inverno Primordial",
+				desc = "[Passivo] +3 ML, +150 Max HP, +6% Dano Gelo | [16% chance] Slow -28% | [Ao acertar: 18% chance] Eco Gelo de 38% (máx. 440; Recarga: 2.4s)",
+				stats = { ml = 3, maxHp = 150, icePct = 6, frostSlowChance = 16, frostSlowPct = 28 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i22424_t2_v14_echo", chance = 18, pctOfHit = 0.38, maxDmg = 440, delayMs = 150, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_ICE }
+				}
+			},
+			[19] = {
+				power = "Grimório Umbral Tempestuoso Primordial",
+				desc = "[Passivo] +4 ML, +6% Dano Energia, +180 Max Mana | [Ao atacar com Mana <=85%] Restaura +100 Mana (Recarga: 2.2s)",
+				stats = { ml = 4, energyPct = 6, maxMana = 180 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i22424_t2_v19_mrf", trigger = "attack", maxManaBelowPct = 85, refundMana = 100, icdMs = 2200, effect = CONST_ME_ENERGYHIT }
+				}
 			}
+		}
 		}
 	},
 	[8918] = { -- Spellbook of Dark Mysteries
@@ -3374,29 +3859,98 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, dotAmpPct = 13, poisonChance = 16, poisonDmg = 95 }
 		}
 	},
-	[16112] = { -- Spellbook of Ancient Arcana
-		[11] = {
-			power = "Tomo Primordial",
-			desc = "[Passivo] +2 ML, +6% Dano Fogo | [Mana >=70%] +8% Dano",
-			stats = { ml = 2, firePct = 6, highManaDmgPct = 8 }
-		},
-		[12] = {
-			power = "Cifra do Abismo",
-			desc = "[Passivo] +2 ML | [Sob Utamo Vita] -10% Dano Recebido | [Ao sofrer golpe sob Utamo Vita] +4% Max HP (Recarga: 2.8s)",
-			stats = { ml = 2, manaShieldEffPct = 10 },
-			mechanics = {
-				{ kind = "mana_shield_absorb", id = "i16112_v12_msa", healHpPct = 4, icdMs = 2800, effect = CONST_ME_MAGIC_BLUE }
+	[16112] = { -- Spellbook of Ancient Arcana (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[11] = {
+				power = "Tomo Primordial",
+				desc = "[Passivo] +2 ML, +6% Dano Fogo | [Mana >=70%] +8% Dano",
+				stats = { ml = 2, firePct = 6, highManaDmgPct = 8 }
+			},
+			[12] = {
+				power = "Cifra do Abismo",
+				desc = "[Passivo] +2 ML | [Sob Utamo Vita] -10% Dano Recebido | [Ao sofrer golpe sob Utamo Vita] +4% Max HP (Recarga: 2.8s)",
+				stats = { ml = 2, manaShieldEffPct = 10 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i16112_v12_msa", healHpPct = 4, icdMs = 2800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[13] = {
+				power = "Grimório da Floresta",
+				desc = "[Passivo] +2 ML, +1% Eficácia de Curas, +19% Res. Terra",
+				stats = { ml = 2, healAmpPct = 1, earthResPct = 19 }
+			},
+			[19] = {
+				power = "Tomo Arcano da Tormenta",
+				desc = "[Passivo] +2 ML, +6% Dano Energia | [Mana >=70%] +6% Dano | [Sob Utamo Vita] -6% Dano Recebido",
+				stats = { ml = 2, energyPct = 6, highManaDmgPct = 6, manaShieldEffPct = 6 }
 			}
 		},
-		[13] = {
-			power = "Grimório da Floresta",
-			desc = "[Passivo] +2 ML, +1% Eficácia de Curas, +19% Res. Terra",
-			stats = { ml = 2, healAmpPct = 1, earthResPct = 19 }
+		[2] = {
+			[11] = {
+				power = "Tomo Primordial Aprimorado",
+				desc = "[Passivo] +2 ML, +6% Dano Fogo | [Mana >=70%] +9% Dano | [Ao acertar: 18% chance] Eco Fogo de 30% (máx. 370; 50% PvP; Recarga: 2.6s)",
+				stats = { ml = 2, firePct = 6, highManaDmgPct = 9 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i16112_t2_v11_echo", chance = 18, pctOfHit = 0.3, maxDmg = 370, delayMs = 150, icdMs = 2600, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Cifra do Abismo Primordial",
+				desc = "[Passivo] +2 ML | [Sob Utamo Vita] -12% Dano Recebido e restaura +4% Max HP + 90 Mana ao sofrer golpe (Recarga: 2.6s)",
+				stats = { ml = 2, manaShieldEffPct = 12 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i16112_t2_v12_msa", healHpPct = 4, manaRestore = 90, icdMs = 2600, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[13] = {
+				power = "Grimório da Floresta Primordial",
+				desc = "[Passivo] +2 ML, +4% Eficácia de Curas, +19% Res. Terra | [Ao atacar: 18% chance] Barreira de 250 HP (Recarga: 5s)",
+				stats = { ml = 2, healAmpPct = 4, earthResPct = 19 },
+				mechanics = {
+					{ kind = "barrier", id = "i16112_t2_v13_bar", trigger = "on_attack", chance = 18, flatAmount = 250, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_GREEN }
+				}
+			},
+			[19] = {
+				power = "Tomo Arcano da Tormenta Primordial",
+				desc = "[Passivo] +2 ML, +6% Dano Energia | [Mana >=70%] +7% Dano | [Sob Utamo Vita] -7% Dano Recebido",
+				stats = { ml = 2, energyPct = 6, highManaDmgPct = 7, manaShieldEffPct = 7 }
+			}
 		},
-		[19] = {
-			power = "Tomo Arcano da Tormenta",
-			desc = "[Passivo] +2 ML, +6% Dano Energia | [Mana >=70%] +6% Dano | [Sob Utamo Vita] -6% Dano Recebido",
-			stats = { ml = 2, energyPct = 6, highManaDmgPct = 6, manaShieldEffPct = 6 }
+		[3] = {
+			[11] = {
+				power = "Tomo Primordial Astral",
+				desc = "[Passivo] +3 ML, +7% Dano Fogo | [Mana >=70%] +10% Dano | [Ao acertar: 18% chance] Eco Fogo de 35% (máx. 440; 50% PvP; Recarga: 2.5s)",
+				stats = { ml = 3, firePct = 7, highManaDmgPct = 10 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i16112_t3_v11_echo", chance = 18, pctOfHit = 0.35, maxDmg = 440, delayMs = 150, icdMs = 2500, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Cifra do Abismo Astral",
+				desc = "[Passivo] +3 ML, +4% Dano Death | [Sob Utamo Vita] -14% Dano Recebido e restaura +5% Max HP + 120 Mana ao sofrer golpe (Recarga: 2.4s)",
+				stats = { ml = 3, deathPct = 4, manaShieldEffPct = 14 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i16112_t3_v12_msa", healHpPct = 5, manaRestore = 120, icdMs = 2400, effect = CONST_ME_MORTAREA }
+				}
+			},
+			[13] = {
+				power = "Grimório da Floresta Astral",
+				desc = "[Passivo] +3 ML, +6% Eficácia de Curas, +4% Dano Terra, +19% Res. Terra | [Ao atacar: 18% chance] Barreira de 310 HP (Recarga: 4.8s)",
+				stats = { ml = 3, healAmpPct = 6, earthPct = 4, earthResPct = 19 },
+				mechanics = {
+					{ kind = "barrier", id = "i16112_t3_v13_bar", trigger = "on_attack", chance = 18, flatAmount = 310, durationMs = 4500, icdMs = 4800, effect = CONST_ME_MAGIC_GREEN }
+				}
+			},
+			[19] = {
+				power = "Tomo Arcano da Tormenta Astral",
+				desc = "[Passivo] +3 ML, +7% Dano Energia | [Mana >=70%] +8% Dano | [Sob Utamo Vita] -8% Dano Recebido | [Ao acertar] +1 carga (4ª explode Energia 3x3: 135 + 1.35x ML; Recarga: 4.5s)",
+				stats = { ml = 3, energyPct = 7, highManaDmgPct = 8, manaShieldEffPct = 8 },
+				mechanics = {
+					{ kind = "charge", id = "i16112_t3_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 135, scaleStat = "ml", scaleMult = 1.35, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYAREA }
+				}
+			}
+		}
 		}
 	},
 	[18401] = { -- Spellbook of Vigilance
@@ -3435,21 +3989,59 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[12644] = { -- Shield of Corruption
-		[17] = {
-			power = "Baluarte Sanguinário",
-			desc = "[Passivo] +2 Sword, +2 Shielding, +5% Dano em alvo com DoT | [Ao acertar Físico: 14% chance] Sangramento de 50/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { sword = 2, shielding = 2, dotAmpPct = 5, bleedChance = 14, bleedDmg = 50 }
+	[12644] = { -- Shield of Corruption (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Baluarte Sanguinário",
+				desc = "[Passivo] +2 Sword, +2 Shielding, +5% Dano em alvo com DoT | [Ao acertar Físico: 14% chance] Sangramento de 50/s por 3s (50% PvP; Recarga: 1.6s)",
+				stats = { sword = 2, shielding = 2, dotAmpPct = 5, bleedChance = 14, bleedDmg = 50 }
+			}
+		},
+		[2] = {
+			[17] = {
+				power = "Baluarte Sanguinário Primordial",
+				desc = "[Passivo] +3 Sword, +2 Shielding, +7% Dano vs DoT | [16% chance] Sangramento 85/s | [Ao acertar: 18% chance] Eco Físico de 32% (máx. 390; Recarga: 2.6s)",
+				stats = { sword = 3, shielding = 2, dotAmpPct = 7, bleedChance = 16, bleedDmg = 85 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i12644_t2_v17_echo", chance = 18, pctOfHit = 0.32, maxDmg = 390, delayMs = 150, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				}
+			}
+		}
 		}
 	},
-	[2514] = { -- Mastermind Shield
-		[18] = {
-			power = "Bastião Estrategista",
-			desc = "[Passivo] +2 Shielding, 4% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP) | [Ao sofrer golpe Físico <=2 SQMs] Contra-golpe Holy (34 + 2.2x Shielding; 50% PvP; Recarga: 2s)",
-			stats = { shielding = 2, reflectPct = 4 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i2514_v18_cnt", baseDmg = 34, scaleStat = "shielding", scaleMult = 2.2, icdMs = 2000, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+	[2514] = { -- Mastermind Shield (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[18] = {
+				power = "Bastião Estrategista",
+				desc = "[Passivo] +2 Shielding, 4% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP) | [Ao sofrer golpe Físico <=2 SQMs] Contra-golpe Holy (34 + 2.2x Shielding; 50% PvP; Recarga: 2s)",
+				stats = { shielding = 2, reflectPct = 4 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2514_v18_cnt", baseDmg = 34, scaleStat = "shielding", scaleMult = 2.2, icdMs = 2000, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+				}
 			}
+		},
+		[2] = {
+			[18] = {
+				power = "Bastião Estrategista Primordial",
+				desc = "[Passivo] +3 Shielding, 5% Reflexão Holy <=2 SQMs, -2% Dano Recebido | [Contragolpe Físico <=2 SQMs] Holy (80 + 2.2x Shielding) + 90 HP (50% PvP; Recarga: 2s)",
+				stats = { shielding = 3, reflectPct = 5, reductionPct = 2 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2514_t2_v18_cnt", baseDmg = 80, scaleStat = "shielding", scaleMult = 2.2, healSelf = 90, icdMs = 2000, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		},
+		[3] = {
+			[18] = {
+				power = "Bastião Estrategista Astral",
+				desc = "[Passivo] +3 Shielding, 6% Reflexão Holy <=2 SQMs, -3% Dano Recebido, +160 Max HP | [Contragolpe Físico <=2 SQMs] Holy (115 + 2.3x Shielding) + 120 HP (50% PvP; Recarga: 2s)",
+				stats = { shielding = 3, reflectPct = 6, reductionPct = 3, maxHp = 160 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2514_t3_v18_cnt", baseDmg = 115, scaleStat = "shielding", scaleMult = 2.3, healSelf = 120, icdMs = 2000, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
 		}
 	},
 	[25414] = { -- Death Gaze
@@ -3480,30 +4072,60 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2542] = { -- Tempest Shield
-		[16] = {
-			power = "Escudo da Tempestade",
-			desc = "[Passivo] +3 Shielding, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] contra-ataque Energia (137 + 2x Shielding <=6 SQMs; 50% PvP) (Recarga: 2s)",
-			stats = { shielding = 3, dodgePct = 2 },
-			mechanics = {
-				{ kind = "dodge_react", id = "i2542_v16_ddg", counterDmg = 137, scaleStat = "shielding", scaleMult = 2, icdMs = 2000, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT, distEffect = CONST_ANI_ENERGY }
+	[2542] = { -- Tempest Shield (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Escudo da Tempestade",
+				desc = "[Passivo] +3 Shielding, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] contra-ataque Energia (137 + 2x Shielding <=6 SQMs; 50% PvP) (Recarga: 2s)",
+				stats = { shielding = 3, dodgePct = 2 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2542_v16_ddg", counterDmg = 137, scaleStat = "shielding", scaleMult = 2, icdMs = 2000, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT, distEffect = CONST_ANI_ENERGY }
+				}
+			},
+			[18] = {
+				power = "Baluarte Tempestuoso",
+				desc = "[Passivo] +2 Shielding | [Melee <=1 SQM] -6% Dano Recebido | [Ao sofrer golpe Físico <=2 SQMs] Contra-golpe Energia (61 + 2.1x Shielding; 50% PvP; Recarga: 2s)",
+				stats = { shielding = 2, boxDefPct = 6 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2542_v18_cnt", baseDmg = 61, scaleStat = "shielding", scaleMult = 2.1, icdMs = 2000, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+				}
+			},
+			[19] = {
+				power = "Égide Tempestuosa",
+				desc = "[Passivo] +2 ML, +5% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] Ao sofrer golpe restaura +48 Mana (Recarga: 2.5s)",
+				stats = { ml = 2, energyPct = 5, reductionPct = 3 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i2542_v19_msa", manaRestore = 48, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
+				}
 			}
 		},
-		[18] = {
-			power = "Baluarte Tempestuoso",
-			desc = "[Passivo] +2 Shielding | [Melee <=1 SQM] -6% Dano Recebido | [Ao sofrer golpe Físico <=2 SQMs] Contra-golpe Energia (61 + 2.1x Shielding; 50% PvP; Recarga: 2s)",
-			stats = { shielding = 2, boxDefPct = 6 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i2542_v18_cnt", baseDmg = 61, scaleStat = "shielding", scaleMult = 2.1, icdMs = 2000, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+		[3] = {
+			[16] = {
+				power = "Escudo da Tempestade Astral",
+				desc = "[Passivo] +4 Shielding, +3% Esquiva, +3% Dano Crítico | [Ao esquivar] Contra-ataque Energia (160 + 2.1x Shielding <=6 SQMs; 50% PvP; Recarga: 2s)",
+				stats = { shielding = 4, dodgePct = 3, critDamage = 3 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2542_t3_v16_ddg", counterDmg = 160, scaleStat = "shielding", scaleMult = 2.1, icdMs = 2000, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT, distEffect = CONST_ANI_ENERGY }
+				}
+			},
+			[18] = {
+				power = "Baluarte Tempestuoso Astral",
+				desc = "[Passivo] +3 Shielding, -3% Dano Recebido | [Melee <=1 SQM] -7% Dano Recebido | [Contragolpe <=2 SQMs] Energia (120 + 2.2x Shielding) + 110 HP (Recarga: 2.2s)",
+				stats = { shielding = 3, reductionPct = 3, boxDefPct = 7 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2542_t3_v18_cnt", baseDmg = 120, scaleStat = "shielding", scaleMult = 2.2, healSelf = 110, icdMs = 2200, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYHIT }
+				}
+			},
+			[19] = {
+				power = "Égide Tempestuosa Astral",
+				desc = "[Passivo] +3 ML, +6% Dano Energia, -4% Dano Recebido | [Sob Utamo Vita] Ao sofrer golpe restaura +110 Mana (Recarga: 2.2s)",
+				stats = { ml = 3, energyPct = 6, reductionPct = 4 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i2542_t3_v19_msa", manaRestore = 110, icdMs = 2200, effect = CONST_ME_ENERGYHIT }
+				}
 			}
-		},
-		[19] = {
-			power = "Égide Tempestuosa",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, -3% Dano Recebido | [Sob Utamo Vita] Ao sofrer golpe restaura +48 Mana (Recarga: 2.5s)",
-			stats = { ml = 2, energyPct = 5, reductionPct = 3 },
-			mechanics = {
-				{ kind = "mana_shield_absorb", id = "i2542_v19_msa", manaRestore = 48, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
-			}
+		}
 		}
 	},
 	[25382] = { -- Rift Shield
@@ -3521,11 +4143,25 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2522] = { -- Great Shield
-		[18] = {
-			power = "Colosso Ancestral",
-			desc = "[Passivo] +2 Shielding, +158 Max HP, +5% Dano Holy, 4% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP)",
-			stats = { shielding = 2, maxHp = 158, holyPct = 5, reflectPct = 4 }
+	[2522] = { -- Great Shield (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[18] = {
+				power = "Colosso Ancestral",
+				desc = "[Passivo] +2 Shielding, +158 Max HP, +5% Dano Holy, 4% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP)",
+				stats = { shielding = 2, maxHp = 158, holyPct = 5, reflectPct = 4 }
+			}
+		},
+		[3] = {
+			[18] = {
+				power = "Colosso Ancestral Astral",
+				desc = "[Passivo] +3 Shielding, +240 Max HP, -3% Dano Recebido, +6% Dano Holy, +5% Reflexão Holy | [Contragolpe Físico <=2 SQMs] Holy (125 + 1.3x Shielding) + 110 HP (50% PvP; Recarga: 3s)",
+				stats = { shielding = 3, maxHp = 240, reductionPct = 3, holyPct = 6, reflectPct = 5 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2522_t3_v18_cnt", baseDmg = 125, scaleStat = "shielding", scaleMult = 1.3, healSelf = 110, icdMs = 3000, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
 		}
 	},
 	[23546] = { -- Mino Shield
@@ -3659,21 +4295,49 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[6391] = { -- Nightmare Shield
-		[17] = {
-			power = "Pavês do Pesadelo",
-			desc = "[Passivo] +3 Shielding, +1% Dano em alvo <=40% HP | [HP <=50%] +14% Dano | [Trade-off] +10% Dano Recebido",
-			stats = { shielding = 3, executePct = 1, lowHpOffPct = 14, berserkTakenPct = 10 }
+	[6391] = { -- Nightmare Shield (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Pavês do Pesadelo",
+				desc = "[Passivo] +3 Shielding, +1% Dano em alvo <=40% HP | [HP <=50%] +14% Dano | [Trade-off] +10% Dano Recebido",
+				stats = { shielding = 3, executePct = 1, lowHpOffPct = 14, berserkTakenPct = 10 }
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Pavês do Pesadelo Astral",
+				desc = "[Passivo] +3 Shielding, +2 Melee, +3% Execução | [HP <=50%] +15% Dano | [Trade-off] +10% Dano Recebido | [Ao acertar: 18% chance] Eco Death de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { shielding = 3, melee = 2, executePct = 3, lowHpOffPct = 15, berserkTakenPct = 10 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i6391_t3_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_DEATHDAMAGE, effect = CONST_ME_MORTAREA }
+				}
+			}
+		}
 		}
 	},
-	[6433] = { -- Necromancer Shield
-		[12] = {
-			power = "Égide Necromântica",
-			desc = "[Passivo] +2 ML, 2% do dano Death/Energia em Mana (50% PvP), +8% Res. Death | [Ao sofrer golpe com HP <=65%: 25% chance] Restaura +3% Max Mana (Recarga: 2.4s)",
-			stats = { ml = 2, siphonManaPct = 2, deathResPct = 8 },
-			mechanics = {
-				{ kind = "vital_leech_proc", id = "i6433_v12_vit", trigger = "hurt", chance = 25, hpBelowPct = 65, manaPctMaxMana = 3, icdMs = 2400, effect = CONST_ME_MORTAREA }
+	[6433] = { -- Necromancer Shield (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[12] = {
+				power = "Égide Necromântica",
+				desc = "[Passivo] +2 ML, 2% do dano Death/Energia em Mana (50% PvP), +8% Res. Death | [Ao sofrer golpe com HP <=65%: 25% chance] Restaura +3% Max Mana (Recarga: 2.4s)",
+				stats = { ml = 2, siphonManaPct = 2, deathResPct = 8 },
+				mechanics = {
+					{ kind = "vital_leech_proc", id = "i6433_v12_vit", trigger = "hurt", chance = 25, hpBelowPct = 65, manaPctMaxMana = 3, icdMs = 2400, effect = CONST_ME_MORTAREA }
+				}
 			}
+		},
+		[3] = {
+			[12] = {
+				power = "Égide Necromântica Astral",
+				desc = "[Passivo] +3 ML, +3% Sifão Death/Energia em Mana, +10% Res. Death, +5% Dano Death | [Ao sofrer golpe HP <=70%: 28% chance] +4% Max Mana (Recarga: 2.2s)",
+				stats = { ml = 3, siphonManaPct = 3, deathResPct = 10, deathPct = 5 },
+				mechanics = {
+					{ kind = "vital_leech_proc", id = "i6433_t3_v12_vit", trigger = "hurt", chance = 28, hpBelowPct = 70, manaPctMaxMana = 4, icdMs = 2200, effect = CONST_ME_MORTAREA }
+				}
+			}
+		}
 		}
 	},
 	[2534] = { -- Vampire Shield
@@ -3696,14 +4360,28 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2537] = { -- Amazon Shield
-		[15] = {
-			power = "Broquel das Amazonas",
-			desc = "[Passivo] +2 Distance, +8 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2s)",
-			stats = { distance = 2, speed = 8, dodgePct = 2 },
-			mechanics = {
-				{ kind = "dodge_react", id = "i2537_v15_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
+	[2537] = { -- Amazon Shield (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[15] = {
+				power = "Broquel das Amazonas",
+				desc = "[Passivo] +2 Distance, +8 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2s)",
+				stats = { distance = 2, speed = 8, dodgePct = 2 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2537_v15_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
+				}
 			}
+		},
+		[3] = {
+			[15] = {
+				power = "Broquel das Amazonas Astral",
+				desc = "[Passivo] +3 Distance, +12 Velocidade, +3% Esquiva, +4% Dano Crítico | [Ao acertar: 22% chance] Ricochete Holy em até 2 monstros (40% do golpe, máx. 410; Recarga: 2.2s)",
+				stats = { distance = 3, speed = 12, dodgePct = 3, critDamage = 4 },
+				mechanics = {
+					{ kind = "ricochet", id = "i2537_t3_v15_ric", chance = 22, pctOfHit = 0.4, maxDmg = 410, radius = 2, maxTargets = 2, icdMs = 2200, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE, distEffect = CONST_ANI_HOLY }
+				}
+			}
+		}
 		}
 	},
 	[2516] = { -- Dragon Shield
@@ -3888,16 +4566,53 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { shielding = 2, reductionPct = 2, lowHpDefPct = 5, boxDefPct = 4 }
 		}
 	},
-	[2493] = { -- Demon Helmet
-		[17] = {
-			power = "Fúria Demoníaca",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP | [HP <=50%] +15% Dano | [Trade-off] +12% Dano Recebido",
-			stats = { melee = 2, executePct = 1, lowHpOffPct = 15, berserkTakenPct = 12 }
+	[2493] = { -- Demon Helmet (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Fúria Demoníaca",
+				desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP | [HP <=50%] +15% Dano | [Trade-off] +12% Dano Recebido",
+				stats = { melee = 2, executePct = 1, lowHpOffPct = 15, berserkTakenPct = 12 }
+			},
+			[18] = {
+				power = "Chifres da Fortaleza",
+				desc = "[Passivo] +2 Shielding, +276 Max HP, +11% Res. Fogo",
+				stats = { shielding = 2, maxHp = 276, fireResPct = 11 }
+			}
 		},
-		[18] = {
-			power = "Chifres da Fortaleza",
-			desc = "[Passivo] +2 Shielding, +276 Max HP, +11% Res. Fogo",
-			stats = { shielding = 2, maxHp = 276, fireResPct = 11 }
+		[2] = {
+			[17] = {
+				power = "Fúria Demoníaca Primordial",
+				desc = "[Passivo] +2 Melee, +2% Execução (<=40% HP) | [HP <=50%] +15% Dano | [Trade-off] +11% Dano Recebido | [Ao acertar: 18% chance] Corte Amplo 3x3 (30% do golpe, máx. 360; Recarga: 2.8s)",
+				stats = { melee = 2, executePct = 2, lowHpOffPct = 15, berserkTakenPct = 11 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i2493_t2_v17_clv", chance = 18, pctOfHit = 0.3, maxDmg = 360, radius = 1, maxTargets = 3, icdMs = 2800, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			},
+			[18] = {
+				power = "Chifres da Fortaleza Primordial",
+				desc = "[Passivo] +2 Shielding, +310 Max HP, +11% Res. Fogo, -2% Dano Recebido",
+				stats = { shielding = 2, maxHp = 310, fireResPct = 11, reductionPct = 2 }
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Fúria Demoníaca Astral",
+				desc = "[Passivo] +3 Melee, +3% Execução (<=40% HP) | [HP <=50%] +16% Dano | [Trade-off] +10% Dano Recebido | [Ao acertar: 18% chance] Eco Físico de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { melee = 3, executePct = 3, lowHpOffPct = 16, berserkTakenPct = 10 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2493_t3_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				}
+			},
+			[18] = {
+				power = "Chifres da Fortaleza Astral",
+				desc = "[Passivo] +3 Shielding, +350 Max HP, +12% Res. Fogo, -3% Dano Recebido | [Contragolpe Físico <=2 SQMs] Fogo (125 + 1.25x Shielding) + 100 HP (Recarga: 3.4s)",
+				stats = { shielding = 3, maxHp = 350, fireResPct = 12, reductionPct = 3 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2493_t3_v18_cnt", baseDmg = 125, scaleStat = "shielding", scaleMult = 1.25, healSelf = 100, icdMs = 3400, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_HITBYFIRE }
+				}
+			}
+		}
 		}
 	},
 	[11302] = { -- Zaoan Helmet
@@ -3978,27 +4693,57 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 2, energyPct = 5, highManaDmgPct = 6, energyResPct = 8 }
 		}
 	},
-	[5903] = { -- Ferumbras' Hat
-		[11] = {
-			power = "Coroa do Arquimago",
-			desc = "[Passivo] +3 ML, +10% Dano Crítico | [Mana >=70%] +11% Dano | [Trade-off] +4% Dano Recebido",
-			stats = { ml = 3, critDamage = 10, highManaDmgPct = 11, berserkTakenPct = 4 }
-		},
-		[12] = {
-			power = "Soberania do Vazio",
-			desc = "[Passivo] +3 ML | [Sob Utamo Vita] -9% Dano Recebido | [Ao atacar] Restaura +55 Mana (Recarga: 2s)",
-			stats = { ml = 3, manaShieldEffPct = 9 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i5903_v12_mrf", trigger = "attack", refundMana = 55, icdMs = 2000, effect = CONST_ME_MAGIC_BLUE }
+	[5903] = { -- Ferumbras' Hat (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[11] = {
+				power = "Coroa do Arquimago",
+				desc = "[Passivo] +3 ML, +10% Dano Crítico | [Mana >=70%] +11% Dano | [Trade-off] +4% Dano Recebido",
+				stats = { ml = 3, critDamage = 10, highManaDmgPct = 11, berserkTakenPct = 4 }
+			},
+			[12] = {
+				power = "Soberania do Vazio",
+				desc = "[Passivo] +3 ML | [Sob Utamo Vita] -9% Dano Recebido | [Ao atacar] Restaura +55 Mana (Recarga: 2s)",
+				stats = { ml = 3, manaShieldEffPct = 9 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i5903_v12_mrf", trigger = "attack", refundMana = 55, icdMs = 2000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Chapéu do Arquimago Tempestuoso",
+				desc = "[Passivo] +3 ML, +6% Dano Energia, +3% Chance Crítica | [Ao acertar] Marca Voltaica (+8% dano Energia, 4s; Recarga: 3.5s)",
+				stats = { ml = 3, energyPct = 6, critChance = 3 },
+				mechanics = {
+					{ kind = "elemental_mark", id = "i5903_v19_mrk", markKind = "volt", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYHIT }
+				}
 			}
 		},
-		[19] = {
-			power = "Chapéu do Arquimago Tempestuoso",
-			desc = "[Passivo] +3 ML, +6% Dano Energia, +3% Chance Crítica | [Ao acertar] Marca Voltaica (+8% dano Energia, 4s; Recarga: 3.5s)",
-			stats = { ml = 3, energyPct = 6, critChance = 3 },
-			mechanics = {
-				{ kind = "elemental_mark", id = "i5903_v19_mrk", markKind = "volt", bonusPct = 8, durationSec = 4, icdMs = 3500, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYHIT }
+		[3] = {
+			[11] = {
+				power = "Coroa do Arquimago Astral",
+				desc = "[Passivo] +4 ML, +11% Dano Crítico, +5% Dano Fogo | [Mana >=70%] +12% Dano | [Trade-off] +4% Dano Recebido | [Ao acertar: 18% chance] Eco Fogo de 36% (máx. 460; Recarga: 2.5s)",
+				stats = { ml = 4, critDamage = 11, firePct = 5, highManaDmgPct = 12, berserkTakenPct = 4 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i5903_t3_v11_echo", chance = 18, pctOfHit = 0.36, maxDmg = 460, delayMs = 150, icdMs = 2500, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Soberania do Vazio Astral",
+				desc = "[Passivo] +4 ML, +5% Dano Death | [Sob Utamo Vita] -13% Dano Recebido | [Ao atacar] Restaura +110 Mana (Recarga: 2s)",
+				stats = { ml = 4, deathPct = 5, manaShieldEffPct = 13 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i5903_t3_v12_mrf", trigger = "attack", refundMana = 110, icdMs = 2000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Chapéu do Arquimago Tempestuoso Astral",
+				desc = "[Passivo] +4 ML, +7% Dano Energia, +4% Chance Crítica, +5% Dano Crítico | [Ao acertar] Marca Voltaica (+10% dano Energia, 4s; Recarga: 3.5s)",
+				stats = { ml = 4, energyPct = 7, critChance = 4, critDamage = 5 },
+				mechanics = {
+					{ kind = "elemental_mark", id = "i5903_t3_v19_mrk", markKind = "volt", bonusPct = 10, durationSec = 4, icdMs = 3500, effect = CONST_ME_STORM_VORTEX or CONST_ME_ENERGYHIT }
+				}
 			}
+		}
 		}
 	},
 	[3971] = { -- Charmer's Tiara
@@ -4110,14 +4855,28 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, manaRegen = 29, manaShieldEffPct = 13 }
 		}
 	},
-	[2499] = { -- Amazon Helmet
-		[16] = {
-			power = "Diadema Amazônico",
-			desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2s)",
-			stats = { distance = 2, dodgePct = 2 },
-			mechanics = {
-				{ kind = "dodge_react", id = "i2499_v16_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
+	[2499] = { -- Amazon Helmet (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Diadema Amazônico",
+				desc = "[Passivo] +2 Distance, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +22 Velocidade (7.5s) (Recarga: 2s)",
+				stats = { distance = 2, dodgePct = 2 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2499_v16_ddg", hasteSpeed = 22, hasteMs = 7500, icdMs = 2000 }
+				}
 			}
+		},
+		[3] = {
+			[16] = {
+				power = "Diadema Amazônico Astral",
+				desc = "[Passivo] +3 Distance, +1 Shielding, -2% Dano Recebido, +3% Esquiva, +150 Max HP | [Ao esquivar] +28 Velocidade (7.5s) (Recarga: 2s)",
+				stats = { distance = 3, shielding = 1, reductionPct = 2, dodgePct = 3, maxHp = 150 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2499_t3_v16_ddg", hasteSpeed = 28, hasteMs = 7500, icdMs = 2000 }
+				}
+			}
+		}
 		}
 	},
 	[3967] = { -- Tribal Mask
@@ -4250,24 +5009,51 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	-- === ARMADURAS ===
-	[12643] = { -- Royal Scale Robe
-		[11] = {
-			power = "Manto das Brasas",
-			desc = "[Passivo] +2 ML, +5% Dano Fogo, +5% Res. Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
-			stats = { ml = 2, firePct = 5, fireResPct = 5, burnChance = 12, burnDmg = 70 }
-		},
-		[14] = {
-			power = "Escamas Gélidas",
-			desc = "[Passivo] +2 ML, +5% Dano Gelo | [Ao acertar: 22% chance] Eco após 160ms de 37% do golpe em Gelo (máx. 443; 50% PvP; Recarga: 2.4s)",
-			stats = { ml = 2, icePct = 5 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i12643_v14_echo", chance = 22, pctOfHit = 0.37, maxDmg = 443, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_SMALLICE }
+	[12643] = { -- Royal Scale Robe (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[11] = {
+				power = "Manto das Brasas",
+				desc = "[Passivo] +2 ML, +5% Dano Fogo, +5% Res. Fogo | [Ao acertar Fogo/Físico: 12% chance] Queimadura de 70/s por 3s (50% PvP; Recarga: 1.6s)",
+				stats = { ml = 2, firePct = 5, fireResPct = 5, burnChance = 12, burnDmg = 70 }
+			},
+			[14] = {
+				power = "Escamas Gélidas",
+				desc = "[Passivo] +2 ML, +5% Dano Gelo | [Ao acertar: 22% chance] Eco após 160ms de 37% do golpe em Gelo (máx. 443; 50% PvP; Recarga: 2.4s)",
+				stats = { ml = 2, icePct = 5 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i12643_v14_echo", chance = 22, pctOfHit = 0.37, maxDmg = 443, delayMs = 160, icdMs = 2400, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_SMALLICE }
+				}
+			},
+			[19] = {
+				power = "Túnica Escamada Tempestuosa",
+				desc = "[Passivo] +2 ML, +5% Dano Energia, +90 HP Máx. | [Sob Utamo Vita] -8% Dano Recebido",
+				stats = { ml = 2, energyPct = 5, maxHp = 90, manaShieldEffPct = 8 }
 			}
 		},
-		[19] = {
-			power = "Túnica Escamada Tempestuosa",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, +90 HP Máx. | [Sob Utamo Vita] -8% Dano Recebido",
-			stats = { ml = 2, energyPct = 5, maxHp = 90, manaShieldEffPct = 8 }
+		[2] = {
+			[11] = {
+				power = "Manto das Brasas Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Fogo, +7% Res. Fogo | [14% chance] Queimadura 85/s | [Ao acertar: 18% chance] Eco Fogo de 32% (máx. 380; Recarga: 2.6s)",
+				stats = { ml = 3, firePct = 6, fireResPct = 7, burnChance = 14, burnDmg = 85 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i12643_t2_v11_echo", chance = 18, pctOfHit = 0.32, maxDmg = 380, delayMs = 150, icdMs = 2600, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[14] = {
+				power = "Escamas Gélidas Primordiais",
+				desc = "[Passivo] +3 ML, +6% Dano Gelo | [Ao acertar: 22% chance] Eco após 160ms de 40% do golpe em Gelo (máx. 465; 50% PvP; Recarga: 2.3s)",
+				stats = { ml = 3, icePct = 6 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i12643_t2_v14_echo", chance = 22, pctOfHit = 0.4, maxDmg = 465, delayMs = 160, icdMs = 2300, dmgType = COMBAT_ICEDAMAGE, effect = CONST_ME_ICEATTACK, distEffect = CONST_ANI_SMALLICE }
+				}
+			},
+			[19] = {
+				power = "Túnica Escamada Tempestuosa Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Energia, +140 Max HP | [Sob Utamo Vita] -9% Dano Recebido",
+				stats = { ml = 3, energyPct = 6, maxHp = 140, manaShieldEffPct = 9 }
+			}
+		}
 		}
 	},
 	[9776] = { -- Yalahari Armor
@@ -4314,21 +5100,59 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { distance = 2, maxHp = 158, reductionPct = 3, deathResPct = 6 }
 		}
 	},
-	[12642] = { -- Royal Draken Mail
-		[17] = {
-			power = "Escama do Dragão",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +157 Max HP, +2% Life Leech | [Alvo <=1 SQM] +4% Dano",
-			stats = { melee = 2, maxHp = 157, lifeLeech = 2, closeRangePct = 4 }
+	[12642] = { -- Royal Draken Mail (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Escama do Dragão",
+				desc = "[Passivo] +2 Melee (Sword/Axe/Club), +157 Max HP, +2% Life Leech | [Alvo <=1 SQM] +4% Dano",
+				stats = { melee = 2, maxHp = 157, lifeLeech = 2, closeRangePct = 4 }
+			}
+		},
+		[2] = {
+			[17] = {
+				power = "Escama do Dragão Primordial",
+				desc = "[Passivo] +3 Melee, +210 Max HP, +3% Life Leech | [Alvo <=1 SQM] +6% Dano | [Ao acertar: 18% chance] Corte Amplo 3x3 (30% do golpe, máx. 360; Recarga: 2.8s)",
+				stats = { melee = 3, maxHp = 210, lifeLeech = 3, closeRangePct = 6 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i12642_t2_v17_clv", chance = 18, pctOfHit = 0.3, maxDmg = 360, radius = 1, maxTargets = 3, icdMs = 2800, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			}
+		}
 		}
 	},
-	[15406] = { -- Ornate Chestplate
-		[18] = {
-			power = "Peitoral Inabalável",
-			desc = "[Passivo] +190 Max HP, -4% Dano Recebido | [Ao sofrer golpe >=12% Max HP deixando HP <=26%] -35% Dano do golpe, limpa Sangramento/Slow e Barreira de 8% Max HP (máx. 750, dura 4.5s; Recarga: 50s)",
-			stats = { maxHp = 190, reductionPct = 4 },
-			mechanics = {
-				{ kind = "last_stand", id = "i15406_v18_ls", thresholdPct = 26, hitMitigatePct = 35, cleanse = true, barrierPct = 8, icdMs = 50000, effect = CONST_ME_HOLYAREA }
+	[15406] = { -- Ornate Chestplate (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[18] = {
+				power = "Peitoral Inabalável",
+				desc = "[Passivo] +190 Max HP, -4% Dano Recebido | [Ao sofrer golpe >=12% Max HP deixando HP <=26%] -35% Dano do golpe, limpa Sangramento/Slow e Barreira de 8% Max HP (máx. 750, dura 4.5s; Recarga: 50s)",
+				stats = { maxHp = 190, reductionPct = 4 },
+				mechanics = {
+					{ kind = "last_stand", id = "i15406_v18_ls", thresholdPct = 26, hitMitigatePct = 35, cleanse = true, barrierPct = 8, icdMs = 50000, effect = CONST_ME_HOLYAREA }
+				}
 			}
+		},
+		[2] = {
+			[18] = {
+				power = "Peitoral Inabalável Primordial",
+				desc = "[Passivo] +1 Shielding, +230 Max HP, -4% Dano Recebido | [Ao sofrer golpe >=12% HP deixando <=28%] -38% Dano, limpa Sangramento/Slow e Barreira 9% Max HP (Recarga: 45s)",
+				stats = { shielding = 1, maxHp = 230, reductionPct = 4 },
+				mechanics = {
+					{ kind = "last_stand", id = "i15406_t2_v18_ls", thresholdPct = 28, hitMitigatePct = 38, cleanse = true, barrierPct = 9, icdMs = 45000, effect = CONST_ME_HOLYAREA }
+				}
+			}
+		},
+		[3] = {
+			[18] = {
+				power = "Peitoral Inabalável Astral",
+				desc = "[Passivo] +2 Shielding, +280 Max HP, -5% Dano Recebido, +3% Defesa Melee | [Ao sofrer golpe >=12% HP deixando <=30%] -40% Dano, limpa Sangramento/Slow e Barreira 10% Max HP (Recarga: 40s)",
+				stats = { shielding = 2, maxHp = 280, reductionPct = 5, boxDefPct = 3 },
+				mechanics = {
+					{ kind = "last_stand", id = "i15406_t3_v18_ls", thresholdPct = 30, hitMitigatePct = 40, cleanse = true, barrierPct = 10, icdMs = 40000, effect = CONST_ME_HOLYAREA }
+				}
+			}
+		}
 		}
 	},
 	[8884] = { -- Oceanborn Leviathan Armor
@@ -4446,31 +5270,131 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2472] = { -- Magic Plate Armor
-		[17] = {
-			power = "Placa Sanguínea",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +189 Max HP, +3% Life Leech | [Ao abater monstro] +86 HP (Recarga: 1.5s)",
-			stats = { melee = 2, maxHp = 189, lifeLeech = 3, killHealHp = 86 }
+	[2472] = { -- Magic Plate Armor (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Placa Sanguínea",
+				desc = "[Passivo] +2 Melee (Sword/Axe/Club), +189 Max HP, +3% Life Leech | [Ao abater monstro] +86 HP (Recarga: 1.5s)",
+				stats = { melee = 2, maxHp = 189, lifeLeech = 3, killHealHp = 86 }
+			},
+			[18] = {
+				power = "Armadura Rúnica",
+				desc = "[Passivo] +159 Max HP, -4% Dano Recebido, +5% Res. Física",
+				stats = { maxHp = 159, reductionPct = 4, physResPct = 5 }
+			}
 		},
-		[18] = {
-			power = "Armadura Rúnica",
-			desc = "[Passivo] +159 Max HP, -4% Dano Recebido, +5% Res. Física",
-			stats = { maxHp = 159, reductionPct = 4, physResPct = 5 }
+		[2] = {
+			[17] = {
+				power = "Placa Sanguínea Primordial",
+				desc = "[Passivo] +2 Melee (Sword/Axe/Club), +230 Max HP, +3% Life Leech | [Ao abater monstro] +100 HP (Recarga: 1.5s) | [Ao acertar: 18% chance] Corte Amplo 3x3 (30% do golpe, máx. 360; Recarga: 2.8s)",
+				stats = { melee = 2, maxHp = 230, lifeLeech = 3, killHealHp = 100 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i2472_t2_v17_clv", chance = 18, pctOfHit = 0.3, maxDmg = 360, radius = 1, maxTargets = 3, icdMs = 2800, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			},
+			[18] = {
+				power = "Armadura Rúnica Primordial",
+				desc = "[Passivo] +1 Melee, +210 Max HP, -4% Dano Recebido, +7% Res. Física | [Ao sofrer golpe >=4% Max HP] Barreira de 250 HP (4.5s; Recarga: 8s)",
+				stats = { melee = 1, maxHp = 210, reductionPct = 4, physResPct = 7 },
+				mechanics = {
+					{ kind = "barrier", id = "i2472_t2_v18_bar", trigger = "on_hurt", minHitPct = 4, flatAmount = 250, durationMs = 4500, icdMs = 8000, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Placa Sanguínea Astral",
+				desc = "[Passivo] +3 Melee (Sword/Axe/Club), +270 Max HP, +4% Life Leech, +2% Chance Crítica | [Ao abater monstro] +115 HP | [Ao acertar: 18% chance] Eco Físico de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { melee = 3, maxHp = 270, lifeLeech = 4, critChance = 2, killHealHp = 115 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2472_t3_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				}
+			},
+			[18] = {
+				power = "Armadura Rúnica Astral",
+				desc = "[Passivo] +2 Melee, +270 Max HP, -5% Dano Recebido, +8% Res. Física | [Contragolpe Físico <=2 SQMs] Holy (125 + 1.25x Shielding) + 110 HP (50% PvP; Recarga: 3.4s)",
+				stats = { melee = 2, maxHp = 270, reductionPct = 5, physResPct = 8 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2472_t3_v18_cnt", baseDmg = 125, scaleStat = "shielding", scaleMult = 1.25, healSelf = 110, icdMs = 3400, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
 		}
 	},
-	[2503] = { -- Dwarven Armor
-		[16] = {
-			power = "Cota Anã",
-			desc = "[Passivo] +120 Max HP, -2% Dano Recebido, +7% Res. Física | [HP <=45%] -6% Dano Recebido",
-			stats = { maxHp = 120, reductionPct = 2, lowHpDefPct = 6, physResPct = 7 }
+	[2503] = { -- Dwarven Armor (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Cota Anã",
+				desc = "[Passivo] +120 Max HP, -2% Dano Recebido, +7% Res. Física | [HP <=45%] -6% Dano Recebido",
+				stats = { maxHp = 120, reductionPct = 2, lowHpDefPct = 6, physResPct = 7 }
+			},
+			[17] = {
+				power = "Aço da Montanha",
+				desc = "[Passivo] +159 Max HP, -3% Dano Recebido, +6% Res. Física | [Alvo <=1 SQM] +6% Dano",
+				stats = { maxHp = 159, reductionPct = 3, closeRangePct = 6, physResPct = 6 }
+			},
+			[22] = { power = "Armadura da Tempestade", desc = "[Passivo] +1 Fist, +4% Dano Energia, +4 Vel.", stats = { fist = 1, energyPct = 4, speed = 4 } },
+			[23] = { power = "Armadura Rúnica de Jade", desc = "[Passivo] +1 Fist, -3% Dano Recebido, +4% Eficácia Cura", stats = { fist = 1, reductionPct = 3, healAmpPct = 4 } }
 		},
-		[17] = {
-			power = "Aço da Montanha",
-			desc = "[Passivo] +159 Max HP, -3% Dano Recebido, +6% Res. Física | [Alvo <=1 SQM] +6% Dano",
-			stats = { maxHp = 159, reductionPct = 3, closeRangePct = 6, physResPct = 6 }
+		[2] = {
+			[16] = {
+				power = "Cota Anã Primordial",
+				desc = "[Passivo] +1 Distance, +170 Max HP, -3% Dano Recebido, +8% Res. Física | [HP <=45%] -7% Dano Recebido",
+				stats = { distance = 1, maxHp = 170, reductionPct = 3, lowHpDefPct = 7, physResPct = 8 }
+			},
+			[17] = {
+				power = "Aço da Montanha Primordial",
+				desc = "[Passivo] +1 Melee, +200 Max HP, -3% Dano Recebido, +7% Res. Física | [Alvo <=1 SQM] +8% Dano",
+				stats = { melee = 1, maxHp = 200, reductionPct = 3, closeRangePct = 8, physResPct = 7 }
+			},
+			[22] = {
+				power = "Armadura da Tempestade Primordial",
+				desc = "[Passivo] +2 Fist, +5% Dano Energia, +8 Velocidade",
+				stats = { fist = 2, energyPct = 5, speed = 8 }
+			},
+			[23] = {
+				power = "Armadura Rúnica de Jade Primordial",
+				desc = "[Passivo] +2 Fist, -4% Dano Recebido, +5% Eficácia Cura, +120 Max HP",
+				stats = { fist = 2, reductionPct = 4, healAmpPct = 5, maxHp = 120 }
+			}
 		},
-		[22] = { power = "Armadura da Tempestade", desc = "[Passivo] +1 Fist, +4% Dano Energia, +4 Vel.", stats = { fist = 1, energyPct = 4, speed = 4 } },
-		[23] = { power = "Armadura Rúnica de Jade", desc = "[Passivo] +1 Fist, -3% Dano Recebido, +4% Eficácia Cura", stats = { fist = 1, reductionPct = 3, healAmpPct = 4 } },
+		[3] = {
+			[16] = {
+				power = "Cota Anã Astral",
+				desc = "[Passivo] +2 Distance, +220 Max HP, -3% Dano Recebido, +9% Res. Física | [HP <=45%] -8% Dano | [Ao sofrer golpe >=4% HP] Barreira de 290 HP (Recarga: 7.5s)",
+				stats = { distance = 2, maxHp = 220, reductionPct = 3, lowHpDefPct = 8, physResPct = 9 },
+				mechanics = {
+					{ kind = "barrier", id = "i2503_t3_v16_bar", trigger = "on_hurt", minHitPct = 4, flatAmount = 290, durationMs = 4500, icdMs = 7500, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[17] = {
+				power = "Aço da Montanha Astral",
+				desc = "[Passivo] +2 Melee, +250 Max HP, -4% Dano Recebido, +8% Res. Física | [Alvo <=1 SQM] +9% Dano | [Contragolpe <=2 SQMs] Físico (125 + 1.25x Melee) + 100 HP (Recarga: 3.4s)",
+				stats = { melee = 2, maxHp = 250, reductionPct = 4, closeRangePct = 9, physResPct = 8 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2503_t3_v17_cnt", baseDmg = 125, scaleStat = "melee", scaleMult = 1.25, healSelf = 100, icdMs = 3400, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			},
+			[22] = {
+				power = "Armadura da Tempestade Astral",
+				desc = "[Passivo] +3 Fist, +6% Dano Energia, +12 Velocidade, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { fist = 3, energyPct = 6, speed = 12, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2503_t3_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Armadura Rúnica de Jade Astral",
+				desc = "[Passivo] +3 Fist, -4% Dano Recebido, +7% Eficácia Cura, +180 Max HP | [Ao atacar: 18% chance] Barreira de 310 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 4, healAmpPct = 7, maxHp = 180 },
+				mechanics = {
+					{ kind = "barrier", id = "i2503_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 310, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		}
+		}
 	},
 	[15489] = { -- Calopteryx Cape
 		[12] = {
@@ -4634,24 +5558,74 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, speed = 15, icePct = 4, dodgePct = 3 }
 		}
 	},
-	[2656] = { -- Blue Robe
-		[11] = {
-			power = "Manto Azul Clássico",
-			desc = "[Passivo] +1 ML, +602 Max Mana, +46 Mana/s",
-			stats = { ml = 1, maxMana = 602, manaRegen = 46 }
-		},
-		[12] = {
-			power = "Túnica Celeste",
-			desc = "[Passivo] +1 ML | [Sob Utamo Vita] -15% Dano Recebido | [Ao atacar] Restaura +77 Mana (Recarga: 2.3s)",
-			stats = { ml = 1, manaShieldEffPct = 15 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i2656_v12_mrf", trigger = "attack", refundMana = 77, icdMs = 2300, effect = CONST_ME_MAGIC_BLUE }
+	[2656] = { -- Blue Robe (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[11] = {
+				power = "Manto Azul Clássico",
+				desc = "[Passivo] +1 ML, +602 Max Mana, +46 Mana/s",
+				stats = { ml = 1, maxMana = 602, manaRegen = 46 }
+			},
+			[12] = {
+				power = "Túnica Celeste",
+				desc = "[Passivo] +1 ML | [Sob Utamo Vita] -15% Dano Recebido | [Ao atacar] Restaura +77 Mana (Recarga: 2.3s)",
+				stats = { ml = 1, manaShieldEffPct = 15 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i2656_v12_mrf", trigger = "attack", refundMana = 77, icdMs = 2300, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Manto Celeste do Raio",
+				desc = "[Passivo] +1 ML, +4% Dano Energia, +12 Velocidade, +200 Redução Peso na Cap.",
+				stats = { ml = 1, energyPct = 4, speed = 12, bagWeightReductionPct = 15 }
 			}
 		},
-		[19] = {
-			power = "Manto Celeste do Raio",
-			desc = "[Passivo] +1 ML, +4% Dano Energia, +12 Velocidade, +200 Redução Peso na Cap.",
-			stats = { ml = 1, energyPct = 4, speed = 12, bagWeightReductionPct = 15 }
+		[2] = {
+			[11] = {
+				power = "Manto Azul Primordial",
+				desc = "[Passivo] +2 ML, +4% Dano Fogo, +620 Max Mana, +55 Mana/s",
+				stats = { ml = 2, firePct = 4, maxMana = 620, manaRegen = 55 }
+			},
+			[12] = {
+				power = "Túnica Celeste Primordial",
+				desc = "[Passivo] +2 ML, +4% Dano Death | [Sob Utamo Vita] -16% Dano Recebido | [Ao atacar] Restaura +100 Mana (Recarga: 2.2s)",
+				stats = { ml = 2, deathPct = 4, manaShieldEffPct = 16 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i2656_t2_v12_mrf", trigger = "attack", refundMana = 100, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Manto Celeste Primordial",
+				desc = "[Passivo] +2 ML, +5% Dano Energia, +15 Velocidade, -18% Peso na Backpack",
+				stats = { ml = 2, energyPct = 5, speed = 15, bagWeightReductionPct = 18 }
+			}
+		},
+		[3] = {
+			[11] = {
+				power = "Manto Azul Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Fogo, +650 Max Mana, +65 Mana/s | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 430; 50% PvP; Recarga: 2.6s)",
+				stats = { ml = 3, firePct = 5, maxMana = 650, manaRegen = 65 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2656_t3_v11_echo", chance = 18, pctOfHit = 0.34, maxDmg = 430, delayMs = 150, icdMs = 2600, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Túnica Celeste Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Death | [Sob Utamo Vita] -18% Dano Recebido | [Ao atacar] Restaura +125 Mana (Recarga: 2.2s)",
+				stats = { ml = 3, deathPct = 5, manaShieldEffPct = 18 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i2656_t3_v12_mrf", trigger = "attack", refundMana = 125, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Manto Celeste Astral",
+				desc = "[Passivo] +3 ML, +6% Dano Energia, +18 Velocidade, -20% Peso na Backpack | [Ao acertar] +1 carga (4ª explode Energia 3x3: 135 + 1.35x ML; Recarga: 4.5s)",
+				stats = { ml = 3, energyPct = 6, speed = 18, bagWeightReductionPct = 20 },
+				mechanics = {
+					{ kind = "charge", id = "i2656_t3_v19_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 135, scaleStat = "ml", scaleMult = 1.35, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_ENERGYAREA }
+				}
+			}
+		}
 		}
 	},
 	[7884] = { -- Terra Mantle
@@ -4755,23 +5729,81 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { reductionPct = 3, dodgePct = 2, physResPct = 6 }
 		}
 	},
-	[15412] = { -- Ornate Legs
-		[17] = {
-			power = "Postura de Carnificina",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP | [Alvo <=1 SQM] +10% Dano",
-			stats = { melee = 2, executePct = 1, closeRangePct = 10 }
+	[15412] = { -- Ornate Legs (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Postura de Carnificina",
+				desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP | [Alvo <=1 SQM] +10% Dano",
+				stats = { melee = 2, executePct = 1, closeRangePct = 10 }
+			},
+			[18] = {
+				power = "Base de Ferro",
+				desc = "[Passivo] +2 Shielding, -3% Dano Recebido | [Melee <=1 SQM] -4% Dano Recebido",
+				stats = { shielding = 2, reductionPct = 3, boxDefPct = 4 }
+			}
 		},
-		[18] = {
-			power = "Base de Ferro",
-			desc = "[Passivo] +2 Shielding, -3% Dano Recebido | [Melee <=1 SQM] -4% Dano Recebido",
-			stats = { shielding = 2, reductionPct = 3, boxDefPct = 4 }
+		[2] = {
+			[17] = {
+				power = "Postura de Carnificina Primordial",
+				desc = "[Passivo] +2 Melee, +2% Execução (<=40% HP) | [Alvo <=1 SQM] +10% Dano | [Ao acertar: 18% chance] Corte Amplo 3x3 (30% do golpe, máx. 360; Recarga: 2.8s)",
+				stats = { melee = 2, executePct = 2, closeRangePct = 10 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i15412_t2_v17_clv", chance = 18, pctOfHit = 0.3, maxDmg = 360, radius = 1, maxTargets = 3, icdMs = 2800, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			},
+			[18] = {
+				power = "Base de Ferro Primordial",
+				desc = "[Passivo] +2 Shielding, -3% Dano Recebido, +120 Max HP | [Melee <=1 SQM] -6% Dano Recebido",
+				stats = { shielding = 2, reductionPct = 3, boxDefPct = 6, maxHp = 120 }
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Postura de Carnificina Astral",
+				desc = "[Passivo] +3 Melee, +3% Execução (<=40% HP) | [Alvo <=1 SQM] +11% Dano | [Ao acertar: 20% chance] Corte Amplo 3x3 (35% do golpe, máx. 440; Recarga: 2.8s)",
+				stats = { melee = 3, executePct = 3, closeRangePct = 11 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i15412_t3_v17_clv", chance = 20, pctOfHit = 0.35, maxDmg = 440, radius = 1, maxTargets = 3, icdMs = 2800, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_GROUNDSHAKER }
+				}
+			},
+			[18] = {
+				power = "Base de Ferro Astral",
+				desc = "[Passivo] +3 Shielding, -4% Dano Recebido, +180 Max HP | [Melee <=1 SQM] -7% Dano Recebido | [Ao sofrer golpe >=4% HP] Barreira de 290 HP (Recarga: 7.5s)",
+				stats = { shielding = 3, reductionPct = 4, boxDefPct = 7, maxHp = 180 },
+				mechanics = {
+					{ kind = "barrier", id = "i15412_t3_v18_bar", trigger = "on_hurt", minHitPct = 4, flatAmount = 290, durationMs = 4500, icdMs = 7500, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
 		}
 	},
-	[2470] = { -- Golden Legs
-		[17] = {
-			power = "Passo Dourado",
-			desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP, +3% Esquiva (Recarga global 1.2s) | [Ao abater monstro] +11 Velocidade (9s) (Recarga: 1.5s)",
-			stats = { melee = 2, executePct = 1, dodgePct = 3, killHasteSpeed = 11 }
+	[2470] = { -- Golden Legs (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Passo Dourado",
+				desc = "[Passivo] +2 Melee (Sword/Axe/Club), +1% Dano em alvo <=40% HP, +3% Esquiva (Recarga global 1.2s) | [Ao abater monstro] +11 Velocidade (9s) (Recarga: 1.5s)",
+				stats = { melee = 2, executePct = 1, dodgePct = 3, killHasteSpeed = 11 }
+			}
+		},
+		[2] = {
+			[17] = {
+				power = "Passo Dourado Primordial",
+				desc = "[Passivo] +2 Melee, +2% Execução, +3% Esquiva, +8 Velocidade | [Ao abater monstro] +15 Velocidade (Recarga: 1.5s)",
+				stats = { melee = 2, executePct = 2, dodgePct = 3, speed = 8, killHasteSpeed = 15 }
+			}
+		},
+		[3] = {
+			[17] = {
+				power = "Passo Dourado Astral",
+				desc = "[Passivo] +3 Melee, +4% Execução, +4% Esquiva, +12 Velocidade | [Ao abater monstro] +18 Velocidade | [Ao acertar: 18% chance] Eco Físico de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { melee = 3, executePct = 4, dodgePct = 4, speed = 12, killHasteSpeed = 18 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2470_t3_v17_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_PHYSICALDAMAGE, effect = CONST_ME_HITAREA }
+				}
+			}
+		}
 		}
 	},
 	[18400] = { -- Gill Legs
@@ -4794,19 +5826,79 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, energyPct = 5, manaShieldEffPct = 9 }
 		}
 	},
-	[2504] = { -- Dwarven Legs
-		[16] = {
-			power = "Passo de Granito",
-			desc = "[Passivo] +95 Max HP, -2% Dano Recebido, +6% Res. Física",
-			stats = { maxHp = 95, reductionPct = 2, physResPct = 6 }
+	[2504] = { -- Dwarven Legs (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Passo de Granito",
+				desc = "[Passivo] +95 Max HP, -2% Dano Recebido, +6% Res. Física",
+				stats = { maxHp = 95, reductionPct = 2, physResPct = 6 }
+			},
+			[18] = {
+				power = "Base Inabalável",
+				desc = "[Passivo] +2 Shielding, -3% Dano Recebido | [Melee <=1 SQM] -5% Dano Recebido",
+				stats = { shielding = 2, reductionPct = 3, boxDefPct = 5 }
+			},
+			[22] = { power = "Grevas do Trovão Firme", desc = "[Passivo] +1 Fist, +3% Dano Crítico, +2% Res. Física", stats = { fist = 1, critDamage = 3, physResPct = 2 } },
+			[23] = { power = "Grevas Inabaláveis", desc = "[Passivo] +1 Fist, -2% Dano Recebido, +3% Res. Física", stats = { fist = 1, reductionPct = 2, physResPct = 3 } }
 		},
-		[18] = {
-			power = "Base Inabalável",
-			desc = "[Passivo] +2 Shielding, -3% Dano Recebido | [Melee <=1 SQM] -5% Dano Recebido",
-			stats = { shielding = 2, reductionPct = 3, boxDefPct = 5 }
+		[2] = {
+			[16] = {
+				power = "Passo de Granito Primordial",
+				desc = "[Passivo] +1 Distance, +140 Max HP, -3% Dano Recebido, +7% Res. Física",
+				stats = { distance = 1, maxHp = 140, reductionPct = 3, physResPct = 7 }
+			},
+			[18] = {
+				power = "Base Inabalável Primordial",
+				desc = "[Passivo] +2 Shielding, +140 Max HP, -3% Dano Recebido | [Melee <=1 SQM] -6% Dano Recebido",
+				stats = { shielding = 2, maxHp = 140, reductionPct = 3, boxDefPct = 6 }
+			},
+			[22] = {
+				power = "Grevas do Trovão Firme Primordial",
+				desc = "[Passivo] +2 Fist, +4% Dano Crítico, +3% Dano Energia, +3% Res. Física",
+				stats = { fist = 2, critDamage = 4, energyPct = 3, physResPct = 3 }
+			},
+			[23] = {
+				power = "Grevas Inabaláveis Primordiais",
+				desc = "[Passivo] +2 Fist, -3% Dano Recebido, +4% Eficácia Cura, +4% Res. Física",
+				stats = { fist = 2, reductionPct = 3, healAmpPct = 4, physResPct = 4 }
+			}
 		},
-		[22] = { power = "Grevas do Trovão Firme", desc = "[Passivo] +1 Fist, +3% Dano Crítico, +2% Res. Física", stats = { fist = 1, critDamage = 3, physResPct = 2 } },
-		[23] = { power = "Grevas Inabaláveis", desc = "[Passivo] +1 Fist, -2% Dano Recebido, +3% Res. Física", stats = { fist = 1, reductionPct = 2, physResPct = 3 } },
+		[3] = {
+			[16] = {
+				power = "Passo de Granito Astral",
+				desc = "[Passivo] +2 Distance, +190 Max HP, -3% Dano Recebido, +9% Res. Física | [Ao sofrer golpe >=4% HP] Barreira de 280 HP (Recarga: 7.5s)",
+				stats = { distance = 2, maxHp = 190, reductionPct = 3, physResPct = 9 },
+				mechanics = {
+					{ kind = "barrier", id = "i2504_t3_v16_bar", trigger = "on_hurt", minHitPct = 4, flatAmount = 280, durationMs = 4500, icdMs = 7500, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[18] = {
+				power = "Base Inabalável Astral",
+				desc = "[Passivo] +3 Shielding, +200 Max HP, -4% Dano Recebido | [Melee <=1 SQM] -7% Dano Recebido | [Contragolpe <=2 SQMs] Terra (125 + 1.25x Shielding) + 100 HP (Recarga: 3.4s)",
+				stats = { shielding = 3, maxHp = 200, reductionPct = 4, boxDefPct = 7 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i2504_t3_v18_cnt", baseDmg = 125, scaleStat = "shielding", scaleMult = 1.25, healSelf = 100, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_SMALLPLANTS }
+				}
+			},
+			[22] = {
+				power = "Grevas do Trovão Firme Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Crítico, +5% Dano Energia, +4% Res. Física | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 430; Recarga: 2.6s)",
+				stats = { fist = 3, critDamage = 5, energyPct = 5, physResPct = 4 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2504_t3_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 430, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Grevas Inabaláveis Astrais",
+				desc = "[Passivo] +3 Fist, -4% Dano Recebido, +6% Eficácia Cura, +6% Res. Física | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 4, healAmpPct = 6, physResPct = 6 },
+				mechanics = {
+					{ kind = "barrier", id = "i2504_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		}
+		}
 	},
 	[11304] = { -- Zaoan Legs
 		[17] = {
@@ -4870,11 +5962,25 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[2495] = { -- Demon Legs
-		[13] = {
-			power = "Passo Sombrio Silvestre",
-			desc = "[Passivo] +1 ML, +178 Max HP, +6% Dano Terra, +8% Res. Fogo",
-			stats = { ml = 1, maxHp = 178, earthPct = 6, fireResPct = 8 }
+	[2495] = { -- Demon Legs (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[13] = {
+				power = "Passo Sombrio Silvestre",
+				desc = "[Passivo] +1 ML, +178 Max HP, +6% Dano Terra, +8% Res. Fogo",
+				stats = { ml = 1, maxHp = 178, earthPct = 6, fireResPct = 8 }
+			}
+		},
+		[3] = {
+			[13] = {
+				power = "Passo Sombrio Silvestre Astral",
+				desc = "[Passivo] +3 ML, +250 Max HP, +7% Dano Terra, +11% Res. Fogo, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 290 HP por 4s (Recarga: 4.8s)",
+				stats = { ml = 3, maxHp = 250, earthPct = 7, fireResPct = 11, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i2495_t3_v13_bar", trigger = "on_attack", chance = 18, flatAmount = 290, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_GREEN }
+				}
+			}
+		}
 		}
 	},
 	[2488] = { -- Crown Legs
@@ -4947,73 +6053,204 @@ SuperPromotions.AFFINITY_ITEMS = {
 		[22] = { power = "Passos Ígneos da Tormenta", desc = "[Passivo] +4% Res. Fogo, +3% Dano Energia, +6 Vel.", stats = { fireResPct = 4, energyPct = 3, speed = 6 } },
 		[23] = { power = "Caminhar Imune de Jade", desc = "[Passivo] +5% Res. Fogo, +15 Regen. Vida, -2% Dano Recebido", stats = { fireResPct = 5, hpRegen = 15, reductionPct = 2 } },
 	},
-	[6132] = { -- Pair of Soft Boots
-		[12] = {
-			power = "Fluxo Etéreo",
-			desc = "[Passivo] +45 Mana/s, +1 Soul/12s fora de PZ | [Sob Utamo Vita] -13% Dano Recebido",
-			stats = { manaRegen = 45, soulRegen = 1, manaShieldEffPct = 13 }
+	[6132] = { -- Pair of Soft Boots (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[12] = {
+				power = "Fluxo Etéreo",
+				desc = "[Passivo] +45 Mana/s, +1 Soul/12s fora de PZ | [Sob Utamo Vita] -13% Dano Recebido",
+				stats = { manaRegen = 45, soulRegen = 1, manaShieldEffPct = 13 }
+			},
+			[13] = {
+				power = "Fonte Contínua",
+				desc = "[Passivo] +150 Mana/s, +1 Soul/12s fora de PZ, +1% Eficácia de Curas",
+				stats = { manaRegen = 150, soulRegen = 1, healAmpPct = 1 }
+			},
+			[19] = {
+				power = "Botas Macias do Fluxo",
+				desc = "[Passivo] +1 ML, +22 Mana/s, +4% Dano Energia | [Ao atacar com Mana <=70%] Restaura +50 Mana (Recarga: 2.4s)",
+				stats = { ml = 1, manaRegen = 22, energyPct = 4 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i6132_v19_mrf", trigger = "attack", maxManaBelowPct = 70, refundMana = 50, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+				}
+			},
+			[22] = { power = "Trilha Etérea de Chi", desc = "[Passivo] +30 Regen. Mana, +15 Regen. Vida, +2% Dano Energia", stats = { manaRegen = 30, hpRegen = 15, energyPct = 2 } },
+			[23] = { power = "Botas da Serenidade Plena", desc = "[Passivo] +25 Regen. Mana, +25 Regen. Vida, +5% Eficácia Cura", stats = { manaRegen = 25, hpRegen = 25, healAmpPct = 5 } }
 		},
-		[13] = {
-			power = "Fonte Contínua",
-			desc = "[Passivo] +150 Mana/s, +1 Soul/12s fora de PZ, +1% Eficácia de Curas",
-			stats = { manaRegen = 150, soulRegen = 1, healAmpPct = 1 }
-		},
-		[19] = {
-			power = "Botas Macias do Fluxo",
-			desc = "[Passivo] +1 ML, +22 Mana/s, +4% Dano Energia | [Ao atacar com Mana <=70%] Restaura +50 Mana (Recarga: 2.4s)",
-			stats = { ml = 1, manaRegen = 22, energyPct = 4 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i6132_v19_mrf", trigger = "attack", maxManaBelowPct = 70, refundMana = 50, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
-			}
-		},
-		[22] = { power = "Trilha Etérea de Chi", desc = "[Passivo] +30 Regen. Mana, +15 Regen. Vida, +2% Dano Energia", stats = { manaRegen = 30, hpRegen = 15, energyPct = 2 } },
-		[23] = { power = "Botas da Serenidade Plena", desc = "[Passivo] +25 Regen. Mana, +25 Regen. Vida, +5% Eficácia Cura", stats = { manaRegen = 25, hpRegen = 25, healAmpPct = 5 } },
-	},
-	[2195] = { -- Boots of Haste
-		[15] = {
-			power = "Passada do Vento",
-			desc = "[Passivo] +14 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +28 Velocidade (7.5s), +6% Max Mana (Recarga: 2s)",
-			stats = { speed = 14, dodgePct = 2 },
-			mechanics = {
-				{ kind = "dodge_react", id = "i2195_v15_ddg", manaGainPct = 6, hasteSpeed = 28, hasteMs = 7500, icdMs = 2000 }
-			}
-		},
-		[19] = {
-			power = "Botas do Vendaval Elétrico",
-			desc = "[Passivo] +1 ML, +18 Velocidade, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] +12 Velocidade por 7.5s",
-			stats = { ml = 1, speed = 18, dodgePct = 3 },
-			mechanics = {
-				{ kind = "dodge_react", id = "i2195_v19_dr", hasteSpeed = 12, hasteMs = 7500, icdMs = 2500 }
-			}
-		},
-		[22] = { power = "Passos do Vendaval", desc = "[Passivo] +10 Vel., +2% Esquiva, +3% Dano Crítico", stats = { speed = 10, dodgePct = 2, critDamage = 3 } },
-		[23] = { power = "Passos da Brisa Serena", desc = "[Passivo] +8 Vel., +4% Eficácia Cura, +2% Res. Energia", stats = { speed = 8, healAmpPct = 4, energyResPct = 2 } },
-	},
-	[18406] = { -- Prismatic Boots
-		[15] = {
-			power = "Passada Prismática",
-			desc = "[Passivo] +12 Velocidade, +2% Esquiva (Recarga global 1.2s), +13% Res. Death",
-			stats = { speed = 12, dodgePct = 2, deathResPct = 13 }
-		},
-		[16] = {
-			power = "Botas Refratárias",
-			desc = "[Passivo] +16 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] Barreira de 12% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
-			stats = { speed = 16, dodgePct = 2 },
-			mechanics = {
-				{ kind = "barrier", id = "i18406_v16_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 12, icdMs = 7000, effect = CONST_ME_MAGIC_BLUE }
+		[3] = {
+			[12] = {
+				power = "Fluxo Etéreo Astral",
+				desc = "[Passivo] +2 ML, +90 Mana/s, +1 Soul/12s, +16% Eficácia Utamo Vita, +4% Dano Death | [Desgaste Anulado]",
+				stats = { ml = 2, manaRegen = 90, soulRegen = 1, manaShieldEffPct = 16, deathPct = 4 }
+			},
+			[13] = {
+				power = "Fonte Contínua Astral",
+				desc = "[Passivo] +2 ML, +150 Mana/s, +2 Soul/12s, +6% Eficácia Cura, +4% Dano Terra | [Desgaste Anulado]",
+				stats = { ml = 2, manaRegen = 150, soulRegen = 2, healAmpPct = 6, earthPct = 4 }
+			},
+			[19] = {
+				power = "Botas Macias do Fluxo Astral",
+				desc = "[Passivo] +2 ML, +60 Mana/s, +1 Soul/12s, +5% Dano Energia | [Ao atacar com Mana <=75%] Restaura +100 Mana (Recarga: 2.2s)",
+				stats = { ml = 2, manaRegen = 60, soulRegen = 1, energyPct = 5 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i6132_t3_v19_mrf", trigger = "attack", maxManaBelowPct = 75, refundMana = 100, icdMs = 2200, effect = CONST_ME_ENERGYHIT }
+				}
+			},
+			[22] = {
+				power = "Trilha Etérea de Chi Astral",
+				desc = "[Passivo] +2 Fist, +55 Regen. Mana, +25 Regen. Vida, +5% Dano Energia | [Ao acertar: 18% chance] Eco Energia de 32% (máx. 410; Recarga: 2.6s)",
+				stats = { fist = 2, manaRegen = 55, hpRegen = 25, energyPct = 5 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i6132_t3_v22_echo", chance = 18, pctOfHit = 0.32, maxDmg = 410, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Botas da Serenidade Plena Astral",
+				desc = "[Passivo] +2 Fist, +50 Regen. Mana, +40 Regen. Vida, +7% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 290 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 2, manaRegen = 50, hpRegen = 40, healAmpPct = 7 },
+				mechanics = {
+					{ kind = "barrier", id = "i6132_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 290, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
 		}
+		}
 	},
-	[15410] = { -- Depth Calcei
-		[17] = {
-			power = "Passos das Profundezas",
-			desc = "[Passivo] +10 Velocidade, -3% Dano Recebido, +4% Res. Física | [Alvo <=1 SQM] +4% Dano",
-			stats = { speed = 10, reductionPct = 3, closeRangePct = 4, physResPct = 4 }
+	[2195] = { -- Boots of Haste (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[15] = {
+				power = "Passada do Vento",
+				desc = "[Passivo] +14 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] +28 Velocidade (7.5s), +6% Max Mana (Recarga: 2s)",
+				stats = { speed = 14, dodgePct = 2 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2195_v15_ddg", manaGainPct = 6, hasteSpeed = 28, hasteMs = 7500, icdMs = 2000 }
+				}
+			},
+			[19] = {
+				power = "Botas do Vendaval Elétrico",
+				desc = "[Passivo] +1 ML, +18 Velocidade, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] +12 Velocidade por 7.5s",
+				stats = { ml = 1, speed = 18, dodgePct = 3 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2195_v19_dr", hasteSpeed = 12, hasteMs = 7500, icdMs = 2500 }
+				}
+			},
+			[22] = { power = "Passos do Vendaval", desc = "[Passivo] +10 Vel., +2% Esquiva, +3% Dano Crítico", stats = { speed = 10, dodgePct = 2, critDamage = 3 } },
+			[23] = { power = "Passos da Brisa Serena", desc = "[Passivo] +8 Vel., +4% Eficácia Cura, +2% Res. Energia", stats = { speed = 8, healAmpPct = 4, energyResPct = 2 } }
 		},
-		[18] = {
-			power = "Botas da Trincheira",
-			desc = "[Passivo] +2 Shielding, +80 Max HP, -3% Dano Recebido | [Melee <=1 SQM] -4% Dano Recebido",
-			stats = { shielding = 2, maxHp = 80, reductionPct = 3, boxDefPct = 4 }
+		[3] = {
+			[15] = {
+				power = "Passada do Vento Astral",
+				desc = "[Passivo] +2 Distance, +18 Velocidade, +3% Esquiva | [Ao esquivar] +30 Velocidade (7.5s) e +7% Max Mana (Recarga: 2s)",
+				stats = { distance = 2, speed = 18, dodgePct = 3 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2195_t3_v15_ddg", manaGainPct = 7, hasteSpeed = 30, hasteMs = 7500, icdMs = 2000 }
+				}
+			},
+			[19] = {
+				power = "Botas do Vendaval Elétrico Astral",
+				desc = "[Passivo] +2 ML, +22 Velocidade, +4% Esquiva, +4% Dano Energia | [Ao esquivar] +20 Velocidade (7.5s; Recarga: 2s)",
+				stats = { ml = 2, speed = 22, dodgePct = 4, energyPct = 4 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2195_t3_v19_dr", hasteSpeed = 20, hasteMs = 7500, icdMs = 2000 }
+				}
+			},
+			[22] = {
+				power = "Passos do Vendaval Astral",
+				desc = "[Passivo] +2 Fist, +18 Velocidade, +3% Esquiva, +5% Dano Crítico | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 420; Recarga: 2.6s)",
+				stats = { fist = 2, speed = 18, dodgePct = 3, critDamage = 5 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2195_t3_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 420, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Passos da Brisa Serena Astral",
+				desc = "[Passivo] +2 Fist, +16 Velocidade, +6% Eficácia Cura, +4% Res. Energia | [Ao atacar: 18% chance] Barreira de 290 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 2, speed = 16, healAmpPct = 6, energyResPct = 4 },
+				mechanics = {
+					{ kind = "barrier", id = "i2195_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 290, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		}
+		}
+	},
+	[18406] = { -- Prismatic Boots (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[15] = {
+				power = "Passada Prismática",
+				desc = "[Passivo] +12 Velocidade, +2% Esquiva (Recarga global 1.2s), +13% Res. Death",
+				stats = { speed = 12, dodgePct = 2, deathResPct = 13 }
+			},
+			[16] = {
+				power = "Botas Refratárias",
+				desc = "[Passivo] +16 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] Barreira de 12% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
+				stats = { speed = 16, dodgePct = 2 },
+				mechanics = {
+					{ kind = "barrier", id = "i18406_v16_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 12, icdMs = 7000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		},
+		[2] = {
+			[15] = {
+				power = "Passada Prismática Primordial",
+				desc = "[Passivo] +1 Distance, +15 Velocidade, +2% Esquiva (Recarga global 1.2s), +13% Res. Death",
+				stats = { distance = 1, speed = 15, dodgePct = 2, deathResPct = 13 }
+			},
+			[16] = {
+				power = "Botas Refratárias Primordiais",
+				desc = "[Passivo] +18 Velocidade, +2% Esquiva (Recarga global 1.2s), -2% Dano Recebido | [Ao esquivar] Barreira de 13% Max HP (teto 15% HP/750; Recarga: 6.5s)",
+				stats = { speed = 18, dodgePct = 2, reductionPct = 2 },
+				mechanics = {
+					{ kind = "barrier", id = "i18406_t2_v16_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 13, icdMs = 6500, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		},
+		[3] = {
+			[15] = {
+				power = "Passada Prismática Astral",
+				desc = "[Passivo] +2 Distance, +18 Velocidade, +3% Esquiva, +13% Res. Death | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 430; Recarga: 2.6s)",
+				stats = { distance = 2, speed = 18, dodgePct = 3, deathResPct = 13 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i18406_t3_v15_echo", chance = 18, pctOfHit = 0.34, maxDmg = 430, delayMs = 150, icdMs = 2600, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[16] = {
+				power = "Botas Refratárias Astrais",
+				desc = "[Passivo] +1 Distance, +20 Velocidade, +3% Esquiva, -3% Dano Recebido | [Ao esquivar] Barreira de 14% Max HP (teto 15% HP/750; Recarga: 6s)",
+				stats = { distance = 1, speed = 20, dodgePct = 3, reductionPct = 3 },
+				mechanics = {
+					{ kind = "barrier", id = "i18406_t3_v16_bar", trigger = "on_dodge", durationMs = 4500, pctMaxHp = 14, icdMs = 6000, effect = CONST_ME_HOLYDAMAGE }
+				}
+			}
+		}
+		}
+	},
+	[15410] = { -- Depth Calcei (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[17] = {
+				power = "Passos das Profundezas",
+				desc = "[Passivo] +10 Velocidade, -3% Dano Recebido, +4% Res. Física | [Alvo <=1 SQM] +4% Dano",
+				stats = { speed = 10, reductionPct = 3, closeRangePct = 4, physResPct = 4 }
+			},
+			[18] = {
+				power = "Botas da Trincheira",
+				desc = "[Passivo] +2 Shielding, +80 Max HP, -3% Dano Recebido | [Melee <=1 SQM] -4% Dano Recebido",
+				stats = { shielding = 2, maxHp = 80, reductionPct = 3, boxDefPct = 4 }
+			}
+		},
+		[2] = {
+			[17] = {
+				power = "Passos das Profundezas Primordiais",
+				desc = "[Passivo] +15 Velocidade, -4% Dano Recebido, +6% Res. Física, +100 Max HP | [Alvo <=1 SQM] +5% Dano",
+				stats = { speed = 15, reductionPct = 4, closeRangePct = 5, physResPct = 6, maxHp = 100 }
+			},
+			[18] = {
+				power = "Botas da Trincheira Primordiais",
+				desc = "[Passivo] +3 Shielding, +140 Max HP, -4% Dano Recebido | [Melee <=1 SQM] -6% Dano Recebido",
+				stats = { shielding = 3, maxHp = 140, reductionPct = 4, boxDefPct = 6 }
+			}
+		}
 		}
 	},
 	[11240] = { -- Guardian Boots
@@ -5028,22 +6265,57 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { hpRegen = 24, speed = 13, killHealHp = 260, killHasteSpeed = 30 }
 		}
 	},
-	[2646] = { -- Golden Boots
-		[16] = {
-			power = "Passos Áureos",
-			desc = "[Passivo] +150 Max HP, -2% Dano Recebido, +2% Esquiva (Recarga global 1.2s), +6% Res. Holy | [Ao Esquivar] +20 Velocidade por 2.5s e +55 Mana (Recarga: 4s)",
-			stats = { maxHp = 150, reductionPct = 2, dodgePct = 2, holyResPct = 6 },
-			mechanics = {
-				{ kind = "dodge_react", id = "i2646_v16_dr", hasteSpeed = 20, durationMs = 2500, manaRestore = 55, icdMs = 4000, effect = CONST_ME_HOLYDAMAGE }
+	[2646] = { -- Golden Boots (Multi-Tier: T1 + T3)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Passos Áureos",
+				desc = "[Passivo] +150 Max HP, -2% Dano Recebido, +2% Esquiva (Recarga global 1.2s), +6% Res. Holy | [Ao Esquivar] +20 Velocidade por 2.5s e +55 Mana (Recarga: 4s)",
+				stats = { maxHp = 150, reductionPct = 2, dodgePct = 2, holyResPct = 6 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2646_v16_dr", hasteSpeed = 20, durationMs = 2500, manaRestore = 55, icdMs = 4000, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[18] = {
+				power = "Grevas Douradas",
+				desc = "[Passivo] +2 Shielding, +159 Max HP, +5% Dano Holy, 4% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP)",
+				stats = { shielding = 2, maxHp = 159, holyPct = 5, reflectPct = 4 }
+			},
+			[22] = { power = "Passos Dourados do Relâmpago", desc = "[Passivo] +1 Fist, +4% Dano Energia, +6 Vel.", stats = { fist = 1, energyPct = 4, speed = 6 } },
+			[23] = { power = "Botas Imperiais de Bambu", desc = "[Passivo] +1 Fist, -2% Dano Recebido, +4% Eficácia Cura", stats = { fist = 1, reductionPct = 2, healAmpPct = 4 } }
+		},
+		[3] = {
+			[16] = {
+				power = "Passos Áureos Astrais",
+				desc = "[Passivo] +2 Distance, +200 Max HP, -3% Dano Recebido, +3% Esquiva, +8% Res. Holy | [Ao Esquivar] +25 Velocidade (3s) e +80 Mana (Recarga: 3.5s)",
+				stats = { distance = 2, maxHp = 200, reductionPct = 3, dodgePct = 3, holyResPct = 8 },
+				mechanics = {
+					{ kind = "dodge_react", id = "i2646_t3_v16_dr", hasteSpeed = 25, durationMs = 3000, manaRestore = 80, icdMs = 3500, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[18] = {
+				power = "Grevas Douradas Astrais",
+				desc = "[Passivo] +3 Shielding, +220 Max HP, -3% Dano Recebido, +6% Dano Holy, 5% Reflexão Holy <=2 SQMs (Recarga Contragolpe: 3.4s)",
+				stats = { shielding = 3, maxHp = 220, reductionPct = 3, holyPct = 6, reflectPct = 5 }
+			},
+			[22] = {
+				power = "Passos Dourados do Relâmpago Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +12 Velocidade, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { fist = 3, energyPct = 5, speed = 12, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i2646_t3_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Botas Imperiais de Bambu Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura, +12 Velocidade | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6, speed = 12 },
+				mechanics = {
+					{ kind = "barrier", id = "i2646_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
-		},
-		[18] = {
-			power = "Grevas Douradas",
-			desc = "[Passivo] +2 Shielding, +159 Max HP, +5% Dano Holy, 4% Reflexão Holy em Melee <=2 SQMs (teto 15% HP; 50% PvP)",
-			stats = { shielding = 2, maxHp = 159, holyPct = 5, reflectPct = 4 }
-		},
-		[22] = { power = "Passos Dourados do Relâmpago", desc = "[Passivo] +1 Fist, +4% Dano Energia, +6 Vel.", stats = { fist = 1, energyPct = 4, speed = 6 } },
-		[23] = { power = "Botas Imperiais de Bambu", desc = "[Passivo] +1 Fist, -2% Dano Recebido, +4% Eficácia Cura", stats = { fist = 1, reductionPct = 2, healAmpPct = 4 } },
+		}
+		}
 	},
 	[12646] = { -- Draken Boots
 		[15] = {
@@ -5191,19 +6463,67 @@ SuperPromotions.AFFINITY_ITEMS = {
 		[22] = { power = "Cadência Elétrica", desc = "[Passivo] +8 Vel., +2% Chance Crítica", stats = { speed = 8, critChance = 2 } },
 		[23] = { power = "Fluxo Sereno", desc = "[Passivo] +6 Vel., +3% Eficácia Cura", stats = { speed = 6, healAmpPct = 3 } },
 	},
-	[18408] = { -- Prismatic Ring
-		[16] = {
-			power = "Selo Inquebrável",
-			desc = "[Passivo] -3% Dano Recebido, +2% Esquiva (Recarga global 1.2s), +6% Res. Energia",
-			stats = { reductionPct = 3, dodgePct = 2, energyResPct = 6 }
+	[18408] = { -- Prismatic Ring (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Selo Inquebrável",
+				desc = "[Passivo] -3% Dano Recebido, +2% Esquiva (Recarga global 1.2s), +6% Res. Energia",
+				stats = { reductionPct = 3, dodgePct = 2, energyResPct = 6 }
+			},
+			[18] = {
+				power = "Círculo Guardião",
+				desc = "[Passivo] -3% Dano Recebido, +4% Res. Física | [HP <=45%] -5% Dano Recebido",
+				stats = { reductionPct = 3, lowHpDefPct = 5, physResPct = 4 }
+			},
+			[22] = { power = "Anel Prismático Voltaico", desc = "[Passivo] +1 Fist, +2% Esquiva, +3% Chance Crítica", stats = { fist = 1, dodgePct = 2, critChance = 3 } },
+			[23] = { power = "Anel Prismático do Bastião", desc = "[Passivo] +1 Fist, -3% Dano Recebido, +3% Res. Física", stats = { fist = 1, reductionPct = 3, physResPct = 3 } }
 		},
-		[18] = {
-			power = "Círculo Guardião",
-			desc = "[Passivo] -3% Dano Recebido, +4% Res. Física | [HP <=45%] -5% Dano Recebido",
-			stats = { reductionPct = 3, lowHpDefPct = 5, physResPct = 4 }
+		[2] = {
+			[16] = {
+				power = "Selo Inquebrável Primordial",
+				desc = "[Passivo] -4% Dano Recebido, +2% Esquiva (Recarga global 1.2s), +8% Res. Energia, +90 Max HP",
+				stats = { reductionPct = 4, dodgePct = 2, energyResPct = 8, maxHp = 90 }
+			},
+			[18] = {
+				power = "Círculo Guardião Primordial",
+				desc = "[Passivo] -4% Dano Recebido, +6% Res. Física, +110 Max HP | [HP <=45%] -6% Dano Recebido",
+				stats = { reductionPct = 4, lowHpDefPct = 6, physResPct = 6, maxHp = 110 }
+			},
+			[22] = {
+				power = "Anel Prismático Voltaico Primordial",
+				desc = "[Passivo] +2 Fist, +2% Esquiva, +3% Chance Crítica, +3% Dano Energia",
+				stats = { fist = 2, dodgePct = 2, critChance = 3, energyPct = 3 }
+			},
+			[23] = {
+				power = "Anel Prismático do Bastião Primordial",
+				desc = "[Passivo] +2 Fist, -4% Dano Recebido, +4% Res. Física, +3% Eficácia Cura",
+				stats = { fist = 2, reductionPct = 4, physResPct = 4, healAmpPct = 3 }
+			}
 		},
-		[22] = { power = "Anel Prismático Voltaico", desc = "[Passivo] +1 Fist, +2% Esquiva, +3% Chance Crítica", stats = { fist = 1, dodgePct = 2, critChance = 3 } },
-		[23] = { power = "Anel Prismático do Bastião", desc = "[Passivo] +1 Fist, -3% Dano Recebido, +3% Res. Física", stats = { fist = 1, reductionPct = 3, physResPct = 3 } },
+		[3] = {
+			[16] = {
+				power = "Selo Inquebrável Astral",
+				desc = "[Passivo] -4% Dano Recebido, +3% Esquiva (Recarga global 1.2s), +9% Res. Energia, +160 Max HP",
+				stats = { reductionPct = 4, dodgePct = 3, energyResPct = 9, maxHp = 160 }
+			},
+			[18] = {
+				power = "Círculo Guardião Astral",
+				desc = "[Passivo] -4% Dano Recebido, +7% Res. Física, +180 Max HP | [HP <=45%] -8% Dano Recebido",
+				stats = { reductionPct = 4, lowHpDefPct = 8, physResPct = 7, maxHp = 180 }
+			},
+			[22] = {
+				power = "Anel Prismático Voltaico Astral",
+				desc = "[Passivo] +3 Fist, +3% Esquiva, +4% Chance Crítica, +5% Dano Energia",
+				stats = { fist = 3, dodgePct = 3, critChance = 4, energyPct = 5 }
+			},
+			[23] = {
+				power = "Anel Prismático do Bastião Astral",
+				desc = "[Passivo] +3 Fist, -4% Dano Recebido, +6% Res. Física, +5% Eficácia Cura, +140 Max HP",
+				stats = { fist = 3, reductionPct = 4, physResPct = 6, healAmpPct = 5, maxHp = 140 }
+			}
+		}
+		}
 	},
 	[26185] = { -- Ring of Blue Plasma
 		[15] = {
@@ -5426,27 +6746,64 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { shielding = 2, maxHp = 161, potionAmpPct = 8, potionBarrierPct = 6 }
 		}
 	},
-	[25423] = { -- Ferumbras' Amulet
-		[11] = {
-			power = "Relíquia Pírica",
-			desc = "[Passivo] +2 ML, +2% Mana Leech, +4% Dano Fogo | [Ao atacar] Restaura +41 Mana (Recarga: 2.2s)",
-			stats = { ml = 2, manaLeech = 2, firePct = 4 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i25423_v11_mrf", trigger = "attack", refundMana = 41, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+	[25423] = { -- Ferumbras' Amulet (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[11] = {
+				power = "Relíquia Pírica",
+				desc = "[Passivo] +2 ML, +2% Mana Leech, +4% Dano Fogo | [Ao atacar] Restaura +41 Mana (Recarga: 2.2s)",
+				stats = { ml = 2, manaLeech = 2, firePct = 4 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i25423_v11_mrf", trigger = "attack", refundMana = 41, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[12] = {
+				power = "Relíquia Sombria",
+				desc = "[Passivo] +2 ML, +2% Mana Leech, +5% Res. Death | [Sob Utamo Vita] -7% Dano Recebido",
+				stats = { ml = 2, manaLeech = 2, manaShieldEffPct = 7, deathResPct = 5 }
+			},
+			[19] = {
+				power = "Amuleto de Ferumbras Voltaico",
+				desc = "[Passivo] +2 ML, +5% Dano Energia, +150 Mana Máx. | [Mana >=70%] +6% Dano",
+				stats = { ml = 2, energyPct = 5, maxMana = 150, highManaDmgPct = 6 }
+			},
+			[22] = { power = "Talismã Voltaico de Ferumbras", desc = "[Passivo] +2 Fist, +4% Dano Energia, +4% Dano Crítico", stats = { fist = 2, energyPct = 4, critDamage = 4 } },
+			[23] = { power = "Talismã Vital de Ferumbras", desc = "[Passivo] +2 Fist, +6% Eficácia Cura, -2% Dano Recebido", stats = { fist = 2, healAmpPct = 6, reductionPct = 2 } }
+		},
+		[2] = {
+			[11] = {
+				power = "Relíquia Pírica Primordial",
+				desc = "[Passivo] +3 ML, +2% Mana Leech, +5% Dano Fogo | [Ao atacar] Restaura +75 Mana (Recarga: 2.1s)",
+				stats = { ml = 3, manaLeech = 2, firePct = 5 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i25423_t2_v11_mrf", trigger = "attack", refundMana = 75, icdMs = 2100, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[12] = {
+				power = "Relíquia Sombria Primordial",
+				desc = "[Passivo] +3 ML, +2% Mana Leech, +7% Res. Death | [Sob Utamo Vita] -9% Dano Recebido e restaura +95 Mana (Recarga: 2.4s)",
+				stats = { ml = 3, manaLeech = 2, manaShieldEffPct = 9, deathResPct = 7 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i25423_t2_v12_msa", manaRestore = 95, icdMs = 2400, effect = CONST_ME_MORTAREA }
+				}
+			},
+			[19] = {
+				power = "Amuleto de Ferumbras Voltaico Primordial",
+				desc = "[Passivo] +3 ML, +6% Dano Energia, +200 Max Mana | [Mana >=70%] +8% Dano",
+				stats = { ml = 3, energyPct = 6, maxMana = 200, highManaDmgPct = 8 }
+			},
+			[22] = {
+				power = "Talismã Voltaico de Ferumbras Primordial",
+				desc = "[Passivo] +2 Fist, +5% Dano Energia, +5% Dano Crítico, +2% Chance Crítica",
+				stats = { fist = 2, energyPct = 5, critDamage = 5, critChance = 2 }
+			},
+			[23] = {
+				power = "Talismã Vital de Ferumbras Primordial",
+				desc = "[Passivo] +2 Fist, +7% Eficácia Cura, -3% Dano Recebido, +100 Max HP",
+				stats = { fist = 2, healAmpPct = 7, reductionPct = 3, maxHp = 100 }
 			}
-		},
-		[12] = {
-			power = "Relíquia Sombria",
-			desc = "[Passivo] +2 ML, +2% Mana Leech, +5% Res. Death | [Sob Utamo Vita] -7% Dano Recebido",
-			stats = { ml = 2, manaLeech = 2, manaShieldEffPct = 7, deathResPct = 5 }
-		},
-		[19] = {
-			power = "Amuleto de Ferumbras Voltaico",
-			desc = "[Passivo] +2 ML, +5% Dano Energia, +150 Mana Máx. | [Mana >=70%] +6% Dano",
-			stats = { ml = 2, energyPct = 5, maxMana = 150, highManaDmgPct = 6 }
-		},
-		[22] = { power = "Talismã Voltaico de Ferumbras", desc = "[Passivo] +2 Fist, +4% Dano Energia, +4% Dano Crítico", stats = { fist = 2, energyPct = 4, critDamage = 4 } },
-		[23] = { power = "Talismã Vital de Ferumbras", desc = "[Passivo] +2 Fist, +6% Eficácia Cura, -2% Dano Recebido", stats = { fist = 2, healAmpPct = 6, reductionPct = 2 } },
+		}
+		}
 	},
 	[23554] = { -- Glooth Amulet
 		[13] = {
@@ -5472,30 +6829,106 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { maxHp = 105, reductionPct = 3, lowHpDefPct = 5, deathResPct = 5 }
 		}
 	},
-	[18407] = { -- Prismatic Necklace
-		[15] = {
-			power = "Talismã Prismático",
-			desc = "[Passivo] +2 Distance, +6 Velocidade, +1% Esquiva (Recarga global 1.2s) | [Ao esquivar] Barreira de 3% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
-			stats = { distance = 2, speed = 6, dodgePct = 1 },
-			mechanics = {
-				{ kind = "barrier", id = "i18407_v15_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 3, icdMs = 7000, effect = CONST_ME_MAGIC_BLUE }
+	[18407] = { -- Prismatic Necklace (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[15] = {
+				power = "Talismã Prismático",
+				desc = "[Passivo] +2 Distance, +6 Velocidade, +1% Esquiva (Recarga global 1.2s) | [Ao esquivar] Barreira de 3% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
+				stats = { distance = 2, speed = 6, dodgePct = 1 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_v15_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 3, icdMs = 7000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[16] = {
+				power = "Talismã Sentinela",
+				desc = "[Passivo] +7% Cura/Mana de Poções, -3% Dano Recebido | [HP <=45%] -6% Dano Recebido | [Ao usar poção] Barreira de 4% Max HP fora de PZ (máx. 750, dura 4.5s) (Recarga: 8s)",
+				stats = { potionAmpPct = 7, reductionPct = 3, lowHpDefPct = 6, potionBarrierPct = 4 }
+			},
+			[19] = {
+				power = "Talismã Prismático Voltaico",
+				desc = "[Passivo] +1 ML, +10 Velocidade, -3% Dano Recebido, +8% Res. Energia | [Ao esquivar] Barreira de 5% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
+				stats = { ml = 1, speed = 10, reductionPct = 3, energyResPct = 8 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_v19_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 5, icdMs = 7000, effect = CONST_ME_ENERGYHIT }
+				}
+			},
+			[22] = { power = "Colar Prismático da Centelha", desc = "[Passivo] +3% Dano Energia, +4% Dano Crítico, +2% Res. Energia", stats = { energyPct = 3, critDamage = 4, energyResPct = 2 } },
+			[23] = { power = "Colar Prismático do Santuário", desc = "[Passivo] -3% Dano Recebido, +5% Eficácia Cura, +2% Res. Física", stats = { reductionPct = 3, healAmpPct = 5, physResPct = 2 } }
+		},
+		[2] = {
+			[15] = {
+				power = "Talismã Prismático Primordial",
+				desc = "[Passivo] +2 Distance, +9 Velocidade, +2% Esquiva (Recarga global 1.2s) | [Ao esquivar] Barreira de 4% Max HP (teto 15% HP/750; Recarga: 6.5s)",
+				stats = { distance = 2, speed = 9, dodgePct = 2 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_t2_v15_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 4, icdMs = 6500, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[16] = {
+				power = "Talismã Sentinela Primordial",
+				desc = "[Passivo] +9% Cura/Mana Poções, -4% Dano Recebido | [HP <=45%] -7% Dano Recebido | [Ao usar poção] Barreira 5% Max HP (Recarga: 7.5s)",
+				stats = { potionAmpPct = 9, reductionPct = 4, lowHpDefPct = 7, potionBarrierPct = 5 }
+			},
+			[19] = {
+				power = "Talismã Prismático Voltaico Primordial",
+				desc = "[Passivo] +2 ML, +12 Velocidade, -3% Dano Recebido, +9% Res. Energia | [Ao esquivar] Barreira de 6% Max HP (teto 15% HP/750; Recarga: 6.5s)",
+				stats = { ml = 2, speed = 12, reductionPct = 3, energyResPct = 9 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_t2_v19_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 6, icdMs = 6500, effect = CONST_ME_ENERGYHIT }
+				}
+			},
+			[22] = {
+				power = "Colar Prismático da Centelha Primordial",
+				desc = "[Passivo] +1 Fist, +4% Dano Energia, +5% Dano Crítico, +4% Res. Energia",
+				stats = { fist = 1, energyPct = 4, critDamage = 5, energyResPct = 4 }
+			},
+			[23] = {
+				power = "Colar Prismático do Santuário Primordial",
+				desc = "[Passivo] +1 Fist, -4% Dano Recebido, +6% Eficácia Cura, +4% Res. Física",
+				stats = { fist = 1, reductionPct = 4, healAmpPct = 6, physResPct = 4 }
 			}
 		},
-		[16] = {
-			power = "Talismã Sentinela",
-			desc = "[Passivo] +7% Cura/Mana de Poções, -3% Dano Recebido | [HP <=45%] -6% Dano Recebido | [Ao usar poção] Barreira de 4% Max HP fora de PZ (máx. 750, dura 4.5s) (Recarga: 8s)",
-			stats = { potionAmpPct = 7, reductionPct = 3, lowHpDefPct = 6, potionBarrierPct = 4 }
-		},
-		[19] = {
-			power = "Talismã Prismático Voltaico",
-			desc = "[Passivo] +1 ML, +10 Velocidade, -3% Dano Recebido, +8% Res. Energia | [Ao esquivar] Barreira de 5% Max HP (teto 15% HP/750, dura 4s; Recarga: 7s)",
-			stats = { ml = 1, speed = 10, reductionPct = 3, energyResPct = 8 },
-			mechanics = {
-				{ kind = "barrier", id = "i18407_v19_bar", trigger = "on_dodge", durationMs = 4000, pctMaxHp = 5, icdMs = 7000, effect = CONST_ME_ENERGYHIT }
+		[3] = {
+			[15] = {
+				power = "Talismã Prismático Astral",
+				desc = "[Passivo] +3 Distance, +12 Velocidade, +3% Esquiva (Recarga global 1.2s) | [Ao esquivar] Barreira de 6% Max HP (teto 15% HP/750; Recarga: 6s)",
+				stats = { distance = 3, speed = 12, dodgePct = 3 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_t3_v15_bar", trigger = "on_dodge", durationMs = 4500, pctMaxHp = 6, icdMs = 6000, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[16] = {
+				power = "Talismã Sentinela Astral",
+				desc = "[Passivo] +11% Cura/Mana Poções, -4% Dano Recebido, +140 Max HP | [HP <=45%] -8% Dano | [Ao usar poção] Barreira 7% Max HP (Recarga: 7s)",
+				stats = { potionAmpPct = 11, reductionPct = 4, lowHpDefPct = 8, maxHp = 140, potionBarrierPct = 7 }
+			},
+			[19] = {
+				power = "Talismã Prismático Voltaico Astral",
+				desc = "[Passivo] +3 ML, +14 Velocidade, -4% Dano Recebido, +11% Res. Energia | [Ao esquivar] Barreira de 8% Max HP (teto 15% HP/750; Recarga: 6s)",
+				stats = { ml = 3, speed = 14, reductionPct = 4, energyResPct = 11 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_t3_v19_bar", trigger = "on_dodge", durationMs = 4500, pctMaxHp = 8, icdMs = 6000, effect = CONST_ME_ENERGYAREA }
+				}
+			},
+			[22] = {
+				power = "Colar Prismático da Centelha Astral",
+				desc = "[Passivo] +2 Fist, +5% Dano Energia, +6% Dano Crítico, +6% Res. Energia | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 430; Recarga: 2.6s)",
+				stats = { fist = 2, energyPct = 5, critDamage = 6, energyResPct = 6 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i18407_t3_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 430, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Colar Prismático do Santuário Astral",
+				desc = "[Passivo] +2 Fist, -4% Dano Recebido, +7% Eficácia Cura, +6% Res. Física | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 2, reductionPct = 4, healAmpPct = 7, physResPct = 6 },
+				mechanics = {
+					{ kind = "barrier", id = "i18407_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
-		},
-		[22] = { power = "Colar Prismático da Centelha", desc = "[Passivo] +3% Dano Energia, +4% Dano Crítico, +2% Res. Energia", stats = { energyPct = 3, critDamage = 4, energyResPct = 2 } },
-		[23] = { power = "Colar Prismático do Santuário", desc = "[Passivo] -3% Dano Recebido, +5% Eficácia Cura, +2% Res. Física", stats = { reductionPct = 3, healAmpPct = 5, physResPct = 2 } },
+		}
+		}
 	},
 	[10219] = { -- Sacred Tree Amulet
 		[13] = {
@@ -6127,24 +7560,48 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, icePct = 3, maxMana = 150 }
 		}
 	},
-	[37403] = { -- Eldritch Cuirass
-		[16] = {
-			power = "Couraça Eldritch de Ferro",
-			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +130 HP Máx. | [Ao acertar] +1 carga (máx. 4); na 4ª explode Holy 3x3 (115 + 1.4x Distance no alvo; Recarga: 4.8s)",
-			stats = { shielding = 2, reductionPct = 2, maxHp = 130 },
-			mechanics = {
-				{ kind = "charge", id = "i37403_v16_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4800, climaxType = "area_burst", baseDmg = 115, scaleStat = "distance", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+	[37403] = { -- Eldritch Cuirass (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Couraça Eldritch de Ferro",
+				desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +130 HP Máx. | [Ao acertar] +1 carga (máx. 4); na 4ª explode Holy 3x3 (115 + 1.4x Distance no alvo; Recarga: 4.8s)",
+				stats = { shielding = 2, reductionPct = 2, maxHp = 130 },
+				mechanics = {
+					{ kind = "charge", id = "i37403_v16_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4800, climaxType = "area_burst", baseDmg = 115, scaleStat = "distance", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+				}
+			},
+			[17] = {
+				power = "Couraça Eldritch Sanguinária",
+				desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +200 HP Máx.",
+				stats = { critChance = 1, lifeLeech = 1, maxHp = 200 }
+			},
+			[18] = {
+				power = "Couraça Eldritch Templária",
+				desc = "[Passivo] -3% Dano Recebido, +220 HP Máx., +4% Res. Físico",
+				stats = { reductionPct = 3, maxHp = 220, physResPct = 4 }
 			}
 		},
-		[17] = {
-			power = "Couraça Eldritch Sanguinária",
-			desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +200 HP Máx.",
-			stats = { critChance = 1, lifeLeech = 1, maxHp = 200 }
-		},
-		[18] = {
-			power = "Couraça Eldritch Templária",
-			desc = "[Passivo] -3% Dano Recebido, +220 HP Máx., +4% Res. Físico",
-			stats = { reductionPct = 3, maxHp = 220, physResPct = 4 }
+		[2] = {
+			[16] = {
+				power = "Couraça Eldritch de Ferro Primordial",
+				desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +180 Max HP | [Ao acertar] +1 carga (4ª explode Holy 3x3: 130 + 1.4x Distance; Recarga: 4.6s)",
+				stats = { shielding = 3, reductionPct = 3, maxHp = 180 },
+				mechanics = {
+					{ kind = "charge", id = "i37403_t2_v16_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4600, climaxType = "area_burst", baseDmg = 130, scaleStat = "distance", scaleMult = 1.4, dmgType = COMBAT_HOLYDAMAGE, effect = CONST_ME_HOLYAREA }
+				}
+			},
+			[17] = {
+				power = "Couraça Eldritch Sanguinária Primordial",
+				desc = "[Passivo] +2% Chance Crítica, +1% Life Leech, +240 Max HP",
+				stats = { critChance = 2, lifeLeech = 1, maxHp = 240 }
+			},
+			[18] = {
+				power = "Couraça Eldritch Templária Primordial",
+				desc = "[Passivo] +1 Shielding, -4% Dano Recebido, +260 Max HP, +5% Res. Física",
+				stats = { shielding = 1, reductionPct = 4, maxHp = 260, physResPct = 5 }
+			}
+		}
 		}
 	},
 	[37404] = { -- Eldritch Bow
@@ -6255,36 +7712,76 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { club = 2, shielding = 2, boxDefPct = 3 }
 		}
 	},
-	[36368] = { -- Lion Plate
-		[16] = {
-			power = "Couraça do Leão de Ferro",
-			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +125 HP Máx., +4% Pen. Armadura | [Ao sofrer golpe >=4% Max HP] Barreira de 7% Max HP (teto 15% HP/750, dura 4.5s; Recarga: 8s)",
-			stats = { shielding = 2, reductionPct = 2, maxHp = 125, armorPenPct = 4 },
-			mechanics = {
-				{ kind = "barrier", id = "i36368_v16_bar", trigger = "on_hurt", durationMs = 4500, minHitPct = 4, pctMaxHp = 7, icdMs = 8000, effect = CONST_ME_HOLYDAMAGE }
+	[36368] = { -- Lion Plate (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Couraça do Leão de Ferro",
+				desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +125 HP Máx., +4% Pen. Armadura | [Ao sofrer golpe >=4% Max HP] Barreira de 7% Max HP (teto 15% HP/750, dura 4.5s; Recarga: 8s)",
+				stats = { shielding = 2, reductionPct = 2, maxHp = 125, armorPenPct = 4 },
+				mechanics = {
+					{ kind = "barrier", id = "i36368_v16_bar", trigger = "on_hurt", durationMs = 4500, minHitPct = 4, pctMaxHp = 7, icdMs = 8000, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[17] = {
+				power = "Couraça do Leão Sanguinária",
+				desc = "[Passivo] +1% Life Leech, +190 HP Máx.",
+				stats = { lifeLeech = 1, maxHp = 190 }
+			},
+			[18] = {
+				power = "Couraça do Leão Templária",
+				desc = "[Passivo] -3% Dano Recebido, +210 HP Máx.",
+				stats = { reductionPct = 3, maxHp = 210 }
 			}
 		},
-		[17] = {
-			power = "Couraça do Leão Sanguinária",
-			desc = "[Passivo] +1% Life Leech, +190 HP Máx.",
-			stats = { lifeLeech = 1, maxHp = 190 }
-		},
-		[18] = {
-			power = "Couraça do Leão Templária",
-			desc = "[Passivo] -3% Dano Recebido, +210 HP Máx.",
-			stats = { reductionPct = 3, maxHp = 210 }
+		[2] = {
+			[16] = {
+				power = "Couraça do Leão de Ferro Primordial",
+				desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +175 Max HP, +5% Pen. Armadura | [Ao sofrer golpe >=4% HP] Barreira de 8% Max HP (Recarga: 7.5s)",
+				stats = { shielding = 3, reductionPct = 3, maxHp = 175, armorPenPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i36368_t2_v16_bar", trigger = "on_hurt", durationMs = 4500, minHitPct = 4, pctMaxHp = 8, icdMs = 7500, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[17] = {
+				power = "Couraça do Leão Sanguinária Primordial",
+				desc = "[Passivo] +1 Melee, +2% Life Leech, +235 Max HP",
+				stats = { melee = 1, lifeLeech = 2, maxHp = 235 }
+			},
+			[18] = {
+				power = "Couraça do Leão Templária Primordial",
+				desc = "[Passivo] +1 Shielding, -4% Dano Recebido, +255 Max HP",
+				stats = { shielding = 1, reductionPct = 4, maxHp = 255 }
+			}
+		}
 		}
 	},
-	[36365] = { -- Lion Shield
-		[16] = {
-			power = "Escudo do Leão de Ferro",
-			desc = "[Passivo] +3 Shielding, +4% Defesa Extra",
-			stats = { shielding = 3, boxDefPct = 4 }
+	[36365] = { -- Lion Shield (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[16] = {
+				power = "Escudo do Leão de Ferro",
+				desc = "[Passivo] +3 Shielding, +4% Defesa Extra",
+				stats = { shielding = 3, boxDefPct = 4 }
+			},
+			[18] = {
+				power = "Escudo do Leão Templário",
+				desc = "[Passivo] +2 Shielding, -3% Dano Recebido",
+				stats = { shielding = 2, reductionPct = 3 }
+			}
 		},
-		[18] = {
-			power = "Escudo do Leão Templário",
-			desc = "[Passivo] +2 Shielding, -3% Dano Recebido",
-			stats = { shielding = 2, reductionPct = 3 }
+		[2] = {
+			[16] = {
+				power = "Escudo do Leão de Ferro Primordial",
+				desc = "[Passivo] +4 Shielding, +5% Defesa Extra, -2% Dano Recebido",
+				stats = { shielding = 4, boxDefPct = 5, reductionPct = 2 }
+			},
+			[18] = {
+				power = "Escudo do Leão Templário Primordial",
+				desc = "[Passivo] +3 Shielding, -4% Dano Recebido, +140 Max HP",
+				stats = { shielding = 3, reductionPct = 4, maxHp = 140 }
+			}
+		}
 		}
 	},
 	[36361] = { -- Lion Longbow
@@ -6486,59 +7983,114 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	-- ============================================================================
-	-- TIER 2: DESPERTAR PRIMORDIAL (EQUIPAMENTOS LEVEL 300+ | QUEST LV 800+)
+	-- TIER 2 (LV 300-400 | QUEST LV 550+) & TIER 3 (LV 401+ | QUEST LV 700+)
 	-- ============================================================================
 
 	-- === TIER 2: LEVEL 300 (FALCON, ELDRITCH & NAGA) ===
-	[32414] = { -- Falcon Circlet
-		tier = 2,
-		[11] = {
-			power = "Diadema do Falcão Rubro",
-			desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
-			stats = { ml = 1, firePct = 4, manaRegen = 20 }
+	[32414] = { -- Falcon Circlet (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[11] = {
+				power = "Diadema do Falcão Rubro",
+				desc = "[Passivo] +1 ML, +4% Dano Fogo, +20 Mana/s",
+				stats = { ml = 1, firePct = 4, manaRegen = 20 }
+			},
+			[12] = {
+				power = "Diadema do Falcão Sombrio",
+				desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
+				stats = { ml = 1, deathPct = 4, maxMana = 150 }
+			},
+			[13] = {
+				power = "Diadema do Falcão Verdejante",
+				desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
+				stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
+			},
+			[14] = {
+				power = "Diadema do Falcão Glacial",
+				desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
+				stats = { ml = 1, icePct = 4, manaRegen = 20 }
+			},
+			[19] = {
+				power = "Diadema Falcon Voltaica",
+				desc = "[Passivo] +2 ML, +4% Dano Energia, +100 HP Máx. | [Distância >=4] +6% Dano",
+				stats = { ml = 2, energyPct = 4, maxHp = 100, sniperPct = 6 }
+			}
 		},
-		[12] = {
-			power = "Diadema do Falcão Sombrio",
-			desc = "[Passivo] +1 ML, +4% Dano Death, +150 Mana Máx.",
-			stats = { ml = 1, deathPct = 4, maxMana = 150 }
-		},
-		[13] = {
-			power = "Diadema do Falcão Verdejante",
-			desc = "[Passivo] +1 ML, +4% Dano Terra, +4% Cura Recebida/Lançada",
-			stats = { ml = 1, earthPct = 4, healAmpPct = 4 }
-		},
-		[14] = {
-			power = "Diadema do Falcão Glacial",
-			desc = "[Passivo] +1 ML, +4% Dano Gelo, +20 Mana/s",
-			stats = { ml = 1, icePct = 4, manaRegen = 20 }
-		},
-		[19] = {
-			power = "Diadema Falcon Voltaica",
-			desc = "[Passivo] +2 ML, +4% Dano Energia, +100 HP Máx. | [Distância >=4] +6% Dano",
-			stats = { ml = 2, energyPct = 4, maxHp = 100, sniperPct = 6 }
+		[3] = {
+			[11] = {
+				power = "Diadema do Falcão Rubro Astral",
+				desc = "[Passivo] +2 ML, +5% Dano Fogo, +28 Mana/s, +3% Dano Crítico",
+				stats = { ml = 2, firePct = 5, manaRegen = 28, critDamage = 3 }
+			},
+			[12] = {
+				power = "Diadema do Falcão Sombrio Astral",
+				desc = "[Passivo] +2 ML, +5% Dano Death, +210 Max Mana, -5% Dano em Utamo Vita",
+				stats = { ml = 2, deathPct = 5, maxMana = 210, manaShieldEffPct = 5 }
+			},
+			[13] = {
+				power = "Diadema do Falcão Verdejante Astral",
+				desc = "[Passivo] +2 ML, +5% Dano Terra, +6% Cura Recebida/Lançada, +120 Max HP",
+				stats = { ml = 2, earthPct = 5, healAmpPct = 6, maxHp = 120 }
+			},
+			[14] = {
+				power = "Diadema do Falcão Glacial Astral",
+				desc = "[Passivo] +2 ML, +5% Dano Gelo, +28 Mana/s, +4% Dano Crítico",
+				stats = { ml = 2, icePct = 5, manaRegen = 28, critDamage = 4 }
+			},
+			[19] = {
+				power = "Diadema Falcon Voltaica Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Energia, +150 Max HP | [Distância >=4] +8% Dano",
+				stats = { ml = 3, energyPct = 5, maxHp = 150, sniperPct = 8 }
+			}
+		}
 		}
 	},
-	[32415] = { -- Falcon Coif
-		tier = 2,
-		[15] = {
-			power = "Capuz do Falcão Caçador",
-			desc = "[Passivo] +2 Distance, +2% Esquiva, +6 Velocidade",
-			stats = { distance = 2, dodgePct = 2, speed = 6 }
+	[32415] = { -- Falcon Coif (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[15] = {
+				power = "Capuz do Falcão Caçador",
+				desc = "[Passivo] +2 Distance, +2% Esquiva, +6 Velocidade",
+				stats = { distance = 2, dodgePct = 2, speed = 6 }
+			},
+			[16] = {
+				power = "Capuz do Falcão Vigilante",
+				desc = "[Passivo] +1 Distance, +2 Shielding, -2% Dano Recebido",
+				stats = { distance = 1, shielding = 2, reductionPct = 2 }
+			},
+			[17] = {
+				power = "Elmo do Falcão Carmesim",
+				desc = "[Passivo] +2 Melee, +1% Chance Crítica, +120 HP Máx.",
+				stats = { melee = 2, critChance = 1, maxHp = 120 }
+			},
+			[18] = {
+				power = "Elmo do Falcão Templário",
+				desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +140 HP Máx.",
+				stats = { shielding = 2, reductionPct = 2, maxHp = 140 }
+			}
 		},
-		[16] = {
-			power = "Capuz do Falcão Vigilante",
-			desc = "[Passivo] +1 Distance, +2 Shielding, -2% Dano Recebido",
-			stats = { distance = 1, shielding = 2, reductionPct = 2 }
-		},
-		[17] = {
-			power = "Elmo do Falcão Carmesim",
-			desc = "[Passivo] +2 Melee, +1% Chance Crítica, +120 HP Máx.",
-			stats = { melee = 2, critChance = 1, maxHp = 120 }
-		},
-		[18] = {
-			power = "Elmo do Falcão Templário",
-			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +140 HP Máx.",
-			stats = { shielding = 2, reductionPct = 2, maxHp = 140 }
+		[3] = {
+			[15] = {
+				power = "Capuz do Falcão Caçador Astral",
+				desc = "[Passivo] +3 Distance, +3% Esquiva, +8 Velocidade, +3% Dano Holy",
+				stats = { distance = 3, dodgePct = 3, speed = 8, holyPct = 3 }
+			},
+			[16] = {
+				power = "Capuz do Falcão Vigilante Astral",
+				desc = "[Passivo] +2 Distance, +3 Shielding, -3% Dano Recebido, +140 Max HP",
+				stats = { distance = 2, shielding = 3, reductionPct = 3, maxHp = 140 }
+			},
+			[17] = {
+				power = "Elmo do Falcão Carmesim Astral",
+				desc = "[Passivo] +3 Melee, +2% Chance Crítica, +3% Dano Crítico, +160 Max HP",
+				stats = { melee = 3, critChance = 2, critDamage = 3, maxHp = 160 }
+			},
+			[18] = {
+				power = "Elmo do Falcão Templário Astral",
+				desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +190 Max HP, +4% Res. Fogo",
+				stats = { shielding = 3, reductionPct = 3, maxHp = 190, fireResPct = 4 }
+			}
+		}
 		}
 	},
 	[32416] = { -- Falcon Rod
@@ -6603,40 +8155,80 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[32419] = { -- Falcon Plate
-		tier = 2,
-		[17] = {
-			power = "Couraça do Falcão Sanguinário",
-			desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +220 HP Máx.",
-			stats = { critChance = 1, lifeLeech = 1, maxHp = 220 }
+	[32419] = { -- Falcon Plate (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[17] = {
+				power = "Couraça do Falcão Sanguinário",
+				desc = "[Passivo] +1% Chance Crítica, +1% Life Leech, +220 HP Máx.",
+				stats = { critChance = 1, lifeLeech = 1, maxHp = 220 }
+			},
+			[18] = {
+				power = "Couraça do Falcão Templário",
+				desc = "[Passivo] -3% Dano Recebido, +260 HP Máx., +5% Res. Física",
+				stats = { reductionPct = 3, maxHp = 260, physResPct = 5 }
+			}
 		},
-		[18] = {
-			power = "Couraça do Falcão Templário",
-			desc = "[Passivo] -3% Dano Recebido, +260 HP Máx., +5% Res. Física",
-			stats = { reductionPct = 3, maxHp = 260, physResPct = 5 }
+		[3] = {
+			[17] = {
+				power = "Couraça do Falcão Sanguinário Astral",
+				desc = "[Passivo] +1 Melee, +2% Chance Crítica, +2% Life Leech, +260 Max HP",
+				stats = { melee = 1, critChance = 2, lifeLeech = 2, maxHp = 260 }
+			},
+			[18] = {
+				power = "Couraça do Falcão Templário Astral",
+				desc = "[Passivo] +1 Shielding, -4% Dano Recebido, +310 Max HP, +6% Res. Física",
+				stats = { shielding = 1, reductionPct = 4, maxHp = 310, physResPct = 6 }
+			}
+		}
 		}
 	},
-	[32420] = { -- Falcon Greaves
-		tier = 2,
-		[15] = {
-			power = "Grevas do Falcão Veloz",
-			desc = "[Passivo] +10 Velocidade, +2% Esquiva",
-			stats = { speed = 10, dodgePct = 2 }
+	[32420] = { -- Falcon Greaves (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[15] = {
+				power = "Grevas do Falcão Veloz",
+				desc = "[Passivo] +10 Velocidade, +2% Esquiva",
+				stats = { speed = 10, dodgePct = 2 }
+			},
+			[16] = {
+				power = "Grevas do Falcão Blindado",
+				desc = "[Passivo] +6 Velocidade, +2 Shielding, -2% Dano Recebido",
+				stats = { speed = 6, shielding = 2, reductionPct = 2 }
+			},
+			[17] = {
+				power = "Grevas do Falcão Feroz",
+				desc = "[Passivo] +8 Velocidade, +2% Chance Crítica",
+				stats = { speed = 8, critChance = 2 }
+			},
+			[18] = {
+				power = "Grevas do Falcão Guardião",
+				desc = "[Passivo] +6 Velocidade, +1 Shielding, -2% Dano Recebido",
+				stats = { speed = 6, shielding = 1, reductionPct = 2 }
+			}
 		},
-		[16] = {
-			power = "Grevas do Falcão Blindado",
-			desc = "[Passivo] +6 Velocidade, +2 Shielding, -2% Dano Recebido",
-			stats = { speed = 6, shielding = 2, reductionPct = 2 }
-		},
-		[17] = {
-			power = "Grevas do Falcão Feroz",
-			desc = "[Passivo] +8 Velocidade, +2% Chance Crítica",
-			stats = { speed = 8, critChance = 2 }
-		},
-		[18] = {
-			power = "Grevas do Falcão Guardião",
-			desc = "[Passivo] +6 Velocidade, +1 Shielding, -2% Dano Recebido",
-			stats = { speed = 6, shielding = 1, reductionPct = 2 }
+		[3] = {
+			[15] = {
+				power = "Grevas do Falcão Veloz Astral",
+				desc = "[Passivo] +1 Distance, +12 Velocidade, +3% Esquiva, +3% Dano Holy",
+				stats = { distance = 1, speed = 12, dodgePct = 3, holyPct = 3 }
+			},
+			[16] = {
+				power = "Grevas do Falcão Blindado Astral",
+				desc = "[Passivo] +8 Velocidade, +3 Shielding, -3% Dano Recebido, +120 Max HP",
+				stats = { speed = 8, shielding = 3, reductionPct = 3, maxHp = 120 }
+			},
+			[17] = {
+				power = "Grevas do Falcão Feroz Astral",
+				desc = "[Passivo] +1 Melee, +10 Velocidade, +3% Chance Crítica, +3% Dano Crítico",
+				stats = { melee = 1, speed = 10, critChance = 3, critDamage = 3 }
+			},
+			[18] = {
+				power = "Grevas do Falcão Guardião Astral",
+				desc = "[Passivo] +8 Velocidade, +2 Shielding, -3% Dano Recebido, +160 Max HP",
+				stats = { speed = 8, shielding = 2, reductionPct = 3, maxHp = 160 }
+			}
+		}
 		}
 	},
 	[32421] = { -- Falcon Shield
@@ -7098,51 +8690,104 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, icePct = 4, speed = 15, dodgePct = 2 }
 		}
 	},
-	[37043] = { -- Soulshell
-		tier = 2,
-		[15] = {
-			power = "Armadura Casca-de-Alma",
-			desc = "[Passivo] +2 Distance, +3% Esquiva, +180 HP Máx.",
-			stats = { distance = 2, dodgePct = 3, maxHp = 180 }
-		},
-		[16] = {
-			power = "Couraça Casca-de-Ferro",
-			desc = "[Passivo] +2 Shielding, -3% Dano Recebido, +220 HP Máx., +4% Defesa Melee",
-			stats = { shielding = 2, reductionPct = 3, maxHp = 220, boxDefPct = 4 }
-		}
-	},
-	[37044] = { -- Soulmantle
-		tier = 2,
-		[11] = {
-			power = "Manto Solar das Almas",
-			desc = "[Passivo] +2 ML, +4% Dano Fogo, +140 HP Máx.",
-			stats = { ml = 2, firePct = 4, maxHp = 140 }
-		},
-		[12] = {
-			power = "Manto da Entropia",
-			desc = "[Passivo] +2 ML, +4% Dano Death, +180 Mana Máx., -5% Dano Recebido sob Utamo Vita",
-			stats = { ml = 2, deathPct = 4, maxMana = 180, manaShieldEffPct = 5 }
-		},
-		[19] = {
-			power = "Manto da Tempestade Etérea",
-			desc = "[Passivo] +2 ML, +4% Dano Energia, +25 Mana/s, +120 HP Máx.",
-			stats = { ml = 2, energyPct = 4, manaRegen = 25, maxHp = 120 }
-		}
-	},
-	[37045] = { -- Soulshroud
-		tier = 2,
-		[13] = {
-			power = "Mortalha da Árvore-Mundo",
-			desc = "[Passivo] +2 ML, +5% Cura Recebida/Lançada, +160 HP Máx. | [Ao curar] Restaura +55 Mana fora de PZ (Recarga: 2.8s)",
-			stats = { ml = 2, healAmpPct = 5, maxHp = 160 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i37045_v13_mp", trigger = "heal", refundMana = 55, icdMs = 2800 }
+	[37043] = { -- Soulshell (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[15] = {
+				power = "Armadura Casca-de-Alma",
+				desc = "[Passivo] +2 Distance, +3% Esquiva, +180 HP Máx.",
+				stats = { distance = 2, dodgePct = 3, maxHp = 180 }
+			},
+			[16] = {
+				power = "Couraça Casca-de-Ferro",
+				desc = "[Passivo] +2 Shielding, -3% Dano Recebido, +220 HP Máx., +4% Defesa Melee",
+				stats = { shielding = 2, reductionPct = 3, maxHp = 220, boxDefPct = 4 }
 			}
 		},
-		[14] = {
-			power = "Mortalha do Frio Eterno",
-			desc = "[Passivo] +2 ML, +4% Dano Gelo, +140 HP Máx., +5% Res. Gelo",
-			stats = { ml = 2, icePct = 4, maxHp = 140, iceResPct = 5 }
+		[3] = {
+			[15] = {
+				power = "Armadura Casca-de-Alma Astral",
+				desc = "[Passivo] +3 Distance, +4% Esquiva, +220 Max HP, +3% Dano Holy",
+				stats = { distance = 3, dodgePct = 4, maxHp = 220, holyPct = 3 }
+			},
+			[16] = {
+				power = "Couraça Casca-de-Ferro Astral",
+				desc = "[Passivo] +3 Shielding, -4% Dano Recebido, +270 Max HP, +5% Defesa Melee",
+				stats = { shielding = 3, reductionPct = 4, maxHp = 270, boxDefPct = 5 }
+			}
+		}
+		}
+	},
+	[37044] = { -- Soulmantle (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[11] = {
+				power = "Manto Solar das Almas",
+				desc = "[Passivo] +2 ML, +4% Dano Fogo, +140 HP Máx.",
+				stats = { ml = 2, firePct = 4, maxHp = 140 }
+			},
+			[12] = {
+				power = "Manto da Entropia",
+				desc = "[Passivo] +2 ML, +4% Dano Death, +180 Mana Máx., -5% Dano Recebido sob Utamo Vita",
+				stats = { ml = 2, deathPct = 4, maxMana = 180, manaShieldEffPct = 5 }
+			},
+			[19] = {
+				power = "Manto da Tempestade Etérea",
+				desc = "[Passivo] +2 ML, +4% Dano Energia, +25 Mana/s, +120 HP Máx.",
+				stats = { ml = 2, energyPct = 4, manaRegen = 25, maxHp = 120 }
+			}
+		},
+		[3] = {
+			[11] = {
+				power = "Manto Solar das Almas Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Fogo, +190 Max HP, +2% Chance Crítica",
+				stats = { ml = 3, firePct = 5, maxHp = 190, critChance = 2 }
+			},
+			[12] = {
+				power = "Manto da Entropia Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Death, +220 Max Mana, -7% Dano Recebido sob Utamo Vita",
+				stats = { ml = 3, deathPct = 5, maxMana = 220, manaShieldEffPct = 7 }
+			},
+			[19] = {
+				power = "Manto da Tempestade Etérea Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Energia, +32 Mana/s, +170 Max HP",
+				stats = { ml = 3, energyPct = 5, manaRegen = 32, maxHp = 170 }
+			}
+		}
+		}
+	},
+	[37045] = { -- Soulshroud (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[13] = {
+				power = "Mortalha da Árvore-Mundo",
+				desc = "[Passivo] +2 ML, +5% Cura Recebida/Lançada, +160 HP Máx. | [Ao curar] Restaura +55 Mana fora de PZ (Recarga: 2.8s)",
+				stats = { ml = 2, healAmpPct = 5, maxHp = 160 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i37045_v13_mp", trigger = "heal", refundMana = 55, icdMs = 2800 }
+				}
+			},
+			[14] = {
+				power = "Mortalha do Frio Eterno",
+				desc = "[Passivo] +2 ML, +4% Dano Gelo, +140 HP Máx., +5% Res. Gelo",
+				stats = { ml = 2, icePct = 4, maxHp = 140, iceResPct = 5 }
+			}
+		},
+		[3] = {
+			[13] = {
+				power = "Mortalha da Árvore-Mundo Astral",
+				desc = "[Passivo] +3 ML, +7% Cura Recebida/Lançada, +200 Max HP | [Ao curar] Restaura +85 Mana fora de PZ (Recarga: 2.6s)",
+				stats = { ml = 3, healAmpPct = 7, maxHp = 200 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i37045_t3_v13_mp", trigger = "heal", refundMana = 85, icdMs = 2600 }
+				}
+			},
+			[14] = {
+				power = "Mortalha do Frio Eterno Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Gelo, +190 Max HP, +7% Res. Gelo",
+				stats = { ml = 3, icePct = 5, maxHp = 190, iceResPct = 7 }
+			}
+		}
 		}
 	},
 	[37046] = { -- Pair of Soulwalkers
@@ -7184,17 +8829,32 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { shielding = 3, reductionPct = 3, reflectPct = 3, maxHp = 200 }
 		}
 	},
-	[38601] = { -- Spiritthorn Armor
-		tier = 2,
-		[17] = {
-			power = "Couraça de Espinhos Carmesim",
-			desc = "[Passivo] +1% Chance Crítica, +4% Dano Crítico, +200 HP Máx., +2% Reflexão",
-			stats = { critChance = 1, critDamage = 4, maxHp = 200, reflectPct = 2 }
+	[38601] = { -- Spiritthorn Armor (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[17] = {
+				power = "Couraça de Espinhos Carmesim",
+				desc = "[Passivo] +1% Chance Crítica, +4% Dano Crítico, +200 HP Máx., +2% Reflexão",
+				stats = { critChance = 1, critDamage = 4, maxHp = 200, reflectPct = 2 }
+			},
+			[18] = {
+				power = "Couraça de Espinhos Templária",
+				desc = "[Passivo] -3% Dano Recebido, +3% Reflexão, +240 HP Máx.",
+				stats = { reductionPct = 3, reflectPct = 3, maxHp = 240 }
+			}
 		},
-		[18] = {
-			power = "Couraça de Espinhos Templária",
-			desc = "[Passivo] -3% Dano Recebido, +3% Reflexão, +240 HP Máx.",
-			stats = { reductionPct = 3, reflectPct = 3, maxHp = 240 }
+		[3] = {
+			[17] = {
+				power = "Couraça de Espinhos Carmesim Astral",
+				desc = "[Passivo] +1 Melee, +2% Chance Crítica, +5% Dano Crítico, +240 Max HP, +3% Reflexão",
+				stats = { melee = 1, critChance = 2, critDamage = 5, maxHp = 240, reflectPct = 3 }
+			},
+			[18] = {
+				power = "Couraça de Espinhos Templária Astral",
+				desc = "[Passivo] +1 Shielding, -4% Dano Recebido, +4% Reflexão, +280 Max HP",
+				stats = { shielding = 1, reductionPct = 4, reflectPct = 4, maxHp = 280 }
+			}
+		}
 		}
 	},
 	[38602] = { -- Spiritthorn Helmet
@@ -7223,36 +8883,72 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { shielding = 2, reflectPct = 2, physResPct = 5 }
 		}
 	},
-	[38603] = { -- Alicorn Headguard
-		tier = 2,
-		[15] = {
-			power = "Elmo do Alicórnio Solar",
-			desc = "[Passivo] +2 Distance, +4% Dano Holy, +120 HP Máx.",
-			stats = { distance = 2, holyPct = 4, maxHp = 120 }
+	[38603] = { -- Alicorn Headguard (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[15] = {
+				power = "Elmo do Alicórnio Solar",
+				desc = "[Passivo] +2 Distance, +4% Dano Holy, +120 HP Máx.",
+				stats = { distance = 2, holyPct = 4, maxHp = 120 }
+			},
+			[16] = {
+				power = "Elmo do Alicórnio Blindado",
+				desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +160 HP Máx.",
+				stats = { shielding = 2, reductionPct = 2, maxHp = 160 }
+			}
 		},
-		[16] = {
-			power = "Elmo do Alicórnio Blindado",
-			desc = "[Passivo] +2 Shielding, -2% Dano Recebido, +160 HP Máx.",
-			stats = { shielding = 2, reductionPct = 2, maxHp = 160 }
+		[3] = {
+			[15] = {
+				power = "Elmo do Alicórnio Solar Astral",
+				desc = "[Passivo] +3 Distance, +5% Dano Holy, +3% Dano Crítico, +160 Max HP",
+				stats = { distance = 3, holyPct = 5, critDamage = 3, maxHp = 160 }
+			},
+			[16] = {
+				power = "Elmo do Alicórnio Blindado Astral",
+				desc = "[Passivo] +3 Shielding, -3% Dano Recebido, +210 Max HP, +4% Res. Física",
+				stats = { shielding = 3, reductionPct = 3, maxHp = 210, physResPct = 4 }
+			}
+		}
 		}
 	},
-	[38604] = { -- Alicorn Quiver
-		tier = 2,
-		[15] = {
-			power = "Aljava do Alicórnio Seráfico",
-			desc = "[Passivo] +2 Distance, +3% Proc Sagrado | [Ao acertar: 16% chance] +65 Mana fora de PZ (Recarga: 2.6s)",
-			stats = { distance = 2, holyProcPct = 3 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i38604_v15_mp", trigger = "attack", maxManaBelowPct = 90, refundMana = 65, chance = 16, icdMs = 2600, effect = CONST_ME_HOLYDAMAGE }
+	[38604] = { -- Alicorn Quiver (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[15] = {
+				power = "Aljava do Alicórnio Seráfico",
+				desc = "[Passivo] +2 Distance, +3% Proc Sagrado | [Ao acertar: 16% chance] +65 Mana fora de PZ (Recarga: 2.6s)",
+				stats = { distance = 2, holyProcPct = 3 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i38604_v15_mp", trigger = "attack", maxManaBelowPct = 90, refundMana = 65, chance = 16, icdMs = 2600, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[16] = {
+				power = "Aljava do Alicórnio de Cerco",
+				desc = "[Passivo] +2 Distance, +2 Shielding, +4% Pen. Armadura | [Ao atacar: 16% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
+				stats = { distance = 2, shielding = 2, armorPenPct = 4 },
+				mechanics = {
+					{ kind = "barrier", id = "i38604_v16_bar", trigger = "on_attack", chance = 16, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
 		},
-		[16] = {
-			power = "Aljava do Alicórnio de Cerco",
-			desc = "[Passivo] +2 Distance, +2 Shielding, +4% Pen. Armadura | [Ao atacar: 16% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
-			stats = { distance = 2, shielding = 2, armorPenPct = 4 },
-			mechanics = {
-				{ kind = "barrier", id = "i38604_v16_bar", trigger = "on_attack", chance = 16, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+		[3] = {
+			[15] = {
+				power = "Aljava do Alicórnio Seráfico Astral",
+				desc = "[Passivo] +3 Distance, +4% Proc Sagrado, +2% Dano Crítico | [Ao acertar: 18% chance] +95 Mana fora de PZ (Recarga: 2.5s)",
+				stats = { distance = 3, holyProcPct = 4, critDamage = 2 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i38604_t3_v15_mp", trigger = "attack", maxManaBelowPct = 90, refundMana = 95, chance = 18, icdMs = 2500, effect = CONST_ME_HOLYDAMAGE }
+				}
+			},
+			[16] = {
+				power = "Aljava do Alicórnio de Cerco Astral",
+				desc = "[Passivo] +3 Distance, +3 Shielding, +5% Pen. Armadura | [Ao atacar: 18% chance] Barreira de 340 HP por 4s (Recarga: 4.8s)",
+				stats = { distance = 3, shielding = 3, armorPenPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i38604_t3_v16_bar", trigger = "on_attack", chance = 18, flatAmount = 340, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
+		}
 		}
 	},
 	[38617] = { -- Charged Alicorn Ring
@@ -7268,49 +8964,98 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { shielding = 2, boxDefPct = 4, maxHp = 120 }
 		}
 	},
-	[38605] = { -- Arcanomancer Regalia
-		tier = 2,
-		[11] = {
-			power = "Coroa do Arcanomante Solar",
-			desc = "[Passivo] +2 ML, +4% Dano Fogo, +3% Dano Crítico",
-			stats = { ml = 2, firePct = 4, critDamage = 3 }
+	[38605] = { -- Arcanomancer Regalia (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[11] = {
+				power = "Coroa do Arcanomante Solar",
+				desc = "[Passivo] +2 ML, +4% Dano Fogo, +3% Dano Crítico",
+				stats = { ml = 2, firePct = 4, critDamage = 3 }
+			},
+			[12] = {
+				power = "Coroa do Arcanomante Sombrio",
+				desc = "[Passivo] +2 ML, +4% Dano Death, -5% Dano Recebido sob Utamo Vita",
+				stats = { ml = 2, deathPct = 4, manaShieldEffPct = 5 }
+			},
+			[19] = {
+				power = "Coroa do Arcanomante Voltaico",
+				desc = "[Passivo] +2 ML, +4% Dano Energia, +4% Dano Mana >=70%",
+				stats = { ml = 2, energyPct = 4, highManaDmgPct = 4 }
+			}
 		},
-		[12] = {
-			power = "Coroa do Arcanomante Sombrio",
-			desc = "[Passivo] +2 ML, +4% Dano Death, -5% Dano Recebido sob Utamo Vita",
-			stats = { ml = 2, deathPct = 4, manaShieldEffPct = 5 }
-		},
-		[19] = {
-			power = "Coroa do Arcanomante Voltaico",
-			desc = "[Passivo] +2 ML, +4% Dano Energia, +4% Dano Mana >=70%",
-			stats = { ml = 2, energyPct = 4, highManaDmgPct = 4 }
+		[3] = {
+			[11] = {
+				power = "Coroa do Arcanomante Solar Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Fogo, +4% Dano Crítico, +2% Chance Crítica",
+				stats = { ml = 3, firePct = 5, critDamage = 4, critChance = 2 }
+			},
+			[12] = {
+				power = "Coroa do Arcanomante Sombrio Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Death, -7% Dano Recebido sob Utamo Vita",
+				stats = { ml = 3, deathPct = 5, manaShieldEffPct = 7 }
+			},
+			[19] = {
+				power = "Coroa do Arcanomante Voltaico Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Energia, +6% Dano Mana >=70%, +2% Chance Crítica",
+				stats = { ml = 3, energyPct = 5, highManaDmgPct = 6, critChance = 2 }
+			}
+		}
 		}
 	},
-	[38606] = { -- Arcanomancer Folio
-		tier = 2,
-		[11] = {
-			power = "Fólio do Arcanomante Rubro",
-			desc = "[Passivo] +2 ML, +5% Dano vs DoT | [Ao acertar: 18% chance] Pulso Fire em até 2 monstros adjacentes (30% do golpe, máx. 390; Recarga: 2.6s)",
-			stats = { ml = 2, dotAmpPct = 5 },
-			mechanics = {
-				{ kind = "cleave_splash", id = "i38606_v11_clv", chance = 18, pct = 0.30, maxDmg = 390, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+	[38606] = { -- Arcanomancer Folio (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[11] = {
+				power = "Fólio do Arcanomante Rubro",
+				desc = "[Passivo] +2 ML, +5% Dano vs DoT | [Ao acertar: 18% chance] Pulso Fire em até 2 monstros adjacentes (30% do golpe, máx. 390; Recarga: 2.6s)",
+				stats = { ml = 2, dotAmpPct = 5 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i38606_v11_clv", chance = 18, pct = 0.30, maxDmg = 390, maxTargets = 2, radius = 2, icdMs = 2600, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Fólio do Arcanomante Abissal",
+				desc = "[Passivo] +2 ML, +3% Sifão de Mana, +160 Mana Máx. | [Ao sofrer dano sob Utamo Vita] Absorve 8% via Mana (Recarga: 2.2s)",
+				stats = { ml = 2, siphonManaPct = 3, maxMana = 160 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i38606_v12_ms", absorbPct = 8, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Fólio do Arcanomante Tempestuoso",
+				desc = "[Passivo] +2 ML, +30 Mana/s, +4% Dano Energia | [Ao atacar com Mana <=85%] Restaura +85 Mana fora de PZ (Recarga: 2.5s)",
+				stats = { ml = 2, manaRegen = 30, energyPct = 4 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i38606_v19_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 85, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
+				}
 			}
 		},
-		[12] = {
-			power = "Fólio do Arcanomante Abissal",
-			desc = "[Passivo] +2 ML, +3% Sifão de Mana, +160 Mana Máx. | [Ao sofrer dano sob Utamo Vita] Absorve 8% via Mana (Recarga: 2.2s)",
-			stats = { ml = 2, siphonManaPct = 3, maxMana = 160 },
-			mechanics = {
-				{ kind = "mana_shield_absorb", id = "i38606_v12_ms", absorbPct = 8, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+		[3] = {
+			[11] = {
+				power = "Fólio do Arcanomante Rubro Astral",
+				desc = "[Passivo] +3 ML, +7% Dano vs DoT | [Ao acertar: 20% chance] Pulso Fire em até 2 monstros adjacentes (36% do golpe, máx. 450; Recarga: 2.5s)",
+				stats = { ml = 3, dotAmpPct = 7 },
+				mechanics = {
+					{ kind = "cleave_splash", id = "i38606_t3_v11_clv", chance = 20, pctOfHit = 0.36, maxDmg = 450, maxTargets = 2, radius = 2, icdMs = 2500, dmgType = COMBAT_FIREDAMAGE, effect = CONST_ME_FIREAREA }
+				}
+			},
+			[12] = {
+				power = "Fólio do Arcanomante Abissal Astral",
+				desc = "[Passivo] +3 ML, +4% Sifão de Mana, +200 Max Mana | [Sob Utamo Vita] Restaura +125 Mana + Barreira 7% HP ao sofrer golpe (Recarga: 2.2s)",
+				stats = { ml = 3, siphonManaPct = 4, maxMana = 200 },
+				mechanics = {
+					{ kind = "mana_shield_absorb", id = "i38606_t3_v12_ms", manaRestore = 125, convertBarrierPct = 7, icdMs = 2200, effect = CONST_ME_MAGIC_BLUE }
+				}
+			},
+			[19] = {
+				power = "Fólio do Arcanomante Tempestuoso Astral",
+				desc = "[Passivo] +3 ML, +38 Mana/s, +5% Dano Energia | [Ao atacar com Mana <=85%] Restaura +115 Mana (Recarga: 2.4s)",
+				stats = { ml = 3, manaRegen = 38, energyPct = 5 },
+				mechanics = {
+					{ kind = "mana_refund", id = "i38606_t3_v19_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 115, icdMs = 2400, effect = CONST_ME_ENERGYHIT }
+				}
 			}
-		},
-		[19] = {
-			power = "Fólio do Arcanomante Tempestuoso",
-			desc = "[Passivo] +2 ML, +30 Mana/s, +4% Dano Energia | [Ao atacar com Mana <=85%] Restaura +85 Mana fora de PZ (Recarga: 2.5s)",
-			stats = { ml = 2, manaRegen = 30, energyPct = 4 },
-			mechanics = {
-				{ kind = "mana_refund", id = "i38606_v19_mp", trigger = "attack", maxManaBelowPct = 85, refundMana = 85, icdMs = 2500, effect = CONST_ME_ENERGYHIT }
-			}
+		}
 		}
 	},
 	[38620] = { -- Charged Arcanomancer Sigil
@@ -7331,36 +9076,72 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { ml = 1, energyPct = 4, speed = 8 }
 		}
 	},
-	[38607] = { -- Arboreal Crown
-		tier = 2,
-		[13] = {
-			power = "Coroa Arbórea de Gaia",
-			desc = "[Passivo] +2 ML, +5% Cura Recebida/Lançada, +140 HP Máx.",
-			stats = { ml = 2, healAmpPct = 5, maxHp = 140 }
+	[38607] = { -- Arboreal Crown (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[13] = {
+				power = "Coroa Arbórea de Gaia",
+				desc = "[Passivo] +2 ML, +5% Cura Recebida/Lançada, +140 HP Máx.",
+				stats = { ml = 2, healAmpPct = 5, maxHp = 140 }
+			},
+			[14] = {
+				power = "Coroa Arbórea Permafrost",
+				desc = "[Passivo] +2 ML, +4% Dano Gelo, +5% Dano vs Slow",
+				stats = { ml = 2, icePct = 4, ccAmpPct = 5 }
+			}
 		},
-		[14] = {
-			power = "Coroa Arbórea Permafrost",
-			desc = "[Passivo] +2 ML, +4% Dano Gelo, +5% Dano vs Slow",
-			stats = { ml = 2, icePct = 4, ccAmpPct = 5 }
+		[3] = {
+			[13] = {
+				power = "Coroa Arbórea de Gaia Astral",
+				desc = "[Passivo] +3 ML, +7% Cura Recebida/Lançada, +180 Max HP, +4% Dano Terra",
+				stats = { ml = 3, healAmpPct = 7, maxHp = 180, earthPct = 4 }
+			},
+			[14] = {
+				power = "Coroa Arbórea Permafrost Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Gelo, +7% Dano vs Slow, +3% Dano Crítico",
+				stats = { ml = 3, icePct = 5, ccAmpPct = 7, critDamage = 3 }
+			}
+		}
 		}
 	},
-	[38608] = { -- Arboreal Tome
-		tier = 2,
-		[13] = {
-			power = "Tomo Arbóreo Simbiótico",
-			desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao curar] +1 carga (máx. 3, 6.5s); na 3ª pulso aliado 3x3 (120 + 1.5x ML; 70% solo; Recarga: 5s)",
-			stats = { ml = 2, earthPct = 5 },
-			mechanics = {
-				{ kind = "charge", id = "i38608_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 120, scaleStat = "ml", scaleMult = 1.5, effect = CONST_ME_MAGIC_GREEN }
+	[38608] = { -- Arboreal Tome (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[13] = {
+				power = "Tomo Arbóreo Simbiótico",
+				desc = "[Passivo] +2 ML, +5% Dano Terra | [Ao curar] +1 carga (máx. 3, 6.5s); na 3ª pulso aliado 3x3 (120 + 1.5x ML; 70% solo; Recarga: 5s)",
+				stats = { ml = 2, earthPct = 5 },
+				mechanics = {
+					{ kind = "charge", id = "i38608_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 5000, climaxType = "heal_pulse", baseDmg = 120, scaleStat = "ml", scaleMult = 1.5, effect = CONST_ME_MAGIC_GREEN }
+				}
+			},
+			[14] = {
+				power = "Tomo Arbóreo Criogênico",
+				desc = "[Passivo] +2 ML, +4% Dano Gelo, +2% Esquiva | [Ao atacar: 18% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
+				stats = { ml = 2, icePct = 4, dodgePct = 2 },
+				mechanics = {
+					{ kind = "barrier", id = "i38608_v14_bar", trigger = "on_attack", chance = 18, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
 		},
-		[14] = {
-			power = "Tomo Arbóreo Criogênico",
-			desc = "[Passivo] +2 ML, +4% Dano Gelo, +2% Esquiva | [Ao atacar: 18% chance] Barreira de 280 HP por 4s (Recarga: 5s)",
-			stats = { ml = 2, icePct = 4, dodgePct = 2 },
-			mechanics = {
-				{ kind = "barrier", id = "i38608_v14_bar", trigger = "on_attack", chance = 18, flatAmount = 280, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+		[3] = {
+			[13] = {
+				power = "Tomo Arbóreo Simbiótico Astral",
+				desc = "[Passivo] +3 ML, +6% Dano Terra, +4% Eficácia Cura | [Ao curar] +1 carga (3ª pulso aliado 3x3: 150 + 1.55x ML; Recarga: 4.8s)",
+				stats = { ml = 3, earthPct = 6, healAmpPct = 4 },
+				mechanics = {
+					{ kind = "charge", id = "i38608_t3_v13_chg", trigger = "heal", maxStacks = 3, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4800, climaxType = "heal_pulse", baseDmg = 150, scaleStat = "ml", scaleMult = 1.55, effect = CONST_ME_MAGIC_GREEN }
+				}
+			},
+			[14] = {
+				power = "Tomo Arbóreo Criogênico Astral",
+				desc = "[Passivo] +3 ML, +5% Dano Gelo, +3% Esquiva | [Ao atacar: 18% chance] Barreira de 340 HP por 4s (Recarga: 4.8s)",
+				stats = { ml = 3, icePct = 5, dodgePct = 3 },
+				mechanics = {
+					{ kind = "barrier", id = "i38608_t3_v14_bar", trigger = "on_attack", chance = 18, flatAmount = 340, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
+		}
 		}
 	},
 	[38623] = { -- Charged Arboreal Ring
@@ -7377,9 +9158,9 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 
-	-- === TIER 2: LEVEL 500-600 (SANGUINE & GRAND SANGUINE) ===
+	-- === TIER 3: LEVEL 500-600 (SANGUINE & GRAND SANGUINE) ===
 	[39157] = { -- Sanguine Legs
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Grevas Sanguíneas Carmesins",
 			desc = "[Passivo] +2 Melee, +4% Execução (<=40% HP), +160 HP Máx.",
@@ -7392,7 +9173,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39162] = { -- Sanguine Greaves
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Grevas Sanguíneas Seráficas",
 			desc = "[Passivo] +2 Distance, +4% Dano Holy, +3% Esquiva",
@@ -7405,7 +9186,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39165] = { -- Sanguine Boots
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Botas Sanguíneas Solares",
 			desc = "[Passivo] +1 ML, +12 Velocidade, +4% Dano Fogo",
@@ -7423,7 +9204,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39168] = { -- Sanguine Galoshes
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Galochas Sanguíneas de Gaia",
 			desc = "[Passivo] +1 ML, +12 Velocidade, +5% Cura Recebida/Lançada",
@@ -7436,7 +9217,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39145] = { -- Sanguine Blade
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Lâmina Sanguínea Ardente",
 			desc = "[Passivo] +2 Sword, +5% Dano vs DoT | [Ao acertar Fogo/Físico: 16% chance] Queimadura de 105/s por 3s (50% PvP; Recarga: 2s)",
@@ -7452,7 +9233,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39146] = { -- Grand Sanguine Blade
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Lâmina Grã-Sanguínea Rubra",
 			desc = "[Passivo] +2 Sword, +6% Dano vs DoT, +4% Execução (<=40% HP) | [Ao acertar com HP <=70%: 18% chance] Dreno de 3% HP Máx. (Recarga: 3.5s)",
@@ -7471,7 +9252,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39147] = { -- Sanguine Cudgel
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Clava Sanguínea Maldita",
 			desc = "[Passivo] +2 Club, +4% Dano Death, +4% Execução (<=40% HP) | [Alvo sob Sangramento] +20% do golpe + 65 em Death (máx. 440; 50% PvP; Recarga: 2.4s)",
@@ -7490,7 +9271,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39148] = { -- Grand Sanguine Cudgel
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Clava Grã-Sanguínea Sombria",
 			desc = "[Passivo] +2 Club, +5% Dano Death, +5% Dano HP <=50% | [Ao acertar: 20% chance] Eco após 160ms de 34% do golpe em Death (máx. 450; 50% PvP; Recarga: 2.6s)",
@@ -7509,7 +9290,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39149] = { -- Sanguine Hatchet
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado Sanguíneo das Chamas",
 			desc = "[Passivo] +2 Axe, +5% Dano vs DoT | [Ao acertar: 16% chance] Sangramento de 105/s por 3s (50% PvP; Recarga: 2s)",
@@ -7525,7 +9306,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39150] = { -- Grand Sanguine Hatchet
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado Grã-Sanguíneo da Pira",
 			desc = "[Passivo] +2 Axe, +6% Dano Curta Distância (<=1 SQM), +4% Execução (<=40% HP) | [Ao acertar: 18% chance] Corte em área 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.5s)",
@@ -7544,7 +9325,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39151] = { -- Sanguine Razor
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Espada Sanguínea Voltaica",
 			desc = "[Passivo] +2 Sword, +5% Dano Energia, +4% Dano Crítico | [Ao acertar: 18% chance] Descarga Energy em até 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.6s)",
@@ -7563,7 +9344,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39152] = { -- Grand Sanguine Razor
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Espada Grã-Sanguínea Tempestuosa",
 			desc = "[Passivo] +2 Sword, +5% Dano Energia, +5% Pen. Armadura | [Ao acertar: 20% chance] Eco após 160ms de 35% do golpe em Energia (máx. 450; 50% PvP; Recarga: 2.6s)",
@@ -7582,7 +9363,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39153] = { -- Sanguine Bludgeon
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Martelo Sanguíneo Telúrico",
 			desc = "[Passivo] +2 Club, +5% Pen. Armadura, +4% Execução (<=40% HP) | [Ao acertar: 18% chance] Impacto Físico em até 2 monstros adjacentes (30% do golpe, máx. 410; Recarga: 2.6s)",
@@ -7601,7 +9382,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39154] = { -- Grand Sanguine Bludgeon
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Martelo Grã-Sanguíneo Sísmico",
 			desc = "[Passivo] +2 Club, +6% Dano Físico, +5% Dano HP <=50% | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Físico 3x3 (125 + 1.4x Melee; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
@@ -7620,7 +9401,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39155] = { -- Sanguine Battleaxe
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado de Guerra Sanguíneo",
 			desc = "[Passivo] +2 Axe, +5% Dano Death, +4% Dano HP <=50% | [Ao acertar: 18% chance] Eco após 160ms de 34% do golpe em Death (máx. 440; 50% PvP; Recarga: 2.6s)",
@@ -7639,7 +9420,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39156] = { -- Grand Sanguine Battleaxe
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Machado Grã-Sanguíneo Carniceiro",
 			desc = "[Passivo] +2 Axe, +5% Dano Death, +5% Execução (<=40% HP) | [Alvo sob Sangramento] +22% do golpe + 70 em Death (máx. 460; 50% PvP; Recarga: 2.4s)",
@@ -7658,7 +9439,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39158] = { -- Sanguine Bow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Arco Sanguíneo Seráfico",
 			desc = "[Passivo] +2 Distance, +5% Dano Holy, +4% Dano Sniper (>=4 SQMs) | [Alvo com Selo Seráfico] +22% do golpe + 65 em Holy (máx. 450; 50% PvP; Recarga: 2.4s)",
@@ -7677,7 +9458,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39159] = { -- Grand Sanguine Bow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Arco Grã-Sanguíneo Celestial",
 			desc = "[Passivo] +2 Distance, +5% Dano Holy, +4% Proc Sagrado | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (125 + 1.5x Distance; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
@@ -7696,7 +9477,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39160] = { -- Sanguine Crossbow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Besta Sanguínea Perfurante",
 			desc = "[Passivo] +2 Distance, +5% Pen. Armadura, +4% Dano Holy | [Ao acertar: 18% chance] Eco após 160ms de 35% do golpe em Holy (máx. 450; 50% PvP; Recarga: 2.6s)",
@@ -7715,7 +9496,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39161] = { -- Grand Sanguine Crossbow
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Besta Grã-Sanguínea Radiante",
 			desc = "[Passivo] +2 Distance, +6% Pen. Armadura, +5% Dano Sniper (>=4 SQMs) | [Ao acertar: 20% chance] Ricochete Holy em até 2 monstros (45% do golpe, máx. 430; Recarga: 2.6s)",
@@ -7734,7 +9515,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39163] = { -- Sanguine Coil
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Espiral Sanguínea Solar",
 			desc = "[Passivo] +2 ML, +5% Dano Fogo, +4% Dano vs DoT | [Alvo com Escaldar] +22% do golpe + 65 em Fogo (máx. 440; 50% PvP; Recarga: 2.4s)",
@@ -7761,7 +9542,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39164] = { -- Grand Sanguine Coil
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Espiral Grã-Sanguínea Supernova",
 			desc = "[Passivo] +2 ML, +6% Dano Fogo, +5% Dano vs DoT | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fire 3x3 (125 + 1.5x ML; 75% em 3 adj.; 50% PvP; Recarga: 5s)",
@@ -7788,7 +9569,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39166] = { -- Sanguine Rod
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Cajado Sanguíneo Silvestre",
 			desc = "[Passivo] +2 ML, +5% Dano Terra, +5% Cura Recebida/Lançada | [Alvo com Esporos] +22% do golpe + 65 em Terra (máx. 440; 50% PvP; Recarga: 2.4s)",
@@ -7807,7 +9588,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[39167] = { -- Grand Sanguine Rod
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Cajado Grã-Sanguíneo de Gaia",
 			desc = "[Passivo] +2 ML, +5% Dano Terra, +6% Cura Recebida/Lançada | [Ao curar] +1 carga (máx. 3, 6.5s); na 3ª pulso aliado 3x3 (135 + 1.5x ML; 70% solo; Recarga: 5s)",
@@ -7825,7 +9606,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	-- === EXPANSÃO: MONGE & NOVOS SETS (TIER 1 & TIER 2) ===
+	-- === EXPANSÃO: MONGE & NOVOS SETS (TIER 1, TIER 2 & TIER 3) ===
 	[40050] = { -- amber bludgeon (Lv 330)
 		tier = 2,
 		[17] = {
@@ -7865,7 +9646,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40052] = { -- crypt breaker (Lv 450)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "crypt breaker Carmesim",
 			desc = "[Passivo] +2 Club, +4% Dano Death, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (120 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8146,7 +9927,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40074] = { -- Crypt Spine (Lv 450)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Crypt Spine Seráfica",
 			desc = "[Passivo] +2 Distance, +4% Dano Holy, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (120 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -8259,7 +10040,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40081] = { -- Moonsilver Bow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Moonsilver Bow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8278,7 +10059,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40082] = { -- Moonsilver Crossbow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Moonsilver Crossbow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +4% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (155 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -8373,7 +10154,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40089] = { -- Stellar Moonsilver Bow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Stellar Moonsilver Bow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8392,7 +10173,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40090] = { -- Stellar Moonsilver Crossbow (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Stellar Moonsilver Crossbow Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (155 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -8449,7 +10230,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40096] = { -- Crypt Slicer (Lv 450)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Crypt Slicer Carmesim",
 			desc = "[Passivo] +2 Sword, +4% Dano Death, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (120 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8544,7 +10325,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40105] = { -- Moonsilver Claymore (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Claymore Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8563,7 +10344,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40106] = { -- Moonsilver Epee (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Epee Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +4% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8658,7 +10439,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40112] = { -- Stellar Moonsilver Claymore (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Claymore Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8677,7 +10458,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40113] = { -- Stellar Moonsilver Epee (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Epee Carmesim",
 			desc = "[Passivo] +3 Sword, +5% Dano Death, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8752,7 +10533,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40117] = { -- Crypt Splitter (Lv 450)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Crypt Splitter Carmesim",
 			desc = "[Passivo] +2 Axe, +4% Dano Death, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
@@ -8847,7 +10628,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40123] = { -- Moonsilver Axe (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Axe Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -8866,7 +10647,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40124] = { -- Moonsilver Chopper (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Chopper Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +4% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8979,7 +10760,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40130] = { -- Stellar Moonsilver Axe (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Axe Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Death 3x3 (155 + 1.4x Melee; 50% PvP; Recarga: 4.5s)",
@@ -8998,7 +10779,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40131] = { -- Stellar Moonsilver Chopper (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Stellar Moonsilver Chopper Carmesim",
 			desc = "[Passivo] +3 Axe, +5% Dano Death, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Death de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -9054,7 +10835,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40134] = { -- Crypt Jaw (Lv 450)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Crypt Jaw Silvestre",
 			desc = "[Passivo] +2 ML, +6% Eficácia Cura, +3% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -9129,7 +10910,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40138] = { -- Moonsilver Sceptre (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Moonsilver Sceptre Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (135 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -9186,7 +10967,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40141] = { -- Stellar Moonsilver Sceptre (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Stellar Moonsilver Sceptre Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (135 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -9232,7 +11013,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40143] = { -- Crypt Bile (Lv 450)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Crypt Bile Solar",
 			desc = "[Passivo] +2 ML, +4% Dano Fogo, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
@@ -9339,7 +11120,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40147] = { -- Moonsilver Channeler (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Moonsilver Channeler Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -9420,7 +11201,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40151] = { -- Stellar Moonsilver Channeler (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Stellar Moonsilver Channeler Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +6% Dano Crítico | [Ao acertar: 18% chance] Eco Fogo de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -9796,35 +11577,96 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { melee = 2, reductionPct = 2, reflectPct = 2 }
 		}
 	},
-	[40190] = { -- Robe of Enlightenment (Lv 150)
-		[22] = {
-			power = "Robe of Enlightenment da Tormenta",
-			desc = "[Passivo] +1 Fist, +3% Dano Energia, +2% Chance Crítica",
-			stats = { fist = 1, energyPct = 3, critChance = 2 }
+	[40190] = { -- Robe of Enlightenment (Lv 150) (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[22] = {
+				power = "Robe of Enlightenment da Tormenta",
+				desc = "[Passivo] +1 Fist, +3% Dano Energia, +2% Chance Crítica",
+				stats = { fist = 1, energyPct = 3, critChance = 2 }
+			},
+			[23] = {
+				power = "Robe of Enlightenment de Jade",
+				desc = "[Passivo] +1 Fist, -1% Dano Recebido, +4% Eficácia Cura",
+				stats = { fist = 1, reductionPct = 1, healAmpPct = 4 }
+			}
 		},
-		[23] = {
-			power = "Robe of Enlightenment de Jade",
-			desc = "[Passivo] +1 Fist, -1% Dano Recebido, +4% Eficácia Cura",
-			stats = { fist = 1, reductionPct = 1, healAmpPct = 4 }
+		[2] = {
+			[22] = {
+				power = "Robe of Enlightenment da Tormenta Primordial",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (4ª explode Energia 3x3: 110 + 1.2x Fist; Recarga: 4.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 3 },
+				mechanics = {
+					{ kind = "charge", id = "i40190_t2_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4600, climaxType = "area_burst", baseDmg = 110, scaleStat = "fist", scaleMult = 1.2, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Robe of Enlightenment de Jade Primordial",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 240 HP por 4s (Recarga: 5s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i40190_t2_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 240, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		},
+		[3] = {
+			[22] = {
+				power = "Robe of Enlightenment da Tormenta Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica, +4% Dano Crítico | [Ao acertar] +1 carga (4ª explode Energia 3x3: 135 + 1.35x Fist; Recarga: 4.5s)",
+				stats = { fist = 3, energyPct = 5, critChance = 3, critDamage = 4 },
+				mechanics = {
+					{ kind = "charge", id = "i40190_t3_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 135, scaleStat = "fist", scaleMult = 1.35, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Robe of Enlightenment de Jade Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura, +160 Max HP | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6, maxHp = 160 },
+				mechanics = {
+					{ kind = "barrier", id = "i40190_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		}
 		}
 	},
-	[40191] = { -- Soulgarb (Lv 400)
-		tier = 2,
-		[22] = {
-			power = "Soulgarb da Tormenta",
-			desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (120 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
-			stats = { fist = 2, energyPct = 4, critChance = 3 },
-			mechanics = {
-				{ kind = "charge", id = "i40191_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 120, scaleStat = "fist", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+	[40191] = { -- Soulgarb (Lv 400) (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[22] = {
+				power = "Soulgarb da Tormenta",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (120 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
+				stats = { fist = 2, energyPct = 4, critChance = 3 },
+				mechanics = {
+					{ kind = "charge", id = "i40191_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 120, scaleStat = "fist", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Soulgarb de Jade",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 320 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i40191_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 320, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
 		},
-		[23] = {
-			power = "Soulgarb de Jade",
-			desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 320 HP por 4s (Recarga: 4.8s)",
-			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
-			mechanics = {
-				{ kind = "barrier", id = "i40191_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 320, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+		[3] = {
+			[22] = {
+				power = "Soulgarb da Tormenta Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +4% Chance Crítica | [Ao acertar] +1 carga (4ª explode Energia 3x3: 145 + 1.45x Fist; Recarga: 4.4s)",
+				stats = { fist = 3, energyPct = 5, critChance = 4 },
+				mechanics = {
+					{ kind = "charge", id = "i40191_t3_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4400, climaxType = "area_burst", baseDmg = 145, scaleStat = "fist", scaleMult = 1.45, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Soulgarb de Jade Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 360 HP por 4s (Recarga: 4.5s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6 },
+				mechanics = {
+					{ kind = "barrier", id = "i40191_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 360, durationMs = 4000, icdMs = 4500, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
+		}
 		}
 	},
 	[40192] = { -- Spirit Bind (Lv 75)
@@ -9973,7 +11815,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40206] = { -- Corrupted Moonsilver Footwraps (Lv 700)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Corrupted Moonsilver Footwraps da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -9992,7 +11834,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40207] = { -- Corrupted Moonsilver Sabatons (Lv 700)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Corrupted Moonsilver Sabatons Carmesim",
 			desc = "[Passivo] +3 Melee, +5% Dano Death, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10011,7 +11853,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40208] = { -- Corrupted Moonsilver Scorchsteps (Lv 700)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Corrupted Moonsilver Scorchsteps Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Holy 3x3 (145 + 1.4x Distance; 50% PvP; Recarga: 4.5s)",
@@ -10042,16 +11884,56 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 }
 		}
 	},
-	[40210] = { -- Gnomish Footwraps (Lv 150)
-		[22] = {
-			power = "Gnomish Footwraps da Tormenta",
-			desc = "[Passivo] +1 Fist, +3% Dano Energia, +2% Chance Crítica",
-			stats = { fist = 1, energyPct = 3, critChance = 2 }
+	[40210] = { -- Gnomish Footwraps (Lv 150) (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[22] = {
+				power = "Gnomish Footwraps da Tormenta",
+				desc = "[Passivo] +1 Fist, +3% Dano Energia, +2% Chance Crítica",
+				stats = { fist = 1, energyPct = 3, critChance = 2 }
+			},
+			[23] = {
+				power = "Gnomish Footwraps de Jade",
+				desc = "[Passivo] +1 Fist, -1% Dano Recebido, +4% Eficácia Cura",
+				stats = { fist = 1, reductionPct = 1, healAmpPct = 4 }
+			}
 		},
-		[23] = {
-			power = "Gnomish Footwraps de Jade",
-			desc = "[Passivo] +1 Fist, -1% Dano Recebido, +4% Eficácia Cura",
-			stats = { fist = 1, reductionPct = 1, healAmpPct = 4 }
+		[2] = {
+			[22] = {
+				power = "Gnomish Footwraps da Tormenta Primordial",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 30% (máx. 360; Recarga: 2.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40210_t2_v22_echo", chance = 18, pctOfHit = 0.3, maxDmg = 360, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Gnomish Footwraps de Jade Primordial",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 240 HP por 4s (Recarga: 5s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i40210_t2_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 240, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		},
+		[3] = {
+			[22] = {
+				power = "Gnomish Footwraps da Tormenta Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica, +10 Velocidade | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 440; Recarga: 2.6s)",
+				stats = { fist = 3, energyPct = 5, critChance = 3, speed = 10 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40210_t3_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 440, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Gnomish Footwraps de Jade Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura, +10 Velocidade | [Ao atacar: 18% chance] Barreira de 300 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6, speed = 10 },
+				mechanics = {
+					{ kind = "barrier", id = "i40210_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 300, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		}
 		}
 	},
 	[40212] = { -- Iks Footwraps (Lv 250)
@@ -10305,7 +12187,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40231] = { -- Corrupted Moonsilver Ashstrider (Lv 700)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Corrupted Moonsilver Ashstrider Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (125 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -10324,7 +12206,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40232] = { -- Corrupted Moonsilver Flamestrider (Lv 700)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Corrupted Moonsilver Flamestrider Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fogo 3x3 (145 + 1.4x ML; 50% PvP; Recarga: 4.5s)",
@@ -10507,7 +12389,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40247] = { -- Sanguine Trousers (Lv 500)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Sanguine Trousers da Tormenta",
 			desc = "[Passivo] +2 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (135 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -10624,16 +12506,56 @@ SuperPromotions.AFFINITY_ITEMS = {
 			stats = { melee = 2, reductionPct = 2, reflectPct = 2 }
 		}
 	},
-	[40258] = { -- Dark Vision Bandana (Lv 180)
-		[22] = {
-			power = "Dark Vision Bandana da Tormenta",
-			desc = "[Passivo] +1 Fist, +3% Dano Energia, +2% Chance Crítica",
-			stats = { fist = 1, energyPct = 3, critChance = 2 }
+	[40258] = { -- Dark Vision Bandana (Lv 180) (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[22] = {
+				power = "Dark Vision Bandana da Tormenta",
+				desc = "[Passivo] +1 Fist, +3% Dano Energia, +2% Chance Crítica",
+				stats = { fist = 1, energyPct = 3, critChance = 2 }
+			},
+			[23] = {
+				power = "Dark Vision Bandana de Jade",
+				desc = "[Passivo] +1 Fist, -1% Dano Recebido, +4% Eficácia Cura",
+				stats = { fist = 1, reductionPct = 1, healAmpPct = 4 }
+			}
 		},
-		[23] = {
-			power = "Dark Vision Bandana de Jade",
-			desc = "[Passivo] +1 Fist, -1% Dano Recebido, +4% Eficácia Cura",
-			stats = { fist = 1, reductionPct = 1, healAmpPct = 4 }
+		[2] = {
+			[22] = {
+				power = "Dark Vision Bandana da Tormenta Primordial",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (4ª explode Energia 3x3: 110 + 1.25x Fist; Recarga: 4.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 3 },
+				mechanics = {
+					{ kind = "charge", id = "i40258_t2_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4600, climaxType = "area_burst", baseDmg = 110, scaleStat = "fist", scaleMult = 1.25, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Dark Vision Bandana de Jade Primordial",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 250 HP por 4s (Recarga: 5s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i40258_t2_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 250, durationMs = 4000, icdMs = 5000, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		},
+		[3] = {
+			[22] = {
+				power = "Dark Vision Bandana da Tormenta Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica, +4% Dano Crítico | [Ao acertar] +1 carga (4ª explode Energia 3x3: 135 + 1.35x Fist; Recarga: 4.5s)",
+				stats = { fist = 3, energyPct = 5, critChance = 3, critDamage = 4 },
+				mechanics = {
+					{ kind = "charge", id = "i40258_t3_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 135, scaleStat = "fist", scaleMult = 1.35, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Dark Vision Bandana de Jade Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura, +140 Max HP | [Ao atacar: 18% chance] Barreira de 310 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6, maxHp = 140 },
+				mechanics = {
+					{ kind = "barrier", id = "i40258_t3_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 310, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
+			}
+		}
 		}
 	},
 	[40259] = { -- Demon Mengu (Lv 300)
@@ -10755,7 +12677,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40275] = { -- Moonsilver Battle Visor (Lv 800)
-		tier = 2,
+		tier = 3,
 		[17] = {
 			power = "Moonsilver Battle Visor Carmesim",
 			desc = "[Passivo] +3 Melee, +5% Dano Death, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Death de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10774,7 +12696,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40276] = { -- Moonsilver Nimbus Hat (Lv 800)
-		tier = 2,
+		tier = 3,
 		[11] = {
 			power = "Moonsilver Nimbus Hat Solar",
 			desc = "[Passivo] +3 ML, +5% Dano Fogo, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Fogo 3x3 (145 + 1.4x ML; 50% PvP; Recarga: 4.5s)",
@@ -10801,7 +12723,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40277] = { -- Moonsilver Spirit Mask (Lv 800)
-		tier = 2,
+		tier = 3,
 		[13] = {
 			power = "Moonsilver Spirit Mask Silvestre",
 			desc = "[Passivo] +3 ML, +7% Eficácia Cura, +4% Dano Terra | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (125 + 1.25x ML) + 120 HP (Recarga: 3.4s)",
@@ -10820,7 +12742,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40278] = { -- Moonsilver Strike Helm (Lv 800)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Moonsilver Strike Helm da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10839,7 +12761,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40279] = { -- Moonsilver Trail Hood (Lv 800)
-		tier = 2,
+		tier = 3,
 		[15] = {
 			power = "Moonsilver Trail Hood Seráfica",
 			desc = "[Passivo] +3 Distance, +5% Dano Holy, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Holy de 34% (máx. 460; 50% PvP; Recarga: 2.6s)",
@@ -10981,22 +12903,44 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[40328] = { -- Cobra Bo (Lv 250)
-		[22] = {
-			power = "Cobra Bo da Tormenta",
-			desc = "[Passivo] +2 Fist, +4% Dano Energia, +2% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 28% (máx. 340; 50% PvP; Recarga: 2.6s)",
-			stats = { fist = 2, energyPct = 4, critChance = 2 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i40328_v22_echo", chance = 18, pctOfHit = 0.28, maxDmg = 340, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+	[40328] = { -- Cobra Bo (Lv 250) (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[22] = {
+				power = "Cobra Bo da Tormenta",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +2% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 28% (máx. 340; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 2 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40328_v22_echo", chance = 18, pctOfHit = 0.28, maxDmg = 340, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Cobra Bo de Jade",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (75 + 1.25x Fist) + 75 HP (Recarga: 3.4s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40328_v23_cnt", chance = 18, baseDmg = 75, scaleStat = "fist", scaleMult = 1.25, healSelf = 75, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
 		},
-		[23] = {
-			power = "Cobra Bo de Jade",
-			desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (75 + 1.25x Fist) + 75 HP (Recarga: 3.4s)",
-			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i40328_v23_cnt", chance = 18, baseDmg = 75, scaleStat = "fist", scaleMult = 1.25, healSelf = 75, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+		[2] = {
+			[22] = {
+				power = "Cobra Bo da Tormenta Primordial",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 32% (máx. 390; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 3, energyPct = 5, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40328_t2_v22_echo", chance = 18, pctOfHit = 0.32, maxDmg = 390, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Cobra Bo de Jade Primordial",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x Fist) + 100 HP (Recarga: 3.4s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40328_t2_v23_cnt", chance = 18, baseDmg = 100, scaleStat = "fist", scaleMult = 1.25, healSelf = 100, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
+		}
 		}
 	},
 	[40329] = { -- Crude Umbral Katar (Lv 75)
@@ -11018,7 +12962,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40330] = { -- Crypt Strike (Lv 450)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Crypt Strike da Tormenta",
 			desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
@@ -11091,23 +13035,44 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[40334] = { -- Falcon Sai (Lv 300)
-		tier = 2,
-		[22] = {
-			power = "Falcon Sai da Tormenta",
-			desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
-			stats = { fist = 2, energyPct = 4, critChance = 3 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i40334_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 410, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+	[40334] = { -- Falcon Sai (Lv 300) (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[22] = {
+				power = "Falcon Sai da Tormenta",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40334_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 410, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Falcon Sai de Jade",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x Fist) + 120 HP (Recarga: 3.4s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40334_v23_cnt", chance = 18, baseDmg = 100, scaleStat = "fist", scaleMult = 1.25, healSelf = 120, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
 		},
-		[23] = {
-			power = "Falcon Sai de Jade",
-			desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x Fist) + 120 HP (Recarga: 3.4s)",
-			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i40334_v23_cnt", chance = 18, baseDmg = 100, scaleStat = "fist", scaleMult = 1.25, healSelf = 120, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+		[3] = {
+			[22] = {
+				power = "Falcon Sai da Tormenta Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 38% (máx. 465; 50% PvP; Recarga: 2.5s)",
+				stats = { fist = 3, energyPct = 5, critChance = 4 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40334_t3_v22_echo", chance = 18, pctOfHit = 0.38, maxDmg = 465, delayMs = 150, icdMs = 2500, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Falcon Sai de Jade Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (130 + 1.3x Fist) + 140 HP (Recarga: 3.4s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40334_t3_v23_cnt", chance = 18, baseDmg = 130, scaleStat = "fist", scaleMult = 1.3, healSelf = 140, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
+		}
 		}
 	},
 	[40335] = { -- Fists of Enlightenment (Lv 20)
@@ -11129,7 +13094,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40337] = { -- Grand Sanguine Claws (Lv 600)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Grand Sanguine Claws da Tormenta",
 			desc = "[Passivo] +2 Fist, +5% Dano Energia, +5% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (135 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -11185,7 +13150,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40342] = { -- Moonsilver Katar (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Moonsilver Katar da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 490; 50% PvP; Recarga: 2.6s)",
@@ -11240,22 +13205,44 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[40345] = { -- Nunchaku of Destruction (Lv 200)
-		[22] = {
-			power = "Nunchaku of Destruction da Tormenta",
-			desc = "[Passivo] +2 Fist, +4% Dano Energia, +2% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (95 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
-			stats = { fist = 2, energyPct = 4, critChance = 2 },
-			mechanics = {
-				{ kind = "charge", id = "i40345_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 95, scaleStat = "fist", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+	[40345] = { -- Nunchaku of Destruction (Lv 200) (Multi-Tier: T1 + T2)
+		tiers = {
+		[1] = {
+			[22] = {
+				power = "Nunchaku of Destruction da Tormenta",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +2% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (95 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
+				stats = { fist = 2, energyPct = 4, critChance = 2 },
+				mechanics = {
+					{ kind = "charge", id = "i40345_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 95, scaleStat = "fist", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Nunchaku of Destruction de Jade",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 200 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "barrier", id = "i40345_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 200, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
 		},
-		[23] = {
-			power = "Nunchaku of Destruction de Jade",
-			desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 200 HP por 4s (Recarga: 4.8s)",
-			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
-			mechanics = {
-				{ kind = "barrier", id = "i40345_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 200, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+		[2] = {
+			[22] = {
+				power = "Nunchaku of Destruction da Tormenta Primordial",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (4ª explode Energia 3x3: 115 + 1.4x Fist; Recarga: 4.5s)",
+				stats = { fist = 3, energyPct = 5, critChance = 3 },
+				mechanics = {
+					{ kind = "charge", id = "i40345_t2_v22_chg", trigger = "hit", maxStacks = 4, stackIcdMs = 800, durationMs = 6500, climaxIcdMs = 4500, climaxType = "area_burst", baseDmg = 115, scaleStat = "fist", scaleMult = 1.4, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Nunchaku of Destruction de Jade Primordial",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura | [Ao atacar: 18% chance] Barreira de 260 HP por 4s (Recarga: 4.8s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6 },
+				mechanics = {
+					{ kind = "barrier", id = "i40345_t2_v23_bar", trigger = "on_attack", chance = 18, flatAmount = 260, durationMs = 4000, icdMs = 4800, effect = CONST_ME_MAGIC_BLUE }
+				}
 			}
+		}
 		}
 	},
 	[40346] = { -- Nunchaku of Enlightenment (Lv 50)
@@ -11332,7 +13319,7 @@ SuperPromotions.AFFINITY_ITEMS = {
 		}
 	},
 	[40351] = { -- Sanguine Claws (Lv 600)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Sanguine Claws da Tormenta",
 			desc = "[Passivo] +2 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (135 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -11369,27 +13356,48 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[40354] = { -- Soulkamas (Lv 400)
-		tier = 2,
-		[22] = {
-			power = "Soulkamas da Tormenta",
-			desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
-			stats = { fist = 2, energyPct = 4, critChance = 3 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i40354_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 410, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+	[40354] = { -- Soulkamas (Lv 400) (Multi-Tier: T2 + T3)
+		tiers = {
+		[2] = {
+			[22] = {
+				power = "Soulkamas da Tormenta",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 34% (máx. 410; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40354_v22_echo", chance = 18, pctOfHit = 0.34, maxDmg = 410, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Soulkamas de Jade",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x Fist) + 120 HP (Recarga: 3.4s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40354_v23_cnt", chance = 18, baseDmg = 100, scaleStat = "fist", scaleMult = 1.25, healSelf = 120, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
 		},
-		[23] = {
-			power = "Soulkamas de Jade",
-			desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (100 + 1.25x Fist) + 120 HP (Recarga: 3.4s)",
-			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i40354_v23_cnt", chance = 18, baseDmg = 100, scaleStat = "fist", scaleMult = 1.25, healSelf = 120, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+		[3] = {
+			[22] = {
+				power = "Soulkamas da Tormenta Astral",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +4% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 38% (máx. 470; 50% PvP; Recarga: 2.5s)",
+				stats = { fist = 3, energyPct = 5, critChance = 4 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40354_t3_v22_echo", chance = 18, pctOfHit = 0.38, maxDmg = 470, delayMs = 150, icdMs = 2500, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Soulkamas de Jade Astral",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (135 + 1.3x Fist) + 140 HP (Recarga: 3.4s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40354_t3_v23_cnt", chance = 18, baseDmg = 135, scaleStat = "fist", scaleMult = 1.3, healSelf = 140, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
+		}
 		}
 	},
 	[40355] = { -- Stellar Moonsilver Katar (Lv 1000)
-		tier = 2,
+		tier = 3,
 		[22] = {
 			power = "Stellar Moonsilver Katar da Tormenta",
 			desc = "[Passivo] +3 Fist, +5% Dano Energia, +6% Dano Crítico | [Ao acertar] +1 carga (máx. 4, 6.5s); na 4ª explode Energia 3x3 (155 + 1.4x Fist; 50% PvP; Recarga: 4.5s)",
@@ -11443,22 +13451,62 @@ SuperPromotions.AFFINITY_ITEMS = {
 			}
 		}
 	},
-	[40358] = { -- Umbral Master Katar (Lv 250)
-		[22] = {
-			power = "Umbral Master Katar da Tormenta",
-			desc = "[Passivo] +2 Fist, +4% Dano Energia, +2% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 28% (máx. 340; 50% PvP; Recarga: 2.6s)",
-			stats = { fist = 2, energyPct = 4, critChance = 2 },
-			mechanics = {
-				{ kind = "echo_strike", id = "i40358_v22_echo", chance = 18, pctOfHit = 0.28, maxDmg = 340, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+	[40358] = { -- Umbral Master Katar (Lv 250) (Multi-Tier: T1 + T2 + T3)
+		tiers = {
+		[1] = {
+			[22] = {
+				power = "Umbral Master Katar da Tormenta",
+				desc = "[Passivo] +2 Fist, +4% Dano Energia, +2% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 28% (máx. 340; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 2, energyPct = 4, critChance = 2 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40358_v22_echo", chance = 18, pctOfHit = 0.28, maxDmg = 340, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Umbral Master Katar de Jade",
+				desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (75 + 1.25x Fist) + 75 HP (Recarga: 3.4s)",
+				stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40358_v23_cnt", chance = 18, baseDmg = 75, scaleStat = "fist", scaleMult = 1.25, healSelf = 75, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
 		},
-		[23] = {
-			power = "Umbral Master Katar de Jade",
-			desc = "[Passivo] +2 Fist, -2% Dano Recebido, +5% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (75 + 1.25x Fist) + 75 HP (Recarga: 3.4s)",
-			stats = { fist = 2, reductionPct = 2, healAmpPct = 5 },
-			mechanics = {
-				{ kind = "shield_counter", id = "i40358_v23_cnt", chance = 18, baseDmg = 75, scaleStat = "fist", scaleMult = 1.25, healSelf = 75, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+		[2] = {
+			[22] = {
+				power = "Umbral Master Katar da Tormenta Primordial",
+				desc = "[Passivo] +3 Fist, +5% Dano Energia, +3% Chance Crítica | [Ao acertar: 18% chance] Eco Energia de 32% (máx. 390; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 3, energyPct = 5, critChance = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40358_t2_v22_echo", chance = 18, pctOfHit = 0.32, maxDmg = 390, delayMs = 160, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Umbral Master Katar de Jade Primordial",
+				desc = "[Passivo] +3 Fist, -3% Dano Recebido, +6% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (105 + 1.25x Fist) + 105 HP (Recarga: 3.4s)",
+				stats = { fist = 3, reductionPct = 3, healAmpPct = 6 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40358_t2_v23_cnt", chance = 18, baseDmg = 105, scaleStat = "fist", scaleMult = 1.25, healSelf = 105, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
 			}
+		},
+		[3] = {
+			[22] = {
+				power = "Umbral Master Katar da Tormenta Astral",
+				desc = "[Passivo] +4 Fist, +6% Dano Energia, +3% Chance Crítica, +3% Dano Crítico | [Ao acertar: 18% chance] Eco Energia de 36% (máx. 460; 50% PvP; Recarga: 2.6s)",
+				stats = { fist = 4, energyPct = 6, critChance = 3, critDamage = 3 },
+				mechanics = {
+					{ kind = "echo_strike", id = "i40358_t3_v22_echo", chance = 18, pctOfHit = 0.36, maxDmg = 460, delayMs = 150, icdMs = 2600, dmgType = COMBAT_ENERGYDAMAGE, effect = CONST_ME_STORM_PALM or CONST_ME_ENERGYHIT }
+				}
+			},
+			[23] = {
+				power = "Umbral Master Katar de Jade Astral",
+				desc = "[Passivo] +4 Fist, -3% Dano Recebido, +7% Eficácia Cura | [Ao sofrer ataque <=2 SQMs: 18% chance] Contragolpe Terra (135 + 1.3x Fist) + 130 HP (Recarga: 3.4s)",
+				stats = { fist = 4, reductionPct = 3, healAmpPct = 7 },
+				mechanics = {
+					{ kind = "shield_counter", id = "i40358_t3_v23_cnt", chance = 18, baseDmg = 135, scaleStat = "fist", scaleMult = 1.3, healSelf = 130, icdMs = 3400, dmgType = COMBAT_EARTHDAMAGE, effect = CONST_ME_JADE_PALM or CONST_ME_SMALLPLANTS }
+				}
+			}
+		}
 		}
 	},
 	[40360] = { -- Biscuit Barrier (Lv 200)
@@ -11704,9 +13752,12 @@ SuperPromotions.AFFINITY_ALIASES = {
 
 -- Divisao oficial em 2 Tiers:
 -- Tier 1 (Despertar Inicial): equipamentos abaixo de Level 300 (automatico na Super Classe).
--- Tier 2 (Despertar Primordial): equipamentos Level 300+ (requer Super Classe + Level 800+ + Quest Tier 2).
+-- Tier 2 (Despertar Primordial): equipamentos Level 300 a 400 (requer Super Classe + Level 550+ + Quest Tier 2).
+-- Tier 3 (Despertar Astral): equipamentos acima do Level 400 (requer Super Classe + Tier 2 + Level 700+ + Quest Tier 3).
 SuperPromotions.AFFINITY_TIER1_MAX_ITEM_LEVEL = 299
 SuperPromotions.AFFINITY_TIER2_MIN_ITEM_LEVEL = 300
+SuperPromotions.AFFINITY_TIER2_MAX_ITEM_LEVEL = 400
+SuperPromotions.AFFINITY_TIER3_MIN_ITEM_LEVEL = 401
 
 for aliasId, baseId in pairs(SuperPromotions.AFFINITY_ALIASES) do
 	if SuperPromotions.AFFINITY_ITEMS[baseId] then
@@ -11851,7 +13902,7 @@ local function preserveAwakenedItemWear(player, st, phase)
 		return
 	end
 	local vocId = player:getVocation():getId()
-	if not SuperPromotions.CLASSES[vocId] then
+	if not getEffectiveClassInfo(player, vocId) then
 		return
 	end
 	local snaps = st.wearSnapshots
@@ -11864,8 +13915,8 @@ local function preserveAwakenedItemWear(player, st, phase)
 			local spec = SuperPromotions.TEMPORARY_WEAR_ITEMS[iid]
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
-			local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-			local awakened = entry and entry[vocId] ~= nil and (itemTier ~= 2 or SuperPromotions.hasTier2Unlocked(player))
+			local activeTier, affList = SuperPromotions.getEffectiveTierForPlayer(canonicalId, player, vocId, entry)
+			local awakened = (activeTier ~= nil) and (#affList > 0)
 			if not spec or spec.hintOnly or not awakened then
 				snaps[slot] = nil
 			else
@@ -12576,6 +14627,12 @@ local function getScaleStatValue(player, scaleStat)
 			player:getEffectiveSkillLevel(SKILL_AXE),
 			player:getEffectiveSkillLevel(SKILL_CLUB)
 		)
+	elseif scaleStat == "sword" then
+		return player:getEffectiveSkillLevel(SKILL_SWORD)
+	elseif scaleStat == "axe" then
+		return player:getEffectiveSkillLevel(SKILL_AXE)
+	elseif scaleStat == "club" then
+		return player:getEffectiveSkillLevel(SKILL_CLUB)
 	elseif scaleStat == "maxhp" then
 		return math.floor(player:getMaxHealth() / 40)
 	end
@@ -12796,7 +14853,54 @@ local function getMechMeta(stats, m)
 	return nil
 end
 
-function SuperPromotions.sendAffinityHudSnapshot(player)
+local function getVocTierClientMap(vocId, isTheOthers)
+	local cacheKey = isTheOthers and 24 or tonumber(vocId) or 0
+	if vocTierClientMapCache[cacheKey] then
+		return vocTierClientMapCache[cacheKey]
+	end
+	local t1, t2, t3 = {}, {}, {}
+	local seenByTier = { [1] = {}, [2] = {}, [3] = {} }
+	for sid, entry in pairs(SuperPromotions.AFFINITY_ITEMS) do
+		if type(entry) == "table" then
+			local tiers = SuperPromotions.getItemTiers(sid, entry)
+			local itType = ItemType(sid)
+			local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or sid
+			if cid > 0 then
+				for i = 1, #tiers do
+					local t = tiers[i]
+					local vocTbl = SuperPromotions.getEntryVocTableForTier(entry, t)
+					if vocTbl then
+						local compatible = false
+						if isTheOthers then
+							for _, subVoc in ipairs(THE_OTHERS_ORDER) do
+								if vocTbl[subVoc] then
+									compatible = true
+									break
+								end
+							end
+						elseif vocTbl[cacheKey] then
+							compatible = true
+						end
+						if compatible then
+							seenByTier[t][cid] = true
+						end
+					end
+				end
+			end
+		end
+	end
+	for cid in pairs(seenByTier[1]) do t1[#t1 + 1] = cid end
+	for cid in pairs(seenByTier[2]) do t2[#t2 + 1] = cid end
+	for cid in pairs(seenByTier[3]) do t3[#t3 + 1] = cid end
+	table.sort(t1)
+	table.sort(t2)
+	table.sort(t3)
+	local out = { t1 = t1, t2 = t2, t3 = t3 }
+	vocTierClientMapCache[cacheKey] = out
+	return out
+end
+
+function SuperPromotions.sendAffinityHudSnapshot(player, forceCatalog)
 	if not player or not SuperPromotions.isSuperPromoted(player) then
 		return false
 	end
@@ -12805,7 +14909,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 	end
 	local pid = player:getId()
 	local vocId = player:getVocation():getId()
-	local classInfo = SuperPromotions.CLASSES[vocId]
+	local classInfo = getEffectiveClassInfo(player, vocId)
 	local stats = SuperPromotions.playerStats[pid]
 	if not classInfo or not stats then
 		return false
@@ -12813,6 +14917,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 	local st = getCombatState(pid)
 	local nowMs = os.mtime()
 	local t2Status = SuperPromotions.getTier2Status(player)
+	local t3Status = SuperPromotions.getTier3Status(player)
 
 	local outStats = {}
 	for i = 1, #HUD_STAT_KEYS do
@@ -12901,7 +15006,10 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 		end
 	end
 
-	return sendHudOpcode(player, {
+	local isTheOthers = isStaffTheOthers(player)
+	local effectiveVocKey = isTheOthers and 24 or vocId
+	local includeCatalog = forceCatalog or (SuperPromotions.hudSentCatalogVoc[pid] ~= effectiveVocKey)
+	local payload = {
 		t = "s",
 		super = true,
 		vocId = vocId,
@@ -12913,34 +15021,56 @@ function SuperPromotions.sendAffinityHudSnapshot(player)
 		tier2ReqKills = t2Status.reqKills,
 		tier2ReqLevel = t2Status.reqLevel,
 		tier2BossKilled = t2Status.bossKilled,
+		tier2LevelOk = t2Status.levelOk,
+		tier3Unlocked = t3Status.unlocked,
+		tier3Stage = t3Status.stage,
+		tier3Kills = t3Status.kills,
+		tier3ReqKills = t3Status.reqKills,
+		tier3ReqLevel = t3Status.reqLevel,
+		tier3BossKilled = t3Status.bossKilled,
+		tier3LevelOk = t3Status.levelOk,
 		items = stats.hudItems or {},
 		stats = outStats,
 		buffs = activeBuffs
-	})
+	}
+	if includeCatalog then
+		payload.tierMap = getVocTierClientMap(vocId, isTheOthers)
+	end
+	local sent = sendHudOpcode(player, payload)
+	if sent and includeCatalog then
+		SuperPromotions.hudSentCatalogVoc[pid] = effectiveVocKey
+	end
+	return sent
 end
 
 function SuperPromotions.onHudExtendedOpcode(player, opcode, buffer)
 	if not player or not player:isPlayer() or opcode ~= SuperPromotions.config.affinityHudOpcode then
 		return true
 	end
+	local req = parseOpcodeBuffer(buffer)
 	if not SuperPromotions.isSuperPromoted(player) then
+		if req.action == "hello" or req.action == "sync" then
+			SuperPromotions.sendAffinityHudReset(player)
+		end
 		return true
 	end
-	local req = parseOpcodeBuffer(buffer)
-	if req.action == "hello" or req.action == "sync" then
+	if req.action == "hello" then
+		SuperPromotions.hudSentCatalogVoc[player:getId()] = nil
+		SuperPromotions.syncAffinity(player, true)
+	elseif req.action == "sync" then
 		SuperPromotions.syncAffinity(player, true)
 	end
 	return true
 end
 
-function SuperPromotions.syncAffinity(player, forceHudSync)
+function SuperPromotions.syncAffinity(player, forceHudSync, skipHudSend)
 	if not player or not player:isPlayer() then
 		return
 	end
 	local pid = player:getId()
 	local vocId = player:getVocation():getId()
 
-	if not SuperPromotions.CLASSES[vocId] then
+	if not getEffectiveClassInfo(player, vocId) then
 		if SuperPromotions.activeSignatures[pid] then
 			clearAffinityConditions(player)
 			clearTemporaryAffinityConditions(player)
@@ -12952,21 +15082,28 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 	end
 
 	local t2Status = SuperPromotions.getTier2Status(player)
+	local t3Status = SuperPromotions.getTier3Status(player)
 	local tier2Active = t2Status.unlocked
+	local tier3Active = t3Status.unlocked
 	local sigParts = {
 		tostring(vocId),
 		tier2Active and "1" or "0",
 		tostring(t2Status.stage),
 		tostring(t2Status.kills),
-		t2Status.levelOk and "1" or "0"
+		t2Status.levelOk and "1" or "0",
+		tier3Active and "1" or "0",
+		tostring(t3Status.stage),
+		tostring(t3Status.kills),
+		t3Status.levelOk and "1" or "0"
 	}
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
 		sigParts[#sigParts + 1] = item and tostring(item:getId()) or "0"
 	end
 	local sig = table.concat(sigParts, ":")
+	local effectiveVocKey = isStaffTheOthers(player) and 24 or vocId
 	if SuperPromotions.activeSignatures[pid] == sig then
-		if forceHudSync then
+		if not skipHudSend and (forceHudSync or SuperPromotions.hudSentCatalogVoc[pid] ~= effectiveVocKey) then
 			SuperPromotions.sendAffinityHudSnapshot(player)
 		end
 		return
@@ -13000,40 +15137,68 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 		mechMeta = {}
 	}
 
-	-- Soma afinidades ocultas nos 10 slots (deduplicado por ID canonico)
+	-- Soma afinidades ocultas nos 10 slots (deduplicado por ID canonico; Multi-Tier ativa somente o maior Tier desbloqueado)
 	local seenCanonical = {}
+	local isTheOthers = isStaffTheOthers(player)
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
 		if item then
 			local iid = item:getId()
 			local canonicalId = SuperPromotions.resolveAffinityId(iid)
 			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
-			local aff = entry and entry[vocId]
-			if aff and not seenCanonical[canonicalId] then
-				seenCanonical[canonicalId] = true
-				local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-				local isLocked = (itemTier == 2 and not tier2Active)
-				local itType = ItemType(iid)
-				local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or iid
-				local itemName = item:getName()
-				acc.hudItems[#acc.hudItems + 1] = {
-					id = iid,
-					cid = cid,
-					name = itemName,
-					power = isLocked and "Adormecido (Despertar Primordial: Nv. 800+)" or (aff.power or ""),
-					tier = itemTier,
-					locked = isLocked
-				}
-				if not isLocked then
-					accumulateEquipStats(acc, aff.stats)
-					local mechList = aff.mechanics
-					if mechList then
-						for i = 1, #mechList do
-							local m = mechList[i]
-							acc.mechanics[#acc.mechanics + 1] = m
-							acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = itemTier }
-							if m.kind == "charge" and m.id then
-								acc.hasChargeId[m.id] = true
+			if entry and not seenCanonical[canonicalId] then
+				local activeTier, activeList, nextLockedTier, tiers, lowestTier, lowestList =
+					SuperPromotions.getEffectiveTierForPlayer(canonicalId, player, vocId, entry, isTheOthers, tier2Active, tier3Active)
+				local shownTier = activeTier or lowestTier
+				local shownList = (activeTier ~= nil) and activeList or lowestList
+				if #shownList > 0 then
+					seenCanonical[canonicalId] = true
+					local isLocked = (activeTier == nil)
+					local itType = ItemType(iid)
+					local cid = (itType and itType:getId() > 0 and itType:getClientId() > 0) and itType:getClientId() or iid
+					local itemName = item:getName()
+					local powerLabels = {}
+					for _, pairAff in ipairs(shownList) do
+						if pairAff.aff and pairAff.aff.power and not isInArray(powerLabels, pairAff.aff.power) then
+							powerLabels[#powerLabels + 1] = pairAff.aff.power
+						end
+					end
+					local powerTitle = (#powerLabels > 0) and table.concat(powerLabels, " + ") or ""
+					local lockedText = powerTitle
+					if isLocked then
+						if shownTier == 3 then
+							lockedText = tier2Active
+								and string.format("Adormecido (Quest Astral: Nv. %d+)", SuperPromotions.config.tier3RequiredLevel or 700)
+								or string.format("Adormecido (Quest T2 + Quest Astral Nv. %d+)", SuperPromotions.config.tier3RequiredLevel or 700)
+						else
+							lockedText = string.format("Adormecido (Quest Primordial: Nv. %d+)", SuperPromotions.config.tier2RequiredLevel or 550)
+						end
+					end
+					acc.hudItems[#acc.hudItems + 1] = {
+						id = iid,
+						cid = cid,
+						name = itemName,
+						power = lockedText,
+						tier = shownTier,
+						maxTier = tiers[#tiers] or shownTier,
+						nextTier = nextLockedTier,
+						tiers = tiers,
+						locked = isLocked
+					}
+					if not isLocked then
+						for _, pairAff in ipairs(shownList) do
+							local aff = pairAff.aff
+							accumulateEquipStats(acc, aff.stats)
+							local mechList = aff.mechanics
+							if mechList then
+								for i = 1, #mechList do
+									local m = mechList[i]
+									acc.mechanics[#acc.mechanics + 1] = m
+									acc.mechMeta[m] = { power = aff.power or "", itemName = itemName, tier = shownTier }
+									if m.kind == "charge" and m.id then
+										acc.hasChargeId[m.id] = true
+									end
+								end
 							end
 						end
 					end
@@ -13108,7 +15273,9 @@ function SuperPromotions.syncAffinity(player, forceHudSync)
 		end
 		player:addCondition(regen, true)
 	end
-	SuperPromotions.sendAffinityHudSnapshot(player)
+	if not skipHudSend then
+		SuperPromotions.sendAffinityHudSnapshot(player)
+	end
 end
 
 local function ensureSynced(player, nowMs)
@@ -13139,7 +15306,7 @@ end
 
 function SuperPromotions.syncAllOnline()
 	for _, p in ipairs(Game.getPlayers()) do
-		if p and SuperPromotions.CLASSES[p:getVocation():getId()] then
+		if p and SuperPromotions.isSuperPromoted(p) then
 			SuperPromotions.syncAffinity(p)
 		end
 	end
@@ -13205,6 +15372,9 @@ function SuperPromotions.onDeath(player)
 	if SuperPromotions.onTier2Death then
 		SuperPromotions.onTier2Death(player)
 	end
+	if SuperPromotions.onTier3Death then
+		SuperPromotions.onTier3Death(player)
+	end
 	clearTemporaryAffinityConditions(player)
 	SuperPromotions.sendAffinityHudClear(player)
 end
@@ -13218,6 +15388,9 @@ function SuperPromotions.onLogout(player)
 	end
 	if SuperPromotions.onTier2Logout then
 		SuperPromotions.onTier2Logout(player)
+	end
+	if SuperPromotions.onTier3Logout then
+		SuperPromotions.onTier3Logout(player)
 	end
 	local st = SuperPromotions.config.storages
 	local inside = player:getStorageValue(st.inArena) == 1 or isPositionInArenaRegion(player:getPosition())
@@ -13237,6 +15410,7 @@ function SuperPromotions.onLogout(player)
 	end
 	local pid = player:getId()
 	SuperPromotions.activeSignatures[pid] = nil
+	SuperPromotions.hudSentCatalogVoc[pid] = nil
 	SuperPromotions.playerStats[pid] = nil
 	SuperPromotions.combatState[pid] = nil
 	SuperPromotions.procCooldowns[pid] = nil
@@ -13714,7 +15888,8 @@ function SuperPromotions.onCombatSpell(player, normalDamage, elementDamage, elem
 					local cdKey = "mana_refund:" .. (m.id or tostring(i))
 					if (st.cds[cdKey] or 0) <= nowMs then
 						local manaPct = (player:getMana() / math.max(1, player:getMaxMana())) * 100
-						if manaPct <= (m.maxManaBelowPct or 100) then
+						local chanceOk = (not m.chance) or (math.random(1, 100) <= m.chance)
+						if chanceOk and manaPct <= (m.maxManaBelowPct or 100) then
 							local icd = m.icdMs or 2200
 							st.cds[cdKey] = nowMs + icd
 							local gain = m.refundMana or math.max(25, math.floor(player:getMaxMana() * ((m.refundPct or 1.5) / 100)))
@@ -14160,7 +16335,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							if (attState.cds[cdKey] or 0) <= nowMs and math.random(1, 100) <= (m.chance or 22) then
 								local icd = m.icdMs or 1800
 								attState.cds[cdKey] = nowMs + icd
-								local cDmg = math.min(m.maxDmg or 400, math.max(30, math.floor(damagePrimary * (m.pctOfHit or 0.36))))
+								local cDmg = math.min(m.maxDmg or 400, math.max(30, math.floor(damagePrimary * (m.pctOfHit or m.pct or 0.36))))
 								addEvent(triggerMonsterSplash, 1, aid, target:getId(), target:getPosition(), m.radius or 1, m.maxTargets or 3, cDmg, m.dmgType or typePrimary, m.effect or CONST_ME_GROUNDSHAKER)
 								firedCleave = true
 								local meta = getMechMeta(stats, m)
@@ -14168,10 +16343,10 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							end
 						elseif m.kind == "barrier" and m.trigger == "on_attack" and not firedAtkBarrier then
 							local cdKey = "barrier:" .. (m.id or "atk")
-							if (attState.cds[cdKey] or 0) <= nowMs then
+							if (attState.cds[cdKey] or 0) <= nowMs and ((not m.chance) or (math.random(1, 100) <= m.chance)) then
 								local hpPct = (attacker:getHealth() / math.max(1, attacker:getMaxHealth())) * 100
 								if hpPct <= (m.hpBelowPct or 100) then
-									local bAmt = math.floor(attacker:getMaxHealth() * ((m.pctMaxHp or 7) / 100))
+									local bAmt = m.flatAmount or math.floor(attacker:getMaxHealth() * ((m.pctMaxHp or 7) / 100))
 									if grantBarrier(attacker, bAmt, m.durationMs or 4500) > 0 then
 										attState.cds[cdKey] = nowMs + (m.icdMs or 8000)
 										attacker:getPosition():sendMagicEffect(m.effect or CONST_ME_MAGIC_BLUE)
@@ -14553,8 +16728,9 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							end
 						elseif m.kind == "barrier" and m.trigger == "on_hurt" and not firedDefBarrier then
 							local cdKey = "barrier:" .. (m.id or "hurt")
-							if (defState.cds[cdKey] or 0) <= nowMs and incoming >= math.floor(maxHp * ((m.minHitPct or 3) / 100)) then
-								if grantBarrier(target, math.floor(maxHp * ((m.pctMaxHp or 8) / 100)), m.durationMs or 4500) > 0 then
+							if (defState.cds[cdKey] or 0) <= nowMs and incoming >= math.floor(maxHp * ((m.minHitPct or 3) / 100)) and ((not m.chance) or (math.random(1, 100) <= m.chance)) then
+								local bAmt = m.flatAmount or math.floor(maxHp * ((m.pctMaxHp or 8) / 100))
+								if grantBarrier(target, bAmt, m.durationMs or 4500) > 0 then
 									defState.cds[cdKey] = nowMs + (m.icdMs or 8000)
 									target:getPosition():sendMagicEffect(m.effect or CONST_ME_MAGIC_BLUE)
 									firedDefBarrier = true
@@ -14562,7 +16738,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 							end
 						elseif m.kind == "shield_counter" and not firedCounter and typePrimary == COMBAT_PHYSICALDAMAGE then
 							local cdKey = "shield_cnt:" .. (m.id or tostring(i))
-							if (defState.cds[cdKey] or 0) <= nowMs then
+							if (defState.cds[cdKey] or 0) <= nowMs and ((not m.chance) or (math.random(1, 100) <= m.chance)) then
 								local tPos = target:getPosition()
 								local aPos = attacker:getPosition()
 								if tPos.z == aPos.z and tPos:getDistance(aPos) <= 2 then
@@ -14664,6 +16840,15 @@ local function formatAffinityClassList(names)
 	return table.concat(names, ", ", 1, n - 1) .. " ou " .. names[n]
 end
 
+local function getTierWakeLabel(tier)
+	if tier == 3 then
+		return "Despertar Astral"
+	elseif tier == 2 then
+		return "Despertar Primordial"
+	end
+	return "Despertar Inicial"
+end
+
 function SuperPromotions.getLookAffinityText(viewer, item)
 	if not viewer or not item or not viewer:isPlayer() then
 		return nil
@@ -14674,28 +16859,49 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 		return nil
 	end
 
-	local itemTier = SuperPromotions.getItemTier(canonicalId, entry)
-	local tierLabel = (itemTier == 2) and "Despertar Primordial" or "Despertar Inicial"
+	local tiers = SuperPromotions.getItemTiers(canonicalId, entry)
+	local minTier = tiers[1] or 1
+	local maxTier = tiers[#tiers] or minTier
+	local isMulti = (#tiers > 1)
+	local tierLabel = getTierWakeLabel(minTier)
+	if isMulti then
+		local tParts = {}
+		for i = 1, #tiers do
+			tParts[#tParts + 1] = "T" .. tiers[i]
+		end
+		tierLabel = "Multi-Tier " .. table.concat(tParts, " / ")
+	end
+	local t2ReqLvl = SuperPromotions.config.tier2RequiredLevel or 550
+	local t3ReqLvl = SuperPromotions.config.tier3RequiredLevel or 700
 
 	local compatNames = {}
 	local displayOrder = { 11, 12, 19, 13, 14, 15, 16, 17, 18, 22, 23 }
+	local firstVocTbl = SuperPromotions.getEntryVocTableForTier(entry, minTier)
 	for i = 1, #displayOrder do
 		local id = displayOrder[i]
-		if entry[id] and SuperPromotions.CLASSES[id] then
+		if firstVocTbl and firstVocTbl[id] and SuperPromotions.CLASSES[id] then
 			compatNames[#compatNames + 1] = SuperPromotions.CLASSES[id].name
 		end
 	end
 	local compatStr = formatAffinityClassList(compatNames)
 
 	if not SuperPromotions.isSuperPromoted(viewer) then
-		if itemTier == 2 then
+		if minTier == 3 then
 			if compatStr ~= "" then
 				return string.format(
-					"\n[Potencial Adormecido (%s)]: Esta relíquia 300+ guarda uma essência primordial compatível com %s. Requer Super Classe, Nível 800+ e a jornada do Despertar Primordial.",
-					tierLabel, compatStr
+					"\n[Potencial Adormecido (%s)]: Esta relíquia suprema 401+ guarda uma essência astral compatível com %s. Requer Super Classe, Despertar Primordial (Tier 2), Nível %d+ e a jornada do Despertar Astral.",
+					tierLabel, compatStr, t3ReqLvl
 				)
 			end
-			return "\n[Potencial Adormecido (Despertar Primordial)]: Requer Super Classe, Nível 800+ e concluir o Despertar Primordial."
+			return string.format("\n[Potencial Adormecido (%s)]: Requer Super Classe, Despertar Primordial (Tier 2), Nível %d+ e concluir o Despertar Astral.", tierLabel, t3ReqLvl)
+		elseif minTier == 2 then
+			if compatStr ~= "" then
+				return string.format(
+					"\n[Potencial Adormecido (%s)]: Esta relíquia primordial guarda uma essência compatível com %s. Requer Super Classe, Nível %d+ e a jornada do Despertar Primordial.",
+					tierLabel, compatStr, t2ReqLvl
+				)
+			end
+			return string.format("\n[Potencial Adormecido (%s)]: Requer Super Classe, Nível %d+ e concluir o Despertar Primordial.", tierLabel, t2ReqLvl)
 		end
 		if compatStr ~= "" then
 			return string.format(
@@ -14703,21 +16909,30 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 				tierLabel, compatStr
 			)
 		end
-		return "\n[Potencial Adormecido (Despertar Inicial)]: Esta peça guarda um poder oculto acessível apenas pela maestria de uma Super Classe."
+		return string.format("\n[Potencial Adormecido (%s)]: Esta peça guarda um poder oculto acessível apenas pela maestria de uma Super Classe.", tierLabel)
 	end
 
 	local vocId = viewer:getVocation():getId()
-	local aff = entry[vocId]
-	if aff then
-		local classInfo = SuperPromotions.CLASSES[vocId]
-		if itemTier == 2 and not SuperPromotions.hasTier2Unlocked(viewer) then
-			return string.format(
-				"\n[Potencial Oculto Adormecido (Despertar Primordial - %s)]: Compatível com sua Super Classe, mas sua essência primordial (Tier 2) permanece selada e requer Nível %d+ e o Despertar Primordial (fale {primordial} com Archon Aurelius em Thais).",
-				classInfo.name, SuperPromotions.config.tier2RequiredLevel or 800
-			)
-		end
+	local isTheOthers = isStaffTheOthers(viewer)
+	local t2Ok = SuperPromotions.hasTier2Unlocked(viewer)
+	local t3Ok = t2Ok and SuperPromotions.hasTier3Unlocked(viewer)
+	local activeTier, activeList, nextLockedTier, _, lowestTier, lowestList =
+		SuperPromotions.getEffectiveTierForPlayer(canonicalId, viewer, vocId, entry, isTheOthers, t2Ok, t3Ok)
 
-		SuperPromotions.recordAffinityDiscovery(viewer, canonicalId, vocId, aff.power)
+	if isTheOthers and vocId == THE_OTHERS_VOC_ID and #activeList > 0 then
+		local parts = {}
+		for _, pairAff in ipairs(activeList) do
+			local srcCls = SuperPromotions.CLASSES[pairAff.vocId]
+			parts[#parts + 1] = string.format("[%s] %s: %s", srcCls and srcCls.name or ("Vocação " .. pairAff.vocId), pairAff.aff.power or "", pairAff.aff.desc or "")
+		end
+		return string.format("\n[Poder Oculto Extraído (Tier %d - The Others)]:\n%s", activeTier or maxTier, table.concat(parts, "\n"))
+	end
+
+	if #activeList > 0 and activeTier ~= nil then
+		local aff = activeList[1].aff
+		local classInfo = SuperPromotions.CLASSES[vocId]
+		SuperPromotions.recordAffinityDiscovery(viewer, canonicalId, vocId, activeTier, aff.power)
+
 		local wearNote = ""
 		local wearSpec = SuperPromotions.TEMPORARY_WEAR_ITEMS[item:getId()] or SuperPromotions.TEMPORARY_WEAR_ITEMS[canonicalId]
 		if wearSpec then
@@ -14729,7 +16944,52 @@ function SuperPromotions.getLookAffinityText(viewer, item)
 				wearNote = string.format("\n[Cargas Preservadas]: %d%% de chance de poupar carga nesta Super Classe.", wearSpec.savePct or 0)
 			end
 		end
-		return string.format("\n[Poder Oculto Extraído (Tier %d - %s)]: %s\nDespertado pela maestria da sua Super Classe: %s%s", itemTier, classInfo.name, aff.power, aff.desc, wearNote)
+
+		local dormantNextNote = ""
+		if nextLockedTier == 2 then
+			dormantNextNote = string.format(
+				"\n[Potencial Superior Adormecido -> Tier 2 (Despertar Primordial)]: Exige Nível %d+ E concluir a Quest Despertar Primordial (fale {primordial} com Archon Aurelius em Thais).",
+				t2ReqLvl
+			)
+		elseif nextLockedTier == 3 then
+			if not t2Ok then
+				dormantNextNote = string.format(
+					"\n[Potencial Superior Adormecido -> Tier 3 (Despertar Astral)]: Exige concluir a Quest Despertar Primordial (Tier 2, Nv. %d+ - {primordial}) E a Quest Despertar Astral no Nível %d+ ({astral} com Archon Aurelius em Thais).",
+					t2ReqLvl, t3ReqLvl
+				)
+			else
+				dormantNextNote = string.format(
+					"\n[Potencial Superior Adormecido -> Tier 3 (Despertar Astral)]: Exige Nível %d+ E concluir a Quest Despertar Astral (fale {astral} com Archon Aurelius em Thais).",
+					t3ReqLvl
+				)
+			end
+		end
+
+		return string.format(
+			"\n[Poder Oculto Extraído (Tier %d - %s)]: %s\nDespertado pela maestria da sua Super Classe: %s%s%s",
+			activeTier, classInfo.name, aff.power, aff.desc, wearNote, dormantNextNote
+		)
+	end
+
+	if #lowestList > 0 then
+		local classInfo = SuperPromotions.CLASSES[vocId]
+		if lowestTier == 2 then
+			return string.format(
+				"\n[Potencial Oculto Adormecido (Despertar Primordial - %s)]: Compatível com sua Super Classe, mas sua essência primordial (Tier 2) permanece selada e requer Nível %d+ e o Despertar Primordial (fale {primordial} com Archon Aurelius em Thais).",
+				classInfo.name, t2ReqLvl
+			)
+		elseif lowestTier == 3 then
+			if not t2Ok then
+				return string.format(
+					"\n[Potencial Oculto Adormecido (Despertar Astral - %s)]: Relíquia suprema (Tier 3, Lv. 401+) compatível com sua Super Classe! Para despertá-la, conclua primeiro o Despertar Primordial (Tier 2, Nv. %d+ - {primordial}) e depois o Despertar Astral no Nível %d+ ({astral} com Archon Aurelius em Thais).",
+					classInfo.name, t2ReqLvl, t3ReqLvl
+				)
+			end
+			return string.format(
+				"\n[Potencial Oculto Adormecido (Despertar Astral - %s)]: Compatível com sua Super Classe, mas sua essência astral (Tier 3, Lv. 401+) permanece selada e requer Nível %d+ e o Despertar Astral (fale {astral} com Archon Aurelius em Thais).",
+				classInfo.name, t3ReqLvl
+			)
+		end
 	end
 
 	if compatStr ~= "" then
@@ -14749,6 +17009,8 @@ local RESET_STORAGE_KEYS = {
 	650029, 650030, 650031, 650032, 650033,
 	650040, 650041, 650042, 650043, 650044, 650045,
 	650046, 650047, 650048, 650049, 650050,
+	650051, 650052, 650053, 650054, 650055,
+	650056, 650057, 650058, 650059, 650060, 650061,
 	55001, 55002, 55003, 55004, 55005, 55006, 55007, 55008, 55009
 }
 
@@ -14761,11 +17023,19 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 	if target and target:isPlayer() then
 		local guid = target:getGuid()
 		local st = SuperPromotions.config.storages
-		local wasInArena = (target:getStorageValue(st.inArena) == 1) or isPositionInArenaRegion(target:getPosition()) or (target:getStorageValue(st.tier2InArena) == 1) or (SuperPromotions.isPositionInTier2ArenaRegion and SuperPromotions.isPositionInTier2ArenaRegion(target:getPosition()))
+		local wasInArena = (target:getStorageValue(st.inArena) == 1)
+			or isPositionInArenaRegion(target:getPosition())
+			or (target:getStorageValue(st.tier2InArena) == 1)
+			or (SuperPromotions.isPositionInTier2ArenaRegion and SuperPromotions.isPositionInTier2ArenaRegion(target:getPosition()))
+			or (target:getStorageValue(st.tier3InArena) == 1)
+			or (SuperPromotions.isPositionInTier3ArenaRegion and SuperPromotions.isPositionInTier3ArenaRegion(target:getPosition()))
 
 		releaseArenasOwnedBy(guid)
 		if SuperPromotions.releaseTier2ArenasOwnedBy then
 			SuperPromotions.releaseTier2ArenasOwnedBy(guid)
+		end
+		if SuperPromotions.releaseTier3ArenasOwnedBy then
+			SuperPromotions.releaseTier3ArenasOwnedBy(guid)
 		end
 		if wasInArena then
 			local tPos = getSafeTemplePos(target)
@@ -14780,6 +17050,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 			target:removeAchievement("Ascension Challenger")
 			target:removeAchievement("Ascended Sovereign")
 			target:removeAchievement("Primordial Awakener")
+			target:removeAchievement("Astral Sovereign")
 		end
 
 		local oldVocId = target:getVocation():getId()
@@ -14850,7 +17121,7 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 	if px >= 28050 and py >= 28050 and pz == 7 then
 		db.query(string.format("UPDATE `players` SET `posx` = 0, `posy` = 0, `posz` = 0 WHERE `id` = %d;", guid))
 	end
-	db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` BETWEEN 650000 AND 650050;", guid))
+	db.query(string.format("DELETE FROM `player_storage` WHERE `player_id` = %d AND `key` BETWEEN 650000 AND 650099;", guid))
 	print(string.format("[SuperPromotions] Reset administrativo aplicado via DB em '%s' (GUID %d) por '%s'.", targetName, guid, tostring(requestedBy or "Admin")))
 	return true
 end

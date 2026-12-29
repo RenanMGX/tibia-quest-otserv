@@ -1,6 +1,8 @@
 local OPCODE_HIDDEN_POWERS = 55
 local TICK_INTERVAL_MS = 100
-local LORE_TOOLTIP = 'Poderes Ocultos (Tier 1 & Tier 2):\n- Despertar Inicial (Tier 1, < Nv. 300): Automático ao ascender em uma Super Classe.\n- Despertar Primordial (Tier 2, Lv. 300+): Requer Super Classe + Nível 800+ + Quest Despertar Primordial com Archon Aurelius em Thais ({primordial}).'
+local PULSE_INTERVAL_MS = 90
+local PULSE_PERIOD_MS = 2600
+local LORE_TOOLTIP = 'Poderes Ocultos (3 Tiers):\n- Tier 1 (< Nv. 300): Despertar Inicial automático na Super Classe.\n- Tier 2 (Lv. 300-400): Requer Super Classe + Nível 550+ + Despertar Primordial ({primordial}).\n- Tier 3 (Lv. 401+: Crypt, Sanguine & Moonsilver): Requer Tier 2 + Nível 700+ + Despertar Astral ({astral}) com Archon Aurelius em Thais.'
 
 local hudWindow = nil
 local contentsPanel = nil
@@ -19,8 +21,16 @@ local state = {
   tier2Stage = 0,
   tier2Kills = 0,
   tier2ReqKills = 30,
-  tier2ReqLevel = 800,
+  tier2ReqLevel = 550,
   tier2BossKilled = false,
+  tier2LevelOk = false,
+  tier3Unlocked = false,
+  tier3Stage = 0,
+  tier3Kills = 0,
+  tier3ReqKills = 40,
+  tier3ReqLevel = 700,
+  tier3BossKilled = false,
+  tier3LevelOk = false,
   items = {},
   stats = {},
   activeBuffs = {},
@@ -29,6 +39,11 @@ local state = {
 
 local buffWidgets = {}
 local condWidgets = {}
+local tierCatalog = {}
+local framedWidgets = {}
+local pulseEvent = nil
+local origUIItemOnItemChange = nil
+local origUIItemOnDestroy = nil
 
 local CAT_COLORS = {
   kill = '#f59e0b',
@@ -184,6 +199,54 @@ local function utf8ToLatin1(str)
   return table.concat(out)
 end
 
+local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
+  if not scrollPanel or scrollPanel:isDestroyed() then
+    rebuildFn()
+    return
+  end
+  local sb = scrollBar or scrollPanel.verticalScrollBar
+  if not sb and scrollPanel.getParent then
+    local p = scrollPanel:getParent()
+    if p then
+      for _, child in ipairs(p:getChildren() or {}) do
+        if child.getClassName and child:getClassName() == 'UIScrollBar' then
+          sb = child
+          break
+        end
+      end
+    end
+  end
+  local savedVal = (sb and not sb:isDestroyed()) and (tonumber(sb:getValue()) or 0) or 0
+  rebuildFn()
+  if not scrollPanel or scrollPanel:isDestroyed() then return end
+  local layout = scrollPanel.getLayout and scrollPanel:getLayout() or nil
+  if layout and layout.update then
+    pcall(function() layout:update() end)
+  end
+  if scrollPanel.updateScrollBars then
+    pcall(function() scrollPanel:updateScrollBars() end)
+  end
+  if sb and not sb:isDestroyed() and savedVal > 0 then
+    local minV = tonumber(sb:getMinimum()) or 0
+    local maxV = tonumber(sb:getMaximum()) or 0
+    sb:setValue(math.max(minV, math.min(savedVal, maxV)))
+    local gen = (scrollPanel._scrollPreserveGen or 0) + 1
+    scrollPanel._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if scrollPanel and not scrollPanel:isDestroyed()
+        and scrollPanel._scrollPreserveGen == gen
+        and sb and not sb:isDestroyed() then
+        if scrollPanel.updateScrollBars then
+          pcall(function() scrollPanel:updateScrollBars() end)
+        end
+        local min2 = tonumber(sb:getMinimum()) or 0
+        local max2 = tonumber(sb:getMaximum()) or 0
+        sb:setValue(math.max(min2, math.min(savedVal, max2)))
+      end
+    end, 1)
+  end
+end
+
 local function safeUpdateButtonsOrder()
   local gb = modules and modules.game_buttons
   if gb and gb.updateOrder and gb.contentsPanel and gb.contentsPanel.buttons then
@@ -197,6 +260,8 @@ local function matchesTierFilter(tier)
     return t == 1
   elseif currentTierFilter == 't2' then
     return t == 2
+  elseif currentTierFilter == 't3' then
+    return t == 3
   end
   return true
 end
@@ -225,7 +290,8 @@ local function updateBuffCardVisual(widget, buff, nowMs)
   local dur = math.max(1, buff.dur or 1)
   local ratio = math.max(0, math.min(1, remMs / dur))
 
-  local tPrefix = (tonumber(buff.tier) == 2) and '[T2] ' or ''
+  local bTier = tonumber(buff.tier) or 1
+  local tPrefix = (bTier == 3) and '[T3] ' or ((bTier == 2) and '[T2] ' or '')
   local titleText = tPrefix .. tostring(buff.name or buff.k)
   if buff.stacks and buff.stacks > 0 and buff.maxStacks and buff.maxStacks > 0 then
     titleText = string.format('%s [%d/%d]', titleText, buff.stacks, buff.maxStacks)
@@ -233,7 +299,8 @@ local function updateBuffCardVisual(widget, buff, nowMs)
   local titleLbl = widget:getChildById('buffTitle')
   if titleLbl then
     titleLbl:setText(titleText)
-    titleLbl:setColor((tonumber(buff.tier) == 2) and '#6ee7b7' or '#fde68a')
+    local tCol = (bTier == 3) and '#ffb703' or ((bTier == 2) and '#c084fc' or '#4ade80')
+    titleLbl:setColor(tCol)
   end
 
   local timerText = formatSeconds(remMs)
@@ -434,7 +501,8 @@ local function updateTabButtons()
     local fMap = {
       all = 'filterAllBtn',
       t1 = 'filterT1Btn',
-      t2 = 'filterT2Btn'
+      t2 = 'filterT2Btn',
+      t3 = 'filterT3Btn'
     }
     for k, id in pairs(fMap) do
       local fb = filterBar:getChildById(id)
@@ -445,9 +513,18 @@ local function updateTabButtons()
   end
 end
 
-local function rebuildActiveList()
+local function rebuildActiveList(resetScroll)
   if not contentsPanel then return end
-  local activeScroll = contentsPanel:getChildById('tabContent'):getChildById('activePanel'):getChildById('activeScroll')
+  local tabContent = contentsPanel:getChildById('tabContent')
+  local activePanel = tabContent:getChildById('activePanel')
+  local statsPanel = tabContent:getChildById('statsPanel')
+  local activeScroll = activePanel:getChildById('activeScroll')
+  local activeSB = activePanel:getChildById('activeScrollBar')
+  local statsScroll = statsPanel:getChildById('statsScroll')
+  local statsSB = statsPanel:getChildById('statsScrollBar')
+  local savedActive = resetScroll and 0 or (activeSB and tonumber(activeSB:getValue()) or 0)
+  local savedStats = resetScroll and 0 or (statsSB and tonumber(statsSB:getValue()) or 0)
+
   activeScroll:destroyChildren()
   buffWidgets = {}
   condWidgets = {}
@@ -512,9 +589,43 @@ local function rebuildActiveList()
 
   updateTabButtons()
   updateLayoutGeometry()
+
+  local aLayout = activeScroll.getLayout and activeScroll:getLayout() or nil
+  if aLayout and aLayout.update then pcall(function() aLayout:update() end) end
+  if activeScroll.updateScrollBars then pcall(function() activeScroll:updateScrollBars() end) end
+  if activeSB and not activeSB:isDestroyed() then
+    if resetScroll then
+      activeSB:setValue(0)
+    elseif savedActive > 0 then
+      activeSB:setValue(math.min(savedActive, tonumber(activeSB:getMaximum()) or 0))
+    end
+  end
+  if statsSB and not statsSB:isDestroyed() and not resetScroll and savedStats > 0 then
+    local gen = (statsScroll._scrollPreserveGen or 0) + 1
+    statsScroll._scrollPreserveGen = gen
+    scheduleEvent(function()
+      if activeScroll and not activeScroll:isDestroyed() and activeSB and not activeSB:isDestroyed() and savedActive > 0 then
+        if activeScroll.updateScrollBars then pcall(function() activeScroll:updateScrollBars() end) end
+        activeSB:setValue(math.min(savedActive, tonumber(activeSB:getMaximum()) or 0))
+      end
+      if statsScroll and not statsScroll:isDestroyed() and statsScroll._scrollPreserveGen == gen and statsSB and not statsSB:isDestroyed() then
+        if statsScroll.updateScrollBars then pcall(function() statsScroll:updateScrollBars() end) end
+        statsSB:setValue(math.min(savedStats, tonumber(statsSB:getMaximum()) or 0))
+      end
+    end, 1)
+  elseif activeSB and not activeSB:isDestroyed() and not resetScroll and savedActive > 0 then
+    local aGen = (activeScroll._scrollPreserveGen or 0) + 1
+    activeScroll._scrollPreserveGen = aGen
+    scheduleEvent(function()
+      if activeScroll and not activeScroll:isDestroyed() and activeScroll._scrollPreserveGen == aGen and activeSB and not activeSB:isDestroyed() then
+        if activeScroll.updateScrollBars then pcall(function() activeScroll:updateScrollBars() end) end
+        activeSB:setValue(math.min(savedActive, tonumber(activeSB:getMaximum()) or 0))
+      end
+    end, 1)
+  end
 end
 
-local function rebuildStatsList()
+local function rebuildStatsList(resetScroll)
   if not contentsPanel then return end
   local statusBar = contentsPanel:getChildById('statusBar')
   local classLbl = statusBar:getChildById('classLabel')
@@ -523,8 +634,12 @@ local function rebuildStatsList()
   local items = state.items or {}
   local tier1Items = {}
   local tier2Items = {}
+  local tier3Items = {}
   for _, it in ipairs(items) do
-    if tonumber(it.tier) == 2 then
+    local t = tonumber(it.tier) or 1
+    if t == 3 then
+      tier3Items[#tier3Items + 1] = it
+    elseif t == 2 then
       tier2Items[#tier2Items + 1] = it
     else
       tier1Items[#tier1Items + 1] = it
@@ -532,14 +647,17 @@ local function rebuildStatsList()
   end
 
   classLbl:setText((state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe')
-  countLbl:setText(string.format('T1:%d | T2:%d', #tier1Items, #tier2Items))
+  countLbl:setText(string.format('T1:%d | T2:%d | T3:%d', #tier1Items, #tier2Items, #tier3Items))
 
   local clsDisplay = (state.vocName and #state.vocName > 0) and state.vocName or 'Super Classe'
   if #items > 0 then
     local tipLines = { 'Relíquias compatíveis com ' .. clsDisplay .. ' (' .. #items .. '):' }
     for _, it in ipairs(items) do
-      local tag = (tonumber(it.tier) == 2) and '[T2]' or '[T1]'
-      tipLines[#tipLines + 1] = string.format('- %s %s: %s', tag, tostring(it.name or it.id), tostring(it.power or ''))
+      local t = tonumber(it.tier) or 1
+      local tag = (t == 3) and '[T3]' or ((t == 2) and '[T2]' or '[T1]')
+      local nextT = tonumber(it.nextTier)
+      local nextTag = (nextT and nextT > t) and string.format(' (+T%d adormecido)', nextT) or ''
+      tipLines[#tipLines + 1] = string.format('- %s %s: %s%s', tag, tostring(it.name or it.id), tostring(it.power or ''), nextTag)
     end
     tipLines[#tipLines + 1] = LORE_TOOLTIP
     statusBar:setTooltip(table.concat(tipLines, '\n'))
@@ -547,42 +665,83 @@ local function rebuildStatsList()
     statusBar:setTooltip('Nenhum poder extraído no momento.\n' .. LORE_TOOLTIP)
   end
 
+  local pLvl = tonumber(state.playerLevel) or 0
   local t2Bar = contentsPanel:getChildById('tier2StatusBar')
   local t2Lbl = t2Bar and t2Bar:getChildById('tier2StatusLabel')
   if t2Bar and t2Lbl then
-    local reqLvl = tonumber(state.tier2ReqLevel) or 800
-    local pLvl = tonumber(state.playerLevel) or 0
+    local reqLvl = tonumber(state.tier2ReqLevel) or 550
     local reqKills = tonumber(state.tier2ReqKills) or 30
     if state.tier2Unlocked then
-      t2Lbl:setText('Despertar Primordial: ATIVO')
-      t2Lbl:setColor('#6ee7b7')
-      t2Bar:setBorderColor('#235c44')
+      t2Lbl:setText('T2 Primordial (300-400): ATIVO')
+      t2Lbl:setColor('#c084fc')
+      t2Bar:setBorderColor('#7e22ce')
     elseif pLvl > 0 and pLvl < reqLvl then
-      t2Lbl:setText(string.format('Despertar Primordial: Nv. %d+', reqLvl))
+      t2Lbl:setText(string.format('T2 Primordial: Nv. %d+', reqLvl))
       t2Lbl:setColor('#fca5a5')
       t2Bar:setBorderColor('#5c2828')
     elseif state.tier2BossKilled or tonumber(state.tier2Stage) == 3 then
-      t2Lbl:setText('Núcleo: Fale {primordial} c/ Aurelius')
+      t2Lbl:setText('T2 Núcleo: Fale {primordial}')
       t2Lbl:setColor('#93c5fd')
       t2Bar:setBorderColor('#2b4c7e')
     elseif tonumber(state.tier2Stage) == 1 and tonumber(state.tier2Kills) < reqKills then
-      t2Lbl:setText(string.format('Sintonização Primordial: %d/%d', tonumber(state.tier2Kills) or 0, reqKills))
+      t2Lbl:setText(string.format('T2 Sintonização: %d/%d', tonumber(state.tier2Kills) or 0, reqKills))
       t2Lbl:setColor('#fbbf24')
       t2Bar:setBorderColor('#5c481c')
     elseif tonumber(state.tier2Stage) == 2 or tonumber(state.tier2Kills) >= reqKills then
-      t2Lbl:setText('Catalisador: Santuário Solo!')
+      t2Lbl:setText('T2 Catalisador: Santuário Solo!')
       t2Lbl:setColor('#fbbf24')
       t2Bar:setBorderColor('#5c481c')
     else
-      t2Lbl:setText(string.format('Despertar Primordial: Quest Lv %d+', reqLvl))
+      t2Lbl:setText(string.format('T2 Primordial: Quest Lv %d+', reqLvl))
       t2Lbl:setColor('#fca5a5')
       t2Bar:setBorderColor('#5c2828')
     end
     t2Bar:setTooltip(LORE_TOOLTIP)
   end
 
-  local statsScroll = contentsPanel:getChildById('tabContent'):getChildById('statsPanel'):getChildById('statsScroll')
-  statsScroll:destroyChildren()
+  local t3Bar = contentsPanel:getChildById('tier3StatusBar')
+  local t3Lbl = t3Bar and t3Bar:getChildById('tier3StatusLabel')
+  if t3Bar and t3Lbl then
+    local req3Lvl = tonumber(state.tier3ReqLevel) or 700
+    local req3Kills = tonumber(state.tier3ReqKills) or 40
+    if state.tier3Unlocked then
+      t3Lbl:setText('T3 Astral (401+): ATIVO')
+      t3Lbl:setColor('#ffb703')
+      t3Bar:setBorderColor('#d97706')
+    elseif not state.tier2Unlocked then
+      t3Lbl:setText(string.format('T3 Astral: Requer T2 + Nv.%d+', req3Lvl))
+      t3Lbl:setColor('#9aa4b2')
+      t3Bar:setBorderColor('#2a303a')
+    elseif pLvl > 0 and pLvl < req3Lvl then
+      t3Lbl:setText(string.format('T3 Astral: Nv. %d+', req3Lvl))
+      t3Lbl:setColor('#fca5a5')
+      t3Bar:setBorderColor('#5c2828')
+    elseif state.tier3BossKilled or tonumber(state.tier3Stage) == 3 then
+      t3Lbl:setText('T3 Núcleo: Fale {astral}')
+      t3Lbl:setColor('#93c5fd')
+      t3Bar:setBorderColor('#2b4c7e')
+    elseif tonumber(state.tier3Stage) == 1 and tonumber(state.tier3Kills) < req3Kills then
+      t3Lbl:setText(string.format('T3 Sintonização: %d/%d', tonumber(state.tier3Kills) or 0, req3Kills))
+      t3Lbl:setColor('#fbbf24')
+      t3Bar:setBorderColor('#5c481c')
+    elseif tonumber(state.tier3Stage) == 2 or tonumber(state.tier3Kills) >= req3Kills then
+      t3Lbl:setText('T3 Catalisador: Santuário Astral!')
+      t3Lbl:setColor('#fbbf24')
+      t3Bar:setBorderColor('#5c481c')
+    else
+      t3Lbl:setText(string.format('T3 Astral: Quest Lv %d+', req3Lvl))
+      t3Lbl:setColor('#fca5a5')
+      t3Bar:setBorderColor('#5c2828')
+    end
+    t3Bar:setTooltip(LORE_TOOLTIP)
+  end
+
+  local statsPanel = contentsPanel:getChildById('tabContent'):getChildById('statsPanel')
+  local statsScroll = statsPanel:getChildById('statsScroll')
+  local statsSB = statsPanel:getChildById('statsScrollBar')
+
+  local function buildStatsBody()
+    statsScroll:destroyChildren()
 
   local st = state.stats or {}
   local anyStat = false
@@ -620,66 +779,530 @@ local function rebuildStatsList()
     end
   end
 
-  if not anyStat then
-    local empty = g_ui.createWidget('Label', statsScroll)
-    empty:setText('Nenhum poder extraído.\nEquipe relíquias compatíveis.')
-    empty:setColor('#9aa4b2')
-    empty:setFont('verdana-11px-rounded')
-    empty:setTextWrap(true)
-    empty:setHeight(28)
+    if not anyStat then
+      local empty = g_ui.createWidget('Label', statsScroll)
+      empty:setText('Nenhum poder extraído.\nEquipe relíquias compatíveis.')
+      empty:setColor('#9aa4b2')
+      empty:setFont('verdana-11px-rounded')
+      empty:setTextWrap(true)
+      empty:setHeight(28)
+    end
+
+    local function renderItemSection(titleText, titleColor, list, defaultPowerColor)
+      if #list == 0 then return end
+      local itemTitle = g_ui.createWidget('HiddenPowerSectionTitle', statsScroll)
+      itemTitle:setText(titleText .. ' (' .. #list .. ')')
+      itemTitle:setColor(titleColor)
+      for _, it in ipairs(list) do
+        local row = g_ui.createWidget('HiddenPowerItemRow', statsScroll)
+        local icon = row:getChildById('itemIcon')
+        if icon then
+          icon:setItemId(tonumber(it.cid) or tonumber(it.id) or 0)
+        end
+        local powerLbl = row:getChildById('itemPower')
+        local nameLbl = row:getChildById('itemName')
+        local nextT = tonumber(it.nextTier)
+        local curT = tonumber(it.tier) or 1
+        if it.locked then
+          row:setBackgroundColor('#241416')
+          row:setBorderColor('#5c2828')
+          powerLbl:setColor('#fca5a5')
+          powerLbl:setText('[BLOQUEADO] ' .. tostring(it.power or 'Requer Despertar'))
+        else
+          powerLbl:setColor(defaultPowerColor)
+          local pText = tostring(it.power or 'Poder Oculto')
+          if nextT and nextT > curT then
+            pText = string.format('%s [+T%d adorm.]', pText, nextT)
+          end
+          powerLbl:setText(pText)
+        end
+        nameLbl:setText(tostring(it.name or ('ID ' .. tostring(it.id))))
+        if row.setTooltip then
+          local tip = string.format('%s\nTier ativo: T%d - %s', tostring(it.name or ''), curT, tostring(it.power or ''))
+          if nextT and nextT > curT then
+            local reqDesc = (nextT == 3) and 'Quest Despertar Astral ({astral} | Requer Quest T2 + Nv. 700+)' or 'Quest Despertar Primordial ({primordial} | Requer Nv. 550+)'
+            tip = tip .. string.format('\nEvolução disponível: Tier %d (%s)', nextT, reqDesc)
+          end
+          row:setTooltip(tip)
+        end
+      end
+    end
+
+    if currentTierFilter == 'all' or currentTierFilter == 't1' then
+      if #tier1Items > 0 then
+        renderItemSection('RELÍQUIAS TIER 1 (< 300)', '#4ade80', tier1Items, '#86efac')
+      elseif currentTierFilter == 't1' then
+        local e1 = g_ui.createWidget('Label', statsScroll)
+        e1:setText('Nenhuma relíquia Tier 1 (< 300) equipada.')
+        e1:setColor('#9aa4b2')
+        e1:setFont('verdana-11px-rounded')
+        e1:setTextWrap(true)
+        e1:setHeight(18)
+      end
+    end
+    if currentTierFilter == 'all' or currentTierFilter == 't2' then
+      local t2Color = state.tier2Unlocked and '#c084fc' or '#fca5a5'
+      if #tier2Items > 0 then
+        renderItemSection('RELÍQUIAS TIER 2 (300-400)', t2Color, tier2Items, '#e9d5ff')
+      elseif currentTierFilter == 't2' then
+        local e2 = g_ui.createWidget('Label', statsScroll)
+        e2:setText('Nenhuma relíquia Tier 2 (300-400) equipada.')
+        e2:setColor('#9aa4b2')
+        e2:setFont('verdana-11px-rounded')
+        e2:setTextWrap(true)
+        e2:setHeight(18)
+      end
+    end
+    if currentTierFilter == 'all' or currentTierFilter == 't3' then
+      local t3Color = state.tier3Unlocked and '#ffb703' or '#fca5a5'
+      if #tier3Items > 0 then
+        renderItemSection('RELÍQUIAS TIER 3 (401+)', t3Color, tier3Items, '#fde68a')
+      elseif currentTierFilter == 't3' then
+        local e3 = g_ui.createWidget('Label', statsScroll)
+        e3:setText('Nenhuma relíquia Tier 3 (401+) equipada.')
+        e3:setColor('#9aa4b2')
+        e3:setFont('verdana-11px-rounded')
+        e3:setTextWrap(true)
+        e3:setHeight(18)
+      end
+    end
   end
 
-  local function renderItemSection(titleText, titleColor, list, defaultPowerColor)
-    if #list == 0 then return end
-    local itemTitle = g_ui.createWidget('HiddenPowerSectionTitle', statsScroll)
-    itemTitle:setText(titleText .. ' (' .. #list .. ')')
-    itemTitle:setColor(titleColor)
-    for _, it in ipairs(list) do
-      local row = g_ui.createWidget('HiddenPowerItemRow', statsScroll)
-      local icon = row:getChildById('itemIcon')
-      if icon then
-        icon:setItemId(tonumber(it.cid) or tonumber(it.id) or 0)
+  if resetScroll then
+    buildStatsBody()
+    if statsSB and not statsSB:isDestroyed() then statsSB:setValue(0) end
+  else
+    preserveScrollDuring(statsScroll, statsSB, buildStatsBody)
+  end
+end
+
+local TIER_PULSE_PALETTE = {
+  [1] = {
+    bMin = { 22, 163, 74, 132 },   -- #16a34a
+    bMax = { 74, 222, 128, 255 },  -- #4ade80
+    gMin = { 34, 197, 94, 12 },
+    gMax = { 34, 197, 94, 42 }
+  },
+  [2] = {
+    bMin = { 147, 51, 234, 136 },  -- #9333ea
+    bMax = { 192, 132, 252, 255 }, -- #c084fc
+    gMin = { 168, 85, 247, 14 },
+    gMax = { 168, 85, 247, 44 }
+  },
+  [3] = {
+    bMin = { 234, 88, 12, 144 },   -- #ea580c
+    bMax = { 255, 183, 3, 255 },   -- #ffb703
+    gMin = { 245, 158, 11, 16 },
+    gMax = { 245, 158, 11, 50 }
+  }
+}
+
+local function lerpColorHex(c1, c2, t)
+  local r = math.floor(c1[1] + (c2[1] - c1[1]) * t + 0.5)
+  local g = math.floor(c1[2] + (c2[2] - c1[2]) * t + 0.5)
+  local b = math.floor(c1[3] + (c2[3] - c1[3]) * t + 0.5)
+  local a = math.floor(c1[4] + (c2[4] - c1[4]) * t + 0.5)
+  return string.format('#%02x%02x%02x%02x', r, g, b, a)
+end
+
+local function computePulseColors(t)
+  local out = {}
+  for tier, pal in pairs(TIER_PULSE_PALETTE) do
+    out[tier] = {
+      border = lerpColorHex(pal.bMin, pal.bMax, t),
+      bg = lerpColorHex(pal.gMin, pal.gMax, t)
+    }
+  end
+  return out
+end
+
+local function getCurrentPulseFactor()
+  local phase = (nowMillis() % PULSE_PERIOD_MS) / PULSE_PERIOD_MS
+  return 0.5 - 0.5 * math.cos(phase * 2 * math.pi)
+end
+
+local function stopPulseTick()
+  if pulseEvent then
+    removeEvent(pulseEvent)
+    pulseEvent = nil
+  end
+end
+
+local function destroyHiddenPowerFrames(widget)
+  if not widget or widget:isDestroyed() then
+    return
+  end
+  if widget.getChildren then
+    local children = widget:getChildren()
+    if type(children) == 'table' then
+      for i = #children, 1, -1 do
+        local ch = children[i]
+        if ch and not ch:isDestroyed() and ch.getId and ch:getId() == 'hiddenPowerFrame' then
+          ch:hide()
+          ch:destroy()
+        end
       end
-      local powerLbl = row:getChildById('itemPower')
-      local nameLbl = row:getChildById('itemName')
-      if it.locked then
-        row:setBackgroundColor('#241416')
-        row:setBorderColor('#5c2828')
-        powerLbl:setColor('#fca5a5')
-        powerLbl:setText('[BLOQUEADO] ' .. tostring(it.power or 'Requer Nv. 800+ & Quest'))
+      return
+    end
+  end
+  if widget.getChildById then
+    for _ = 1, 4 do
+      local ch = widget:getChildById('hiddenPowerFrame')
+      if not ch or ch:isDestroyed() then
+        break
+      end
+      ch:setId('hiddenPowerFrame_removed')
+      ch:hide()
+      ch:destroy()
+    end
+  end
+end
+
+local function getActiveTierForClientId(cid)
+  if not isSuperPromoted or not cid or cid <= 0 then
+    return nil
+  end
+  local tiers = tierCatalog[cid]
+  if not tiers then
+    return nil
+  end
+  if type(tiers) == 'table' then
+    -- Sempre prioriza o maior Tier efetivamente desbloqueado no personagem
+    if tiers[3] and state.tier2Unlocked and state.tier3Unlocked then
+      return 3
+    elseif tiers[2] and state.tier2Unlocked then
+      return 2
+    elseif tiers[1] then
+      return 1
+    end
+    return nil
+  end
+  if tiers == 1 then
+    return 1
+  elseif tiers == 2 then
+    return state.tier2Unlocked and 2 or nil
+  elseif tiers == 3 then
+    return (state.tier2Unlocked and state.tier3Unlocked) and 3 or nil
+  end
+  return nil
+end
+
+local function onPulseTick()
+  if not isSuperPromoted or next(framedWidgets) == nil then
+    stopPulseTick()
+    return
+  end
+  local colors = computePulseColors(getCurrentPulseFactor())
+  local toRemove = nil
+  for widget, info in pairs(framedWidgets) do
+    local frame = info and info.frame
+    if not widget or widget:isDestroyed() or not frame or frame:isDestroyed() then
+      if widget and not widget:isDestroyed() then
+        destroyHiddenPowerFrames(widget)
+      elseif frame and not frame:isDestroyed() then
+        frame:hide()
+        frame:destroy()
+      end
+      toRemove = toRemove or {}
+      toRemove[#toRemove + 1] = widget
+    else
+      local item = widget.getItem and widget:getItem() or nil
+      local cid = item and item.getId and tonumber(item:getId()) or 0
+      local liveTier = getActiveTierForClientId(cid)
+      if not liveTier then
+        destroyHiddenPowerFrames(widget)
+        toRemove = toRemove or {}
+        toRemove[#toRemove + 1] = widget
       else
-        powerLbl:setColor(defaultPowerColor)
-        powerLbl:setText(tostring(it.power or 'Poder Oculto'))
+        if liveTier ~= info.tier then
+          info.tier = liveTier
+        end
+        if widget:isVisible() then
+          if not frame:isVisible() then
+            frame:show()
+          end
+          local c = colors[liveTier]
+          if c then
+            frame:setBorderColor(c.border)
+            frame:setBackgroundColor(c.bg)
+          end
+        end
       end
-      nameLbl:setText(tostring(it.name or ('ID ' .. tostring(it.id))))
+    end
+  end
+  if toRemove then
+    for _, w in ipairs(toRemove) do
+      framedWidgets[w] = nil
+    end
+    if next(framedWidgets) == nil then
+      stopPulseTick()
+    end
+  end
+end
+
+local function ensurePulseTickRunning()
+  if pulseEvent or not isSuperPromoted or next(framedWidgets) == nil then
+    return
+  end
+  pulseEvent = cycleEvent(onPulseTick, PULSE_INTERVAL_MS)
+end
+
+local WEB_INVENTORY_SLOT_NAMES = {
+  'helmet', 'amulet', 'backpack', 'armor', 'shield',
+  'sword', 'legs', 'boots', 'ring', 'tools'
+}
+local WEB_INVENTORY_SLOT_SET = {}
+for _, slotName in ipairs(WEB_INVENTORY_SLOT_NAMES) do
+  WEB_INVENTORY_SLOT_SET[slotName] = true
+end
+
+local function isEligibleItemWidget(widget)
+  if not widget or widget:isDestroyed() or (widget.isVirtual and widget:isVirtual()) then
+    return false
+  end
+  local p = widget.getParent and widget:getParent() or nil
+  if not p or p:isDestroyed() then
+    return false
+  end
+  local pid = p.getId and p:getId() or nil
+  if pid == 'inventoryPanel' then
+    return true
+  end
+  local wid = widget.getId and widget:getId() or nil
+  if wid == 'item' and pid and WEB_INVENTORY_SLOT_SET[pid] then
+    local gp = p.getParent and p:getParent() or nil
+    if gp and not gp:isDestroyed() and gp.getId and gp:getId() == 'onPanel' then
+      return true
+    end
+  end
+  local gp = p.getParent and p:getParent() or nil
+  if gp and not gp:isDestroyed() then
+    if gp.containerWindow then
+      return true
+    end
+    if pid == 'contentsPanel' then
+      local gpid = gp.getId and gp:getId() or nil
+      if type(gpid) == 'string' and gpid:match('^container%d+$') then
+        return true
+      end
+      local gpStyle = gp.getStyleName and gp:getStyleName() or nil
+      if gpStyle == 'ContainerWindow' then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+local function updateItemWidgetFrame(widget)
+  if not widget or widget:isDestroyed() then
+    if widget then
+      framedWidgets[widget] = nil
+    end
+    return
+  end
+  if not isEligibleItemWidget(widget) then
+    if framedWidgets[widget] then
+      destroyHiddenPowerFrames(widget)
+      framedWidgets[widget] = nil
+      if next(framedWidgets) == nil then
+        stopPulseTick()
+      end
+    end
+    return
+  end
+  local item = widget.getItem and widget:getItem() or nil
+  local cid = item and item.getId and tonumber(item:getId()) or 0
+  local tier = getActiveTierForClientId(cid)
+
+  if not tier then
+    destroyHiddenPowerFrames(widget)
+    framedWidgets[widget] = nil
+    if next(framedWidgets) == nil then
+      stopPulseTick()
+    end
+    return
+  end
+
+  local frame = widget.getChildById and widget:getChildById('hiddenPowerFrame') or nil
+  if not frame or frame:isDestroyed() then
+    destroyHiddenPowerFrames(widget)
+    frame = g_ui.createWidget('HiddenPowerItemFrame', widget)
+    frame:setId('hiddenPowerFrame')
+  end
+  local pal = TIER_PULSE_PALETTE[tier]
+  local factor = getCurrentPulseFactor()
+  frame:setBorderColor(lerpColorHex(pal.bMin, pal.bMax, factor))
+  frame:setBackgroundColor(lerpColorHex(pal.gMin, pal.gMax, factor))
+  frame:show()
+  framedWidgets[widget] = { frame = frame, tier = tier }
+  ensurePulseTickRunning()
+end
+
+local function clearAllItemFrames()
+  for widget, info in pairs(framedWidgets) do
+    local frame = info and info.frame
+    if frame and not frame:isDestroyed() then
+      frame:hide()
+      frame:destroy()
+    end
+    if widget and not widget:isDestroyed() then
+      destroyHiddenPowerFrames(widget)
+    end
+  end
+  if g_game and g_game.getContainers then
+    for _, cont in pairs(g_game.getContainers() or {}) do
+      local panel = cont and cont.itemsPanel
+      if panel and not panel:isDestroyed() and panel.getChildren then
+        for _, child in ipairs(panel:getChildren() or {}) do
+          destroyHiddenPowerFrames(child)
+        end
+      end
+    end
+  end
+  framedWidgets = {}
+  stopPulseTick()
+end
+
+local function refreshAllItemFrames()
+  if not isSuperPromoted then
+    clearAllItemFrames()
+    return
+  end
+
+  local seen = {}
+  for widget, _ in pairs(framedWidgets) do
+    seen[widget] = true
+  end
+
+  local invMod = modules and modules.game_inventory
+  local invPanel = invMod and invMod.inventoryPanel
+  if not invPanel and modules and modules.game_interface and modules.game_interface.getRootPanel then
+    local rp = modules.game_interface.getRootPanel()
+    if rp and not rp:isDestroyed() and rp.recursiveGetChildById then
+      invPanel = rp:recursiveGetChildById('inventoryPanel')
+    end
+  end
+  if invPanel and not invPanel:isDestroyed() then
+    for slot = 1, 10 do
+      local w = invPanel:getChildById('slot' .. slot)
+      if w then
+        seen[w] = true
+      end
     end
   end
 
-  if currentTierFilter ~= 't2' then
-    if #tier1Items > 0 then
-      renderItemSection('RELÍQUIAS TIER 1 (< 300)', '#fde68a', tier1Items, '#fde68a')
-    elseif currentTierFilter == 't1' then
-      local e1 = g_ui.createWidget('Label', statsScroll)
-      e1:setText('Nenhuma relíquia Tier 1 equipada.')
-      e1:setColor('#9aa4b2')
-      e1:setFont('verdana-11px-rounded')
-      e1:setTextWrap(true)
-      e1:setHeight(18)
+  local onPanel = invMod and invMod.inventoryController and invMod.inventoryController.ui and invMod.inventoryController.ui.onPanel
+  if not onPanel and modules and modules.game_interface and modules.game_interface.getMainRightPanel then
+    local mrp = modules.game_interface.getMainRightPanel()
+    if mrp and not mrp:isDestroyed() and mrp.recursiveGetChildById then
+      onPanel = mrp:recursiveGetChildById('onPanel')
     end
   end
-  if currentTierFilter ~= 't1' then
-    local t2Color = state.tier2Unlocked and '#6ee7b7' or '#fca5a5'
-    if #tier2Items > 0 then
-      renderItemSection('RELÍQUIAS TIER 2 (300+)', t2Color, tier2Items, '#6ee7b7')
-    elseif currentTierFilter == 't2' then
-      local e2 = g_ui.createWidget('Label', statsScroll)
-      e2:setText('Nenhuma relíquia Tier 2 (300+) equipada.')
-      e2:setColor('#9aa4b2')
-      e2:setFont('verdana-11px-rounded')
-      e2:setTextWrap(true)
-      e2:setHeight(18)
+  if onPanel and not onPanel:isDestroyed() then
+    for _, slotName in ipairs(WEB_INVENTORY_SLOT_NAMES) do
+      local slotBox = onPanel:getChildById(slotName)
+      if slotBox and not slotBox:isDestroyed() and slotBox.getChildById then
+        local w = slotBox:getChildById('item')
+        if w then
+          seen[w] = true
+        end
+      end
     end
   end
+
+  if g_game and g_game.getContainers then
+    for _, cont in pairs(g_game.getContainers() or {}) do
+      local panel = cont and cont.itemsPanel
+      if panel and not panel:isDestroyed() and panel.getChildren then
+        for _, child in ipairs(panel:getChildren() or {}) do
+          seen[child] = true
+        end
+      end
+    end
+  end
+
+  for widget, _ in pairs(seen) do
+    if widget and not widget:isDestroyed() then
+      updateItemWidgetFrame(widget)
+    else
+      framedWidgets[widget] = nil
+    end
+  end
+end
+
+local containerRefreshEvent = nil
+local containerDelayedSweepEvent = nil
+
+local function stopContainerRefreshEvents()
+  if containerRefreshEvent then
+    removeEvent(containerRefreshEvent)
+    containerRefreshEvent = nil
+  end
+  if containerDelayedSweepEvent then
+    removeEvent(containerDelayedSweepEvent)
+    containerDelayedSweepEvent = nil
+  end
+end
+
+local function refreshContainerWidgetFrames(cont)
+  if not cont then
+    return
+  end
+  local panel = cont.itemsPanel
+  if panel and not panel:isDestroyed() and panel.getChildren then
+    for _, child in ipairs(panel:getChildren() or {}) do
+      if child and not child:isDestroyed() then
+        updateItemWidgetFrame(child)
+      else
+        framedWidgets[child] = nil
+      end
+    end
+  end
+end
+
+local function scheduleContainerRefresh(container)
+  if container and isSuperPromoted then
+    refreshContainerWidgetFrames(container)
+  end
+  if not containerRefreshEvent then
+    containerRefreshEvent = scheduleEvent(function()
+      containerRefreshEvent = nil
+      refreshAllItemFrames()
+    end, 1)
+  end
+  if containerDelayedSweepEvent then
+    removeEvent(containerDelayedSweepEvent)
+    containerDelayedSweepEvent = nil
+  end
+  containerDelayedSweepEvent = scheduleEvent(function()
+    containerDelayedSweepEvent = nil
+    refreshAllItemFrames()
+  end, 45)
+end
+
+local function onAnyContainerOpen(container)
+  scheduleContainerRefresh(container)
+end
+
+local function onAnyContainerChanged(container)
+  scheduleContainerRefresh(container)
+end
+
+local function onAnyContainerClosed(container)
+  if container and container.itemsPanel and not container.itemsPanel:isDestroyed() and container.itemsPanel.getChildren then
+    for _, child in ipairs(container.itemsPanel:getChildren() or {}) do
+      framedWidgets[child] = nil
+      destroyHiddenPowerFrames(child)
+    end
+  end
+  if next(framedWidgets) == nil then
+    stopPulseTick()
+  end
+end
+
+local function onLocalInventoryChange()
+  scheduleContainerRefresh(nil)
 end
 
 local function stopTick()
@@ -739,12 +1362,20 @@ local function applySuperVisibility(enable)
     end
   else
     stopTick()
+    tierCatalog = {}
+    clearAllItemFrames()
     currentTierFilter = 'all'
     state.playerLevel = 0
     state.tier2Unlocked = false
     state.tier2Stage = 0
     state.tier2Kills = 0
     state.tier2BossKilled = false
+    state.tier2LevelOk = false
+    state.tier3Unlocked = false
+    state.tier3Stage = 0
+    state.tier3Kills = 0
+    state.tier3BossKilled = false
+    state.tier3LevelOk = false
     state.activeBuffs = {}
     state.items = {}
     state.stats = {}
@@ -816,8 +1447,16 @@ local function handleDecodedMessage(data)
     state.tier2Stage = tonumber(data.tier2Stage) or 0
     state.tier2Kills = tonumber(data.tier2Kills) or 0
     state.tier2ReqKills = tonumber(data.tier2ReqKills) or 30
-    state.tier2ReqLevel = tonumber(data.tier2ReqLevel) or 800
+    state.tier2ReqLevel = tonumber(data.tier2ReqLevel) or 550
     state.tier2BossKilled = (data.tier2BossKilled == true)
+    state.tier2LevelOk = (data.tier2LevelOk == true)
+    state.tier3Unlocked = (data.tier3Unlocked == true)
+    state.tier3Stage = tonumber(data.tier3Stage) or 0
+    state.tier3Kills = tonumber(data.tier3Kills) or 0
+    state.tier3ReqKills = tonumber(data.tier3ReqKills) or 40
+    state.tier3ReqLevel = tonumber(data.tier3ReqLevel) or 700
+    state.tier3BossKilled = (data.tier3BossKilled == true)
+    state.tier3LevelOk = (data.tier3LevelOk == true)
     state.items = {}
     if type(data.items) == 'table' then
       for _, it in ipairs(data.items) do
@@ -850,7 +1489,30 @@ local function handleDecodedMessage(data)
       end
     end
 
+    if type(data.tierMap) == 'table' then
+      local nextCat = {}
+      local function addTierBucket(arr, tNum)
+        if type(arr) ~= 'table' then return end
+        for _, cid in ipairs(arr) do
+          local n = tonumber(cid)
+          if n and n > 0 then
+            local ent = nextCat[n]
+            if not ent then
+              ent = {}
+              nextCat[n] = ent
+            end
+            ent[tNum] = true
+          end
+        end
+      end
+      addTierBucket(data.tierMap.t1, 1)
+      addTierBucket(data.tierMap.t2, 2)
+      addTierBucket(data.tierMap.t3, 3)
+      tierCatalog = nextCat
+    end
+
     applySuperVisibility(true)
+    refreshAllItemFrames()
     rebuildStatsList()
     rebuildActiveList()
     ensureTickRunning()
@@ -953,8 +1615,10 @@ end
 local function onSuperPromoSync(spState, rawData)
   if type(spState) ~= 'table' then return end
   local sid = tonumber(spState.superId) or 0
-  if sid >= 11 and sid <= 19 then
-    if not isSuperPromoted then
+  local vid = tonumber(spState.vocationId) or 0
+  if (sid >= 11 and sid <= 19) or sid == 22 or sid == 23 or sid == 24 or vid == 24 then
+    local effVoc = (vid == 24 or sid == 24) and 24 or sid
+    if not isSuperPromoted or (effVoc > 0 and effVoc ~= state.vocId and state.vocId ~= 24) then
       sendPayload({ action = 'hello' })
     end
   elseif isSuperPromoted then
@@ -970,6 +1634,8 @@ end
 
 local function onGameStart()
   chunkBuffers = {}
+  tierCatalog = {}
+  clearAllItemFrames()
   state.activeBuffs = {}
   state.items = {}
   state.stats = {}
@@ -982,23 +1648,55 @@ local function onGameStart()
   elseif sp and sp.getEffectivePrimaryVocationId then
     vocId = tonumber(sp.getEffectivePrimaryVocationId()) or 0
   end
-  if vocId >= 11 and vocId <= 19 then
+  if (vocId >= 11 and vocId <= 19) or vocId == 22 or vocId == 23 or vocId == 24 then
     sendPayload({ action = 'hello' })
   end
 end
 
 local function onGameEnd()
+  stopContainerRefreshEvents()
   chunkBuffers = {}
+  tierCatalog = {}
   applySuperVisibility(false)
 end
 
 function init()
   ProtocolGame.registerExtendedOpcode(OPCODE_HIDDEN_POWERS, onExtendedOpcode)
+  if UIItem then
+    origUIItemOnItemChange = UIItem.onItemChange
+    UIItem.onItemChange = function(self, ...)
+      if origUIItemOnItemChange then
+        pcall(origUIItemOnItemChange, self, ...)
+      end
+      updateItemWidgetFrame(self)
+    end
+    origUIItemOnDestroy = UIItem.onDestroy
+    UIItem.onDestroy = function(self, ...)
+      framedWidgets[self] = nil
+      if next(framedWidgets) == nil then
+        stopPulseTick()
+      end
+      if origUIItemOnDestroy then
+        pcall(origUIItemOnDestroy, self, ...)
+      end
+    end
+  end
+  if Container then
+    connect(Container, {
+      onOpen = onAnyContainerOpen,
+      onClose = onAnyContainerClosed,
+      onSizeChange = onAnyContainerChanged,
+      onUpdateItem = onAnyContainerChanged,
+      onAddItem = onAnyContainerChanged,
+      onRemoveItem = onAnyContainerChanged
+    })
+  end
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   connect(LocalPlayer, {
     onHealthChange = onLocalConditionCheck,
     onManaChange = onLocalConditionCheck,
-    onStatesChange = onLocalConditionCheck
+    onStatesChange = onLocalConditionCheck,
+    onInventoryChange = onLocalInventoryChange
   })
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
@@ -1047,11 +1745,37 @@ end
 
 function terminate()
   stopTick()
+  stopContainerRefreshEvents()
+  clearAllItemFrames()
+  for widget, _ in pairs(framedWidgets) do
+    framedWidgets[widget] = nil
+  end
+  if UIItem then
+    if origUIItemOnItemChange then
+      UIItem.onItemChange = origUIItemOnItemChange
+      origUIItemOnItemChange = nil
+    end
+    if origUIItemOnDestroy then
+      UIItem.onDestroy = origUIItemOnDestroy
+      origUIItemOnDestroy = nil
+    end
+  end
+  if Container then
+    disconnect(Container, {
+      onOpen = onAnyContainerOpen,
+      onClose = onAnyContainerClosed,
+      onSizeChange = onAnyContainerChanged,
+      onUpdateItem = onAnyContainerChanged,
+      onAddItem = onAnyContainerChanged,
+      onRemoveItem = onAnyContainerChanged
+    })
+  end
   disconnect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
   disconnect(LocalPlayer, {
     onHealthChange = onLocalConditionCheck,
     onManaChange = onLocalConditionCheck,
-    onStatesChange = onLocalConditionCheck
+    onStatesChange = onLocalConditionCheck,
+    onInventoryChange = onLocalInventoryChange
   })
   pcall(ProtocolGame.unregisterExtendedOpcode, OPCODE_HIDDEN_POWERS)
 
@@ -1097,6 +1821,6 @@ end
 
 function selectTierFilter(filterName)
   currentTierFilter = filterName or 'all'
-  rebuildStatsList()
-  rebuildActiveList()
+  rebuildStatsList(true)
+  rebuildActiveList(true)
 end

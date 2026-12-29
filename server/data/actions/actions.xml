@@ -78,7 +78,7 @@
 	<action fromid="27850" toid="27851" script="imbuement.lua" />
 	
     <!-- Ferumbras Ascedant Quest -->
-    <action itemid="24763" script="FerumbrasAscedantQuest/RiftRunner.lua"/>
+    <action itemid="24763" script="mounts/mounts.lua"/>
     <action itemid="24838" script="FerumbrasAscedantQuest/Teleportationrod.lua"/>
     <action actionid="53690" script="FerumbrasAscedantQuest/puminboss.lua"/>
     <action actionid="53691" script="FerumbrasAscedantQuest/alavancaTafariel.lua"/>
@@ -1128,7 +1128,8 @@
 	<action itemid="8974" script="other/dolls.lua" />
 	<action itemid="8977" script="other/dolls.lua" />
 	<!-- <action itemid="8981" script="other/dolls.lua" /> -->
-	<action itemid="8982" script="other/dolls.lua" />
+	<action itemid="8982" script="addons/modalAD.lua" />
+	<action itemid="9019" script="addons/modalMD.lua" />
 
 	<!-- Valuables -->
 	<action itemid="13670" script="valuables/randomitems.lua" />
@@ -1157,6 +1158,8 @@
 	<action actionid="65002" script="super_promotion_crystal.lua" />
 	<action actionid="65003" script="super_promotion_crystal.lua" />
 	<action actionid="65004" script="super_promotion_crystal.lua" />
+	<action actionid="65005" script="super_promotion_crystal.lua" />
+	<action actionid="65006" script="super_promotion_crystal.lua" />
 	<!-- Itens de treinamento (auto-equip ao usar e bloqueio de pesca fora de Training Monk) -->
 	<action itemid="32124;32125;32126;32127;32129;32384;32385;32386;32387;32388" script="tools/training_fishing.lua" allowfaruse="1" />
 	<action fromid="36064" toid="36077" script="tools/training_fishing.lua" allowfaruse="1" />

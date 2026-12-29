@@ -46,6 +46,7 @@ $main_content .= '<table border="0" cellpadding="0" cellspacing="0" width="100%"
 				{
 					foreach($vocation_name as $vid => $vname)
 					{
+						if((int)$vid === 24) continue;
 						$sel = ($vocation !== '' && (int)$vocation === (int)$vid) ? ' selected="selected"' : '';
 						$main_content .= '<option value="'.(int)$vid.'"'.$sel.'>'.htmlspecialchars($vname).'</option>';
 					}

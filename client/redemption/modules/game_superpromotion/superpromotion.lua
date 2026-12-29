@@ -477,7 +477,7 @@ local function updateSelectionVisuals()
     proceedBtn:setEnabled(true)
     proceedBtn:setColor('#fbbf24')
     if not isConfirmMode then
-      footerHint:setText('Classe destacada: ' .. selInfo.name .. '. Clique em "Revisar e Confirmar".')
+      footerHint:setText('Selecionada: ' .. selInfo.name .. '. Clique em "Revisar e Confirmar".')
       footerHint:setColor('#fde68a')
     end
   else
@@ -486,7 +486,7 @@ local function updateSelectionVisuals()
     proceedBtn:setEnabled(false)
     proceedBtn:setColor('#dfdfdf88')
     if not isConfirmMode then
-      footerHint:setText('Clique em um card para selecionar ou use as abas acima para inspecionar.')
+      footerHint:setText('Clique em um card ou use as abas para comparar.')
       footerHint:setColor('#9aa4b2')
     end
   end
@@ -563,6 +563,8 @@ local function updateModeVisibility()
   panelConfirm:setVisible(isConfirmMode)
 
   bottomBar:getChildById('cancelBtn'):setVisible(not isConfirmMode)
+  -- backBtn e mais largo que cancelBtn: afasta o aviso para nao ficar por cima
+  bottomBar:getChildById('footerHint'):setMarginLeft(isConfirmMode and 78 or 10)
   bottomBar:getChildById('proceedBtn'):setVisible(not isConfirmMode)
   bottomBar:getChildById('backBtn'):setVisible(isConfirmMode)
   bottomBar:getChildById('confirmFinalBtn'):setVisible(isConfirmMode)
@@ -876,10 +878,27 @@ local function sendFallbackModalRequest()
   if not g_game or not g_game.isOnline() then
     return
   end
-  local pg = g_game.getProtocolGame()
-  if pg and pg.sendExtendedOpcode then
-    pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{"action":"fallback_modal","hasUi":false}')
+  local function send()
+    local pg = g_game.isOnline() and g_game.getProtocolGame()
+    if pg and pg.sendExtendedOpcode then
+      pg:sendExtendedOpcode(OPCODE_SUPER_PROMO, '{"action":"fallback_modal","hasUi":false}')
+    end
   end
+  -- WebClient: o motor cancela envios fora de um clique/tecla do jogador
+  if g_game.isEnabledBotProtection and g_game.isEnabledBotProtection() and displayGeneralBox then
+    local box
+    local function onOk()
+      send()
+      if box then
+        box:destroy()
+        box = nil
+      end
+    end
+    box = displayGeneralBox('Super Promoção', 'A janela de escolha não abriu. Clique em Ok para usar o menu simples.',
+      { { text = 'Ok', callback = onOk }, anchor = AnchorHorizontalCenter }, onOk, onOk)
+    return
+  end
+  send()
 end
 
 function showSelection(branches)
@@ -1055,11 +1074,15 @@ function init()
         ensureWindowCreated()
         registerPromoListener()
         _spHandshakeDone = false
+        -- Envia ja: no WebClient o motor so aceita envio automatico durante o onGameStart
+        sendHandshake()
         cancelHandshakeEvent()
-        _spHandshakeEvent = scheduleEvent(function()
-          _spHandshakeEvent = nil
-          sendHandshake()
-        end, 1000)
+        if not _spHandshakeDone then
+          _spHandshakeEvent = scheduleEvent(function()
+            _spHandshakeEvent = nil
+            sendHandshake()
+          end, 1000)
+        end
       end,
       onGameEnd = function()
         _spHandshakeDone = true

@@ -149,14 +149,29 @@ function shopAdminOfferImage($type, $id) {
 	$id = (int) $id;
 	if ($type === 'mount') {
 		$rel = './images/mounts/' . $id . '.gif';
-		return file_exists(__DIR__ . '/../images/mounts/' . $id . '.gif') ? $rel : './images/mounts/1.gif';
+		$fs = __DIR__ . '/../images/mounts/' . $id . '.gif';
+		if (file_exists($fs)) {
+			$mt = (int) @filemtime($fs);
+			return $mt > 0 ? ($rel . '?v=' . $mt) : $rel;
+		}
+		return './images/mounts/1.gif';
 	}
 	if ($type === 'addon' || $type === 'outfit') {
 		$rel = './images/addons/' . $id . '.gif';
-		return file_exists(__DIR__ . '/../images/addons/' . $id . '.gif') ? $rel : './images/addons/130.gif';
+		$fs = __DIR__ . '/../images/addons/' . $id . '.gif';
+		if (file_exists($fs)) {
+			$mt = (int) @filemtime($fs);
+			return $mt > 0 ? ($rel . '?v=' . $mt) : $rel;
+		}
+		return './images/addons/130.gif';
 	}
 	$rel = './images/items/' . $id . '.gif';
-	return file_exists(__DIR__ . '/../images/items/' . $id . '.gif') ? $rel : './images/items/2160.gif';
+	$fs = __DIR__ . '/../images/items/' . $id . '.gif';
+	if (file_exists($fs)) {
+		$mt = (int) @filemtime($fs);
+		return $mt > 0 ? ($rel . '?v=' . $mt) : $rel;
+	}
+	return './images/items/2160.gif';
 }
 
 function shopAdminRenderBoxStart($title, $layout_name) {
@@ -532,9 +547,10 @@ if ($currentAction === 'addoffer' || $currentAction === 'editoffer') {
 			var t = document.getElementById("sa_offer_type").value;
 			var id = parseInt(document.getElementById("sa_itemid1").value || "0", 10);
 			if (isNaN(id) || id < 0) id = 0;
-			var url = "./images/items/" + id + ".gif";
-			if (t === "mount") url = "./images/mounts/" + id + ".gif";
-			else if (t === "addon") url = "./images/addons/" + id + ".gif";
+			var verSuffix = "?v=' . (int)time() . '";
+			var url = "./images/items/" + id + ".gif" + verSuffix;
+			if (t === "mount") url = "./images/mounts/" + id + ".gif" + verSuffix;
+			else if (t === "addon") url = "./images/addons/" + id + ".gif" + verSuffix;
 			var img = document.getElementById("sa_preview_img");
 			img.onerror = function() {
 				this.onerror = null;

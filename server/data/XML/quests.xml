@@ -1455,15 +1455,26 @@
 			<missionstate id="3" description="Ascensao concluida! Voce assumiu sua Super Classe definitiva, liberou suas magias e pocoes exclusivas e desenvolveu a maestria de extrair Poderes Ocultos adormecidos em reliquias compativeis." />
 		</mission>
 	</quest>
-	<quest name="Despertar Primordial (Lv 800+)" startstorageid="650041" startstoragevalue="1">
+	<quest name="Despertar Primordial (Tier 2 - Lv 550+)" startstorageid="650041" startstoragevalue="1">
 		<mission name="Etapa 1: Sintonizacao Primordial" storageid="650042" startvalue="0" endvalue="30" description="Archon Aurelius em Thais (32342, 32269, 6) pediu para abater 30 criaturas de zonas Lv 300+ (Falcons, Cobras, Nagas, Soul War, Gnomprona/Primal ou Rotten Blood).\n\nProgresso: |STATE|/30 abates." />
 		<mission name="Etapa 2: Santuario Primordial" storageid="650043" startvalue="0" endvalue="1">
 			<missionstate id="0" description="Com 30/30 abates, pegue o Catalisador Primordial ({primordial}) com Archon Aurelius e use-o (sem PZ Lock) para derrotar o Eco Primordial da sua linhagem." />
 			<missionstate id="1" description="Eco Primordial derrotado! Seu personagem extraiu o Nucleo Primordial Desperto." />
 		</mission>
 		<mission name="Etapa 3: Selo do Despertar Primordial" storageid="650040" startvalue="0" endvalue="1">
-			<missionstate id="0" description="Entregue o Nucleo Primordial a Archon Aurelius em Thais (diga {primordial} ou use o Nucleo perto dele) tendo Lv 800+ e Super Classe." />
-			<missionstate id="1" description="Despertar Primordial ativo! Todos os Poderes Ocultos Tier 2 (equipamentos Lv 300+) da sua Super Classe estao liberados." />
+			<missionstate id="0" description="Entregue o Nucleo Primordial a Archon Aurelius em Thais (diga {primordial} ou use o Nucleo perto dele) tendo Lv 550+ e Super Classe." />
+			<missionstate id="1" description="Despertar Primordial ativo! Todos os Poderes Ocultos Tier 2 (equipamentos Lv 300-400) da sua Super Classe estao liberados." />
+		</mission>
+	</quest>
+	<quest name="Despertar Astral (Tier 3 - Lv 700+)" startstorageid="650052" startstoragevalue="1">
+		<mission name="Etapa 1: Sintonizacao Astral" storageid="650053" startvalue="0" endvalue="40" description="Archon Aurelius em Thais (32342, 32269, 6) pediu para abater 40 criaturas apex (Soul War, Gnomprona/Primal ou Rotten Blood).\n\nProgresso: |STATE|/40 abates." />
+		<mission name="Etapa 2: Santuario Astral" storageid="650054" startvalue="0" endvalue="1">
+			<missionstate id="0" description="Com 40/40 abates, pegue o Catalisador Astral ({astral}) com Archon Aurelius e use-o (sem PZ Lock) para derrotar o Soberano Astral da sua linhagem." />
+			<missionstate id="1" description="Soberano Astral derrotado! Seu personagem extraiu o Nucleo Astral Desperto." />
+		</mission>
+		<mission name="Etapa 3: Selo do Despertar Astral" storageid="650051" startvalue="0" endvalue="1">
+			<missionstate id="0" description="Entregue o Nucleo Astral a Archon Aurelius em Thais (diga {astral} ou use o Nucleo perto dele) tendo Tier 2 ativo e Lv 700+." />
+			<missionstate id="1" description="Despertar Astral ativo! Todos os Poderes Ocultos Tier 3 (equipamentos Lv 401+: Crypt, Sanguine e Moonsilver) da sua Super Classe estao liberados." />
 		</mission>
 	</quest>
 	<quest name="The Secret Library" startstorageid="63100" startstoragevalue="1">

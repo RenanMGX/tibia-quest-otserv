@@ -53,6 +53,13 @@ function destroyWindows()
 end
 
 function onGameQuestLog(quests)
+    local prevScroll = 0
+    if questLogWindow and not questLogWindow:isDestroyed() then
+        local ql = questLogWindow:getChildById('questList')
+        if ql and ql.verticalScrollBar then
+            prevScroll = tonumber(ql.verticalScrollBar:getValue()) or 0
+        end
+    end
     destroyWindows()
 
     questLogWindow = g_ui.createWidget('QuestLogWindow', rootWidget)
@@ -74,10 +81,22 @@ function onGameQuestLog(quests)
         questLogWindow = nil
     end
 
-    questList:focusChild(questList:getFirstChild())
+    if prevScroll > 0 and questList.verticalScrollBar then
+        if questList.updateScrollBars then pcall(function() questList:updateScrollBars() end) end
+        questList.verticalScrollBar:setValue(math.min(prevScroll, tonumber(questList.verticalScrollBar:getMaximum()) or 0))
+    else
+        questList:focusChild(questList:getFirstChild())
+    end
 end
 
 function onGameQuestLine(questId, questMissions)
+    local prevScroll = 0
+    if questLineWindow and not questLineWindow:isDestroyed() then
+        local ml = questLineWindow:getChildById('missionList')
+        if ml and ml.verticalScrollBar then
+            prevScroll = tonumber(ml.verticalScrollBar:getValue()) or 0
+        end
+    end
     if questLogWindow then
         questLogWindow:hide()
     end
@@ -115,5 +134,10 @@ function onGameQuestLine(questId, questMissions)
         questLineWindow = nil
     end
 
-    missionList:focusChild(missionList:getFirstChild())
+    if prevScroll > 0 and missionList.verticalScrollBar then
+        if missionList.updateScrollBars then pcall(function() missionList:updateScrollBars() end) end
+        missionList.verticalScrollBar:setValue(math.min(prevScroll, tonumber(missionList.verticalScrollBar:getMaximum()) or 0))
+    else
+        missionList:focusChild(missionList:getFirstChild())
+    end
 end

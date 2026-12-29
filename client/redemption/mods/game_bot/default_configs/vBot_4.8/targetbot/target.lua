@@ -41,7 +41,7 @@ targetbotMacro = macro(100, function()
   local specs = g_map.getSpectatorsInRange(pos, false, 6, 6) -- 12x12 area
   local creatures = 0
   for i, spec in ipairs(specs) do
-    if spec:isMonster() then
+    if spec:isMonster() and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) then
       creatures = creatures + 1
     end
   end
@@ -58,7 +58,7 @@ targetbotMacro = macro(100, function()
     local hppc = creature:getHealthPercent()
     if hppc and hppc > 0 then
       local path = findPath(player:getPosition(), creature:getPosition(), 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true, ignoreCreatures=true})
-      if creature:isMonster() and (oldTibia or creature:getType() < 3) and path then
+      if creature:isMonster() and (oldTibia or creature:getType() < 3) and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) and path then
         local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
         dangerLevel = dangerLevel + params.danger
         if params.priority > 0 then

@@ -1,4 +1,4 @@
--- Sistema de Quest de Despertar Tier 2 (Level 800+ / Poderes Ocultos 300+)
+-- Sistema de Quest de Despertar Tier 2 - Despertar Primordial (Level 550+ / Poderes Ocultos 300-400)
 -- Depende de SuperPromotions (carregado logo apos data/lib/super_promotions.lua)
 
 SuperPromotions.TIER2_ARENA_CONFIG = {
@@ -349,7 +349,7 @@ function SuperPromotions.giveTier2Catalyst(player)
 		SuperPromotions.config.tier2CatalystItemId,
 		SuperPromotions.config.tier2CatalystActionId,
 		"Catalisador Primordial",
-		"Um catalisador sintonizado às relíquias 300+. Use-o (sem PZ Lock) para abrir seu Santuário Primordial instanciado e enfrentar o Eco Primordial da sua linhagem."
+		"Um catalisador sintonizado às relíquias Lv. 300-400. Use-o (sem PZ Lock) para abrir seu Santuário Primordial instanciado e enfrentar o Eco Primordial da sua linhagem."
 	)
 end
 
@@ -470,7 +470,7 @@ function SuperPromotions.completeTier2Awakening(player)
 		player:sendCancelMessage("Apenas personagens em uma Super Classe podem selar o Despertar Primordial.")
 		return false
 	end
-	local reqLvl = SuperPromotions.config.tier2RequiredLevel or 800
+	local reqLvl = SuperPromotions.config.tier2RequiredLevel or 550
 	if player:getLevel() < reqLvl then
 		player:sendCancelMessage("É necessário Nível " .. reqLvl .. "+ para suportar a essência do Despertar Primordial.")
 		return false
@@ -513,7 +513,7 @@ function SuperPromotions.completeTier2Awakening(player)
 	SuperPromotions.sanitizePlayerQuestItems(player)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"DESPERTAR PRIMORDIAL CONCLUÍDO! Seu espírito transcendeu o limite arcano e despertou os Poderes Ocultos (Tier 2) de todas as relíquias Nível 300+ (Falcon, Eldritch, Naga, Soul War, Primal e Sanguine) compatíveis com sua Super Classe!")
+		"DESPERTAR PRIMORDIAL CONCLUÍDO! Você despertou os Poderes Ocultos (Tier 2) de todas as relíquias Nível 300 a 400 (Falcon, Eldritch, Naga, Soul War, Primal) e das evoluções Multi-Tier Tier 2 compatíveis com sua Super Classe!")
 	player:save()
 	return true
 end
@@ -531,7 +531,7 @@ function SuperPromotions.onUseTier2Catalyst(player, item)
 		player:sendCancelMessage("Apenas Super Classes podem sintonizar este Catalisador Primordial.")
 		return true
 	end
-	local reqLvl = SuperPromotions.config.tier2RequiredLevel or 800
+	local reqLvl = SuperPromotions.config.tier2RequiredLevel or 550
 	if player:getLevel() < reqLvl then
 		player:sendCancelMessage("Você precisa de Nível " .. reqLvl .. "+ para abrir o Santuário Primordial.")
 		return true
@@ -713,7 +713,7 @@ function SuperPromotions.onTier2Kill(player, target)
 	end
 
 	if SuperPromotions.isSuperPromoted(player)
-		and player:getLevel() >= (SuperPromotions.config.tier2RequiredLevel or 800)
+		and player:getLevel() >= (SuperPromotions.config.tier2RequiredLevel or 550)
 		and player:getStorageValue(st.tier2Stage) == 1
 		and SuperPromotions.TIER2_TRIAL_MONSTERS[tName] then
 		local reqKills = SuperPromotions.config.tier2RequiredKills or 30
@@ -729,7 +729,7 @@ function SuperPromotions.onTier2Kill(player, target)
 				player:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
 			else
 				player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE, string.format(
-					"[Despertar Primordial] Sintonização Primordial: %d/%d criaturas 300+ abatidas.", kills, reqKills
+					"[Despertar Primordial] Sintonização Primordial: %d/%d criaturas 300-400 abatidas.", kills, reqKills
 				))
 			end
 		end

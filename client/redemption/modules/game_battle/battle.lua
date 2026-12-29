@@ -443,6 +443,11 @@ function doCreatureFitFilters(creature) -- Check if creature fit current applied
         return false
     end
 
+    if (creature.isFriendlySummon and creature:isFriendlySummon()) or
+       (creature.isOwnSummon and creature:isOwnSummon()) then
+        return false
+    end
+
     if creature:isDead() then
         return false
     end
@@ -1018,7 +1023,7 @@ function onBattleButtonMouseRelease(self, mousePosition, mouseButton) -- Interac
     elseif mouseButton == MouseLeftButton and not g_mouse.isPressed(MouseRightButton) then
         if self.isTarget then
             g_game.cancelAttack()
-        else
+        elseif not (self.creature.isFriendlySummon and self.creature:isFriendlySummon()) then
             g_game.attack(self.creature)
         end
         return true

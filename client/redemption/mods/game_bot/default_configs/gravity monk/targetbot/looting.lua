@@ -279,7 +279,7 @@ end)
 
 onCreatureDisappear(function(creature)
   if not TargetBot.isOn() then return end
-  if not creature:isMonster() then return end
+  if not creature:isMonster() or (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then return end
   local config = TargetBot.Creature.calculateParams(creature, {}) -- return {craeture, config, danger, priority}
   if not config.config or config.config.dontLoot then
     return

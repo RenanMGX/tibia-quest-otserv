@@ -71,7 +71,7 @@ local function timeoutRoom(cfg, sessionId)
 	end
 end
 
-function BossLevers.handleUse(player, item, fromPosition, cfg)
+function BossLevers.handleUse(player, item, fromPosition, cfg, bypassConfirm)
 	if not player then
 		return true
 	end
@@ -122,6 +122,26 @@ function BossLevers.handleUse(player, item, fromPosition, cfg)
 	if #playersInside > 0 then
 		player:sendCancelMessage("There is already a team inside the " .. (cfg.displayName or cfg.bossName) .. " room.")
 		return true
+	end
+
+	local recCount = cfg.recommendedPlayers or #cfg.waitPositions
+	if not bypassConfirm and LeverConfirm and #storePlayers < recCount then
+		local leverPos = fromPosition
+		local expectedItemId = item.itemid
+		return LeverConfirm.requestOrProceed(player, {
+			questName = cfg.displayName or cfg.bossName,
+			bossOrGoal = cfg.bossName,
+			currentCount = #storePlayers,
+			recommendedCount = recCount,
+			refPos = leverPos,
+			maxDist = 10,
+			onExecute = function(confirmedPlayer)
+				local t = Tile(leverPos)
+				local curItem = t and (t:getItemById(9825) or t:getItemById(9826) or t:getItemById(expectedItemId))
+				if not curItem then return true end
+				return BossLevers.handleUse(confirmedPlayer, curItem, leverPos, cfg, true)
+			end
+		})
 	end
 
 	local leftover = Game.getSpectators(cfg.roomCenter, false, false, cfg.rangeX, cfg.rangeX, cfg.rangeY, cfg.rangeY)

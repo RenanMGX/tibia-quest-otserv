@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<monster name="Eco Primordial de Valkor" nameDescription="Eco Primordial de Valkor" race="blood" experience="120000" speed="320" manacost="0">
-	<health now="74000" max="74000" />
+<monster name="Eco Primordial de Valkor" nameDescription="Eco Primordial de Valkor" race="blood" experience="85000" speed="300" manacost="0">
+	<health now="50000" max="50000" />
 	<look type="1072" head="95" body="77" legs="94" feet="79" addons="2" corpse="6068" />
 	<targetchange interval="3500" chance="18" />
 	<flags>
@@ -17,22 +17,22 @@
 		<flag runonhealth="0" />
 	</flags>
 	<attacks>
-		<attack name="melee" interval="2000" min="-320" max="-600" />
-		<attack name="holy" interval="2000" chance="26" range="7" radius="2" target="1" min="-320" max="-600">
+		<attack name="melee" interval="2000" min="-255" max="-480" />
+		<attack name="holy" interval="2100" chance="24" range="7" radius="2" target="1" min="-245" max="-465">
 			<attribute key="shootEffect" value="holy" />
 			<attribute key="areaEffect" value="holyarea" />
 		</attack>
-		<attack name="physical" interval="2200" chance="24" range="7" target="1" min="-310" max="-580">
+		<attack name="physical" interval="2300" chance="22" range="7" target="1" min="-240" max="-450">
 			<attribute key="shootEffect" value="etherealspear" />
 			<attribute key="areaEffect" value="hitarea" />
 		</attack>
-		<attack name="energy" interval="2600" chance="16" range="7" target="1" min="-260" max="-480">
+		<attack name="energy" interval="2700" chance="16" range="7" target="1" min="-205" max="-380">
 			<attribute key="shootEffect" value="energy" />
 			<attribute key="areaEffect" value="energyhit" />
 		</attack>
 	</attacks>
-	<defenses armor="48" defense="48">
-		<defense name="healing" interval="3200" chance="15" min="260" max="440">
+	<defenses armor="44" defense="44">
+		<defense name="healing" interval="3400" chance="14" min="195" max="325">
 			<attribute key="areaEffect" value="yellowenergy" />
 		</defense>
 	</defenses>

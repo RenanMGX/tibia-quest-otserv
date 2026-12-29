@@ -770,7 +770,9 @@ Panel
     if not config.attack then
       return false
     end
-
+    if (monster.isFamiliarOrSummon and monster:isFamiliarOrSummon()) or (monster.isFriendlySummon and monster:isFriendlySummon()) then
+      return false
+    end
     if monster:isPlayer() and (config.monstersOnly == true or config.monstersOnly == nil) then
       return false
     end
@@ -976,7 +978,7 @@ Panel
   end
 
   context.onCreatureDisappear(function(creature)
-    if not creature:isMonster() then
+    if not creature:isMonster() or (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
       return
     end
     local pos = context.player:getPosition()
@@ -1045,7 +1047,7 @@ Panel
       if followingCandidate and followingCandidate:getId() == spec:getId() then
         following = spec
       end
-      if spec:isMonster() or (spec:isPlayer() and not spec:isLocalPlayer()) then
+      if (spec:isMonster() and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon())) or (spec:isPlayer() and not spec:isLocalPlayer()) then
         danger = danger + calculateMonsterDanger(spec)
         spec.attackingPriority = calculatePriority(spec)
         table.insert(monsters, spec)

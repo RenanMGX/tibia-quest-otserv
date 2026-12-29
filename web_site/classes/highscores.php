@@ -63,6 +63,8 @@ class Highscores extends DatabaseList
 		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('name', 'accounts'), SQL_Filter::NOT_EQUAL, $sampleAccountName));
 		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('name', 'players'), SQL_Filter::NOT_LIKE, '%Sample%'));
 
+		$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::NOT_EQUAL, 24));
+
 		if($this->vocation != '')
 			$filter = new SQL_Filter($filter, SQL_Filter::CRITERIUM_AND, new SQL_Filter(new SQL_Field('vocation', 'players'), SQL_Filter::EQUAL, $this->vocation));
 

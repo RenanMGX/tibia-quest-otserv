@@ -34,7 +34,7 @@ function onCastSpell(cid, var)
         summonName = "skullfrost"
     elseif vocationId == 22 then
         summonName = "moonhunter"
-    elseif vocationId == 21 or vocationId == 23 then
+    elseif vocationId == 21 or vocationId == 23 or vocationId == 24 then
         summonName = "omniphant"
     end
     

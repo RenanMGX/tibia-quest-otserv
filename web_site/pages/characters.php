@@ -5,6 +5,7 @@ if(!defined('INITIALIZED'))
 
 require_once __DIR__ . '/../system/outfit_helper.php';
 require_once __DIR__ . '/../system/achievements_helper.php';
+require_once __DIR__ . '/../system/hidden_affinities_helper.php';
 
 $name = '';
 if(isset($_REQUEST['name']))
@@ -56,6 +57,8 @@ if(!empty($name) && empty($stop_character_search))
 			$main_content .= '<span style="color:red">[NAMELOCKED]</span>';
 		$main_content .= '<br /></td></tr>';
 
+		$isTheOthers = ((int)$player->getVocation() === 24);
+		$hideTheOthersInternal = ($isTheOthers && !$can_view_sample);
 		if(in_array($player->getGroup(), $config['site']['groups_support']))
 		{
 			$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
@@ -64,9 +67,12 @@ if(!empty($name) && empty($stop_character_search))
 		$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
 		$main_content .= '<tr bgcolor="' . $bgcolor . '"><td>Sex:</td><td>' . htmlspecialchars((($player->getSex() == 0) ? 'female' : 'male')) . '</td></tr>';
 		$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
-		$main_content .= '<tr bgcolor="' . $bgcolor . '"><td>Profession:</td><td>' . htmlspecialchars(Website::getVocationName($player->getVocation())) . '</td></tr>';
-		$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
-		$main_content .= '<tr bgcolor="' . $bgcolor . '"><td>Level:</td><td>' . htmlspecialchars($player->getLevel()) . '</td></tr>';
+		$main_content .= '<tr bgcolor="' . $bgcolor . '"><td>Profession:</td><td>' . htmlspecialchars($isTheOthers ? 'The Others' : Website::getVocationName($player->getVocation())) . '</td></tr>';
+		if(!$hideTheOthersInternal)
+		{
+			$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
+			$main_content .= '<tr bgcolor="' . $bgcolor . '"><td>Level:</td><td>' . htmlspecialchars($player->getLevel()) . '</td></tr>';
+		}
 		$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
 		$main_content .= '<tr bgcolor="' . $bgcolor . '"><td>Residence:</td><td>' . htmlspecialchars($towns_list[$player->getTownID()]) . '</td></tr>';
 		$rank_of_player = $player->getRank();
@@ -195,23 +201,76 @@ if(!empty($name) && empty($stop_character_search))
 		})();
 		</script>';
 
-	$main_content .= '<table width=100%><tr>';
+	$main_content .= '
+		<style>
+			.char-hp-slot {
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 45px;
+				height: 45px;
+				box-sizing: border-box;
+				border-radius: 3px;
+			}
+			.char-hp-slot img { display: block; position: relative; z-index: 1; }
+			.char-hp-slot.is-t1 {
+				border: 2px solid #22c55e;
+				background: radial-gradient(circle, rgba(34,197,94,0.16) 0%, rgba(20,83,45,0.06) 72%, transparent 100%);
+				animation: charHpPulseT1 2.8s ease-in-out infinite;
+			}
+			.char-hp-slot.is-t2 {
+				border: 2px solid #a855f7;
+				background: radial-gradient(circle, rgba(168,85,247,0.18) 0%, rgba(76,29,149,0.07) 72%, transparent 100%);
+				animation: charHpPulseT2 2.8s ease-in-out infinite;
+			}
+			.char-hp-slot.is-t3 {
+				border: 2px solid #f59e0b;
+				background: radial-gradient(circle, rgba(255,159,28,0.22) 0%, rgba(154,52,18,0.08) 72%, transparent 100%);
+				animation: charHpPulseT3 2.8s ease-in-out infinite;
+			}
+			@keyframes charHpPulseT1 {
+				0%, 100% { border-color: #16a34a; box-shadow: inset 0 0 4px rgba(34,197,94,0.35), 0 0 3px rgba(34,197,94,0.28); }
+				50% { border-color: #4ade80; box-shadow: inset 0 0 8px rgba(74,222,128,0.65), 0 0 9px rgba(34,197,94,0.72); }
+			}
+			@keyframes charHpPulseT2 {
+				0%, 100% { border-color: #9333ea; box-shadow: inset 0 0 4px rgba(168,85,247,0.38), 0 0 3px rgba(168,85,247,0.30); }
+				50% { border-color: #c084fc; box-shadow: inset 0 0 8px rgba(192,132,252,0.70), 0 0 10px rgba(168,85,247,0.78); }
+			}
+			@keyframes charHpPulseT3 {
+				0%, 100% { border-color: #ea580c; box-shadow: inset 0 0 5px rgba(245,158,11,0.45), 0 0 4px rgba(245,158,11,0.35); }
+				50% { border-color: #ffb703; box-shadow: inset 0 0 9px rgba(255,183,3,0.78), 0 0 11px rgba(255,159,28,0.85); }
+			}
+		</style>
+		<table width=100%><tr>';
 		$itemsList = $player->getItems();
+		$charVocId = (int)$player->getVocation();
+		$charGroupId = (int)$player->getGroup();
+		$charLevel = (int)$player->getLevel();
+		$charT2Storage = $player->getStorage(650040);
+		$charT3Storage = $player->getStorage(650051);
 		$main_content .= '<td align=center><table with=100% style="border: solid 1px #888888;" CELLSPACING="1"><TR>';		
 		$list = array('2','1','3','6','4','5','9','7','10','8');
 		foreach ($list as $number_of_items_showed => $slot)
 		{
 			if($slot == '8') // add Soul before show 'feet'
 			{
-				$main_content .= '<td style="background-color: '.$config['site']['darkborder'].'; text-align: center;">Soul:<br/>'. $player->getSoul() .'</td>';
+				$main_content .= '<td style="background-color: '.$config['site']['darkborder'].'; text-align: center;">'.($hideTheOthersInternal ? '&nbsp;' : ('Soul:<br/>'. $player->getSoul())).'</td>';
 			}
 			if($itemsList->getSlot($slot) === false) // item does not exist in database
 			{
-				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';"><img src="' . $config['site']['item_images_url'] . $slot . $config['site']['item_images_extension'] . '" width="45"/></TD>';
+				$slotSrc = function_exists('ot_item_img_url') ? ot_item_img_url($slot, $config['site']['item_images_url'], $config['site']['item_images_extension']) : ($config['site']['item_images_url'] . $slot . $config['site']['item_images_extension']);
+				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';"><img src="' . htmlspecialchars($slotSrc, ENT_QUOTES, 'UTF-8') . '" width="45"/></TD>';
 			}
 			else
 			{
-				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';"><img src="' . $config['site']['item_images_url'] . $itemsList->getSlot($slot)->getID() . $config['site']['item_images_extension'] . '" width="45"/></TD>';
+				$slotItemId = (int)$itemsList->getSlot($slot)->getID();
+				$activeTier = ha_resolve_active_item_tier($slotItemId, $charVocId, $charGroupId, $charLevel, $charT2Storage, $charT3Storage);
+				$itemSrc = function_exists('ot_item_img_url') ? ot_item_img_url($slotItemId, $config['site']['item_images_url'], $config['site']['item_images_extension']) : ($config['site']['item_images_url'] . $slotItemId . $config['site']['item_images_extension']);
+				$itemImgHtml = '<img src="' . htmlspecialchars($itemSrc, ENT_QUOTES, 'UTF-8') . '" width="45"/>';
+				if($activeTier >= 1 && $activeTier <= 3)
+					$itemImgHtml = '<div class="char-hp-slot is-t' . $activeTier . '">' . $itemImgHtml . '</div>';
+				$main_content .= '<TD style="background-color: '.$config['site']['darkborder'].';">' . $itemImgHtml . '</TD>';
 			}
 			if($number_of_items_showed % 3 == 2)
 			{
@@ -219,28 +278,35 @@ if(!empty($name) && empty($stop_character_search))
 			}
 			if($slot == '8') // add Capacity after show 'feet'
 			{
-				$main_content .= '<td style="background-color: '.$config['site']['darkborder'].'; text-align: center;">Cap:<br/>'. $player->getCap() .'</td>';
+				$main_content .= '<td style="background-color: '.$config['site']['darkborder'].'; text-align: center;">'.($hideTheOthersInternal ? '&nbsp;' : ('Cap:<br/>'. $player->getCap())).'</td>';
 			}
 		}
 		$main_content .= '</tr></TABLE></td>';
 
-		$hpPercent = max(0, min(100, $player->getHealth() / max(1, $player->getHealthMax()) * 100));
-		$manaPercent = max(0, min(100, $player->getMana() / max(1, $player->getManaMax()) * 100));
-		$main_content .= '<td align=center ><table width=100%><tr><td align=center><table CELLSPACING="1" CELLPADDING="4" width="100%"><tr><td BGCOLOR="'.$config['site']['lightborder'].'" align="left" width="20%"><b>Player Health:</b></td>
-		<td BGCOLOR="'.$config['site']['lightborder'].'" align="left">'.$player->getHealth().'/'.$player->getHealthMax().'<div style="width: 100%; height: 3px; border: 1px solid #000;"><div style="background: red; width: ' . $hpPercent . '%; height: 3px;"></td></tr>
-		<tr><td BGCOLOR="'.$config['site']['darkborder'].'" align="left"><b>Player Mana:</b></td><td BGCOLOR="'.$config['site']['darkborder'].'" align="left">' . $player->getMana() . '/' . $player->getManaMax() . '<div style="width: 100%; height: 3px; border: 1px solid #000;"><div style="background: blue; width: '.$manaPercent.'%; height: 3px;"></td></tr></table><tr>';
+		if($hideTheOthersInternal)
+		{
+			$main_content .= '<td align="center" valign="middle"><table CELLSPACING="1" CELLPADDING="4" width="100%"><tr><td BGCOLOR="'.$config['site']['darkborder'].'" align="center" style="padding:18px;color:#5A2800;"><b>The Others</b><br/><span style="font-size:11px;color:#6d583c;">Atributos internos, nível e habilidades estão ocultos. Apenas a aparência e os equipamentos visíveis podem ser observados.</span></td></tr></table></td></tr></TABLE></td>';
+		}
+		else
+		{
+			$hpPercent = max(0, min(100, $player->getHealth() / max(1, $player->getHealthMax()) * 100));
+			$manaPercent = max(0, min(100, $player->getMana() / max(1, $player->getManaMax()) * 100));
+			$main_content .= '<td align=center ><table width=100%><tr><td align=center><table CELLSPACING="1" CELLPADDING="4" width="100%"><tr><td BGCOLOR="'.$config['site']['lightborder'].'" align="left" width="20%"><b>Player Health:</b></td>
+			<td BGCOLOR="'.$config['site']['lightborder'].'" align="left">'.$player->getHealth().'/'.$player->getHealthMax().'<div style="width: 100%; height: 3px; border: 1px solid #000;"><div style="background: red; width: ' . $hpPercent . '%; height: 3px;"></td></tr>
+			<tr><td BGCOLOR="'.$config['site']['darkborder'].'" align="left"><b>Player Mana:</b></td><td BGCOLOR="'.$config['site']['darkborder'].'" align="left">' . $player->getMana() . '/' . $player->getManaMax() . '<div style="width: 100%; height: 3px; border: 1px solid #000;"><div style="background: blue; width: '.$manaPercent.'%; height: 3px;"></td></tr></table><tr>';
 
-		$expCurrent = Functions::getExpForLevel($player->getLevel());
-		$expNext = Functions::getExpForLevel($player->getLevel() + 1);
-		$expLeft = bcsub($expNext, $player->getExperience(), 0);
+			$expCurrent = Functions::getExpForLevel($player->getLevel());
+			$expNext = Functions::getExpForLevel($player->getLevel() + 1);
+			$expLeft = bcsub($expNext, $player->getExperience(), 0);
 
 
-		$expLeftPercent = max(0, min(100, ($player->getExperience() - $expCurrent) / ($expNext - $expCurrent) * 100));
-		$main_content .= '<tr><table CELLSPACING="1" CELLPADDING="4"><tr><td BGCOLOR="'.$config['site']['lightborder'].'" align="left" width="20%"><b>Player Level:</b></td><td BGCOLOR="'.$config['site']['lightborder'].'" align="left">'.$player->getLevel().'</td></tr>
-		<tr><td BGCOLOR="'.$config['site']['darkborder'].'" align="left"><b>Player Experience:</b></td><td BGCOLOR="'.$config['site']['darkborder'].'" align="left">' . $player->getExperience() . ' EXP.</td></tr>
-		<tr><td BGCOLOR="' . $config['site']['lightborder'].'" align="left"><b>To Next Level:</b></td><td BGCOLOR="'.$config['site']['lightborder'].'" align="left">You need <b>' . $expLeft . ' EXP</b> to Level <b>' . ($player->getLevel() + 1) . '</b>.<div title="' . (100 - $expLeftPercent)  . '% left" style="width: 100%; height: 3px; border: 1px solid #000;"><div style="background: red; width: '.$expLeftPercent.'%; height: 3px;"></td></tr></table></td></tr></table></tr></TABLE></td>';
+			$expLeftPercent = max(0, min(100, ($player->getExperience() - $expCurrent) / ($expNext - $expCurrent) * 100));
+			$main_content .= '<tr><table CELLSPACING="1" CELLPADDING="4"><tr><td BGCOLOR="'.$config['site']['lightborder'].'" align="left" width="20%"><b>Player Level:</b></td><td BGCOLOR="'.$config['site']['lightborder'].'" align="left">'.$player->getLevel().'</td></tr>
+			<tr><td BGCOLOR="'.$config['site']['darkborder'].'" align="left"><b>Player Experience:</b></td><td BGCOLOR="'.$config['site']['darkborder'].'" align="left">' . $player->getExperience() . ' EXP.</td></tr>
+			<tr><td BGCOLOR="' . $config['site']['lightborder'].'" align="left"><b>To Next Level:</b></td><td BGCOLOR="'.$config['site']['lightborder'].'" align="left">You need <b>' . $expLeft . ' EXP</b> to Level <b>' . ($player->getLevel() + 1) . '</b>.<div title="' . (100 - $expLeftPercent)  . '% left" style="width: 100%; height: 3px; border: 1px solid #000;"><div style="background: red; width: '.$expLeftPercent.'%; height: 3px;"></td></tr></table></td></tr></table></tr></TABLE></td>';
+		}
 
-		if($config['site']['show_skills_info'])
+		if($config['site']['show_skills_info'] && !$hideTheOthersInternal)
 		{
 			$main_content .= '<center><strong>Skills</strong><table cellspacing="0" cellpadding="0" border="1" width="200">
 				
@@ -399,7 +465,8 @@ if(!empty($name) && empty($stop_character_search))
 		{
 			$bgcolor = (($number_of_rows++ % 2 == 1) ?  $config['site']['darkborder'] : $config['site']['lightborder']);
 			$deads++;
-			$dead_add_content .= "<tr bgcolor=\"".$bgcolor."\"><td width=\"20%\" align=\"center\">".date("j M Y, H:i", $death->getTime())."</td><td>Died at level " . $death->getLevel() . " by " . $death->getKillerString();
+			$deadLevelText = $hideTheOthersInternal ? "" : (" at level " . $death->getLevel());
+			$dead_add_content .= "<tr bgcolor=\"".$bgcolor."\"><td width=\"20%\" align=\"center\">".date("j M Y, H:i", $death->getTime())."</td><td>Died" . $deadLevelText . " by " . $death->getKillerString();
 			if($death->getMostDamageString() != '' && $death->getKillerString() != $death->getMostDamageString())
 				$dead_add_content .= ' and ' . $death->getMostDamageString();
 			$dead_add_content .= "</td></tr>";
@@ -453,7 +520,8 @@ if(!empty($name) && empty($stop_character_search))
 						$player_list_status = '<font color="green">Online</font>';
 					$main_content .= '<TR BGCOLOR="' . $bgcolor . '"><TD WIDTH=52%><NOBR>'.$player_number.'.&#160;'.htmlspecialchars($player_list->getName());
 					$main_content .= ($player_list->isDeleted()) ? '<font color="red"> [DELETED]</font>' : '';
-					$main_content .= '</NOBR></TD><TD WIDTH=25%>'.$player_list->getLevel().' '.htmlspecialchars($vocation_name[$player_list->getVocation()]).'</TD><TD WIDTH="8%"><b>'.$player_list_status.'</b></TD><TD><TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION="?subtopic=characters" METHOD=post><TR><TD><INPUT TYPE="hidden" NAME="name" VALUE="'.htmlspecialchars($player_list->getName()).'"><INPUT TYPE=image NAME="View '.htmlspecialchars($player_list->getName()).'" ALT="View '.htmlspecialchars($player_list->getName()).'" SRC="'.$layout_name.'/images/buttons/sbutton_view.gif" BORDER=0 WIDTH=120 HEIGHT=18></TD></TR></FORM></TABLE></TD></TR>';
+					$isListOthers = ((int)$player_list->getVocation() === 24 && !$can_view_sample);
+					$main_content .= '</NOBR></TD><TD WIDTH=25%>'.($isListOthers ? 'The Others' : ($player_list->getLevel().' '.htmlspecialchars($vocation_name[$player_list->getVocation()]))).'</TD><TD WIDTH="8%"><b>'.$player_list_status.'</b></TD><TD><TABLE BORDER=0 CELLSPACING=0 CELLPADDING=0><FORM ACTION="?subtopic=characters" METHOD=post><TR><TD><INPUT TYPE="hidden" NAME="name" VALUE="'.htmlspecialchars($player_list->getName()).'"><INPUT TYPE=image NAME="View '.htmlspecialchars($player_list->getName()).'" ALT="View '.htmlspecialchars($player_list->getName()).'" SRC="'.$layout_name.'/images/buttons/sbutton_view.gif" BORDER=0 WIDTH=120 HEIGHT=18></TD></TR></FORM></TABLE></TD></TR>';
 				}
 			}
 			$main_content .= '</TABLE></TD><TD><IMG SRC="'.$layout_name.'/images/blank.gif" WIDTH=10 HEIGHT=1 BORDER=0></TD></TR></TABLE>';

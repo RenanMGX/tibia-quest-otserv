@@ -282,14 +282,10 @@ class AdminPanel
 		$upd->execute(array($expectedType, $newPageAccess, $accountId));
 	}
 
-	/**
-	 * Notify the running game server (SystemControlPoll) to update an online player's Group & AccountType in memory
-	 * so logging out does not overwrite the new group_id in the database.
-	 */
-	public static function enqueueOnlineRoleSync($characterName, $newGroupId, $requestedBy = 'AdminPanel')
+	private static function enqueueServerControlRequest($action, $payload, $requestedBy = 'AdminPanel')
 	{
 		global $SQL;
-		if(!$SQL || trim((string)$characterName) === '')
+		if(!$SQL)
 			return;
 
 		try
@@ -309,12 +305,33 @@ class AdminPanel
 			if(!$col)
 				$SQL->query("ALTER TABLE `server_control_requests` ADD COLUMN `payload` TEXT NULL AFTER `action`");
 
-			$safeChar = str_replace('|', '', trim((string)$characterName));
-			$payload = $safeChar . '|' . (int)$newGroupId;
-			$stmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES ('sync_player_role', ?, ?, 'pending')");
-			$stmt->execute(array($payload, (string)$requestedBy));
+			$stmt = $SQL->prepare("INSERT INTO `server_control_requests` (`action`, `payload`, `requested_by`, `status`) VALUES (?, ?, ?, 'pending')");
+			$stmt->execute(array((string)$action, (string)$payload, (string)$requestedBy));
 		}
 		catch(PDOException $e) {}
+	}
+
+	/**
+	 * Notify the running game server (SystemControlPoll) to update an online player's Group & AccountType in memory
+	 * so logging out does not overwrite the new group_id in the database.
+	 */
+	public static function enqueueOnlineRoleSync($characterName, $newGroupId, $requestedBy = 'AdminPanel')
+	{
+		if(trim((string)$characterName) === '')
+			return;
+		$safeChar = str_replace('|', '', trim((string)$characterName));
+		self::enqueueServerControlRequest('sync_player_role', $safeChar . '|' . (int)$newGroupId, $requestedBy);
+	}
+
+	/**
+	 * Notify the running game server (SystemControlPoll) to update an online player's Vocation in memory.
+	 */
+	public static function enqueueOnlineVocationSync($characterName, $newVocId, $requestedBy = 'AdminPanel')
+	{
+		if(trim((string)$characterName) === '')
+			return;
+		$safeChar = str_replace('|', '', trim((string)$characterName));
+		self::enqueueServerControlRequest('set_player_vocation', $safeChar . '|' . (int)$newVocId, $requestedBy);
 	}
 
 	/**

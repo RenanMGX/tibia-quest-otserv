@@ -242,4 +242,15 @@
 		<skill id="5" multiplier="1.06" />
 		<skill id="6" multiplier="1.1" />
 	</vocation>
+	<!-- Staff Wildcard Class (GM/Admin Only) -->
+	<vocation id="24" clientid="5" name="The Others" description="The Others" gaincap="50" gainhp="15" gainmana="30" gainhpticks="1" gainhpamount="50" gainmanaticks="1" gainmanaamount="50" manamultiplier="1.1" attackspeed="1000" soulmax="200" gainsoulticks="15" fromvoc="24">
+		<formula meleeDamage="1.20" distDamage="1.20" defense="1.15" armor="1.10" />
+		<skill id="0" multiplier="1.1" />
+		<skill id="1" multiplier="1.1" />
+		<skill id="2" multiplier="1.1" />
+		<skill id="3" multiplier="1.1" />
+		<skill id="4" multiplier="1.1" />
+		<skill id="5" multiplier="1.1" />
+		<skill id="6" multiplier="1.1" />
+	</vocation>
 </vocations>

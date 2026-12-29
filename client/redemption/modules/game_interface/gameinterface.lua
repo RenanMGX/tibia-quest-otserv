@@ -2,10 +2,49 @@ local _giCliportEnabled = false
 local function _giOnCliportOpcode(protocol, opcode, buffer)
     if opcode == 61 then _giCliportEnabled = (tostring(buffer or '') == '1') end
 end
+local function _giOnServerSyncOpcode(protocol, opcode, buffer)
+    if opcode ~= 62 or type(buffer) ~= 'string' or buffer == '' then
+        return
+    end
+    local ok, data = pcall(json.decode, buffer)
+    if not ok or type(data) ~= 'table' then
+        return
+    end
+    if type(utf8ToLatin1) == 'function' then
+        data = utf8ToLatin1(data)
+    end
+    if data.action == 'summons' and type(data.list) == 'table' then
+        if Creature and Creature.registerSummonMetadata then
+            Creature.registerSummonMetadata(data.list)
+        end
+    elseif data.action == 'vocationSync' then
+        if modules.game_actionbar and modules.game_actionbar.onServerVocationSync then
+            modules.game_actionbar.onServerVocationSync(data)
+        end
+        if modules.game_spelllist and modules.game_spelllist.updateSpellList then
+            pcall(modules.game_spelllist.updateSpellList)
+        end
+    end
+end
+local function canManuallyAttackCreature(creature)
+    if not creature or creature:isLocalPlayer() then
+        return false
+    end
+    if creature.isFriendlySummon and creature:isFriendlySummon() then
+        return false
+    end
+    return true
+end
 pcall(ProtocolGame.registerExtendedOpcode, 61, _giOnCliportOpcode)
+pcall(ProtocolGame.registerExtendedOpcode, 62, _giOnServerSyncOpcode)
 connect(g_game, {
     onGameStart = function() _giCliportEnabled = false; local p = g_game.getProtocolGame(); if p then p:sendExtendedOpcode(61, 'hello') end end,
-    onGameEnd = function() _giCliportEnabled = false end
+    onGameEnd = function()
+        _giCliportEnabled = false
+        if Creature and Creature.clearSummonMetadata then
+            Creature.clearSummonMetadata()
+        end
+    end
 })
 local _giLastAutoWalkAt = 0
 local function _giDirFromDelta(dx, dy)
@@ -274,6 +313,8 @@ function terminate()
 
     logoutButton:destroy()
     gameRootPanel:destroy()
+    pcall(ProtocolGame.unregisterExtendedOpcode, 61)
+    pcall(ProtocolGame.unregisterExtendedOpcode, 62)
     Keybind.delete("Movement", "Stop All Actions")
     Keybind.delete("Misc", "Logout")
     Keybind.delete("UI", "Clear All Texts")
@@ -758,14 +799,25 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
                 shortcut = nil
             end
             if creatureThing:getPosition().z == localPosition.z then
-                if g_game.getAttackingCreature() ~= creatureThing then
-                    menu:addOption(tr('Attack'), function()
-                        g_game.attack(creatureThing)
-                    end, shortcut)
-                else
-                    menu:addOption(tr('Stop Attack'), function()
-                        g_game.cancelAttack()
-                    end, shortcut)
+                if canManuallyAttackCreature(creatureThing) then
+                    if g_game.getAttackingCreature() ~= creatureThing then
+                        menu:addOption(tr('Attack'), function()
+                            g_game.attack(creatureThing)
+                        end, shortcut)
+                    else
+                        menu:addOption(tr('Stop Attack'), function()
+                            g_game.cancelAttack()
+                        end, shortcut)
+                    end
+                end
+                if creatureThing.isOwnFamiliar and creatureThing:isOwnFamiliar() then
+                    menu:addOption(tr('Dispensar Familiar'), function()
+                        g_game.talk('!dismiss')
+                    end)
+                elseif creatureThing.isOwnSummon and creatureThing:isOwnSummon() then
+                    menu:addOption(tr('Dispensar Summon'), function()
+                        g_game.talk('!dismiss all')
+                    end)
                 end
 
                 if g_game.getFollowingCreature() ~= creatureThing then
@@ -939,11 +991,11 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
             end
             return true
         elseif shortcut == "attack" then
-            if attackCreature and attackCreature ~= player then
+            if canManuallyAttackCreature(attackCreature) then
                 modules.game_shortcuts.resetShortcuts()
                 g_game.attack(attackCreature)
                 return true
-            elseif creatureThing and creatureThing ~= player and creatureThing:getPosition().z == autoWalkPos.z then
+            elseif canManuallyAttackCreature(creatureThing) and creatureThing:getPosition().z == autoWalkPos.z then
                 modules.game_shortcuts.resetShortcuts()
                 g_game.attack(creatureThing)
                 return true
@@ -993,11 +1045,11 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.open(useThing)
             return true
-        elseif attackCreature and g_keyboard.isAltPressed() and
+        elseif canManuallyAttackCreature(attackCreature) and g_keyboard.isAltPressed() and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.attack(attackCreature)
             return true
-        elseif creatureThing and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
+        elseif canManuallyAttackCreature(creatureThing) and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.attack(creatureThing)
             return true
@@ -1008,10 +1060,10 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
         if useThing and keyboardModifiers == KeyboardNoModifier and mouseButton == MouseRightButton and
             not g_mouse.isPressed(MouseLeftButton) then
             local player = g_game.getLocalPlayer()
-            if attackCreature and attackCreature ~= player then
+            if canManuallyAttackCreature(attackCreature) then
                 g_game.attack(attackCreature)
                 return true
-            elseif creatureThing and creatureThing ~= player and creatureThing:getPosition().z == autoWalkPos.z then
+            elseif canManuallyAttackCreature(creatureThing) and creatureThing:getPosition().z == autoWalkPos.z then
                 g_game.attack(creatureThing)
                 return true
             elseif useThing:isContainer() then
@@ -1046,11 +1098,11 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             createThingMenu(menuPosition, lookThing, useThing, creatureThing)
             return true
-        elseif attackCreature and g_keyboard.isAltPressed() and
+        elseif canManuallyAttackCreature(attackCreature) and g_keyboard.isAltPressed() and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.attack(attackCreature)
             return true
-        elseif creatureThing and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
+        elseif canManuallyAttackCreature(creatureThing) and creatureThing:getPosition().z == autoWalkPos.z and g_keyboard.isAltPressed() and
             (mouseButton == MouseLeftButton or mouseButton == MouseRightButton) then
             g_game.attack(creatureThing)
             return true

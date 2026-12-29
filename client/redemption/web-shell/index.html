@@ -41,7 +41,7 @@
       user-select: none;
     }
   </style>
-  <script src="config.js"></script>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
 </head>
 <body>
   <div class="hud-status" id="title-text">Carregando...</div>
@@ -55,12 +55,12 @@
       host: window.location.hostname || "127.0.0.1",
       loginPort: 7171,
       clientVersion: 1100,
-      gameVersion: "14.12",
-      clientAppVersion: "1.4.5",
-      clientAppVersionCode: 10405
+      gameVersion: "15.32",
+      clientAppVersion: "1.4.14",
+      clientAppVersionCode: 10414
     };
     var gameVerSuffix = cfg.gameVersion ? (" " + cfg.gameVersion) : "";
-    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.5") + ")";
+    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.14") + ")";
 
     var WebTelemetry = (function() {
       var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
@@ -100,7 +100,7 @@
         var batch = queue.splice(0, 25);
         var body = JSON.stringify({
           sid: sid,
-          ver: String(cfg.clientAppVersion || "1.4.5"),
+          ver: String(cfg.clientAppVersion || "1.4.14"),
           events: batch
         });
         try {
@@ -225,7 +225,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.5");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.14");
     var gameStarted = false;
     var _idbfsSyncing = false;
 
@@ -352,7 +352,7 @@
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
             try {
-              var curVer = String(cfg.clientAppVersion || "1.4.5");
+              var curVer = String(cfg.clientAppVersion || "1.4.14");
               var storedVer = "";
               if (FS.analyzePath("/user/.minimap_ver").exists) {
                 storedVer = FS.readFile("/user/.minimap_ver", { encoding: "utf8" }).trim();

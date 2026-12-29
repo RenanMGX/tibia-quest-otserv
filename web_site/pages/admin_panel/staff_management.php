@@ -97,6 +97,10 @@ if($_SERVER['REQUEST_METHOD'] === 'POST')
 				{
 					$upd = $SQL->prepare('UPDATE players SET group_id = ? WHERE id = ?');
 					$upd->execute(array($new_group, $character_id));
+					if($new_group < AdminPanel::GROUP_GAMEMASTER)
+					{
+						$SQL->prepare('UPDATE players SET vocation = 1 WHERE id = ? AND vocation = 24')->execute(array($character_id));
+					}
 
 					AdminPanel::syncAccountRole((int)$target['account_id'], true);
 					AdminPanel::enqueueOnlineRoleSync($target['name'], $new_group, $account_logged->getName());

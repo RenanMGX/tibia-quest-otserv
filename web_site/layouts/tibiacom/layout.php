@@ -8,6 +8,9 @@ $siteClientVersion = htmlspecialchars((string) ($config['server']['clientVersion
 $siteServerName = htmlspecialchars((string) ($config['server']['serverName'] ?? ($config['site']['serverName'] ?? 'OTServer')), ENT_QUOTES, 'UTF-8');
 $isSiteOnline = isset($config['status']['serverStatus_online']) && (int) $config['status']['serverStatus_online'] === 1;
 $sitePlayersOnline = $isSiteOnline && isset($config['status']['serverStatus_players']) ? (int) $config['status']['serverStatus_players'] : 0;
+// 'worlds' só é definido em instalações com mais de um mundo; sem ele, o site aponta para o mundo 0.
+$siteHasMultipleWorlds = is_array($config['site']['worlds'] ?? null) && count($config['site']['worlds']) > 1;
+$siteWhoIsOnlineHref = $siteHasMultipleWorlds ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
 ?>
 <head>
   <title><?PHP echo htmlspecialchars((string) $title, ENT_QUOTES, 'UTF-8'); ?> - <?PHP echo $siteServerName; ?> <?PHP echo $siteClientVersion; ?></title>
@@ -87,7 +90,7 @@ function showSpoiler(obj)
         <span class="topbar-1412-title"><?PHP echo $siteServerName; ?></span>
         <span class="topbar-1412-ver"><?PHP echo $siteClientVersion; ?></span>
       </a>
-      <a id="TopBar1412Status" class="topbar-1412-status <?PHP echo $isSiteOnline ? 'is-online' : 'is-offline'; ?>" href="<?PHP echo (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0'; ?>">
+      <a id="TopBar1412Status" class="topbar-1412-status <?PHP echo $isSiteOnline ? 'is-online' : 'is-offline'; ?>" href="<?PHP echo $siteWhoIsOnlineHref; ?>">
         <span class="topbar-1412-dot"></span>
         <span class="topbar-1412-status-text"><?PHP echo $isSiteOnline ? ('ONLINE &bull; ' . $sitePlayersOnline . ' Jogadores') : 'OFFLINE'; ?></span>
       </a>
@@ -119,7 +122,7 @@ function showSpoiler(obj)
   <a id="MobileBrand" href="index.php?subtopic=latestnews"><?PHP echo $siteServerName; ?> <span class="mobile-ver-pill"><?PHP echo $siteClientVersion; ?></span></a>
   <a <?PHP echo $isWebClientServerOnline ? 'href="/play/" target="_blank" rel="noopener"' : 'aria-disabled="true"'; ?> class="tibia-play-btn tibia-play-btn--mobile<?PHP echo $isWebClientServerOnline ? '' : ' is-disabled'; ?>" data-webclient-btn="1" data-play-href="/play/" data-online-label="Jogar" data-offline-label="Offline" title="<?PHP echo $isWebClientServerOnline ? 'Jogar direto pelo navegador' : 'Servidor offline no momento'; ?>"><span class="tibia-play-btn-icon">&#9654;</span><span class="tibia-play-btn-label"><?PHP echo $isWebClientServerOnline ? 'Jogar' : 'Offline'; ?></span></a>
   <?PHP
-    $mobileOnlineHref = (count($config['site']['worlds']) > 1) ? 'index.php?subtopic=whoisonline' : 'index.php?subtopic=whoisonline&world=0';
+    $mobileOnlineHref = $siteWhoIsOnlineHref;
   ?>
   <a id="MobileOnlineBadge" href="<?PHP echo $mobileOnlineHref; ?>">
     <?PHP
@@ -771,10 +774,7 @@ echo "</div>";
 </a>
 <img id="PedestalAndOnline" src="<?PHP echo "$layout_name"; ?>/images/header/pedestal-and-online.gif" alt="Monster Pedestal and Players Online Box"/>
 <?PHP
-if(count($config['site']['worlds']) > 1)
-$whoisonlineworld = 'index.php?subtopic=whoisonline';
-else
-$whoisonlineworld = 'index.php?subtopic=whoisonline&world=0';
+$whoisonlineworld = $siteWhoIsOnlineHref;
 ?>
 <div id="PlayersOnline" onClick="window.location='<?PHP echo "$whoisonlineworld"; ?>'">
           <?PHP
@@ -876,19 +876,19 @@ $skills = $SQL->query(
   <div class="endgame-1412-head">META <?PHP echo $siteClientVersion; ?> END-GAME</div>
   <div class="endgame-1412-list">
     <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-      <img src="images/items/39170.gif" alt="Rotten Blood" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/39170.gif') : 'images/items/39170.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Rotten Blood" />
       <div><strong>Rotten Blood</strong><span>Sanguine Lv 500-600</span></div>
     </a>
     <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-      <img src="images/items/38768.gif" alt="Primal Ordeal" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/38768.gif') : 'images/items/38768.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Primal Ordeal" />
       <div><strong>Primal Ordeal</strong><span>Gnomprona Lv 400</span></div>
     </a>
     <a class="endgame-1412-item" href="?subtopic=updates#2026-12-21-sets-oficiais-cobra-lion-soulwar-eldritch-naga-primal-rottenblood">
-      <img src="images/items/37049.gif" alt="Soul War" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/37049.gif') : 'images/items/37049.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Soul War" />
       <div><strong>Soul War</strong><span>Goshnar &amp; 5 Taints</span></div>
     </a>
     <a class="endgame-1412-item" href="?subtopic=shopsystem">
-      <img src="images/items/39152.gif" alt="Loja 14.12" />
+      <img src="<?PHP echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/39152.gif') : 'images/items/39152.gif', ENT_QUOTES, 'UTF-8'); ?>" alt="Loja 14.12" />
       <div><strong>Loja <?PHP echo $siteClientVersion; ?></strong><span>112 Novos Itens</span></div>
     </a>
   </div>

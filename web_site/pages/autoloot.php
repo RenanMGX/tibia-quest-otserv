@@ -342,9 +342,9 @@ $main_content .= '
 		<div class="al-hero-top">
 			<div class="al-hero-title-wrap">
 				<div class="al-hero-icons">
-					<img src="images/items/1988.gif" alt="Backpack">
-					<img src="images/items/2516.gif" alt="Dragon Shield">
-					<img src="images/items/2160.gif" alt="Crystal Coin">
+					<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/1988.gif') : 'images/items/1988.gif', ENT_QUOTES, 'UTF-8') . '" alt="Backpack">
+					<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/2516.gif') : 'images/items/2516.gif', ENT_QUOTES, 'UTF-8') . '" alt="Dragon Shield">
+					<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/2160.gif') : 'images/items/2160.gif', ENT_QUOTES, 'UTF-8') . '" alt="Crystal Coin">
 				</div>
 				<div>
 					<h2>Sistema de AutoLoot - Guia Interativo</h2>
@@ -543,42 +543,42 @@ $main_content .= '
 			<div class="al-card-body">
 				<div class="al-tips-grid">
 					<div class="al-tip-card">
-						<img src="images/items/2148.gif" alt="Gold Coin">
+						<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/2148.gif') : 'images/items/2148.gif', ENT_QUOTES, 'UTF-8') . '" alt="Gold Coin">
 						<div>
 							<h4>Moedas nao ocupam slots</h4>
 							<p><b>Gold</b>, <b>Platinum</b> e <b>Crystal Coins</b> sao ativadas separadamente por <b>!autoloot gold</b> ou na aba <b>Configuracoes</b>, sem gastar nenhum slot da sua lista.</p>
 						</div>
 					</div>
 					<div class="al-tip-card">
-						<img src="images/items/2152.gif" alt="Platinum Coin">
+						<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/2152.gif') : 'images/items/2152.gif', ENT_QUOTES, 'UTF-8') . '" alt="Platinum Coin">
 						<div>
 							<h4>Conversao rapida (1 clique)</h4>
 							<p>Clique direito em <b>100 Gold</b> para virar <b>1 Platinum</b>, ou em <b>100 Platinum</b> para virar <b>1 Crystal</b>. Clicar em menos de 100 Platinum/Crystal troca 1 moeda por 100 da anterior.</p>
 						</div>
 					</div>
 					<div class="al-tip-card">
-						<img src="images/items/7591.gif" alt="Potion">
+						<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/7591.gif') : 'images/items/7591.gif', ENT_QUOTES, 'UTF-8') . '" alt="Potion">
 						<div>
 							<h4>Limite por Item no Inventario</h4>
 							<p>Ideal para comida, pocoes ou itens pesados: defina um limite (ex.: <code>100</code>) e o AutoLoot para de coletar aquele item assim que voce atingir a quantidade na bag.</p>
 						</div>
 					</div>
 					<div class="al-tip-card">
-						<img src="images/items/1988.gif" alt="Backpack">
+						<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/1988.gif') : 'images/items/1988.gif', ENT_QUOTES, 'UTF-8') . '" alt="Backpack">
 						<div>
 							<h4>Seguranca de Cap e Backpack</h4>
 							<p>O sistema busca espaco em <b>backpacks internas</b> e empilha itens automaticamente. Se faltar cap ou espaco, o item <b>nunca e perdido</b>: ele fica normalmente no corpo do monstro.</p>
 						</div>
 					</div>
 					<div class="al-tip-card">
-						<img src="images/items/2516.gif" alt="Dragon Shield">
+						<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/2516.gif') : 'images/items/2516.gif', ENT_QUOTES, 'UTF-8') . '" alt="Dragon Shield">
 						<div>
 							<h4>Slots Free e Premium</h4>
 							<p>Contas <b>Free</b> podem salvar ate <b>30 itens</b> diferentes na lista, e contas <b>Premium</b> ate <b>50 itens</b>. Tudo fica salvo no personagem mesmo apos deslogar.</p>
 						</div>
 					</div>
 					<div class="al-tip-card">
-						<img src="images/items/2492.gif" alt="Dragon Scale Mail">
+						<img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('images/items/2492.gif') : 'images/items/2492.gif', ENT_QUOTES, 'UTF-8') . '" alt="Dragon Scale Mail">
 						<div>
 							<h4>Cacadas em Grupo (Party)</h4>
 							<p>Em hunts em party, apenas o jogador <b>dono do corpo</b> (quem causou mais dano na criatura) executa a coleta automatica do loot.</p>

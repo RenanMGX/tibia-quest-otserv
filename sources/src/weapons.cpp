@@ -302,7 +302,7 @@ int32_t Weapon::playerWeaponCheck(Player* player, Creature* target, uint8_t shoo
 			return 0;
 		}
 
-		if (!vocWeaponMap.empty()) {
+		if (player->getVocationId() != VOCATION_THE_OTHERS && !vocWeaponMap.empty()) {
 			if (vocWeaponMap.find(player->getVocationId()) == vocWeaponMap.end()) {
 				return 0;
 			}

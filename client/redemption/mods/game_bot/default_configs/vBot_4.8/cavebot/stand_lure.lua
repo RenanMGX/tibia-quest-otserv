@@ -107,7 +107,7 @@ CaveBot.Extensions.StandLure.setup = function()
                     if (tile.hasCreatures and tile:hasCreatures() or (tile.hasCreature and tile:hasCreature())) then
                         local creature = tile:getCreatures()[1]
                         local hppc = creature:getHealthPercent()
-                        if creature:isMonster() and (hppc and hppc > 0) and (oldTibia or creature:getType() < 3) then
+                        if creature:isMonster() and (hppc and hppc > 0) and (oldTibia or creature:getType() < 3) and not (creature.isFamiliarOrSummon and creature:isFamiliarOrSummon()) then
                             -- real blocking creature can not meet those conditions - ie. it could be player, so just in case check if the next creature is reachable
                             local path = findPath(playerPos, creature:getPosition(), 7, { ignoreNonPathable = true, precision = 1 })
                             if path then

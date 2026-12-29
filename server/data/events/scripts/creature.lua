@@ -105,7 +105,37 @@ function Creature:onTargetCombat(target)
 		end
 	end
 
-	if ((target:isMonster() and self:isPlayer() and target:getType():isPet() and target:getMaster() == self) or (self:isMonster() and target:isPlayer() and self:getType():isPet() and self:getMaster() == target)) then
+	if target:isMonster() and target:getMaster() ~= nil then
+		local targetMaster = target:getMaster()
+		local masterPlayer = targetMaster and targetMaster:isPlayer() and targetMaster or nil
+		local isPet = target:getType() and target:getType():isPet()
+		if self:isPlayer() and masterPlayer then
+			if masterPlayer == self then
+				return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
+			end
+			if isPet then
+				local selfParty = self:getParty()
+				local targetParty = masterPlayer:getParty()
+				if (selfParty and targetParty and selfParty == targetParty) or (ADVANCED_SECURE_MODE ~= 0 and self:hasSecureMode()) then
+					return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
+				end
+			end
+		elseif self:isMonster() and self:getMaster() ~= nil then
+			local selfMaster = self:getMaster()
+			if selfMaster and masterPlayer then
+				if selfMaster == masterPlayer then
+					return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
+				end
+				if selfMaster:isPlayer() and isPet then
+					local selfParty = selfMaster:getParty()
+					local targetParty = masterPlayer:getParty()
+					if (selfParty and targetParty and selfParty == targetParty) or (ADVANCED_SECURE_MODE ~= 0 and selfMaster:hasSecureMode()) then
+						return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
+					end
+				end
+			end
+		end
+	elseif self:isMonster() and self:getType():isPet() and target:isPlayer() and self:getMaster() == target then
 		return RETURNVALUE_YOUMAYNOTATTACKTHISCREATURE
 	end
 
@@ -270,6 +300,9 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 
 	if SuperPromotions and SuperPromotions.onDrainHealth then
 		typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary = SuperPromotions.onDrainHealth(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary)
+	end
+	if MonkSystem and MonkSystem.applyDefensiveMitigation then
+		damagePrimary, damageSecondary = MonkSystem.applyDefensiveMitigation(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary)
 	end
 	return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
 end

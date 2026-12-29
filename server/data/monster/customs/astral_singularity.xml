@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Astral Singularity" nameDescription="an astral singularity" race="energy" experience="0" speed="325" manacost="0">
+	<health now="22000" max="22000" />
+	<look type="290" corpse="0" />
+	<targetchange interval="2600" chance="25" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="90" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="1800" min="-190" max="-350" />
+		<attack name="death" interval="2000" chance="25" range="6" radius="2" target="1" min="-210" max="-390">
+			<attribute key="shootEffect" value="suddendeath" />
+			<attribute key="areaEffect" value="mortarea" />
+		</attack>
+		<attack name="energy" interval="2400" chance="20" radius="2" target="0" min="-180" max="-330">
+			<attribute key="areaEffect" value="purpleenergy" />
+		</attack>
+	</attacks>
+	<defenses armor="42" defense="42" />
+	<elements>
+		<element physicalPercent="0" />
+		<element deathPercent="15" />
+		<element energyPercent="15" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="4500" chance="18">
+		<voice sentence="Singularidade crítica detectada!" />
+	</voices>
+</monster>

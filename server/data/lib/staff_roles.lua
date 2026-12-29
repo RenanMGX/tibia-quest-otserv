@@ -177,6 +177,104 @@ function StaffRoles.syncAccountById(accountId)
 	return true, expectedType
 end
 
+function StaffRoles.syncVocationChange(target, oldVocId, newVocId)
+	if not target or not target:isPlayer() then
+		return
+	end
+	oldVocId = tonumber(oldVocId) or 0
+	newVocId = tonumber(newVocId) or target:getVocation():getId()
+
+	if SuperPromotions then
+		local st = SuperPromotions.config and SuperPromotions.config.storages
+		if st and st.chosenVoc then
+			if SuperPromotions.CLASSES and SuperPromotions.CLASSES[newVocId] then
+				target:setStorageValue(st.chosenVoc, newVocId)
+			elseif newVocId ~= 24 and (target:getStorageValue(st.chosenVoc) or 0) >= 11 then
+				target:setStorageValue(st.chosenVoc, -1)
+			end
+		end
+		if SuperPromotions.syncAffinity then
+			SuperPromotions.syncAffinity(target, true)
+		end
+		if SuperPromotions.syncClientVocation then
+			SuperPromotions.syncClientVocation(target)
+		end
+	end
+
+	if MonkSystem then
+		if MonkSystem.isMonkVoc and MonkSystem.isMonkVoc(newVocId) then
+			if MonkSystem.syncHud then
+				MonkSystem.syncHud(target)
+			end
+		elseif OpcodeJson and target:isUsingOtClient() then
+			OpcodeJson.send(target, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = 0, max = 5, remainingMs = 0 })
+			OpcodeJson.send(target, 54, { action = "classBuff", id = "monk_serenity", category = "buff", name = "Serenidade", stacks = 0, max = 1, remainingMs = 0 })
+			OpcodeJson.send(target, 54, { action = "classBuff", id = "monk_virtue", category = "stance", name = "Virtude", stacks = 0, max = 3, remainingMs = 0 })
+		end
+	end
+
+	if target.sendExtendedOpcode and target:isUsingOtClient() then
+		local payload = string.format('{"action":"vocationSync","vocationId":%d,"oldVocationId":%d}', newVocId, oldVocId)
+		target:sendExtendedOpcode(62, payload)
+		addEvent(function(cid)
+			local p = Player(cid)
+			if p then
+				if SuperPromotions and SuperPromotions.syncClientVocation then
+					SuperPromotions.syncClientVocation(p)
+				end
+				if SuperPromotions and SuperPromotions.syncAffinity then
+					SuperPromotions.syncAffinity(p, true)
+				end
+				p:sendExtendedOpcode(62, payload)
+			end
+		end, 150, target:getId())
+	end
+
+	target:save()
+end
+
+function StaffRoles.applyOnlineVocationSync(charName, newVocId, requestedBy)
+	local target = Player(charName)
+	newVocId = tonumber(newVocId)
+	if not target or not newVocId then
+		return false
+	end
+
+	local voc = Vocation(newVocId)
+	if not voc or voc:getName() == "" then
+		return false
+	end
+
+	local oldVocId = target:getVocation():getId()
+	if newVocId == 24 then
+		local tGrp = target:getGroup()
+		if not tGrp or not tGrp:getAccess() or tGrp:getId() < StaffRoles.GAMEMASTER then
+			if oldVocId == 24 then
+				if target:setVocation(1, true) then
+					StaffRoles.syncVocationChange(target, 24, 1)
+				end
+				db.query("UPDATE `players` SET `vocation` = 1 WHERE `id` = " .. target:getGuid() .. ";")
+			else
+				db.query("UPDATE `players` SET `vocation` = " .. oldVocId .. " WHERE `id` = " .. target:getGuid() .. ";")
+			end
+			target:sendTextMessage(MESSAGE_STATUS_WARNING, "[Segurança] A classe 'The Others' é restrita à Staff (GM/Admin).")
+			return false
+		end
+	end
+
+	if oldVocId == newVocId then
+		return true
+	end
+
+	if target:setVocation(voc, true) then
+		StaffRoles.syncVocationChange(target, oldVocId, newVocId)
+		target:getPosition():sendMagicEffect(CONST_ME_MAGIC_BLUE)
+		target:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("[Admin Panel] Sua classe foi alterada em tempo real para %s por %s.", voc:getName(), (requestedBy and requestedBy ~= "") and requestedBy or "Staff"))
+		return true
+	end
+	return false
+end
+
 function StaffRoles.setCharacterRoleByName(charName, newGroupId)
 	newGroupId = tonumber(newGroupId) or StaffRoles.PLAYER
 	if newGroupId < StaffRoles.PLAYER or newGroupId > StaffRoles.GOD_OWNER then
@@ -197,12 +295,21 @@ function StaffRoles.setCharacterRoleByName(charName, newGroupId)
 	end
 
 	db.query("UPDATE `players` SET `group_id` = " .. newGroupId .. " WHERE `id` = " .. playerId .. ";")
+	if newGroupId < StaffRoles.GAMEMASTER then
+		db.query("UPDATE `players` SET `vocation` = 1 WHERE `id` = " .. playerId .. " AND `vocation` = 24;")
+	end
 
 	local onlineTarget = Player(realName)
 	if onlineTarget then
 		local grp = Group(newGroupId)
 		if grp then
 			onlineTarget:setGroup(grp)
+		end
+		if newGroupId < StaffRoles.GAMEMASTER and onlineTarget:getVocation():getId() == 24 then
+			if onlineTarget:setVocation(1, true) then
+				StaffRoles.syncVocationChange(onlineTarget, 24, 1)
+				onlineTarget:sendTextMessage(MESSAGE_STATUS_WARNING, "[Segurança] A classe 'The Others' foi removida porque o personagem não possui mais cargo de Staff.")
+			end
 		end
 	end
 
@@ -225,6 +332,13 @@ function StaffRoles.applyOnlineSync(charName, newGroupId)
 			local grp = Group(grpId)
 			if grp then
 				target:setGroup(grp)
+			end
+			if grpId < StaffRoles.GAMEMASTER and target:getVocation():getId() == 24 then
+				db.query("UPDATE `players` SET `vocation` = 1 WHERE `id` = " .. target:getGuid() .. " AND `vocation` = 24;")
+				if target:setVocation(1, true) then
+					StaffRoles.syncVocationChange(target, 24, 1)
+					target:sendTextMessage(MESSAGE_STATUS_WARNING, "[Segurança] A classe 'The Others' foi removida porque o personagem não possui mais cargo de Staff.")
+				end
 			end
 		end
 		StaffRoles.syncAccountById(target:getAccountId())

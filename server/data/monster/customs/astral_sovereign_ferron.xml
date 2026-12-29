@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monster name="Soberano Astral de Ferron" nameDescription="Soberano Astral de Ferron" race="blood" experience="220000" speed="315" manacost="0">
+	<health now="108000" max="108000" />
+	<look type="244" corpse="6068" />
+	<targetchange interval="3000" chance="20" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="1" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="1" />
+		<flag canpushcreatures="1" />
+		<flag targetdistance="1" />
+		<flag staticattack="95" />
+		<flag runonhealth="0" />
+	</flags>
+	<attacks>
+		<attack name="melee" interval="2000" min="-440" max="-820" />
+		<attack name="physical" interval="1900" chance="25" radius="3" target="0" min="-370" max="-680">
+			<attribute key="areaEffect" value="groundshaker" />
+		</attack>
+		<attack name="physical" interval="2300" chance="21" radius="2" target="1" min="-330" max="-610">
+			<attribute key="areaEffect" value="explosionarea" />
+		</attack>
+		<attack name="fire" interval="2600" chance="17" radius="2" target="1" min="-290" max="-530">
+			<attribute key="areaEffect" value="firearea" />
+		</attack>
+	</attacks>
+	<defenses armor="62" defense="62">
+		<defense name="healing" interval="3200" chance="14" min="330" max="550">
+			<attribute key="areaEffect" value="redshimmer" />
+		</defense>
+	</defenses>
+	<elements>
+		<element physicalPercent="-8" />
+		<element firePercent="-5" />
+		<element icePercent="-5" />
+		<element energyPercent="-5" />
+		<element earthPercent="-5" />
+		<element deathPercent="8" />
+		<element holyPercent="8" />
+	</elements>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<voices interval="5000" chance="18">
+		<voice sentence="Nenhuma armadura comum resiste ao peso do Despertar Astral!" />
+		<voice sentence="Enfrente a fúria suprema de Ferron!" />
+	</voices>
+</monster>

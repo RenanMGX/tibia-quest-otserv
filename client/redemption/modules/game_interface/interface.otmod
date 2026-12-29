@@ -55,6 +55,7 @@ Module
     - game_superpromotion
     - game_hiddenpowers
     - game_rewardconfirm
+    - game_leverconfirm
     - game_tasksystem
     - game_mastery
     - game_progression

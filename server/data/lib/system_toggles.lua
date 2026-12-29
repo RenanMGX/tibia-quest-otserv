@@ -462,92 +462,113 @@ function SystemToggles.pollControl()
 		return
 	end
 
-	local resultId = db.storeQuery("SELECT `id`, `action`, COALESCE(`payload`, '') AS `payload`, `requested_by` FROM `server_control_requests` WHERE `status` = 'pending' ORDER BY `id` ASC LIMIT 1;")
+	local resultId = db.storeQuery("SELECT `id`, `action`, COALESCE(`payload`, '') AS `payload`, `requested_by` FROM `server_control_requests` WHERE `status` = 'pending' ORDER BY `id` ASC LIMIT 10;")
 	if resultId == false then
 		return
 	end
 
-	local reqId = result.getDataInt(resultId, "id")
-	local action = result.getDataString(resultId, "action")
-	local payload = result.getDataString(resultId, "payload")
-	local requestedBy = result.getDataString(resultId, "requested_by")
+	local requests = {}
+	repeat
+		requests[#requests + 1] = {
+			id = result.getDataInt(resultId, "id"),
+			action = result.getDataString(resultId, "action"),
+			payload = result.getDataString(resultId, "payload"),
+			requestedBy = result.getDataString(resultId, "requested_by")
+		}
+	until not result.next(resultId)
 	result.free(resultId)
 
-	db.query(string.format(
-		"UPDATE `server_control_requests` SET `status` = 'done', `processed_at` = NOW() WHERE `id` = %d;",
-		reqId
-	))
+	for _, req in ipairs(requests) do
+		if SystemToggles.restartScheduled then
+			break
+		end
 
-	if action == "restart" then
-		SystemToggles.restartScheduled = true
-		Game.broadcastMessage(
-			string.format("[SERVIDOR] Reinicialização solicitada pelo painel administrativo (%s). O servidor será salvo e reiniciado em 10 segundos!", requestedBy ~= "" and requestedBy or "Admin"),
-			MESSAGE_STATUS_WARNING
-		)
-		addEvent(function()
+		local reqId = req.id
+		local action = req.action
+		local payload = req.payload
+		local requestedBy = req.requestedBy
+
+		db.query(string.format(
+			"UPDATE `server_control_requests` SET `status` = 'done', `processed_at` = NOW() WHERE `id` = %d;",
+			reqId
+		))
+
+		if action == "restart" then
+			SystemToggles.restartScheduled = true
+			Game.broadcastMessage(
+				string.format("[SERVIDOR] Reinicialização solicitada pelo painel administrativo (%s). O servidor será salvo e reiniciado em 10 segundos!", requestedBy ~= "" and requestedBy or "Admin"),
+				MESSAGE_STATUS_WARNING
+			)
+			addEvent(function()
+				saveServer()
+				Game.setGameState(GAME_STATE_SHUTDOWN)
+			end, 10000)
+		elseif action == "reload_toggles" then
+			SystemToggles.reload()
+		elseif action == "kick" and payload ~= "" then
+			local target = Player(payload)
+			if target then
+				target:remove()
+			end
+		elseif action == "broadcast" and payload ~= "" then
+			Game.broadcastMessage(payload, MESSAGE_STATUS_WARNING)
+		elseif action == "save" then
 			saveServer()
-			Game.setGameState(GAME_STATE_SHUTDOWN)
-		end, 10000)
-	elseif action == "reload_toggles" then
-		SystemToggles.reload()
-	elseif action == "kick" and payload ~= "" then
-		local target = Player(payload)
-		if target then
-			target:remove()
+		elseif action == "clean" then
+			cleanMap()
+		elseif action == "reload_all" then
+			Game.reload(RELOAD_TYPE_ALL)
+		elseif action == "reload_type" and payload ~= "" then
+			local reloadMap = {
+				all = RELOAD_TYPE_ALL,
+				actions = RELOAD_TYPE_ACTIONS,
+				chat = RELOAD_TYPE_CHAT,
+				config = RELOAD_TYPE_CONFIG,
+				creaturescripts = RELOAD_TYPE_CREATURESCRIPTS,
+				events = RELOAD_TYPE_EVENTS,
+				global = RELOAD_TYPE_GLOBAL,
+				globalevents = RELOAD_TYPE_GLOBALEVENTS,
+				items = RELOAD_TYPE_ITEMS,
+				monsters = RELOAD_TYPE_MONSTERS,
+				modules = RELOAD_TYPE_MODULES,
+				mounts = RELOAD_TYPE_MOUNTS,
+				movements = RELOAD_TYPE_MOVEMENTS,
+				npcs = RELOAD_TYPE_NPCS,
+				quests = RELOAD_TYPE_QUESTS,
+				raids = RELOAD_TYPE_RAIDS,
+				spells = RELOAD_TYPE_SPELLS,
+				talkactions = RELOAD_TYPE_TALKACTIONS,
+				weapons = RELOAD_TYPE_WEAPONS
+			}
+			local targetType = reloadMap[payload:lower()]
+			if targetType then
+				Game.reload(targetType)
+			end
+		elseif action == "raid" and payload ~= "" then
+			Game.startRaid(payload)
+		elseif action == "trigger_player_event" and payload ~= "" then
+			handleTriggerPlayerEvent(payload, requestedBy)
+		elseif action == "sync_player_role" and payload ~= "" then
+			if StaffRoles then
+				local parts = splitPipe(payload)
+				StaffRoles.applyOnlineSync(parts[1] or "", tonumber(parts[2]))
+			end
+		elseif action == "set_player_vocation" and payload ~= "" then
+			if StaffRoles and StaffRoles.applyOnlineVocationSync then
+				local parts = splitPipe(payload)
+				StaffRoles.applyOnlineVocationSync(parts[1] or "", tonumber(parts[2]), requestedBy)
+			end
+		elseif action == "reset_super_promotion" and payload ~= "" then
+			if SuperPromotions and SuperPromotions.adminResetPlayer then
+				SuperPromotions.adminResetPlayer(payload, requestedBy)
+			end
+		elseif action == "save_player" and payload ~= "" then
+			local target = Player(payload)
+			if target then
+				target:save()
+			end
+		elseif action == "inventory_op" and payload ~= "" then
+			handleInventoryOp(payload, requestedBy)
 		end
-	elseif action == "broadcast" and payload ~= "" then
-		Game.broadcastMessage(payload, MESSAGE_STATUS_WARNING)
-	elseif action == "save" then
-		saveServer()
-	elseif action == "clean" then
-		cleanMap()
-	elseif action == "reload_all" then
-		Game.reload(RELOAD_TYPE_ALL)
-	elseif action == "reload_type" and payload ~= "" then
-		local reloadMap = {
-			all = RELOAD_TYPE_ALL,
-			actions = RELOAD_TYPE_ACTIONS,
-			chat = RELOAD_TYPE_CHAT,
-			config = RELOAD_TYPE_CONFIG,
-			creaturescripts = RELOAD_TYPE_CREATURESCRIPTS,
-			events = RELOAD_TYPE_EVENTS,
-			global = RELOAD_TYPE_GLOBAL,
-			globalevents = RELOAD_TYPE_GLOBALEVENTS,
-			items = RELOAD_TYPE_ITEMS,
-			monsters = RELOAD_TYPE_MONSTERS,
-			modules = RELOAD_TYPE_MODULES,
-			mounts = RELOAD_TYPE_MOUNTS,
-			movements = RELOAD_TYPE_MOVEMENTS,
-			npcs = RELOAD_TYPE_NPCS,
-			quests = RELOAD_TYPE_QUESTS,
-			raids = RELOAD_TYPE_RAIDS,
-			spells = RELOAD_TYPE_SPELLS,
-			talkactions = RELOAD_TYPE_TALKACTIONS,
-			weapons = RELOAD_TYPE_WEAPONS
-		}
-		local targetType = reloadMap[payload:lower()]
-		if targetType then
-			Game.reload(targetType)
-		end
-	elseif action == "raid" and payload ~= "" then
-		Game.startRaid(payload)
-	elseif action == "trigger_player_event" and payload ~= "" then
-		handleTriggerPlayerEvent(payload, requestedBy)
-	elseif action == "sync_player_role" and payload ~= "" then
-		if StaffRoles then
-			local parts = splitPipe(payload)
-			StaffRoles.applyOnlineSync(parts[1] or "", tonumber(parts[2]))
-		end
-	elseif action == "reset_super_promotion" and payload ~= "" then
-		if SuperPromotions and SuperPromotions.adminResetPlayer then
-			SuperPromotions.adminResetPlayer(payload, requestedBy)
-		end
-	elseif action == "save_player" and payload ~= "" then
-		local target = Player(payload)
-		if target then
-			target:save()
-		end
-	elseif action == "inventory_op" and payload ~= "" then
-		handleInventoryOp(payload, requestedBy)
 	end
 end

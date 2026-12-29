@@ -40,6 +40,85 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-sprites-oficiais-poderes-ocultos-multitier-v1411',
+			'date' => '2026-12-28',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Poderes Ocultos Multi-Tier (63 Relíquias em Evolução), Sprites Oficiais Restauradas & Client v1.4.11',
+			'summary' => 'Grande atualização visual e de progressão de endgame: 63 equipamentos icônicos e veteranos passaram a evoluir apenas o Poder Oculto entre Tiers 1, 2 e 3 assim que o jogador cumprir o nível mínimo E completar as respectivas Quests de Despertar Primordial (Lv. 550+ + {primordial}) e Astral (Lv. 700+ + {astral}), mantendo todos os atributos originais dos itens inalterados e substituindo o Tier inferior de forma equilibrada; além disso, 24 itens, baús e equipamentos (incluindo Corrupted Moonsilver, Rattica, Demon Powered/Mercenary Shield e cofres) receberam suas sprites oficiais reais no Desktop e WebClient v1.4.11.',
+			'sprites' => array(
+				array('id' => 40231, 'label' => 'Corrupted Moonsilver Ashstrider (Sprite Oficial Animada)'),
+				array('id' => 40232, 'label' => 'Corrupted Moonsilver Flamestrider (Sprite Oficial Animada)'),
+				array('id' => 2472,  'label' => 'Magic Plate Armor (Multi-Tier T1 • T2 • T3)'),
+				array('id' => 40390, 'label' => 'Coffret of the Inferniarch (Sprite Corrigida)'),
+			),
+			'highlights' => array(
+				'Sistema Multi-Tier nos Poderes Ocultos (63 Equipamentos): clássicos e peças-chave como Magic Plate Armor, Blue Robe, Dwarven Armor/Legs, Golden Legs/Boots, BoH, Soft Boots, Ferumbras\' Hat, SoV, Great Axe, Warsinger Bow, Destruction, Lion, Eldritch, Falcon, Soul War e peças de Monk evoluem seu Poder Oculto de forma balanceada em combinações T1+T2+T3 (20), T1+T3 (12), T1+T2 (14) e T2+T3 (17), sempre superando seu Tier anterior sem alterar os status originais do equipamento.',
+				'Evolução por Quest + Substituição (Zero Exploit): apenas o nível não ativa Tiers 2 ou 3 — é obrigatório concluir as Quests Despertar Primordial (Lv. 550+ com {primordial}) e Despertar Astral (Tier 2 + Lv. 700+ com {astral}) em Archon Aurelius; ao equipar um item Multi-Tier, somente o maior Tier já desbloqueado é ativado (substituindo o anterior sem acumular efeitos) com paridade justa entre as 11 Super Classes.',
+				'Look Inteligente, Molduras Pulsantes & Codex Renovado: o Look in-game mostra o poder do maior Tier ativo e avisa discretamente quando há um Tier superior ainda adormecido; a moldura pulsante no jogo e no Perfil do Personagem prioriza sempre Verde (T1) -> Roxo (T2) -> Dourado-Alaranjado (T3), e o Codex no site separa descobertas por Tier com sigilo preservado.',
+				'24 Sprites Oficiais Restauradas (Zero IA): substituídos placeholders, cópias e ícones trocados das botas/calças Corrupted Moonsilver (com animações oficiais), conjunto Rat/Greedking (Quivers, Claws, Shield, Ratbooks, Ratwear), Demon Powered Shield, Mercenary Shield, Moonsilver Ingot, Gilded Rat Coin, Coffret of the Inferniarch, Moonsilver Coffer, Graveborn Vault Chest e cadáver do boss Phosphorus no Client v1.4.11, WebClient e miniaturas do site.',
+			),
+			'links' => array(
+				array('label' => 'Codex Multi-Tier', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Guia Super Promoções', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Download Client v1.4.11', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
+			'id' => '2026-12-28-monk-poderes-3tiers-levers-solo-v148',
+			'date' => '2026-12-28',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Poderes Ocultos em 3 Tiers (550/700), Codex Reorganizado, Spells do Monk, Alavancas Solo c/ Aviso, Mounts de Token & Client v1.4.8',
+			'summary' => 'Atualização abrangente de progressão, combate e qualidade de vida: Poderes Ocultos divididos em 3 Tiers (Tier 2 rebalanceado para Level 550+ e novo Tier 3 Astral no Level 700+), Codex do site agrupado por categoria e ordem de força com atributos reais de items.xml, auditoria completa das spells do Monk, liberação de alavancas/bosses multiplayer para 1+ player com confirmação de risco, correção dos itens de outfit/mount da Loja de Tokens e Client v1.4.8 com preservação de rolagem.',
+			'sprites' => array(
+				array('id' => 9941, 'label' => 'Catalisador Primordial (Tier 2 • Lv. 550+)'),
+				array('id' => 10158, 'label' => 'Catalisador Astral (Tier 3 • Lv. 700+)'),
+				array('id' => 40355, 'label' => 'Stellar Moonsilver Katar (Tier 3)'),
+				array('id' => 24763, 'label' => 'Montarias & Outfits (Loja de Tokens)'),
+			),
+			'highlights' => array(
+				'Poderes Ocultos em 3 Tiers (460 / 135 / 62 Itens): Tier 1 (< Lv. 300) automático na Super Classe; Tier 2 (Lv. 300–400: Falcon, Eldritch, Naga, Soul War e Primal) agora acessível no Nível 550+ via {primordial}; e NOVO Tier 3 — Despertar Astral (Lv. 401+: Crypt, Sanguine & Moonsilver) disponível no Nível 700+ via {astral} em Archon Aurelius com santuário instanciado solo contra os Soberanos Astrais.',
+				'Novo Codex de Poderes Ocultos no Site: navegação fluida entre Tiers 1/2/3 e Super Classes, separação clara por tipo de equipamento (Swords, Axes, Clubs, Fist, Distance, Wands/Rods, Spellbooks, Escudos, Elmos, Armaduras, Calças, Botas, Amuletos e Anéis) em ordem crescente do mais fraco ao mais forte, exibindo todos os atributos base reais sem spoiler dos poderes (revelados apenas no Look in-game).',
+				'Auditoria das Spells do Monk: Virtues de Crítico (+6% crit) e Mitigação defensiva ativas em combate, consumo de Harmonia/Chi apenas em acerto/cura efetiva, checagens de mesmo andar em curas/buffs de grupo e escalonamento corrigido nas artes de Storm/Jade Monk.',
+				'Alavancas Solo com Aviso de Risco: todas as quests e bosses de alavanca multiplayer agora permitem entrada solo ou em grupo reduzido mediante janela de confirmação explícita de risco (bot-safe via Client v1.4.8), mantendo entrada instantânea sem popup quando o time completo estiver nos pisos.',
+				'Outfits & Mounts por Token Corrigidos + Client v1.4.8: itens de desbloqueio da Loja de Tokens devidamente registrados e protegidos contra desperdício caso você já possua a montaria/outfit; Hunt Analyser, Poderes Ocultos (com filtro T1/T2/T3) e demais painéis dinâmicos agora preservam a posição da barra de rolagem ao atualizar.',
+			),
+			'links' => array(
+				array('label' => 'Codex 3 Tiers', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Guia Super Promoções', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Loja de Tokens', 'href' => '?subtopic=eventshop'),
+				array('label' => 'Download Client v1.4.8', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
+			'id' => '2026-12-28-familiares-economia-hotbar-client-v146',
+			'date' => '2026-12-28',
+			'category' => 'balanceamento',
+			'featured_home' => true,
+			'title' => 'Reformulação de Loterias, Daily & Tokens, Reward Chest Infinito (7d), Familiares Aliados, !hotbar & Client v1.4.7',
+			'summary' => 'Grande pacote de qualidade de vida, economia equilibrada e identidade visual oficial nos Clients: Reward Chest sem limite de bolsas com expiração automática de 7 dias, familiares tratados como aliados reais com comando !dismiss, !hotbar isolada por personagem com poções automáticas, Loterias/Daily/Loja de Tokens reformuladas e substituição completa dos ícones do Monk e animações das Super Classes.',
+			'sprites' => array(
+				array('id' => 36063, 'label' => 'Sovereign Elixir (Loja de Tokens / Bosses)'),
+				array('id' => 32387, 'label' => 'Armas de Treino Duráveis (Token Shop)'),
+				array('id' => 26029, 'label' => 'Ultimate Mana Potion'),
+				array('id' => 37049, 'label' => 'Bag You Desire'),
+			),
+			'highlights' => array(
+				'Reward Chest Infinito & Expiração de 7 Dias: agora é possível acumular quantas bolsas de recompensa desejar no Reward Chest sem bloqueio de slots; bolsas não resgatadas expiram automaticamente após 7 dias para manter o baú limpo e ágil.',
+				'Familiares Aliados + Comando !dismiss / !familiar: familiares de todas as vocações agora são reconhecidos como aliados reais (nunca selecionados pelo Battle, alvo ou GameBot em caçadas) e podem ser dispensados a qualquer momento com !dismiss, !familiar ou clique direito ("Dispensar Familiar").',
+				'!hotbar Revisada & Isolada por Personagem: cada personagem agora salva sua própria hotbar separadamente (sem vazar entre personagens/contas), com revisão de todas as classes (incluindo Monk e Super Classes) e preenchimento automático das poções corretas por level e vocação.',
+				'Economia & Recompensas Calibradas: Daily Reward de 7 dias, Caixa Misteriosa, Loteria Online (escalando com a população online) e Loja de Tokens ampliada para 40 itens — com consumíveis, armas de treino, utilidades e equipamentos raros balanceados sem inflacionar sets endgame.',
+				'Visual Autêntico nos Clients (Desktop v1.4.7 + WebClient): todos os 25 ícones oficiais de magias do Monk integrados junto de ícones RPG e animações de combate e mísseis revisados para as Super Classes (mantendo as auras originais), sincronizados via Auto-Updater (v1.4.7) e WebClient.',
+			),
+			'links' => array(
+				array('label' => 'Guia Daily Reward', 'href' => '?subtopic=dailyreward'),
+				array('label' => 'Loterias & Eventos', 'href' => '?subtopic=worldevents'),
+				array('label' => 'Loja de Tokens', 'href' => '?subtopic=eventshop'),
+				array('label' => 'Download Client v1.4.7', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
 			'id' => '2026-12-28-radiant-dreamcourts-endgame-v142',
 			'date' => '2026-12-28',
 			'category' => 'expansao',
@@ -945,7 +1024,10 @@ function renderServerUpdateCard($update, $categories, $options = array())
 		foreach ($update['sprites'] as $sp) {
 			$spId = (int)$sp['id'];
 			$spTitle = htmlspecialchars((string)($sp['label'] ?? ('Item #' . $spId)), ENT_QUOTES, 'UTF-8');
-			$html .= '<img src="./images/items/' . $spId . '.gif" alt="' . $spTitle . '" title="' . $spTitle . '">';
+			$spFs = __DIR__ . '/../images/items/' . $spId . '.gif';
+			$spVer = @is_file($spFs) ? (int)@filemtime($spFs) : 0;
+			$spSrc = './images/items/' . $spId . '.gif' . ($spVer > 0 ? ('?v=' . $spVer) : '');
+			$html .= '<img src="' . $spSrc . '" alt="' . $spTitle . '" title="' . $spTitle . '">';
 		}
 		$html .= '</div>';
 	}

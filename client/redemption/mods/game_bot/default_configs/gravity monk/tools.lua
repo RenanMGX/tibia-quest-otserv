@@ -347,7 +347,7 @@ local function runMonkRotation(isKite)
 
   local monsters = {}
   for _, sp in ipairs(getSpectators()) do
-    if sp:isMonster() and not (sp.isDead and sp:isDead()) then
+    if sp:isMonster() and not (sp.isDead and sp:isDead()) and not (sp.isFamiliarOrSummon and sp:isFamiliarOrSummon()) then
       local s = sp:getPosition()
       if s and s.z == pPos.z then
         table.insert(monsters, s)

@@ -221,6 +221,8 @@ if(isset($_GET['item_search_ajax']))
 
 $item_image_url = isset($config['site']['item_images_url']) ? (string)$config['site']['item_images_url'] : '/images/items/';
 $item_image_extension = isset($config['site']['item_images_extension']) ? (string)$config['site']['item_images_extension'] : '.gif';
+$otbVerFs = __DIR__ . '/../../../server/data/items/items.otb';
+$item_image_ver = @is_file($otbVerFs) ? (string)(int)@filemtime($otbVerFs) : '1412';
 
 $main_content .= '<div class="admin-container item-search-container">
 	<div class="admin-header">
@@ -231,7 +233,7 @@ $main_content .= '<div class="admin-container item-search-container">
 		<div class="item-search-toolbar">
 			<label for="item-search-input">Nome, Server ID ou Client ID (Bot)</label>
 			<div class="item-search-input-wrap">
-				<input id="item-search-input" type="search" autocomplete="off" placeholder="Digite o nome, Server ID ou Client ID..." class="form-control" data-item-search-url="?subtopic=adminpanel&amp;admin_module=item_search&amp;item_search_ajax=1" data-item-image-url="' . htmlspecialchars($item_image_url) . '" data-item-image-extension="' . htmlspecialchars($item_image_extension) . '">
+				<input id="item-search-input" type="search" autocomplete="off" placeholder="Digite o nome, Server ID ou Client ID..." class="form-control" data-item-search-url="?subtopic=adminpanel&amp;admin_module=item_search&amp;item_search_ajax=1" data-item-image-url="' . htmlspecialchars($item_image_url) . '" data-item-image-extension="' . htmlspecialchars($item_image_extension) . '" data-item-image-version="' . htmlspecialchars($item_image_ver) . '">
 				<span id="item-search-status" class="item-search-status" aria-live="polite"></span>
 			</div>
 		</div>

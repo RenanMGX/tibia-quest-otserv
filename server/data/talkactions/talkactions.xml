@@ -46,7 +46,8 @@
 	<talkaction words="/removecoins" separator=" " level="god" script="remove_coins.lua" description="Remove Tibia Coins da conta de um jogador online (/removecoins jogador, qtd)." />
 	<talkaction words="/addpremium" separator=" " level="god" script="add_premium.lua" description="Adiciona dias de Premium Account a um jogador online (/addpremium jogador, dias)." />
 	<talkaction words="/removepremium" separator=" " level="god" script="remove_premium.lua" description="Remove dias de Premium Account de um jogador online (/removepremium jogador, dias)." />
-	<talkaction words="/setvocation" separator=" " level="god" script="set_vocation.lua" description="Altera a vocação de um jogador online pelo nome ou ID (/setvocation jogador, vocação)." />
+	<talkaction words="/setvocation" separator=" " level="gm" script="set_vocation.lua" description="Altera a vocação/classe em tempo real (/setvocation [jogador,] vocação/ID)." />
+	<talkaction words="/setclass" separator=" " level="gm" script="set_vocation.lua" description="Atalho para alterar a classe em tempo real (/setclass [jogador,] vocação/ID)." />
 	<talkaction words="/setsex" separator=" " level="god" script="set_sex.lua" description="Alterna ou define o sexo de um jogador online (/setsex [jogador], [male|female])." />
 	<talkaction words="/stamina" separator=" " level="god" script="stamina.lua" description="Restaura ou define a stamina em minutos (/stamina [jogador], [minutos])." />
 	<talkaction words="/addsoul" separator=" " level="god" script="add_soul.lua" description="Adiciona ou ajusta Soul Points de um jogador online (/addsoul [jogador], qtd)." />
@@ -235,4 +236,6 @@
 	<talkaction words="!xpboost" level="player" script="tfs_player_commands.lua" description="Atalho para consultar todos os bônus de XP ativos (!boost)." />
 	<talkaction words="!sex" level="player" script="tfs_player_commands.lua" description="Alterna o sexo do seu personagem (Masculino/Feminino)." />
 	<talkaction words="!changesex" level="player" script="tfs_player_commands.lua" description="Atalho para trocar o sexo do personagem (!sex)." />
+	<talkaction words="!dismiss" separator=" " level="player" script="dismiss_familiar.lua" description="Dispensa imediatamente o seu familiar ativo (!dismiss ou !dismiss all para todos os summons)." />
+	<talkaction words="!familiar" separator=" " level="player" script="dismiss_familiar.lua" description="Dispensa o seu familiar ativo com segurança (!familiar)." />
 </talkactions>

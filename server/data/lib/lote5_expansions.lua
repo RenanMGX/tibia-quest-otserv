@@ -297,7 +297,7 @@ Lote5.BOSS_LEVERS = {
 
 Lote5._timeouts = Lote5._timeouts or {}
 
-function Lote5.useBossLever(player, aid)
+function Lote5.useBossLever(player, aid, bypassConfirm)
 	local cfg = Lote5.BOSS_LEVERS[aid]
 	if not cfg then return false end
 	local active = {}
@@ -335,6 +335,20 @@ function Lote5.useBossLever(player, aid)
 			return true
 		end
 	end
+	if not bypassConfirm and LeverConfirm and #active < #cfg.players then
+		return LeverConfirm.requestOrProceed(player, {
+			questName = cfg.bossName,
+			bossOrGoal = cfg.bossName,
+			currentCount = #active,
+			recommendedCount = #cfg.players,
+			refPos = cfg.players[1].pos,
+			maxDist = 8,
+			onExecute = function(cp)
+				return Lote5.useBossLever(cp, aid, true)
+			end
+		})
+	end
+
 	SoulWar.clearArena(cfg)
 	local boss = Game.createMonster(cfg.bossName, cfg.bossPos, true, true)
 	if not boss then

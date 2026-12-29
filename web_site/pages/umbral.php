@@ -172,7 +172,7 @@
                   <td><div align="center">Def: 16, Magic Level +2, Earth +3%, Energy +3%, Fire +3%, Ice +3%</div></td>
                 </tr>
 				<tr bgcolor="#D4C0A1">
-                  <td><div align="center"><img src="/images/items/40357.gif" width="32" height="32"></div></td>
+                  <td><div align="center"><img src="<?php echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/40357.gif') : '/images/items/40357.gif', ENT_QUOTES, 'UTF-8'); ?>" width="32" height="32"></div></td>
                   <td><div align="left">Umbral Katar</div></td>
                   <td><div align="center">Atk: 42, Def: 17, Fist Fighting +2, 1 Imbuement (Lv 120, Monk — palavra-chave "katar")</div></td>
                 </tr>
@@ -263,7 +263,7 @@
                   <td><div align="center">Def: 20, Magic Level +4, Earth +5%, Energy +5%, Fire +5%, Ice +5%</div></td>
                 </tr>
 				<tr bgcolor="#D4C0A1">
-                  <td><div align="center"><img src="/images/items/40358.gif" width="32" height="32"></div></td>
+                  <td><div align="center"><img src="<?php echo htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('/images/items/40358.gif') : '/images/items/40358.gif', ENT_QUOTES, 'UTF-8'); ?>" width="32" height="32"></div></td>
                   <td><div align="left">Umbral Master Katar</div></td>
                   <td><div align="center">Atk: 43, Def: 18, Fist Fighting +3, 2 Imbuements (Lv 250, Monk — palavra-chave "katar")</div></td>
                 </tr>

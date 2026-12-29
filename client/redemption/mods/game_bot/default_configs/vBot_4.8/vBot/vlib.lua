@@ -627,7 +627,7 @@ function getMonstersInRange(pos, range)
     local monsters = 0
     for i, spec in pairs(getSpectators()) do
         if spec:isMonster() and
-            (g_game.getClientVersion() < 960 or spec:getType() < 3) and
+            (g_game.getClientVersion() < 960 or spec:getType() < 3) and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) and
             getDistanceBetween(pos, spec:getPosition()) < range then
             monsters = monsters + 1
         end
@@ -651,7 +651,7 @@ function getMonsters(range, multifloor)
     if not range then range = 10 end
     local mobs = 0;
     for _, spec in pairs(getSpectators(multifloor)) do
-        mobs = (g_game.getClientVersion() < 960 or spec:getType() < 3) and
+        mobs = (g_game.getClientVersion() < 960 or spec:getType() < 3) and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) and
                    spec:isMonster() and distanceFromPlayer(spec:getPosition()) <=
                    range and mobs + 1 or mobs;
     end
@@ -942,7 +942,7 @@ function getCreaturesInArea(param1, param2, param3)
         if spec ~= player then
             specs = specs + 1
             if spec:isMonster() and
-                (g_game.getClientVersion() < 960 or spec:getType() < 3) then
+                (g_game.getClientVersion() < 960 or spec:getType() < 3) and not (spec.isFamiliarOrSummon and spec:isFamiliarOrSummon()) then
                 monsters = monsters + 1
             elseif spec:isPlayer() and not isFriend(spec:getName()) then
                 players = players + 1

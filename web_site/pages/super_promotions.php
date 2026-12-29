@@ -1216,7 +1216,7 @@ $main_content .= '
 		<div class="sp-hero-top">
 			<div class="sp-hero-copy">
 				<h2>Super Promoções &mdash; Os Onze Caminhos da Ascensão</h2>
-				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional (incluindo o novo <b>Monk / Exalted Monk</b>), você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para Druids, Paladins, Knights e Exalted Monks (ou 1 entre 3 para Master Sorcerer) — desbloqueando <b>novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e o <b>Sistema de Poderes Ocultos em 2 Tiers</b>: <b>Tier 1 (&lt; Lv. 300)</b> automático na ascensão (460 peças / 838 ressonâncias) e <b>Tier 2 (Lv. 300+)</b> para sets endgame no <b>Nível 800+</b> via Quest Primordial (197 peças / 429 ressonâncias).</p>
+				<p>Ao alcançar o <b>Nível 400+</b> e possuir sua promoção tradicional (incluindo o novo <b>Monk / Exalted Monk</b>), você pode cumprir a <b>Provação da Ascensão</b> junto a <b>Archon Aurelius</b> e escolher <b>1 entre 2 evoluções definitivas</b> para Druids, Paladins, Knights e Exalted Monks (ou 1 entre 3 para Master Sorcerer) — desbloqueando <b>novas magias exclusivas (Nv. 400 ao 610)</b>, <b>4 poções exclusivas</b>, passivas, arenas individuais e o <b>Sistema de Poderes Ocultos em 3 Tiers</b>: <b>Tier 1 (&lt; Lv. 300)</b> automático na ascensão (460 peças), <b>Tier 2 (Lv. 300–400)</b> via Despertar Primordial no <b>Nível 550+</b> (135 peças) e <b>Tier 3 (Lv. 401+: Crypt, Sanguine &amp; Moonsilver)</b> via Despertar Astral no <b>Nível 700+</b> (62 peças).</p>
 			</div>
 			<div class="sp-hero-strip" aria-label="Prévia das 11 Super Classes">';
 
@@ -1241,7 +1241,8 @@ $main_content .= '
 			<span class="sp-badge">4 Poções Exclusivas (400+)</span>
 			<span class="sp-badge">11 Outfits &amp; 11 Auras Únicas</span>
 			<span class="sp-badge">5 Arenas Instanciadas</span>
-			<span class="sp-badge sp-badge--gold">Despertar Primordial (Lv. 800+)</span>
+			<span class="sp-badge sp-badge--gold">Tier 2 Primordial (Lv. 550+)</span>
+			<span class="sp-badge sp-badge--gold">Tier 3 Astral (Lv. 700+)</span>
 			<span class="sp-badge">Escolha Irreversível</span>
 			<span class="sp-badge">' . (int)$totalAscended . ' Jogadores Ascendidos</span>
 		</div>
@@ -1252,7 +1253,7 @@ $main_content .= '
 		<button type="button" class="sp-tab-btn" data-sp-main="journey">2. Jornada &amp; Arenas</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="npc">3. Local do NPC (Thais)</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="affinity">4. Afinidade Oculta</button>
-		<button type="button" class="sp-tab-btn" data-sp-main="tier2">5. Despertar Primordial (Lv. 800+)</button>
+		<button type="button" class="sp-tab-btn" data-sp-main="tier2">5. Despertar Tier 2 (550+) &amp; Tier 3 (700+)</button>
 		<button type="button" class="sp-tab-btn" data-sp-main="all">Ver Tudo</button>
 	</div>
 
@@ -1265,7 +1266,7 @@ $main_content .= '
 			</div>
 			<div class="sp-card-body">
 				<div class="sp-lore-intro">
-					<b>Maestria de Extração (Tier 1 &amp; Tier 2):</b> Além do arsenal de magias e passivas, toda Super Classe desperta automaticamente as <b>460 peças clássicas do Tier 1 (&lt; Nível 300)</b> e, ao alcançar o <b>Nível 800+</b> e concluir a jornada do <b>Despertar Primordial</b>, desperta também as <b>197 relíquias 300+ do Tier 2</b> (<i>Falcon, Eldritch, Naga, Soul War, Primal, Sanguine e conjuntos de Monge</i>).
+					<b>Maestria de Extração em 3 Tiers:</b> Toda Super Classe desperta automaticamente as <b>460 peças do Tier 1 (&lt; Nível 300)</b>; no <b>Nível 550+</b> desbloqueia via <b>Despertar Primordial</b> as <b>135 relíquias Tier 2 (Lv. 300–400</b>: <i>Falcon, Eldritch, Naga, Soul War, Primal &amp; Monk</i>); e no <b>Nível 700+</b> libera pelo <b>Despertar Astral</b> os <b>62 artefatos supremos Tier 3 (Lv. 401+</b>: <i>Crypt, Sanguine &amp; Moonsilver</i>).
 				</div>
 				<div class="sp-lin-bar">
 					<div class="sp-lin-tabs" role="tablist" aria-label="Filtrar por vocação base">';
@@ -1401,13 +1402,13 @@ $main_content .= '
 						<p>Alcance o <b>Nível 400+</b> com promoção tradicional ativa (<i>Master Sorcerer, Elder Druid, Royal Paladin, Elite Knight ou Exalted Monk</i>). Vá até a sacada protegida de Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">mission</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/9942.gif" width="32" height="32" alt="Cristal da Provação" title="Cristal da Provação"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/9942.gif') : './images/items/9942.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Cristal da Provação" title="Cristal da Provação"></div>
 						<span class="sp-step-num">Passo 2</span>
 						<h4>Prova dos Ecos (20 Abates)</h4>
 						<p>Abata <b>20 criaturas de alto escalão</b> (<i>Demons, Hellhounds, Juggernauts, Grim Reapers, Furies, Vexclaws, Grimeleeches, Hellflayers, Frazzlemaws, Guzzlemaws, Asuras, Dark Torturers, Drakens</i> e similares) e volte ao NPC falando <span class="sp-code-pill">mission</span> ou <span class="sp-code-pill">crystal</span>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/9980.gif" width="32" height="32" alt="Selo da Ascensão" title="Selo da Ascensão"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/9980.gif') : './images/items/9980.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Selo da Ascensão" title="Selo da Ascensão"></div>
 						<span class="sp-step-num">Passo 3</span>
 						<h4>Arena Solo &amp; Juramento Final</h4>
 						<p>Use o <b>Cristal da Provação</b> (fora de combate/PZ Lock) para entrar na <b>arena instanciada da sua classe</b> por até 5 minutos. Vença o guardião para receber o <b>Selo da Ascensão</b> e diga <span class="sp-code-pill">seal</span> ou <span class="sp-code-pill">choose</span> no NPC para abrir a janela de escolha irreversível!</p>
@@ -1459,9 +1460,9 @@ $main_content .= '
 
 				<div style="margin-top:12px; background:#e9f7ef; border:1px solid #198754; border-left:4px solid #14532d; border-radius:6px; padding:10px 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
 					<div style="flex:1 1 360px; font-size:11.5px; color:#0f5132;">
-						<b>Já é Super Classe e alcançou o Nível 800+?</b> Cumpra o ritual do <b>Despertar Primordial</b> para despertar o potencial adormecido nas relíquias endgame (classificação técnica Tier 2, Lv. 300+: <i>Falcon, Eldritch, Naga, Soul War, Primal e Sanguine</i>).
+						<b>Já é Super Classe (Lv. 550+ ou Lv. 700+)?</b> Cumpra o <b>Despertar Primordial (Lv. 550+ / Tier 2: 300–400)</b> e depois o <b>Despertar Astral (Lv. 700+ / Tier 3: 401+)</b> para liberar todas as relíquias endgame!
 					</div>
-					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'tier2\'); document.getElementById(\'tier2-quest\').scrollIntoView({behavior:\'smooth\', block:\'start\'});">Tutorial: Despertar Primordial (Lv. 800+) &rarr;</button>
+					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'tier2\'); document.getElementById(\'tier2-quest\').scrollIntoView({behavior:\'smooth\', block:\'start\'});">Tutorial: Quests Tier 2 (550+) &amp; Tier 3 (700+) &rarr;</button>
 				</div>
 			</div>
 		</div>
@@ -1540,7 +1541,7 @@ $main_content .= '
 		<div class="sp-card">
 			<div class="sp-card-header">Maestria da Ascensão &mdash; Extração de Poderes Ocultos Adormecidos</div>
 			<div class="sp-card-body">
-				<p style="margin-top:0;"><b>O Poder Oculto se manifesta em dois patamares técnicos (Tier 1 e Tier 2).</b> No <b>Despertar Inicial (Tier 1)</b>, referente a <b>460 relíquias</b> abaixo do Nível 300, basta ascender para uma Super Classe. Já as <b>197 relíquias</b> de Nível 300+ (<b>Tier 2</b>: <i>Falcon, Eldritch, Naga, Soul War, Primal, Sanguine e conjuntos endgame de Monge</i>) exigem concluir a jornada do <b>Despertar Primordial</b> (Nível 800+ falando <span class="sp-code-pill">{primordial}</span> com Archon Aurelius em Thais).</p>
+				<p style="margin-top:0;"><b>O Poder Oculto evolui em 3 Tiers progressivos (com 63 Relíquias Multi-Tier):</b> <b>Tier 1</b> (<b>460 relíquias</b> &lt; Nv. 300) desperta automaticamente ao ascender; <b>Tier 2 — Despertar Primordial</b> (<b>135 relíquias nativas</b> Lv. 300–400 + evoluções Multi-Tier) exige <b>Nível 550+</b> com <span class="sp-code-pill">{primordial}</span>; e <b>Tier 3 — Despertar Astral</b> (<b>62 relíquias nativas</b> Lv. 401+ + evoluções Multi-Tier) exige Tier 2 concluído + <b>Nível 700+</b> com <span class="sp-code-pill">{astral}</span> em Archon Aurelius. Nos itens <b>Multi-Tier</b>, o maior Tier desbloqueado <b>evolui e substitui</b> o anterior (sem acúmulo quebrado).</p>
 
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
@@ -1548,8 +1549,8 @@ $main_content .= '
 						<p>Classes comuns enxergam no <b>Look</b> apenas a indicação de que o equipamento sela um potencial adormecido. Somente uma Super Classe compatível consegue extrair sua força real e revelar os selos <span class="sp-code-pill">[Poder Oculto Extraído]</span>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Tier 1 vs. Tier 2 (Nível 800+)</h4>
-						<p>Cada uma das 11 Super Classes extrai efeitos equilibrados à sua identidade — atributos (incluindo Fist Fighting para Monks), críticos, drenagens, amplificação elemental, execução, cura ou sinergias táticas. No Tier 2 (300+), os bônus respeitam os tetos do servidor para valorizar estratégia sem quebrar o PvE ou PvP.</p>
+						<h4>Equilíbrio entre Tiers 1, 2 (550+) e 3 (700+)</h4>
+						<p>Cada uma das 11 Super Classes extrai efeitos calibrados à sua identidade (crítico, drenagens, amplificação elemental, mitigação, execução e sinergias). Nos Tiers 2 (300–400) e 3 (401+), todos os bônus respeitam rigorosamente os tetos combinados e reduções PvP.</p>
 					</div>
 					<div class="sp-feature-box">
 						<h4>Ressonância Distinta por Classe</h4>
@@ -1558,12 +1559,12 @@ $main_content .= '
 				</div>
 
 				<div class="sp-mystery-grid">
-					<div class="sp-mystery-slot"><img src="./images/items/22400.gif" alt="Armas"><span class="sp-mystery-q">Armas ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/22424.gif" alt="Escudos e Tomos"><span class="sp-mystery-q">Escudos/Tomos ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/22418.gif" alt="Arcos e Munição"><span class="sp-mystery-q">Arcos/Munição ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/6132.gif" alt="Armaduras e Botas"><span class="sp-mystery-q">Armaduras/Botas ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/18408.gif" alt="Anéis e Amuletos"><span class="sp-mystery-q">Anéis/Amuletos ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/2365.gif" alt="Mochilas"><span class="sp-mystery-q">Mochilas ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/22400.gif') : './images/items/22400.gif', ENT_QUOTES, 'UTF-8') . '" alt="Armas"><span class="sp-mystery-q">Armas ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/22424.gif') : './images/items/22424.gif', ENT_QUOTES, 'UTF-8') . '" alt="Escudos e Tomos"><span class="sp-mystery-q">Escudos/Tomos ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/22418.gif') : './images/items/22418.gif', ENT_QUOTES, 'UTF-8') . '" alt="Arcos e Munição"><span class="sp-mystery-q">Arcos/Munição ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/6132.gif') : './images/items/6132.gif', ENT_QUOTES, 'UTF-8') . '" alt="Armaduras e Botas"><span class="sp-mystery-q">Armaduras/Botas ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/18408.gif') : './images/items/18408.gif', ENT_QUOTES, 'UTF-8') . '" alt="Anéis e Amuletos"><span class="sp-mystery-q">Anéis/Amuletos ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/2365.gif') : './images/items/2365.gif', ENT_QUOTES, 'UTF-8') . '" alt="Mochilas"><span class="sp-mystery-q">Mochilas ???</span></div>
 				</div>
 
 				
@@ -1580,49 +1581,49 @@ $main_content .= '
 				</div>
 
 				<div style="text-align:center; margin-top:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'tier2\'); document.getElementById(\'tier2-quest\').scrollIntoView({behavior:\'smooth\', block:\'start\'});">Tutorial: Despertar Primordial (Lv. 800+) &rarr;</button>
+					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'tier2\'); document.getElementById(\'tier2-quest\').scrollIntoView({behavior:\'smooth\', block:\'start\'});">Tutorial: Despertar Tier 2 (550+) &amp; Tier 3 (700+) &rarr;</button>
 					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Ver Catálogo de Itens &amp; Classes Compatíveis &rarr;</a>
 				</div>
 			</div>
 		</div>
 	</div>
 
-	<!-- ABA 5: TUTORIAL COMPLETO DO DESPERTAR PRIMORDIAL (LEVEL 800+) -->
+	<!-- ABA 5: DESPERTAR PRIMORDIAL (LV. 550+) & DESPERTAR ASTRAL (LV. 700+) -->
 	<div id="tier2-quest" class="sp-section" data-sp-section="tier2">
 		<div class="sp-card">
 			<div class="sp-card-header">
-				<span>Quest do Despertar Primordial &mdash; Level 800+</span>
-				<span style="font-size:11px; color:#bbf7d0; font-weight:normal;">Desbloqueia os Poderes Ocultos Tier 2 (relíquias Lv. 300–600)</span>
+				<span>Quest Tier 2: Despertar Primordial (Lv. 550+) &amp; Quest Tier 3: Despertar Astral (Lv. 700+)</span>
+				<span style="font-size:11px; color:#bbf7d0; font-weight:normal;">Libera Tier 2 (Lv. 300–400 | 135 itens) e Tier 3 (Lv. 401+ | 62 itens)</span>
 			</div>
 			<div class="sp-card-body">
 				<div class="sp-lore-intro" style="border-left-color:#14532d; background:#edf7f1; color:#0f5132;">
-					<b>Crônica &amp; Pré-requisitos:</b> O poder bruto das armas antigas de <b>Nível 300+</b> (classificação técnica <b>Tier 2</b>) carrega uma ressonância primordial intensa demais para iniciantes da Ascensão. Para suportá-la, sua <b>Super Classe (<code>11–19, 22–23</code>)</b> precisa alcançar o <b>Nível 800+</b> e cumprir o ritual do <b>Despertar Primordial</b> junto a <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>). Antes disso, essas relíquias mantêm seu potencial oculto adormecido.
+					<b>Jornada do Tier 2 (Nível 550+):</b> As <b>135 relíquias de Nível 300 a 400</b> (<i>Falcon, Eldritch, Naga, Soul War, Primal &amp; conjuntos de Monge 300–400</i>) agora têm seu despertar calibrado para o <b>Nível 550+</b> via <span class="sp-code-pill">{primordial}</span> em <b>Archon Aurelius</b> (Thais: <code>32342, 32269, 6</code>).
 				</div>
 
 				<div class="sp-steps-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
 					<div class="sp-step-box">
 						<div class="sp-step-sprite"><img src="./images/super_promotions/archon_aurelius.png" width="32" height="32" alt="Archon Aurelius" title="Archon Aurelius"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 1</span>
-						<h4>Inicie no Nível 800+</h4>
-						<p>Já em sua Super Classe e com <b>Nível 800+</b>, suba até a sacada segura (PZ) de <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">primordial</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
+						<h4>Inicie no Nível 550+</h4>
+						<p>Já em sua Super Classe e com <b>Nível 550+</b>, suba até a sacada segura (PZ) de <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">primordial</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/37037.gif" width="32" height="32" alt="Caçada Lv. 300+" title="Sintonização Primordial"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/37037.gif') : './images/items/37037.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Caçada Lv. 300+" title="Sintonização Primordial"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 2</span>
 						<h4>Sintonização (30 Abates 300+)</h4>
 						<p>Abata <b>30 criaturas</b> em zonas de caça Lv. 300+ (<i>Falcons, Cobras, Nagas/Marapur, Soul War, Gnomprona/Primal ou Rotten Blood</i>). Acompanhe o progresso <code>|0/30|</code> direto no seu <b>Quest Log</b>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/9941.gif" width="32" height="32" alt="Catalisador Primordial" title="Catalisador Primordial (Soulbound)"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/9941.gif') : './images/items/9941.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Catalisador Primordial" title="Catalisador Primordial (Soulbound)"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 3</span>
 						<h4>Catalisador &amp; Santuário Solo</h4>
 						<p>Volte ao NPC e diga <span class="sp-code-pill">primordial</span> ou <span class="sp-code-pill">catalyst</span> para receber o <b>Catalisador Primordial</b>. Use-o <b>sem PZ Lock</b> para entrar na arena solo contra o <b>Eco Primordial</b> da sua linhagem (até 7 minutos)!</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/21401.gif" width="32" height="32" alt="Núcleo Primordial Desperto" title="Núcleo Primordial Desperto (Soulbound)"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/21401.gif') : './images/items/21401.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Núcleo Primordial Desperto" title="Núcleo Primordial Desperto (Soulbound)"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 4</span>
 						<h4>Núcleo &amp; Despertar Definitivo</h4>
-						<p>Vencendo o chefe, você conquista o <b>Núcleo Primordial Desperto</b>. Fale <span class="sp-code-pill">primordial</span> com Archon Aurelius (ou use o Núcleo perto dele) para ganhar a conquista <i>Primordial Awakener</i> e despertar os sets 300+ na hora!</p>
+						<p>Vencendo o chefe, você conquista o <b>Núcleo Primordial Desperto</b>. Fale <span class="sp-code-pill">primordial</span> com Archon Aurelius (ou use o Núcleo perto dele) para ganhar a conquista <i>Primordial Awakener</i> e despertar os 135 itens Lv. 300–400 na hora!</p>
 					</div>
 				</div>
 
@@ -1633,7 +1634,7 @@ $main_content .= '
 							<span>1. Juramento Primordial em Archon Aurelius</span>
 							<span class="sp-loc-badge">Thais z=6 (PZ)</span>
 						</div>
-						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius em Thais (32342, 32269, 6) — Fale {primordial} ou {despertar} com Nível 800+ e Super Classe" onclick="spOpenPhotoBox(this)">
+						<div class="sp-photo-box" data-sp-full="./images/super_promotions/archon_aurelius.png" data-sp-pixel="1" data-sp-cap="Archon Aurelius em Thais (32342, 32269, 6) — Fale {primordial} (Lv. 550+) ou {astral} (Lv. 700+) com Super Classe" onclick="spOpenPhotoBox(this)">
 							<img src="./images/super_promotions/archon_aurelius.png" alt="Archon Aurelius orientando o Despertar Primordial">
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
@@ -1642,6 +1643,7 @@ $main_content .= '
 							<div class="sp-kw-row">
 								<button type="button" class="sp-copy-btn" data-copy="hi">Copiar: hi</button>
 								<button type="button" class="sp-copy-btn" data-copy="primordial">primordial</button>
+								<button type="button" class="sp-copy-btn" data-copy="astral">astral</button>
 								<button type="button" class="sp-copy-btn" data-copy="despertar">despertar</button>
 								<button type="button" class="sp-copy-btn" data-copy="yes">yes</button>
 								<button type="button" class="sp-copy-btn" data-copy="catalyst">catalyst</button>
@@ -1684,21 +1686,21 @@ $main_content .= '
 					<div class="sp-loc-card">
 						<div class="sp-loc-title">
 							<span>4. Ritual do Núcleo &amp; Sets 300+ Despertos</span>
-							<span class="sp-loc-badge">74 Itens Tier 2</span>
+							<span class="sp-loc-badge">135 Itens Tier 2 (300–400)</span>
 						</div>
 						<div class="sp-photo-box" data-sp-full="./images/super_promotions/tier2_primordial_awakening.jpg" data-sp-pixel="0" data-sp-cap="Consagração do Núcleo Primordial com Archon Aurelius despertando relíquias Falcon, Soul War, Primal e Sanguine" onclick="spOpenPhotoBox(this)">
 							<img src="./images/super_promotions/tier2_primordial_awakening.jpg" style="image-rendering:auto; object-fit:cover;" alt="Ritual do Despertar Primordial ativando itens Level 300+">
 							<span class="sp-photo-hint">Ampliar</span>
 						</div>
 						<div style="font-size:11.5px;">
-							Concluindo o ritual com o <b>Núcleo Primordial Desperto</b>, todos os sets Lv. 300–600 equipáveis compatíveis (<i>Tier 2</i>) são ativados automaticamente e destacados em esmeralda na janela <b>Poderes Ocultos</b> (v1.3.5):
+							Concluindo o ritual com o <b>Núcleo Primordial Desperto</b>, todos os <b>135 equipamentos Lv. 300–400</b> (<i>Tier 2</i>: Falcon, Eldritch, Naga, Soul War e Primal) são ativados em esmeralda na janela <b>Poderes Ocultos</b>:
 							<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px;">
-								<span title="Falcon Plate (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/32419.gif" width="24" height="24" alt="Falcon"></span>
-								<span title="Eldritch Folio (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/37412.gif" width="24" height="24" alt="Eldritch"></span>
-								<span title="Naga Sword (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/38312.gif" width="24" height="24" alt="Naga"></span>
-								<span title="Soulshredder (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/37037.gif" width="24" height="24" alt="Soul War"></span>
-								<span title="Spiritthorn Armor (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/38601.gif" width="24" height="24" alt="Primal"></span>
-								<span title="Grand Sanguine Coil (Lv. 600)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/39164.gif" width="24" height="24" alt="Sanguine"></span>
+								<span title="Falcon Plate (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/32419.gif') : './images/items/32419.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Falcon"></span>
+								<span title="Eldritch Folio (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/37412.gif') : './images/items/37412.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Eldritch"></span>
+								<span title="Naga Sword (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/38312.gif') : './images/items/38312.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Naga"></span>
+								<span title="Soulshredder (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/37037.gif') : './images/items/37037.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Soul War"></span>
+								<span title="Spiritthorn Armor (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/38601.gif') : './images/items/38601.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Primal"></span>
+								<span title="Grand Sanguine Coil (Lv. 600)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/39164.gif') : './images/items/39164.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Sanguine"></span>
 							</div>
 						</div>
 					</div>
@@ -1721,36 +1723,36 @@ $main_content .= '
 							<td><b>Super Sorcerer</b><br><span style="font-size:10px; color:#5f4d41;">Inferno, Void &amp; Tempest</span></td>
 							<td>Santuário Primordial da Forja Arcana</td>
 							<td><b>Eco Primordial de Pyre</b></td>
-							<td><b>68.000</b></td>
-							<td>Ataca com Fire, Energy e Death (-5% Fire / Energy / Death). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+							<td><b>44.000</b></td>
+							<td>Fire, Energy e Death calibrados p/ Lv. 550+ (-5% Fire/Energy/Death). Aos 50% HP invoca 2 <i>Primordial Resonance</i> (7.5k HP).</td>
 						</tr>
 						<tr>
 							<td><b>Super Druid</b><br><span style="font-size:10px; color:#5f4d41;">Terra &amp; Frost</span></td>
 							<td>Santuário Primordial do Ciclo Eterno</td>
 							<td><b>Eco Primordial de Sylvan</b></td>
-							<td><b>68.000</b></td>
-							<td>Ondas de Ice, Earth e golpes Death (-5% Ice / Earth). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+							<td><b>44.000</b></td>
+							<td>Ice, Earth e Death calibrados p/ Lv. 550+ (-5% Ice/Earth). Aos 50% HP invoca 2 <i>Primordial Resonance</i> (7.5k HP).</td>
 						</tr>
 						<tr>
 							<td><b>Super Paladin</b><br><span style="font-size:10px; color:#5f4d41;">Holy &amp; Iron</span></td>
 							<td>Santuário Primordial da Vigília Astral</td>
 							<td><b>Eco Primordial de Valkor</b></td>
-							<td><b>74.000</b></td>
-							<td>Disparos híbridos Physical, Holy e Energy (-5% Physical / Holy). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+							<td><b>50.000</b></td>
+							<td>Physical, Holy e Energy (-5% Physical/Holy). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
 						</tr>
 						<tr>
 							<td><b>Super Knight</b><br><span style="font-size:10px; color:#5f4d41;">Blood &amp; Templar</span></td>
 							<td>Santuário Primordial do Bastião de Sangue</td>
 							<td><b>Eco Primordial de Ferron</b></td>
-							<td><b>82.000</b></td>
-							<td>Golpes corpo a corpo pesados + Groundshaker + Fogo (-8% Physical, -5% Fire/Ice/Energy/Earth). Pilares abertos nas diagonais.</td>
+							<td><b>56.000</b></td>
+							<td>Melee + Groundshaker + Fire (-8% Physical, -5% elementais). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
 						</tr>
 						<tr>
 							<td><b>Super Monk</b><br><span style="font-size:10px; color:#5f4d41;">Storm &amp; Jade</span></td>
 							<td>Santuário Primordial do Lótus Eterno</td>
 							<td><b>Eco Primordial de Kailor</b></td>
-							<td><b>78.000</b></td>
-							<td>Combina raios Energy, tremores Earth e golpes Físicos (-5% Físico/Fire/Ice). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
+							<td><b>52.000</b></td>
+							<td>Energy, Earth e Físico (-5% Físico/Fire/Ice). Aos 50% HP invoca 2 <i>Primordial Resonance</i>.</td>
 						</tr>
 					</tbody>
 				</table>
@@ -1766,23 +1768,49 @@ $main_content .= '
 					</ul>
 				</div>
 
+				<hr style="border:0; border-top:2px solid #c3a47c; margin:16px 0 14px 0;">
+
+				<div class="sp-lore-intro" style="border-left-color:#581c87; background:#f5effd; color:#3b0764;">
+					<b>NOVO — Quest Tier 3: Despertar Astral (Nível 700+ | Relíquias 401+):</b> Após conquistar sua <b>Super Classe</b> e selar o <b>Despertar Primordial (Tier 2)</b>, heróis de <b>Nível 700+</b> podem iniciar o ritual supremo em <b>Archon Aurelius</b> falando <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">astral</span> &rarr; <span class="sp-code-pill">yes</span> para despertar os <b>62 artefatos Lv. 401+</b> (<i>Crypt, Sanguine, Grand Sanguine &amp; Moonsilver</i>).
+				</div>
+
+				<div class="sp-steps-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+					<div class="sp-step-box">
+						<span class="sp-step-num" style="background:#4c1d95; color:#f3e8ff;">Tier 3 - Etapa 1</span>
+						<h4>Sintonização Astral (40 Apex)</h4>
+						<p>Exige <b>Tier 2 ativo + Nível 700+</b>. Abata <b>40 criaturas apex</b> em <i>Soul War, Gnomprona (Primal) ou Rotten Blood</i>.</p>
+					</div>
+					<div class="sp-step-box">
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/10158.gif') : './images/items/10158.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Catalisador Astral" title="Catalisador Astral (Soulbound)"></div>
+						<span class="sp-step-num" style="background:#4c1d95; color:#f3e8ff;">Tier 3 - Etapa 2</span>
+						<h4>Catalisador Astral (Solo 8 min)</h4>
+						<p>Fale <span class="sp-code-pill">astral</span> para receber o <b>Catalisador Astral</b> (<code>id=10158</code>). Use-o sem PZ Lock para entrar no <b>Santuário Astral</b> solo contra o <b>Soberano Astral</b> (88k–108k HP; 60% HP invoca 2 <i>Astral Resonance</i>, 25% HP invoca <i>Astral Singularity</i>)!</p>
+					</div>
+					<div class="sp-step-box">
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/10155.gif') : './images/items/10155.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Núcleo Astral Desperto" title="Núcleo Astral Desperto (Soulbound)"></div>
+						<span class="sp-step-num" style="background:#4c1d95; color:#f3e8ff;">Tier 3 - Etapa 3</span>
+						<h4>Núcleo &amp; Soberano Astral</h4>
+						<p>Entregue o <b>Núcleo Astral Desperto</b> (<code>id=10155</code>) a Archon Aurelius falando <span class="sp-code-pill">astral</span> para obter a conquista <i>Astral Sovereign</i> e liberar todo o arsenal 401+!</p>
+					</div>
+				</div>
+
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
-						<h4>Regras da Provação &amp; Anti-Exploit</h4>
-						<p>Você tem <b>7 minutos (420s)</b> no duelo e recarga de <b>60s</b> no Catalisador. Morrer ou desconectar limpa a instância como derrota — basta pedir outro Catalisador a Archon Aurelius sem refazer os 30 abates. Catalisador e Núcleo são <b>100% Soulbound</b>.</p>
+						<h4>Regras das Provações &amp; Anti-Exploit</h4>
+						<p>Tanto no Santuário Primordial (<b>7 min</b>) quanto no Santuário Astral (<b>8 min</b>), morrer ou desconectar encerra a instância com segurança — basta solicitar novo Catalisador ao NPC sem refazer os abates. Todos os itens da quest são <b>100% Soulbound</b>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Visualização no Look &amp; HUD v1.4.0</h4>
-						<p>Antes do Despertar Primordial, dar <b>Look</b> em itens 300+ (<i>Tier 2</i>) exibe <span class="sp-code-pill">[Potencial Oculto Adormecido (Despertar Primordial)]</span>. Após concluir o ritual, o painel <b>Poderes Ocultos</b> in-game exibe <b>Despertar Primordial: ATIVO</b> com filtros <span class="sp-code-pill">Todos | Tier 1 | Tier 2</span> e atributo <i>Fist Fighting</i> para Monks.</p>
+						<h4>Sistema Multi-Tier &amp; Look Inteligente (Client v1.4.14)</h4>
+						<p>Em equipamentos <b>Multi-Tier</b>, a moldura pulsante (<b>Verde / Roxo / Dourado-Alaranjado</b>) e o poder ativo refletem sempre o <b>maior Tier desbloqueado</b>, enquanto o <b>Look</b> indica discretamente quando ainda há uma evolução Primordial ou Astral adormecida. No painel <b>Poderes Ocultos</b> in-game, acompanhe o progresso e filtre entre <span class="sp-code-pill">Todos | T1 | T2 | T3</span>.</p>
 					</div>
 					<div class="sp-feature-box">
 						<h4>Equilíbrio em PvE &amp; PvP</h4>
-						<p>Mesmo após despertar os <b>197 equipamentos 300+</b>, todos os bônus passam pelos tetos combinados do servidor (mitigação, esquiva, crítico, leech e reflexão), cooldowns internos e redução de 50% nos danos adicionais de PvP.</p>
+						<p>Todos os <b>657 equipamentos</b> (incluindo os <b>63 Multi-Tier</b> entre T1/T2/T3) respeitam tetos globais de mitigação, esquiva, crítico, leech e reflexão, cooldowns internos e substituição automática sem soma duplicada entre Tiers.</p>
 					</div>
 				</div>
 
 				<div style="text-align:center; margin-top:12px; display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
-					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Abrir Codex Tier 1 &amp; Tier 2 (197 Itens 300+) &rarr;</a>
+					<a href="?subtopic=hidden_affinities" class="sp-cta-btn">Abrir Codex 3 Tiers (657 Itens c/ Atributos Base) &rarr;</a>
 					<button type="button" class="sp-cta-btn" onclick="spActivateMainTab(\'journey\'); window.scrollTo({top:0, behavior:\'smooth\'});">Precisa da Super Classe antes? Ver Jornada Lv. 400+ &rarr;</button>
 				</div>
 			</div>

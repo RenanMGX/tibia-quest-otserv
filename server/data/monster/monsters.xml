@@ -1168,6 +1168,13 @@
 	<monster name="Ascension Grandmaster Kailor" file="customs/ascension_kailor.xml" />
 	<monster name="Eco Primordial de Kailor" file="customs/primordial_echo_kailor.xml" />
 	<monster name="Primordial Resonance" file="customs/primordial_resonance.xml" />
+	<monster name="Soberano Astral de Pyre" file="customs/astral_sovereign_pyre.xml" />
+	<monster name="Soberano Astral de Sylvan" file="customs/astral_sovereign_sylvan.xml" />
+	<monster name="Soberano Astral de Valkor" file="customs/astral_sovereign_valkor.xml" />
+	<monster name="Soberano Astral de Ferron" file="customs/astral_sovereign_ferron.xml" />
+	<monster name="Soberano Astral de Kailor" file="customs/astral_sovereign_kailor.xml" />
+	<monster name="Astral Resonance" file="customs/astral_resonance.xml" />
+	<monster name="Astral Singularity" file="customs/astral_singularity.xml" />
 	<!-- === LOTE 1: COBRA & LION === -->
 	<monster name="Scarlett Etzel" file="quests/cobra_bastion/scarlett_etzel.xml" />
 	<monster name="Black Cobra" file="quests/cobra_bastion/black_cobra.xml" />

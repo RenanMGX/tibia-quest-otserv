@@ -69,7 +69,17 @@ Player::~Player()
 	}
 
 	for (const auto& it : rewardMap) {
+		if (rewardChest) {
+			rewardChest->removeThing(it.second, it.second->getItemCount());
+		}
+		it.second->setParent(nullptr);
 		it.second->decrementReferenceCounter();
+	}
+	rewardMap.clear();
+	if (rewardChest) {
+		rewardChest->setParent(nullptr);
+		delete rewardChest;
+		rewardChest = nullptr;
 	}
 
 	inbox->decrementReferenceCounter();
@@ -80,6 +90,10 @@ Player::~Player()
 
 bool Player::setVocation(uint16_t vocId)
 {
+	if (vocId == VOCATION_THE_OTHERS && group && (!group->access || group->id < 4)) {
+		return false;
+	}
+
 	Vocation* voc = g_vocations.getVocation(vocId);
 	if (!voc) {
 		return false;
@@ -93,6 +107,54 @@ bool Player::setVocation(uint16_t vocId)
 		condition->setParam(CONDITION_PARAM_MANAGAIN, vocation->getManaGainAmount());
 		condition->setParam(CONDITION_PARAM_MANATICKS, vocation->getManaGainTicks() * 1000);
 	}
+	return true;
+}
+
+bool Player::setVocationWithStats(uint16_t vocId)
+{
+	Vocation* oldVoc = vocation;
+	uint16_t oldVocId = oldVoc ? oldVoc->getId() : VOCATION_NONE;
+	if (!setVocation(vocId)) {
+		return false;
+	}
+
+	Vocation* newVoc = vocation;
+	if (oldVoc && newVoc && oldVocId != newVoc->getId()) {
+		int32_t mainLevels = std::max<int32_t>(0, static_cast<int32_t>(level) - 8);
+		if (mainLevels > 0) {
+			int64_t nextHpMax;
+			int64_t nextMpMax;
+			int64_t nextCap;
+
+			if (oldVocId == VOCATION_NONE || oldVocId == 9 || oldVocId == 10) {
+				nextHpMax = 185LL + static_cast<int64_t>(mainLevels) * newVoc->getHPGain();
+				nextMpMax = 90LL + static_cast<int64_t>(mainLevels) * newVoc->getManaGain();
+				nextCap = 47000LL + static_cast<int64_t>(mainLevels) * newVoc->getCapGain();
+			} else {
+				int64_t deltaHp = static_cast<int64_t>(newVoc->getHPGain()) - static_cast<int64_t>(oldVoc->getHPGain());
+				int64_t deltaMp = static_cast<int64_t>(newVoc->getManaGain()) - static_cast<int64_t>(oldVoc->getManaGain());
+				int64_t deltaCap = static_cast<int64_t>(newVoc->getCapGain()) - static_cast<int64_t>(oldVoc->getCapGain());
+
+				nextHpMax = static_cast<int64_t>(healthMax) + deltaHp * mainLevels;
+				nextMpMax = static_cast<int64_t>(manaMax) + deltaMp * mainLevels;
+				nextCap = static_cast<int64_t>(capacity) + deltaCap * mainLevels;
+			}
+
+			healthMax = static_cast<int32_t>(std::max<int64_t>(185LL, std::min<int64_t>(std::numeric_limits<int32_t>::max(), nextHpMax)));
+			manaMax = static_cast<uint32_t>(std::max<int64_t>(90LL, std::min<int64_t>(std::numeric_limits<int32_t>::max(), nextMpMax)));
+			capacity = static_cast<uint32_t>(std::max<int64_t>(40000LL, std::min<int64_t>(std::numeric_limits<int32_t>::max(), nextCap)));
+			health = healthMax;
+			mana = manaMax;
+		}
+	}
+
+	updateBaseSpeed();
+	setBaseSpeed(getBaseSpeed());
+	g_game.changeSpeed(this, 0);
+	g_game.addCreatureHealth(this);
+	sendBasicData();
+	sendStats();
+	sendSkills();
 	return true;
 }
 
@@ -120,7 +182,7 @@ std::string Player::getDescription(int32_t lookDistance) const
 		}
 	} else {
 		s << name;
-		if (!group->access) {
+		if (!group->access && vocation->getId() != VOCATION_THE_OTHERS) {
 			s << " (Level " << level << ')';
 		}
 		s << '.';
@@ -582,6 +644,10 @@ void Player::closeContainer(uint8_t cid)
 	Container* container = openContainer.container;
 	openContainers.erase(it);
 
+	if (container && container->getReward() && rewardChest) {
+		container->setParent(rewardChest);
+	}
+
 	if (container && container->getID() == ITEM_BROWSEFIELD) {
 		container->decrementReferenceCounter();
 	}
@@ -900,6 +966,63 @@ Reward* Player::getReward(uint32_t rewardId, bool autoCreate)
 	return reward;
 }
 
+void Player::closeRewardContainers(const Reward* targetReward /*= nullptr*/)
+{
+	if (openContainers.empty()) {
+		return;
+	}
+
+	auto isRewardContainerMatch = [this, targetReward](const Container* candidate) -> bool {
+		if (!candidate) {
+			return false;
+		}
+		if (targetReward == nullptr) {
+			if (candidate == rewardChest || candidate->getReward() != nullptr) {
+				return true;
+			}
+			for (const auto& it : rewardMap) {
+				if (it.second && it.second->isHoldingItem(candidate)) {
+					return true;
+				}
+			}
+		} else {
+			if (candidate == targetReward || candidate->getReward() == targetReward || targetReward->isHoldingItem(candidate)) {
+				return true;
+			}
+		}
+
+		const Cylinder* cur = candidate->getRealParent();
+		int32_t guard = 0;
+		while (cur && guard++ < 64) {
+			if (targetReward == nullptr) {
+				if (cur == rewardChest || (cur->getContainer() && cur->getContainer()->getReward() != nullptr)) {
+					return true;
+				}
+			} else {
+				if (cur == targetReward) {
+					return true;
+				}
+			}
+			cur = cur->getRealParent();
+		}
+		return false;
+	};
+
+	std::vector<uint8_t> closeList;
+	for (const auto& it : openContainers) {
+		if (isRewardContainerMatch(it.second.container)) {
+			closeList.push_back(it.first);
+		}
+	}
+
+	for (uint8_t cid : closeList) {
+		closeContainer(cid);
+		if (client) {
+			client->sendCloseContainer(cid);
+		}
+	}
+}
+
 void Player::removeReward(uint32_t rewardId) {
 	auto it = rewardMap.find(rewardId);
 	if (it == rewardMap.end()) {
@@ -907,11 +1030,80 @@ void Player::removeReward(uint32_t rewardId) {
 	}
 
 	Reward* reward = it->second;
+	closeRewardContainers(reward);
+
 	if (rewardChest) {
+		if (rewardChest->size() <= 1) {
+			std::vector<uint8_t> chestCids;
+			for (const auto& oc : openContainers) {
+				if (oc.second.container == rewardChest) {
+					chestCids.push_back(oc.first);
+				}
+			}
+			for (uint8_t cid : chestCids) {
+				closeContainer(cid);
+				if (client) {
+					client->sendCloseContainer(cid);
+				}
+			}
+		}
 		rewardChest->removeThing(reward, reward->getItemCount());
 	}
-	reward->decrementReferenceCounter();
+	reward->setParent(nullptr);
 	rewardMap.erase(it);
+	reward->decrementReferenceCounter();
+}
+
+uint32_t Player::clearRewards()
+{
+	if (rewardMap.empty()) {
+		return 0;
+	}
+
+	closeRewardContainers(nullptr);
+
+	if (rewardChest) {
+		rewardChest->setParent(nullptr);
+	}
+
+	uint32_t removed = 0;
+	for (const auto& it : rewardMap) {
+		Reward* reward = it.second;
+		if (!reward) {
+			continue;
+		}
+		if (rewardChest) {
+			rewardChest->removeThing(reward, reward->getItemCount());
+		}
+		reward->setParent(nullptr);
+		reward->decrementReferenceCounter();
+		++removed;
+	}
+	rewardMap.clear();
+	return removed;
+}
+
+uint32_t Player::purgeExpiredRewards(time_t maxAgeSeconds /*= 60 * 60 * 24 * 7*/)
+{
+	if (rewardMap.empty()) {
+		return 0;
+	}
+
+	const time_t now = time(nullptr);
+	std::vector<uint32_t> expiredIds;
+	for (const auto& it : rewardMap) {
+		uint32_t rewardId = it.first;
+		if (rewardId > 0 && now > static_cast<time_t>(rewardId) && (now - static_cast<time_t>(rewardId)) > maxAgeSeconds) {
+			expiredIds.push_back(rewardId);
+		}
+	}
+
+	uint32_t removed = 0;
+	for (uint32_t rewardId : expiredIds) {
+		removeReward(rewardId);
+		++removed;
+	}
+	return removed;
 }
 
 void Player::getRewardList(std::vector<uint32_t>& rewards) {
@@ -1562,6 +1754,16 @@ void Player::onThink(uint32_t interval)
 	addOfflineTrainingTime(interval);
 	if (lastStatsTrainingTime != getOfflineTrainingTime() / 60 / 1000) {
 		sendStats();
+	}
+
+	if (!rewardMap.empty()) {
+		time_t now = time(nullptr);
+		if (lastRewardExpiryCheck == 0) {
+			lastRewardExpiryCheck = now;
+		} else if ((now - lastRewardExpiryCheck) >= 1800) {
+			lastRewardExpiryCheck = now;
+			purgeExpiredRewards();
+		}
 	}
 }
 
@@ -2358,14 +2560,25 @@ void Player::autoCloseContainers(const Container* container)
 {
 	std::vector<uint32_t> closeList;
 	for (const auto& it : openContainers) {
-		Container* tmpContainer = it.second.container;
-		while (tmpContainer) {
-			if (tmpContainer->isRemoved() || tmpContainer == container) {
+		Container* openCont = it.second.container;
+		if (!openCont) {
+			closeList.push_back(it.first);
+			continue;
+		}
+		if (container && container->isHoldingItem(openCont)) {
+			closeList.push_back(it.first);
+			continue;
+		}
+
+		const Cylinder* tmpCylinder = openCont;
+		int32_t guard = 0;
+		while (tmpCylinder && guard++ < 64) {
+			const Container* tmpContainer = tmpCylinder->getContainer();
+			if (tmpContainer && (tmpContainer->isRemoved() || tmpContainer == container)) {
 				closeList.push_back(it.first);
 				break;
 			}
-
-			tmpContainer = dynamic_cast<Container*>(tmpContainer->getParent());
+			tmpCylinder = tmpCylinder->getRealParent();
 		}
 	}
 

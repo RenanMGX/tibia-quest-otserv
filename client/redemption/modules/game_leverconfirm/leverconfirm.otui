@@ -1,0 +1,145 @@
+LeverConfirmButton < UIButton
+  height: 24
+  background-color: #1c222b
+  border: 1 #334155
+  color: #e2e8f0
+  font: verdana-11px-rounded
+  text-align: center
+  focusable: false
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !disabled:
+    background-color: #252f3d
+    border-color: #fbbf24
+
+  $disabled:
+    opacity: 0.55
+    change-cursor-image: false
+
+LeverConfirmWindow < MainWindow
+  id: leverConfirmWindow
+  !text: tr('Aviso de Risco - Entrada na Quest')
+  size: 420 296
+  focusable: false
+  auto-focus: none
+  draggable: true
+
+  Panel
+    id: headerBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 54
+    background-color: #16181c
+    border: 1 #2d3138
+    padding: 6
+    focusable: false
+
+    Label
+      id: alertBadgeLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      text: AVISO DE RISCO - GRUPO INCOMPLETO
+      color: #fca5a5
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+    Label
+      id: questTitleLabel
+      anchors.top: alertBadgeLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 15
+      margin-top: 2
+      text: Desafio Multiplayer
+      color: #fbbf24
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+    Label
+      id: partyCountLabel
+      anchors.top: questTitleLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 14
+      margin-top: 1
+      text: Equipe atual: 1 / 5 jogadores
+      color: #93c5fd
+      font: verdana-11px-rounded
+      text-align: center
+      focusable: false
+
+  Panel
+    id: riskBox
+    anchors.top: headerBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: feedbackLabel.top
+    margin-top: 8
+    margin-bottom: 6
+    background-color: #111317
+    border: 1 #5c2828
+    padding: 8
+    focusable: false
+
+    Label
+      id: riskBodyLabel
+      anchors.fill: parent
+      text: Esta mecanica foi projetada para um grupo completo. Entrar com menos jogadores ou sozinho e por sua conta e risco.
+      color: #e6e8eb
+      font: verdana-11px-rounded
+      text-align: center
+      vertical-align: center
+      text-wrap: true
+      focusable: false
+
+  Label
+    id: feedbackLabel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomSep.top
+    margin-bottom: 6
+    height: 16
+    text: Confirme apenas se estiver pronto para enfrentar o desafio.
+    color: #93c5fd
+    font: verdana-11px-rounded
+    text-align: center
+    focusable: false
+
+  HorizontalSeparator
+    id: bottomSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: bottomBar.top
+    margin-bottom: 6
+
+  Panel
+    id: bottomBar
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 26
+    focusable: false
+
+    LeverConfirmButton
+      id: cancelBtn
+      text: Cancelar
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 118
+      @onClick: modules.game_leverconfirm.cancel()
+
+    LeverConfirmButton
+      id: confirmBtn
+      text: Entrar por Conta e Risco
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      width: 204
+      color: #fde68a
+      border-color: #854d0e
+      @onClick: modules.game_leverconfirm.confirm()

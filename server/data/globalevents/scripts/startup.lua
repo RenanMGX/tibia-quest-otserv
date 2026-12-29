@@ -1,6 +1,13 @@
 local startupGlobalStorages = {GlobalStorage.TheAncientTombs.AshmunrahSwitchesGlobalStorage, GlobalStorage.TheAncientTombs.DiprathSwitchesGlobalStorage, GlobalStorage.TheAncientTombs.ThalasSwitchesGlobalStorage}
 
 function onStartup()
+	-- Limpeza segura no startup de recompensas com mais de 7 dias de personagens inativos (sem lag no Server Save)
+	db.query([[
+		DELETE pr FROM `player_rewards` pr
+		INNER JOIN `players` p ON p.`id` = pr.`player_id`
+		WHERE p.`lastlogin` > 0 AND p.`lastlogin` < (UNIX_TIMESTAMP() - 691200)
+		  AND p.`lastlogout` > 0 AND p.`lastlogout` < (UNIX_TIMESTAMP() - 691200);
+	]])
 	print(string.format('>> Loaded %d npcs and spawned %d monsters.\n>> Loaded %d towns with %d houses in total.', Game.getNpcCount(), Game.getMonsterCount(), #Game.getTowns(), #Game.getHouses()))
 	for i = 1, #startupGlobalStorages do
 		Game.setStorageValue(startupGlobalStorages[i], 0)

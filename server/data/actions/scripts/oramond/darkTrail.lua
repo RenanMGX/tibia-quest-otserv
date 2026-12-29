@@ -1,129 +1,64 @@
-        local room = {     -- room with demons
-        fromX = 33478,
-        fromY = 32070,
-        fromZ = 8,
-        --------------
-        toX = 33496,
-        toY = 32089,
-        toZ = 8
-        }
+local waitPositions = {
+	Position(33417, 32102, 10),
+	Position(33418, 32102, 10),
+	Position(33419, 32102, 10),
+	Position(33420, 32102, 10)
+}
+local destPositions = {
+	Position(33486, 32088, 8),
+	Position(33487, 32088, 8),
+	Position(33488, 32088, 8),
+	Position(33489, 32088, 8)
+}
 
-        local monster_pos = {
-        [1] = {pos = {33486, 32081, 8}, monster = "Greater Canopic Jar"},
-        [2] = {pos = {33486, 32083, 8}, monster = "Greater Canopic Jar"},
-        [3] = {pos = {33488, 32081, 8}, monster = "Greater Canopic Jar"},
-        [4] = {pos = {33488, 32083, 8}, monster = "Greater Canopic Jar"},		
-        [5] = {pos = {33487, 32082, 8}, monster = "The Ravager"}
-        }
+local function tryDarkTrail1(player, item, fromPosition, bypassConfirm)
+	if not player or not item then return true end
+	if item.itemid ~= 1945 and item.itemid ~= 1946 then
+		return false
+	end
+	local roomSpecs = Game.getSpectators(Position(33487, 32080, 8), false, true, 12, 12, 12, 12)
+	if #roomSpecs > 0 then
+		player:sendTextMessage(MESSAGE_EVENT_ADVANCE, "Há jogadores dentro da câmara no momento.")
+		return true
+	end
+	local pz = player:getPosition().z
+	local active = {}
+	for i = 1, #waitPositions do
+		local pos = Position(waitPositions[i].x, waitPositions[i].y, pz)
+		local tile = Tile(pos)
+		local cr = tile and tile:getTopCreature()
+		if cr and cr:isPlayer() then
+			active[#active + 1] = { player = cr, dest = destPositions[i] }
+		end
+	end
+	if #active == 0 then
+		player:sendTextMessage(MESSAGE_STATUS_SMALL, "Fique sobre um dos pisos diante da alavanca.")
+		return true
+	end
+	if not bypassConfirm and LeverConfirm and #active < #waitPositions then
+		local leverPos = fromPosition
+		return LeverConfirm.requestOrProceed(player, {
+			questName = "Oramond Dark Trails (Sala 1)",
+			bossOrGoal = "Câmara Dark Trails",
+			currentCount = #active,
+			recommendedCount = #waitPositions,
+			refPos = leverPos,
+			maxDist = 8,
+			onExecute = function(cp)
+				local t = Tile(leverPos)
+				local curItem = t and (t:getItemById(1945) or t:getItemById(1946))
+				if not curItem then return true end
+				return tryDarkTrail1(cp, curItem, leverPos, true)
+			end
+		})
+	end
+	for i = 1, #active do
+		active[i].player:teleportTo(active[i].dest)
+		active[i].dest:sendMagicEffect(CONST_ME_TELEPORT)
+	end
+	return true
+end
 
-        local players_pos = {
-        {x = 33417, y =32102, z = 10, stackpos = 253},
-        {x = 33418, y =32102, z = 10, stackpos = 253},
-        {x = 33419, y =32102, z = 10, stackpos = 253},
-		{x = 33420, y =32102, z = 10, stackpos = 253}
-        }
-
-        local new_player_pos = {
-        {x = 33486, y =32088, z = 8},
-        {x = 33487, y =32088, z = 8},
-        {x = 33488, y =32088, z = 8},
-        {x = 33489, y =32088, z = 8}
-        }
-
-        local playersOnly = "no"
-        local questLevel = 100
-
-        ------------------------------------------------------
-        --- CONFIG END ---------------------------------------
-        ------------------------------------------------------
-
-function onUse(cid, item, fromPosition, itemEx, toPosition)
-        local all_ready, monsters, player, level = 0, 0, {}, 0
-        if item.itemid == 1945 then
-                for i = 1, #players_pos do
-                        table.insert(player, 0)
-                end
-                for i = 1, #players_pos do
-                        player[i] = getThingfromPos(players_pos[i])
-                        if player[i].itemid > 0 then
-                                if string.lower(playersOnly) == "yes" then
-                                        if isPlayer(player[i].uid) == TRUE then
-                                                all_ready = all_ready+1
-                                        else
-                                                monsters = monsters+1
-                                        end
-                                else
-                                        all_ready = all_ready+1
-                                end
-                        end
-                end
-                if all_ready == #players_pos then
-                        for i = 1, #players_pos do
-                                player[i] = getThingfromPos(players_pos[i])
-                                if isPlayer(player[i].uid) == TRUE then
-                                        if getPlayerLevel(player[i].uid) >= questLevel then
-                                                level = level+1
-                                        end
-                                else
-                                        level = level+1
-                                end
-                        end
-                        if level == #players_pos then
-                                if string.lower(playersOnly) == "yes" and monsters == 0 or string.lower(playersOnly) == "no" then
-                                        local door = getTileItemById({x=33225, y=31659, z=13}, 5109).uid
-					if door > 0 then
-						doTransformItem(door, 5108)
-					end
-
-										for _, area in pairs(monster_pos) do
-                                                        doSummonCreature(area.monster,{x=area.pos[1],y=area.pos[2],z=area.pos[3]})
-                                        end
-                                        for i = 1, #players_pos do
-                                                doSendMagicEffect(players_pos[i], CONST_ME_POFF)
-                                                doTeleportThing(player[i].uid, new_player_pos[i], FALSE)
-                                                doSendMagicEffect(new_player_pos[i], CONST_ME_ENERGYAREA)
-                                                doTransformItem(item.uid,1946)
-                                        end
-                                else
-                                        doPlayerSendTextMessage(cid,19,"Only players can do this quest.")
-                                end
-                        else
-                                doPlayerSendTextMessage(cid,19,"All Players have to be level "..questLevel.." to do this quest.")
-                        end
-                else
-                        doPlayerSendTextMessage(cid,19,"You need 4 players to do this quest.")
-                end
-        elseif item.itemid == 1946 then
-                local player_room = 0
-                for x = room.fromX, room.toX do
-                        for y = room.fromY, room.toY do
-                                for z = room.fromZ, room.toZ do
-                                        local pos = {x=x, y=y, z=z,stackpos = 253}
-                                        local thing = getThingfromPos(pos)
-                                        if thing.itemid > 0 then
-                                                if isPlayer(thing.uid) == TRUE then
-                                                        player_room = player_room+1
-                                                end
-                                        end
-                                end
-                        end
-                end
-                if player_room >= 1 then
-                        doPlayerSendTextMessage(cid,19,"There is already a team in the quest room.")          
-                elseif player_room == 0 then
-                        for x = room.fromX, room.toX do
-                                for y = room.fromY, room.toY do
-                                        for z = room.fromZ, room.toZ do
-                                                local pos = {x=x, y=y, z=z,stackpos = 253}
-                                                local thing = getThingfromPos(pos)
-                                                if thing.itemid > 0 then
-                                                        doRemoveCreature(thing.uid)
-                                                end
-                                        end
-                                end
-                        end
-                        doTransformItem(item.uid,1945)
-                end
-        end
-        return TRUE
+function onUse(cid, item, fromPosition, itemEx)
+	return tryDarkTrail1(Player(cid), item, fromPosition, false)
 end

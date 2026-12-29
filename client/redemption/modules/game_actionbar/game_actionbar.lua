@@ -170,7 +170,9 @@ function init()
         onSpellCooldown = onSpellCooldown
     })
     connect(LocalPlayer, {
-        onInventoryChange = scheduleItemCountRefresh
+        onInventoryChange = scheduleItemCountRefresh,
+        onVocationChange = _otOnVocationChange,
+        onLevelChange = _otOnLevelChange
     })
     connect(Container, {
         onOpen = scheduleItemCountRefresh,
@@ -195,7 +197,9 @@ function terminate()
         onSpellCooldown = onSpellCooldown
     })
     disconnect(LocalPlayer, {
-        onInventoryChange = scheduleItemCountRefresh
+        onInventoryChange = scheduleItemCountRefresh,
+        onVocationChange = _otOnVocationChange,
+        onLevelChange = _otOnLevelChange
     })
     disconnect(Container, {
         onOpen = scheduleItemCountRefresh,
@@ -1120,8 +1124,11 @@ local function _otGetDefaultPotions(vocId, playerLevel)
         elseif lvl >= 80 then hpId = 7642
         elseif lvl >= 50 then hpId = 236 end
         if lvl >= 50 then mpId = 237 end
+    elseif vocId == 24 then
+        hpId = 12850
+        mpId = 12878
     elseif vocId == 1 or vocId == 2 or vocId == 5 or vocId == 6 or (vocId and ((vocId >= 11 and vocId <= 14) or vocId == 19)) then
-        if lvl >= 50 then hpId = 236 end
+        hpId = 266
         if ((vocId >= 11 and vocId <= 14) or vocId == 19) and lvl >= 400 then mpId = 12878
         elseif lvl >= 130 then mpId = 23373
         elseif lvl >= 80 then mpId = 238
@@ -1187,16 +1194,19 @@ function _otApplyDefaultActionBar(force)
     end
     local allowedVocs = (spellsLib and spellsLib.getPlayerAllowedVocations) and spellsLib.getPlayerAllowedVocations(player) or (vocId and { vocId } or {})
     local spellsCount = 0
-    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and vocId and vocId > 0 then
+    local includeAll = (vocId == 24)
+    if (force or not hasCustom) and spellInfoRoot and spellInfoRoot['Default'] and (includeAll or (vocId and vocId > 0)) then
         local spells = {}
         for spellName, info in pairs(spellInfoRoot['Default']) do
-            if info.vocations and info.words then
-                local matched = false
-                for _, av in ipairs(allowedVocs) do
-                    if _otHasVoc(info.vocations, av) then matched = true; break end
+            if info.words and (includeAll or info.vocations) then
+                local matched = includeAll
+                if not matched and info.vocations then
+                    for _, av in ipairs(allowedVocs) do
+                        if _otHasVoc(info.vocations, av) then matched = true; break end
+                    end
                 end
                 local reqLevel = tonumber(info.level) or 0
-                if matched and (playerLevel <= 0 or reqLevel <= playerLevel) then
+                if matched and (includeAll or playerLevel <= 0 or reqLevel <= playerLevel) then
                     table.insert(spells, { name = spellName, level = reqLevel, words = info.words })
                 end
             end
@@ -1276,12 +1286,24 @@ function _otRegisterConsoleFilter()
     end
 end
 
-local function _otOnVocationChange()
+function _otOnVocationChange()
     if actionBarPanel then
         _otApplyDefaultActionBar(false)
         setupHotkeys()
         refreshItemCounts()
     end
+end
+
+function _otOnLevelChange()
+    if actionBarPanel then
+        _otApplyDefaultActionBar(false)
+        setupHotkeys()
+        refreshItemCounts()
+    end
+end
+
+function onServerVocationSync(data)
+    _otOnVocationChange()
 end
 
 function _otUnregisterConsoleFilter()
