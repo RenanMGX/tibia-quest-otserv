@@ -31,7 +31,11 @@ class UICreature final : public UIWidget
 public:
     void drawSelf(DrawPoolType drawPane) override;
 
-    void setCreature(const CreaturePtr& creature) { m_creature = creature; }
+    void setCreature(const CreaturePtr& creature) {
+        m_creature = creature;
+        if (m_creature)
+            m_creature->setAnimate(m_animate);
+    }
     void setOutfit(const Outfit& outfit);
 
     CreaturePtr getCreature() { return m_creature; }
@@ -40,6 +44,16 @@ public:
 
     void setCenter(const bool v) { m_center = v; }
     bool isCentered() { return m_center; }
+
+    void setOldScaling(const bool v) { m_oldScaling = v; }
+    bool isOldScaling() { return m_oldScaling; }
+
+    void setAnimate(const bool v) {
+        m_animate = v;
+        if (m_creature)
+            m_creature->setAnimate(v);
+    }
+    bool isAnimating() { return m_animate; }
 
     /*
     // @ note:
@@ -65,4 +79,6 @@ protected:
     CreaturePtr m_creature;
     uint8_t m_creatureSize{ 0 };
     bool m_center{ false };
+    bool m_oldScaling{ false };
+    bool m_animate{ true };
 };

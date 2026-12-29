@@ -988,6 +988,10 @@ void Client::registerLuaFunctions()
     g_lua.bindClassMemberFunction<UICreature>("getDirection", &UICreature::getDirection);
     g_lua.bindClassMemberFunction<UICreature>("setCenter", &UICreature::setCenter);
     g_lua.bindClassMemberFunction<UICreature>("isCentered", &UICreature::isCentered);
+    g_lua.bindClassMemberFunction<UICreature>("setOldScaling", &UICreature::setOldScaling);
+    g_lua.bindClassMemberFunction<UICreature>("isOldScaling", &UICreature::isOldScaling);
+    g_lua.bindClassMemberFunction<UICreature>("setAnimate", &UICreature::setAnimate);
+    g_lua.bindClassMemberFunction<UICreature>("isAnimating", &UICreature::isAnimating);
 
     g_lua.registerClass<UIMap, UIWidget>();
     g_lua.bindClassStaticFunction<UIMap>("create", [] { return std::make_shared<UIMap>(); });

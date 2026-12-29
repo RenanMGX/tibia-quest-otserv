@@ -97,7 +97,7 @@ void AttachedEffect::draw(const Point& dest, const bool isOnTop, const LightView
         const auto scaleFactor = g_drawPool.getScaleFactor();
 
         if (m_pulse.height > 0 && m_pulse.speed > 0) {
-            g_drawPool.setScaleFactor(scaleFactor + getBounce(m_pulse, m_pulse.timer.ticksElapsed()) / 100.f);
+            g_drawPool.setScaleFactor(scaleFactor * (1.f + getBounce(m_pulse, m_pulse.timer.ticksElapsed()) / 100.f));
         }
 
         if (m_fade.height > 0 && m_fade.speed > 0) {

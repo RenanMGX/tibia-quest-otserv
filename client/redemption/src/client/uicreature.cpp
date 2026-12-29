@@ -31,7 +31,7 @@ void UICreature::drawSelf(const DrawPoolType drawPane)
 
     if (m_creature) {
         m_creature->setMarked(m_imageColor);
-        m_creature->draw(getPaddingRect(), m_creatureSize, m_center);
+        m_creature->draw(getPaddingRect(), m_creatureSize, m_center, m_oldScaling);
     }
 }
 
@@ -39,6 +39,7 @@ void UICreature::setOutfit(const Outfit& outfit)
 {
     if (!m_creature)
         m_creature = std::make_shared<Creature>();
+    m_creature->setAnimate(m_animate);
     m_creature->setDirection(Otc::South);
     m_creature->setOutfit(outfit);
 }
@@ -52,6 +53,10 @@ void UICreature::onStyleApply(const std::string_view styleName, const OTMLNodePt
             m_center = node->value<bool>();
         } else if (node->tag() == "creature-size") {
             m_creatureSize = node->value<int>();
+        } else if (node->tag() == "old-scaling") {
+            m_oldScaling = node->value<bool>();
+        } else if (node->tag() == "creature-animate") {
+            setAnimate(node->value<bool>());
         } else if (node->tag() == "outfit-id") {
             auto outfit = getOutfit();
             outfit.setCategory(ThingCategoryCreature);

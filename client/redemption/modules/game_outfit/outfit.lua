@@ -184,6 +184,72 @@ function terminate()
     destroy()
 end
 
+local floorScrollActive = false
+
+local function startFloorScroll()
+    if floorScrollActive then
+        return
+    end
+    if not window or not floor or not showFloorCheck or not movementCheck then
+        return
+    end
+    if not showFloorCheck:isChecked() or not movementCheck:isChecked() then
+        return
+    end
+
+    floorScrollActive = true
+    local delay = 50
+    periodicalEvent(function()
+        if not window or not floor or not showFloorCheck or not movementCheck then
+            floorScrollActive = false
+            return
+        end
+        if not showFloorCheck:isChecked() or not movementCheck:isChecked() then
+            floor:setMargin(0)
+            floorScrollActive = false
+            return
+        end
+        local direction = previewCreature:getDirection()
+        if direction == Directions.North then
+            local newMargin = floor:getMarginTop() + 8
+            floor:setMarginTop(newMargin)
+            if newMargin >= 96 then
+                for i = 1, floorTiles do
+                    floor:moveChildToIndex(floor:getChildByIndex(floorTiles * floorTiles), 1)
+                end
+                floor:setMarginTop(32)
+            end
+        elseif direction == Directions.South then
+            local newMargin = floor:getMarginBottom() + 8
+            floor:setMarginBottom(newMargin)
+            if newMargin >= 64 then
+                for i = 1, floorTiles do
+                    floor:moveChildToIndex(floor:getChildByIndex(1), floorTiles * floorTiles)
+                end
+                floor:setMarginBottom(0)
+            end
+        elseif direction == Directions.East then
+            local newMargin = floor:getMarginRight() + 8
+            floor:setMarginRight(newMargin)
+            if newMargin >= 64 then
+                floor:setMarginRight(0)
+            end
+        elseif direction == Directions.West then
+            local newMargin = floor:getMarginLeft() + 8
+            floor:setMarginLeft(newMargin)
+            if newMargin >= 64 then
+                floor:setMarginLeft(0)
+            end
+        end
+    end, function()
+        local keep = window and floor and showFloorCheck and movementCheck and showFloorCheck:isChecked() and movementCheck:isChecked()
+        if not keep then
+            floorScrollActive = false
+        end
+        return keep
+    end, delay, delay)
+end
+
 function onMovementChange(checkBox, checked)
     local walkingSpeed = checked and 1000 or 0 
 
@@ -200,56 +266,23 @@ function onMovementChange(checkBox, checked)
     end
 
     settings.movement = checked
+    if checked and showFloorCheck and showFloorCheck:isChecked() then
+        startFloorScroll()
+    elseif floor then
+        floor:setMargin(0)
+    end
 end
 
 function onShowFloorChange(checkBox, checked)
     if checked then
         floor:show()
-
-        -- Magic!
-        local delay = 50
-        periodicalEvent(function()
-            if movementCheck:isChecked() then
-                local direction = previewCreature:getDirection()
-                if direction == Directions.North then
-                    local newMargin = floor:getMarginTop() + 8
-                    floor:setMarginTop(newMargin)
-                    if newMargin >= 96 then
-                        for i = 1, floorTiles do
-                            floor:moveChildToIndex(floor:getChildByIndex(floorTiles * floorTiles), 1)
-                        end
-                        floor:setMarginTop(32)
-                    end
-                elseif direction == Directions.South then
-                    local newMargin = floor:getMarginBottom() + 8
-                    floor:setMarginBottom(newMargin)
-                    if newMargin >= 64 then
-                        for i = 1, floorTiles do
-                            floor:moveChildToIndex(floor:getChildByIndex(1), floorTiles * floorTiles)
-                        end
-                        floor:setMarginBottom(0)
-                    end
-                elseif direction == Directions.East then
-                    local newMargin = floor:getMarginRight() + 8
-                    floor:setMarginRight(newMargin)
-                    if newMargin >= 64 then
-                        floor:setMarginRight(0)
-                    end
-                elseif direction == Directions.West then
-                    local newMargin = floor:getMarginLeft() + 8
-                    floor:setMarginLeft(newMargin)
-                    if newMargin >= 64 then
-                        floor:setMarginLeft(0)
-                    end
-                end
-            else
-                floor:setMargin(0)
-            end
-        end, function()
-            return window and floor and showFloorCheck:isChecked()
-        end, delay, delay)
+        floor:setMargin(0)
+        if movementCheck and movementCheck:isChecked() then
+            startFloorScroll()
+        end
     else
         floor:hide()
+        floor:setMargin(0)
     end
 
     settings.showFloor = checked
@@ -535,6 +568,7 @@ function create(player, outfitList, creatureMount, mountList, familiarList, wing
 end
 
 function destroy()
+    floorScrollActive = false
     if window then
         floor = nil
         movementCheck = nil
@@ -799,18 +833,17 @@ function onAppearanceChange(widget, selectedWidget)
     end
 end
 
-local function applyUniformOutfitScale(creatureWidget, lookType)
+local function configureCardCreature(creatureWidget)
     if not creatureWidget then return end
     creatureWidget:setPadding(0)
-    creatureWidget:setCreatureSize(100)
-    local isSingleTile = false
-    if lookType and lookType > 0 then
-        local thingType = g_things.getThingType(lookType, ThingCategoryCreature)
-        if thingType and thingType:getWidth() <= 1 and thingType:getHeight() <= 1 then
-            isSingleTile = true
-        end
+    creatureWidget:setCreatureSize(0)
+    creatureWidget:setCenter(false)
+    if creatureWidget.setOldScaling then
+        creatureWidget:setOldScaling(true)
     end
-    creatureWidget:setCenter(isSingleTile)
+    if creatureWidget.setAnimate then
+        creatureWidget:setAnimate(false)
+    end
 end
 
 function showPresets()
@@ -832,15 +865,19 @@ function showPresets()
 
             local presets = {preset.auras, preset.effects, preset.wings}
             local hasValidAE = checkPresetsValidity(presets)
-            if (hasValidAE and presetWidget.creature:getCreatureSize() == 0) then
-
+            if hasValidAE then
+                if presetWidget.creature.setOldScaling then
+                    presetWidget.creature:setOldScaling(false)
+                end
                 presetWidget.creature:setCreatureSize(125)
                 presetWidget.creature:setCenter(true)
                 presetWidget.creature:setSize("86 86")
-
+                if presetWidget.creature.setAnimate then
+                    presetWidget.creature:setAnimate(false)
+                end
             else
                 presetWidget.creature:setSize("64 64")
-                applyUniformOutfitScale(presetWidget.creature, preset.outfit and preset.outfit.type or 0)
+                configureCardCreature(presetWidget.creature)
             end
 
             if preset.shaders ~= "None" then
@@ -880,23 +917,29 @@ function showOutfits()
     window.selectionList.onChildFocusChange = nil
     window.selectionList:destroyChildren()
 
+    local baseOutfit = previewCreature:getCreature():getOutfit()
     local focused = nil
     for _, outfitData in ipairs(ServerData.outfits) do
         local button = g_ui.createWidget("SelectionButton", window.selectionList)
         button:setId(outfitData[1])
 
-        local outfit = table.copy(previewCreature:getCreature():getOutfit())
-        outfit.type = outfitData[1]
-        outfit.addons = outfitData[3]
-        outfit.mount = 0
-        outfit.familiar = 0
-        outfit.auras = 0
-        outfit.wings = 0
-        outfit.shader = "Outfit - Default"
-        outfit.healthBar = 0
-        outfit.effects = 0
+        local outfit = {
+            type = outfitData[1],
+            addons = outfitData[3],
+            head = baseOutfit.head or 0,
+            body = baseOutfit.body or 0,
+            legs = baseOutfit.legs or 0,
+            feet = baseOutfit.feet or 0,
+            mount = 0,
+            familiar = 0,
+            auras = 0,
+            wings = 0,
+            shader = "Outfit - Default",
+            healthBar = 0,
+            effects = 0
+        }
+        configureCardCreature(button.outfit)
         button.outfit:setOutfit(outfit)
-        applyUniformOutfitScale(button.outfit, outfit.type)
 
         local state = outfitData[4]
         if state then
@@ -948,15 +991,10 @@ function showMounts()
         local button = g_ui.createWidget("SelectionButton", window.selectionList)
         button:setId(mountData[1])
 
+        configureCardCreature(button.outfit)
         button.outfit:setOutfit({
             type = mountData[1]
         })
-
-        local thingType = g_things.getThingType(mountData[1], ThingCategoryCreature)
-        button.outfit:setPadding(-8)
-        if thingType:getRealSize() > 0 then
-            button.outfit:setCreatureSize(thingType:getRealSize() + 32)
-        end
 
         button.name:setText(mountData[2])
         if tempOutfit.mount == mountData[1] then

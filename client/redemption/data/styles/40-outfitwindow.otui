@@ -51,8 +51,9 @@ PresetButton < Panel
     id: creature
     anchors.centerIn: parent
     size: 64 64
-    creature-size: 100
     margin-bottom: 10
+    old-scaling: true
+    creature-animate: false
     phantom: true
   
   Label
@@ -110,8 +111,9 @@ SelectionButton < Panel
     id: outfit
     anchors.centerIn: parent
     size: 64 64
-    creature-size: 100
     margin-bottom: 10
+    old-scaling: true
+    creature-animate: false
     phantom: true
   
   Panel
@@ -803,6 +805,7 @@ OutfitWindow < MainWindow
     padding-right: 15
     vertical-scrollbar: presetsScroll
     auto-focus: none
+    clipping: true
     visible: false
     layout:
       type: verticalBox
@@ -830,6 +833,7 @@ OutfitWindow < MainWindow
     padding: 4
     padding-right: 16
     vertical-scrollbar: selectionScroll
+    clipping: true
     layout:
       type: grid
       cell-size: 104 104

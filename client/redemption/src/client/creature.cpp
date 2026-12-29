@@ -79,7 +79,7 @@ void Creature::draw(const Point& dest, const bool drawThings, const LightViewPtr
 
         auto oldScaleFactor = g_drawPool.getScaleFactor();
 
-        g_drawPool.setScaleFactor(getScaleFactor());
+        g_drawPool.setScaleFactor(oldScaleFactor * getScaleFactor());
 
         internalDraw(_dest);
 
@@ -114,10 +114,50 @@ void Creature::drawLight(const Point& dest, const LightViewPtr& lightView) {
     drawAttachedLightEffect(dest + m_walkOffset * g_drawPool.getScaleFactor(), lightView);
 }
 
-void Creature::draw(const Rect& destRect, const uint8_t size, const bool center)
+void Creature::draw(const Rect& destRect, const uint8_t size, const bool center, const bool oldScaling)
 {
     if (!canDraw())
         return;
+
+    if (oldScaling) {
+        const int spriteSize = g_gameConfig.getSpriteSize();
+        auto* datType = getThingType();
+        int maxTileDim = 1;
+        if (datType) {
+            const auto& datSize = datType->getSize();
+            maxTileDim = std::max<int>({ maxTileDim, datSize.width(), datSize.height() });
+        }
+        if (m_outfit.hasMount()) {
+            if (auto* mountType = getMountThingType()) {
+                const auto& mountSize = mountType->getSize();
+                maxTileDim = std::max<int>({ maxTileDim, mountSize.width(), mountSize.height() });
+            }
+        }
+
+        const int frameSize = std::max<int>(2 * spriteSize, maxTileDim * spriteSize);
+        const int exactSize = getExactSize();
+
+        g_drawPool.bindFrameBuffer(frameSize); {
+            Point p;
+            if (maxTileDim <= 1) {
+                // Center 1x1 (32x32) outfit at 1:1 pixel ratio inside the 64x64 frame
+                p = Point((frameSize - spriteSize) / 2) + getDisplacement();
+            } else {
+                // Keep 2x2+ (64x64) outfit at exact 1:1 pixel ratio with safe centering shift
+                const int shift = m_outfit.hasMount()
+                    ? 0
+                    : std::clamp<int>((frameSize - exactSize) / 2, 0, spriteSize / 2);
+                p = Point(frameSize - spriteSize - shift) + getDisplacement();
+            }
+
+            internalDraw(p);
+            if (isMarked())
+                internalDraw(p, getMarkedColor());
+            else if (isHighlighted())
+                internalDraw(p, getHighlightColor());
+        } g_drawPool.releaseFrameBuffer(destRect);
+        return;
+    }
 
     uint8_t frameSize = getExactSize();
     if (size > 0)

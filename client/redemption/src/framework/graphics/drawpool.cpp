@@ -32,9 +32,6 @@ DrawPool* DrawPool::create(const DrawPoolType type)
             pool->m_framebuffer->disableBlend();
         } else if (type == DrawPoolType::FOREGROUND) {
             pool->setFPS(10);
-
-            // creates a temporary framebuffer with smoothing.
-            pool->m_temporaryFramebuffers.emplace_back(std::make_shared<FrameBuffer>());
         }
     } else if (type == DrawPoolType::LIGHT) {
         pool->m_hashCtrl = true;
@@ -122,7 +119,7 @@ bool DrawPool::updateHash(const DrawMethod& method, const TexturePtr& texture, c
     state.hash = 0;
 
     { // State Hash
-        if (m_bindedFramebuffers)
+        if (m_bindedFramebuffers >= 0)
             stdext::hash_combine(state.hash, m_lastFramebufferId);
 
         if (state.blendEquation != BlendEquation::ADD)
@@ -353,18 +350,20 @@ void DrawPool::bindFrameBuffer(const Size& size, const Color& color)
 {
     ++m_bindedFramebuffers;
     ++m_lastFramebufferId;
+    if (m_bindedFramebuffers >= 0 && m_bindedFramebuffers < 10)
+        m_bindedFramebufferSizes[m_bindedFramebuffers] = size;
 
     if (color != Color::white)
         getCurrentState().color = color;
 
     nextStateAndReset();
 
-    addAction([this, size, frameIndex = m_bindedFramebuffers] {
+    addAction([this, size, frameIndex = static_cast<uint8_t>(m_bindedFramebuffers)] {
         static const PoolState state;
 
         state.execute();
 
-        const auto& frame = getTemporaryFrameBuffer(frameIndex);
+        const auto& frame = getTemporaryFrameBuffer(frameIndex, size);
         frame->resize(size);
         frame->bind();
     });
@@ -373,8 +372,12 @@ void DrawPool::releaseFrameBuffer(const Rect& dest)
 {
     backState();
 
-    addAction([this, dest, frameIndex = m_bindedFramebuffers, drawState = getCurrentState()] {
-        const auto& frame = getTemporaryFrameBuffer(frameIndex);
+    const Size size = (m_bindedFramebuffers >= 0 && m_bindedFramebuffers < 10)
+        ? m_bindedFramebufferSizes[m_bindedFramebuffers]
+        : Size{};
+
+    addAction([this, dest, size, frameIndex = static_cast<uint8_t>(m_bindedFramebuffers), drawState = getCurrentState()] {
+        const auto& frame = getTemporaryFrameBuffer(frameIndex, size);
         frame->release();
         drawState.execute();
         frame->draw(dest);
@@ -384,14 +387,26 @@ void DrawPool::releaseFrameBuffer(const Rect& dest)
     --m_bindedFramebuffers;
 }
 
-const FrameBufferPtr& DrawPool::getTemporaryFrameBuffer(const uint8_t index) {
-    if (index < m_temporaryFramebuffers.size()) {
-        return m_temporaryFramebuffers[index];
+const FrameBufferPtr& DrawPool::getTemporaryFrameBuffer(const uint8_t index, const Size& size) {
+    if (index >= m_temporaryFramebuffers.size()) {
+        m_temporaryFramebuffers.resize(index + 1);
     }
 
-    const auto& tempfb = m_temporaryFramebuffers.emplace_back(std::make_shared<FrameBuffer>());
+    auto& pool = m_temporaryFramebuffers[index];
+    const uint64_t key = (static_cast<uint64_t>(static_cast<uint32_t>(size.width())) << 32) | static_cast<uint32_t>(size.height());
+    const auto it = pool.find(key);
+    if (it != pool.end()) {
+        return it->second;
+    }
+
+    static constexpr size_t MAX_TEMP_FBS_PER_LEVEL = 16;
+    if (pool.size() >= MAX_TEMP_FBS_PER_LEVEL) {
+        return pool.begin()->second;
+    }
+
+    auto tempfb = std::make_shared<FrameBuffer>();
     tempfb->setSmooth(false);
-    return tempfb;
+    return pool.emplace(key, std::move(tempfb)).first->second;
 }
 
 std::shared_ptr<CoordsBuffer> DrawPool::getCoordsBuffer() {

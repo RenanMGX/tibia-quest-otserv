@@ -31,6 +31,7 @@
 #include <framework/platform/platformwindow.h>
 
 #include "../stdext/storage.h"
+#include <unordered_map>
 #include <unordered_set>
 
 enum class DrawPoolType : uint8_t
@@ -343,7 +344,7 @@ private:
         --m_lastStateIndex;
     }
 
-    const FrameBufferPtr& getTemporaryFrameBuffer(uint8_t index);
+    const FrameBufferPtr& getTemporaryFrameBuffer(uint8_t index, const Size& size);
 
     bool m_enabled{ true };
     bool m_alwaysGroupDrawings{ false };
@@ -355,6 +356,7 @@ private:
     uint_fast64_t m_lastFramebufferId{ 0 };
 
     PoolState m_states[10];
+    Size m_bindedFramebufferSizes[10];
     uint_fast8_t m_lastStateIndex{ 0 };
 
     DrawPoolType m_type{ DrawPoolType::LAST };
@@ -364,7 +366,7 @@ private:
     DrawHashController m_hashCtrl;
 
     std::vector<Matrix3> m_transformMatrixStack;
-    std::vector<FrameBufferPtr> m_temporaryFramebuffers;
+    std::vector<std::unordered_map<uint64_t, FrameBufferPtr>> m_temporaryFramebuffers;
 
     std::vector<DrawObject> m_objects[static_cast<uint8_t>(LAST)];
     std::vector<DrawObject> m_objectsFlushed;
