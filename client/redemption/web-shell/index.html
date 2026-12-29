@@ -333,7 +333,11 @@
     var Module = {
       locateFile: function(path) {
         var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
-        return window.location.origin + base + "/" + path;
+        var suffix = "";
+        if (path && path.indexOf("?") === -1 && /\.(wasm|data|js)$/i.test(path)) {
+          suffix = "?v=" + encodeURIComponent(WEB_ASSET_VER);
+        }
+        return window.location.origin + base + "/" + path + suffix;
       },
       websocket: {
         url: function(addr, port) {
@@ -349,6 +353,13 @@
             FS.mkdir("/user");
           }
           FS.mount(IDBFS, { autoPersist: true }, "/user");
+          var syncfsDone = false;
+          function finishSyncFs() {
+            if (syncfsDone) return;
+            syncfsDone = true;
+            removeRunDependency("syncfs");
+          }
+          setTimeout(finishSyncFs, 2500);
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
             try {
@@ -371,7 +382,7 @@
                 }
               }
             } catch (e) {}
-            removeRunDependency("syncfs");
+            finishSyncFs();
           });
           setInterval(syncUserFsSafe, 15000);
           document.addEventListener("visibilitychange", function() {
@@ -490,6 +501,55 @@
         stack: reason && reason.stack ? String(reason.stack).slice(0, 500) : ""
       }, true);
     });
+    window.__otBootClient = function(scriptSrc) {
+      var migKey = "ot_redemption_idb_migrated_v1";
+      function injectScript() {
+        if (window.__otScriptLoaded) return;
+        window.__otScriptLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = scriptSrc;
+        document.body.appendChild(s);
+      }
+      var alreadyMigrated = false;
+      try {
+        alreadyMigrated = window.localStorage && window.localStorage.getItem(migKey) === "1";
+      } catch (e) {}
+      if (alreadyMigrated || typeof window.indexedDB === "undefined") {
+        injectScript();
+        return;
+      }
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) statusEl.textContent = "Limpando cache antigo do navegador...";
+      var dbs = ["EM_PRELOAD_CACHE", "/user", "FILE_PACKAGER_CACHE"];
+      var pending = dbs.length;
+      var done = false;
+      function finishCleanup() {
+        if (done) return;
+        done = true;
+        try {
+          if (window.localStorage) window.localStorage.setItem(migKey, "1");
+        } catch (e) {}
+        injectScript();
+      }
+      setTimeout(finishCleanup, 1500);
+      dbs.forEach(function(dbName) {
+        try {
+          var req = window.indexedDB.deleteDatabase(dbName);
+          var onStep = function() {
+            pending--;
+            if (pending <= 0) finishCleanup();
+          };
+          req.onsuccess = onStep;
+          req.onerror = onStep;
+          req.onblocked = onStep;
+        } catch (e) {
+          pending--;
+          if (pending <= 0) finishCleanup();
+        }
+      });
+    };
+
     if (!window.crossOriginIsolated) {
       document.getElementById("title-text").textContent =
         "Aviso: navegador sem SharedArrayBuffer (use HTTPS ou localhost/127.0.0.1).";

@@ -321,6 +321,8 @@ std::string Crypt::crc32(const std::string& decoded_string, const bool upperCase
     uint32_t crc = ::crc32(0, nullptr, 0);
     crc = ::crc32(crc, (const Bytef*)decoded_string.c_str(), decoded_string.size());
     std::string result = stdext::dec_to_hex(crc);
+    if (result.size() < 8)
+        result.insert(0, 8 - result.size(), '0');
     if (upperCase)
         std::ranges::transform(result, result.begin(), toupper);
     else

@@ -212,7 +212,7 @@ local function addOffer(offer, offerType)
         end
 
         local row = nil
-        if offer.var == MarketRequest.MyOffers then
+        if offer.var == MarketRequest.MyOffers or offer.var == MarketRequest.OldMyOffers then
             row = buyMyOfferTable:addRow({{
                 text = itemName
             }, {
@@ -225,7 +225,7 @@ local function addOffer(offer, offerType)
                 text = string.gsub(os.date('%c', timestamp), ' ', '  '),
                 sortvalue = timestamp
             }})
-        elseif offer.var == MarketRequest.MyHistory then
+        elseif offer.var == MarketRequest.MyHistory or offer.var == MarketRequest.OldMyHistory then
             row = buyMyHistoryTable:addRow({{
                 text = itemName
             }, {
@@ -263,7 +263,7 @@ local function addOffer(offer, offerType)
         end
 
         local row = nil
-        if offer.var == MarketRequest.MyOffers then
+        if offer.var == MarketRequest.MyOffers or offer.var == MarketRequest.OldMyOffers then
             row = sellMyOfferTable:addRow({{
                 text = itemName
             }, {
@@ -276,7 +276,7 @@ local function addOffer(offer, offerType)
                 text = string.gsub(os.date('%c', timestamp), ' ', '  '),
                 sortvalue = timestamp
             }})
-        elseif offer.var == MarketRequest.MyHistory then
+        elseif offer.var == MarketRequest.MyHistory or offer.var == MarketRequest.OldMyHistory then
             row = sellMyHistoryTable:addRow({{
                 text = itemName
             }, {
@@ -934,7 +934,8 @@ local function initInterface()
 
     currentOffersPanel = g_ui.loadUI('ui/myoffers/currentoffers')
     g_mouse.bindPress(offersTabBar:addTab(tr('Current Offers'), currentOffersPanel), function()
-        lastKnownTab, lastOfferTab = 'current offers'
+        lastKnownTab = 'current offers'
+        lastOfferTab = 'current offers'
         if os.time() > refreshTimeout + 1 then
             refreshTimeout = os.time()
             Market.refreshMyOffers()
@@ -952,10 +953,11 @@ local function initInterface()
 
     offerHistoryPanel = g_ui.loadUI('ui/myoffers/offerhistory')
     g_mouse.bindPress(offersTabBar:addTab(tr('Offer History'), offerHistoryPanel), function()
-        lastKnownTab, lastOfferTab = 'offer history'
+        lastKnownTab = 'offer history'
+        lastOfferTab = 'offer history'
         if os.time() > refreshTimeout + 1 then
             refreshTimeout = os.time()
-            Market.refreshMyOffers()
+            Market.refreshOfferHistory()
         else
             if updateEvent then
                 removeEvent(updateEvent)

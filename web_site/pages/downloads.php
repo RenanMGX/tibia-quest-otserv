@@ -5,6 +5,7 @@ $clientAppVersion = $config['site']['clientAppVersion'] ?? ($config['server']['c
 $manifestCtx = stream_context_create(['http' => ['timeout' => 1, 'ignore_errors' => true]]);
 $manifestRaw = @file_get_contents('http://otserver-client/updater/manifest.json', false, $manifestCtx);
 $exeName = 'otclient.exe';
+$hasBundledExe = false;
 if ($manifestRaw !== false && $manifestRaw !== '') {
 	$manifestData = json_decode($manifestRaw, true);
 	if (is_array($manifestData)) {
@@ -13,6 +14,9 @@ if ($manifestRaw !== false && $manifestRaw !== '') {
 		}
 		if (!empty($manifestData['exeName'])) {
 			$exeName = htmlspecialchars((string)$manifestData['exeName']);
+		}
+		if (!empty($manifestData['binaries']['win64']['file'])) {
+			$hasBundledExe = true;
 		}
 	}
 }
@@ -23,6 +27,14 @@ $webClientBtnAttrs = $isWebClientOnline ? 'href="/play/" target="_blank" rel="no
 $webClientBtnClass = $isWebClientOnline ? '' : ' is-disabled';
 $webClientBtnLabel = $isWebClientOnline ? 'Jogar no Navegador' : 'Servidor Offline';
 $webClientBtnTitle = $isWebClientOnline ? 'Jogar direto pelo navegador sem download' : 'Servidor offline no momento';
+$zipLinkSuffix = $hasBundledExe
+	? ' (auto-atualizavel)'
+	: ' (pacote de assets/modulos — sem ' . $exeName . ' nesta build Docker)';
+$exeNoticeHtml = $hasBundledExe
+	? 'O client unificado (OTClient Redemption) ja vem configurado automaticamente para este servidor e possui <b>atualizacao automatica</b> ao abrir. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.<br/>
+						<span style="font-size:12px;">Caso esteja usando uma versao antiga (OTClientV8) ou a atualizacao automatica falhe, baixe esta versao mais recente para conseguir logar.</span>'
+	: 'O client unificado (OTClient Redemption) esta pronto para jogar imediatamente pelo botao <b>Jogar no Navegador</b> acima.<br/>
+						<span style="font-size:12px;color:#8B0000;"><b>Aviso Desktop Windows:</b> este container Docker nao empacotou <b>' . $exeName . '</b> dentro de <code>client.zip</code> (build Win64 compilada via GitHub Actions: <i>Build OTClient Redemption Desktop</i>). Extraia o zip apenas como pasta de dados junto ao <b>' . $exeName . '</b>.</span>';
 $main_content .= '
 <div class="TableContainer">
 	<div class="Table1">
@@ -45,7 +57,7 @@ $main_content .= '
 							<span class="tibia-play-btn-label">' . $webClientBtnLabel . '</span>
 						</a>
 						<div style="margin-top:8px;">
-							<a href="/download/client.zip?v=' . rawurlencode($clientAppVersion) . '">Baixar Tibia Client ' . $clientVersion . ' - Cliente v' . $clientAppVersionEsc . ' (auto-atualizavel)</a>
+							<a href="/download/client.zip?v=' . rawurlencode($clientAppVersion) . '">Baixar Tibia Client ' . $clientVersion . ' - Cliente v' . $clientAppVersionEsc . $zipLinkSuffix . '</a>
 						</div>
 						<div style="margin-top:4px;font-size:12px;color:#5A2800;">
 							<b>Versao do Jogo:</b> ' . $clientVersion . ' &nbsp;|&nbsp; <b>Versao do Cliente:</b> v' . $clientAppVersionEsc . '
@@ -54,8 +66,7 @@ $main_content .= '
 				</tr>
 				<tr>
 					<td style="padding:15px;text-align:center;">
-						O client unificado (OTClient Redemption) ja vem configurado automaticamente para este servidor e possui <b>atualizacao automatica</b> ao abrir. Baixe o arquivo, extraia e execute o <b>' . $exeName . '</b>.<br/>
-						<span style="font-size:12px;">Caso esteja usando uma versao antiga ou a atualizacao automatica falhe, baixe esta versao mais recente para conseguir logar.</span>
+						' . $exeNoticeHtml . '
 					</td>
 				</tr>
 				<tr>

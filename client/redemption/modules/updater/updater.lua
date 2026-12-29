@@ -2,6 +2,23 @@ Updater = {}
 
 Updater.maxRetries = 5
 
+local function normalizeCrc(crc)
+  if type(crc) ~= "string" then
+    crc = tostring(crc or "")
+  end
+  crc = crc:lower():gsub("%s+", "")
+  if crc ~= "" and #crc < 8 and crc:match("^[0-9a-f]+$") then
+    crc = string.rep("0", 8 - #crc) .. crc
+  end
+  return crc
+end
+
+local function joinUrl(baseUrl, filePath)
+  local b = tostring(baseUrl or ""):gsub("/+$", "")
+  local f = tostring(filePath or ""):gsub("^/+", "")
+  return b .. "/" .. f
+end
+
 local updaterWindow
 local loadModulesFunction
 local scheduledEvent
@@ -29,7 +46,7 @@ local function downloadFiles(url, files, index, retries, doneCallback)
     return doneCallback()
   end
   local file = entry[1]
-  local file_checksum = entry[2]
+  local file_checksum = normalizeCrc(entry[2])
 
   if retries > 0 then
     updaterWindow.downloadStatus:setText(tr("Downloading (%i retry):\n%s", retries, file))
@@ -39,10 +56,11 @@ local function downloadFiles(url, files, index, retries, doneCallback)
   updaterWindow.downloadProgress:setPercent(0)
   updaterWindow.mainProgress:setPercent(math.floor(100 * index / #files))
 
-  httpOperationId = HTTP.download(url .. file, file,
+  httpOperationId = HTTP.download(joinUrl(url, file), file,
     function(file, checksum, err)
-      if not err and checksum ~= file_checksum then
-        err = "Invalid checksum of: " .. file .. ".\nShould be " .. file_checksum .. ", is: " .. checksum
+      local gotChecksum = normalizeCrc(checksum)
+      if not err and gotChecksum ~= file_checksum then
+        err = "Invalid checksum of: " .. file .. ".\nShould be " .. file_checksum .. ", is: " .. gotChecksum
       end
       if err then
         if retries >= Updater.maxRetries then
@@ -83,7 +101,11 @@ local function updateFiles(data, keepCurrentFiles)
 
   local newFiles = false
   local finalFiles = {}
-  local localFiles = g_resources.filesChecksums()
+  local localFilesRaw = g_resources.filesChecksums()
+  local localFiles = {}
+  for k, v in pairs(localFilesRaw) do
+    localFiles[k] = normalizeCrc(v)
+  end
 
   local toUpdate = {}
   local toUpdateFiles = {}
@@ -95,7 +117,8 @@ local function updateFiles(data, keepCurrentFiles)
   end
 
   -- update files
-  for file, checksum in pairs(data.files) do
+  for file, rawChecksum in pairs(data.files) do
+    local checksum = normalizeCrc(rawChecksum)
     table.insert(finalFiles, file)
     if not localFiles[file] or localFiles[file] ~= checksum then
       table.insert(toUpdate, { file, checksum })
@@ -106,11 +129,12 @@ local function updateFiles(data, keepCurrentFiles)
 
   -- update binary
   local binary = nil
-  if type(data.binary) == "table" and data.binary.file:len() > 1 then
-    local selfChecksum = g_resources.selfChecksum()
-    if selfChecksum:len() > 0 and selfChecksum ~= data.binary.checksum then
+  if type(data.binary) == "table" and type(data.binary.file) == "string" and data.binary.file:len() > 1 then
+    local selfChecksum = normalizeCrc(g_resources.selfChecksum())
+    local remoteBinChecksum = normalizeCrc(data.binary.checksum)
+    if selfChecksum:len() > 0 and remoteBinChecksum:len() > 0 and selfChecksum ~= remoteBinChecksum then
       binary = data.binary.file
-      table.insert(toUpdate, { binary, data.binary.checksum })
+      table.insert(toUpdate, { binary, remoteBinChecksum })
     end
   end
 
@@ -123,7 +147,7 @@ local function updateFiles(data, keepCurrentFiles)
   -- update of some files require full client restart
   local forceRestart = false
   local reloadModules = false
-  local forceRestartPattern = { "init.lua", "corelib", "updater", "otmod" }
+  local forceRestartPattern = { "init.lua", "corelib", "gamelib", "updater", "otmod" }
   for _, file in ipairs(toUpdate) do
     for __, pattern in ipairs(forceRestartPattern) do
       if string.find(file[1], pattern) then
@@ -217,12 +241,13 @@ function Updater.check(args)
     if updateData and (value > 60 or (not g_platform.isMobile() or not ALLOW_CUSTOM_SERVERS or not loadModulesFunction)) then -- gives 3s to set custom updater for mobile version
       return updateFiles(updateData)
     end
-    scheduledEvent = scheduleEvent(function() progressUpdater(value + 1) end, 50)
+    scheduledEvent = scheduleEvent(function() progressUpdater(value + 1) end, 150)
     updaterWindow.mainProgress:setPercent(value)
   end
   progressUpdater(0)
 
   httpOperationId = HTTP.postJSON(Services.updater, {
+    engine = "redemption",
     version = APP_VERSION,
     build = g_app.getVersion(),
     os = g_app.getOs(),

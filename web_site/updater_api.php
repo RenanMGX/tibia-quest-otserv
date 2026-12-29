@@ -54,6 +54,25 @@ $host = !empty($_SERVER['HTTP_X_FORWARDED_HOST'])
 $baseUrl = $scheme . '://' . $host;
 
 $platform = strtoupper((string)($requestData['platform'] ?? ''));
+$clientVersionCode = (int)($requestData['version'] ?? 0);
+$engine = strtolower(trim((string)($requestData['engine'] ?? '')));
+
+$isLegacyV8 = ($engine !== 'redemption') && (
+    ($clientVersionCode > 0 && $clientVersionCode < 10410)
+    || $platform === 'WIN32-D3D9'
+);
+if ($isLegacyV8) {
+    $appVer = (string)($manifest['appVersion'] ?? '1.4.14');
+    $downloadsUrl = $baseUrl . '/?subtopic=downloads';
+    echo json_encode([
+        'error' => 'Esta versao utiliza o cliente legado (OTClientV8) e nao pode migrar automaticamente. Baixe o novo cliente unificado (v' . $appVer . ') em: ' . $downloadsUrl,
+        'downloadUrl' => $downloadsUrl,
+        'appVersion' => $appVer,
+        'appVersionCode' => (int)($manifest['appVersionCode'] ?? 10414),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $binaries = is_array($manifest['binaries'] ?? null) ? $manifest['binaries'] : [];
 $selectedBinary = null;
 
