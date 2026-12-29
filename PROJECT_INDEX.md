@@ -99,7 +99,7 @@
   - Protocolo/Features/Shaders/Hotkeys: `modules/game_features/features.lua` (`GameExtendedOpcode`), `modules/game_shaders/shaders.lua` + `data/shaders/{map,outfit}_*.frag` (presets GLSL + fallback), `modules/gamelib/{protocolgame,protocollogin,const,spells}.lua`, `modules/game_hotkeys/{hotkeys_manager,hotkeys_extra}.lua`.
   - `client/otclientv8/{data,layouts,mods,modules/*}/` -> Assets/UI/módulos padrão OTClientV8 agrupados.
 - **WebClient WASM (`client/otclient-web/`):**
-  - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten.
+  - `client/otclient-web/{index.html,config.js,otclient.js,otclient.wasm,otclient.data}` -> Shell HTML + telemetria JS + runtime Emscripten. `otclient.wasm` leva a correção da corrida de texturas de `scripts/patch_webclient_wasm.py` (ao trocar o binário, revisar o script e subir o `?v=` em `locateFile`).
   - `docker/Dockerfile.client` injeta no build os módulos custom (`game_autoloot`, `game_huntanalyser`, `game_superpromotion`, `game_hiddenpowers`, `game_rewardconfirm`, `game_leverconfirm`, `game_tasksystem`, `game_mastery`, `game_progression`, `game_servermodals`, `game_layout_saver`, `game_worldmap`), `mods/{game_itemselector,game_bot overlays}`, `Tibia.{dat,spr}`, `minimap.otmm`, gera `config.js` e pré-comprime `.gz`.
   - Proxy WS->TCP & HTTP: `docker/client/{ws_proxy.py,nginx.conf,entrypoint.sh}`.
 

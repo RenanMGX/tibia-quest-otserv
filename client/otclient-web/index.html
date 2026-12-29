@@ -2462,6 +2462,8 @@
     var Module = {
       locateFile: function(path) {
         var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
+        // O navegador guarda o .wasm por 7 dias: subir o numero sempre que o binario mudar.
+        if (path === "otclient.wasm") path += "?v=5";
         return window.location.origin + base + "/" + path;
       },
       websocket: {
