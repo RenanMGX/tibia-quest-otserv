@@ -799,6 +799,20 @@ function onAppearanceChange(widget, selectedWidget)
     end
 end
 
+local function applyUniformOutfitScale(creatureWidget, lookType)
+    if not creatureWidget then return end
+    creatureWidget:setPadding(0)
+    creatureWidget:setCreatureSize(100)
+    local isSingleTile = false
+    if lookType and lookType > 0 then
+        local thingType = g_things.getThingType(lookType, ThingCategoryCreature)
+        if thingType and thingType:getWidth() <= 1 and thingType:getHeight() <= 1 then
+            isSingleTile = true
+        end
+    end
+    creatureWidget:setCenter(isSingleTile)
+end
+
 function showPresets()
     window.listSearch:hide()
     window.selectionList:hide()
@@ -826,9 +840,7 @@ function showPresets()
 
             else
                 presetWidget.creature:setSize("64 64")
-                presetWidget.creature:setCreatureSize(0)
-                presetWidget.creature:setCenter(false)
-
+                applyUniformOutfitScale(presetWidget.creature, preset.outfit and preset.outfit.type or 0)
             end
 
             if preset.shaders ~= "None" then
@@ -884,12 +896,7 @@ function showOutfits()
         outfit.healthBar = 0
         outfit.effects = 0
         button.outfit:setOutfit(outfit)
-        
-        local thingType = g_things.getThingType(outfit.type, ThingCategoryCreature)
-        button.outfit:setPadding(-8)
-        if thingType:getRealSize() > 0 then
-            button.outfit:setCreatureSize(thingType:getRealSize() + 32)
-        end
+        applyUniformOutfitScale(button.outfit, outfit.type)
 
         local state = outfitData[4]
         if state then
@@ -1674,6 +1681,7 @@ end
 
 function onFilterOnlyMine(self, checked)
     addEvent(function()
+        if not window then return end
         local children = window.selectionList:getChildren()
         for _, child in ipairs(children) do
             if checked and (not child.state or child.state ~= 0) then
@@ -1689,6 +1697,7 @@ end
 
 function onFilterSearch()
     addEvent(function()
+        if not window then return end
         local searchText = window.listSearch.search:getText():lower():trim()
         local children = window.selectionList:getChildren()
         if searchText:len() >= 1 then

@@ -1035,23 +1035,39 @@ local function registerPromoListener()
   return false
 end
 
+local _spHandshakeEvent = nil
+local _spGameCallbacks = nil
+
+local function cancelHandshakeEvent()
+  if _spHandshakeEvent then
+    removeEvent(_spHandshakeEvent)
+    _spHandshakeEvent = nil
+  end
+end
+
 function init()
   ensureWindowCreated()
   registerPromoListener()
   if g_game and not _spGameEventsConnected then
     _spGameEventsConnected = true
-    connect(g_game, {
+    _spGameCallbacks = {
       onGameStart = function()
         ensureWindowCreated()
         registerPromoListener()
         _spHandshakeDone = false
-        scheduleEvent(sendHandshake, 1000)
+        cancelHandshakeEvent()
+        _spHandshakeEvent = scheduleEvent(function()
+          _spHandshakeEvent = nil
+          sendHandshake()
+        end, 1000)
       end,
       onGameEnd = function()
         _spHandshakeDone = true
+        cancelHandshakeEvent()
         hide()
       end
-    })
+    }
+    connect(g_game, _spGameCallbacks)
   end
   if g_game and g_game.isOnline() then
     sendHandshake()
@@ -1059,6 +1075,12 @@ function init()
 end
 
 function terminate()
+  cancelHandshakeEvent()
+  if g_game and _spGameEventsConnected and _spGameCallbacks then
+    disconnect(g_game, _spGameCallbacks)
+    _spGameCallbacks = nil
+    _spGameEventsConnected = false
+  end
   hide()
   if spWindow then
     spWindow:destroy()

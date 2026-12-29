@@ -231,6 +231,19 @@ local function computeSpatialSensor(pPos, monsters)
   }
 end
 
+local function tileHasCreature(tile)
+  if not tile then return true end
+  if tile.hasCreatures then
+    return tile:hasCreatures()
+  elseif tile.hasCreature then
+    return tile:hasCreature()
+  elseif tile.getCreatures then
+    local creatures = tile:getCreatures()
+    return creatures and #creatures > 0 or false
+  end
+  return false
+end
+
 local function stepKite(pPos, targetPos, monsters, td)
   if now - lastStepAt < 240 or player:isWalking() then return end
 
@@ -251,7 +264,7 @@ local function stepKite(pPos, targetPos, monsters, td)
   for _, step in ipairs(STEP_DIRS) do
     local nx, ny = pPos.x + step.dx, pPos.y + step.dy
     local tile = g_map.getTile({ x = nx, y = ny, z = pPos.z })
-    if tile and tile:isWalkable() and not tile:hasCreature() then
+    if tile and tile:isWalkable(false) and not tileHasCreature(tile) then
       local nm = 99
       for _, m in ipairs(monsters) do
         local d = math.max(math.abs(nx - m.x), math.abs(ny - m.y))

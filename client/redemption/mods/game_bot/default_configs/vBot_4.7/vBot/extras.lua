@@ -114,6 +114,9 @@ local isWsadWalkingEnabled = function()
   if modules.game_console and modules.game_console.isEnabledWASD then
     return modules.game_console.isEnabledWASD()
   end
+  if modules.game_console and modules.game_console.isChatEnabled then
+    return not modules.game_console.isChatEnabled()
+  end
   if modules.game_walking and modules.game_walking.wsadWalking ~= nil then
     return modules.game_walking.wsadWalking
   end

@@ -34,7 +34,8 @@ context.BotServer.init = function(name, channel)
   if context.BotServer._websocket then
     return context.error("BotServer is already initialized")
   end
-  context.BotServer._websocket = HTTP.WebSocketJSON(context.BotServer.url, {
+  local wsJson = HTTP.webSocketJSON or HTTP.WebSocketJSON
+  context.BotServer._websocket = wsJson(context.BotServer.url, {
     onError = function(message, websocketId)
       if message and message:find("resolve error") then
         context.BotServer.stopReconnect = true

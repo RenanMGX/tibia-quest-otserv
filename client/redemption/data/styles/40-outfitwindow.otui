@@ -51,6 +51,7 @@ PresetButton < Panel
     id: creature
     anchors.centerIn: parent
     size: 64 64
+    creature-size: 100
     margin-bottom: 10
     phantom: true
   
@@ -109,6 +110,7 @@ SelectionButton < Panel
     id: outfit
     anchors.centerIn: parent
     size: 64 64
+    creature-size: 100
     margin-bottom: 10
     phantom: true
   

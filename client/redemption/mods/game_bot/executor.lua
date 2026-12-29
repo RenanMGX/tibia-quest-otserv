@@ -121,7 +121,7 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
   context.getDistanceBetween = function(p1, p2)
     return math.max(math.abs(p1.x - p2.x), math.abs(p1.y - p2.y))
   end
-  context.isMobile = g_app.isMobile
+  context.isMobile = g_app.isMobile or g_platform.isMobile
   context.getVersion = g_app.getVersion
 
   -- classes
@@ -148,6 +148,12 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
   context.Player = Player
   context.Monster = Monster
   context.StaticText = StaticText
+  if Tile and not Tile.hasCreature and Tile.hasCreatures then
+    Tile.hasCreature = Tile.hasCreatures
+  end
+  if HTTP and not HTTP.WebSocketJSON and HTTP.webSocketJSON then
+    HTTP.WebSocketJSON = HTTP.webSocketJSON
+  end
   context.HTTP = HTTP
   context.OutputMessage = OutputMessage
   context.modules = modules

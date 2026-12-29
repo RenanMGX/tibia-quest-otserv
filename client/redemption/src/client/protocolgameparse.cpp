@@ -1096,7 +1096,12 @@ void ProtocolGame::parseStoreOffers(const InputMessagePtr& msg)
 				offer.state = highlightState;
 			}
 
-            offer.disabled = msg->getU8() == 1;
+            const uint8_t disabledOrType = msg->getU8();
+            const auto clientOs = g_game.getOs();
+            const bool isOtclientOs = (clientOs == Otc::CLIENTOS_OTCLIENT_LINUX ||
+                                       clientOs == Otc::CLIENTOS_OTCLIENT_WINDOWS ||
+                                       clientOs == Otc::CLIENTOS_OTCLIENT_MAC);
+            offer.disabled = isOtclientOs ? (disabledOrType == 0) : (disabledOrType == 1);
             if (g_game.getFeature(Otc::GameIngameStoreHighlights) && offer.disabled) {
                 offer.reasonIdDisable = msg->getString(); // disabledReason
             }
@@ -2072,15 +2077,15 @@ void ProtocolGame::parseEditText(const InputMessagePtr& msg)
 
     const uint16_t maxLength = msg->getU16();
 
-    const auto& text = msg->getString();
-    const auto& writer = msg->getString();
+    const auto& text = msg->getUnreadSize() >= 2 ? msg->getString() : std::string{};
+    const auto& writer = msg->getUnreadSize() >= 2 ? msg->getString() : std::string{};
 
-    if (g_game.getClientVersion() >= 1281) {
+    if (g_game.getClientVersion() >= 1281 && msg->getUnreadSize() >= 1) {
         msg->getU8(); // suffix
     }
 
     std::string date;
-    if (g_game.getFeature(Otc::GameWritableDate)) {
+    if (g_game.getFeature(Otc::GameWritableDate) && msg->getUnreadSize() >= 2) {
         date = msg->getString();
     }
 

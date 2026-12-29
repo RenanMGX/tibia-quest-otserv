@@ -579,7 +579,8 @@ Panel
       return
     end
 
-    local lastManualWalk = (modules.game_walking and modules.game_walking.lastManualWalk)
+    local lastManualWalk = (modules.game_walk and modules.game_walk.lastManualWalk)
+      or (modules.game_walking and modules.game_walking.lastManualWalk)
       or (modules.game_interface and modules.game_interface.lastManualWalk)
       or 0
     if lastManualWalk + 500 > context.now then
