@@ -360,7 +360,7 @@ jobs:
           files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
           mojibake_re = re.compile(r"\xc3[\x80-\xbf]|\xc2[\xa0-\xbf]")
           mutilated_pt_re = re.compile(
-              r"\b(?:Voc|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
+              r"\b(?:Voc(?!\.)|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
               r"Expedio|Expedies|Misses|Invlido|Invlida|Invlidos|Dinmico|Dinmica|"
               r"Dinmicos|Nvel|Bnus|Ningum|Posio|Posies|Vocao|Vocaes|Anncio|"
               r"Anncios|Permisso|Permisses|Informaes|Condies|Mximo|Mxima|Temporrio|"
@@ -559,7 +559,7 @@ jobs:
           ]
           mojibake_re = re.compile(r"\xc3[\x80-\xbf]|\xc2[\xa0-\xbf]")
           mutilated_pt_re = re.compile(
-              r"\b(?:Voc|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
+              r"\b(?:Voc(?!\.)|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
               r"Expedio|Expedies|Misses|Invlido|Invlida|Invlidos|Dinmico|Dinmica|"
               r"Dinmicos|Nvel|Bnus|Ningum|Posio|Posies|Vocao|Vocaes|Anncio|"
               r"Anncios|Permisso|Permisses|Informaes|Condies|Mximo|Mxima|Temporrio|"

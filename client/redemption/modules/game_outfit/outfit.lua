@@ -149,16 +149,55 @@ end
 
 local AppearanceData = {"preset", "outfit", "mount", "familiar", "wings", "aura", "effects", "shader", "healthBar", "title"}
 
+local function utf8ToLatin1(val)
+    if type(val) == 'table' then
+        local out = {}
+        for k, v in pairs(val) do
+            out[utf8ToLatin1(k)] = utf8ToLatin1(v)
+        end
+        return out
+    elseif type(val) ~= 'string' or #val == 0 then
+        return val
+    end
+    local out = {}
+    local i = 1
+    local n = #val
+    while i <= n do
+        local b1 = val:byte(i)
+        if (b1 == 0xC2 or b1 == 0xC3) and i < n then
+            local b2 = val:byte(i + 1)
+            if b2 >= 0x80 and b2 <= 0xBF then
+                local cp = (b1 - 0xC0) * 64 + (b2 - 0x80)
+                if cp <= 255 then
+                    out[#out + 1] = string.char(cp)
+                    i = i + 2
+                else
+                    out[#out + 1] = string.char(b1)
+                    i = i + 1
+                end
+            else
+                out[#out + 1] = string.char(b1)
+                i = i + 1
+            end
+        else
+            out[#out + 1] = string.char(b1)
+            i = i + 1
+        end
+    end
+    return table.concat(out)
+end
+
 function init()
     if opcodeSystem.enable then
         ProtocolGame.registerExtendedOpcode(opcodeSystem.id, function(protocol, opcode, buffer)
             local status, json_data = pcall(json.decode, buffer)
 
-            if not status then
-                g_logger.error("[Crafting] JSON error: " .. buffer)
+            if not status or type(json_data) ~= 'table' then
+                g_logger.error("[Crafting] JSON error: " .. tostring(buffer))
                 return false
             end
 
+            json_data = utf8ToLatin1(json_data)
             ServerData.auras = json_data.action
             ServerData.wings = json_data.wings
             ServerData.shaders = json_data.shader
