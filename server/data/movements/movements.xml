@@ -5513,7 +5513,7 @@
 		<vocation name="Tempest Sorcerer" showInDescription="0" />
 	</movevent>
 	<movevent event="DeEquip" itemid="40202" slot="feet" function="onDeEquipItem" />
-	<movevent event="Equip" itemid="40203" slot="feet" level="8" function="onEquipItem"><!-- Boots of Enlightenment -->
+	<movevent event="Equip" itemid="40203" slot="feet" level="6" function="onEquipItem"><!-- Boots of Enlightenment -->
 		<vocation name="Monk" />
 		<vocation name="Exalted Monk" showInDescription="0" />
 		<vocation name="Storm Monk" showInDescription="0" />

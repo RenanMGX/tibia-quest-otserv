@@ -1548,4 +1548,10 @@
 	<monster name="Overcharged Demon" file="expansions/overcharged_demon.xml" />
 	<monster name="Smelly Cheese" file="expansions/smelly_cheese.xml" />
 	<monster name="Court Warlock" file="expansions/court_warlock.xml" />
+	<monster name="The Lord of the Lice" file="specialcreatures/bosses/the_lord_of_the_lice.xml" />
+	<monster name="The Weakened Count" file="specialcreatures/bosses/the weakened count.xml" />
+	<monster name="Zumbi" file="customs/Zumbi.xml" />
+	<monster name="Kitty" file="mammals/felines/kitty.xml" />
+	<monster name="Chayenne" file="specialcreatures/bosses/chayenne.xml" />
+	<monster name="Zushuka" file="specialcreatures/bosses/zushuka.xml" />
 </monsters>

@@ -18,6 +18,10 @@ function onEquipWeaponImbuement(player, item)
 					conditionSkill:setParameter(CONDITION_PARAM_SKILL_AXE, skillValue)
 					player:addCondition(conditionSkill)
                 --c:setParameter(CONDITION_PARAM_BUFF_SPELL, true) -> Icone verde de buff.
+				elseif (typeEnchant == "skillFist") then
+					conditionSkill:setParameter(CONDITION_PARAM_TICKS, -1)
+					conditionSkill:setParameter(CONDITION_PARAM_SKILL_FIST, skillValue)
+					player:addCondition(conditionSkill)
 				elseif (typeEnchant == "skillClub") then
 					conditionSkill:setParameter(CONDITION_PARAM_TICKS, -1)
 					conditionSkill:setParameter(CONDITION_PARAM_SKILL_CLUB, skillValue)

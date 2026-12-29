@@ -81,11 +81,20 @@ function onGameQuestLog(quests)
         questLogWindow = nil
     end
 
+    local firstChild = questList:getFirstChild()
+    if firstChild then
+        questList:focusChild(firstChild)
+    end
     if prevScroll > 0 and questList.verticalScrollBar then
-        if questList.updateScrollBars then pcall(function() questList:updateScrollBars() end) end
-        questList.verticalScrollBar:setValue(math.min(prevScroll, tonumber(questList.verticalScrollBar:getMaximum()) or 0))
-    else
-        questList:focusChild(questList:getFirstChild())
+        local scrollTarget = prevScroll
+        local targetList = questList
+        scheduleEvent(function()
+            if not targetList or targetList:isDestroyed() or not targetList.verticalScrollBar then
+                return
+            end
+            if targetList.updateScrollBars then pcall(function() targetList:updateScrollBars() end) end
+            targetList.verticalScrollBar:setValue(math.min(scrollTarget, tonumber(targetList.verticalScrollBar:getMaximum()) or 0))
+        end, 1)
     end
 end
 
@@ -134,10 +143,19 @@ function onGameQuestLine(questId, questMissions)
         questLineWindow = nil
     end
 
+    local firstMission = missionList:getFirstChild()
+    if firstMission then
+        missionList:focusChild(firstMission)
+    end
     if prevScroll > 0 and missionList.verticalScrollBar then
-        if missionList.updateScrollBars then pcall(function() missionList:updateScrollBars() end) end
-        missionList.verticalScrollBar:setValue(math.min(prevScroll, tonumber(missionList.verticalScrollBar:getMaximum()) or 0))
-    else
-        missionList:focusChild(missionList:getFirstChild())
+        local scrollTarget = prevScroll
+        local targetList = missionList
+        scheduleEvent(function()
+            if not targetList or targetList:isDestroyed() or not targetList.verticalScrollBar then
+                return
+            end
+            if targetList.updateScrollBars then pcall(function() targetList:updateScrollBars() end) end
+            targetList.verticalScrollBar:setValue(math.min(scrollTarget, tonumber(targetList.verticalScrollBar:getMaximum()) or 0))
+        end, 1)
     end
 end

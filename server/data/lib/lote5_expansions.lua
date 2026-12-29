@@ -19,15 +19,15 @@ Lote5.CRYPT_RUNES = {
 
 Lote5.MONK_SHRINES = {
 	[1] = { pos = Position(33565, 31432, 7), level = 6, itemId = 40203, exp = 2500 },
-	[2] = { pos = Position(33571, 31444, 7), level = 20, itemId = 40257, exp = 5000 },
-	[3] = { pos = Position(33577, 31438, 7), level = 30, itemId = 40335, exp = 7500 },
-	[4] = { pos = Position(33583, 31444, 7), level = 40, itemId = 40339, exp = 10000 },
-	[5] = { pos = Position(33595, 31444, 7), level = 50, itemId = 40239, exp = 12500 },
-	[6] = { pos = Position(33595, 31462, 7), level = 70, itemId = 40340, exp = 15000 },
-	[7] = { pos = Position(33583, 31462, 7), level = 100, itemId = 40346, exp = 17500 },
-	[8] = { pos = Position(33571, 31462, 7), level = 110, itemId = 40189, exp = 20000 },
-	[9] = { pos = Position(33587, 31438, 6), level = 150, itemId = 40327, exp = 22500 },
-	[10] = { pos = Position(33599, 31438, 6), level = 275, itemId = 40192, exp = 25000 }
+	[2] = { pos = Position(33571, 31444, 7), level = 20, itemId = 40335, exp = 5000 },
+	[3] = { pos = Position(33577, 31438, 7), level = 30, itemId = 40339, exp = 7500 },
+	[4] = { pos = Position(33583, 31444, 7), level = 40, itemId = 40239, exp = 10000 },
+	[5] = { pos = Position(33595, 31444, 7), level = 50, itemId = 40346, exp = 12500 },
+	[6] = { pos = Position(33595, 31462, 7), level = 70, itemId = 40257, exp = 15000 },
+	[7] = { pos = Position(33583, 31462, 7), level = 100, itemId = 40350, exp = 17500 },
+	[8] = { pos = Position(33571, 31462, 7), level = 110, itemId = 40192, exp = 20000 },
+	[9] = { pos = Position(33587, 31438, 6), level = 150, itemId = 40190, exp = 22500 },
+	[10] = { pos = Position(33599, 31438, 6), level = 275, itemId = 40327, exp = 25000 }
 }
 
 Lote5.DOOMFORGE_RECIPES = {
