@@ -1402,13 +1402,13 @@ $main_content .= '
 						<p>Alcance o <b>Nível 400+</b> com promoção tradicional ativa (<i>Master Sorcerer, Elder Druid, Royal Paladin, Elite Knight ou Exalted Monk</i>). Vá até a sacada protegida de Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">mission</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/9942.gif" width="32" height="32" alt="Cristal da Provação" title="Cristal da Provação"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/9942.gif') : './images/items/9942.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Cristal da Provação" title="Cristal da Provação"></div>
 						<span class="sp-step-num">Passo 2</span>
 						<h4>Prova dos Ecos (20 Abates)</h4>
 						<p>Abata <b>20 criaturas de alto escalão</b> (<i>Demons, Hellhounds, Juggernauts, Grim Reapers, Furies, Vexclaws, Grimeleeches, Hellflayers, Frazzlemaws, Guzzlemaws, Asuras, Dark Torturers, Drakens</i> e similares) e volte ao NPC falando <span class="sp-code-pill">mission</span> ou <span class="sp-code-pill">crystal</span>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/9980.gif" width="32" height="32" alt="Selo da Ascensão" title="Selo da Ascensão"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/9980.gif') : './images/items/9980.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Selo da Ascensão" title="Selo da Ascensão"></div>
 						<span class="sp-step-num">Passo 3</span>
 						<h4>Arena Solo &amp; Juramento Final</h4>
 						<p>Use o <b>Cristal da Provação</b> (fora de combate/PZ Lock) para entrar na <b>arena instanciada da sua classe</b> por até 5 minutos. Vença o guardião para receber o <b>Selo da Ascensão</b> e diga <span class="sp-code-pill">seal</span> ou <span class="sp-code-pill">choose</span> no NPC para abrir a janela de escolha irreversível!</p>
@@ -1541,7 +1541,7 @@ $main_content .= '
 		<div class="sp-card">
 			<div class="sp-card-header">Maestria da Ascensão &mdash; Extração de Poderes Ocultos Adormecidos</div>
 			<div class="sp-card-body">
-				<p style="margin-top:0;"><b>O Poder Oculto evolui em 3 Tiers progressivos:</b> <b>Tier 1</b> (<b>460 relíquias</b> &lt; Nv. 300) desperta automaticamente ao ascender; <b>Tier 2 — Despertar Primordial</b> (<b>135 relíquias</b> Lv. 300–400: <i>Falcon, Eldritch, Naga, Soul War, Primal &amp; Monk</i>) exige <b>Nível 550+</b> com <span class="sp-code-pill">{primordial}</span>; e <b>Tier 3 — Despertar Astral</b> (<b>62 relíquias</b> Lv. 401+: <i>Crypt, Sanguine &amp; Moonsilver</i>) exige Tier 2 concluído + <b>Nível 700+</b> com <span class="sp-code-pill">{astral}</span> em Archon Aurelius.</p>
+				<p style="margin-top:0;"><b>O Poder Oculto evolui em 3 Tiers progressivos (com 63 Relíquias Multi-Tier):</b> <b>Tier 1</b> (<b>460 relíquias</b> &lt; Nv. 300) desperta automaticamente ao ascender; <b>Tier 2 — Despertar Primordial</b> (<b>135 relíquias nativas</b> Lv. 300–400 + evoluções Multi-Tier) exige <b>Nível 550+</b> com <span class="sp-code-pill">{primordial}</span>; e <b>Tier 3 — Despertar Astral</b> (<b>62 relíquias nativas</b> Lv. 401+ + evoluções Multi-Tier) exige Tier 2 concluído + <b>Nível 700+</b> com <span class="sp-code-pill">{astral}</span> em Archon Aurelius. Nos itens <b>Multi-Tier</b>, o maior Tier desbloqueado <b>evolui e substitui</b> o anterior (sem acúmulo quebrado).</p>
 
 				<div class="sp-tips-grid">
 					<div class="sp-feature-box">
@@ -1559,12 +1559,12 @@ $main_content .= '
 				</div>
 
 				<div class="sp-mystery-grid">
-					<div class="sp-mystery-slot"><img src="./images/items/22400.gif" alt="Armas"><span class="sp-mystery-q">Armas ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/22424.gif" alt="Escudos e Tomos"><span class="sp-mystery-q">Escudos/Tomos ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/22418.gif" alt="Arcos e Munição"><span class="sp-mystery-q">Arcos/Munição ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/6132.gif" alt="Armaduras e Botas"><span class="sp-mystery-q">Armaduras/Botas ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/18408.gif" alt="Anéis e Amuletos"><span class="sp-mystery-q">Anéis/Amuletos ???</span></div>
-					<div class="sp-mystery-slot"><img src="./images/items/2365.gif" alt="Mochilas"><span class="sp-mystery-q">Mochilas ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/22400.gif') : './images/items/22400.gif', ENT_QUOTES, 'UTF-8') . '" alt="Armas"><span class="sp-mystery-q">Armas ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/22424.gif') : './images/items/22424.gif', ENT_QUOTES, 'UTF-8') . '" alt="Escudos e Tomos"><span class="sp-mystery-q">Escudos/Tomos ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/22418.gif') : './images/items/22418.gif', ENT_QUOTES, 'UTF-8') . '" alt="Arcos e Munição"><span class="sp-mystery-q">Arcos/Munição ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/6132.gif') : './images/items/6132.gif', ENT_QUOTES, 'UTF-8') . '" alt="Armaduras e Botas"><span class="sp-mystery-q">Armaduras/Botas ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/18408.gif') : './images/items/18408.gif', ENT_QUOTES, 'UTF-8') . '" alt="Anéis e Amuletos"><span class="sp-mystery-q">Anéis/Amuletos ???</span></div>
+					<div class="sp-mystery-slot"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/2365.gif') : './images/items/2365.gif', ENT_QUOTES, 'UTF-8') . '" alt="Mochilas"><span class="sp-mystery-q">Mochilas ???</span></div>
 				</div>
 
 				
@@ -1608,19 +1608,19 @@ $main_content .= '
 						<p>Já em sua Super Classe e com <b>Nível 550+</b>, suba até a sacada segura (PZ) de <b>Archon Aurelius</b> em Thais (<code>32342, 32269, 6</code>) e diga <span class="sp-code-pill">hi</span> &rarr; <span class="sp-code-pill">primordial</span> &rarr; <span class="sp-code-pill">yes</span>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/37037.gif" width="32" height="32" alt="Caçada Lv. 300+" title="Sintonização Primordial"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/37037.gif') : './images/items/37037.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Caçada Lv. 300+" title="Sintonização Primordial"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 2</span>
 						<h4>Sintonização (30 Abates 300+)</h4>
 						<p>Abata <b>30 criaturas</b> em zonas de caça Lv. 300+ (<i>Falcons, Cobras, Nagas/Marapur, Soul War, Gnomprona/Primal ou Rotten Blood</i>). Acompanhe o progresso <code>|0/30|</code> direto no seu <b>Quest Log</b>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/9941.gif" width="32" height="32" alt="Catalisador Primordial" title="Catalisador Primordial (Soulbound)"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/9941.gif') : './images/items/9941.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Catalisador Primordial" title="Catalisador Primordial (Soulbound)"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 3</span>
 						<h4>Catalisador &amp; Santuário Solo</h4>
 						<p>Volte ao NPC e diga <span class="sp-code-pill">primordial</span> ou <span class="sp-code-pill">catalyst</span> para receber o <b>Catalisador Primordial</b>. Use-o <b>sem PZ Lock</b> para entrar na arena solo contra o <b>Eco Primordial</b> da sua linhagem (até 7 minutos)!</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/21401.gif" width="32" height="32" alt="Núcleo Primordial Desperto" title="Núcleo Primordial Desperto (Soulbound)"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/21401.gif') : './images/items/21401.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Núcleo Primordial Desperto" title="Núcleo Primordial Desperto (Soulbound)"></div>
 						<span class="sp-step-num" style="background:#14532d; color:#bbf7d0;">Passo 4</span>
 						<h4>Núcleo &amp; Despertar Definitivo</h4>
 						<p>Vencendo o chefe, você conquista o <b>Núcleo Primordial Desperto</b>. Fale <span class="sp-code-pill">primordial</span> com Archon Aurelius (ou use o Núcleo perto dele) para ganhar a conquista <i>Primordial Awakener</i> e despertar os 135 itens Lv. 300–400 na hora!</p>
@@ -1695,12 +1695,12 @@ $main_content .= '
 						<div style="font-size:11.5px;">
 							Concluindo o ritual com o <b>Núcleo Primordial Desperto</b>, todos os <b>135 equipamentos Lv. 300–400</b> (<i>Tier 2</i>: Falcon, Eldritch, Naga, Soul War e Primal) são ativados em esmeralda na janela <b>Poderes Ocultos</b>:
 							<div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:6px;">
-								<span title="Falcon Plate (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/32419.gif" width="24" height="24" alt="Falcon"></span>
-								<span title="Eldritch Folio (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/37412.gif" width="24" height="24" alt="Eldritch"></span>
-								<span title="Naga Sword (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/38312.gif" width="24" height="24" alt="Naga"></span>
-								<span title="Soulshredder (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/37037.gif" width="24" height="24" alt="Soul War"></span>
-								<span title="Spiritthorn Armor (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/38601.gif" width="24" height="24" alt="Primal"></span>
-								<span title="Grand Sanguine Coil (Lv. 600)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="./images/items/39164.gif" width="24" height="24" alt="Sanguine"></span>
+								<span title="Falcon Plate (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/32419.gif') : './images/items/32419.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Falcon"></span>
+								<span title="Eldritch Folio (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/37412.gif') : './images/items/37412.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Eldritch"></span>
+								<span title="Naga Sword (Lv. 300)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/38312.gif') : './images/items/38312.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Naga"></span>
+								<span title="Soulshredder (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/37037.gif') : './images/items/37037.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Soul War"></span>
+								<span title="Spiritthorn Armor (Lv. 400)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/38601.gif') : './images/items/38601.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Primal"></span>
+								<span title="Grand Sanguine Coil (Lv. 600)" style="background:#2f2015; border:1px solid #9d7344; border-radius:4px; padding:3px;"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/39164.gif') : './images/items/39164.gif', ENT_QUOTES, 'UTF-8') . '" width="24" height="24" alt="Sanguine"></span>
 							</div>
 						</div>
 					</div>
@@ -1781,13 +1781,13 @@ $main_content .= '
 						<p>Exige <b>Tier 2 ativo + Nível 700+</b>. Abata <b>40 criaturas apex</b> em <i>Soul War, Gnomprona (Primal) ou Rotten Blood</i>.</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/10158.gif" width="32" height="32" alt="Catalisador Astral" title="Catalisador Astral (Soulbound)"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/10158.gif') : './images/items/10158.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Catalisador Astral" title="Catalisador Astral (Soulbound)"></div>
 						<span class="sp-step-num" style="background:#4c1d95; color:#f3e8ff;">Tier 3 - Etapa 2</span>
 						<h4>Catalisador Astral (Solo 8 min)</h4>
 						<p>Fale <span class="sp-code-pill">astral</span> para receber o <b>Catalisador Astral</b> (<code>id=10158</code>). Use-o sem PZ Lock para entrar no <b>Santuário Astral</b> solo contra o <b>Soberano Astral</b> (88k–108k HP; 60% HP invoca 2 <i>Astral Resonance</i>, 25% HP invoca <i>Astral Singularity</i>)!</p>
 					</div>
 					<div class="sp-step-box">
-						<div class="sp-step-sprite"><img src="./images/items/10155.gif" width="32" height="32" alt="Núcleo Astral Desperto" title="Núcleo Astral Desperto (Soulbound)"></div>
+						<div class="sp-step-sprite"><img src="' . htmlspecialchars(function_exists('ot_asset_url') ? ot_asset_url('./images/items/10155.gif') : './images/items/10155.gif', ENT_QUOTES, 'UTF-8') . '" width="32" height="32" alt="Núcleo Astral Desperto" title="Núcleo Astral Desperto (Soulbound)"></div>
 						<span class="sp-step-num" style="background:#4c1d95; color:#f3e8ff;">Tier 3 - Etapa 3</span>
 						<h4>Núcleo &amp; Soberano Astral</h4>
 						<p>Entregue o <b>Núcleo Astral Desperto</b> (<code>id=10155</code>) a Archon Aurelius falando <span class="sp-code-pill">astral</span> para obter a conquista <i>Astral Sovereign</i> e liberar todo o arsenal 401+!</p>
@@ -1800,12 +1800,12 @@ $main_content .= '
 						<p>Tanto no Santuário Primordial (<b>7 min</b>) quanto no Santuário Astral (<b>8 min</b>), morrer ou desconectar encerra a instância com segurança — basta solicitar novo Catalisador ao NPC sem refazer os abates. Todos os itens da quest são <b>100% Soulbound</b>.</p>
 					</div>
 					<div class="sp-feature-box">
-						<h4>Look Diferenciado &amp; HUD Client v1.4.8</h4>
-						<p>Dar <b>Look</b> distingue exatamente itens bloqueados de <b>Tier 2 (Lv. 300–400, Quest 550+)</b> e <b>Tier 3 (Lv. 401+, Quest 700+)</b>. No painel <b>Poderes Ocultos</b> in-game, acompanhe ambas as barras de progresso e filtre entre <span class="sp-code-pill">Todos | T1 | T2 | T3</span>.</p>
+						<h4>Sistema Multi-Tier &amp; Look Inteligente (Client v1.4.12)</h4>
+						<p>Em equipamentos <b>Multi-Tier</b>, a moldura pulsante (<b>Verde / Roxo / Dourado-Alaranjado</b>) e o poder ativo refletem sempre o <b>maior Tier desbloqueado</b>, enquanto o <b>Look</b> indica discretamente quando ainda há uma evolução Primordial ou Astral adormecida. No painel <b>Poderes Ocultos</b> in-game, acompanhe o progresso e filtre entre <span class="sp-code-pill">Todos | T1 | T2 | T3</span>.</p>
 					</div>
 					<div class="sp-feature-box">
 						<h4>Equilíbrio em PvE &amp; PvP</h4>
-						<p>Todos os <b>657 equipamentos</b> (460 T1 + 135 T2 + 62 T3) respeitam tetos globais de mitigação, esquiva, crítico, leech e reflexão, cooldowns internos e redução de 50% nos danos adicionais em PvP.</p>
+						<p>Todos os <b>657 equipamentos</b> (incluindo os <b>63 Multi-Tier</b> entre T1/T2/T3) respeitam tetos globais de mitigação, esquiva, crítico, leech e reflexão, cooldowns internos e substituição automática sem soma duplicada entre Tiers.</p>
 					</div>
 				</div>
 

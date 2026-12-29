@@ -40,6 +40,31 @@ function getServerUpdatesFeed()
 {
 	return array(
 		array(
+			'id' => '2026-12-28-sprites-oficiais-poderes-ocultos-multitier-v1411',
+			'date' => '2026-12-28',
+			'category' => 'sistema',
+			'featured_home' => true,
+			'title' => 'Poderes Ocultos Multi-Tier (63 Relíquias em Evolução), Sprites Oficiais Restauradas & Client v1.4.11',
+			'summary' => 'Grande atualização visual e de progressão de endgame: 63 equipamentos icônicos e veteranos passaram a evoluir apenas o Poder Oculto entre Tiers 1, 2 e 3 assim que o jogador cumprir o nível mínimo E completar as respectivas Quests de Despertar Primordial (Lv. 550+ + {primordial}) e Astral (Lv. 700+ + {astral}), mantendo todos os atributos originais dos itens inalterados e substituindo o Tier inferior de forma equilibrada; além disso, 24 itens, baús e equipamentos (incluindo Corrupted Moonsilver, Rattica, Demon Powered/Mercenary Shield e cofres) receberam suas sprites oficiais reais no Desktop e WebClient v1.4.11.',
+			'sprites' => array(
+				array('id' => 40231, 'label' => 'Corrupted Moonsilver Ashstrider (Sprite Oficial Animada)'),
+				array('id' => 40232, 'label' => 'Corrupted Moonsilver Flamestrider (Sprite Oficial Animada)'),
+				array('id' => 2472,  'label' => 'Magic Plate Armor (Multi-Tier T1 • T2 • T3)'),
+				array('id' => 40390, 'label' => 'Coffret of the Inferniarch (Sprite Corrigida)'),
+			),
+			'highlights' => array(
+				'Sistema Multi-Tier nos Poderes Ocultos (63 Equipamentos): clássicos e peças-chave como Magic Plate Armor, Blue Robe, Dwarven Armor/Legs, Golden Legs/Boots, BoH, Soft Boots, Ferumbras\' Hat, SoV, Great Axe, Warsinger Bow, Destruction, Lion, Eldritch, Falcon, Soul War e peças de Monk evoluem seu Poder Oculto de forma balanceada em combinações T1+T2+T3 (20), T1+T3 (12), T1+T2 (14) e T2+T3 (17), sempre superando seu Tier anterior sem alterar os status originais do equipamento.',
+				'Evolução por Quest + Substituição (Zero Exploit): apenas o nível não ativa Tiers 2 ou 3 — é obrigatório concluir as Quests Despertar Primordial (Lv. 550+ com {primordial}) e Despertar Astral (Tier 2 + Lv. 700+ com {astral}) em Archon Aurelius; ao equipar um item Multi-Tier, somente o maior Tier já desbloqueado é ativado (substituindo o anterior sem acumular efeitos) com paridade justa entre as 11 Super Classes.',
+				'Look Inteligente, Molduras Pulsantes & Codex Renovado: o Look in-game mostra o poder do maior Tier ativo e avisa discretamente quando há um Tier superior ainda adormecido; a moldura pulsante no jogo e no Perfil do Personagem prioriza sempre Verde (T1) -> Roxo (T2) -> Dourado-Alaranjado (T3), e o Codex no site separa descobertas por Tier com sigilo preservado.',
+				'24 Sprites Oficiais Restauradas (Zero IA): substituídos placeholders, cópias e ícones trocados das botas/calças Corrupted Moonsilver (com animações oficiais), conjunto Rat/Greedking (Quivers, Claws, Shield, Ratbooks, Ratwear), Demon Powered Shield, Mercenary Shield, Moonsilver Ingot, Gilded Rat Coin, Coffret of the Inferniarch, Moonsilver Coffer, Graveborn Vault Chest e cadáver do boss Phosphorus no Client v1.4.11, WebClient e miniaturas do site.',
+			),
+			'links' => array(
+				array('label' => 'Codex Multi-Tier', 'href' => '?subtopic=hidden_affinities'),
+				array('label' => 'Guia Super Promoções', 'href' => '?subtopic=super_promotions'),
+				array('label' => 'Download Client v1.4.11', 'href' => '?subtopic=downloads'),
+			),
+		),
+		array(
 			'id' => '2026-12-28-monk-poderes-3tiers-levers-solo-v148',
 			'date' => '2026-12-28',
 			'category' => 'sistema',
@@ -999,7 +1024,10 @@ function renderServerUpdateCard($update, $categories, $options = array())
 		foreach ($update['sprites'] as $sp) {
 			$spId = (int)$sp['id'];
 			$spTitle = htmlspecialchars((string)($sp['label'] ?? ('Item #' . $spId)), ENT_QUOTES, 'UTF-8');
-			$html .= '<img src="./images/items/' . $spId . '.gif" alt="' . $spTitle . '" title="' . $spTitle . '">';
+			$spFs = __DIR__ . '/../images/items/' . $spId . '.gif';
+			$spVer = @is_file($spFs) ? (int)@filemtime($spFs) : 0;
+			$spSrc = './images/items/' . $spId . '.gif' . ($spVer > 0 ? ('?v=' . $spVer) : '');
+			$html .= '<img src="' . $spSrc . '" alt="' . $spTitle . '" title="' . $spTitle . '">';
 		}
 		$html .= '</div>';
 	}

@@ -181,7 +181,8 @@
 				const image = document.createElement('img');
 				image.alt = '';
 				image.loading = 'lazy';
-				image.src = input.dataset.itemImageUrl + item.id + input.dataset.itemImageExtension;
+				const imgVer = input.dataset.itemImageVersion ? ('?v=' + encodeURIComponent(input.dataset.itemImageVersion)) : '';
+				image.src = input.dataset.itemImageUrl + item.id + input.dataset.itemImageExtension + imgVer;
 				image.onerror = () => {
 					image.onerror = null;
 					image.src = input.dataset.itemImageUrl + 'blank.gif';

@@ -93,9 +93,10 @@ $main_content .= '
 foreach($shopItems as $idx => $item)
 {
 	$bg = ($idx % 2 === 0) ? $light : $dark;
+	$imgSrc = function_exists('ot_asset_url') ? ot_asset_url($item[0]) : $item[0];
 	$main_content .= '
 	<tr bgcolor="' . $bg . '">
-		<td align="center"><img src="' . htmlspecialchars($item[0]) . '" alt="' . htmlspecialchars($item[1]) . '"></td>
+		<td align="center"><img src="' . htmlspecialchars($imgSrc) . '" alt="' . htmlspecialchars($item[1]) . '"></td>
 		<td><b>' . htmlspecialchars($item[1]) . '</b><br>' . htmlspecialchars($item[2]) . '</td>
 		<td align="center"><b>' . htmlspecialchars($item[3]) . '</b></td>
 	</tr>';

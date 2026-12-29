@@ -97,3 +97,29 @@ if(function_exists('get_magic_quotes_gpc') && get_magic_quotes_gpc())
     }
     unset($process);
 }
+
+if(!function_exists('ot_item_img_url'))
+{
+	function ot_item_img_url($itemId, $base = './images/items/', $ext = '.gif')
+	{
+		$id = (int)$itemId;
+		$baseStr = ($base !== null && $base !== '') ? (string)$base : './images/items/';
+		$extStr = ($ext !== null && $ext !== '') ? (string)$ext : '.gif';
+		$fsPath = __DIR__ . '/../images/items/' . $id . $extStr;
+		$ver = @is_file($fsPath) ? (int)@filemtime($fsPath) : 0;
+		$url = $baseStr . $id . $extStr;
+		return $ver > 0 ? ($url . '?v=' . $ver) : $url;
+	}
+}
+
+if(!function_exists('ot_asset_url'))
+{
+	function ot_asset_url($relPath)
+	{
+		$path = (string)$relPath;
+		$clean = ltrim($path, './');
+		$fsPath = __DIR__ . '/../' . $clean;
+		$ver = @is_file($fsPath) ? (int)@filemtime($fsPath) : 0;
+		return $ver > 0 ? ($path . '?v=' . $ver) : $path;
+	}
+}

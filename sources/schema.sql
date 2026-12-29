@@ -538,9 +538,10 @@ CREATE TABLE IF NOT EXISTS `super_promo_discoveries` (
   `account_id` int(11) NOT NULL,
   `item_id` int(11) unsigned NOT NULL,
   `vocation_id` tinyint(3) unsigned NOT NULL,
+  `tier` tinyint(3) unsigned NOT NULL DEFAULT '1',
   `discovered_at` int(11) unsigned NOT NULL,
-  PRIMARY KEY (`account_id`, `item_id`, `vocation_id`),
-  KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`),
+  PRIMARY KEY (`account_id`, `item_id`, `vocation_id`, `tier`),
+  KEY `idx_spd_acc_voc` (`account_id`, `vocation_id`, `tier`),
   CONSTRAINT `fk_spd_account` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

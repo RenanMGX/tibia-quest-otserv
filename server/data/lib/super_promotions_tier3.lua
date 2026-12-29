@@ -529,7 +529,7 @@ function SuperPromotions.completeTier3Awakening(player)
 	SuperPromotions.sanitizePlayerQuestItems(player)
 
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE,
-		"DESPERTAR ASTRAL CONCLUÍDO! Você alcançou o ápice absoluto e despertou os Poderes Ocultos (Tier 3) de todas as relíquias Nível 401+ (Crypt, Sanguine e Moonsilver) compatíveis com sua Super Classe!")
+		"DESPERTAR ASTRAL CONCLUÍDO! Você despertou os Poderes Ocultos (Tier 3) de todas as relíquias Nível 401+ (Crypt, Sanguine e Moonsilver) e das evoluções Multi-Tier Tier 3 compatíveis com sua Super Classe!")
 	player:save()
 	return true
 end

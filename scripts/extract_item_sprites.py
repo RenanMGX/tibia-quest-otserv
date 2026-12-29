@@ -234,8 +234,8 @@ def save_gif(frames: list[Image.Image], durations: list[int], out_path: str) -> 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--otb", default="server/data/items/items.otb")
-    parser.add_argument("--dat", default="client/source/Tibia.dat")
-    parser.add_argument("--spr", default="client/source/Tibia.spr")
+    parser.add_argument("--dat", default="client/otclientv8/data/things/1100/Tibia.dat")
+    parser.add_argument("--spr", default="client/otclientv8/data/things/1100/Tibia.spr")
     parser.add_argument("--out", default="web_site/images/items")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
