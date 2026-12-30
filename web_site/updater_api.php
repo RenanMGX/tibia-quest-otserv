@@ -5,6 +5,24 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
+function sendUpdaterJson(array $payload, int $statusCode = 200): void
+{
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    $encoded = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($encoded === false) {
+        $statusCode = 500;
+        $encoded = '{"error":"Falha ao serializar resposta do updater."}';
+    }
+    http_response_code($statusCode);
+    header('Content-Length: ' . strlen($encoded));
+    header('Connection: close');
+    echo $encoded;
+    exit;
+}
+
 $manifestUrl = 'http://otserver-client/updater/manifest.json';
 $ctx = stream_context_create([
     'http' => [
@@ -15,20 +33,16 @@ $ctx = stream_context_create([
 
 $rawManifest = @file_get_contents($manifestUrl, false, $ctx);
 if ($rawManifest === false || $rawManifest === '') {
-    http_response_code(503);
-    echo json_encode([
+    sendUpdaterJson([
         'error' => 'Servico de atualizacao temporariamente indisponivel. Baixe o cliente mais recente no site.',
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    exit;
+    ], 503);
 }
 
 $manifest = json_decode($rawManifest, true);
 if (!is_array($manifest) || !isset($manifest['files']) || !is_array($manifest['files'])) {
-    http_response_code(500);
-    echo json_encode([
+    sendUpdaterJson([
         'error' => 'Manifesto de atualizacao invalido no servidor.',
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    exit;
+    ], 500);
 }
 
 $rawBody = file_get_contents('php://input');
@@ -64,13 +78,12 @@ $isLegacyV8 = ($engine !== 'redemption') && (
 if ($isLegacyV8) {
     $appVer = (string)($manifest['appVersion'] ?? '1.4.14');
     $downloadsUrl = $baseUrl . '/?subtopic=downloads';
-    echo json_encode([
+    sendUpdaterJson([
         'error' => 'Esta versao utiliza o cliente legado (OTClientV8) e nao pode migrar automaticamente. Baixe o novo cliente unificado (v' . $appVer . ') em: ' . $downloadsUrl,
         'downloadUrl' => $downloadsUrl,
         'appVersion' => $appVer,
         'appVersionCode' => (int)($manifest['appVersionCode'] ?? 10414),
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    exit;
+    ]);
 }
 
 $binaries = is_array($manifest['binaries'] ?? null) ? $manifest['binaries'] : [];
@@ -101,4 +114,4 @@ if ($selectedBinary !== null && !empty($selectedBinary['file']) && !empty($selec
     ];
 }
 
-echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+sendUpdaterJson($response);

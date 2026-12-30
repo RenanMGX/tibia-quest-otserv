@@ -269,7 +269,7 @@ function EnterGame.firstShow()
         end)
     end
 
-    if Services and Services.status then
+    if Services and type(Services.status) == "string" and #Services.status > 0 then
         if g_modules.getModule("client_bottommenu"):isLoaded()  then
             EnterGame.postCacheInfo()
             EnterGame.postEventScheduler()

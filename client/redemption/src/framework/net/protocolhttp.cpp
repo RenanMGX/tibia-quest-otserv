@@ -23,9 +23,139 @@
 #include <framework/core/eventdispatcher.h>
 #include <framework/util/crypt.h>
 
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
 #include <utility>
 
 #include "protocolhttp.h"
+
+namespace {
+
+std::string toLowerAscii(std::string value)
+{
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return value;
+}
+
+std::string trimAscii(const std::string& value)
+{
+    const size_t first = value.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos)
+        return "";
+    const size_t last = value.find_last_not_of(" \t\r\n");
+    return value.substr(first, last - first + 1);
+}
+
+std::string sanitizeUriQuery(const std::string& rawQuery)
+{
+    const size_t qPos = rawQuery.find('?');
+    const std::string pathPart = (qPos == std::string::npos) ? rawQuery : rawQuery.substr(0, qPos);
+    const std::string queryPart = (qPos == std::string::npos) ? "" : rawQuery.substr(qPos);
+
+    std::string encoded;
+    encoded.reserve(pathPart.size() + 16);
+    for (unsigned char ch : pathPart) {
+        if (ch == ' ' || ch < 0x20 || ch >= 0x7f) {
+            char buf[4];
+            std::snprintf(buf, sizeof(buf), "%%%02X", static_cast<unsigned int>(ch));
+            encoded.append(buf);
+        } else {
+            encoded.push_back(static_cast<char>(ch));
+        }
+    }
+    encoded.append(queryPart);
+    return encoded;
+}
+
+int parseHttpStatusCode(const std::string& headers)
+{
+    const size_t lineEnd = headers.find("\r\n");
+    const std::string statusLine = (lineEnd == std::string::npos) ? headers : headers.substr(0, lineEnd);
+    const size_t sp1 = statusLine.find(' ');
+    if (sp1 == std::string::npos)
+        return 0;
+    const size_t codeStart = statusLine.find_first_not_of(' ', sp1);
+    if (codeStart == std::string::npos)
+        return 0;
+    return static_cast<int>(std::strtol(statusLine.c_str() + codeStart, nullptr, 10));
+}
+
+std::string findHeaderValueCI(const std::string& headers, const std::string& lowerHeaderName)
+{
+    size_t pos = 0;
+    while (pos < headers.size()) {
+        const size_t lineEnd = headers.find("\r\n", pos);
+        const size_t nextPos = (lineEnd == std::string::npos) ? headers.size() : (lineEnd + 2);
+        const std::string line = headers.substr(pos, (lineEnd == std::string::npos) ? std::string::npos : (lineEnd - pos));
+        const size_t colon = line.find(':');
+        if (colon != std::string::npos) {
+            if (toLowerAscii(trimAscii(line.substr(0, colon))) == lowerHeaderName) {
+                return trimAscii(line.substr(colon + 1));
+            }
+        }
+        pos = nextPos;
+    }
+    return "";
+}
+
+bool decodeChunkedBody(const std::string& raw, std::string& out)
+{
+    out.clear();
+    size_t pos = 0;
+    const size_t total = raw.size();
+    while (pos < total) {
+        const size_t lineEnd = raw.find('\n', pos);
+        if (lineEnd == std::string::npos)
+            return false;
+
+        std::string sizeLine = raw.substr(pos, lineEnd - pos);
+        if (!sizeLine.empty() && sizeLine.back() == '\r')
+            sizeLine.pop_back();
+
+        const size_t semi = sizeLine.find(';');
+        if (semi != std::string::npos)
+            sizeLine.resize(semi);
+        sizeLine = trimAscii(sizeLine);
+        if (sizeLine.empty())
+            return false;
+
+        size_t chunkSize = 0;
+        for (unsigned char ch : sizeLine) {
+            chunkSize <<= 4;
+            if (ch >= '0' && ch <= '9')
+                chunkSize |= static_cast<size_t>(ch - '0');
+            else if (ch >= 'a' && ch <= 'f')
+                chunkSize |= static_cast<size_t>(ch - 'a' + 10);
+            else if (ch >= 'A' && ch <= 'F')
+                chunkSize |= static_cast<size_t>(ch - 'A' + 10);
+            else
+                return false;
+        }
+
+        pos = lineEnd + 1;
+        if (chunkSize == 0)
+            return true;
+
+        if (chunkSize > total - pos)
+            return false;
+
+        out.append(raw, pos, chunkSize);
+        pos += chunkSize;
+
+        if (pos < total && raw[pos] == '\r')
+            ++pos;
+        if (pos < total && raw[pos] == '\n')
+            ++pos;
+        else if (pos < total)
+            return false;
+    }
+    return false;
+}
+
+} // namespace
 
 Http g_http;
 
@@ -237,11 +367,22 @@ bool Http::cancel(int id)
 void HttpSession::start()
 {
     instance_uri = parseURI(m_url);
+    if (instance_uri.domain.empty()) {
+        onError("HttpSession invalid URL: " + m_url);
+        return;
+    }
+
+    const bool isHttps = (toLowerAscii(instance_uri.protocol) == "https" || instance_uri.port == "443");
+    const std::string hostHeader = ((isHttps && instance_uri.port == "443") || (!isHttps && instance_uri.port == "80"))
+        ? instance_uri.domain
+        : (instance_uri.domain + ":" + instance_uri.port);
+    const std::string safeQuery = sanitizeUriQuery(instance_uri.query);
+
     const asio::ip::tcp::resolver::query query_resolver(instance_uri.domain, instance_uri.port);
 
     if (m_result->postData == "") {
-        m_request.append("GET " + instance_uri.query + " HTTP/1.1\r\n");
-        m_request.append("Host: " + instance_uri.domain + "\r\n");
+        m_request.append("GET " + safeQuery + " HTTP/1.1\r\n");
+        m_request.append("Host: " + hostHeader + "\r\n");
         m_request.append("User-Agent: " + m_agent + "\r\n");
         m_request.append("Accept: */*\r\n");
         for (const auto& ch : m_custom_header) {
@@ -249,8 +390,8 @@ void HttpSession::start()
         }
         m_request.append("Connection: close\r\n\r\n");
     } else {
-        m_request.append("POST " + instance_uri.query + " HTTP/1.1\r\n");
-        m_request.append("Host: " + instance_uri.domain + "\r\n");
+        m_request.append("POST " + safeQuery + " HTTP/1.1\r\n");
+        m_request.append("Host: " + hostHeader + "\r\n");
         m_request.append("User-Agent: " + m_agent + "\r\n");
         m_request.append("Accept: */*\r\n");
         for (const auto& ch : m_custom_header) {
@@ -305,7 +446,7 @@ void HttpSession::on_resolve(const std::error_code& ec, asio::ip::tcp::resolver:
     }
 
     if (_ec) {
-        onError("HttpSession unable to resolve " + m_url + ": " + ec.message());
+        onError("HttpSession unable to connect " + m_url + ": " + _ec.message());
         return;
     }
 
@@ -362,6 +503,32 @@ void HttpSession::on_write()
     m_timer.async_wait([sft = shared_from_this()](const std::error_code& ec) {sft->onTimeout(ec); });
 }
 
+bool HttpSession::processResponseHeaders(const size_t headerSize)
+{
+    const std::string header(
+        buffers_begin(m_response.data()),
+        buffers_begin(m_response.data()) + headerSize);
+    m_response.consume(headerSize);
+
+    m_httpStatus = parseHttpStatusCode(header);
+    m_result->status = m_httpStatus;
+
+    const std::string transferEncoding = toLowerAscii(findHeaderValueCI(header, "transfer-encoding"));
+    m_isChunked = (transferEncoding.find("chunked") != std::string::npos);
+
+    const std::string contentLengthStr = findHeaderValueCI(header, "content-length");
+    if (!contentLengthStr.empty()) {
+        const size_t len = std::strtoul(contentLengthStr.c_str(), nullptr, 10);
+        const size_t buffered = m_response.size();
+        m_result->size = (len > buffered) ? static_cast<int>(len - buffered) : 0;
+    } else if (!m_isChunked && instance_uri.port != "443" && m_checkContentLength && m_httpStatus != 204 && m_httpStatus != 304) {
+        onError("HttpSession error receiving header " + m_url + ": Content-Length not found");
+        return false;
+    }
+
+    return true;
+}
+
 void HttpSession::on_request_sent(const std::error_code& ec, size_t /*bytes_transferred*/)
 {
     if (ec) {
@@ -372,27 +539,17 @@ void HttpSession::on_request_sent(const std::error_code& ec, size_t /*bytes_tran
     if (instance_uri.port == "443") {
         async_read_until(
             m_ssl, m_response, "\r\n\r\n",
-            [this](const std::error_code& ec, const size_t size) {
+            [sft = shared_from_this()](const std::error_code& ec, const size_t size) {
             if (ec) {
-                onError("HttpSession error receiving header " + m_url + ": " + ec.message());
+                sft->onError("HttpSession error receiving header " + sft->m_url + ": " + ec.message());
                 return;
             }
-            std::string header(
-                buffers_begin(m_response.data()),
-                buffers_begin(m_response.data()) + size);
-            m_response.consume(size);
+            if (!sft->processResponseHeaders(size))
+                return;
 
-            const size_t pos = header.find("Content-Length: ");
-            if (pos != std::string::npos) {
-                const size_t len = std::strtoul(
-                    header.c_str() + pos + sizeof("Content-Length: ") - 1,
-                    nullptr, 10);
-                m_result->size = len - m_response.size();
-            }
-
-            async_read(m_ssl, m_response,
+            async_read(sft->m_ssl, sft->m_response,
                              asio::transfer_at_least(1),
-                             [sft = shared_from_this()](
+                             [sft](
                        const std::error_code& ec, const size_t bytes) {
                 sft->on_read(ec, bytes);
             });
@@ -400,30 +557,17 @@ void HttpSession::on_request_sent(const std::error_code& ec, size_t /*bytes_tran
     } else {
         async_read_until(
             m_socket, m_response, "\r\n\r\n",
-            [this](const std::error_code& ec, const size_t size) {
+            [sft = shared_from_this()](const std::error_code& ec, const size_t size) {
             if (ec) {
-                onError("HttpSession error receiving header " + m_url + ": " + ec.message());
+                sft->onError("HttpSession error receiving header " + sft->m_url + ": " + ec.message());
                 return;
             }
-            std::string header(
-                buffers_begin(m_response.data()),
-                buffers_begin(m_response.data()) + size);
-            m_response.consume(size);
-
-            const size_t pos = header.find("Content-Length: ");
-            if (pos != std::string::npos) {
-                const size_t len = std::strtoul(
-                    header.c_str() + pos + sizeof("Content-Length: ") - 1,
-                    nullptr, 10);
-                m_result->size = len - m_response.size();
-            } else if (m_checkContentLength) {
-                onError("HttpSession error receiving header " + m_url + ": " + "Content-Length not found");
+            if (!sft->processResponseHeaders(size))
                 return;
-            }
 
-            async_read(m_socket, m_response,
+            async_read(sft->m_socket, sft->m_response,
                              asio::transfer_at_least(1),
-                             [sft = shared_from_this()](
+                             [sft](
                        const std::error_code& ec, const size_t bytes) {
                 sft->on_read(ec, bytes);
             });
@@ -440,7 +584,22 @@ void HttpSession::on_read(const std::error_code& ec, const size_t bytes_transfer
     auto on_done_read = [this] {
         m_timer.cancel();
         const auto& data = m_response.data();
-        m_result->response.append(buffers_begin(data), buffers_end(data));
+        const std::string raw(buffers_begin(data), buffers_end(data));
+        if (m_isChunked) {
+            std::string decoded;
+            if (decodeChunkedBody(raw, decoded)) {
+                m_result->response.append(decoded);
+            } else {
+                m_result->error = "HttpSession invalid chunked response from " + m_url;
+            }
+        } else {
+            m_result->response.append(raw);
+        }
+
+        if (m_result->error.empty() && !m_isJson && m_checkContentLength && m_httpStatus >= 400) {
+            m_result->error = "HttpSession HTTP " + std::to_string(m_httpStatus) + " for " + m_url;
+        }
+
         m_result->finished = true;
         m_callback(m_result);
     };
@@ -454,12 +613,19 @@ void HttpSession::on_read(const std::error_code& ec, const size_t bytes_transfer
     sum_bytes_speed_response += bytes_transferred;
 
     if (stdext::millis() > m_last_progress_update) {
-        m_result->speed = (sum_bytes_speed_response) / ((stdext::millis() - (m_last_progress_update - 100)));
-
-        m_result->progress = (static_cast<double>(sum_bytes_response) / m_result->size) * 100;
+        const ticks_t elapsed = (stdext::millis() - (m_last_progress_update - 100));
+        m_result->speed = static_cast<int>(sum_bytes_speed_response / (elapsed > 0 ? elapsed : 1));
+        if (m_result->size > 0) {
+            m_result->progress = static_cast<int>((static_cast<double>(sum_bytes_response) / m_result->size) * 100);
+        }
         m_last_progress_update = stdext::millis() + 100;
         sum_bytes_speed_response = 0;
         m_callback(m_result);
+    }
+
+    if (ec == asio::error::eof && bytes_transferred == 0) {
+        on_done_read();
+        return;
     }
 
     if (m_enable_time_out_on_read_write) {

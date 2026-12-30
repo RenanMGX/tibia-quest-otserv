@@ -8,10 +8,73 @@ HTTP = {
   enableTimeOut = false, -- only work in read/write
 }
 
+local function sanitizeRequestUrl(url)
+  if type(url) ~= "string" then
+    return url
+  end
+  local s, e, prefix, pathPart = url:find("^([a-zA-Z]+://[^/]+)(/.*)$")
+  if not prefix then
+    return (url:gsub(" ", "%%20"))
+  end
+  local qPos = pathPart:find("?", 1, true)
+  local pathOnly = qPos and pathPart:sub(1, qPos - 1) or pathPart
+  local queryOnly = qPos and pathPart:sub(qPos) or ""
+  pathOnly = pathOnly:gsub(" ", "%%20")
+  return prefix .. pathOnly .. queryOnly
+end
+
+function HTTP.decodeChunked(data)
+  if type(data) ~= "string" or data == "" then
+    return data
+  end
+  -- Only decode when payload begins with a valid HTTP/1.1 chunk-size header line
+  if not data:match("^[0-9a-fA-F]+%s*;?[^\r\n]*\r?\n") then
+    return data
+  end
+
+  local pos = 1
+  local len = #data
+  local parts = {}
+  while pos <= len do
+    local nlStart, nlEnd = data:find("\r?\n", pos)
+    if not nlStart then
+      return data
+    end
+    local sizeLine = data:sub(pos, nlStart - 1)
+    local hexSize = sizeLine:match("^%s*([0-9a-fA-F]+)")
+    if not hexSize then
+      return data
+    end
+    local chunkSize = tonumber(hexSize, 16)
+    if not chunkSize then
+      return data
+    end
+    pos = nlEnd + 1
+    if chunkSize == 0 then
+      return table.concat(parts)
+    end
+    if pos + chunkSize - 1 > len then
+      -- Truncated stream or false-positive prefix on already clean body: return original safely
+      return data
+    end
+    table.insert(parts, data:sub(pos, pos + chunkSize - 1))
+    pos = pos + chunkSize
+    if data:sub(pos, pos + 1) == "\r\n" then
+      pos = pos + 2
+    elseif data:sub(pos, pos) == "\n" then
+      pos = pos + 1
+    else
+      return data
+    end
+  end
+  return #parts > 0 and table.concat(parts) or data
+end
+
 function HTTP.get(url, callback)
   if not g_http or not g_http.get then
     return error("HTTP.get is not supported")
   end
+  url = sanitizeRequestUrl(url)
   local operation = g_http.get(url, HTTP.timeout)
   HTTP.operations[operation] = { type = "get", url = url, callback = callback }
   return operation
@@ -21,6 +84,7 @@ function HTTP.getJSON(url, callback)
   if not g_http or not g_http.get then
     return error("HTTP.getJSON is not supported")
   end
+  url = sanitizeRequestUrl(url)
   local operation = g_http.get(url, HTTP.timeout)
   HTTP.operations[operation] = { type = "get", json = true, url = url, callback = callback }
   return operation
@@ -30,6 +94,7 @@ function HTTP.post(url, data, callback, checkContentLength)
   if not g_http or not g_http.post then
     return error("HTTP.post is not supported")
   end
+  url = sanitizeRequestUrl(url)
   local is_json = false
   if type(data) == "table" then
     data = json.encode(data)
@@ -49,10 +114,11 @@ function HTTP.postJSON(url, data, callback)
   if not g_http or not g_http.post then
     return error("HTTP.postJSON is not supported")
   end
+  url = sanitizeRequestUrl(url)
   if type(data) == "table" then
     data = json.encode(data)
   end
-  local operation = g_http.post(url, data, HTTP.timeout, true)
+  local operation = g_http.post(url, data, HTTP.timeout, true, false)
   HTTP.operations[operation] = { type = "post", json = true, url = url, callback = callback }
   return operation
 end
@@ -61,6 +127,7 @@ function HTTP.download(url, file, callback, progressCallback)
   if not g_http or not g_http.download then
     return error("HTTP.download is not supported")
   end
+  url = sanitizeRequestUrl(url)
   local operation = g_http.download(url, file, HTTP.timeout)
   HTTP.operations[operation] = {
     type = "download",
@@ -76,6 +143,7 @@ function HTTP.downloadImage(url, callback)
   if not g_http or not g_http.download then
     return error("HTTP.downloadImage is not supported")
   end
+  url = sanitizeRequestUrl(url)
   if HTTP.images[url] ~= nil then
     if callback then
       callback('/downloads/' .. HTTP.images[url], nil)
@@ -134,8 +202,12 @@ function HTTP.onGet(operationId, url, err, data)
   if operation == nil then
     return
   end
+  HTTP.operations[operationId] = nil
   if err and err:len() == 0 then
     err = nil
+  end
+  if not err and type(data) == "string" then
+    data = HTTP.decodeChunked(data)
   end
   if not err and operation.json then
     if data:len() == 0 then
@@ -167,8 +239,12 @@ function HTTP.onPost(operationId, url, err, data)
   if operation == nil then
     return
   end
+  HTTP.operations[operationId] = nil
   if err and err:len() == 0 then
     err = nil
+  end
+  if not err and type(data) == "string" then
+    data = HTTP.decodeChunked(data)
   end
   if not err and operation.json then
     if data:len() == 0 then
@@ -200,6 +276,7 @@ function HTTP.onDownload(operationId, url, err, path, checksum)
   if operation == nil then
     return
   end
+  HTTP.operations[operationId] = nil
   if err and err:len() == 0 then
     err = nil
   end

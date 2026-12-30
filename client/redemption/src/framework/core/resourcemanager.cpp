@@ -253,9 +253,9 @@ bool ResourceManager::writeFileBuffer(const std::string& fileName, const uint8_t
 {
     if (createDirectory) {
         const auto& path = std::filesystem::path(fileName);
-        const auto& dirPath = path.parent_path().string();
+        const auto& dirPath = path.parent_path().generic_string();
 
-        if (!PHYSFS_isDirectory(dirPath.c_str())) {
+        if (!dirPath.empty() && !PHYSFS_isDirectory(dirPath.c_str())) {
             if (!PHYSFS_mkdir(dirPath.c_str())) {
                 g_logger.error(stdext::format("Unable to create write directory '%s': %s", dirPath, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
                 return false;

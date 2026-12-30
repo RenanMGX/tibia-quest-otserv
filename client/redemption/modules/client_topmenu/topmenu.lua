@@ -99,7 +99,7 @@ function init()
         callback = toggle,
       }
     })
-    if Services.websites then
+    if Services and type(Services.websites) == "string" and #Services.websites > 0 then
         managerAccountsButton = modules.client_topmenu.addTopRightRegularButton('hotkeysButton', tr('Manage Account'),
             nil, openManagerAccounts)
     end
@@ -437,8 +437,7 @@ function toggle()
 end
 
 function openManagerAccounts()
-    if Services.websites then
+    if Services and type(Services.websites) == "string" and #Services.websites > 0 then
         g_platform.openUrl(Services.websites)
     end
-
 end

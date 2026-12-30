@@ -13,9 +13,16 @@ local function normalizeCrc(crc)
   return crc
 end
 
+local function encodeUrlPath(filePath)
+  local clean = tostring(filePath or ""):gsub("^/+", "")
+  return (clean:gsub("([^A-Za-z0-9_./~-])", function(ch)
+    return string.format("%%%02X", string.byte(ch))
+  end))
+end
+
 local function joinUrl(baseUrl, filePath)
   local b = tostring(baseUrl or ""):gsub("/+$", "")
-  local f = tostring(filePath or ""):gsub("^/+", "")
+  local f = encodeUrlPath(filePath)
   return b .. "/" .. f
 end
 
@@ -212,6 +219,7 @@ function Updater.terminate()
 end
 
 function Updater.abort(terminate)
+  g_logger.setOnLog(nil)
   HTTP.cancel(httpOperationId)
   removeEvent(scheduledEvent)
   if updaterWindow then

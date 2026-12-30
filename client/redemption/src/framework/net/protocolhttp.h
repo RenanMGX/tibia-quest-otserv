@@ -108,10 +108,13 @@ private:
 
     std::string m_request;
     asio::streambuf m_response;
+    bool m_isChunked = false;
+    int m_httpStatus = 0;
     int sum_bytes_response = 0;
     int sum_bytes_speed_response = 0;
     ticks_t m_last_progress_update = stdext::millis();
 
+    bool processResponseHeaders(size_t headerSize);
     void on_resolve(const std::error_code& ec, asio::ip::tcp::resolver::iterator iterator);
     void on_connect(const std::error_code& ec);
 
