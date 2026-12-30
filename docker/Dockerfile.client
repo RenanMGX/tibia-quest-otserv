@@ -46,10 +46,10 @@ RUN set -eux; \
 
 COPY client/redemption /src
 
-# Exclude heavy Tibia.dat/Tibia.spr/minimap.otmm from Emscripten --preload-file (otclient.data)
-# so they are fetched cleanly via HTTP/gzip from /play/ without doubling the download size.
+# Exclude heavy Tibia.dat/Tibia.spr/minimap.otmm and Windows .exe from Emscripten --preload-file (otclient.data)
+# so they are fetched cleanly via HTTP/gzip from /play/ without bloating the WebClient download.
 RUN set -eux; \
-    rm -rf /src/data/things /src/data/minimap.otmm; \
+    rm -rf /src/data/things /src/data/minimap.otmm /src/otclient.exe; \
     cmake -S /src -B /src/build-wasm -G Ninja \
         -DCMAKE_TOOLCHAIN_FILE=/opt/vcpkg/scripts/buildsystems/vcpkg.cmake \
         -DVCPKG_CHAINLOAD_TOOLCHAIN_FILE=/emsdk/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake \
@@ -75,6 +75,7 @@ ARG GAME_CLIENT_VERSION_STR=15.32
 ARG GAME_URL=
 
 WORKDIR /build
+COPY client/redemption/otclient.exe ./source/otclient.exe
 COPY client/redemption/init.lua ./source/init.lua
 COPY client/redemption/otclientrc.lua ./source/otclientrc.lua
 COPY client/redemption/VERSION ./source/VERSION

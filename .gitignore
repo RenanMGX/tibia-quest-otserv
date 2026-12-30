@@ -30,6 +30,7 @@ Makefile
 *.exe
 *.out
 !client/source/Tibia.exe
+!client/redemption/otclient.exe
 
 # Database and backups
 backups/
