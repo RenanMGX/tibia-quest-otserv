@@ -28,8 +28,8 @@ function init()
 
     skillsButton = modules.game_mainpanel.addToggleButton('skillsButton', tr('Skills') .. ' (Alt+S)',
                                                                    '/images/options/button_skills', toggle, false, 1)
-    skillsButton:setOn(true)
     skillsWindow = g_ui.loadUI('skills')
+    skillsButton:setOn(skillsWindow and skillsWindow:isVisible() or false)
 
     Keybind.new("Windows", "Show/hide skills windows", "Alt+S", "")
     Keybind.bind("Windows", "Show/hide skills windows", {
@@ -235,6 +235,9 @@ end
 function online()
     skillsWindow:setupOnStart() -- load character window configuration
     refresh()
+    if skillsButton and skillsWindow then
+        skillsButton:setOn(skillsWindow:isVisible())
+    end
 end
 
 function refresh()
@@ -329,20 +332,19 @@ function offline()
 end
 
 function toggle()
-    if skillsButton:isOn() then
+    if not skillsWindow or not skillsButton then
+        return
+    end
+    if skillsWindow:isVisible() then
         skillsWindow:close()
         skillsButton:setOn(false)
     else
-        if not skillsWindow:getParent() then
-            local panel = modules.game_interface.findContentPanelAvailable(skillsWindow, skillsWindow:getMinimumHeight())
-            if not panel then
-                return
-            end
-
-            panel:addChild(skillsWindow)
-        end
+        skillsWindow:ensureVisibleParent()
         skillsWindow:open()
-        skillsButton:setOn(true)
+        if skillsWindow:isOn() and skillsWindow.maximize then
+            skillsWindow:maximize(true)
+        end
+        skillsButton:setOn(skillsWindow:isVisible())
         updateHeight()
     end
 end

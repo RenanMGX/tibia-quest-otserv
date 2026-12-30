@@ -123,10 +123,10 @@ function terminate()
         PingWidget:destroy()
         PingWidget = nil
     end
-    if managerAccountsButton then
+    if managerAccountsButton and not managerAccountsButton:isDestroyed() then
         managerAccountsButton:destroy()
-        managerAccountsButton = nil
     end
+    managerAccountsButton = nil
     Keybind.delete("UI", "Toggle Top Menu")
 end
 

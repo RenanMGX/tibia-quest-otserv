@@ -73,7 +73,10 @@ function init()
     })
     hotkeysWindow = g_ui.displayUI('hotkeys_manager')
     hotkeysWindow:setVisible(false)
-    hotkeysWindowButton = modules.client_topmenu.addRightGameToggleButton('hotkeysWindowButton', tr('Hotkeys'), '/images/options/hotkeys', toggle)
+    hotkeysWindowButton = modules.client_topmenu.addRightGameToggleButton('hotkeysWindowButton', tr('Hotkeys'), '/images/options/hotkeys', toggle, false, 18)
+    if hotkeysWindowButton then
+        hotkeysWindowButton:setOn(false)
+    end
 
     currentHotkeys = hotkeysWindow:getChildById('currentHotkeys')
     currentItemPreview = hotkeysWindow:getChildById('itemPreview')
@@ -183,10 +186,16 @@ function show()
     hotkeysWindow:show()
     hotkeysWindow:raise()
     hotkeysWindow:focus()
+    if hotkeysWindowButton then
+        hotkeysWindowButton:setOn(true)
+    end
 end
 
 function hide()
     hotkeysWindow:hide()
+    if hotkeysWindowButton then
+        hotkeysWindowButton:setOn(false)
+    end
 end
 
 function toggle()

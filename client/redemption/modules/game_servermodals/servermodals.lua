@@ -568,7 +568,7 @@ function init()
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'serverModalsButton', tr('Central (!daily / !lfg / !comandos)'), '/images/topbuttons/motd', toggle)
+    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'serverModalsButton', tr('Daily / Central (!daily / !lfg / !comandos)'), '/images/options/button_daily', toggle, false, 8)
     if ok and btn then
       topMenuButton = btn
       topMenuButton:setOn(false)

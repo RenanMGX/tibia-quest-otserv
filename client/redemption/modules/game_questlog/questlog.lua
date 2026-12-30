@@ -1,14 +1,23 @@
 questLogButton = nil
 questLineWindow = nil
 
+function toggle()
+    if (questLogWindow and questLogWindow:isVisible()) or (questLineWindow and questLineWindow:isVisible()) then
+        destroyWindows()
+        return
+    end
+    g_game.requestQuestLog()
+end
+
 function init()
     g_ui.importStyle('questlogwindow')
     g_ui.importStyle('questlinewindow')
 
     questLogButton = modules.game_mainpanel.addToggleButton('questLogButton', tr('Quest Log'),
-                                                              '/images/options/button_questlog', function()
-        g_game.requestQuestLog()
-    end, false, 1000)
+                                                              '/images/options/button_questlog', toggle, false, 17)
+    if questLogButton then
+        questLogButton:setOn(false)
+    end
 
     connect(g_game, {
         onQuestLog = onGameQuestLog,
@@ -50,6 +59,9 @@ function destroyWindows()
         questLineWindow:destroy()
         questLineWindow = nil
     end
+    if questLogButton then
+        questLogButton:setOn(false)
+    end
 end
 
 function onGameQuestLog(quests)
@@ -63,6 +75,9 @@ function onGameQuestLog(quests)
     destroyWindows()
 
     questLogWindow = g_ui.createWidget('QuestLogWindow', rootWidget)
+    if questLogButton then
+        questLogButton:setOn(true)
+    end
     local questList = questLogWindow:getChildById('questList')
 
     for i, questEntry in pairs(quests) do
@@ -79,6 +94,9 @@ function onGameQuestLog(quests)
 
     questLogWindow.onDestroy = function()
         questLogWindow = nil
+        if questLogButton and not questLineWindow then
+            questLogButton:setOn(false)
+        end
     end
 
     local firstChild = questList:getFirstChild()

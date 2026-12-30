@@ -85,6 +85,9 @@ function online()
     else
         spelllistButton:hide()
     end
+    if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+        modules.game_mainpanel.refreshButtonsLayout()
+    end
 
     -- Vocation is only send in newer clients
     if g_game.getClientVersion() >= 950 then
@@ -96,6 +99,12 @@ end
 
 function offline()
     resetWindow()
+    if spelllistWindow and spelllistWindow:isVisible() then
+        spelllistWindow:hide()
+    end
+    if spelllistButton then
+        spelllistButton:setOn(false)
+    end
 end
 
 function init()
@@ -338,7 +347,10 @@ function updateSpellInformation(widget)
 end
 
 function toggle()
-    if spelllistButton:isOn() then
+    if not spelllistWindow or not spelllistButton then
+        return
+    end
+    if spelllistWindow:isVisible() then
         spelllistButton:setOn(false)
         spelllistWindow:hide()
     else

@@ -56,11 +56,11 @@
       loginPort: 7171,
       clientVersion: 1100,
       gameVersion: "15.32",
-      clientAppVersion: "1.4.17",
-      clientAppVersionCode: 10417
+      clientAppVersion: "1.4.19",
+      clientAppVersionCode: 10419
     };
     var gameVerSuffix = cfg.gameVersion ? (" " + cfg.gameVersion) : "";
-    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.17") + ")";
+    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.19") + ")";
 
     var WebTelemetry = (function() {
       var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
@@ -100,7 +100,7 @@
         var batch = queue.splice(0, 25);
         var body = JSON.stringify({
           sid: sid,
-          ver: String(cfg.clientAppVersion || "1.4.17"),
+          ver: String(cfg.clientAppVersion || "1.4.19"),
           events: batch
         });
         try {
@@ -225,7 +225,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.17");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.19");
     var gameStarted = false;
     var _idbfsSyncing = false;
     var _idbfsPending = false;
@@ -310,6 +310,47 @@
       setTimeout(function() { window.location.reload(); }, 5000);
     }
 
+    var _webAutoUpdateChecking = false;
+    window.__otTryWebAutoUpdate = function() {
+      if (_webAutoUpdateChecking) return false;
+      _webAutoUpdateChecking = true;
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) statusEl.textContent = "Verificando atualização do WebClient...";
+      fetch("config.js?t=" + Date.now(), { cache: "no-store" })
+        .then(function(r) { return r.ok ? r.text() : ""; })
+        .then(function(txt) {
+          _webAutoUpdateChecking = false;
+          if (!txt) {
+            if (statusEl && statusEl.textContent.indexOf("Verificando atualização") === 0) statusEl.textContent = "";
+            return;
+          }
+          var mCode = txt.match(/clientAppVersionCode\s*:\s*(\d+)/);
+          var mVer = txt.match(/clientAppVersion\s*:\s*["']([^"']+)["']/);
+          var remoteCode = mCode ? Number(mCode[1]) : 0;
+          var remoteVer = mVer ? String(mVer[1]) : "";
+          var curCode = Number((cfg && cfg.clientAppVersionCode) || 0);
+          var triedKey = "ot_web_autoupdate_code";
+          var alreadyTried = "";
+          try { alreadyTried = window.sessionStorage ? (window.sessionStorage.getItem(triedKey) || "") : ""; } catch (e) {}
+          if (remoteCode > curCode && alreadyTried !== String(remoteCode)) {
+            try { if (window.sessionStorage) window.sessionStorage.setItem(triedKey, String(remoteCode)); } catch (e) {}
+            if (statusEl) statusEl.textContent = "Atualizando WebClient para v" + (remoteVer || remoteCode) + "...";
+            window.location.replace("/play/?v=" + encodeURIComponent(remoteVer || String(remoteCode)));
+            return;
+          }
+          if (statusEl && statusEl.textContent.indexOf("Verificando atualização") === 0) {
+            statusEl.textContent = "";
+          }
+        })
+        .catch(function() {
+          _webAutoUpdateChecking = false;
+          if (statusEl && statusEl.textContent.indexOf("Verificando atualização") === 0) {
+            statusEl.textContent = "";
+          }
+        });
+      return true;
+    };
+
     function startGame() {
       if (gameStarted) return;
       gameStarted = true;
@@ -391,7 +432,7 @@
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
             try {
-              var curVer = String(cfg.clientAppVersion || "1.4.17");
+              var curVer = String(cfg.clientAppVersion || "1.4.19");
               var storedVer = "";
               if (FS.analyzePath("/user/.minimap_ver").exists) {
                 storedVer = FS.readFile("/user/.minimap_ver", { encoding: "utf8" }).trim();

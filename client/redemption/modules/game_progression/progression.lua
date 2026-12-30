@@ -450,7 +450,7 @@ function init()
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'progressionButton', tr('Contratos (!contratos)'), '/images/topbuttons/prey_window', toggle)
+    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'progressionButton', tr('Contratos (!contratos)'), '/images/options/button_contracts', toggle, false, 11)
     if ok and btn then
       topMenuButton = btn
       topMenuButton:setOn(false)

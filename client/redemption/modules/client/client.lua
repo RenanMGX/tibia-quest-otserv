@@ -13,7 +13,14 @@ function setMusic(filename)
     end
 end
 
+local startupDone = false
+
 function startup()
+    if startupDone then
+        return
+    end
+    startupDone = true
+
     if musicChannel then
         musicChannel:enqueue(musicFilename, 3)
         connect(g_game, {

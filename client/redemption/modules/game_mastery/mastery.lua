@@ -325,7 +325,7 @@ function init()
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'masteryButton', tr('Character Mastery (!points)'), '/images/topbuttons/skills', toggle)
+    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'masteryButton', tr('Character Mastery (!points)'), '/images/options/button_mastery', toggle, false, 10)
     if ok and btn then
       topMenuButton = btn
       topMenuButton:setOn(false)

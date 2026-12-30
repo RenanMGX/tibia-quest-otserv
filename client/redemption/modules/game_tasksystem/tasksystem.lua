@@ -502,7 +502,7 @@ function init()
   connect(g_game, { onGameStart = onGameStart, onGameEnd = onGameEnd })
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'taskSystemButton', tr('Task System (!task)'), '/images/topbuttons/quest_tracker', toggle)
+    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'taskSystemButton', tr('Task System (!task)'), '/images/options/button_tasks', toggle, false, 9)
     if ok and btn then
       topMenuButton = btn
       topMenuButton:setOn(false)

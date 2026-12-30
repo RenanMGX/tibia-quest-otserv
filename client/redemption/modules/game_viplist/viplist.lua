@@ -78,7 +78,7 @@ function controllerVip:onGameStart()
     end
     vipWindow:setupOnStart() -- load character window configuration
     refresh()
-    vipButton:setOn(vipButton:isOn())
+    vipButton:setOn(vipWindow:isVisible())
 end
 
 function controllerVip:onGameEnd()
@@ -147,20 +147,19 @@ function clear()
 end
 
 function toggle()
-    if vipButton:isOn() then
+    if not vipWindow or not vipButton then
+        return
+    end
+    if vipWindow:isVisible() then
         vipWindow:close()
         vipButton:setOn(false)
     else
-        if not vipWindow:getParent() then
-            local panel = modules.game_interface.findContentPanelAvailable(vipWindow, vipWindow:getMinimumHeight())
-            if not panel then
-                return
-            end
-
-            panel:addChild(vipWindow)
-        end
+        vipWindow:ensureVisibleParent()
         vipWindow:open()
-        vipButton:setOn(true)
+        if vipWindow:isOn() and vipWindow.maximize then
+            vipWindow:maximize(true)
+        end
+        vipButton:setOn(vipWindow:isVisible())
     end
 end
 

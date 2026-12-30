@@ -3,8 +3,27 @@ local chaseModeBox
 local optionsAmount = 0
 local specialsAmount = 0
 local storeAmount = 0
+local createOrderCounter = 0
 
 local chaseModeRadioGroup
+
+local function calculatePanelHeightFromPanel(panel, icon_height, cell_spacing, max_icons_per_row)
+    if not panel then
+        return 0
+    end
+    local icon_count = 0
+    for _, icon in ipairs(panel:getChildren()) do
+        if icon:isVisible() then
+            icon_count = icon_count + 1
+        end
+    end
+    if icon_count <= 0 then
+        return 0
+    end
+
+    local rows = math.ceil(icon_count / max_icons_per_row)
+    return (rows * icon_height) + ((rows - 1) * cell_spacing)
+end
 
 function reloadMainPanelSizes()
     local main = modules.game_interface.getMainRightPanel()
@@ -13,52 +32,33 @@ function reloadMainPanelSizes()
     if not main or not rightPanel then
         return
     end
-    
+
     local height = 1
-    local function calculatePanelHeight(icon_count, max_icons_per_row, icon_size)
-        local rows = math.ceil(icon_count / max_icons_per_row)
-        return (rows * icon_size) + (rows * 3)
-    end
 
     for _, panel in ipairs(main:getChildren()) do
         if panel.panelHeight ~= nil then
             if panel:isVisible() then
-                panel:setHeight(panel.panelHeight)
-                height = height + panel.panelHeight
-
                 if panel:getId() == 'mainoptionspanel' and panel:isOn() then
-             
-                    local function calculatePanelHeightFromPanel(panel, icon_width, icon_height, max_icons_per_row)
-                        local icon_count = 0
-                        for _, icon in ipairs(panel:getChildren()) do
-                            if icon:isVisible() then
-                                icon_count = icon_count + 1
-                            end
-                        end
-
-                        local rows = math.ceil(icon_count / max_icons_per_row)
-                        return (rows * icon_height) + (rows * 3) 
+                    local store_panel = panel.onPanel and panel.onPanel.store
+                    local store_height = math.max(20, calculatePanelHeightFromPanel(store_panel, 20, 2, 1))
+                    if store_panel then
+                        store_panel:setHeight(store_height)
                     end
 
                     local options_panel = optionsController.ui.onPanel.options
-                    local options_height = calculatePanelHeightFromPanel(options_panel, 18, 18, 5) 
+                    local options_height = calculatePanelHeightFromPanel(options_panel, 20, 2, 5)
 
                     local specials_panel = optionsController.ui.onPanel.specials
-                    local specials_height = calculatePanelHeightFromPanel(specials_panel, 18, 18, 2) 
+                    local specials_height = calculatePanelHeightFromPanel(specials_panel, 20, 2, 2)
 
                     local max_panel_height = math.max(options_height, specials_height)
-                    panel:setHeight(panel:getHeight() + max_panel_height)
-                    height = height + options_height
-
-                    local store_panel = panel.onPanel.store
-                    local store_height = calculatePanelHeightFromPanel(store_panel, 18, 18, 1) 
-
-                    store_panel:setHeight(store_height)
-                    height = height + store_height
-
-                    if store_panel:getChildCount() >= 2 then
-                        height = height + 15 
-                    end
+                    -- onPanel top margin (8) + store + options top margin (6) + grid + bottom pad (4)
+                    local total_panel_height = 8 + store_height + (max_panel_height > 0 and (6 + max_panel_height) or 0) + 4
+                    panel:setHeight(total_panel_height)
+                    height = height + total_panel_height
+                else
+                    panel:setHeight(panel.panelHeight)
+                    height = height + panel.panelHeight
                 end
             else
                 panel:setHeight(0)
@@ -73,6 +73,9 @@ end
 -- @ Options
 local optionsShrink = false
 local function refreshOptionsSizes()
+    if not optionsController or not optionsController.ui then
+        return
+    end
     if optionsShrink then
         optionsController.ui:setOn(false)
         optionsController.ui.onPanel:hide()
@@ -83,6 +86,31 @@ local function refreshOptionsSizes()
         optionsController.ui.offPanel:hide()
     end
     reloadMainPanelSizes()
+end
+
+local function sortPanelChildren(panel)
+    if not panel then
+        return
+    end
+    local children = panel:getChildren()
+    table.sort(children, function(a, b)
+        local ia = a.index or 1000
+        local ib = b.index or 1000
+        if ia ~= ib then
+            return ia < ib
+        end
+        return (a._createOrder or 0) < (b._createOrder or 0)
+    end)
+    panel:reorderChildren(children)
+end
+
+function refreshButtonsLayout()
+    if not optionsController or not optionsController.ui or not optionsController.ui.onPanel then
+        return
+    end
+    sortPanelChildren(optionsController.ui.onPanel.options)
+    sortPanelChildren(optionsController.ui.onPanel.specials)
+    refreshOptionsSizes()
 end
 
 local function createButton_large(id, description, image, callback, special, front)
@@ -145,11 +173,17 @@ local function createButton(id, description, image, callback, special, front, in
             return true
         end
     end
-    if not button.index and type(index) == 'number' then
-        button.index = index or 1000
+    if not button._createOrder then
+        createOrderCounter = createOrderCounter + 1
+        button._createOrder = createOrderCounter
+    end
+    if type(index) == 'number' then
+        button.index = index
+    elseif not button.index then
+        button.index = 1000
     end
 
-    refreshOptionsSizes()
+    refreshButtonsLayout()
     return button
 end
 
@@ -175,15 +209,10 @@ end
 
 function optionsController:onGameStart()
     optionsShrink = g_settings.getBoolean('mainpanel_shrink_options')
-    refreshOptionsSizes()
     modules.game_interface.setupOptionsMainButton()
     modules.client_options.setupOptionsMainButton()
-    local getOptionsPanel = optionsController.ui.onPanel.options
-    local children = getOptionsPanel:getChildren()
-    table.sort(children, function(a, b)
-        return (a.index or 1000) < (b.index or 1000)
-    end)
-    getOptionsPanel:reorderChildren(children)
+    refreshButtonsLayout()
+    scheduleEvent(refreshButtonsLayout, 50)
 end
 
 function optionsController:onGameEnd()

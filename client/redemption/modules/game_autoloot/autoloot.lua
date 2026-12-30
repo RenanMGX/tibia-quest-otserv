@@ -682,7 +682,7 @@ function init()
   end
 
   if modules.client_topmenu and modules.client_topmenu.addRightGameToggleButton then
-    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'autoLootButton', tr('AutoLoot'), '/images/topbuttons/inventory', toggle)
+    local ok, btn = pcall(modules.client_topmenu.addRightGameToggleButton, 'autoLootButton', tr('AutoLoot'), '/images/options/button_autoloot', toggle, false, 6)
     if ok and btn then
       topMenuButton = btn
       topMenuButton:setOn(false)

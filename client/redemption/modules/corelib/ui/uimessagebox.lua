@@ -41,17 +41,22 @@ function UIMessageBox.display(title, message, buttons, onEnterCallback, onEscape
     messageBox.holder = messageBox:getChildById('holder')
 
     currentSizes.height = currentSizes.height + 22
+    local buttonsWidth = 0
     for i = 1, #buttons do
         local button = messageBox:addButton(buttons[i].text, buttons[i].callback)
         button:addAnchor(AnchorTop, 'parent', AnchorTop)
         if i == 1 then
             button:addAnchor(AnchorRight, 'parent', AnchorRight)
             currentSizes.height = currentSizes.height + button:getHeight() + 22
+            buttonsWidth = button:getWidth()
         else
             button:addAnchor(AnchorRight, 'prev', AnchorLeft)
             button:setMarginRight(10)
+            buttonsWidth = buttonsWidth + button:getWidth() + 10
         end
     end
+
+    currentSizes.width = math.max(currentSizes.width, buttonsWidth + 32)
 
     messageBox:setWidth(math.min(staticSizes.width.max, math.max(staticSizes.width.min, currentSizes.width)))
     messageBox:setHeight(math.min(staticSizes.height.max, math.max(staticSizes.height.min, currentSizes.height)))

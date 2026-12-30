@@ -164,36 +164,67 @@ function check()
     if g_game.getFeature(GamePrey) then
         if not preyButton then
             preyButton = modules.game_mainpanel.addToggleButton('preyButton', tr('Prey Dialog'),
-                                                                         '/images/options/button_preydialog', toggle)
+                                                                         '/images/options/button_preydialog', toggle, false, 14)
+            preyButton:setOn(preyWindow and preyWindow:isVisible() or false)
         end
         if not preyTrackerButton then
             preyTrackerButton = modules.game_mainpanel.addToggleButton('preyTrackerButton', tr('Prey Tracker'),
-                                                                                '/images/options/button_prey', toggleTracker)
+                                                                                '/images/options/button_prey', toggleTracker, false, 15)
+            preyTrackerButton:setOn(preyTracker and preyTracker:isVisible() or false)
         end
-    elseif preyButton then
-        preyButton:destroy()
-        preyButton = nil
+    else
+        if preyButton then
+            preyButton:destroy()
+            preyButton = nil
+        end
+        if preyTrackerButton then
+            preyTrackerButton:destroy()
+            preyTrackerButton = nil
+        end
+    end
+    if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+        modules.game_mainpanel.refreshButtonsLayout()
+    end
+end
+
+function onTrackerOpen()
+    if preyTrackerButton then
+        preyTrackerButton:setOn(true)
+    end
+end
+
+function onTrackerClose()
+    if preyTrackerButton then
+        preyTrackerButton:setOn(false)
     end
 end
 
 function toggleTracker()
+    if not preyTracker then
+        return
+    end
     if preyTracker:isVisible() then
-        preyTracker:hide()
-    else
-        if not preyTracker:getParent() then
-            local panel = modules.game_interface.findContentPanelAvailable(preyTracker, preyTracker:getMinimumHeight())
-            if not panel then
-                return
-            end
-
-            panel:addChild(preyTracker)
+        preyTracker:close()
+        if preyTrackerButton then
+            preyTrackerButton:setOn(false)
         end
-        preyTracker:show()
+    else
+        preyTracker:ensureVisibleParent()
+        preyTracker:open()
+        if preyTracker:isOn() and preyTracker.maximize then
+            preyTracker:maximize(true)
+        end
+        if preyTrackerButton then
+            preyTrackerButton:setOn(preyTracker:isVisible())
+        end
     end
 end
 
 function hide()
     preyWindow:hide()
+    if preyButton then
+        preyButton:setOn(false)
+    end
     if msgWindow then
         msgWindow:destroy()
         msgWindow = nil
@@ -206,7 +237,9 @@ function show()
     end
     preyWindow:show()
     preyWindow:raise()
-    preyWindow:focus()
+    if preyButton then
+        preyButton:setOn(true)
+    end
     g_game.preyRequest() -- update preys, it's for tibia 12
 end
 

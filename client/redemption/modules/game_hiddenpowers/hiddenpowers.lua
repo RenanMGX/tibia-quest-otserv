@@ -248,9 +248,8 @@ local function preserveScrollDuring(scrollPanel, scrollBar, rebuildFn)
 end
 
 local function safeUpdateButtonsOrder()
-  local gb = modules and modules.game_buttons
-  if gb and gb.updateOrder and gb.contentsPanel and gb.contentsPanel.buttons then
-    pcall(gb.updateOrder)
+  if modules and modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+    pcall(modules.game_mainpanel.refreshButtonsLayout)
   end
 end
 
@@ -1725,8 +1724,10 @@ function init()
       modules.client_topmenu.addRightGameToggleButton,
       'hiddenPowersButton',
       'Poderes Ocultos',
-      '/images/topbuttons/hiddenpowers',
-      toggle
+      '/images/options/button_hiddenpowers',
+      toggle,
+      false,
+      12
     )
     if okBtn and btn then
       topMenuButton = btn
@@ -1822,12 +1823,18 @@ function toggle()
   if not isSuperPromoted or not hudWindow or not topMenuButton then
     return
   end
-  if topMenuButton:isOn() then
+  if hudWindow:isVisible() then
     hudWindow:close()
     topMenuButton:setOn(false)
   else
+    if hudWindow.ensureVisibleParent then
+      hudWindow:ensureVisibleParent()
+    end
     hudWindow:open()
-    topMenuButton:setOn(true)
+    if hudWindow:isOn() and hudWindow.maximize then
+      hudWindow:maximize(true)
+    end
+    topMenuButton:setOn(hudWindow:isVisible())
     sendPayload({ action = 'sync' })
     rebuildActiveList()
     rebuildStatsList()

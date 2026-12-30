@@ -669,6 +669,8 @@ PreyTracker < MiniWindow
   !text: tr('Preys')
   height: 95
   icon: /images/topbuttons/prey
+  @onOpen: modules.game_prey.onTrackerOpen()
+  @onClose: modules.game_prey.onTrackerClose()
 
   MiniWindowContents
     padding-left: 5

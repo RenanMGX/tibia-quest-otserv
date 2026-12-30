@@ -28,8 +28,8 @@ function init()
     unjustifiedPointsButton = modules.game_mainpanel.addToggleButton('unjustifiedPointsButton',
                                                                               tr('Unjustified Points'),
                                                                               '/images/options/button_frags',
-                                                                              toggle)
-    unjustifiedPointsButton:setOn(true)
+                                                                              toggle, false, 19)
+    unjustifiedPointsButton:setOn(false)
     unjustifiedPointsButton:hide()
 
     unjustifiedPointsWindow = g_ui.loadUI('unjustifiedpoints')
@@ -78,20 +78,19 @@ function onMiniWindowClose()
 end
 
 function toggle()
-    if unjustifiedPointsButton:isOn() then
+    if not unjustifiedPointsWindow or not unjustifiedPointsButton then
+        return
+    end
+    if unjustifiedPointsWindow:isVisible() then
         unjustifiedPointsWindow:close()
         unjustifiedPointsButton:setOn(false)
     else
-        if not unjustifiedPointsWindow:getParent() then
-            local panel = modules.game_interface.findContentPanelAvailable(unjustifiedPointsWindow, unjustifiedPointsWindow:getMinimumHeight())
-            if not panel then
-                return
-            end
-
-            panel:addChild(unjustifiedPointsWindow)
-        end
+        unjustifiedPointsWindow:ensureVisibleParent()
         unjustifiedPointsWindow:open()
-        unjustifiedPointsButton:setOn(true)
+        if unjustifiedPointsWindow:isOn() and unjustifiedPointsWindow.maximize then
+            unjustifiedPointsWindow:maximize(true)
+        end
+        unjustifiedPointsButton:setOn(unjustifiedPointsWindow:isVisible())
     end
 end
 
@@ -99,9 +98,14 @@ function online()
     if g_game.getFeature(GameUnjustifiedPoints) then
         unjustifiedPointsWindow:setupOnStart() -- load character window configuration
         unjustifiedPointsButton:show()
+        unjustifiedPointsButton:setOn(unjustifiedPointsWindow:isVisible())
     else
         unjustifiedPointsButton:hide()
+        unjustifiedPointsButton:setOn(false)
         unjustifiedPointsWindow:close()
+    end
+    if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+        modules.game_mainpanel.refreshButtonsLayout()
     end
 
     refresh()

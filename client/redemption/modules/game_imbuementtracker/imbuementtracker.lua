@@ -53,7 +53,8 @@ function initialize()
         onUpdateImbuementTracker = onUpdateImbuementTracker
     })
     
-    imbuementTrackerButton = modules.game_mainpanel.addToggleButton('imbuementTrackerButton', tr('Imbuement Tracker'), '/images/options/button_imbuementtracker', toggle)
+    imbuementTrackerButton = modules.game_mainpanel.addToggleButton('imbuementTrackerButton', tr('Imbuement Tracker'), '/images/options/button_imbuementtracker', toggle, false, 16)
+    imbuementTrackerButton:setOn(false)
     imbuementTracker = g_ui.createWidget('ImbuementTracker', modules.game_interface.getRightPanel())
 
     imbuementTracker.menuButton.onClick = function(widget, mousePos, mouseButton)
@@ -98,20 +99,19 @@ function terminate()
 end
 
 function toggle()
-    if imbuementTrackerButton:isOn() then
-        imbuementTrackerButton:setOn(false)
+    if not imbuementTracker or not imbuementTrackerButton then
+        return
+    end
+    if imbuementTracker:isVisible() then
         imbuementTracker:close()
+        imbuementTrackerButton:setOn(false)
     else
-        if not imbuementTracker:getParent() then
-            local panel = modules.game_interface.findContentPanelAvailable(imbuementTracker, imbuementTracker:getMinimumHeight())
-            if not panel then
-                return
-            end
-
-            panel:addChild(imbuementTracker)
-        end
+        imbuementTracker:ensureVisibleParent()
         imbuementTracker:open()
-        imbuementTrackerButton:setOn(true)
+        if imbuementTracker:isOn() and imbuementTracker.maximize then
+            imbuementTracker:maximize(true)
+        end
+        imbuementTrackerButton:setOn(imbuementTracker:isVisible())
         -- updateHeight()
     end
     g_game.imbuementDurations(imbuementTrackerButton:isOn())
@@ -190,11 +190,17 @@ end
 
 function onGameStart()
     if g_game.getClientVersion() >= 1100 then
-        g_game.imbuementDurations(imbuementTrackerButton:isOn())
         imbuementTracker:setupOnStart()
+        imbuementTrackerButton:show()
+        imbuementTrackerButton:setOn(imbuementTracker:isVisible())
+        g_game.imbuementDurations(imbuementTrackerButton:isOn())
         loadFilters()
     else
+        imbuementTrackerButton:setOn(false)
         imbuementTrackerButton:hide()
+    end
+    if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+        modules.game_mainpanel.refreshButtonsLayout()
     end
 end
 

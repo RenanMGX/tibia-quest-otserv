@@ -76,13 +76,13 @@ $isLegacyV8 = ($engine !== 'redemption') && (
     || $platform === 'WIN32-D3D9'
 );
 if ($isLegacyV8) {
-    $appVer = (string)($manifest['appVersion'] ?? '1.4.17');
+    $appVer = (string)($manifest['appVersion'] ?? '1.4.19');
     $downloadsUrl = $baseUrl . '/?subtopic=downloads';
     sendUpdaterJson([
         'error' => 'Esta versao utiliza o cliente legado (OTClientV8) e nao pode migrar automaticamente. Baixe o novo cliente unificado (v' . $appVer . ') em: ' . $downloadsUrl,
         'downloadUrl' => $downloadsUrl,
         'appVersion' => $appVer,
-        'appVersionCode' => (int)($manifest['appVersionCode'] ?? 10417),
+        'appVersionCode' => (int)($manifest['appVersionCode'] ?? 10419),
     ]);
 }
 

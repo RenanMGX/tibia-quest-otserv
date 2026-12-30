@@ -774,10 +774,10 @@ void removeTempBinariesWithRetry(const std::vector<std::filesystem::path>& candi
 void ResourceManager::updateExecutable(std::string fileName)
 {
 #if defined(ANDROID) || defined(FREE_VERSION)
-    g_logger.fatal("Executable cannot be updated on android or in free version");
+    g_logger.error("Executable cannot be updated on android or in free version");
 #else
     if (fileName.size() <= 2) {
-        g_logger.fatal("Invalid executable name");
+        g_logger.error("Invalid executable name");
         return;
     }
 
@@ -786,7 +786,7 @@ void ResourceManager::updateExecutable(std::string fileName)
 
     const auto dFile = g_http.getFile(fileName);
     if (!dFile || dFile->response.empty()) {
-        g_logger.fatal(stdext::format("Cannot find executable: %s in downloads", fileName));
+        g_logger.error(stdext::format("Cannot find executable: %s in downloads", fileName));
         return;
     }
 
@@ -802,7 +802,7 @@ void ResourceManager::updateExecutable(std::string fileName)
 
     std::ofstream out(newBinaryPath, std::ios::binary | std::ios::trunc);
     if (!out.is_open()) {
-        g_logger.fatal(stdext::format("can't open %s for writing", newBinaryPath.string()));
+        g_logger.error(stdext::format("Can't open %s for writing", newBinaryPath.string()));
         return;
     }
     out.write(dFile->response.data(), static_cast<std::streamsize>(dFile->response.size()));
@@ -812,7 +812,7 @@ void ResourceManager::updateExecutable(std::string fileName)
     if (!writeOk) {
         std::error_code ec;
         std::filesystem::remove(newBinaryPath, ec);
-        g_logger.fatal(stdext::format("can't write updated executable: %s", newBinaryPath.string()));
+        g_logger.error(stdext::format("Can't write updated executable: %s", newBinaryPath.string()));
         return;
     }
 

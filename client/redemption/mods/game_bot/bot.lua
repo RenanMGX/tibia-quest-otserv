@@ -298,16 +298,17 @@ function onMiniWindowClose()
 end
 
 function toggle()
-  local isOpen = botWindow and botWindow:isVisible()
-  if botButton and not botButton:isDestroyed() then
-    isOpen = botButton:isOn()
-  end
-  if isOpen then
+  if not botWindow then return end
+  if botWindow:isVisible() then
     botWindow:close()
     if botButton and not botButton:isDestroyed() then botButton:setOn(false) end
   else
+    botWindow:ensureVisibleParent()
     botWindow:open()
-    if botButton and not botButton:isDestroyed() then botButton:setOn(true) end
+    if botWindow:isOn() and botWindow.maximize then
+      botWindow:maximize(true)
+    end
+    if botButton and not botButton:isDestroyed() then botButton:setOn(botWindow:isVisible()) end
     if modules.game_interface and modules.game_interface.checkAndOpenLeftPanel then
       pcall(modules.game_interface.checkAndOpenLeftPanel)
     end
@@ -372,7 +373,13 @@ function online()
   if botWindow and botWindow.setupOnStart then
     pcall(function() botWindow:setupOnStart() end)
   end
-  if botButton and not botButton:isDestroyed() then botButton:show() end
+  if botButton and not botButton:isDestroyed() then
+    botButton:show()
+    botButton:setOn(botWindow and botWindow:isVisible() or false)
+  end
+  if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+    pcall(modules.game_mainpanel.refreshButtonsLayout)
+  end
   if not modules.client_profiles.ChangedProfile then
     scheduleEvent(refresh, 20)
   end
@@ -381,7 +388,13 @@ end
 function offline()
   save()
   clear()
-  if botButton and not botButton:isDestroyed() then botButton:hide() end
+  if botButton and not botButton:isDestroyed() then
+    botButton:setOn(false)
+    botButton:hide()
+  end
+  if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+    pcall(modules.game_mainpanel.refreshButtonsLayout)
+  end
   if editWindow and not editWindow:isDestroyed() then editWindow:hide() end
 end
 

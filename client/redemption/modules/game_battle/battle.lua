@@ -73,7 +73,7 @@ function init() -- Initiating the module (load)
     g_ui.importStyle('battlebutton')
     battleButton = modules.game_mainpanel.addToggleButton('battleButton', tr('Battle') .. ' (Ctrl+B)',
         '/images/options/button_battlelist', toggle, false, 2)
-    battleButton:setOn(true)
+    battleButton:setOn(false)
     battleWindow = g_ui.loadUI('battle')
 
     -- Binding Ctrl + B shortcut
@@ -144,6 +144,7 @@ function init() -- Initiating the module (load)
     if g_game.isOnline() then
         battleWindow:setupOnStart()
     end
+    battleButton:setOn(battleWindow:isVisible())
 end
 
 -- Binary Search, Insertion and Resort functions
@@ -324,6 +325,9 @@ end
 
 function onGameStart()
     battleWindow:setupOnStart() -- load character window configuration
+    if battleButton and battleWindow then
+        battleButton:setOn(battleWindow:isVisible())
+    end
 
     connect(LocalPlayer, {
         onPositionChange = onCreaturePositionChange
@@ -1070,19 +1074,19 @@ function onClose()
 end
 
 function toggle() -- Close/Open the battle window or Pressing Ctrl + B
-    if battleButton:isOn() then
+    if not battleWindow or not battleButton then
+        return
+    end
+    if battleWindow:isVisible() then
         battleWindow:close()
+        battleButton:setOn(false)
     else
-        if not battleWindow:getParent() then
-            local panel = modules.game_interface
-                              .findContentPanelAvailable(battleWindow, battleWindow:getMinimumHeight())
-            if not panel then
-                return
-            end
-
-            panel:addChild(battleWindow)
-        end
+        battleWindow:ensureVisibleParent()
         battleWindow:open()
+        if battleWindow:isOn() and battleWindow.maximize then
+            battleWindow:maximize(true)
+        end
+        battleButton:setOn(battleWindow:isVisible())
     end
 end
 

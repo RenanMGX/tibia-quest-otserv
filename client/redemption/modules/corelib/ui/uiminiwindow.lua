@@ -445,6 +445,41 @@ function UIMiniWindow:enableResize()
     self:getChildById('bottomResizeBorder'):enable()
 end
 
+function UIMiniWindow:ensureVisibleParent()
+    local parent = self:getParent()
+    if parent and parent:isVisible() then
+        return parent
+    end
+
+    local gi = modules and modules.game_interface
+    if not gi then
+        return parent
+    end
+
+    local target = nil
+    if gi.findContentPanelAvailable then
+        target = gi.findContentPanelAvailable(self, self:getMinimumHeight())
+    end
+    if (not target or not target:isVisible()) and gi.getRightPanel then
+        local rp = gi.getRightPanel()
+        if rp and rp:isVisible() then
+            target = rp
+        end
+    end
+    if (not target or not target:isVisible()) and gi.getLeftPanel then
+        local lp = gi.getLeftPanel()
+        if lp and lp:isVisible() then
+            target = lp
+        end
+    end
+
+    if target and target ~= parent then
+        target:addChild(self)
+        return target
+    end
+    return parent
+end
+
 function UIMiniWindow:fitOnParent()
     local parent = self:getParent()
     if self:isVisible() and parent and parent:getClassName() == 'UIMiniWindowContainer' then

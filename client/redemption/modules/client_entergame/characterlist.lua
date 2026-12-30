@@ -16,6 +16,17 @@ local function _otShowWebLoginError(message)
         CharacterList.showAgain()
     end
 end
+local function _otHandleOutdatedGameError(message)
+    if EnterGame and EnterGame.isOutdatedClientMessage and EnterGame.isOutdatedClientMessage(message) then
+        if EnterGame.tryAutoUpdateAndRecover then
+            EnterGame.tryAutoUpdateAndRecover(message, function()
+                CharacterList.doLogin()
+            end, CharacterList.showAgain)
+            return true
+        end
+    end
+    return false
+end
 local function _otTryRefreshWebLogin(message)
     if type(message) ~= 'string' then return false end
     local low = message:lower()
@@ -25,8 +36,21 @@ local function _otTryRefreshWebLogin(message)
     local p = ProtocolLogin.create()
     p.onSessionKey = function(proto, sk) G.sessionKey = sk end
     p.onCharacterList = function(proto, chars, acc) G.characters = chars; G.characterAccount = acc; CharacterList.doLogin() end
-    p.onLoginError = function(proto, errMsg) _otShowWebLoginError(errMsg or message) end
-    p.onUpdateNeeded = function(proto) _otShowWebLoginError(message) end
+    p.onLoginError = function(proto, errMsg)
+        local finalMsg = errMsg or message
+        if _otHandleOutdatedGameError(finalMsg) then return end
+        _otShowWebLoginError(finalMsg)
+    end
+    p.onUpdateNeeded = function(proto)
+        if _otHandleOutdatedGameError(message) then return end
+        if EnterGame and EnterGame.tryAutoUpdateAndRecover then
+            EnterGame.tryAutoUpdateAndRecover(message, function()
+                CharacterList.doLogin()
+            end, CharacterList.showAgain)
+            return
+        end
+        _otShowWebLoginError(message)
+    end
     p:login(G.host, tonumber(G.port) or 7171, G.account, G.password, G.authenticatorToken, G.stayLogged)
     return true
 end
@@ -176,6 +200,7 @@ end
 function onGameLoginError(message)
     CharacterList.destroyLoadBox()
     if _otTryRefreshWebLogin(message) then return end
+    if _otHandleOutdatedGameError(message) then return end
     _otShowWebLoginError(message)
 end
 
@@ -197,7 +222,14 @@ end
 
 function onGameUpdateNeeded(signature)
     CharacterList.destroyLoadBox()
-    errorBox = displayErrorBox(tr('Update needed'), tr('Enter with your account again to update your client.'))
+    local msg = tr('Enter with your account again to update your client.')
+    if EnterGame and EnterGame.tryAutoUpdateAndRecover then
+        EnterGame.tryAutoUpdateAndRecover(msg, function()
+            CharacterList.doLogin()
+        end, CharacterList.showAgain)
+        return
+    end
+    errorBox = displayErrorBox(tr('Update needed'), msg)
     errorBox.onOk = function()
         errorBox = nil
         CharacterList.showAgain()

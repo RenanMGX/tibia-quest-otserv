@@ -722,11 +722,13 @@ function init()
   ensureAutoLootListener()
 
   topMenuButton = modules.client_topmenu.addRightGameToggleButton('huntAnalyserButton',
-    tr('Hunt Analyser'), '/images/topbuttons/analyzers', toggle)
-  topMenuButton:setOn(false)
-  topMenuButton:show()
-  if modules.game_buttons and modules.game_buttons.updateOrder then
-    modules.game_buttons.updateOrder()
+    tr('Hunt Analyser'), '/images/options/analyzers', toggle, false, 7)
+  if topMenuButton then
+    topMenuButton:setOn(false)
+    topMenuButton:show()
+  end
+  if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+    modules.game_mainpanel.refreshButtonsLayout()
   end
 
   huntWindow = g_ui.loadUI('huntanalyser', modules.game_interface.getRightPanel())
@@ -777,12 +779,16 @@ end
 
 function toggle()
   if not huntWindow or not topMenuButton then return end
-  if topMenuButton:isOn() then
+  if huntWindow:isVisible() then
     huntWindow:close()
     topMenuButton:setOn(false)
   else
+    huntWindow:ensureVisibleParent()
     huntWindow:open()
-    topMenuButton:setOn(true)
+    if huntWindow:isOn() and huntWindow.maximize then
+      huntWindow:maximize(true)
+    end
+    topMenuButton:setOn(huntWindow:isVisible())
     ensureAutoLootListener()
     sendPayload({ action = 'sync' })
     if modules.game_autoloot and modules.game_autoloot.isStateLoaded and not modules.game_autoloot.isStateLoaded() then

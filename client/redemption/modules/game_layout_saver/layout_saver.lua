@@ -871,6 +871,9 @@ local function reapplySystemWindows(layout)
     end
     end
   end
+  if modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+    pcall(modules.game_mainpanel.refreshButtonsLayout)
+  end
 end
 
 local function findOpenContainerByPath(rootSlot, path)

@@ -10,10 +10,206 @@ local protocolLogin
 local motdEnabled = true
 
 -- private functions
+function EnterGame.isOutdatedClientMessage(message)
+    if type(message) ~= 'string' then return false end
+    local low = message:lower()
+    return low:find('desatualizado', 1, true) ~= nil
+        or low:find('precisa ser reaberto', 1, true) ~= nil
+        or low:find('versao obrigatoria', 1, true) ~= nil
+        or low:find('versão obrigatória', 1, true) ~= nil
+        or low:find('outdated', 1, true) ~= nil
+        or low:find('needs updating', 1, true) ~= nil
+        or low:find('redownloading', 1, true) ~= nil
+        or low:find('migrar automaticamente', 1, true) ~= nil
+end
+
+function EnterGame.getSiteDownloadUrl(overrideUrl)
+    if type(overrideUrl) == 'string' and #overrideUrl > 4 then
+        return overrideUrl
+    end
+    if Updater and Updater.getDownloadUrl then
+        return Updater.getDownloadUrl(overrideUrl)
+    end
+    if Services then
+        local url = Services.website or Services.websites or Services.updater or Services.status
+        if type(url) == 'string' then
+            local origin = url:match('^(https?://[^/]+)')
+            if origin then
+                return origin .. '/?subtopic=downloads'
+            end
+        end
+    end
+    if g_app.getOs() == 'wasm' or g_resources.fileExists('/web_config.json') then
+        return '/?subtopic=downloads'
+    end
+    return 'http://localhost/?subtopic=downloads'
+end
+
+function EnterGame.showOutdatedFallbackBox(detailMsg, retryFn, cancelFn, downloadUrl)
+    local onCancel = cancelFn or EnterGame.show
+    if EnterGame._outdatedBox then
+        EnterGame._outdatedBox:destroy()
+        EnterGame._outdatedBox = nil
+    end
+
+    local isWeb = (g_app.getOs() == 'wasm' or g_resources.fileExists('/web_config.json'))
+    local detail = tostring(detailMsg or '')
+    if #detail > 260 then
+        detail = detail:sub(1, 257) .. '...'
+    end
+
+    local body
+    if isWeb then
+        body = 'Seu WebClient está desatualizado e não foi possível atualizar automaticamente.\n\n'
+            .. '1. Recarregue a página para aplicar a versão mais recente.\n'
+            .. '2. Se continuar ocorrendo, baixe o cliente no site ou tente novamente.'
+    else
+        body = 'Seu cliente está desatualizado e não foi possível concluir a atualização automática.\n\n'
+            .. 'Para resolver:\n'
+            .. '1. Feche TODAS as janelas abertas do cliente e reabra o jogo.\n'
+            .. '2. Se o erro continuar, baixe a versão mais recente pelo site.'
+    end
+    if #detail > 0 then
+        body = body .. '\n\nDetalhes: ' .. detail
+    end
+
+    local function closeBox()
+        if EnterGame._outdatedBox then
+            EnterGame._outdatedBox:destroy()
+            EnterGame._outdatedBox = nil
+        end
+    end
+
+    local buttons = {
+        {
+            text = isWeb and 'Recarregar Página' or 'Fechar Cliente',
+            callback = function()
+                closeBox()
+                if isWeb then
+                    g_platform.openUrl('self:/play/?v=' .. tostring(os.time()))
+                else
+                    g_app.exit()
+                end
+            end
+        },
+        {
+            text = 'Baixar no Site',
+            callback = function()
+                g_platform.openUrl(EnterGame.getSiteDownloadUrl(downloadUrl))
+            end
+        },
+        {
+            text = 'Tentar Novamente',
+            callback = function()
+                closeBox()
+                EnterGame._runtimeAutoUpdateTried = false
+                EnterGame._webAutoUpdateTried = false
+                if retryFn then
+                    retryFn()
+                else
+                    onCancel()
+                end
+            end
+        },
+        {
+            text = 'Voltar',
+            callback = function()
+                closeBox()
+                onCancel()
+            end
+        }
+    }
+
+    EnterGame._outdatedBox = displayGeneralBox('Atualização Necessária', body, buttons, nil, function()
+        closeBox()
+        onCancel()
+    end)
+end
+
+function EnterGame.tryAutoUpdateAndRecover(message, retryFn, cancelFn)
+    local onCancel = cancelFn or EnterGame.show
+    local isWeb = (g_app.getOs() == 'wasm' or g_resources.fileExists('/web_config.json'))
+
+    if isWeb then
+        if not EnterGame._webAutoUpdateTried then
+            EnterGame._webAutoUpdateTried = true
+            if loadBox then
+                loadBox:destroy()
+                loadBox = nil
+            end
+            loadBox = displayCancelBox(tr('Please wait'), 'Verificando atualização do WebClient...\nTentando atualizar automaticamente.')
+            local cancelledByUser = false
+            connect(loadBox, {
+                onCancel = function()
+                    cancelledByUser = true
+                    loadBox = nil
+                    onCancel()
+                end
+            })
+            g_platform.openUrl('autoupdate:')
+            scheduleEvent(function()
+                if cancelledByUser then return end
+                if loadBox then
+                    loadBox:destroy()
+                    loadBox = nil
+                end
+                EnterGame.showOutdatedFallbackBox(message, retryFn, onCancel)
+            end, 1600)
+            return
+        end
+        EnterGame.showOutdatedFallbackBox(message, retryFn, onCancel)
+        return
+    end
+
+    if g_app.hasUpdater() and not EnterGame._runtimeAutoUpdateTried then
+        EnterGame._runtimeAutoUpdateTried = true
+        g_modules.ensureModuleLoaded('updater')
+        if Updater and Updater.checkUpdate then
+            EnterGame.hide()
+            local started = Updater.checkUpdate({
+                onUpToDate = function()
+                    EnterGame.showOutdatedFallbackBox(message, retryFn, onCancel, Updater.getDownloadUrl())
+                end,
+                onFailed = function(errMsg, downloadUrl)
+                    local combined = tostring(message or '')
+                    if type(errMsg) == 'string' and #errMsg > 0 then
+                        combined = combined .. '\n\nErro do atualizador: ' .. errMsg
+                    end
+                    EnterGame.showOutdatedFallbackBox(combined, retryFn, onCancel, downloadUrl)
+                end
+            })
+            if started then
+                return
+            end
+        end
+    end
+
+    EnterGame.showOutdatedFallbackBox(message, retryFn, onCancel)
+end
+
+function EnterGame.scheduleSilentUpdateCheck(minIntervalSec)
+    if not g_app or not g_app.hasUpdater or not g_app.hasUpdater() then return end
+    if g_app.getOs() == 'wasm' or g_resources.fileExists('/web_config.json') then return end
+    if g_game and g_game.isOnline and g_game.isOnline() then return end
+    if EnterGame._outdatedBox then return end
+    g_modules.ensureModuleLoaded('updater')
+    if Updater and Updater.checkSilentIfNeeded then
+        Updater.checkSilentIfNeeded(minIntervalSec or 60)
+    end
+end
+
 local function onError(protocol, message, errorCode)
     if loadBox then
         loadBox:destroy()
         loadBox = nil
+    end
+
+    if EnterGame.isOutdatedClientMessage(message) then
+        EnterGame.tryAutoUpdateAndRecover(message, function()
+            EnterGame._lastLoginAt = 0
+            EnterGame.doLogin()
+        end, EnterGame.show)
+        return
     end
 
     if not errorCode then
@@ -107,10 +303,11 @@ local function onUpdateNeeded(protocol, signature)
         local cancelFunc = EnterGame.show
         EnterGame.updateFunc(signature, continueFunc, cancelFunc)
     else
-        local errorBox = displayErrorBox(tr('Update needed'), tr('Your client needs updating, try redownloading it.'))
-        connect(errorBox, {
-            onOk = EnterGame.show
-        })
+        local msg = tr('Your client needs updating, try redownloading it.')
+        EnterGame.tryAutoUpdateAndRecover(msg, function()
+            EnterGame._lastLoginAt = 0
+            EnterGame.doLogin()
+        end, EnterGame.show)
     end
 end
 
@@ -251,6 +448,9 @@ function EnterGame.showPanels()
         modules.client_bottommenu.show()
     end
     modules.client_topmenu.toggle()
+    scheduleEvent(function()
+        EnterGame.scheduleSilentUpdateCheck(60)
+    end, 250)
 end
 
 function EnterGame.firstShow()
@@ -280,6 +480,10 @@ function EnterGame.firstShow()
 end
 
 function EnterGame.terminate()
+    if EnterGame._outdatedBox then
+        EnterGame._outdatedBox:destroy()
+        EnterGame._outdatedBox = nil
+    end
     Keybind.delete("Misc.", "Change Character")
 
     disconnect(clientBox, {
@@ -462,6 +666,7 @@ function EnterGame.show()
     enterGame:show()
     enterGame:raise()
     enterGame:focus()
+    EnterGame.scheduleSilentUpdateCheck(60)
 end
 
 function EnterGame.hide()

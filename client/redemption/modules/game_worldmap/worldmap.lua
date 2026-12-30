@@ -1389,10 +1389,10 @@ function init()
     topMenuButton = modules.client_topmenu.addRightGameToggleButton(
       'worldMapButton',
       tr('Mapa Interativo'),
-      '/images/topbuttons/minimap',
+      '/images/options/button_worldmap',
       toggle,
       false,
-      2
+      5
     )
     if topMenuButton then
       topMenuButton:setOn(false)

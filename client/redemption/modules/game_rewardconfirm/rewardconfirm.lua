@@ -44,8 +44,8 @@ local function updateTopButton()
     topMenuButton:setOn(false)
     topMenuButton:hide()
   end
-  if modules and modules.game_buttons and modules.game_buttons.updateOrder then
-    pcall(modules.game_buttons.updateOrder)
+  if modules and modules.game_mainpanel and modules.game_mainpanel.refreshButtonsLayout then
+    pcall(modules.game_mainpanel.refreshButtonsLayout)
   end
 end
 
@@ -457,8 +457,10 @@ function init()
       modules.client_topmenu.addRightGameToggleButton,
       'rewardConfirmButton',
       tr('Confirmacao Anti-AFK'),
-      '/images/topbuttons/questlog',
-      onTopButtonClick
+      '/images/options/button_rewardconfirm',
+      onTopButtonClick,
+      false,
+      13
     )
     if ok and btn then
       topMenuButton = btn
