@@ -1,0 +1,160 @@
+name: Build OTClient Redemption Desktop (Windows x64)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'client/redemption/**'
+      - '.github/workflows/build-redemption-desktop.yml'
+  pull_request:
+    paths:
+      - 'client/redemption/**'
+      - '.github/workflows/build-redemption-desktop.yml'
+
+concurrency:
+  group: redemption-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg-archives
+  SCCACHE_DIR: C:\sccache
+
+jobs:
+  build-windows:
+    name: Windows x64 (MSVC v143 + vcpkg)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository with Git LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Install Ninja, sccache and pkgconfiglite
+        shell: pwsh
+        run: |
+          choco install ninja sccache pkgconfiglite -y --no-progress
+          $chocoBin = "C:\ProgramData\chocolatey\bin"
+          if (Test-Path $chocoBin) {
+            if ($env:PATH -notlike "*$chocoBin*") {
+              $env:PATH = "$chocoBin;$env:PATH"
+            }
+            $chocoBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+          foreach ($tool in @("ninja", "sccache", "pkg-config")) {
+            $cmd = Get-Command $tool -ErrorAction Stop
+            $dir = Split-Path -Parent $cmd.Source
+            if ($dir -and $dir -ne $chocoBin) {
+              $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            }
+            Write-Host "$tool => $($cmd.Source)"
+          }
+          $pkgCfg = (Get-Command pkg-config -ErrorAction Stop).Source
+          "PKG_CONFIG=$pkgCfg" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          ninja --version
+          sccache --version
+          pkg-config --version
+
+      - name: Cache vcpkg binary archives
+        uses: actions/cache@v4
+        with:
+          path: C:\vcpkg-archives
+          key: vcpkg-win64-v2-${{ hashFiles('client/redemption/vcpkg.json') }}
+          restore-keys: |
+            vcpkg-win64-v2-
+
+      - name: Cache sccache
+        uses: actions/cache@v4
+        with:
+          path: C:\sccache
+          key: sccache-win64-${{ github.sha }}
+          restore-keys: |
+            sccache-win64-
+
+      - name: Setup updated vcpkg
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path C:\vcpkg-archives | Out-Null
+          New-Item -ItemType Directory -Force -Path C:\sccache | Out-Null
+
+          $vcpkgRoot = $env:VCPKG_INSTALLATION_ROOT
+          if (-not $vcpkgRoot -or -not (Test-Path (Join-Path $vcpkgRoot ".git"))) {
+            $vcpkgRoot = "C:\vcpkg-latest"
+            if (Test-Path $vcpkgRoot) {
+              Remove-Item -Recurse -Force $vcpkgRoot
+            }
+            git clone https://github.com/microsoft/vcpkg.git $vcpkgRoot
+          } else {
+            git -C $vcpkgRoot fetch origin master
+            git -C $vcpkgRoot checkout FETCH_HEAD
+          }
+
+          # Keep HEAD on latest vcpkg scripts/mirrors while ensuring the manifest builtin-baseline commit exists in git objects
+          $manifest = Get-Content -Raw "client/redemption/vcpkg.json" | ConvertFrom-Json
+          $baseline = $manifest.'builtin-baseline'
+          if ($baseline) {
+            git -C $vcpkgRoot cat-file -e "${baseline}^{commit}" 2>$null
+            if ($LASTEXITCODE -ne 0) {
+              git -C $vcpkgRoot fetch --depth 1 origin $baseline
+            }
+          }
+
+          & (Join-Path $vcpkgRoot "bootstrap-vcpkg.bat") -disableMetrics
+          "VCPKG_ROOT=$vcpkgRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Using VCPKG_ROOT=$vcpkgRoot (HEAD=$(git -C $vcpkgRoot rev-parse --short HEAD))"
+
+      - name: Setup MSVC x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure and build OTClient Redemption (Win64 Release)
+        working-directory: client/redemption
+        shell: pwsh
+        run: |
+          $ninjaExe = (Get-Command ninja -ErrorAction Stop).Source
+          $clExe = (Get-Command cl -ErrorAction Stop).Source
+          Write-Host "Ninja: $ninjaExe"
+          Write-Host "MSVC cl: $clExe"
+          ninja --version
+          pkg-config --version
+
+          Remove-Item -Force -ErrorAction SilentlyContinue "otclient.exe"
+          cmake --preset windows-release `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MAKE_PROGRAM="$ninjaExe" `
+            -DTOGGLE_BOT_PROTECTION=OFF `
+            -DBOT_PROTECTION=OFF
+          cmake --build --preset windows-release --config Release
+
+      - name: Package Windows Desktop Client Bundle
+        shell: pwsh
+        run: |
+          $stage = "dist\OTServer-Redemption-Win64"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+          $exe = Get-ChildItem -Path "client\redemption" -Filter "otclient.exe" -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (-not $exe) {
+            throw "otclient.exe was not generated by CMake build."
+          }
+
+          Copy-Item $exe.FullName (Join-Path $stage "otclient.exe")
+          Copy-Item "client\redemption\init.lua" (Join-Path $stage "init.lua")
+          Copy-Item "client\redemption\otclientrc.lua" (Join-Path $stage "otclientrc.lua")
+          Copy-Item "client\redemption\VERSION" (Join-Path $stage "VERSION")
+          Copy-Item "client\redemption\data" (Join-Path $stage "data") -Recurse
+          Copy-Item "client\redemption\modules" (Join-Path $stage "modules") -Recurse
+          Copy-Item "client\redemption\mods" (Join-Path $stage "mods") -Recurse
+
+          foreach ($req in @("otclient.exe", "data\things\1100\Tibia.dat", "data\things\1100\Tibia.spr", "data\minimap.otmm")) {
+            if (-not (Test-Path (Join-Path $stage $req))) {
+              throw "Required packaged asset missing: $req"
+            }
+          }
+
+      - name: Upload OTServer-Redemption-Windows-x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OTServer-Redemption-Windows-x64
+          path: dist/OTServer-Redemption-Win64
+          retention-days: 14

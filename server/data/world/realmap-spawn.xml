@@ -180804,4 +180804,10 @@
 	<spawn centerx="28903" centery="30483" centerz="7" radius="1">
 		<npc name="Anaztassja Moroia" x="0" y="0" z="7" spawntime="60" direction="2" />
 	</spawn>
+	<spawn centerx="33606" centery="31468" centerz="7" radius="1">
+		<npc name="Merchant Dajcho" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
+	<spawn centerx="33612" centery="31494" centerz="7" radius="1">
+		<npc name="Ambassador Manop" x="0" y="0" z="7" spawntime="60" />
+	</spawn>
 </spawns>

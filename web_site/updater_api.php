@@ -5,6 +5,24 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 
+function sendUpdaterJson(array $payload, int $statusCode = 200): void
+{
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    $encoded = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    if ($encoded === false) {
+        $statusCode = 500;
+        $encoded = '{"error":"Falha ao serializar resposta do updater."}';
+    }
+    http_response_code($statusCode);
+    header('Content-Length: ' . strlen($encoded));
+    header('Connection: close');
+    echo $encoded;
+    exit;
+}
+
 $manifestUrl = 'http://otserver-client/updater/manifest.json';
 $ctx = stream_context_create([
     'http' => [
@@ -15,20 +33,16 @@ $ctx = stream_context_create([
 
 $rawManifest = @file_get_contents($manifestUrl, false, $ctx);
 if ($rawManifest === false || $rawManifest === '') {
-    http_response_code(503);
-    echo json_encode([
+    sendUpdaterJson([
         'error' => 'Servico de atualizacao temporariamente indisponivel. Baixe o cliente mais recente no site.',
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    exit;
+    ], 503);
 }
 
 $manifest = json_decode($rawManifest, true);
 if (!is_array($manifest) || !isset($manifest['files']) || !is_array($manifest['files'])) {
-    http_response_code(500);
-    echo json_encode([
+    sendUpdaterJson([
         'error' => 'Manifesto de atualizacao invalido no servidor.',
-    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    exit;
+    ], 500);
 }
 
 $rawBody = file_get_contents('php://input');
@@ -54,10 +68,30 @@ $host = !empty($_SERVER['HTTP_X_FORWARDED_HOST'])
 $baseUrl = $scheme . '://' . $host;
 
 $platform = strtoupper((string)($requestData['platform'] ?? ''));
+$clientVersionCode = (int)($requestData['version'] ?? 0);
+$engine = strtolower(trim((string)($requestData['engine'] ?? '')));
+
+$isLegacyV8 = ($engine !== 'redemption') && (
+    ($clientVersionCode > 0 && $clientVersionCode < 10410)
+    || $platform === 'WIN32-D3D9'
+);
+if ($isLegacyV8) {
+    $appVer = (string)($manifest['appVersion'] ?? '1.4.19');
+    $downloadsUrl = $baseUrl . '/?subtopic=downloads';
+    sendUpdaterJson([
+        'error' => 'Esta versao utiliza o cliente legado (OTClientV8) e nao pode migrar automaticamente. Baixe o novo cliente unificado (v' . $appVer . ') em: ' . $downloadsUrl,
+        'downloadUrl' => $downloadsUrl,
+        'appVersion' => $appVer,
+        'appVersionCode' => (int)($manifest['appVersionCode'] ?? 10419),
+    ]);
+}
+
 $binaries = is_array($manifest['binaries'] ?? null) ? $manifest['binaries'] : [];
 $selectedBinary = null;
 
-if ($platform === 'WIN32-WGL' && isset($binaries['gl']) && is_array($binaries['gl'])) {
+if (isset($binaries['win64']) && is_array($binaries['win64'])) {
+    $selectedBinary = $binaries['win64'];
+} elseif ($platform === 'WIN32-WGL' && isset($binaries['gl']) && is_array($binaries['gl'])) {
     $selectedBinary = $binaries['gl'];
 } elseif (isset($binaries['dx']) && is_array($binaries['dx'])) {
     $selectedBinary = $binaries['dx'];
@@ -80,4 +114,4 @@ if ($selectedBinary !== null && !empty($selectedBinary['file']) && !empty($selec
     ];
 }
 
-echo json_encode($response, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+sendUpdaterJson($response);

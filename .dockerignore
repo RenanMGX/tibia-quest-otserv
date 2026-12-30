@@ -18,6 +18,7 @@ server/
 backups/
 backup-db.*
 docker/*/build/
+client/redemption/build/
 node_modules
 npm-debug.log
 *.swp

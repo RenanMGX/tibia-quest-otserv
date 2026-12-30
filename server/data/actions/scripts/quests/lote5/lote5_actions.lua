@@ -31,6 +31,15 @@ function onUse(player, item, fromPosition, target, toPosition, isHotkey)
 				if shrine.itemId and shrine.itemId > 0 and player:isMonk() then
 					player:addItem(shrine.itemId, 1, true)
 				end
+				if idx == 5 then
+					player:addOutfitAddon(1247, 1)
+					player:addOutfitAddon(1248, 1)
+				elseif idx >= 10 then
+					player:addOutfitAddon(1247, 1)
+					player:addOutfitAddon(1248, 1)
+					player:addOutfitAddon(1247, 2)
+					player:addOutfitAddon(1248, 2)
+				end
 				pos:sendMagicEffect(CONST_ME_AVATAR_APPEAR or CONST_ME_MAGIC_GREEN)
 				if iid == Lote5.SHRINE_DORMANT_ID then
 					item:transform(Lote5.SHRINE_ACTIVE_ID)

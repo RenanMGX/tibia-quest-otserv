@@ -868,8 +868,9 @@ function Player:onUseWeapon(normalDamage, elementType, elementDamage)
 						useStaminaImbuing(self:getId(), nextEquip:getUniqueId())
 					end
 
-					if (typeEnchant ~= "hitpointsleech" and typeEnchant ~= "manapointsleech" and typeEnchant ~= "criticaldamage" 
-						and typeEnchant ~= "skillShield" and typeEnchant ~= "magiclevelpoints" and not typeEnchant:find("absorb") and typeEnchant ~= "speed") then
+					if (typeEnchant == "firedamage" or typeEnchant == "earthdamage"
+						or typeEnchant == "icedamage" or typeEnchant == "energydamage"
+						or typeEnchant == "deathdamage") then
 						local weaponType = nextEquip:getType():getWeaponType()
 						if weaponType ~= WEAPON_NONE and weaponType ~= WEAPON_SHIELD and weaponType ~= WEAPON_AMMO then
 							percentDamage = normalDamage*(enchantPercent/100)
@@ -1001,6 +1002,10 @@ function Player:onEquipImbuement(item)
 			elseif (typeEnchant == "skillAxe") then
 				conditionSkill:setParameter(CONDITION_PARAM_TICKS, -1)
 				conditionSkill:setParameter(CONDITION_PARAM_SKILL_AXE, skillValue)
+				self:addCondition(conditionSkill)
+			elseif (typeEnchant == "skillFist") then
+				conditionSkill:setParameter(CONDITION_PARAM_TICKS, -1)
+				conditionSkill:setParameter(CONDITION_PARAM_SKILL_FIST, skillValue)
 				self:addCondition(conditionSkill)
 			elseif (typeEnchant == "skillClub") then
 				conditionSkill:setParameter(CONDITION_PARAM_TICKS, -1)

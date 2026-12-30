@@ -44,8 +44,8 @@ if ($googleAnalyticsId !== '') {
   <link rel="shortcut icon" href="<?PHP echo $layout_name; ?>/images/general/favicon.ico" type="image/x-icon">
   <link rel="icon" href="favicon.ico" type="image/x-icon" />
   <?PHP echo $layout_header; ?>
-  <link href="<?PHP echo $layout_name; ?>/basic.css?v=20261221-1412c" rel="stylesheet" type="text/css">
-  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261221-1412c" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
+  <link href="<?PHP echo $layout_name; ?>/basic.css?v=20261230-1417" rel="stylesheet" type="text/css">
+  <link href="<?PHP echo $layout_name; ?>/mobile.css?v=20261230-1417" rel="stylesheet" type="text/css" media="screen and (max-width: 960px)">
   <link href="<?PHP echo $layout_name; ?>/seasonal.css?v=20261221-1412c" rel="stylesheet" type="text/css">
   <script type='text/javascript'> var IMAGES=0; IMAGES='<?PHP echo $layout_name; ?>/images'; var g_FormField='';  var LINK_ACCOUNT=0; LINK_ACCOUNT='';</script>
   <script type="text/javascript" src="<?PHP echo $layout_name; ?>/initialize.js?v=20261221c"></script>

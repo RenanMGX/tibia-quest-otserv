@@ -2,7 +2,7 @@
 """
 Extract active NPCs from server/data/world/*-spawn.xml, server/data/npc/*.xml,
 server/data/npc/scripts/*.lua, and startup dynamic spawn scripts, generating
-client/otclientv8/modules/game_worldmap/npcs_map_data.lua in ISO-8859-1.
+client/redemption/modules/game_worldmap/npcs_map_data.lua in ISO-8859-1.
 
 Run from repository root:
     python3 scripts/generate_worldmap_npcs.py
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SPAWN_GLOB = str(ROOT / "server" / "data" / "world" / "*-spawn.xml")
 NPC_DIR = ROOT / "server" / "data" / "npc"
 NPC_SCRIPTS_DIR = NPC_DIR / "scripts"
-OUT_LUA = ROOT / "client" / "otclientv8" / "modules" / "game_worldmap" / "npcs_map_data.lua"
+OUT_LUA = ROOT / "client" / "redemption" / "modules" / "game_worldmap" / "npcs_map_data.lua"
 
 # Category ID -> metadata aligned with OTClient minimap flag images
 CATEGORY_ORDER = [

@@ -44,12 +44,29 @@ $data = array();
 $isCasting = false;
 
 # error function
+function sendJsonOut(array $payload){
+    @ini_set('zlib.output_compression', '0');
+    while (ob_get_level() > 0) {
+        @ob_end_clean();
+    }
+    $encoded = json_encode($payload);
+    if ($encoded === false) {
+        $encoded = '{"errorCode":3,"errorMessage":"Internal JSON encoding error."}';
+    }
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=utf-8');
+        header('Content-Length: ' . strlen($encoded));
+        header('Connection: close');
+    }
+    die($encoded);
+}
+
 function sendError($msg){
     $ret = array();
     $ret["errorCode"] = 3;
     $ret["errorMessage"] = $msg;
     
-    die(json_encode($ret));
+    sendJsonOut($ret);
 }
 
 # getting infos
@@ -145,4 +162,4 @@ $playerData["characters"] = $characters;
 $data["playdata"] = $playerData;
 $data["survey"] = $survey;
 
-echo json_encode($data);
+sendJsonOut($data);

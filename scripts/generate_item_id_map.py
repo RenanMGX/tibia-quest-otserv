@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OTB_PATH = ROOT / "server" / "data" / "items" / "items.otb"
 XML_PATH = ROOT / "server" / "data" / "items" / "items.xml"
-OUT_PATH = ROOT / "client" / "otclientv8" / "modules" / "game_itemselector" / "items_id_map.tsv"
+OUT_PATH = ROOT / "client" / "redemption" / "mods" / "game_itemselector" / "items_id_map.tsv"
 
 
 def load_xml_names(xml_path: Path) -> dict[int, str]:

@@ -239,6 +239,17 @@ local Imbuements = {
 		Items = {{10574, 20}, {24845, 15}, {11322, 10}}
 	},
 	{
+		Name = "Punch",
+		Category = "Increase Fist Fighting",
+		Type = "skillFist",
+		IconID = 61,
+		Description = "raises fist fighting skill by %.",
+		Levels = {"Basic", "Intricate", "Powerful"},
+		LevelsPercent = {1, 2, 4},
+		Weapons = {"fist", "helmet"},
+		Items = {{10574, 20}, {24845, 15}, {11322, 5}}
+	},
+	{
 		Name = "Precision",
 		Category = "Increase Distance Fighting",
 		Type = "skillDist",

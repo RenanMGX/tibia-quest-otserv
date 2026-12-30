@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no" />
+  <link rel="icon" href="favicon.ico" />
+  <title>OTClient Web</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0d0d12 url("background.png") center center / cover no-repeat;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overscroll-behavior: contain;
+    }
+    .backbuffer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      image-rendering: optimizeSpeed;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    .hud-status {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      z-index: 2;
+      color: #f0e6d2;
+      font-size: 16px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+  <script>document.write('<script src="config.js?t=' + Date.now() + '"><\/script>');</script>
+</head>
+<body>
+  <div class="hud-status" id="title-text">Carregando...</div>
+  <canvas class="backbuffer" id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+
+  <script>
+    // Emscripten 3.1.73 file_packager (--use-preload-cache with -sENVIRONMENT=web,worker) references isNode inside openDatabase without declaring it.
+    var isNode = typeof process === "object" && typeof process.versions === "object" && typeof process.versions.node === "string" && process.type !== "renderer";
+    var cfg = window.OTSERVER_WEB_CONFIG || {
+      serverName: "OTServer",
+      host: window.location.hostname || "127.0.0.1",
+      loginPort: 7171,
+      clientVersion: 1100,
+      gameVersion: "15.32",
+      clientAppVersion: "1.4.19",
+      clientAppVersionCode: 10419
+    };
+    var gameVerSuffix = cfg.gameVersion ? (" " + cfg.gameVersion) : "";
+    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.19") + ")";
+
+    var WebTelemetry = (function() {
+      var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
+      var queue = [];
+      var ring = [];
+      var lastMsgKey = "";
+      var lastMsgAt = 0;
+      var suppressed = 0;
+      var flushTimer = null;
+      var endpoint = (window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/")) || "/play") + "/telemetry";
+
+      function memInfo() {
+        try {
+          if (performance && performance.memory) {
+            return {
+              usedMB: Math.round(performance.memory.usedJSHeapSize / 1048576),
+              totalMB: Math.round(performance.memory.totalJSHeapSize / 1048576),
+              limitMB: Math.round(performance.memory.jsHeapSizeLimit / 1048576)
+            };
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function remember(line) {
+        if (!line) return;
+        ring.push(String(line).slice(0, 260));
+        if (ring.length > 20) ring.shift();
+      }
+
+      function flush(useBeacon) {
+        if (flushTimer) {
+          clearTimeout(flushTimer);
+          flushTimer = null;
+        }
+        if (queue.length === 0) return;
+        var batch = queue.splice(0, 25);
+        var body = JSON.stringify({
+          sid: sid,
+          ver: String(cfg.clientAppVersion || "1.4.19"),
+          events: batch
+        });
+        try {
+          if (useBeacon && navigator.sendBeacon) {
+            navigator.sendBeacon(endpoint, new Blob([body], { type: "application/json" }));
+            return;
+          }
+          fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: body,
+            keepalive: true
+          }).catch(function() {});
+        } catch (e) {}
+      }
+
+      function log(level, type, msg, extra, immediate) {
+        var text = String(msg || "").slice(0, 900);
+        var now = Date.now();
+        var key = type + "|" + text.slice(0, 120);
+        if (!immediate && key === lastMsgKey && (now - lastMsgAt) < 3000) {
+          suppressed++;
+          return;
+        }
+        if (suppressed > 0) {
+          queue.push({ level: "INFO", type: "dedup", msg: "Suppressed " + suppressed + " repeated events" });
+          suppressed = 0;
+        }
+        lastMsgKey = key;
+        lastMsgAt = now;
+
+        var ev = { level: level || "INFO", type: type || "log", msg: text };
+        if (extra !== undefined && extra !== null) {
+          ev.extra = extra;
+        }
+        queue.push(ev);
+        if (queue.length > 40) queue.shift();
+
+        if (immediate || queue.length >= 10) {
+          flush(immediate === true);
+        } else if (!flushTimer) {
+          flushTimer = setTimeout(function() { flush(false); }, 4000);
+        }
+      }
+
+      var lastTick = Date.now();
+      var hiddenAt = document.visibilityState === "hidden" ? Date.now() : 0;
+      document.addEventListener("visibilitychange", function() {
+        if (document.visibilityState === "hidden") {
+          hiddenAt = Date.now();
+          flush(true);
+        } else {
+          lastTick = Date.now();
+          hiddenAt = 0;
+        }
+      });
+      setInterval(function() {
+        var now = Date.now();
+        var delta = now - lastTick;
+        lastTick = now;
+        if (document.visibilityState === "visible" && hiddenAt === 0 && delta >= 4000) {
+          log("WARN", "freeze", "Main thread blocked for " + delta + "ms", {
+            mem: memInfo(),
+            recent: ring.slice(-8)
+          }, true);
+        }
+      }, 2000);
+
+      window.addEventListener("pagehide", function() { flush(true); });
+      window.__otReportBug = function(note) {
+        log("WARN", "user_report", note || "Manual bug marker", {
+          mem: memInfo(),
+          recent: ring.slice(-15)
+        }, true);
+      };
+
+      log("INFO", "session_start", "Redemption WebClient loaded", {
+        ua: (navigator.userAgent || "").slice(0, 160),
+        coi: !!window.crossOriginIsolated,
+        cores: navigator.hardwareConcurrency || 0,
+        memGB: navigator.deviceMemory || 0,
+        screen: window.innerWidth + "x" + window.innerHeight
+      }, false);
+
+      return { log: log, remember: remember, flush: flush, memInfo: memInfo, recent: function() { return ring.slice(-15); } };
+    })();
+
+    (function() {
+      var NativeWebSocket = window.WebSocket;
+      window.WebSocket = function(url, protocols) {
+        var rewritten = String(url || "");
+        var m = rewritten.match(/^wss?:\/\/[^\/]+:(\d+)/i);
+        if (m) {
+          var wsProto = window.location.protocol === "https:" ? "wss://" : "ws://";
+          rewritten = wsProto + window.location.host + "/ws/" + m[1];
+          console.log("[WebClient] Routing WebSocket:", url, "->", rewritten);
+        }
+        var ws = protocols !== undefined
+          ? new NativeWebSocket(rewritten, protocols)
+          : new NativeWebSocket(rewritten);
+        try {
+          ws.addEventListener("error", function() {
+            WebTelemetry.log("ERROR", "ws_error", "WebSocket error on " + rewritten, { readyState: ws.readyState }, true);
+          });
+          ws.addEventListener("close", function(ev) {
+            if (!ev.wasClean || (ev.code && ev.code !== 1000 && ev.code !== 1005)) {
+              WebTelemetry.log("WARN", "ws_close", "WebSocket closed on " + rewritten, {
+                code: ev.code,
+                reason: ev.reason || "",
+                wasClean: !!ev.wasClean
+              }, true);
+            }
+          });
+        } catch (e) {}
+        return ws;
+      };
+      window.WebSocket.prototype = NativeWebSocket.prototype;
+      window.WebSocket.CONNECTING = NativeWebSocket.CONNECTING;
+      window.WebSocket.OPEN = NativeWebSocket.OPEN;
+      window.WebSocket.CLOSING = NativeWebSocket.CLOSING;
+      window.WebSocket.CLOSED = NativeWebSocket.CLOSED;
+    })();
+
+    var canvas = document.getElementById("canvas");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.19");
+    var gameStarted = false;
+    var _idbfsSyncing = false;
+    var _idbfsPending = false;
+    var _idbfsTimer = null;
+
+    function runUserFsSyncNow() {
+      if (typeof FS === "undefined" || !FS.syncfs) return;
+      if (_idbfsSyncing) {
+        _idbfsPending = true;
+        return;
+      }
+      _idbfsSyncing = true;
+      _idbfsPending = false;
+      try {
+        FS.syncfs(false, function(err) {
+          _idbfsSyncing = false;
+          if (err) console.warn("[WebClient] IDBFS sync error:", err);
+          if (_idbfsPending) {
+            _idbfsPending = false;
+            runUserFsSyncNow();
+          }
+        });
+      } catch (e) {
+        _idbfsSyncing = false;
+      }
+    }
+
+    function syncUserFsSafe(immediate) {
+      if (typeof FS === "undefined" || !FS.syncfs) return;
+      if (immediate === true) {
+        if (_idbfsTimer) {
+          clearTimeout(_idbfsTimer);
+          _idbfsTimer = null;
+        }
+        runUserFsSyncNow();
+        return;
+      }
+      if (_idbfsTimer) return;
+      _idbfsTimer = setTimeout(function() {
+        _idbfsTimer = null;
+        runUserFsSyncNow();
+      }, 100);
+    }
+    window.__otSyncFs = syncUserFsSafe;
+
+    var _desyncHits = 0;
+    var _desyncLastAt = 0;
+    var _desyncHideTimer = null;
+    function checkProtocolDesyncMessage(text) {
+      if (!text) return;
+      if (text.indexOf("parseCreatureMove: no creature found") !== -1 ||
+          text.indexOf("invalid checksum") !== -1) {
+        var now = Date.now();
+        if (now - _desyncLastAt > 8000) _desyncHits = 0;
+        _desyncLastAt = now;
+        _desyncHits++;
+        if (_desyncHits >= 2) {
+          var statusEl = document.getElementById("title-text");
+          if (statusEl) {
+            statusEl.textContent = "Dessincronização detectada. Use Ctrl+L para relogar rapidamente se a câmera travar.";
+            if (_desyncHideTimer) clearTimeout(_desyncHideTimer);
+            _desyncHideTimer = setTimeout(function() {
+              if (statusEl.textContent.indexOf("Dessincronização") === 0) {
+                statusEl.textContent = "";
+              }
+            }, 8000);
+          }
+        }
+      }
+    }
+
+    var _crashShown = false;
+    function handleWasmCrash(text) {
+      if (_crashShown || !text) return;
+      if (!/memory access out of bounds|unreachable|pthread exception|worker sent an error/i.test(text)) return;
+      _crashShown = true;
+      try { syncUserFsSafe(true); } catch (e) {}
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "O cliente travou inesperadamente. Recarregando em 5s...";
+      }
+      setTimeout(function() { window.location.reload(); }, 5000);
+    }
+
+    var _webAutoUpdateChecking = false;
+    window.__otTryWebAutoUpdate = function() {
+      if (_webAutoUpdateChecking) return false;
+      _webAutoUpdateChecking = true;
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) statusEl.textContent = "Verificando atualização do WebClient...";
+      fetch("config.js?t=" + Date.now(), { cache: "no-store" })
+        .then(function(r) { return r.ok ? r.text() : ""; })
+        .then(function(txt) {
+          _webAutoUpdateChecking = false;
+          if (!txt) {
+            if (statusEl && statusEl.textContent.indexOf("Verificando atualização") === 0) statusEl.textContent = "";
+            return;
+          }
+          var mCode = txt.match(/clientAppVersionCode\s*:\s*(\d+)/);
+          var mVer = txt.match(/clientAppVersion\s*:\s*["']([^"']+)["']/);
+          var remoteCode = mCode ? Number(mCode[1]) : 0;
+          var remoteVer = mVer ? String(mVer[1]) : "";
+          var curCode = Number((cfg && cfg.clientAppVersionCode) || 0);
+          var triedKey = "ot_web_autoupdate_code";
+          var alreadyTried = "";
+          try { alreadyTried = window.sessionStorage ? (window.sessionStorage.getItem(triedKey) || "") : ""; } catch (e) {}
+          if (remoteCode > curCode && alreadyTried !== String(remoteCode)) {
+            try { if (window.sessionStorage) window.sessionStorage.setItem(triedKey, String(remoteCode)); } catch (e) {}
+            if (statusEl) statusEl.textContent = "Atualizando WebClient para v" + (remoteVer || remoteCode) + "...";
+            window.location.replace("/play/?v=" + encodeURIComponent(remoteVer || String(remoteCode)));
+            return;
+          }
+          if (statusEl && statusEl.textContent.indexOf("Verificando atualização") === 0) {
+            statusEl.textContent = "";
+          }
+        })
+        .catch(function() {
+          _webAutoUpdateChecking = false;
+          if (statusEl && statusEl.textContent.indexOf("Verificando atualização") === 0) {
+            statusEl.textContent = "";
+          }
+        });
+      return true;
+    };
+
+    function startGame() {
+      if (gameStarted) return;
+      gameStarted = true;
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) statusEl.textContent = "";
+      callMain();
+      canvas.focus();
+
+      document.addEventListener("touchstart", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchmove", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchend", function(e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("keydown", function(e) {
+        if (e.code === "NumpadEnter") {
+          e.preventDefault();
+          if (e.repeat) return;
+          var downEv = new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true });
+          window.dispatchEvent(downEv);
+          return;
+        }
+        if (e.key === "Enter" && e.repeat) {
+          e.preventDefault();
+          return;
+        }
+        if (/^F([1-9]|1[0-2])$/.test(e.key) || e.key === "Alt" || e.key === "Tab" || e.key === "Backspace" ||
+            e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+        }
+        if (e.ctrlKey && !e.altKey && !e.metaKey) {
+          var k = e.key.toLowerCase();
+          if ("kglhpsfmbodiuqe".indexOf(k) !== -1) {
+            e.preventDefault();
+          }
+        }
+      });
+      canvas.addEventListener("wheel", function(e) {
+        if (e.ctrlKey) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+      document.addEventListener("keyup", function(e) {
+        if (e.code === "NumpadEnter") {
+          e.preventDefault();
+          var upEv = new KeyboardEvent("keyup", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true });
+          window.dispatchEvent(upEv);
+        }
+      });
+    }
+
+    var Module = {
+      locateFile: function(path) {
+        var base = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/"));
+        var suffix = "";
+        if (path && path.indexOf("?") === -1 && /\.(wasm|data|js)$/i.test(path)) {
+          suffix = "?v=" + encodeURIComponent(WEB_ASSET_VER);
+        }
+        return window.location.origin + base + "/" + path + suffix;
+      },
+      websocket: {
+        url: function(addr, port) {
+          var wsProto = window.location.protocol === "https:" ? "wss://" : "ws://";
+          return wsProto + window.location.host + "/ws/" + port;
+        },
+        subprotocol: "binary"
+      },
+      preRun: [
+        function() {
+          addRunDependency("syncfs");
+          if (!FS.analyzePath("/user").exists) {
+            FS.mkdir("/user");
+          }
+          FS.mount(IDBFS, { autoPersist: true }, "/user");
+          var syncfsDone = false;
+          function finishSyncFs() {
+            if (syncfsDone) return;
+            syncfsDone = true;
+            removeRunDependency("syncfs");
+          }
+          setTimeout(finishSyncFs, 2500);
+          FS.syncfs(true, function(err) {
+            if (err) Module.printErr(err);
+            try {
+              var curVer = String(cfg.clientAppVersion || "1.4.19");
+              var storedVer = "";
+              if (FS.analyzePath("/user/.minimap_ver").exists) {
+                storedVer = FS.readFile("/user/.minimap_ver", { encoding: "utf8" }).trim();
+              }
+              if (storedVer !== curVer) {
+                ["/user/minimap.otmm", "/user/minimap1100.otmm", "/user/minimap1171.otmm"].forEach(function(mp) {
+                  if (FS.analyzePath(mp).exists) FS.unlink(mp);
+                });
+                FS.writeFile("/user/.minimap_ver", curVer);
+              }
+              var umm = FS.analyzePath("/user/minimap.otmm");
+              if (umm.exists) {
+                var head = FS.readFile("/user/minimap.otmm", { encoding: "binary" });
+                if (!head || head.length < 22 || head[0] !== 79 || head[1] !== 84 || head[2] !== 77 || head[3] !== 77) {
+                  FS.unlink("/user/minimap.otmm");
+                }
+              }
+            } catch (e) {}
+            finishSyncFs();
+          });
+          setInterval(syncUserFsSafe, 15000);
+          document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "hidden") syncUserFsSafe(true);
+          });
+          window.addEventListener("pagehide", function() {
+            syncUserFsSafe(true);
+          });
+        },
+        function() {
+          try {
+            FS.writeFile("/web_config.json", JSON.stringify(cfg));
+          } catch (e) {}
+          var ver = (cfg && cfg.clientVersion) || 1100;
+          FS.mkdirTree("/data/things/" + ver);
+          FS.createPreloadedFile("/data/things/" + ver, "Tibia.dat", "things/" + ver + "/Tibia.dat?v=" + WEB_ASSET_VER, true, false);
+          FS.createPreloadedFile("/data/things/" + ver, "Tibia.spr", "things/" + ver + "/Tibia.spr?v=" + WEB_ASSET_VER, true, false);
+          FS.createPreloadedFile("/data", "minimap.otmm", "minimap.otmm?v=" + WEB_ASSET_VER, true, false);
+          FS.createPreloadedFile("/", "minimap.otmm", "minimap.otmm?v=" + WEB_ASSET_VER, true, false);
+        }
+      ],
+      postRun: [
+        function() {
+          startGame();
+        }
+      ],
+      print: function() {
+        var msg = Array.prototype.slice.call(arguments).join(" ");
+        console.log(msg);
+        WebTelemetry.remember(msg);
+        if (/error|fatal|warning|traceback|exception|assert|abort|failed|invalid checksum|eof reached/i.test(msg)) {
+          WebTelemetry.log("WARN", "wasm_log", msg);
+        }
+      },
+      printErr: function() {
+        var msg = Array.prototype.slice.call(arguments).join(" ");
+        console.error(msg);
+        WebTelemetry.remember("ERR: " + msg);
+        WebTelemetry.log("ERROR", "wasm_err", msg);
+        checkProtocolDesyncMessage(msg);
+        handleWasmCrash(msg);
+      },
+      canvas: canvas,
+      setStatus: function(text) {
+        var statusEl = document.getElementById("title-text");
+        if (!statusEl) return;
+        if (text.includes("Running...")) {
+          statusEl.textContent = "Iniciando cliente...";
+        } else if (text.includes("Downloading data...")) {
+          var m = text.match(/\((.*?)\)/);
+          if (m) {
+            var parts = m[1].split("/");
+            var pct = Math.floor((Number(parts[0]) / Number(parts[1])) * 100);
+            statusEl.textContent = "Baixando arquivos do cliente: " + pct + "%";
+          } else {
+            statusEl.textContent = "Baixando arquivos do cliente...";
+          }
+        } else if (text) {
+          statusEl.textContent = text;
+        }
+      },
+      monitorRunDependencies: function(left) {
+        var statusEl = document.getElementById("title-text");
+        if (statusEl && left > 0) {
+          statusEl.textContent = "Inicializando recursos (" + left + ")...";
+        }
+      },
+      onAbort: function(what) {
+        console.error("WebClient abort:", what);
+        WebTelemetry.log("FATAL", "wasm_abort", String(what || "unknown abort"), {
+          mem: WebTelemetry.memInfo(),
+          recent: WebTelemetry.recent()
+        }, true);
+        var statusEl = document.getElementById("title-text");
+        if (statusEl) {
+          statusEl.textContent = "O cliente travou inesperadamente. Recarregando a página (F5)...";
+        }
+      }
+    };
+
+    canvas.addEventListener("mousedown", function() {
+      canvas.focus();
+    });
+    canvas.addEventListener("webglcontextlost", function(ev) {
+      ev.preventDefault();
+      WebTelemetry.log("ERROR", "webgl_lost", "WebGL context lost", {
+        mem: WebTelemetry.memInfo(),
+        recent: WebTelemetry.recent()
+      }, true);
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "Contexto gráfico perdido. Restaurando...";
+      }
+    });
+    canvas.addEventListener("webglcontextrestored", function() {
+      WebTelemetry.log("INFO", "webgl_restored", "WebGL context restored");
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) {
+        statusEl.textContent = "";
+      }
+    });
+
+    window.onerror = function(msg, url, line, col, err) {
+      handleWasmCrash(String(msg || ""));
+      console.error("WebClient error:", msg, err && err.stack ? err.stack : "");
+      WebTelemetry.log("ERROR", "js_error", String(msg || "window.onerror"), {
+        url: String(url || ""),
+        line: line || 0,
+        col: col || 0,
+        stack: err && err.stack ? String(err.stack).slice(0, 500) : "",
+        recent: WebTelemetry.recent().slice(-6)
+      }, true);
+    };
+    window.addEventListener("unhandledrejection", function(ev) {
+      console.error("WebClient rejection:", ev.reason);
+      var reason = ev.reason;
+      WebTelemetry.log("ERROR", "promise_rejection", String(reason && reason.message ? reason.message : reason), {
+        stack: reason && reason.stack ? String(reason.stack).slice(0, 500) : ""
+      }, true);
+    });
+    window.__otBootClient = function(scriptSrc) {
+      var idbMigrationFlag = "ot_redemption_idb_migrated_v1";
+      function injectScript() {
+        if (window.__otScriptLoaded) return;
+        window.__otScriptLoaded = true;
+        var s = document.createElement("script");
+        s.async = true;
+        s.src = scriptSrc;
+        document.body.appendChild(s);
+      }
+      var alreadyMigrated = false;
+      try {
+        alreadyMigrated = window.localStorage && window.localStorage.getItem(idbMigrationFlag) === "1";
+      } catch (e) {}
+      if (alreadyMigrated || typeof window.indexedDB === "undefined") {
+        injectScript();
+        return;
+      }
+      var statusEl = document.getElementById("title-text");
+      if (statusEl) statusEl.textContent = "Limpando cache antigo do navegador...";
+      var dbs = ["EM_PRELOAD_CACHE", "/user", "FILE_PACKAGER_CACHE"];
+      var pending = dbs.length;
+      var done = false;
+      function finishCleanup() {
+        if (done) return;
+        done = true;
+        try {
+          if (window.localStorage) window.localStorage.setItem(idbMigrationFlag, "1");
+        } catch (e) {}
+        injectScript();
+      }
+      setTimeout(finishCleanup, 1500);
+      dbs.forEach(function(dbName) {
+        try {
+          var req = window.indexedDB.deleteDatabase(dbName);
+          var onStep = function() {
+            pending--;
+            if (pending <= 0) finishCleanup();
+          };
+          req.onsuccess = onStep;
+          req.onerror = onStep;
+          req.onblocked = onStep;
+        } catch (e) {
+          pending--;
+          if (pending <= 0) finishCleanup();
+        }
+      });
+    };
+
+    if (!window.crossOriginIsolated) {
+      document.getElementById("title-text").textContent =
+        "Aviso: navegador sem SharedArrayBuffer (use HTTPS ou localhost/127.0.0.1).";
+    }
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

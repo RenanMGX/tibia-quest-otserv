@@ -25,12 +25,12 @@ CMakeFiles/
 Makefile
 *.o
 *.a
+!client/redemption/browser/include/lua51/liblua.a
 *.so
 *.exe
 *.out
 !client/source/Tibia.exe
-!client/otclientv8/otclient_dx.exe
-!client/otclientv8/otclient_gl.exe
+!client/redemption/otclient.exe
 
 # Database and backups
 backups/

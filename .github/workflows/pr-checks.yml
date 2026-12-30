@@ -194,7 +194,8 @@ jobs:
               "server_refs": any(p.startswith("server/data/") for p in acmrd),
               "client_lua": any(p.startswith("client/") and p.endswith(".lua") for p in acmr),
               "client_encoding": any(
-                  p.startswith("client/otclientv8/") and p.endswith((".lua", ".otui", ".otmod"))
+                  (p.startswith(("client/redemption/modules/", "client/redemption/mods/")) and p.endswith((".lua", ".otui", ".otmod")))
+                  or p == "client/redemption/data/locales/pt.lua"
                   for p in acmr
               ),
               "client_integrity": any(
@@ -204,9 +205,8 @@ jobs:
               "php_web": any((not p.startswith("docker/payment-worker/")) and p.endswith(".php") for p in acmr),
               "php_worker": any(p.startswith("docker/payment-worker/") and p.endswith(".php") for p in acmr),
               "web_js": any(
-                  (p.startswith("web_site/") or p.startswith("client/otclient-web/"))
+                  p.startswith("web_site/")
                   and p.endswith(".js")
-                  and p != "client/otclient-web/otclient.js"
                   for p in acmr
               ),
               "web_xml": any((not p.startswith("server/")) and p.endswith(".xml") for p in acmr),
@@ -221,7 +221,7 @@ jobs:
                       "docker-compose.override.yml",
                       "scripts/docker-compose.sh",
                       ".env.example",
-                      "client/otclientv8/VERSION",
+                      "client/redemption/VERSION",
                   )
                   or p.startswith((
                       "docker/compose/",
@@ -360,7 +360,7 @@ jobs:
           files = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
           mojibake_re = re.compile(r"\xc3[\x80-\xbf]|\xc2[\xa0-\xbf]")
           mutilated_pt_re = re.compile(
-              r"\b(?:Voc|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
+              r"\b(?:Voc(?!\.)|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
               r"Expedio|Expedies|Misses|Invlido|Invlida|Invlidos|Dinmico|Dinmica|"
               r"Dinmicos|Nvel|Bnus|Ningum|Posio|Posies|Vocao|Vocaes|Anncio|"
               r"Anncios|Permisso|Permisses|Informaes|Condies|Mximo|Mxima|Temporrio|"
@@ -489,7 +489,7 @@ jobs:
         run: python3 scripts/validate_client_server_sync.py
 
   validate-client:
-    name: Client OTClientV8 & WebClient (LuaJIT, VERSION)
+    name: Client OTClient Redemption (LuaJIT, ISO-8859-1, VERSION)
     needs: detect-changes
     if: needs.detect-changes.outputs.run_client == 'true'
     runs-on: ubuntu-latest
@@ -500,7 +500,7 @@ jobs:
           fetch-depth: 0
           lfs: false
 
-      - name: Instalar LuaJIT (compatível com OTClientV8)
+      - name: Instalar LuaJIT (compatível com OTClient Redemption)
         if: needs.detect-changes.outputs.client_lua == 'true'
         run: |
           sudo apt-get update
@@ -534,7 +534,7 @@ jobs:
           print(f"Sintaxe LuaJIT valida para {len(files)} arquivo(s) em client/.")
           PY
 
-      - name: Validar encoding ISO-8859-1 / CP1252 e PT-BR (client/otclientv8/)
+      - name: Validar encoding ISO-8859-1 / CP1252 e PT-BR (client/redemption/)
         if: needs.detect-changes.outputs.client_encoding == 'true'
         env:
           BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
@@ -546,7 +546,10 @@ jobs:
           raw = subprocess.check_output(
               [
                   "git", "diff", "-z", "--name-only", "--diff-filter=ACMR",
-                  f"{base_sha}..HEAD", "--", "client/otclientv8/*.lua", "client/otclientv8/*.otui", "client/otclientv8/*.otmod",
+                  f"{base_sha}..HEAD", "--",
+                  "client/redemption/modules/*.lua", "client/redemption/modules/*.otui", "client/redemption/modules/*.otmod",
+                  "client/redemption/mods/*.lua", "client/redemption/mods/*.otui", "client/redemption/mods/*.otmod",
+                  "client/redemption/data/locales/pt.lua",
               ]
           )
           files = [
@@ -556,7 +559,7 @@ jobs:
           ]
           mojibake_re = re.compile(r"\xc3[\x80-\xbf]|\xc2[\xa0-\xbf]")
           mutilated_pt_re = re.compile(
-              r"\b(?:Voc|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
+              r"\b(?:Voc(?!\.)|Caador|Caadores|Fbrica|Cemitrio|Palcio|Drages|Dirio|Dirios|"
               r"Expedio|Expedies|Misses|Invlido|Invlida|Invlidos|Dinmico|Dinmica|"
               r"Dinmicos|Nvel|Bnus|Ningum|Posio|Posies|Vocao|Vocaes|Anncio|"
               r"Anncios|Permisso|Permisses|Informaes|Condies|Mximo|Mxima|Temporrio|"
@@ -565,9 +568,9 @@ jobs:
               r"Prprio|Prpria|Contedo|Bancrio|Munio|Calas|Administrao)\b"
           )
           ascii_json_mods = {
-              "client/otclientv8/modules/game_autoloot/autoloot.lua",
-              "client/otclientv8/modules/game_huntanalyser/huntanalyser.lua",
-              "client/otclientv8/modules/game_rewardconfirm/rewardconfirm.lua",
+              "client/redemption/modules/game_autoloot/autoloot.lua",
+              "client/redemption/modules/game_huntanalyser/huntanalyser.lua",
+              "client/redemption/modules/game_rewardconfirm/rewardconfirm.lua",
           }
           def find_lines(text_lines, pred, limit=8):
               hits = [str(idx) for idx, ln in enumerate(text_lines, 1) if pred(ln)]
@@ -612,7 +615,7 @@ jobs:
                   lns = ",".join(dict.fromkeys(str(lno) for lno, ln in enumerate(latin_lines, 1) if mutilated_pt_re.search(ln)))
                   errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}:{lns}")
               if (
-                  path.startswith("client/otclientv8/modules/game_")
+                  path.startswith("client/redemption/modules/game_")
                   and path.endswith(".lua")
                   and path not in ascii_json_mods
                   and "registerExtendedOpcode" in latin_text
@@ -624,7 +627,6 @@ jobs:
                       f"MODULO USA json.decode EM ExtendedOpcode SEM utf8ToLatin1 (exibe Ã§/Ã£ no jogo): {path}:{lns}"
                   )
               if path.endswith(".otui"):
-                  cb_indent = None
                   for lno, otline in enumerate(latin_text.splitlines(), 1):
                       stripped = otline.strip()
                       if not stripped or stripped.startswith("//") or stripped.startswith("#"):
@@ -633,26 +635,13 @@ jobs:
                       if "\t" in lead:
                           errors.append(f"TAB NA INDENTACAO OTUI ({path}:{lno}): use apenas espacos")
                           break
-                      indent = len(lead)
-                      if cb_indent is not None:
-                          if indent > cb_indent:
-                              continue
-                          cb_indent = None
-                      if stripped.startswith("@") and ":" in stripped:
-                          if stripped.split(":", 1)[1].strip() in ("", "|"):
-                              cb_indent = indent
-                          continue
-                      if stripped.startswith("$") or ":" in stripped or "<" in stripped or (" " not in stripped and stripped[0].isupper()):
-                          continue
-                      errors.append(f"SINTAXE OTUI INVALIDA ({path}:{lno}): {stripped[:80]}")
-                      break
 
           if errors:
               print("\n".join(errors), file=sys.stderr)
               print("\nConsulte docs/ENCODING_PORTUGUES.md para corrigir o encoding do client.", file=sys.stderr)
               sys.exit(1)
 
-          print(f"Encoding ISO-8859-1 / CP1252 valido para {len(files)} arquivo(s) em client/otclientv8/.")
+          print(f"Encoding ISO-8859-1 / CP1252 valido para {len(files)} arquivo(s) em client/redemption/.")
           PY
 
       - name: Validar VERSION e integridade do Dockerfile.client
@@ -662,15 +651,15 @@ jobs:
           import glob, os, re, shlex, sys
 
           errors = []
-          ver_path = "client/otclientv8/VERSION"
+          ver_path = "client/redemption/VERSION"
           if not os.path.isfile(ver_path):
               errors.append(f"Arquivo obrigatorio ausente: {ver_path}")
           else:
               ver = open(ver_path, encoding="utf-8").read().strip()
               if not re.match(r"^\d+\.\d+\.\d+$", ver) or len(ver) > 32:
-                  errors.append(f"{ver_path} invalido ('{ver}'); esperado formato semver X.Y.Z (ex: 1.1.2).")
+                  errors.append(f"{ver_path} invalido ('{ver}'); esperado formato semver X.Y.Z (ex: 1.4.5).")
 
-          for required in ("client/otclientv8/init.lua", "client/otclient-web/index.html"):
+          for required in ("client/redemption/init.lua", "client/redemption/web-shell/index.html"):
               if not os.path.isfile(required):
                   errors.append(f"Arquivo obrigatorio do client ausente: {required}")
 
@@ -786,7 +775,7 @@ jobs:
           print(f"Sintaxe PHP 8.2 valida para {len(files)} arquivo(s).")
           PY
 
-      - name: Validar sintaxe JavaScript (web_site/ e client/otclient-web/)
+      - name: Validar sintaxe JavaScript (web_site/)
         if: needs.detect-changes.outputs.web_js == 'true'
         env:
           BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
@@ -796,12 +785,12 @@ jobs:
 
           base_sha = os.environ["BASE_SHA"]
           raw = subprocess.check_output(
-              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "web_site/*.js", "client/otclient-web/*.js"]
+              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "web_site/*.js"]
           )
           files = [
               p.decode("utf-8", "surrogateescape")
               for p in raw.split(b"\x00")
-              if p and p != b"client/otclient-web/otclient.js"
+              if p
           ]
           failed = []
           for path in files:

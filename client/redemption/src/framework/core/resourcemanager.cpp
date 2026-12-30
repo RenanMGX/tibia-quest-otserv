@@ -1,0 +1,954 @@
+/*
+ * Copyright (c) 2010-2024 OTClient <https://github.com/edubart/otclient>
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+
+#include <algorithm>
+#include <cctype>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <ranges>
+#include <thread>
+
+#include "filestream.h"
+#include "resourcemanager.h"
+#include <client/game.h>
+
+#include <framework/core/application.h>
+#include <framework/graphics/drawpoolmanager.h>
+#include <framework/luaengine/luainterface.h>
+#include <framework/net/protocolhttp.h>
+#include <framework/platform/platform.h>
+#include <framework/util/crypt.h>
+
+#include <physfs.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#endif
+
+ResourceManager g_resources;
+
+void ResourceManager::init(const char* argv0)
+{
+    PHYSFS_init(argv0);
+    PHYSFS_permitSymbolicLinks(1);
+
+#if defined(WIN32)
+    char fileName[255];
+    GetModuleFileNameA(nullptr, fileName, sizeof(fileName));
+    m_binaryPath = std::filesystem::absolute(fileName);
+#elif defined(ANDROID)
+    // nothing
+#else
+    m_binaryPath = std::filesystem::absolute(argv0);
+#endif
+}
+
+void ResourceManager::terminate()
+{
+    PHYSFS_deinit();
+}
+
+bool ResourceManager::discoverWorkDir(const std::string& existentFile)
+{
+    // search for modules directory
+    std::string possiblePaths[] = { g_platform.getCurrentDir(),
+                                    g_resources.getBaseDir(),
+                                    g_resources.getBaseDir() + "/game_data/",
+                                    g_resources.getBaseDir() + "../",
+                                    g_resources.getBaseDir() + "../share/" + g_app.getCompactName() + "/" };
+
+    bool found = false;
+    for (const auto& dir : possiblePaths) {
+        if (!PHYSFS_mount(dir.c_str(), nullptr, 0))
+            continue;
+
+        if (PHYSFS_exists(existentFile.c_str())) {
+            g_logger.debug(stdext::format("Found work dir at '%s'", dir));
+            m_workDir = dir;
+            found = true;
+            break;
+        }
+        PHYSFS_unmount(dir.c_str());
+    }
+
+    return found;
+}
+
+bool ResourceManager::setupUserWriteDir(const std::string& appWriteDirName)
+{
+    const std::string userDir = getUserDir();
+    std::string dirName;
+#ifndef WIN32
+    dirName = stdext::format(".%s", appWriteDirName);
+#else
+    dirName = appWriteDirName;
+#endif
+    const std::string writeDir = userDir + dirName;
+
+    if (!PHYSFS_setWriteDir(writeDir.c_str())) {
+        if (!PHYSFS_setWriteDir(userDir.c_str()) || !PHYSFS_mkdir(dirName.c_str())) {
+            g_logger.error(stdext::format("Unable to create write directory '%s': %s", writeDir, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
+            return false;
+        }
+    }
+    return setWriteDir(writeDir);
+}
+
+bool ResourceManager::setWriteDir(const std::string& writeDir, bool)
+{
+    if (!PHYSFS_setWriteDir(writeDir.c_str())) {
+        g_logger.error(stdext::format("Unable to set write directory '%s': %s", writeDir, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
+        return false;
+    }
+
+    if (!m_writeDir.empty())
+        removeSearchPath(m_writeDir);
+
+    m_writeDir = writeDir;
+
+    if (!addSearchPath(writeDir))
+        g_logger.error(stdext::format("Unable to add write '%s' directory to search path", writeDir));
+
+    return true;
+}
+
+bool ResourceManager::addSearchPath(const std::string& path, const bool pushFront)
+{
+    std::string savePath = path;
+    if (!PHYSFS_mount(path.c_str(), nullptr, pushFront ? 0 : 1)) {
+        bool found = false;
+        for (const auto& searchPath : m_searchPaths) {
+            std::string newPath = searchPath + path;
+            if (PHYSFS_mount(newPath.c_str(), nullptr, pushFront ? 0 : 1)) {
+                savePath = newPath;
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            //g_logger.error(stdext::format("Could not add '%s' to directory search path. Reason %s", path, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
+            return false;
+        }
+    }
+    if (pushFront)
+        m_searchPaths.push_front(savePath);
+    else
+        m_searchPaths.push_back(savePath);
+    return true;
+}
+
+bool ResourceManager::removeSearchPath(const std::string& path)
+{
+    if (!PHYSFS_unmount(path.c_str()))
+        return false;
+    const auto it = std::ranges::find(m_searchPaths, path);
+    assert(it != m_searchPaths.end());
+    m_searchPaths.erase(it);
+    return true;
+}
+
+void ResourceManager::searchAndAddPackages(const std::string& packagesDir, const std::string& packageExt)
+{
+    auto files = listDirectoryFiles(packagesDir);
+    for (auto& file : std::ranges::reverse_view(files)) {
+        if (!file.ends_with(packageExt))
+            continue;
+        std::string package = getRealDir(packagesDir) + "/" + file;
+        if (!addSearchPath(package, true))
+            g_logger.error(stdext::format("Unable to read package '%s': %s", package, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
+    }
+}
+
+bool ResourceManager::fileExists(const std::string& fileName)
+{
+    if (fileName.find("/downloads") != std::string::npos)
+        return g_http.getFile(fileName.substr(10)) != nullptr;
+
+    return (PHYSFS_exists(resolvePath(fileName).c_str()) && !directoryExists(fileName));
+}
+
+bool ResourceManager::directoryExists(const std::string& directoryName)
+{
+    if (directoryName == "/downloads")
+        return true;
+
+    PHYSFS_Stat stat = {};
+    if (!PHYSFS_stat(resolvePath(directoryName).c_str(), &stat)) {
+        return false;
+    }
+
+    return stat.filetype == PHYSFS_FILETYPE_DIRECTORY;
+}
+
+void ResourceManager::readFileStream(const std::string& fileName, std::iostream& out)
+{
+    const std::string buffer = readFileContents(fileName);
+    if (buffer.length() == 0) {
+        out.clear(std::ios::eofbit);
+        return;
+    }
+    out.clear(std::ios::goodbit);
+    out.write(&buffer[0], buffer.length());
+    out.seekg(0, std::ios::beg);
+}
+
+std::string ResourceManager::readFileContents(const std::string& fileName)
+{
+    const std::string fullPath = resolvePath(fileName);
+
+    if (fullPath.find(AY_OBFUSCATE("/downloads")) != std::string::npos) {
+        const auto dfile = g_http.getFile(fullPath.substr(10));
+        if (dfile)
+            return std::string(dfile->response.begin(), dfile->response.end());
+    }
+
+    PHYSFS_File* file = PHYSFS_openRead(fullPath.c_str());
+    if (!file)
+        throw Exception("unable to open file '%s': %s", fullPath, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+
+    const int fileSize = PHYSFS_fileLength(file);
+    std::string buffer(fileSize, 0);
+    PHYSFS_readBytes(file, &buffer[0], fileSize);
+    PHYSFS_close(file);
+
+#if ENABLE_ENCRYPTION == 1
+    const auto headerSize = std::string(ENCRYPTION_HEADER).size();
+    const bool hasHeader = (buffer.size() >= headerSize &&
+                            buffer.compare(0, headerSize, ENCRYPTION_HEADER) == 0);
+
+    if (hasHeader) {
+        buffer = buffer.substr(headerSize);
+        buffer = decrypt(buffer);
+    } else {
+        if (fullPath.find(std::string(AY_OBFUSCATE("/bot/"))) != std::string::npos) {
+            if (g_game.getFeature(Otc::GameAllowCustomBotScripts)) {
+                return buffer;
+            }
+            return "";
+        }
+    }
+#endif
+
+    return buffer;
+}
+
+bool ResourceManager::writeFileBuffer(const std::string& fileName, const uint8_t* data, const uint32_t size, const bool createDirectory)
+{
+    if (createDirectory) {
+        const auto& path = std::filesystem::path(fileName);
+        const auto& dirPath = path.parent_path().generic_string();
+
+        if (!dirPath.empty() && !PHYSFS_isDirectory(dirPath.c_str())) {
+            if (!PHYSFS_mkdir(dirPath.c_str())) {
+                g_logger.error(stdext::format("Unable to create write directory '%s': %s", dirPath, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
+                return false;
+            }
+        }
+    }
+
+    PHYSFS_file* file = PHYSFS_openWrite(fileName.c_str());
+    if (!file) {
+        g_logger.error(PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+        return false;
+    }
+
+    PHYSFS_writeBytes(file, data, size);
+    PHYSFS_close(file);
+#ifdef __EMSCRIPTEN__
+    MAIN_THREAD_ASYNC_EM_ASM({
+        if (typeof window !== "undefined" && window.__otSyncFs) {
+            window.__otSyncFs();
+        }
+    });
+#endif
+    return true;
+}
+
+bool ResourceManager::writeFileStream(const std::string& fileName, std::iostream& in)
+{
+    const std::streampos oldPos = in.tellg();
+    in.seekg(0, std::ios::end);
+    const std::streampos size = in.tellg();
+    in.seekg(0, std::ios::beg);
+    std::vector<char> buffer(size);
+    in.read(&buffer[0], size);
+    const bool ret = writeFileBuffer(fileName, (const uint8_t*)&buffer[0], size);
+    in.seekg(oldPos, std::ios::beg);
+    return ret;
+}
+
+bool ResourceManager::writeFileContents(const std::string& fileName, const std::string& data)
+{
+#if ENABLE_ENCRYPTION == 1
+    std::string encryptedData = encrypt(data, std::string(ENCRYPTION_PASSWORD));
+    std::string finalData = std::string(ENCRYPTION_HEADER) + encryptedData;
+    return writeFileBuffer(fileName, (const uint8_t*)finalData.c_str(), finalData.size());
+#else
+    return writeFileBuffer(fileName, (const uint8_t*)data.c_str(), data.size());
+#endif
+}
+
+FileStreamPtr ResourceManager::openFile(const std::string& fileName)
+{
+    const std::string fullPath = resolvePath(fileName);
+
+    PHYSFS_File* file = PHYSFS_openRead(fullPath.c_str());
+    if (!file)
+        throw Exception("unable to open file '%s': %s", fullPath, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    return { std::make_shared<FileStream>(fullPath, file, false) };
+}
+
+FileStreamPtr ResourceManager::appendFile(const std::string& fileName) const
+{
+    PHYSFS_File* file = PHYSFS_openAppend(fileName.c_str());
+    if (!file)
+        throw Exception("failed to append file '%s': %s", fileName, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    return { std::make_shared<FileStream>(fileName, file, true) };
+}
+
+FileStreamPtr ResourceManager::createFile(const std::string& fileName) const
+{
+    PHYSFS_File* file = PHYSFS_openWrite(fileName.c_str());
+    if (!file)
+        throw Exception("failed to create file '%s': %s", fileName, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode()));
+    return { std::make_shared<FileStream>(fileName, file, true) };
+}
+
+bool ResourceManager::deleteFile(const std::string& fileName)
+{
+    return PHYSFS_delete(resolvePath(fileName).c_str()) != 0;
+}
+
+bool ResourceManager::makeDir(const std::string& directory)
+{
+    return PHYSFS_mkdir(directory.c_str());
+}
+
+std::list<std::string> ResourceManager::listDirectoryFiles(const std::string& directoryPath, const bool fullPath /* = false */, const bool raw /*= false*/, const bool recursive)
+{
+    std::list<std::string> files;
+    const auto path = raw ? directoryPath : resolvePath(directoryPath);
+    const auto rc = PHYSFS_enumerateFiles(path.c_str());
+
+    if (!rc)
+        return files;
+
+    for (int i = 0; rc[i] != nullptr; i++) {
+        std::string fileOrDir = rc[i];
+        if (fullPath) {
+            if (path != "/")
+                fileOrDir = path + "/" + fileOrDir;
+            else
+                fileOrDir = path + fileOrDir;
+        }
+
+        if (recursive && directoryExists("/" + fileOrDir)) {
+            const auto& moreFiles = listDirectoryFiles(fileOrDir, fullPath, raw, recursive);
+            files.insert(files.end(), moreFiles.begin(), moreFiles.end());
+        } else {
+            files.push_back(fileOrDir);
+        }
+    }
+
+    PHYSFS_freeList(rc);
+    files.sort();
+    return files;
+}
+
+std::vector<std::string> ResourceManager::getDirectoryFiles(const std::string& path, const bool filenameOnly, const bool recursive)
+{
+    if (!std::filesystem::exists(path))
+        return {};
+
+    const std::filesystem::path p(path);
+    return discoverPath(p, filenameOnly, recursive);
+}
+
+std::vector<std::string> ResourceManager::discoverPath(const std::filesystem::path& path, const bool filenameOnly, const bool recursive)
+{
+    std::vector<std::string> files;
+
+    /* Before doing anything, we have to add this directory to search path,
+     * this is needed so it works correctly when one wants to open a file.  */
+    addSearchPath(path.generic_string(), true);
+    for (std::filesystem::directory_iterator it(path), end; it != end; ++it) {
+        if (std::filesystem::is_directory(it->path().generic_string()) && recursive) {
+            std::vector<std::string> subfiles = discoverPath(it->path(), filenameOnly, recursive);
+            files.insert(files.end(), subfiles.begin(), subfiles.end());
+        } else {
+            if (filenameOnly)
+                files.push_back(it->path().filename().string());
+            else
+                files.push_back(it->path().generic_string() + "/" + it->path().filename().string());
+        }
+    }
+
+    return files;
+}
+
+std::string ResourceManager::resolvePath(const std::string& path)
+{
+    std::string fullPath;
+    if (path.starts_with("/"))
+        fullPath = path;
+    else if (g_drawPool.isPreDrawing())
+        fullPath = "/" + path;
+    else {
+        if (const std::string scriptPath = "/" + g_lua.getCurrentSourcePath(); !scriptPath.empty())
+            fullPath += scriptPath + "/";
+        fullPath += path;
+    }
+
+    if (!(fullPath.starts_with("/")))
+        g_logger.traceWarning(stdext::format("the following file path is not fully resolved: %s", path));
+
+    stdext::replace_all(fullPath, "//", "/");
+    return fullPath;
+}
+
+std::string ResourceManager::getRealDir(const std::string& path)
+{
+    std::string dir;
+    if (const char* cdir = PHYSFS_getRealDir(resolvePath(path).c_str()))
+        dir = cdir;
+    return dir;
+}
+
+std::string ResourceManager::getRealPath(const std::string& path)
+{
+    return getRealDir(path) + "/" + path;
+}
+
+std::string ResourceManager::getBaseDir()
+{
+#ifdef ANDROID
+    return g_androidManager.getAppBaseDir();
+#else
+    return PHYSFS_getBaseDir();
+#endif
+}
+
+std::string ResourceManager::getUserDir()
+{
+#ifdef ANDROID
+    return getBaseDir() + "/";
+#elif defined(__EMSCRIPTEN__)
+    return "/user/";
+#else
+    static const char* orgName = g_app.getOrganizationName().data();
+    static const char* appName = g_app.getCompactName().data();
+
+    return PHYSFS_getPrefDir(orgName, appName);
+#endif
+}
+
+std::string ResourceManager::guessFilePath(const std::string& filename, const std::string& type)
+{
+    if (isFileType(filename, type))
+        return filename;
+    return filename + "." + type;
+}
+
+bool ResourceManager::isFileType(const std::string& filename, const std::string& type)
+{
+    if (filename.ends_with(std::string(".") + type))
+        return true;
+    return false;
+}
+
+std::string ResourceManager::getFileName(const std::string& filePath)
+{
+    return std::filesystem::path(filePath).filename().string();
+}
+
+ticks_t ResourceManager::getFileTime(const std::string& filename)
+{
+    return g_platform.getFileModificationTime(getRealPath(filename));
+}
+
+std::string ResourceManager::encrypt(const std::string& data, const std::string& password)
+{
+    const int len = data.length(),
+        plen = password.length();
+
+    std::ostringstream ss;
+    int j = 0;
+    for (int i = -1; ++i < len;) {
+        int ct = data[i];
+        if (i % 2) {
+            ct = ct - password[j] + i;
+        } else {
+            ct = ct + password[j] - i;
+        }
+        ss << static_cast<char>(ct);
+        ++j;
+
+        if (j >= plen)
+            j = 0;
+    }
+
+    return ss.str();
+}
+std::string ResourceManager::decrypt(const std::string& data)
+{
+    const auto& password = std::string(ENCRYPTION_PASSWORD);
+
+    const int len = data.length(),
+        plen = password.length();
+
+    std::ostringstream ss;
+    int j = 0;
+    for (int i = -1; ++i < len;) {
+        int ct = data[i];
+        if (i % 2) {
+            ct = ct + password[j] - i;
+        } else {
+            ct = ct - password[j] + i;
+        }
+        ss << static_cast<char>(ct);
+        ++j;
+
+        if (j >= plen)
+            j = 0;
+    }
+
+    return ss.str();
+}
+
+uint8_t* ResourceManager::decrypt(uint8_t* data, const int32_t size)
+{
+    const auto& password = std::string(ENCRYPTION_PASSWORD);
+    const int plen = password.length();
+
+    auto* const new_Data = new uint8_t[size];
+
+    int j = 0;
+    for (int i = -1; ++i < size;) {
+        const int ct = data[i];
+        if (i % 2) {
+            new_Data[i] = ct + password[j] - i;
+        } else {
+            new_Data[i] = ct - password[j] + i;
+        }
+        data[i] = new_Data[i];
+        ++j;
+
+        if (j >= plen)
+            j = 0;
+    }
+
+    return nullptr;
+}
+
+void ResourceManager::runEncryption(const std::string& password)
+{
+    std::vector<std::string> excludedExtensions = { ".rar",".ogg",".xml",".dll",".exe", ".log",".otb" };
+    for (const auto& entry : std::filesystem::recursive_directory_iterator("./")) {
+        if (std::string ext = entry.path().extension().string();
+            std::ranges::find(excludedExtensions, ext) != excludedExtensions.end())
+            continue;
+
+        std::ifstream ifs(entry.path().string(), std::ios_base::binary);
+        std::string data((std::istreambuf_iterator(ifs)), std::istreambuf_iterator<char>());
+        ifs.close();
+        data = encrypt(data, password);
+        std::string finalData = std::string(ENCRYPTION_HEADER) + data;
+        save_string_into_file(finalData, entry.path().string());
+    }
+}
+
+void ResourceManager::save_string_into_file(const std::string& contents, const std::string& name)
+{
+    std::ofstream datFile;
+    datFile.open(name, std::ofstream::binary | std::ofstream::trunc | std::ofstream::out);
+    datFile.write(contents.c_str(), contents.size());
+    datFile.close();
+}
+
+std::string ResourceManager::fileChecksum(const std::string& path) {
+    static stdext::map<std::string, std::string> cache;
+
+    const auto it = cache.find(path);
+    if (it != cache.end())
+        return it->second;
+
+    PHYSFS_File* file = PHYSFS_openRead(path.c_str());
+    if (!file)
+        return "";
+
+    const int fileSize = PHYSFS_fileLength(file);
+    std::string buffer(fileSize, 0);
+    PHYSFS_readBytes(file, &buffer[0], fileSize);
+    PHYSFS_close(file);
+
+    auto checksum = g_crypt.crc32(buffer, false);
+    cache[path] = checksum;
+
+    return checksum;
+}
+
+std::unordered_map<std::string, std::string> ResourceManager::filesChecksums()
+{
+    std::unordered_map<std::string, std::string> ret;
+    auto files = listDirectoryFiles("/", true, false, true);
+    for (auto& filePath : std::ranges::reverse_view(files)) {
+        PHYSFS_File* file = PHYSFS_openRead(filePath.c_str());
+        if (!file)
+            continue;
+
+        const int fileSize = PHYSFS_fileLength(file);
+        std::string buffer(fileSize, 0);
+        PHYSFS_readBytes(file, &buffer[0], fileSize);
+        PHYSFS_close(file);
+
+        const auto checksum = g_crypt.crc32(buffer, false);
+        ret[filePath] = checksum;
+    }
+
+    return ret;
+}
+
+std::string ResourceManager::selfChecksum() {
+#ifdef ANDROID
+    return "";
+#else
+    static std::string checksum;
+    if (!checksum.empty())
+        return checksum;
+
+    std::ifstream file(m_binaryPath.string(), std::ios::binary);
+    if (!file.is_open())
+        return "";
+
+    std::string buffer(std::istreambuf_iterator<char>(file), {});
+    file.close();
+
+    checksum = g_crypt.crc32(buffer, false);
+    return checksum;
+#endif
+}
+
+void ResourceManager::updateFiles(const std::set<std::string>& files) {
+    g_logger.info(stdext::format("Updating client, %i files", files.size()));
+
+    const auto& oldWriteDir = getWriteDir();
+    setWriteDir(getWorkDir());
+    for (auto fileName : files) {
+        if (fileName.empty())
+            continue;
+
+        if (fileName.size() > 1 && fileName[0] == '/')
+            fileName = fileName.substr(1);
+
+        auto dFile = g_http.getFile(fileName);
+
+        if (dFile) {
+            if (!writeFileBuffer(fileName, (const uint8_t*)dFile->response.data(), dFile->response.size(), true)) {
+                g_logger.error(stdext::format("Cannot write file: %s", fileName));
+            } else {
+                //g_logger.info(stdext::format("Updated file: %s", fileName));
+            }
+        } else {
+            g_logger.error(stdext::format("Cannot find file: %s in downloads", fileName));
+        }
+    }
+    setWriteDir(oldWriteDir);
+}
+
+namespace {
+std::string toLowerAscii(std::string s)
+{
+    for (char& ch : s)
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return s;
+}
+
+std::string stripTrailingTimestamps(std::string stem)
+{
+    while (true) {
+        const size_t dash = stem.rfind('-');
+        if (dash == std::string::npos || dash == 0)
+            break;
+
+        const size_t suffixLen = stem.size() - dash - 1;
+        if (suffixLen < 9)
+            break;
+
+        bool allDigits = true;
+        for (size_t i = dash + 1; i < stem.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(stem[i]))) {
+                allDigits = false;
+                break;
+            }
+        }
+        if (!allDigits)
+            break;
+
+        stem.resize(dash);
+    }
+    return stem;
+}
+
+bool isMatchingUpdaterBinary(const std::filesystem::path& candidate,
+                             const std::string& baseStemLower,
+                             const std::string& expectedExtLower,
+                             bool& isCanonicalOut)
+{
+    std::error_code ec;
+    if (std::filesystem::is_directory(candidate, ec) || ec)
+        return false;
+
+    if (toLowerAscii(candidate.extension().string()) != expectedExtLower)
+        return false;
+
+    const std::string stemLower = toLowerAscii(candidate.stem().string());
+    if (stemLower == baseStemLower) {
+        isCanonicalOut = true;
+        return true;
+    }
+
+    if (stripTrailingTimestamps(stemLower) == baseStemLower) {
+        isCanonicalOut = false;
+        return true;
+    }
+
+    return false;
+}
+
+bool sameExecutablePath(const std::filesystem::path& a, const std::filesystem::path& b)
+{
+    std::error_code ec;
+    if (std::filesystem::equivalent(a, b, ec) && !ec)
+        return true;
+    return toLowerAscii(a.lexically_normal().string()) == toLowerAscii(b.lexically_normal().string());
+}
+
+void removeTempBinariesWithRetry(const std::vector<std::filesystem::path>& candidates,
+                                 const std::filesystem::path& keepPath)
+{
+    std::vector<std::filesystem::path> pending;
+    for (const auto& candidate : candidates) {
+        if (!sameExecutablePath(candidate, keepPath))
+            pending.push_back(candidate);
+    }
+    if (pending.empty())
+        return;
+
+    constexpr int maxAttempts = 40;
+    for (int attempt = 0; attempt < maxAttempts && !pending.empty(); ++attempt) {
+        for (auto it = pending.begin(); it != pending.end();) {
+            std::error_code ec;
+            std::filesystem::remove(*it, ec);
+            if (!std::filesystem::exists(*it, ec) && !ec)
+                it = pending.erase(it);
+            else
+                ++it;
+        }
+        if (!pending.empty() && attempt + 1 < maxAttempts)
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
+} // namespace
+
+void ResourceManager::updateExecutable(std::string fileName)
+{
+#if defined(ANDROID) || defined(FREE_VERSION)
+    g_logger.error("Executable cannot be updated on android or in free version");
+#else
+    if (fileName.size() <= 2) {
+        g_logger.error("Invalid executable name");
+        return;
+    }
+
+    if (fileName[0] == '/')
+        fileName = fileName.substr(1);
+
+    const auto dFile = g_http.getFile(fileName);
+    if (!dFile || dFile->response.empty()) {
+        g_logger.error(stdext::format("Cannot find executable: %s in downloads", fileName));
+        return;
+    }
+
+    const std::filesystem::path currentBinary(m_binaryPath);
+    const std::filesystem::path targetDir = currentBinary.parent_path().empty()
+        ? std::filesystem::u8path(getWorkDir())
+        : currentBinary.parent_path();
+    const std::string baseStem = stripTrailingTimestamps(currentBinary.stem().string());
+    const std::string newBinary = baseStem + "-" + std::to_string(time(nullptr)) + currentBinary.extension().string();
+    const std::filesystem::path newBinaryPath = targetDir / std::filesystem::u8path(newBinary);
+
+    g_logger.info(stdext::format("Updating binary file: %s", newBinary));
+
+    std::ofstream out(newBinaryPath, std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) {
+        g_logger.error(stdext::format("Can't open %s for writing", newBinaryPath.string()));
+        return;
+    }
+    out.write(dFile->response.data(), static_cast<std::streamsize>(dFile->response.size()));
+    out.flush();
+    const bool writeOk = out.good();
+    out.close();
+    if (!writeOk) {
+        std::error_code ec;
+        std::filesystem::remove(newBinaryPath, ec);
+        g_logger.error(stdext::format("Can't write updated executable: %s", newBinaryPath.string()));
+        return;
+    }
+
+    std::error_code ec;
+    std::filesystem::last_write_time(newBinaryPath, std::filesystem::file_time_type::clock::now(), ec);
+#ifndef WIN32
+    std::filesystem::permissions(
+        newBinaryPath,
+        std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec | std::filesystem::perms::others_exec,
+        std::filesystem::perm_options::add,
+        ec
+    );
+#endif
+#endif
+}
+
+bool ResourceManager::launchCorrect(const std::vector<std::string>& args) {
+#if (defined(ANDROID) || defined(FREE_VERSION))
+    return false;
+#else
+    if (m_binaryPath.empty())
+        return false;
+
+    const std::filesystem::path dir = m_binaryPath.parent_path();
+    if (dir.empty())
+        return false;
+
+    const std::string extStr = m_binaryPath.extension().string();
+    const std::string extLower = toLowerAscii(extStr);
+    const std::string baseStem = stripTrailingTimestamps(m_binaryPath.stem().string());
+    const std::string baseStemLower = toLowerAscii(baseStem);
+    const std::filesystem::path canonicalExe = dir / std::filesystem::u8path(baseStem + extStr);
+    const bool runningCanonical = sameExecutablePath(m_binaryPath, canonicalExe);
+
+    std::vector<std::string> forwardArgs;
+    if (args.size() > 1)
+        forwardArgs.assign(args.begin() + 1, args.end());
+
+    std::error_code ec;
+    std::filesystem::path newestBinary = m_binaryPath;
+    auto newestWriteTime = std::filesystem::last_write_time(m_binaryPath, ec);
+    if (ec)
+        newestWriteTime = (std::filesystem::file_time_type::min)();
+
+    std::vector<std::filesystem::path> tempBinaries;
+    for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
+        bool isCanonicalCandidate = false;
+        if (!isMatchingUpdaterBinary(entry.path(), baseStemLower, extLower, isCanonicalCandidate))
+            continue;
+
+        std::error_code sizeEc;
+        if (std::filesystem::file_size(entry.path(), sizeEc) == 0 || sizeEc)
+            continue;
+
+        if (!isCanonicalCandidate)
+            tempBinaries.push_back(entry.path());
+
+        std::error_code timeEc;
+        const auto writeTime = std::filesystem::last_write_time(entry.path(), timeEc);
+        if (timeEc)
+            continue;
+
+        if (writeTime > newestWriteTime || (writeTime == newestWriteTime && isCanonicalCandidate)) {
+            newestWriteTime = writeTime;
+            newestBinary = entry.path();
+        }
+    }
+
+    if (runningCanonical) {
+        if (!sameExecutablePath(newestBinary, canonicalExe)) {
+            if (g_platform.spawnProcess(newestBinary.string(), forwardArgs))
+                return true;
+            g_logger.warning(stdext::format("Failed to spawn updated binary: %s", newestBinary.string()));
+            return false;
+        }
+
+        // Clean up leftover timestamped executables after the updating process finishes exiting.
+        removeTempBinariesWithRetry(tempBinaries, canonicalExe);
+        return false;
+    }
+
+    // Running from a temporary timestamped executable.
+    if (!sameExecutablePath(newestBinary, m_binaryPath)) {
+        if (g_platform.spawnProcess(newestBinary.string(), forwardArgs))
+            return true;
+        g_logger.warning(stdext::format("Failed to spawn newer binary: %s", newestBinary.string()));
+        return false;
+    }
+
+    // Promote this newest temporary executable onto canonicalExe once the old process releases its lock.
+    bool promoted = false;
+    constexpr int maxCopyAttempts = 60;
+    for (int attempt = 0; attempt < maxCopyAttempts; ++attempt) {
+        std::error_code copyEc;
+        if (std::filesystem::copy_file(m_binaryPath, canonicalExe, std::filesystem::copy_options::overwrite_existing, copyEc) && !copyEc) {
+            promoted = true;
+            break;
+        }
+        if (attempt + 1 < maxCopyAttempts)
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+
+    if (!promoted) {
+        g_logger.warning(stdext::format("Could not overwrite %s; continuing from %s", canonicalExe.string(), m_binaryPath.string()));
+        return false;
+    }
+
+    std::error_code touchEc;
+    const auto promotedTime = (std::max)(
+        std::filesystem::file_time_type::clock::now(),
+        newestWriteTime + std::chrono::seconds(2)
+    );
+    std::filesystem::last_write_time(canonicalExe, promotedTime, touchEc);
+#ifndef WIN32
+    std::filesystem::permissions(
+        canonicalExe,
+        std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec | std::filesystem::perms::others_exec,
+        std::filesystem::perm_options::add,
+        touchEc
+    );
+#endif
+
+    removeTempBinariesWithRetry(tempBinaries, m_binaryPath);
+
+    if (g_platform.spawnProcess(canonicalExe.string(), forwardArgs))
+        return true;
+
+    g_logger.warning(stdext::format("Failed to relaunch canonical binary: %s", canonicalExe.string()));
+    return false;
+#endif
+}
+
+std::string ResourceManager::createArchive(const std::unordered_map<std::string, std::string>& /*files*/) { return ""; }
+
+std::unordered_map<std::string, std::string> ResourceManager::decompressArchive(std::string /*dataOrPath*/)
+{
+    std::unordered_map<std::string, std::string> ret;
+    return ret;
+}

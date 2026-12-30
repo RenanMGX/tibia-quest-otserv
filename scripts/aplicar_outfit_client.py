@@ -637,8 +637,8 @@ def main() -> int:
     )
     parser.add_argument("--source", default=None, help="Pasta da outfit aprovada (padrão: mais recente em output_outfits/)")
     parser.add_argument("--looktype", type=int, default=1228, help="LookType alvo no Tibia.dat (padrão: 1228 - Flamefury Mage)")
-    parser.add_argument("--dat", default="client/otclientv8/data/things/1100/Tibia.dat", help="Caminho do Tibia.dat alvo")
-    parser.add_argument("--spr", default="client/otclientv8/data/things/1100/Tibia.spr", help="Caminho do Tibia.spr alvo")
+    parser.add_argument("--dat", default="client/redemption/data/things/1100/Tibia.dat", help="Caminho do Tibia.dat alvo")
+    parser.add_argument("--spr", default="client/redemption/data/things/1100/Tibia.spr", help="Caminho do Tibia.spr alvo")
     parser.add_argument("--backup-dir", default="backups/things_1100", help="Diretório seguro para backups (fora de data/)")
     parser.add_argument("--obd-out", default="output_outfits/flamefury_mage_1228.obd", help="Arquivo .obd de saída")
     args = parser.parse_args()
@@ -655,7 +655,7 @@ def main() -> int:
     print(f"[1/6] Outfit aprovada selecionada: {outfit_dir}")
     print(f"[1/6] Alvo binary: looktype={args.looktype} em {dat_path} + {spr_path}")
 
-    # 1. Backups automáticos fora de client/otclientv8/data/ (para patch_client.py não zipar dentro do cliente!)
+    # 1. Backups automáticos fora de client/redemption/data/ (para patch_client.py não zipar dentro do cliente!)
     backup_dir.mkdir(parents=True, exist_ok=True)
     bak_dat = backup_dir / f"Tibia.dat.bak_{args.looktype}"
     bak_spr = backup_dir / f"Tibia.spr.bak_{args.looktype}"

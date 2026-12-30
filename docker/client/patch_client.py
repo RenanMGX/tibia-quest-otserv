@@ -8,13 +8,13 @@ from pathlib import Path
 
 REQUIRED_FILES = (
     "init.lua",
-    "otclient_dx.exe",
-    "otclient_gl.exe",
+    "otclientrc.lua",
+    "VERSION",
     "data/things/1100/Tibia.dat",
     "data/things/1100/Tibia.spr",
 )
-ARCHIVE_TOP_LEVEL_DIRS = ("data", "layouts", "mods", "modules")
-ARCHIVE_TOP_LEVEL_FILES = ("init.lua",)
+ARCHIVE_TOP_LEVEL_DIRS = ("data", "mods", "modules")
+ARCHIVE_TOP_LEVEL_FILES = ("init.lua", "otclientrc.lua", "VERSION")
 WINDOWS_RESERVED_NAMES = {
     "CON", "PRN", "AUX", "NUL",
     *(f"COM{i}" for i in range(1, 10)),
@@ -118,7 +118,7 @@ def patch_init_lua(
     if not 1 <= port <= 65535:
         raise RuntimeError("GAME_LOGIN_PORT must be between 1 and 65535")
 
-    app_id = re.sub(r"[^A-Za-z0-9_-]", "", server_name).lower() or "otclientv8"
+    app_id = re.sub(r"[^A-Za-z0-9_-]", "", server_name).lower() or "otserver"
     escaped_name = lua_escape(server_name)
     escaped_host = lua_escape(host)
     escaped_game_ver = lua_escape(game_version)
@@ -176,12 +176,10 @@ def patch_init_lua(
         r"^Services\s*=\s*\{.*?\n\}",
         (
             "Services = {\n"
-            f'  website = "{downloads_url}",\n'
-            f'  updater = "{updater_url}",\n'
-            '  stats = "",\n'
-            '  crash = "",\n'
-            '  feedback = "",\n'
-            '  status = ""\n'
+            f'    website = "{downloads_url}",\n'
+            f'    websites = "{downloads_url}",\n'
+            f'    updater = "{updater_url}",\n'
+            '    status = ""\n'
             "}"
         ),
         content,
@@ -189,10 +187,14 @@ def patch_init_lua(
         flags=re.MULTILINE | re.DOTALL,
     )
     content = re.sub(
-        r"^Servers\s*=\s*\{.*?\n\}",
+        r"^Servers_init\s*=\s*\{.*?\n\}",
         (
-            "Servers = {\n"
-            f'  ["{escaped_name}"] = "{escaped_host}:{port}:1100"\n'
+            "Servers_init = {\n"
+            f'    ["{escaped_host}"] = {{\n'
+            f'        ["port"] = {port},\n'
+            '        ["protocol"] = 1100,\n'
+            '        ["httpLogin"] = false\n'
+            "    }\n"
             "}"
         ),
         content,
@@ -200,8 +202,8 @@ def patch_init_lua(
         flags=re.MULTILINE | re.DOTALL,
     )
     content = re.sub(
-        r'^g_app\.setName\("[^"]*"\)',
-        f'g_app.setName("{escaped_name}")',
+        r'^g_app\.setName\("[^"]*"\);?',
+        f'g_app.setName("{escaped_name}");',
         content,
         count=1,
         flags=re.MULTILINE,
@@ -245,7 +247,7 @@ def main() -> None:
     parser.add_argument("--host", required=True)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--server-name", required=True)
-    parser.add_argument("--client-version", default="11.71")
+    parser.add_argument("--client-version", default="14.12")
     parser.add_argument("--client-app-version", default="")
     parser.add_argument("--website-url", default="")
     args = parser.parse_args()
@@ -271,7 +273,16 @@ def main() -> None:
     stage_dir = args.output.parent / "_stage_client"
     if stage_dir.exists():
         shutil.rmtree(stage_dir)
-    shutil.copytree(args.source, stage_dir)
+    stage_dir.mkdir(parents=True, exist_ok=True)
+
+    for name in ARCHIVE_TOP_LEVEL_FILES:
+        src_file = args.source / name
+        if src_file.is_file():
+            shutil.copy2(src_file, stage_dir / name)
+    for dirname in ARCHIVE_TOP_LEVEL_DIRS:
+        src_dir = args.source / dirname
+        if src_dir.is_dir():
+            shutil.copytree(src_dir, stage_dir / dirname)
 
     init_path = stage_dir / "init.lua"
     patched_init = patch_init_lua(
@@ -286,27 +297,27 @@ def main() -> None:
     )
     init_path.write_text(patched_init, encoding="utf-8")
 
-    # Collect files that belong inside data.zip (for OTClientV8 native updater)
     archive_files = collect_archive_files(stage_dir)
 
-    # Prepare clean distribution folder containing exe + dlls + data.zip
     if args.output.exists():
         shutil.rmtree(args.output)
     args.output.mkdir(parents=True, exist_ok=True)
 
-    exe_base = f"{server_name}-{game_version}"
-    dx_src = stage_dir / "otclient_dx.exe"
-    gl_src = stage_dir / "otclient_gl.exe"
-    shutil.copy2(dx_src, args.output / f"{exe_base}.exe")
-    shutil.copy2(gl_src, args.output / f"{exe_base}-opengl.exe")
+    exe_name = "otclient.exe"
+    exe_src = args.source / exe_name
+    has_exe = exe_src.is_file()
+    if has_exe:
+        shutil.copy2(exe_src, args.output / exe_name)
 
-    for dll_path in sorted(stage_dir.glob("*.dll")):
+    for dll_path in sorted(args.source.glob("*.dll")):
         shutil.copy2(dll_path, args.output / dll_path.name)
 
-    data_zip_path = args.output / "data.zip"
-    create_zip_from_files(stage_dir, archive_files, data_zip_path, compresslevel=1)
+    for src_path in archive_files:
+        rel_posix = src_path.relative_to(stage_dir)
+        dst_path = args.output / rel_posix
+        dst_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src_path, dst_path)
 
-    # Build updater repository & manifest.json
     if args.updater_output is not None:
         if args.updater_output.exists():
             shutil.rmtree(args.updater_output)
@@ -321,28 +332,25 @@ def main() -> None:
             shutil.copy2(src_path, dst_path)
             files_manifest["/" + rel_posix] = crc32_hex(src_path)
 
-        bin_dir = files_out / "binaries"
-        bin_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(dx_src, bin_dir / "dx.exe")
-        shutil.copy2(gl_src, bin_dir / "gl.exe")
+        binaries_manifest: dict[str, dict[str, str]] = {}
+        if has_exe:
+            bin_dir = files_out / "binaries"
+            bin_dir.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(exe_src, bin_dir / exe_name)
+            binaries_manifest["win64"] = {
+                "file": f"/binaries/{exe_name}",
+                "checksum": crc32_hex(exe_src),
+            }
 
         manifest = {
+            "engine": "OTClient Redemption",
             "appVersion": app_version,
             "appVersionCode": app_version_code,
             "gameVersion": game_version,
             "serverName": server_name,
-            "exeName": f"{exe_base}.exe",
+            "exeName": exe_name,
             "files": files_manifest,
-            "binaries": {
-                "dx": {
-                    "file": "/binaries/dx.exe",
-                    "checksum": crc32_hex(dx_src),
-                },
-                "gl": {
-                    "file": "/binaries/gl.exe",
-                    "checksum": crc32_hex(gl_src),
-                },
-            },
+            "binaries": binaries_manifest,
         }
         (args.updater_output / "manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True),
@@ -356,8 +364,8 @@ def main() -> None:
     named_zip = args.output.parent / f"{server_name}.zip"
     shutil.copy2(client_zip, named_zip)
     print(
-        f"OTClientV8 package created for {exe_base}.exe "
-        f"(v{app_version} / code {app_version_code}, {host}:{args.port}, protocol 1100, updater={website_url}/updater/api)"
+        f"OTClient Redemption package created for {exe_name} "
+        f"(v{app_version} / code {app_version_code}, {host}:{args.port}, protocol 1100, updater={website_url}/updater/api, exe_bundled={has_exe})"
     )
 
 

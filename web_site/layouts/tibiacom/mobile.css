@@ -169,9 +169,10 @@
     text-align: center;
   }
 
-  .tibia-play-btn--hero {
+  .tibia-play-btn--hero,
+  .tibia-download-btn {
     width: 100%;
-    max-width: 240px;
+    max-width: 245px;
   }
 
   #SocialLinkup {
