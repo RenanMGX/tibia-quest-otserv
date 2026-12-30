@@ -49,6 +49,7 @@ struct MinimapTile
     bool operator==(const MinimapTile& other) const { return color == other.color && flags == other.flags && speed == other.speed; }
     bool operator!=(const MinimapTile& other) const { return !(*this == other); }
 };
+#pragma pack(pop)
 
 class MinimapBlock
 {
@@ -75,8 +76,6 @@ private:
     bool m_mustUpdate{ true };
     bool m_wasSeen{ false };
 };
-
-#pragma pack(pop)
 
 using MinimapBlock_ptr = std::shared_ptr<MinimapBlock>;
 

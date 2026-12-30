@@ -243,9 +243,13 @@ function UIMiniWindow:onDragLeave(droppedWidget, mousePos)
     if self.moveOnlyToMain or droppedWidget and droppedWidget.onlyPhantomDrop then
         if not (droppedWidget) or (self.moveOnlyToMain and not (droppedWidget.onlyPhantomDrop)) or
             (not (self.moveOnlyToMain) and droppedWidget.onlyPhantomDrop) then
-            local virtualParent = self:getParent()
-            virtualParent:removeChild(self)
-            self.oldParentDrag:insertChild(self.oldParentDragIndex, self)
+            if self.oldParentDrag and not self.oldParentDrag:isDestroyed() then
+                local virtualParent = self:getParent()
+                if virtualParent and not virtualParent:isDestroyed() then
+                    virtualParent:removeChild(self)
+                end
+                self.oldParentDrag:insertChild(self.oldParentDragIndex or 1, self)
+            end
             self.movedWidget = nil
         end
     end
@@ -257,7 +261,8 @@ function UIMiniWindow:onDragMove(mousePos, mouseMoved)
     local overAnyWidget = false
     for i = 1, #children do
         local child = children[i]
-        if child:getParent():getClassName() == 'UIMiniWindowContainer' then
+        local childParent = child:getParent()
+        if childParent and childParent:getClassName() == 'UIMiniWindowContainer' then
             overAnyWidget = true
 
             local childCenterY = child:getY() + child:getHeight() / 2

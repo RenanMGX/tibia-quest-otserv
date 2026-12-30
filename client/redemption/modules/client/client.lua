@@ -7,7 +7,7 @@ end
 function setMusic(filename)
     musicFilename = filename
 
-    if not g_game.isOnline() then
+    if musicChannel and not g_game.isOnline() then
         musicChannel:stop()
         musicChannel:enqueue(musicFilename, 3)
     end

@@ -141,8 +141,10 @@ void Logger::fireOldMessages()
 
 void Logger::setLogFile(const std::string_view file)
 {
-    m_outFile.open(stdext::utf8_to_latin1(file), std::ios::out | std::ios::app);
+    m_logFile = stdext::utf8_to_latin1(file);
+    m_outFile.open(m_logFile, std::ios::out | std::ios::app);
     if (!m_outFile.is_open() || !m_outFile.good()) {
+        m_logFile.clear();
         g_logger.error(stdext::format("Unable to save log to '%s'", file));
         return;
     }

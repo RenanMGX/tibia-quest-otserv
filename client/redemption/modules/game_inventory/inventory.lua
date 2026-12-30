@@ -121,7 +121,19 @@ local function inventoryEvent(player, slot, item, oldItem)
 
     local slotPanel, toggler = getSlotInfo(ui)
 
+    if dragTraceLog then
+        local oldId = oldItem and oldItem.getId and oldItem:getId() or 'nil'
+        local newId = item and item.getId and item:getId() or 'nil'
+        if oldId ~= 'nil' or newId ~= 'nil' then
+            dragTraceLog('inventoryEvent:beforeSetItem', string.format('slot=%s old=%s new=%s draggingThis=%s',
+                tostring(slot), tostring(oldId), tostring(newId), tostring(g_ui.getDraggingWidget() == slotPanel.item)))
+        end
+    end
+
     slotPanel.item:setItem(item)
+    if not item and g_ui.getDraggingWidget() ~= slotPanel.item then
+        slotPanel.item:setBorderWidth(0)
+    end
     toggler:setEnabled(not item)
     slotPanel.item:setWidth(34)
     slotPanel.item:setHeight(34)
@@ -149,6 +161,9 @@ local function inventoryEvent(player, slot, item, oldItem)
         ItemsDatabase.setCharges(slotPanel.item, item)
     end
     ItemsDatabase.setTier(slotPanel.item, item)
+    if dragTraceLog and (item ~= nil or oldItem ~= nil) then
+        dragTraceLog('inventoryEvent:done', 'slot=' .. tostring(slot))
+    end
 end
 
 local function onSoulChange(localPlayer, soul)
@@ -417,12 +432,25 @@ function selectCombat(combat, ignoreUpdate)
 end
 
 function expertMode(self, checked)
-    local ui = getInventoryUi()
+    local onPanel = inventoryController and inventoryController.ui and inventoryController.ui.onPanel
+    if not onPanel then
+        return
+    end
 
-    ui.whiteDoveBox:setVisible(checked)
-    ui.whiteHandBox:setVisible(checked)
-    ui.yellowHandBox:setVisible(checked)
-    ui.redFistBox:setVisible(checked)
+    if checked == nil then
+        local onExpert = onPanel.expert
+        if onExpert and onExpert.isChecked then
+            checked = not onExpert:isChecked()
+            onExpert:setChecked(checked)
+        else
+            checked = false
+        end
+    end
+
+    if onPanel.whiteDoveBox then onPanel.whiteDoveBox:setVisible(checked) end
+    if onPanel.whiteHandBox then onPanel.whiteHandBox:setVisible(checked) end
+    if onPanel.yellowHandBox then onPanel.yellowHandBox:setVisible(checked) end
+    if onPanel.redFistBox then onPanel.redFistBox:setVisible(checked) end
 end
 
 function onSetPVPMode(self, selectedPVPButton)

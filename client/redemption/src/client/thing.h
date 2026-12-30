@@ -32,7 +32,6 @@
 #include <framework/luaengine/luaobject.h>
 
  // @bindclass
-#pragma pack(push,1) // disable memory alignment
 class Thing : public AttachableObject
 {
 public:
@@ -272,4 +271,3 @@ private:
     friend class Client;
     friend class Tile;
 };
-#pragma pack(pop)

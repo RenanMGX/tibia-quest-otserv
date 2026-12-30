@@ -6,6 +6,7 @@ function UIItem:onDragEnter(mousePos)
 
   self:setBorderWidth(1)
   self.currentDragThing = item
+  self.pushedDragCursor = true
   g_mouse.pushCursor('target')
   return true
 end
@@ -13,8 +14,14 @@ end
 function UIItem:onDragLeave(droppedWidget, mousePos)
   if self:isVirtual() then return false end
   self.currentDragThing = nil
-  g_mouse.popCursor('target')
+  if self.pushedDragCursor then
+    g_mouse.popCursor('target')
+    self.pushedDragCursor = nil
+  end
   self:setBorderWidth(0)
+  if self.hoveredWho and not self.hoveredWho:isDestroyed() then
+    self.hoveredWho:setBorderWidth(0)
+  end
   self.hoveredWho = nil
   return true
 end
@@ -22,8 +29,8 @@ end
 function UIItem:onDrop(widget, mousePos, forced)
   if not self:canAcceptDrop(widget, mousePos) and not forced then return false end
 
-  local item = widget.currentDragThing
-  if not item or not item:isItem() then return false end
+  local item = widget and widget.currentDragThing or nil
+  if not item or not item.isItem or not item:isItem() then return false end
 
   if self.selectable then
     if item:isPickupable() then
@@ -34,8 +41,12 @@ function UIItem:onDrop(widget, mousePos, forced)
   end
 
   local toPos = self.position
+  if not toPos and self:getParent() and self:getParent().slotPosition then
+    toPos = self:getParent().slotPosition
+  end
 
   local itemPos = item:getPosition()
+  if not itemPos or not toPos then return false end
   if itemPos.x == toPos.x and itemPos.y == toPos.y and itemPos.z == toPos.z then return false end
 
   if item:getCount() > 1 then
@@ -49,17 +60,28 @@ function UIItem:onDrop(widget, mousePos, forced)
 end
 
 function UIItem:onDestroy()
-  if self == g_ui.getDraggingWidget() and self.hoveredWho then
-    self.hoveredWho:setBorderWidth(0)
+  if self == g_ui.getDraggingWidget() then
+    if self.hoveredWho and not self.hoveredWho:isDestroyed() then
+      self.hoveredWho:setBorderWidth(0)
+    end
+    if self.pushedDragCursor then
+      g_mouse.popCursor('target')
+      self.pushedDragCursor = nil
+    end
   end
 
-  if self.hoveredWho then
-    self.hoveredWho = nil
-  end
+  self.currentDragThing = nil
+  self.hoveredWho = nil
 end
 
 function UIItem:onHoverChange(hovered)
-  UIWidget.onHoverChange(self, hovered)
+  if UIWidget and UIWidget.onHoverChange then
+    if type(UIWidget.onHoverChange) == 'function' then
+      UIWidget.onHoverChange(self, hovered)
+    elseif signalcall then
+      signalcall(UIWidget.onHoverChange, self, hovered)
+    end
+  end
 
   if self:isVirtual() or not self:isDraggable() then return end
 
@@ -72,7 +94,9 @@ function UIItem:onHoverChange(hovered)
       draggingWidget.hoveredWho = self
     else
       self:setBorderWidth(0)
-      draggingWidget.hoveredWho = nil
+      if draggingWidget.hoveredWho == self then
+        draggingWidget.hoveredWho = nil
+      end
     end
   end
 end
@@ -104,7 +128,10 @@ function UIItem:canAcceptDrop(widget, mousePos)
   if not self.selectable and (self:isVirtual() or not self:isDraggable()) then return false end
   if not widget or not widget.currentDragThing then return false end
 
-  local children = rootWidget:recursiveGetChildrenByPos(mousePos)
+  local rw = rootWidget or (g_ui and g_ui.getRootWidget and g_ui.getRootWidget())
+  if not rw or rw:isDestroyed() then return false end
+
+  local children = rw:recursiveGetChildrenByPos(mousePos)
   for i = 1, #children do
     local child = children[i]
     if child == self then
@@ -114,7 +141,6 @@ function UIItem:canAcceptDrop(widget, mousePos)
     end
   end
 
-  error('Widget ' .. self:getId() .. ' not in drop list.')
   return false
 end
 
@@ -130,8 +156,12 @@ end
 
 function UIItem:onItemChange()
   local tooltip = nil
-  if self:getItem() and self:getItem():getTooltip():len() > 0 then
-    tooltip = self:getItem():getTooltip()
+  local item = self:getItem()
+  if item and g_game and g_game.getFeature and g_game.getFeature(GameItemTooltipV8) and item.getTooltip then
+    local rawTooltip = item:getTooltip()
+    if rawTooltip and rawTooltip:len() > 0 then
+      tooltip = rawTooltip
+    end
   end
   self:setTooltip(tooltip)
 end

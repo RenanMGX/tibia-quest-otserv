@@ -558,7 +558,7 @@ local function onExtendedOpcode(protocol, opcode, buffer)
     return
   end
 
-  handleDecodedMessage(data)
+  handleDecodedMessage(utf8ToLatin1(data))
 end
 
 local function onGameStart()

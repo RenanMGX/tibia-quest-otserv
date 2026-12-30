@@ -1085,7 +1085,8 @@ local function isEligibleItemWidget(widget)
       if type(gpid) == 'string' and gpid:match('^container%d+$') then
         return true
       end
-      local gpStyle = gp.getStyleName and gp:getStyleName() or nil
+      local hasStyle = not gp.getStyle or gp:getStyle() ~= nil
+      local gpStyle = (hasStyle and gp.getStyleName) and gp:getStyleName() or nil
       if gpStyle == 'ContainerWindow' then
         return true
       end
@@ -1662,23 +1663,43 @@ end
 
 function init()
   ProtocolGame.registerExtendedOpcode(OPCODE_HIDDEN_POWERS, onExtendedOpcode)
+  local function logHookErr(hookName, err)
+    if g_logger and g_logger.error then
+      g_logger.error('[HiddenPowers] ' .. hookName .. ' error: ' .. tostring(err))
+    end
+  end
+  local function isInvSlotWidget(w)
+    if not w or (w.isDestroyed and w:isDestroyed()) then return false end
+    local parent = w.getParent and w:getParent() or nil
+    local pid = (parent and parent.getId) and parent:getId() or nil
+    return pid == 'inventoryPanel' or (pid ~= nil and WEB_INVENTORY_SLOT_SET[pid] == true)
+  end
   if UIItem then
     origUIItemOnItemChange = UIItem.onItemChange
     UIItem.onItemChange = function(self, ...)
+      local invTrace = isInvSlotWidget(self) and dragTraceLog
+      if invTrace then dragTraceLog('hiddenpowers.onItemChange:start', dragTraceFormatWidget(self)) end
       if origUIItemOnItemChange then
-        pcall(origUIItemOnItemChange, self, ...)
+        local ok, err = pcall(origUIItemOnItemChange, self, ...)
+        if not ok then logHookErr('UIItem.onItemChange', err) end
       end
-      updateItemWidgetFrame(self)
+      local okF, errF = pcall(updateItemWidgetFrame, self)
+      if not okF then logHookErr('updateItemWidgetFrame', errF) end
+      if invTrace then dragTraceLog('hiddenpowers.onItemChange:done', dragTraceFormatWidget(self)) end
     end
     origUIItemOnDestroy = UIItem.onDestroy
     UIItem.onDestroy = function(self, ...)
+      local invTrace = (self and (self._isInventoryDrag or isInvSlotWidget(self))) and dragTraceLog
+      if invTrace then dragTraceLog('hiddenpowers.onDestroy:start', dragTraceFormatWidget(self)) end
       framedWidgets[self] = nil
       if next(framedWidgets) == nil then
         stopPulseTick()
       end
       if origUIItemOnDestroy then
-        pcall(origUIItemOnDestroy, self, ...)
+        local ok, err = pcall(origUIItemOnDestroy, self, ...)
+        if not ok then logHookErr('UIItem.onDestroy', err) end
       end
+      if invTrace then dragTraceLog('hiddenpowers.onDestroy:done', dragTraceFormatWidget(self)) end
     end
   end
   if Container then

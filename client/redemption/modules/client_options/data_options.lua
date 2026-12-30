@@ -64,10 +64,12 @@ return {
                 g_sounds.setAudioEnabled(value)
             end
 
-            if value then
-                extraWidgets.audioButton:setIcon('/images/topbuttons/button_mute_up')
-            else
-                extraWidgets.audioButton:setIcon('/images/topbuttons/button_mute_pressed')
+            if extraWidgets and extraWidgets.audioButton then
+                if value then
+                    extraWidgets.audioButton:setIcon('/images/topbuttons/button_mute_up')
+                else
+                    extraWidgets.audioButton:setIcon('/images/topbuttons/button_mute_pressed')
+                end
             end
         end
     },
@@ -382,6 +384,9 @@ return {
     distFromCenScrollbar              = {
         value = 0,
         action = function(value, options, controller, panels, extraWidgets)
+            if not modules.game_healthcircle or not modules.game_healthcircle.optionPanel then
+                return
+            end
             local bar = modules.game_healthcircle.optionPanel:recursiveGetChildById('distFromCenScrollbar')
             bar:setText(tr('Distance: %s', bar:recursiveGetChildById('valueBar'):getValue()))
             modules.game_healthcircle.setDistanceFromCenter(bar:recursiveGetChildById('valueBar'):getValue())
@@ -390,6 +395,9 @@ return {
     opacityScrollbar                  = {
         value = 0,
         action = function(value, options, controller, panels, extraWidgets)
+            if not modules.game_healthcircle or not modules.game_healthcircle.optionPanel then
+                return
+            end
             local bar = modules.game_healthcircle.optionPanel:recursiveGetChildById('opacityScrollbar')
             bar:setText(tr('Opacity: %s', bar:recursiveGetChildById('valueBar'):getValue() / 100))
             modules.game_healthcircle.setCircleOpacity(bar:recursiveGetChildById('valueBar'):getValue() / 100)
@@ -425,11 +433,13 @@ return {
         value = true,
         event = nil,
         action = function(value, options, controller, panels, extraWidgets)
-            if options.showExpiryInContainers.event ~= nil then
+            if options.showExpiryInInvetory.event ~= nil then
                 removeEvent(options.showExpiryInInvetory.event)
             end
             options.showExpiryInInvetory.event = scheduleEvent(function()
-                modules.game_inventory.reloadInventory()
+                if modules.game_inventory and modules.game_inventory.reloadInventory then
+                    modules.game_inventory.reloadInventory()
+                end
                 options.showExpiryInInvetory.event = nil
             end, 100)
         end

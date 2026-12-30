@@ -315,7 +315,7 @@ void UIWidget::parseBaseStyle(const OTMLNodePtr& styleNode)
 
             const auto& layout = parent->getLayout();
             UIAnchorLayoutPtr anchorLayout;
-            if (layout->isUIAnchorLayout())
+            if (layout && layout->isUIAnchorLayout())
                 anchorLayout = layout->static_self_cast<UIAnchorLayout>();
 
             if (!anchorLayout)

@@ -627,6 +627,14 @@ void UIWidget::unlockChild(const UIWidgetPtr& child)
 
 void UIWidget::mergeStyle(const OTMLNodePtr& styleNode)
 {
+    if (!styleNode)
+        return;
+
+    if (!m_style) {
+        setStyleFromNode(styleNode->clone());
+        return;
+    }
+
     applyStyle(styleNode);
     const auto& name = m_style->tag();
     const auto& source = m_style->source();
@@ -921,7 +929,8 @@ void UIWidget::destroyChildren()
         m_children.pop_front();
 
         child->setParent(nullptr);
-        m_layout->removeWidget(child);
+        if (m_layout)
+            m_layout->removeWidget(child);
         child->destroy();
 
         child->m_childIndex = -1;
@@ -1285,7 +1294,7 @@ UIAnchorLayoutPtr UIWidget::getAnchoredLayout()
         return nullptr;
 
     const auto& layout = parent->getLayout();
-    if (layout->isUIAnchorLayout())
+    if (layout && layout->isUIAnchorLayout())
         return layout->static_self_cast<UIAnchorLayout>();
 
     return nullptr;
@@ -1301,13 +1310,20 @@ UIWidgetPtr UIWidget::getRootParent()
 
 UIWidgetPtr UIWidget::getChildAfter(const UIWidgetPtr& relativeChild)
 {
-    return relativeChild->m_childIndex == static_cast<int32_t>(m_children.size()) ?
-        nullptr : m_children[relativeChild->m_childIndex];
+    if (!relativeChild || relativeChild->getParent().get() != this || relativeChild->m_childIndex <= 0)
+        return nullptr;
+
+    const size_t nextIndex = static_cast<size_t>(relativeChild->m_childIndex);
+    return nextIndex >= m_children.size() ? nullptr : m_children[nextIndex];
 }
 
 UIWidgetPtr UIWidget::getChildBefore(const UIWidgetPtr& relativeChild)
 {
-    return relativeChild->m_childIndex <= 1 ? nullptr : m_children[relativeChild->m_childIndex - 2];
+    if (!relativeChild || relativeChild->getParent().get() != this || relativeChild->m_childIndex <= 1)
+        return nullptr;
+
+    const size_t prevIndex = static_cast<size_t>(relativeChild->m_childIndex - 2);
+    return prevIndex >= m_children.size() ? nullptr : m_children[prevIndex];
 }
 
 UIWidgetPtr UIWidget::getChildById(const std::string_view childId)

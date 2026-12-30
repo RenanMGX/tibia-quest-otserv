@@ -23,6 +23,7 @@ function UIGameMap:onDragEnter(mousePos)
     end
 
     self.currentDragThing = thing
+    self.pushedDragCursor = true
 
     g_mouse.pushCursor('target')
     self.allowNextRelease = false
@@ -31,13 +32,26 @@ end
 
 function UIGameMap:onDragLeave(droppedWidget, mousePos)
     self.currentDragThing = nil
+    if self.hoveredWho and not self.hoveredWho:isDestroyed() then
+        self.hoveredWho:setBorderWidth(0)
+    end
     self.hoveredWho = nil
-    g_mouse.popCursor('target')
+    if self.pushedDragCursor then
+        g_mouse.popCursor('target')
+        self.pushedDragCursor = nil
+    end
     return true
 end
 
 function UIGameMap:onDrop(widget, mousePos)
+    local isInvDrag = widget and widget._isInventoryDrag
+    if isInvDrag and dragTraceLog then
+        dragTraceLog('UIGameMap:onDrop:enter', 'src=' .. dragTraceFormatWidget(widget))
+    end
     if not self:canAcceptDrop(widget, mousePos) then
+        if isInvDrag and dragTraceLog then
+            dragTraceLog('UIGameMap:onDrop:reject', 'reason=canAcceptDrop_false')
+        end
         return false
     end
 
@@ -46,7 +60,10 @@ function UIGameMap:onDrop(widget, mousePos)
         return false
     end
 
-    local thing = widget.currentDragThing
+    local thing = widget and widget.currentDragThing or nil
+    if not thing then
+        return false
+    end
     local thingPos = thing:getPosition()
     if not thingPos then
         return false
@@ -62,10 +79,17 @@ function UIGameMap:onDrop(widget, mousePos)
         return false
     end
 
+    if isInvDrag and dragTraceLog then
+        dragTraceLog('UIGameMap:onDrop:beforeMove', string.format('thing=%s from=%s to=%s',
+            tostring(thing.getId and thing:getId() or '?'), dragTraceFormatPos(thingPos), dragTraceFormatPos(toPos)))
+    end
     if thing:isItem() and thing:getCount() > 1 then
         modules.game_interface.moveStackableItem(thing, toPos)
     else
         g_game.move(thing, toPos, 1)
+    end
+    if isInvDrag and dragTraceLog then
+        dragTraceLog('UIGameMap:onDrop:afterMove', 'done=true')
     end
 
     return true
@@ -133,7 +157,12 @@ function UIGameMap:canAcceptDrop(widget, mousePos)
         return false
     end
 
-    local children = rootWidget:recursiveGetChildrenByPos(mousePos)
+    local rw = rootWidget or (g_ui and g_ui.getRootWidget and g_ui.getRootWidget())
+    if not rw or rw:isDestroyed() then
+        return false
+    end
+
+    local children = rw:recursiveGetChildrenByPos(mousePos)
     for i = 1, #children do
         local child = children[i]
         if child == self then
@@ -143,6 +172,5 @@ function UIGameMap:canAcceptDrop(widget, mousePos)
         end
     end
 
-    error('Widget ' .. self:getId() .. ' not in drop list.')
     return false
 end

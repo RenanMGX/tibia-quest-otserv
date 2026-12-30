@@ -200,7 +200,10 @@ void Application::close()
 void Application::restart()
 {
     g_lua.callGlobalField<bool>("g_app", "onRestart");
-    g_platform.spawnProcess(g_resources.getBinaryPath(), m_startupArgs);
+    std::vector<std::string> forwardArgs;
+    if (m_startupArgs.size() > 1)
+        forwardArgs.assign(m_startupArgs.begin() + 1, m_startupArgs.end());
+    g_platform.spawnProcess(g_resources.getBinaryPath(), forwardArgs);
     exit();
 }
 

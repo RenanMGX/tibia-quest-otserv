@@ -144,12 +144,12 @@ void UIManager::inputEvent(const InputEvent& event)
             updateHoveredWidget(true);
 
             // first fire dragging move
-            if (m_draggingWidget) {
+            if (m_draggingWidget && !m_draggingWidget->isDestroyed()) {
                 if (m_draggingWidget->onDragMove(event.mousePos, event.mouseMoved))
                     break;
             }
 
-            if (m_pressedWidget) {
+            if (m_pressedWidget && !m_pressedWidget->isDestroyed()) {
                 if (m_pressedWidget->onMouseMove(event.mousePos, event.mouseMoved)) {
                     break;
                 }
@@ -199,21 +199,23 @@ bool UIManager::updateDraggingWidget(const UIWidgetPtr& draggingWidget, const Po
 
     if (oldDraggingWidget) {
         UIWidgetPtr droppedWidget;
-        if (!clickedPos.isNull()) {
+        if (!clickedPos.isNull() && m_rootWidget) {
             const auto clickedChildren = m_rootWidget->recursiveGetChildrenByPos(clickedPos);
             for (const auto& child : clickedChildren) {
-                if (child->onDrop(oldDraggingWidget, clickedPos)) {
+                if (child && !child->isDestroyed() && child->onDrop(oldDraggingWidget, clickedPos)) {
                     droppedWidget = child;
                     break;
                 }
             }
         }
 
-        accepted = oldDraggingWidget->onDragLeave(droppedWidget, clickedPos);
-        oldDraggingWidget->updateState(Fw::DraggingState);
+        if (!oldDraggingWidget->isDestroyed()) {
+            accepted = oldDraggingWidget->onDragLeave(droppedWidget, clickedPos);
+            oldDraggingWidget->updateState(Fw::DraggingState);
+        }
     }
 
-    if (draggingWidget) {
+    if (draggingWidget && !draggingWidget->isDestroyed()) {
         if (draggingWidget->onDragEnter(clickedPos)) {
             m_draggingWidget = draggingWidget;
             draggingWidget->updateState(Fw::DraggingState);

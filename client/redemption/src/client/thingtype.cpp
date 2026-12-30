@@ -801,16 +801,19 @@ uint32_t ThingType::getTextureIndex(const int l, const int x, const int y, const
 
 int ThingType::getExactSize(const int layer, const int xPattern, const int yPattern, const int zPattern, const int animationPhase)
 {
-    if (m_null)
+    if (m_null || m_animationPhases == 0 || animationPhase < 0 || static_cast<size_t>(animationPhase) >= m_textureData.size())
         return 0;
 
     if (!getTexture(animationPhase)) // we must calculate it anyway.
         return 0;
 
-    const int frameIndex = getTextureIndex(layer, xPattern, yPattern, zPattern);
     const auto& pos = m_textureData[animationPhase].pos;
+    if (pos.empty())
+        return 0;
 
-    const auto& textureDataPos = pos[std::min<int>(frameIndex, pos.size() - 1)];
+    const int frameIndex = getTextureIndex(layer, xPattern, yPattern, zPattern);
+    const auto clampedIndex = std::clamp<int>(frameIndex, 0, static_cast<int>(pos.size()) - 1);
+    const auto& textureDataPos = pos[clampedIndex];
     const auto& size = textureDataPos.originRects.size() - textureDataPos.offsets.toSize();
     return std::max<int>(size.width(), size.height());
 }
@@ -825,16 +828,21 @@ void ThingType::setPathable(const bool var)
 
 int ThingType::getExactHeight()
 {
-    if (m_null)
+    if (m_null || m_animationPhases == 0)
         return 0;
 
     if (m_exactHeight != 0)
         return m_exactHeight;
 
-    getTexture(0);
-    const int frameIndex = getTextureIndex(0, 0, 0, 0);
+    if (!getTexture(0) || m_textureData.empty())
+        return 0;
 
-    const auto& textureDataPos = m_textureData[0].pos[frameIndex];
+    const auto& pos = m_textureData[0].pos;
+    if (pos.empty())
+        return 0;
+
+    const uint32_t frameIndex = std::min<uint32_t>(getTextureIndex(0, 0, 0, 0), static_cast<uint32_t>(pos.size() - 1));
+    const auto& textureDataPos = pos[frameIndex];
     const Size& size = textureDataPos.originRects.size() - textureDataPos.offsets.toSize();
     return m_exactHeight = size.height();
 }

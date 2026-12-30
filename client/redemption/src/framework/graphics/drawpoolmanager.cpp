@@ -52,7 +52,10 @@ void DrawPoolManager::terminate() const
     }
 }
 
-DrawPool* DrawPoolManager::getCurrentPool() const { return m_pools[CURRENT_POOL]; }
+DrawPool* DrawPoolManager::getCurrentPool() const
+{
+    return CURRENT_POOL < static_cast<uint8_t>(DrawPoolType::LAST) ? m_pools[CURRENT_POOL] : nullptr;
+}
 void DrawPoolManager::select(DrawPoolType type) { CURRENT_POOL = static_cast<uint8_t>(type); }
 bool DrawPoolManager::isPreDrawing() const { return CURRENT_POOL != static_cast<uint8_t>(DrawPoolType::LAST); }
 

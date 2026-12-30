@@ -43,6 +43,7 @@
 #endif
 
 #include <framework/core/graphicalapplication.h>
+#include <fstream>
 
 const char* getExceptionName(const DWORD exceptionCode)
 {
@@ -75,16 +76,22 @@ const char* getExceptionName(const DWORD exceptionCode)
 
 void Stacktrace(LPEXCEPTION_POINTERS e, std::stringstream& ss)
 {
+#ifdef _WIN64
+    STACKFRAME64 sf;
+    DWORD64 dwModBase = 0;
+    DWORD64 Disp = 0;
+    alignas(IMAGEHLP_SYMBOL64) char symBuffer[sizeof(IMAGEHLP_SYMBOL64) + 256];
+    auto* pSym = reinterpret_cast<PIMAGEHLP_SYMBOL64>(symBuffer);
+#else
     STACKFRAME sf;
-    HANDLE process, thread;
-    ULONG_PTR dwModBase, Disp;
+    ULONG_PTR dwModBase = 0, Disp = 0;
+    char symBuffer[sizeof(IMAGEHLP_SYMBOL) + 256];
+    auto* pSym = reinterpret_cast<PIMAGEHLP_SYMBOL>(symBuffer);
+#endif
     BOOL more = FALSE;
     DWORD machineType;
     int count = 0;
     char modname[MAX_PATH];
-    char symBuffer[sizeof(IMAGEHLP_SYMBOL) + 255];
-
-    auto* pSym = (PIMAGEHLP_SYMBOL)symBuffer;
 
     ZeroMemory(&sf, sizeof(sf));
 #ifdef _WIN64
@@ -103,31 +110,46 @@ void Stacktrace(LPEXCEPTION_POINTERS e, std::stringstream& ss)
     sf.AddrStack.Mode = AddrModeFlat;
     sf.AddrFrame.Mode = AddrModeFlat;
 
-    process = GetCurrentProcess();
-    thread = GetCurrentThread();
+    const HANDLE process = GetCurrentProcess();
+    const HANDLE thread = GetCurrentThread();
 
-    while (true) {
+    while (count < 64) {
+#ifdef _WIN64
+        more = StackWalk64(machineType, process, thread, &sf, e->ContextRecord, nullptr, SymFunctionTableAccess64, SymGetModuleBase64, nullptr);
+#else
         more = StackWalk(machineType, process, thread, &sf, e->ContextRecord, nullptr, SymFunctionTableAccess, SymGetModuleBase, nullptr);
-        if (!more || sf.AddrFrame.Offset == 0)
+#endif
+        if (!more || sf.AddrPC.Offset == 0)
             break;
 
+#ifdef _WIN64
+        dwModBase = SymGetModuleBase64(process, sf.AddrPC.Offset);
+#else
         dwModBase = SymGetModuleBase(process, sf.AddrPC.Offset);
+#endif
         if (dwModBase)
-            GetModuleFileName(reinterpret_cast<HINSTANCE>(dwModBase), modname, MAX_PATH);
+            GetModuleFileNameA(reinterpret_cast<HINSTANCE>(dwModBase), modname, MAX_PATH);
         else
-            strcpy(modname, "Unknown");
+            std::snprintf(modname, sizeof(modname), "Unknown");
 
         Disp = 0;
-        pSym->SizeOfStruct = sizeof(symBuffer);
+        ZeroMemory(symBuffer, sizeof(symBuffer));
+        pSym->SizeOfStruct = sizeof(*pSym);
         pSym->MaxNameLength = 254;
 
-        if (SymGetSymFromAddr(process, sf.AddrPC.Offset, &Disp, pSym))
-            ss << stdext::format("    %d: %s(%s+%#0lx) [0x%016lX]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
+#ifdef _WIN64
+        if (SymGetSymFromAddr64(process, sf.AddrPC.Offset, &Disp, pSym))
+            ss << stdext::format("    %d: %s(%s+%#0llx) [0x%016llX]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
         else
-            ss << stdext::format("    %d: %s [0x%016lX]\n", count, modname, sf.AddrPC.Offset);
+            ss << stdext::format("    %d: %s [0x%016llX]\n", count, modname, sf.AddrPC.Offset);
+#else
+        if (SymGetSymFromAddr(process, sf.AddrPC.Offset, &Disp, pSym))
+            ss << stdext::format("    %d: %s(%s+%#0lx) [0x%08lX]\n", count, modname, pSym->Name, Disp, sf.AddrPC.Offset);
+        else
+            ss << stdext::format("    %d: %s [0x%08lX]\n", count, modname, sf.AddrPC.Offset);
+#endif
         ++count;
     }
-    GlobalFree(pSym);
 }
 
 LONG CALLBACK ExceptionHandler(const LPEXCEPTION_POINTERS e)
@@ -143,27 +165,41 @@ LONG CALLBACK ExceptionHandler(const LPEXCEPTION_POINTERS e)
     ss << stdext::format("build type: %s\n", g_app.getBuildType());
     ss << stdext::format("build revision: %s (%s)\n", g_app.getBuildRevision(), g_app.getBuildCommit());
     ss << stdext::format("crash date: %s\n", stdext::date_time_string());
+    ss << stdext::format("thread id: %lu\n", GetCurrentThreadId());
     ss << stdext::format("exception: %s (0x%08lx)\n", getExceptionName(e->ExceptionRecord->ExceptionCode), e->ExceptionRecord->ExceptionCode);
-    ss << stdext::format("exception address: 0x%08lx\n", (size_t)e->ExceptionRecord->ExceptionAddress);
-    ss << stdext::format("  backtrace:\n");
+    ss << stdext::format("exception address: 0x%016llx\n", reinterpret_cast<unsigned long long>(e->ExceptionRecord->ExceptionAddress));
+    ss << "  backtrace:\n";
     Stacktrace(e, ss);
     ss << "\n";
     SymCleanup(GetCurrentProcess());
 
-    // print in stdout
-    g_logger.info(ss.str());
-
-    // write stacktrace to crashreport.log
+    // write directly to crashreport.log and the active client log (e.g. otserver.log) so cross-thread crashes still flush
     char dir[MAX_PATH];
-    GetCurrentDirectory(sizeof(dir) - 1, dir);
-    const std::string fileName = stdext::format("%s\\crashreport.log", dir);
+    GetCurrentDirectoryA(sizeof(dir) - 1, dir);
+    const std::string activeLog = g_logger.getLogFile();
+    std::string crashDir = dir;
+    if (!activeLog.empty()) {
+        const size_t slashPos = activeLog.find_last_of("\\/");
+        if (slashPos != std::string::npos)
+            crashDir = activeLog.substr(0, slashPos);
+    }
+    const std::string fileName = stdext::format("%s\\crashreport.log", crashDir);
     std::ofstream fout(fileName.data(), std::ios::out | std::ios::app);
     if (fout.is_open() && fout.good()) {
         fout << ss.str();
+        fout.flush();
         fout.close();
-        g_logger.info(stdext::format("Crash report saved to file %s", fileName));
-    } else
-        g_logger.error("Failed to save crash report!");
+    }
+    const std::string clientLog = !activeLog.empty() ? activeLog : stdext::format("%s\\otclient.log", crashDir);
+    std::ofstream logOut(clientLog.data(), std::ios::out | std::ios::app);
+    if (logOut.is_open() && logOut.good()) {
+        logOut << ss.str();
+        logOut.flush();
+        logOut.close();
+    }
+
+    // also forward to logger if on dispatcher thread
+    g_logger.info(ss.str());
 
     // inform the user
     const std::string msg = stdext::format(

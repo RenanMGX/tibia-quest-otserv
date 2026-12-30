@@ -38,8 +38,14 @@ function fillTrade(name, items, counter)
         createTrade()
     end
 
+    if type(items) ~= 'table' or #items == 0 or not items[1] then
+        return
+    end
+
     local tradeItemWidget = tradeWindow:getChildById('tradeItem')
-    tradeItemWidget:setItemId(items[1]:getId())
+    if tradeItemWidget then
+        tradeItemWidget:setItemId(items[1]:getId())
+    end
 
     local tradeContainer
     local label
@@ -47,12 +53,21 @@ function fillTrade(name, items, counter)
         tradeContainer = tradeWindow:recursiveGetChildById('counterTradeContainer')
         label = tradeWindow:recursiveGetChildById('counterTradeLabel')
 
-        tradeWindow:recursiveGetChildById('acceptButton'):enable()
+        local acceptButton = tradeWindow:recursiveGetChildById('acceptButton')
+        if acceptButton then
+            acceptButton:enable()
+        end
     else
         tradeContainer = tradeWindow:recursiveGetChildById('ownTradeContainer')
         label = tradeWindow:recursiveGetChildById('ownTradeLabel')
     end
-    label:setText(name)
+    if label then
+        label:setText(name)
+    end
+    if not tradeContainer then
+        return
+    end
+    tradeContainer:destroyChildren()
 
     for index, item in ipairs(items) do
         local itemWidget = g_ui.createWidget('Item', tradeContainer)

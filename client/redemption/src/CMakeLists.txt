@@ -449,6 +449,7 @@ if(MSVC)
 		PRIVATE
 		NTDDI_VERSION=0x06000000
 		_WIN32_WINNT=0x0600
+		CRASH_HANDLER
 	)
 
 	target_compile_options(${PROJECT_NAME} PUBLIC /MP /FS /Zf /EHsc )

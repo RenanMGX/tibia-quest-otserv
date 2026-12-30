@@ -337,11 +337,14 @@ private:
     }
 
     void nextStateAndReset() {
-        m_states[++m_lastStateIndex] = {};
+        if (m_lastStateIndex + 1 < 10)
+            ++m_lastStateIndex;
+        m_states[m_lastStateIndex] = {};
     }
 
     void backState() {
-        --m_lastStateIndex;
+        if (m_lastStateIndex > 0)
+            --m_lastStateIndex;
     }
 
     const FrameBufferPtr& getTemporaryFrameBuffer(uint8_t index, const Size& size);

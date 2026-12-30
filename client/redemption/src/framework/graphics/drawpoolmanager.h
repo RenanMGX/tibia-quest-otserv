@@ -99,7 +99,7 @@ public:
 
     void flush() const { if (getCurrentPool()) getCurrentPool()->flush(); }
 
-    DrawPoolType getCurrentType() const { return getCurrentPool()->m_type; }
+    DrawPoolType getCurrentType() const { const auto* pool = getCurrentPool(); return pool ? pool->m_type : DrawPoolType::LAST; }
 
     void repaint(const DrawPoolType drawPool) const {
         get(drawPool)->repaint();

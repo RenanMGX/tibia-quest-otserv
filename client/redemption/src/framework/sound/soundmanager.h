@@ -166,7 +166,11 @@ private:
     std::map<uint32_t, ClientMusic> m_clientMusic;
 
     std::vector<SoundSourcePtr> m_sources;
+#ifdef __EMSCRIPTEN__
+    bool m_audioEnabled{ false };
+#else
     bool m_audioEnabled{ true };
+#endif
 };
 
 extern SoundManager g_sounds;

@@ -455,3 +455,91 @@ end
 io.content = function(path)
     return g_resources.readFileContents('/' .. path)
 end
+
+-- Recursively decodes UTF-8 byte sequences (from JSON \u00xx escapes) into ISO-8859-1 / CP1252 for client fonts.
+function utf8ToLatin1(value, seen)
+    local valueType = type(value)
+    if valueType == 'table' then
+        seen = seen or {}
+        if seen[value] then
+            return seen[value]
+        end
+        local converted = {}
+        seen[value] = converted
+        for k, v in pairs(value) do
+            local key = (type(k) == 'string') and utf8ToLatin1(k, seen) or k
+            converted[key] = utf8ToLatin1(v, seen)
+        end
+        return converted
+    elseif valueType ~= 'string' or #value == 0 then
+        return value
+    end
+
+    local out = {}
+    local i = 1
+    local n = #value
+    while i <= n do
+        local b1 = value:byte(i)
+        if (b1 == 0xC2 or b1 == 0xC3) and i < n then
+            local b2 = value:byte(i + 1)
+            if b2 >= 0x80 and b2 <= 0xBF then
+                local cp = (b1 - 0xC0) * 64 + (b2 - 0x80)
+                if cp >= 0xA0 and cp <= 0xFF then
+                    out[#out + 1] = string.char(cp)
+                    i = i + 2
+                else
+                    out[#out + 1] = string.char(b1)
+                    i = i + 1
+                end
+            else
+                out[#out + 1] = string.char(b1)
+                i = i + 1
+            end
+        else
+            out[#out + 1] = string.char(b1)
+            i = i + 1
+        end
+    end
+    return table.concat(out)
+end
+
+function dragTraceFormatWidget(w)
+    if not w then
+        return 'nil'
+    end
+    local ok, desc = pcall(function()
+        if w.isDestroyed and w:isDestroyed() then
+            return '<destroyed>'
+        end
+        local id = w.getId and w:getId() or '?'
+        local cls = w.getClassName and w:getClassName() or '?'
+        local p = w.getParent and w:getParent() or nil
+        local pid = (p and (not p.isDestroyed or not p:isDestroyed()) and p.getId) and p:getId() or 'nil'
+        local slotPos = p and p.slotPosition
+        if slotPos then
+            return string.format('%s(%s,parent=%s,slot={%s,%s,%s})', tostring(id), tostring(cls), tostring(pid), tostring(slotPos.x), tostring(slotPos.y), tostring(slotPos.z))
+        end
+        return string.format('%s(%s,parent=%s)', tostring(id), tostring(cls), tostring(pid))
+    end)
+    return ok and desc or '<err>'
+end
+
+function dragTraceFormatPos(pos)
+    if type(pos) ~= 'table' and type(pos) ~= 'userdata' then
+        return tostring(pos)
+    end
+    local ok, s = pcall(function()
+        return string.format('{%s,%s,%s}', tostring(pos.x), tostring(pos.y), tostring(pos.z))
+    end)
+    return ok and s or '<pos_err>'
+end
+
+function dragTraceLog(stage, detail)
+    if g_logger and g_logger.info then
+        local msg = '[DragTrace] ' .. tostring(stage)
+        if detail and detail ~= '' then
+            msg = msg .. ' | ' .. tostring(detail)
+        end
+        g_logger.info(msg)
+    end
+end

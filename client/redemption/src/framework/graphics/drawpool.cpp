@@ -358,7 +358,8 @@ void DrawPool::bindFrameBuffer(const Size& size, const Color& color)
 
     nextStateAndReset();
 
-    addAction([this, size, frameIndex = static_cast<uint8_t>(m_bindedFramebuffers)] {
+    const uint8_t frameIndex = static_cast<uint8_t>(std::clamp<int>(m_bindedFramebuffers, 0, 9));
+    addAction([this, size, frameIndex] {
         static const PoolState state;
 
         state.execute();
@@ -370,13 +371,17 @@ void DrawPool::bindFrameBuffer(const Size& size, const Color& color)
 }
 void DrawPool::releaseFrameBuffer(const Rect& dest)
 {
+    if (m_bindedFramebuffers < 0)
+        return;
+
     backState();
 
     const Size size = (m_bindedFramebuffers >= 0 && m_bindedFramebuffers < 10)
         ? m_bindedFramebufferSizes[m_bindedFramebuffers]
         : Size{};
+    const uint8_t frameIndex = static_cast<uint8_t>(std::clamp<int>(m_bindedFramebuffers, 0, 9));
 
-    addAction([this, dest, size, frameIndex = static_cast<uint8_t>(m_bindedFramebuffers), drawState = getCurrentState()] {
+    addAction([this, dest, size, frameIndex, drawState = getCurrentState()] {
         const auto& frame = getTemporaryFrameBuffer(frameIndex, size);
         frame->release();
         drawState.execute();

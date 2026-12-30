@@ -644,7 +644,7 @@ local function onExtendedOpcode(protocol, opcode, buffer)
 
   local ok, data = pcall(json.decode, fullBuffer)
   if ok and type(data) == 'table' then
-    handleDecodedMessage(data)
+    handleDecodedMessage(utf8ToLatin1(data))
   end
 end
 

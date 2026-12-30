@@ -177,21 +177,57 @@ local function setupComboBox()
     panels.keybindsPanel.presets.list:setCurrentOption(Keybind.currentPreset)
 end
 
+local PRIORITY_OPTIONS = {
+    'enableMusicSound',
+    'musicSoundVolume',
+    'enableAudio',
+}
+
+local function isWebClient()
+    if g_app and g_app.getOs then
+        local osName = g_app.getOs()
+        if osName == 'browser' or osName == 'wasm' then
+            return true
+        end
+    end
+    return (g_resources and g_resources.fileExists and g_resources.fileExists('/web_config.json')) == true
+end
+
+local function applySettingOption(key, obj)
+    local v = obj and obj.value
+    if type(v) == 'boolean' then
+        return pcall(setOption, key, g_settings.getBoolean(key), true)
+    elseif type(v) == 'number' then
+        return pcall(setOption, key, g_settings.getNumber(key), true)
+    elseif type(v) == 'string' then
+        return pcall(setOption, key, g_settings.getString(key), true)
+    end
+    return true
+end
+
 local function setup()
     panels.gameMapPanel = modules.game_interface.getMapPanel()
 
     setupComboBox()
 
-    -- load options
-    for k, obj in pairs(options) do
-        local v = obj.value
+    -- load options deterministically; sound defaults must never be skipped by another option error
+    local appliedPriority = {}
+    for _, key in ipairs(PRIORITY_OPTIONS) do
+        if options[key] ~= nil then
+            local ok, err = applySettingOption(key, options[key])
+            if not ok and g_logger and g_logger.warning then
+                g_logger.warning('[client_options] Failed to apply option ' .. tostring(key) .. ': ' .. tostring(err))
+            end
+            appliedPriority[key] = true
+        end
+    end
 
-        if type(v) == 'boolean' then
-            setOption(k, g_settings.getBoolean(k), true)
-        elseif type(v) == 'number' then
-            setOption(k, g_settings.getNumber(k), true)
-        elseif type(v) == 'string' then
-            setOption(k, g_settings.getString(k), true)
+    for k, obj in pairs(options) do
+        if not appliedPriority[k] then
+            local ok, err = applySettingOption(k, obj)
+            if not ok and g_logger and g_logger.warning then
+                g_logger.warning('[client_options] Failed to apply option ' .. tostring(k) .. ': ' .. tostring(err))
+            end
         end
     end
 end
@@ -201,6 +237,12 @@ controller = Controller:new()
 controller:setUI('options')
 
 function controller:onInit()
+    local isWeb = isWebClient()
+    if isWeb and options.enableMusicSound then
+        options.enableMusicSound.value = false
+    end
+    g_settings.setDefault('webMusicDefaultV1', false)
+
     for k, obj in pairs(options) do
         if type(obj) ~= "table" then
             obj = { value = obj }
@@ -236,10 +278,21 @@ function controller:onInit()
     self.ui:hide()
 
     local migratedSettings = false
-    if (g_app and g_app.getOs and g_app.getOs() == 'browser') or (g_resources and g_resources.fileExists and g_resources.fileExists('/web_config.json')) then
-        g_settings.set('enableAudio', false)
+    if isWeb and not g_settings.getBoolean('webMusicDefaultV1') then
+        g_settings.set('enableAudio', true)
         g_settings.set('enableMusicSound', false)
+        g_settings.set('webMusicDefaultV1', true)
         migratedSettings = true
+    end
+    if g_sounds then
+        local musicEnabled = g_settings.getBoolean('enableMusicSound')
+        local audioEnabled = g_settings.getBoolean('enableAudio')
+        local musicChannel = g_sounds.getChannel(SoundChannels.Music)
+        if musicChannel then
+            musicChannel:setEnabled(musicEnabled)
+            musicChannel:setGain((g_settings.getNumber('musicSoundVolume') or 100) / 100)
+        end
+        g_sounds.setAudioEnabled(audioEnabled)
     end
     if not g_settings.getBoolean('classicControlMigrated', false) then
         g_settings.set('classicControl', true)

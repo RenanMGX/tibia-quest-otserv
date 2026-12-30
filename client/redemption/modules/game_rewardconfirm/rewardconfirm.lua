@@ -360,7 +360,7 @@ local function onExtendedOpcode(protocol, opcode, buffer)
   if not ok or type(data) ~= 'table' then
     return
   end
-  handlePayload(data)
+  handlePayload(utf8ToLatin1(data))
 end
 
 local function onGameStart()

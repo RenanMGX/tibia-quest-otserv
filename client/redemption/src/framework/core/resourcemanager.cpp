@@ -21,8 +21,12 @@
  */
 
 #include <algorithm>
+#include <cctype>
+#include <chrono>
 #include <filesystem>
+#include <fstream>
 #include <ranges>
+#include <thread>
 
 #include "filestream.h"
 #include "resourcemanager.h"
@@ -672,6 +676,101 @@ void ResourceManager::updateFiles(const std::set<std::string>& files) {
     setWriteDir(oldWriteDir);
 }
 
+namespace {
+std::string toLowerAscii(std::string s)
+{
+    for (char& ch : s)
+        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    return s;
+}
+
+std::string stripTrailingTimestamps(std::string stem)
+{
+    while (true) {
+        const size_t dash = stem.rfind('-');
+        if (dash == std::string::npos || dash == 0)
+            break;
+
+        const size_t suffixLen = stem.size() - dash - 1;
+        if (suffixLen < 9)
+            break;
+
+        bool allDigits = true;
+        for (size_t i = dash + 1; i < stem.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(stem[i]))) {
+                allDigits = false;
+                break;
+            }
+        }
+        if (!allDigits)
+            break;
+
+        stem.resize(dash);
+    }
+    return stem;
+}
+
+bool isMatchingUpdaterBinary(const std::filesystem::path& candidate,
+                             const std::string& baseStemLower,
+                             const std::string& expectedExtLower,
+                             bool& isCanonicalOut)
+{
+    std::error_code ec;
+    if (std::filesystem::is_directory(candidate, ec) || ec)
+        return false;
+
+    if (toLowerAscii(candidate.extension().string()) != expectedExtLower)
+        return false;
+
+    const std::string stemLower = toLowerAscii(candidate.stem().string());
+    if (stemLower == baseStemLower) {
+        isCanonicalOut = true;
+        return true;
+    }
+
+    if (stripTrailingTimestamps(stemLower) == baseStemLower) {
+        isCanonicalOut = false;
+        return true;
+    }
+
+    return false;
+}
+
+bool sameExecutablePath(const std::filesystem::path& a, const std::filesystem::path& b)
+{
+    std::error_code ec;
+    if (std::filesystem::equivalent(a, b, ec) && !ec)
+        return true;
+    return toLowerAscii(a.lexically_normal().string()) == toLowerAscii(b.lexically_normal().string());
+}
+
+void removeTempBinariesWithRetry(const std::vector<std::filesystem::path>& candidates,
+                                 const std::filesystem::path& keepPath)
+{
+    std::vector<std::filesystem::path> pending;
+    for (const auto& candidate : candidates) {
+        if (!sameExecutablePath(candidate, keepPath))
+            pending.push_back(candidate);
+    }
+    if (pending.empty())
+        return;
+
+    constexpr int maxAttempts = 40;
+    for (int attempt = 0; attempt < maxAttempts && !pending.empty(); ++attempt) {
+        for (auto it = pending.begin(); it != pending.end();) {
+            std::error_code ec;
+            std::filesystem::remove(*it, ec);
+            if (!std::filesystem::exists(*it, ec) && !ec)
+                it = pending.erase(it);
+            else
+                ++it;
+        }
+        if (!pending.empty() && attempt + 1 < maxAttempts)
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+}
+} // namespace
+
 void ResourceManager::updateExecutable(std::string fileName)
 {
 #if defined(ANDROID) || defined(FREE_VERSION)
@@ -679,86 +778,170 @@ void ResourceManager::updateExecutable(std::string fileName)
 #else
     if (fileName.size() <= 2) {
         g_logger.fatal("Invalid executable name");
+        return;
     }
 
     if (fileName[0] == '/')
         fileName = fileName.substr(1);
 
     const auto dFile = g_http.getFile(fileName);
-    if (!dFile)
+    if (!dFile || dFile->response.empty()) {
         g_logger.fatal(stdext::format("Cannot find executable: %s in downloads", fileName));
+        return;
+    }
 
-    const auto& oldWriteDir = getWriteDir();
-    setWriteDir(getWorkDir());
-    const std::filesystem::path path(m_binaryPath);
-    const auto newBinary = path.stem().string() + "-" + std::to_string(time(nullptr)) + path.extension().string();
+    const std::filesystem::path currentBinary(m_binaryPath);
+    const std::filesystem::path targetDir = currentBinary.parent_path().empty()
+        ? std::filesystem::u8path(getWorkDir())
+        : currentBinary.parent_path();
+    const std::string baseStem = stripTrailingTimestamps(currentBinary.stem().string());
+    const std::string newBinary = baseStem + "-" + std::to_string(time(nullptr)) + currentBinary.extension().string();
+    const std::filesystem::path newBinaryPath = targetDir / std::filesystem::u8path(newBinary);
+
     g_logger.info(stdext::format("Updating binary file: %s", newBinary));
-    PHYSFS_file* file = PHYSFS_openWrite(newBinary.c_str());
-    if (!file)
-        return g_logger.fatal(stdext::format("can't open %s for writing: %s", newBinary, PHYSFS_getErrorByCode(PHYSFS_getLastErrorCode())));
-    PHYSFS_writeBytes(file, dFile->response.data(), dFile->response.size());
-    PHYSFS_close(file);
-    setWriteDir(oldWriteDir);
 
-    std::filesystem::path newBinaryPath(std::filesystem::u8path(PHYSFS_getWriteDir()));
+    std::ofstream out(newBinaryPath, std::ios::binary | std::ios::trunc);
+    if (!out.is_open()) {
+        g_logger.fatal(stdext::format("can't open %s for writing", newBinaryPath.string()));
+        return;
+    }
+    out.write(dFile->response.data(), static_cast<std::streamsize>(dFile->response.size()));
+    out.flush();
+    const bool writeOk = out.good();
+    out.close();
+    if (!writeOk) {
+        std::error_code ec;
+        std::filesystem::remove(newBinaryPath, ec);
+        g_logger.fatal(stdext::format("can't write updated executable: %s", newBinaryPath.string()));
+        return;
+    }
+
+    std::error_code ec;
+    std::filesystem::last_write_time(newBinaryPath, std::filesystem::file_time_type::clock::now(), ec);
+#ifndef WIN32
+    std::filesystem::permissions(
+        newBinaryPath,
+        std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec | std::filesystem::perms::others_exec,
+        std::filesystem::perm_options::add,
+        ec
+    );
+#endif
 #endif
 }
 
-bool ResourceManager::launchCorrect(const std::vector<std::string>& args) { // curently works only on windows
+bool ResourceManager::launchCorrect(const std::vector<std::string>& args) {
 #if (defined(ANDROID) || defined(FREE_VERSION))
     return false;
 #else
-    auto fileName2 = m_binaryPath.stem().string();
-    fileName2 = stdext::split(fileName2, "-")[0];
-    stdext::tolower(fileName2);
-
-    const std::filesystem::path path(m_binaryPath.parent_path());
-    std::error_code ec;
-    auto lastWrite = last_write_time(m_binaryPath, ec);
-    std::filesystem::path binary = m_binaryPath;
-    for (auto& entry : std::filesystem::directory_iterator(path)) {
-        if (is_directory(entry.path()))
-            continue;
-
-        auto fileName1 = entry.path().stem().string();
-        fileName1 = stdext::split(fileName1, "-")[0];
-        stdext::tolower(fileName1);
-        if (fileName1 != fileName2)
-            continue;
-
-        if (entry.path().extension() == m_binaryPath.extension()) {
-            std::error_code _ec;
-            auto writeTime = last_write_time(entry.path(), _ec);
-            if (!_ec && writeTime > lastWrite) {
-                lastWrite = writeTime;
-                binary = entry.path();
-            }
-        }
-    }
-
-    for (auto& entry : std::filesystem::directory_iterator(path)) { // remove old
-        if (is_directory(entry.path()))
-            continue;
-
-        auto fileName1 = entry.path().stem().string();
-        fileName1 = stdext::split(fileName1, "-")[0];
-        stdext::tolower(fileName1);
-        if (fileName1 != fileName2)
-            continue;
-
-        if (entry.path().extension() == m_binaryPath.extension()) {
-            if (binary == entry.path())
-                continue;
-            std::error_code _ec;
-            std::filesystem::remove(entry.path(), _ec);
-        }
-    }
-
-    if (binary == m_binaryPath)
+    if (m_binaryPath.empty())
         return false;
 
-    g_platform.spawnProcess(binary.string(), args);
-    return true;
+    const std::filesystem::path dir = m_binaryPath.parent_path();
+    if (dir.empty())
+        return false;
+
+    const std::string extStr = m_binaryPath.extension().string();
+    const std::string extLower = toLowerAscii(extStr);
+    const std::string baseStem = stripTrailingTimestamps(m_binaryPath.stem().string());
+    const std::string baseStemLower = toLowerAscii(baseStem);
+    const std::filesystem::path canonicalExe = dir / std::filesystem::u8path(baseStem + extStr);
+    const bool runningCanonical = sameExecutablePath(m_binaryPath, canonicalExe);
+
+    std::vector<std::string> forwardArgs;
+    if (args.size() > 1)
+        forwardArgs.assign(args.begin() + 1, args.end());
+
+    std::error_code ec;
+    std::filesystem::path newestBinary = m_binaryPath;
+    auto newestWriteTime = std::filesystem::last_write_time(m_binaryPath, ec);
+    if (ec)
+        newestWriteTime = (std::filesystem::file_time_type::min)();
+
+    std::vector<std::filesystem::path> tempBinaries;
+    for (const auto& entry : std::filesystem::directory_iterator(dir, ec)) {
+        bool isCanonicalCandidate = false;
+        if (!isMatchingUpdaterBinary(entry.path(), baseStemLower, extLower, isCanonicalCandidate))
+            continue;
+
+        std::error_code sizeEc;
+        if (std::filesystem::file_size(entry.path(), sizeEc) == 0 || sizeEc)
+            continue;
+
+        if (!isCanonicalCandidate)
+            tempBinaries.push_back(entry.path());
+
+        std::error_code timeEc;
+        const auto writeTime = std::filesystem::last_write_time(entry.path(), timeEc);
+        if (timeEc)
+            continue;
+
+        if (writeTime > newestWriteTime || (writeTime == newestWriteTime && isCanonicalCandidate)) {
+            newestWriteTime = writeTime;
+            newestBinary = entry.path();
+        }
+    }
+
+    if (runningCanonical) {
+        if (!sameExecutablePath(newestBinary, canonicalExe)) {
+            if (g_platform.spawnProcess(newestBinary.string(), forwardArgs))
+                return true;
+            g_logger.warning(stdext::format("Failed to spawn updated binary: %s", newestBinary.string()));
+            return false;
+        }
+
+        // Clean up leftover timestamped executables after the updating process finishes exiting.
+        removeTempBinariesWithRetry(tempBinaries, canonicalExe);
+        return false;
+    }
+
+    // Running from a temporary timestamped executable.
+    if (!sameExecutablePath(newestBinary, m_binaryPath)) {
+        if (g_platform.spawnProcess(newestBinary.string(), forwardArgs))
+            return true;
+        g_logger.warning(stdext::format("Failed to spawn newer binary: %s", newestBinary.string()));
+        return false;
+    }
+
+    // Promote this newest temporary executable onto canonicalExe once the old process releases its lock.
+    bool promoted = false;
+    constexpr int maxCopyAttempts = 60;
+    for (int attempt = 0; attempt < maxCopyAttempts; ++attempt) {
+        std::error_code copyEc;
+        if (std::filesystem::copy_file(m_binaryPath, canonicalExe, std::filesystem::copy_options::overwrite_existing, copyEc) && !copyEc) {
+            promoted = true;
+            break;
+        }
+        if (attempt + 1 < maxCopyAttempts)
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+
+    if (!promoted) {
+        g_logger.warning(stdext::format("Could not overwrite %s; continuing from %s", canonicalExe.string(), m_binaryPath.string()));
+        return false;
+    }
+
+    std::error_code touchEc;
+    const auto promotedTime = (std::max)(
+        std::filesystem::file_time_type::clock::now(),
+        newestWriteTime + std::chrono::seconds(2)
+    );
+    std::filesystem::last_write_time(canonicalExe, promotedTime, touchEc);
+#ifndef WIN32
+    std::filesystem::permissions(
+        canonicalExe,
+        std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec | std::filesystem::perms::others_exec,
+        std::filesystem::perm_options::add,
+        touchEc
+    );
+#endif
+
+    removeTempBinariesWithRetry(tempBinaries, m_binaryPath);
+
+    if (g_platform.spawnProcess(canonicalExe.string(), forwardArgs))
+        return true;
+
+    g_logger.warning(stdext::format("Failed to relaunch canonical binary: %s", canonicalExe.string()));
+    return false;
 #endif
 }
 

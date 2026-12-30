@@ -69,7 +69,6 @@ enum ItemAttr : uint8_t
 };
 
 // @bindclass
-#pragma pack(push,1) // disable memory alignment
 class Item final : public Thing
 {
 public:
@@ -180,5 +179,3 @@ private:
     ItemVector m_containerItems;
 #endif
 };
-
-#pragma pack(pop)
