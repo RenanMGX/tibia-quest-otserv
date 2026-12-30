@@ -31,10 +31,31 @@ ui.editor.debug.onClick = function()
   end
 end
 
+local KNOWN_FAMILIAR_NAMES = {
+  ["emberwing"] = true,
+  ["skullfrost"] = true,
+  ["thundergiant"] = true,
+  ["grovebeast"] = true,
+  ["astral"] = true,
+  ["monk familiar"] = true,
+}
+
+local function isSafeProtectedSummon(creature)
+  if not creature then return false end
+  if type(isProtectedSummon) == "function" then
+    local ok, res = pcall(isProtectedSummon, creature)
+    if ok then return res == true end
+  end
+  if creature.isOwnSummon and creature:isOwnSummon() then return true end
+  if creature.isFamiliar and creature:isFamiliar() then return true end
+  local cname = creature.getName and tostring(creature:getName() or ""):lower() or ""
+  return KNOWN_FAMILIAR_NAMES[cname] == true
+end
+
 -- main loop, controlled by config
 targetbotMacro = macro(100, function()
   local curTarget = g_game.getAttackingCreature()
-  if curTarget and isProtectedSummon(curTarget) then
+  if curTarget and isSafeProtectedSummon(curTarget) then
     g_game.cancelAttack()
   end
   local pos = player:getPosition()
@@ -47,18 +68,23 @@ targetbotMacro = macro(100, function()
   local targets = 0
   local highestPriorityParams = nil
   for i, creature in ipairs(creatures) do
-    local path = findPath(player:getPosition(), creature:getPosition(), 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true})
-    if creature:isMonster() and not isProtectedSummon(creature) and path then
-      local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
-      dangerLevel = dangerLevel + params.danger
-      if params.priority > 0 then
-        targets = targets + 1
-        if params.priority > highestPriority then
-          highestPriority = params.priority
-          highestPriorityParams = params
-        end
-        if ui.editor.debug:isOn() then
-          creature:setText(params.config.name .. "\n" .. params.priority)
+    if creature:isMonster() and not (creature.isDead and creature:isDead()) and not isSafeProtectedSummon(creature) then
+      local cpos = creature:getPosition()
+      if cpos and cpos.z == pos.z and math.max(math.abs(cpos.x - pos.x), math.abs(cpos.y - pos.y)) <= 7 then
+        local path = findPath(pos, cpos, 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true})
+        if path then
+          local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
+          dangerLevel = dangerLevel + params.danger
+          if params.priority > 0 then
+            targets = targets + 1
+            if params.priority > highestPriority then
+              highestPriority = params.priority
+              highestPriorityParams = params
+            end
+            if ui.editor.debug:isOn() then
+              creature:setText(params.config.name .. "\n" .. params.priority)
+            end
+          end
         end
       end
     end

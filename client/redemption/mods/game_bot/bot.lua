@@ -413,7 +413,8 @@ local BUILTIN_ANTI_FAMILIAR_SYNC_FILES = {
   "cavebot/stand_lure.lua",
   "vBot/hold_target.lua",
   "vBot/combo.lua",
-  "tools.lua"
+  "tools.lua",
+  "hp.lua"
 }
 
 local function syncBuiltinAntiFamiliarScripts(config_name)
@@ -422,7 +423,15 @@ local function syncBuiltinAntiFamiliarScripts(config_name)
     local dst = "/bot/" .. config_name .. "/" .. rel
     if g_resources.fileExists(src) and g_resources.fileExists(dst) then
       local existing = g_resources.readFileContents(dst) or ""
-      if not existing:find("isProtectedSummon", 1, true) then
+      local needsSync = (rel ~= "hp.lua") and not existing:find("isProtectedSummon", 1, true)
+      if not needsSync and config_name == "gravity monk" then
+        if rel == "tools.lua" and existing:find("Gravity Monk - Rotacao & Kite", 1, true) and not existing:find("GRAVITY_MONK_ROT_V2", 1, true) then
+          needsSync = true
+        elseif rel == "hp.lua" and existing:find("Gravity Monk - Cura & Potions", 1, true) and not existing:find("GRAVITY_MONK_HP_V2", 1, true) then
+          needsSync = true
+        end
+      end
+      if needsSync then
         local updated = g_resources.readFileContents(src) or ""
         if updated:len() > 0 then
           g_resources.writeFileContents(dst, updated)

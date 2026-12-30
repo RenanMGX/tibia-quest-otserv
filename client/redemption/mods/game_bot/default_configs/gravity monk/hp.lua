@@ -1,6 +1,7 @@
+-- GRAVITY_MONK_HP_V2
 setDefaultTab("HP")
 
--- Gravity Monk: Cura, Debuffs & Potions (Monk / Exalted / Storm / Jade)
+-- Gravity Monk: Cura, Debuffs, Potions & Auto Equip (Monk / Exalted / Storm / Jade)
 UI.Label("Gravity Monk - Cura & Potions")
 
 if type(storage.gmAutoHealOn) ~= "boolean" then
@@ -56,13 +57,58 @@ UI.TextEdit(tostring(storage.gmManaPotPct), function(widget, newText)
 end)
 
 local detectedSuperVoc = 0
-local lastHealGroupAt = 0
+local healGroupCdUntil = 0
+local healPendingUntil = 0
 local lastPotAt = 0
 local lastSovereignAt = 0
 local spellCdUntil = {}
+local spellPendingUntil = {}
 local potBlockedUntil = {}
+local blockedVocSpells = {}
+
+-- Cache de disponibilidade de itens (evita varrer bags abertas/fechadas repetidamente em todo tick)
+local itemAvailCache = {}
+local cacheInvalidatedAt = 0
+
+local function invalidateItemCache(itemId)
+  if itemId then
+    itemAvailCache[itemId] = nil
+  else
+    cacheInvalidatedAt = now
+  end
+end
+
+if onAddItem then onAddItem(function() invalidateItemCache() end) end
+if onRemoveItem then onRemoveItem(function() invalidateItemCache() end) end
+if onPlayerInventoryChange then onPlayerInventoryChange(function() invalidateItemCache() end) end
+
+local HEAL_SPELL_BY_ID = {
+  [1]   = { w = "exura",               cd = 1000,  gcd = 1000 },
+  [259] = { w = "exura monk",          cd = 1000,  gcd = 1000 },
+  [265] = { w = "exura gran mas monk", cd = 2000,  gcd = 2000 },
+  [274] = { w = "exura balance",       cd = 4000,  gcd = 1000 },
+  [294] = { w = "exura gran mas jade", cd = 14000, gcd = 2000 },
+  [29]  = { w = "exana pox",           cd = 6000,  gcd = 1000 },
+  [144] = { w = "exana kor",           cd = 6000,  gcd = 1000 },
+}
+
+local HEAL_SPELL_BY_WORDS = {}
+for _, info in pairs(HEAL_SPELL_BY_ID) do
+  HEAL_SPELL_BY_WORDS[info.w] = info
+end
+
+local function getSpellsLib()
+  if Spells and Spells.getEffectivePrimaryVocationId then return Spells end
+  if modules and modules.gamelib and modules.gamelib.Spells then return modules.gamelib.Spells end
+  return nil
+end
 
 local function getMonkVocId()
+  local spLib = getSpellsLib()
+  if spLib and spLib.getEffectivePrimaryVocationId then
+    local eff = tonumber(spLib.getEffectivePrimaryVocationId(player)) or 0
+    if eff >= 20 then return eff end
+  end
   if player and player.getSuperVocationId then
     local sid = tonumber(player:getSuperVocationId()) or 0
     if sid >= 20 then return sid end
@@ -71,30 +117,58 @@ local function getMonkVocId()
     local sname = tostring(player:getSuperVocationName() or ""):lower()
     if sname:find("storm") then return 22 end
     if sname:find("jade") then return 23 end
+    if sname:find("exalted") then return 21 end
   end
   if detectedSuperVoc >= 20 then
     return detectedSuperVoc
   end
+  local rawVoc = (player and player.getVocation) and (tonumber(player:getVocation()) or 0) or 0
+  if rawVoc >= 20 then return rawVoc end
   return 20
 end
 
 local function hasAvailableItem(itemId)
-  if findItem and findItem(itemId) then return true end
-  if itemAmount and itemAmount(itemId) > 0 then return true end
-  if player and player.getItemsCount and player:getItemsCount(itemId) > 0 then return true end
-  if G and G._getClosedBagsItemCount and (G._getClosedBagsItemCount(itemId, 0) or 0) > 0 then return true end
-  return false
+  if type(itemId) ~= "number" or itemId < 100 then return false end
+  local entry = itemAvailCache[itemId]
+  if entry and entry.at >= cacheInvalidatedAt and (now - entry.at) < 1800 then
+    return entry.ok
+  end
+
+  local found = false
+  if G and G._getClosedBagsItemCount then
+    if findItem and findItem(itemId) ~= nil then
+      found = true
+    elseif (G._getClosedBagsItemCount(itemId, -1) or 0) > 0 then
+      found = true
+    end
+  elseif findItem and findItem(itemId) ~= nil then
+    found = true
+  elseif player and player.getItemsCount and player:getItemsCount(itemId) > 0 then
+    found = true
+  elseif itemAmount and itemAmount(itemId) > 0 then
+    found = true
+  end
+
+  itemAvailCache[itemId] = { ok = found, at = now }
+  return found
+end
+
+local function isHealSpellReady(words, reqLvl, reqMana, curLvl, curMana)
+  if curLvl < reqLvl or curMana < reqMana then return false end
+  if blockedVocSpells[words] then return false end
+  if (spellCdUntil[words] or 0) > now then return false end
+  if (spellPendingUntil[words] or 0) > now then return false end
+  return true
 end
 
 local function castHealSpell(words)
-  if TargetBot and TargetBot.saySpell then
-    TargetBot.saySpell(words)
-  else
-    say(words)
-  end
+  healPendingUntil = now + 150
+  spellPendingUntil[words] = now + 180
+  say(words)
 end
 
 local function useSelfPotion(itemId)
+  invalidateItemCache(itemId)
   if TargetBot and TargetBot.useItem then
     TargetBot.useItem(itemId, 0, player)
   else
@@ -102,31 +176,35 @@ local function useSelfPotion(itemId)
   end
 end
 
+if onGroupSpellCooldown then
+  onGroupSpellCooldown(function(groupId, duration)
+    if groupId == 2 and duration and duration > 0 then
+      healGroupCdUntil = now + duration
+      healPendingUntil = 0
+    end
+  end)
+end
+
+if onSpellCooldown then
+  onSpellCooldown(function(iconId, duration)
+    local info = HEAL_SPELL_BY_ID[iconId]
+    if info and duration and duration > 0 then
+      spellCdUntil[info.w] = now + duration
+      spellPendingUntil[info.w] = 0
+    end
+  end)
+end
+
 onTalk(function(name, level, mode, text)
   if not player or name ~= player:getName() then return end
   local w = tostring(text or ""):lower()
-  if w == "exura monk" then
-    spellCdUntil[w] = now + 1000
-    lastHealGroupAt = now
-  elseif w == "exura balance" then
-    spellCdUntil[w] = now + 4000
-    lastHealGroupAt = now
-  elseif w == "exura gran mas monk" then
-    spellCdUntil[w] = now + 2000
-    lastHealGroupAt = now + 1000
-  elseif w == "exura gran mas jade" then
-    spellCdUntil[w] = now + 14000
-    lastHealGroupAt = now + 1000
-    detectedSuperVoc = 23
-  elseif w == "exana pox" then
-    spellCdUntil[w] = now + 6000
-    lastHealGroupAt = now
-  elseif w == "exana kor" then
-    spellCdUntil[w] = now + 6000
-    lastHealGroupAt = now
-  elseif w == "exura" or w == "exura infir" then
-    spellCdUntil[w] = now + 1000
-    lastHealGroupAt = now
+  local info = HEAL_SPELL_BY_WORDS[w]
+  if info then
+    spellCdUntil[w] = math.max(spellCdUntil[w] or 0, now + info.cd)
+    healGroupCdUntil = math.max(healGroupCdUntil, now + info.gcd)
+    healPendingUntil = 0
+    spellPendingUntil[w] = 0
+    if w == "exura gran mas jade" then detectedSuperVoc = 23 end
   elseif w:find("storm") then
     detectedSuperVoc = 22
   elseif w:find("jade") then
@@ -138,12 +216,19 @@ onTextMessage(function(mode, text)
   local tx = tostring(text or "")
   if tx:find("Storm Monk") then
     detectedSuperVoc = 22
+    blockedVocSpells = {}
   elseif tx:find("Jade Monk") then
     detectedSuperVoc = 23
+    blockedVocSpells = {}
+  elseif tx:find("Exalted Monk") then
+    if detectedSuperVoc < 21 then detectedSuperVoc = 21 end
+    blockedVocSpells = {}
   elseif tx:find("War Anti%-Entrosa") then
     potBlockedUntil[31229] = now + 60000
     potBlockedUntil[31230] = now + 60000
     potBlockedUntil[23374] = now + 60000
+  elseif tx:find("You are exhausted") then
+    healPendingUntil = 0
   end
 end)
 
@@ -166,7 +251,7 @@ local MP_POTIONS = {
 
 local function pickMonkPotion(list, lvl, vocId)
   for _, p in ipairs(list) do
-    if lvl >= p.lvl and vocId >= p.minVoc and (potBlockedUntil[p.id] or 0) <= now then
+    if lvl >= p.lvl and (vocId == 24 or vocId >= p.minVoc) and (potBlockedUntil[p.id] or 0) <= now then
       if hasAvailableItem(p.id) then
         return p.id
       end
@@ -177,6 +262,9 @@ end
 
 macro(80, function()
   if not storage.gmAutoHealOn or not player then return end
+  local healReady = (now >= healGroupCdUntil and now >= healPendingUntil)
+  local potReady = (now - lastPotAt >= 1000)
+  if not healReady and not potReady then return end
   if isInPz and isInPz() then return end
 
   local lvl = player:getLevel()
@@ -194,62 +282,67 @@ macro(80, function()
   local bleeding = isBleeding and isBleeding()
   local paralyzed = isParalyzed and isParalyzed()
 
-  -- 1) Curas e remocao de debuffs (Group Healing CD = 1000ms)
-  if now - lastHealGroupAt >= 1000 then
-    if vocId == 23 and lvl >= 545 and curMana >= 540 and (spellCdUntil["exura gran mas jade"] or 0) <= now and (hp <= math.min(healSpellPct, 75) or (hp <= healSpellPct and (poisoned or bleeding or paralyzed))) then
+  -- 1) Curas e remocao de debuffs (Group Healing independente do Attack)
+  -- Prioriza curas que NAO consomem Harmonia em dano moderado para preservar stacks do combo
+  if healReady then
+    local canJadeSanc = (vocId == 23 or vocId == 24)
+    local canExaltedHeal = (vocId >= 21 or vocId == 20)
+    local lowHpThreshold = math.max(35, healSpellPct - 18)
+
+    if canJadeSanc and isHealSpellReady("exura gran mas jade", 545, 540, lvl, curMana) and (hp <= math.min(healSpellPct, 82) or (hp <= healSpellPct and (poisoned or bleeding or paralyzed))) then
       castHealSpell("exura gran mas jade")
-      lastHealGroupAt = now
       return
     end
 
     if hp <= healSpellPct then
-      if lvl >= 130 and curMana >= 220 and (spellCdUntil["exura balance"] or 0) <= now then
-        castHealSpell("exura balance")
-        lastHealGroupAt = now
-        return
-      elseif lvl >= 85 and curMana >= 190 and (spellCdUntil["exura gran mas monk"] or 0) <= now and hp <= math.max(20, healSpellPct - 15) then
+      if canExaltedHeal and hp > lowHpThreshold and isHealSpellReady("exura gran mas monk", 85, 190, lvl, curMana) then
         castHealSpell("exura gran mas monk")
-        lastHealGroupAt = now
         return
-      elseif lvl >= 18 and curMana >= 45 and (spellCdUntil["exura monk"] or 0) <= now then
+      elseif canExaltedHeal and hp <= lowHpThreshold and isHealSpellReady("exura balance", 130, 220, lvl, curMana) then
+        castHealSpell("exura balance")
+        return
+      elseif canExaltedHeal and isHealSpellReady("exura gran mas monk", 85, 190, lvl, curMana) then
+        castHealSpell("exura gran mas monk")
+        return
+      elseif canExaltedHeal and isHealSpellReady("exura balance", 130, 220, lvl, curMana) then
+        castHealSpell("exura balance")
+        return
+      elseif isHealSpellReady("exura monk", 18, 45, lvl, curMana) then
         castHealSpell("exura monk")
-        lastHealGroupAt = now
         return
-      elseif lvl >= 8 and curMana >= 20 and (spellCdUntil["exura"] or 0) <= now then
+      elseif isHealSpellReady("exura", 8, 20, lvl, curMana) then
         castHealSpell("exura")
-        lastHealGroupAt = now
         return
       end
     end
 
     if paralyzed then
-      if lvl >= 130 and curMana >= 220 and (spellCdUntil["exura balance"] or 0) <= now then
+      if canExaltedHeal and isHealSpellReady("exura balance", 130, 220, lvl, curMana) then
         castHealSpell("exura balance")
-        lastHealGroupAt = now
         return
-      elseif lvl >= 18 and curMana >= 45 and (spellCdUntil["exura monk"] or 0) <= now then
+      elseif isHealSpellReady("exura monk", 18, 45, lvl, curMana) then
         castHealSpell("exura monk")
-        lastHealGroupAt = now
+        return
+      elseif isHealSpellReady("exura", 8, 20, lvl, curMana) then
+        castHealSpell("exura")
         return
       end
     end
 
-    if bleeding and lvl >= 45 and curMana >= 30 and (spellCdUntil["exana kor"] or 0) <= now then
+    if bleeding and isHealSpellReady("exana kor", 45, 30, lvl, curMana) then
       castHealSpell("exana kor")
-      lastHealGroupAt = now
       return
     end
 
-    if poisoned and lvl >= 10 and curMana >= 30 and (spellCdUntil["exana pox"] or 0) <= now then
+    if poisoned and isHealSpellReady("exana pox", 10, 30, lvl, curMana) then
       castHealSpell("exana pox")
-      lastHealGroupAt = now
       return
     end
   end
 
   -- 2) Potions dinamicas de HP/MP do Monk (Exhaust = 1000ms)
-  if now - lastPotAt >= 1000 then
-    if hp <= math.max(15, healPotPct - 25) and vocId >= 22 and lvl >= 450 and (now - lastSovereignAt >= 12000) and (potBlockedUntil[31230] or 0) <= now and hasAvailableItem(31230) then
+  if potReady then
+    if hp <= math.max(15, healPotPct - 25) and (vocId >= 22) and lvl >= 450 and (now - lastSovereignAt >= 12000) and (potBlockedUntil[31230] or 0) <= now and hasAvailableItem(31230) then
       useSelfPotion(31230)
       lastPotAt = now
       lastSovereignAt = now
@@ -295,10 +388,14 @@ macro(500, "haste", function()
   local lvl = player:getLevel()
   local curMana = mana and mana() or player:getMana()
   local spell = storage.hasteSpell or "utani hur"
-  if vocId == 22 and lvl >= 420 and curMana >= 260 and spell:lower() == "utani hur" then
+  if (vocId == 22 or vocId == 24) and lvl >= 420 and curMana >= 260 and spell:lower() == "utani hur" then
     spell = "utani storm"
   end
-  castHealSpell(spell)
+  if TargetBot and TargetBot.saySpell then
+    TargetBot.saySpell(spell)
+  else
+    say(spell)
+  end
 end)
 
 UI.Separator()
@@ -326,13 +423,10 @@ macro(10000, "eat food", function()
     end
   end
   for _, foodItem in ipairs(storage.foodItems) do
-    if foodItem.id and foodItem.id >= 100 and hasItem and hasItem(foodItem.id) then
-      return use(foodItem.id)
+    if foodItem.id and foodItem.id >= 100 and hasAvailableItem(foodItem.id) then
+      if use then return use(foodItem.id) end
     end
   end
-  if g_game.getClientVersion() < 780 then return end
-  local toEat = storage.foodItems[math.random(1, #storage.foodItems)]
-  if toEat then g_game.useInventoryItem(toEat.id) end
 end)
 
 UI.Separator()
@@ -349,39 +443,56 @@ for i = 1, 4 do
     storage.autoEquip[i] = newParams
   end)
 end
-local fallbackEquipIdx = {}
-macro(250, function()
+
+-- Aliases para itens que mudam de ID quando equipados (ex: Prismatic Ring 16114 -> 16264, Soft Boots 2640/6529 -> 3549)
+local EQUIP_ACTIVE_ALIASES = {
+  [16114] = 16264,
+  [16264] = 16114,
+  [2640]  = 3549,
+  [6529]  = 3549,
+  [3549]  = 6529,
+}
+
+local function isSlotMatchingEquip(slotId, targetId)
+  if slotId <= 0 or targetId <= 0 then return false end
+  if slotId == targetId then return true end
+  return EQUIP_ACTIVE_ALIASES[targetId] == slotId
+end
+
+local lastAutoEquipAttempt = 0
+local equipSlotBackoff = {}
+
+macro(450, function()
+  if not player or (now - lastAutoEquipAttempt) < 900 then return end
   for index, autoEquip in ipairs(storage.autoEquip) do
-    if autoEquip.on and autoEquip.slot and autoEquip.slot > 0 then
+    if autoEquip.on and autoEquip.slot and autoEquip.slot > 0 and (equipSlotBackoff[index] or 0) <= now then
       local slotItem = getSlot(autoEquip.slot)
       local slotId = slotItem and slotItem:getId() or 0
-      if slotId ~= autoEquip.item1 and slotId ~= autoEquip.item2 then
-        local item1 = tonumber(autoEquip.item1) or 0
-        local item2 = tonumber(autoEquip.item2) or 0
-        if item1 >= 100 and (findItem(item1) or (hasItem and hasItem(item1))) then
-          moveToSlot(item1, autoEquip.slot)
-          delay(1200)
-          return
-        elseif item2 >= 100 and (findItem(item2) or (hasItem and hasItem(item2))) then
-          moveToSlot(item2, autoEquip.slot)
-          delay(1200)
-          return
-        elseif g_game.getClientVersion() >= 910 and g_game.equipItemId and autoEquip.slot ~= InventorySlotBack and autoEquip.slot ~= InventorySlotPurse then
-          local targetId = nil
-          if item1 >= 100 and item2 >= 100 then
-            local idx = fallbackEquipIdx[index] or 1
-            targetId = (idx == 1) and item1 or item2
-            fallbackEquipIdx[index] = (idx == 1) and 2 or 1
-          elseif item1 >= 100 then
-            targetId = item1
-          elseif item2 >= 100 then
-            targetId = item2
+      local item1 = tonumber(autoEquip.item1) or 0
+      local item2 = tonumber(autoEquip.item2) or 0
+      if not isSlotMatchingEquip(slotId, item1) and not isSlotMatchingEquip(slotId, item2) then
+        local equipTarget = nil
+        if item1 >= 100 and hasAvailableItem(item1) then
+          equipTarget = item1
+        elseif item2 >= 100 and hasAvailableItem(item2) then
+          equipTarget = item2
+        elseif item2 == 2640 and hasAvailableItem(6529) then
+          equipTarget = 6529
+        elseif item1 == 2640 and hasAvailableItem(6529) then
+          equipTarget = 6529
+        end
+
+        if equipTarget then
+          lastAutoEquipAttempt = now
+          invalidateItemCache(equipTarget)
+          if moveToSlot then
+            moveToSlot(equipTarget, autoEquip.slot)
+          elseif g_game.getClientVersion() >= 910 and g_game.equipItemId then
+            g_game.equipItemId(equipTarget)
           end
-          if targetId then
-            g_game.equipItemId(targetId)
-            delay(1200)
-            return
-          end
+          return
+        else
+          equipSlotBackoff[index] = now + 2000
         end
       end
     end

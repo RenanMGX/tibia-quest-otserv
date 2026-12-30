@@ -3475,7 +3475,7 @@ if ProtocolGame and ProtocolGame.registerExtendedOpcode then
         if type(buffer) ~= 'string' or #buffer == 0 then return end
         local ok, data = pcall(function() return json.decode(buffer) end)
         if ok and type(data) == 'table' then
-            if data.action == 'spellCooldown' then local sid=tonumber(data.spellId) or 0; local dur=tonumber(data.duration) or 0; if sid>0 and dur>0 then if modules.game_cooldown and modules.game_cooldown.onSpellCooldown then pcall(modules.game_cooldown.onSpellCooldown, sid, dur) end; if modules.game_actionbar and modules.game_actionbar.onSpellCooldown then pcall(modules.game_actionbar.onSpellCooldown, sid, dur) end end; return end
+            if data.action == 'spellCooldown' then local sid=tonumber(data.spellId) or 0; local dur=tonumber(data.duration) or 0; if sid>0 and dur>0 then if modules.game_cooldown and modules.game_cooldown.onSpellCooldown then pcall(modules.game_cooldown.onSpellCooldown, sid, dur) end; if modules.game_actionbar and modules.game_actionbar.onSpellCooldown then pcall(modules.game_actionbar.onSpellCooldown, sid, dur) end; if modules.game_bot and modules.game_bot.botSpellCooldown then pcall(modules.game_bot.botSpellCooldown, sid, dur) end end; return end
             if data.action == 'sync' or data.vocationId ~= nil then
                 _spState.vocationId = tonumber(data.vocationId) or 0
                 _spState.superId = tonumber(data.superId) or 0
