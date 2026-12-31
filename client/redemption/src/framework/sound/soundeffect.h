@@ -24,7 +24,9 @@
 
 #include <framework/luaengine/luaobject.h>
 #include <AL/alc.h>
+#ifndef __EMSCRIPTEN__
 #include <AL/efx-presets.h>
+#endif
 
 class SoundEffect final : public LuaObject
 {
@@ -51,7 +53,9 @@ private:
     friend class SoundManager;
     friend class SoundSource;
 
+#ifndef __EMSCRIPTEN__
     void loadPreset(const EFXEAXREVERBPROPERTIES& preset);
+#endif
 
     ALCdevice* m_device;
 

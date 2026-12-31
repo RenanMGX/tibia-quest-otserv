@@ -5,13 +5,19 @@
     "asio",
     "abseil",
     "cpp-httplib",
-    "discord-rpc",
+    {
+      "name": "discord-rpc",
+      "platform": "!wasm32"
+    },
     "liblzma",
     "libobfuscate",
     "libogg",
     "libvorbis",
     "nlohmann-json",
-    "openal-soft",
+    {
+      "name": "openal-soft",
+      "platform": "!wasm32"
+    },
     "openssl",
     "parallel-hashmap",
     "physfs",

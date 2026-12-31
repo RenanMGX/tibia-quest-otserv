@@ -83,6 +83,8 @@ function Get-SecurityProtectGame {
 
 function Invoke-Compose {
     $ComposeArgs = $args
+    $env:DOCKER_BUILDKIT = "1"
+    $env:COMPOSE_DOCKER_CLI_BUILD = "1"
 
     if (-not (Test-Path ".env")) {
         Write-Host "[ERRO] Arquivo .env nao encontrado. Execute 'make.ps1 env-init' primeiro." -ForegroundColor Red

@@ -437,7 +437,9 @@ endif()
 
 
 target_sources(${PROJECT_NAME} PRIVATE ${SOURCE_FILES})
-target_link_options(${PROJECT_NAME} PUBLIC -flto=auto)
+if(OPTIONS_ENABLE_IPO)
+	target_link_options(${PROJECT_NAME} PUBLIC -flto=auto)
+endif()
 
 # *****************************************************************************
 # Includes and librarys

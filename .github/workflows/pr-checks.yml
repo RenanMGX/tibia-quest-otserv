@@ -23,6 +23,7 @@ jobs:
   secret-scan:
     name: Segredos e Arquivos Proibidos
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -76,13 +77,17 @@ jobs:
           rules = [
               (re.compile(r"(^|/)\.env$"), "Arquivo .env real nao deve ser versionado (use .env.example)."),
               (re.compile(r"(^|/)\.env\.(?!example$).+"), "Arquivo .env.* local/producao nao deve ser versionado."),
-              (re.compile(r"\.(key|pem|p12|pfx|password)$", re.I), "Chave privada/certificado/senha nao deve ser commitado."),
+              (re.compile(r"\.(key|pem|p8|p12|pfx|jks|keystore|ovpn|password)$", re.I), "Chave privada/certificado/senha nao deve ser commitado."),
+              (re.compile(r"(^|/)id_(rsa|dsa|ecdsa|ed25519)$"), "Chave privada SSH nao deve ser commitada."),
               (re.compile(r"(^|/)secrets/"), "Diretorio secrets/ nao deve ser commitado."),
+              (re.compile(r"^docker/web/certs/(?!\.(gitignore|gitkeep)$)"), "Certificados/chaves TLS locais em docker/web/certs/ nao devem ser commitados."),
               (re.compile(r"^data/mysql[^/]*/(?!\.gitkeep$)"), "Dados runtime do MySQL (data/mysql*) nao devem ser commitados."),
               (re.compile(r"^backups/"), "Arquivos de backups/ nao devem ser commitados."),
+              (re.compile(r"^database-dumps/"), "Arquivos de database-dumps/ nao devem ser commitados."),
               (re.compile(r"\.(sql\.gz|dump\.sql|backup\.sql)$", re.I), "Dumps/backups SQL nao devem ser commitados."),
               (re.compile(r"(^|/)logs/(?!\.(gitignore|gitkeep)$)"), "Arquivos em logs/ nao devem ser commitados."),
               (re.compile(r"\.log$", re.I), "Arquivos .log nao devem ser commitados."),
+              (re.compile(r"(^|/)__pycache__/|\.py[cod]$", re.I), "Bytecode Python (__pycache__/*.pyc) nao deve ser commitado."),
           ]
 
           violations = []
@@ -109,6 +114,7 @@ jobs:
   detect-changes:
     name: Mapear Alterações do PR
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       base_sha: ${{ steps.scope.outputs.base_sha }}
       server_xml: ${{ steps.scope.outputs.server_xml }}
@@ -195,6 +201,7 @@ jobs:
               "client_lua": any(p.startswith("client/") and p.endswith(".lua") for p in acmr),
               "client_encoding": any(
                   (p.startswith(("client/redemption/modules/", "client/redemption/mods/")) and p.endswith((".lua", ".otui", ".otmod")))
+                  or (p.startswith("client/redemption/data/styles/") and p.endswith(".otui"))
                   or p == "client/redemption/data/locales/pt.lua"
                   for p in acmr
               ),
@@ -219,6 +226,7 @@ jobs:
                   p in (
                       "docker-compose.yml",
                       "docker-compose.override.yml",
+                      ".dockerignore",
                       "scripts/docker-compose.sh",
                       ".env.example",
                       "client/redemption/VERSION",
@@ -231,6 +239,7 @@ jobs:
                       "docker/security/",
                       "docker/game/",
                       "docker/mysql/",
+                      "docker/phpmyadmin/",
                       "docker/payment-worker/",
                   ))
                   for p in acmrd
@@ -268,6 +277,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.run_server == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -413,7 +423,7 @@ jobs:
                   for w in mutilated_pt_re.findall(ln):
                       bad_hits.append(f"{w} (L{lno})")
               if bad_hits:
-                  uniq = ", ".join(dict.fromkeys(bad_hits).keys() if False else list(dict.fromkeys(bad_hits))[:5])
+                  uniq = ", ".join(list(dict.fromkeys(bad_hits))[:5])
                   lns = ",".join(dict.fromkeys(str(lno) for lno, ln in enumerate(latin_lines, 1) if mutilated_pt_re.search(ln)))
                   errors.append(f"ACENTUACAO PORTUGUESA MUTILADA/SUPRIMIDA ({uniq}): {path}:{lns}")
 
@@ -427,11 +437,9 @@ jobs:
 
       - name: Validar integridade dos registros XML e scripts (server/data/)
         if: needs.detect-changes.outputs.server_refs == 'true'
-        env:
-          BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
         run: |
           python3 - <<'PY'
-          import os, subprocess, sys, xml.etree.ElementTree as ET
+          import glob, os, sys, xml.etree.ElementTree as ET
 
           registries = [
               ("server/data/actions/actions.xml", "server/data/actions/scripts"),
@@ -442,6 +450,7 @@ jobs:
               ("server/data/spells/spells.xml", "server/data/spells/scripts"),
               ("server/data/modules/modules.xml", "server/data/modules/scripts"),
               ("server/data/weapons/weapons.xml", "server/data/weapons/scripts"),
+              ("server/data/chatchannels/chatchannels.xml", "server/data/chatchannels/scripts"),
           ]
 
           errors = []
@@ -456,6 +465,14 @@ jobs:
                       if not os.path.isfile(target):
                           errors.append(f"{xml_path}: script ausente '{rel}' -> {target}")
 
+          monsters_tree = ET.parse("server/data/monster/monsters.xml")
+          for elem in monsters_tree.getroot().findall("monster"):
+              rel = elem.attrib.get("file")
+              if rel:
+                  target = os.path.join("server/data/monster", rel)
+                  if not os.path.isfile(target):
+                      errors.append(f"server/data/monster/monsters.xml: monstro ausente '{rel}' -> {target}")
+
           raids_tree = ET.parse("server/data/raids/raids.xml")
           for elem in raids_tree.getroot().iter():
               rel = elem.attrib.get("file")
@@ -464,12 +481,7 @@ jobs:
                   if not os.path.isfile(target):
                       errors.append(f"server/data/raids/raids.xml: raid ausente '{rel}' -> {target}")
 
-          base_sha = os.environ["BASE_SHA"]
-          raw = subprocess.check_output(
-              ["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", f"{base_sha}..HEAD", "--", "server/data/npc/*.xml"]
-          )
-          changed_npcs = [p.decode("utf-8", "surrogateescape") for p in raw.split(b"\x00") if p]
-          for npc_xml in changed_npcs:
+          for npc_xml in sorted(glob.glob("server/data/npc/*.xml")):
               tree = ET.parse(npc_xml)
               rel = tree.getroot().attrib.get("script")
               if rel:
@@ -482,7 +494,7 @@ jobs:
               print("\n".join(f"- {e}" for e in errors), file=sys.stderr)
               sys.exit(1)
 
-          print("Todos os registros XML principais e NPCs alterados apontam para scripts existentes.")
+          print("Todos os registros XML principais, monstros, canais e NPCs apontam para scripts/arquivos existentes.")
           PY
 
       - name: Validar sincronização Cliente <-> Servidor <-> Site (anti-desync)
@@ -493,6 +505,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.run_client == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -549,6 +562,7 @@ jobs:
                   f"{base_sha}..HEAD", "--",
                   "client/redemption/modules/*.lua", "client/redemption/modules/*.otui", "client/redemption/modules/*.otmod",
                   "client/redemption/mods/*.lua", "client/redemption/mods/*.otui", "client/redemption/mods/*.otmod",
+                  "client/redemption/data/styles/*.otui",
                   "client/redemption/data/locales/pt.lua",
               ]
           )
@@ -567,11 +581,6 @@ jobs:
               r"Averiguao|Poo|Poes|Espao|Especfico|Gro-Mestre|Prximo|Prxima|"
               r"Prprio|Prpria|Contedo|Bancrio|Munio|Calas|Administrao)\b"
           )
-          ascii_json_mods = {
-              "client/redemption/modules/game_autoloot/autoloot.lua",
-              "client/redemption/modules/game_huntanalyser/huntanalyser.lua",
-              "client/redemption/modules/game_rewardconfirm/rewardconfirm.lua",
-          }
           def find_lines(text_lines, pred, limit=8):
               hits = [str(idx) for idx, ln in enumerate(text_lines, 1) if pred(ln)]
               return ",".join(hits[:limit]) + ("..." if len(hits) > limit else "")
@@ -617,7 +626,6 @@ jobs:
               if (
                   path.startswith("client/redemption/modules/game_")
                   and path.endswith(".lua")
-                  and path not in ascii_json_mods
                   and "registerExtendedOpcode" in latin_text
                   and "json.decode" in latin_text
                   and "utf8ToLatin1" not in latin_text
@@ -644,11 +652,11 @@ jobs:
           print(f"Encoding ISO-8859-1 / CP1252 valido para {len(files)} arquivo(s) em client/redemption/.")
           PY
 
-      - name: Validar VERSION e integridade do Dockerfile.client
+      - name: Validar VERSION, web-shell JS e integridade do Dockerfile.client
         if: needs.detect-changes.outputs.client_integrity == 'true'
         run: |
           python3 - <<'PY'
-          import glob, os, re, shlex, sys
+          import glob, os, re, shlex, subprocess, sys, tempfile
 
           errors = []
           ver_path = "client/redemption/VERSION"
@@ -663,11 +671,28 @@ jobs:
               if not os.path.isfile(required):
                   errors.append(f"Arquivo obrigatorio do client ausente: {required}")
 
+          web_shell = "client/redemption/web-shell/index.html"
+          if os.path.isfile(web_shell):
+              html = open(web_shell, encoding="utf-8").read()
+              scripts = re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S | re.I)
+              for idx, sc in enumerate(scripts, 1):
+                  if "{{{" in sc or not sc.strip():
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as tf:
+                      tf.write(sc)
+                      tmp_path = tf.name
+                  try:
+                      res = subprocess.run(["node", "--check", tmp_path], capture_output=True, text=True)
+                      if res.returncode != 0:
+                          errors.append(f"{web_shell} <script> #{idx} JS invalido: {res.stderr.strip()}")
+                  finally:
+                      os.unlink(tmp_path)
+
           df_text = open("docker/Dockerfile.client", encoding="utf-8").read()
           df_text = re.sub(r"\\\r?\n", " ", df_text)
           for line in df_text.splitlines():
               stripped = line.strip()
-              if not stripped.upper().startswith("COPY "):
+              if not stripped.upper().startswith(("COPY ", "ADD ")):
                   continue
               tokens = shlex.split(stripped)[1:]
               if any(t.startswith("--from=") for t in tokens):
@@ -676,20 +701,20 @@ jobs:
               if len(args) < 2:
                   continue
               for src in args[:-1]:
-                  if "$" in src:
+                  if "$" in src or re.match(r"^https?://", src, re.I):
                       continue
                   if glob.has_magic(src):
                       if not glob.glob(src):
-                          errors.append(f"docker/Dockerfile.client COPY glob sem correspondencia: {src}")
+                          errors.append(f"docker/Dockerfile.client COPY/ADD glob sem correspondencia: {src}")
                   elif not os.path.exists(src):
-                      errors.append(f"docker/Dockerfile.client COPY aponta para caminho inexistente: {src}")
+                      errors.append(f"docker/Dockerfile.client COPY/ADD aponta para caminho inexistente: {src}")
 
           if errors:
               print("ERRO na integridade do Client:", file=sys.stderr)
               print("\n".join(f"- {e}" for e in errors), file=sys.stderr)
               sys.exit(1)
 
-          print("VERSION e Dockerfile.client validados com sucesso.")
+          print("VERSION, web-shell JS e Dockerfile.client validados com sucesso.")
           PY
 
       - name: Validar sincronização Cliente <-> Servidor <-> Site (anti-desync)
@@ -700,6 +725,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.run_web == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -804,7 +830,7 @@ jobs:
           print(f"Sintaxe JS valida para {len(files)} arquivo(s).")
           PY
 
-      - name: Validar XML fora do servidor (web_site/)
+      - name: Validar XML fora do servidor
         if: needs.detect-changes.outputs.web_xml == 'true'
         env:
           BASE_SHA: ${{ needs.detect-changes.outputs.base_sha }}
@@ -842,6 +868,7 @@ jobs:
     needs: detect-changes
     if: needs.detect-changes.outputs.run_infra == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -1016,19 +1043,23 @@ jobs:
           check_mode true false disabled
           check_mode true true disabled
           check_mode true false bundled
+          check_mode true true bundled
           check_mode true false external traefik
+          check_mode true true external traefik
           check_mode true false external host
+          check_mode true true external host
 
           echo "Validando Compose standalone DB (docker/compose/docker-compose.db.yml)"
           docker compose --project-directory . --env-file .env -f docker/compose/docker-compose.db.yml config > /dev/null
 
-          echo "Todas as 10 configuracoes de Docker Compose estao validas!"
+          echo "Todas as 13 configuracoes de Docker Compose estao validas!"
 
   build-cpp:
     name: Engine C++ OTX 3.7 (CMake + GCC -Werror)
     needs: detect-changes
     if: needs.detect-changes.outputs.cpp == 'true'
     runs-on: ubuntu-22.04
+    timeout-minutes: 30
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -1036,12 +1067,16 @@ jobs:
           fetch-depth: 1
           lfs: false
 
+      - name: Validar sincronização const.h <-> Tibia.dat (anti-desync)
+        run: python3 scripts/validate_client_server_sync.py
+
       - name: Cache ccache
         uses: actions/cache@v4
         with:
           path: ~/.cache/ccache
-          key: ccache-otx-u2204-${{ hashFiles('sources/CMakeLists.txt', 'sources/src/otpch.h', 'sources/src/*.h') }}
+          key: ccache-otx-u2204-${{ hashFiles('sources/CMakeLists.txt', 'sources/src/otpch.h', 'sources/src/*.h') }}-${{ github.sha }}
           restore-keys: |
+            ccache-otx-u2204-${{ hashFiles('sources/CMakeLists.txt', 'sources/src/otpch.h', 'sources/src/*.h') }}-
             ccache-otx-u2204-
 
       - name: Instalar dependências de compilação C++

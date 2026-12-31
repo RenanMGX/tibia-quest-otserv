@@ -1,6 +1,9 @@
+# syntax=docker/dockerfile:1
+
 FROM php:8.2-cli-alpine
 
-RUN apk add --no-cache curl mariadb-client \
+RUN --mount=type=cache,target=/var/cache/apk,sharing=locked \
+    apk add --no-cache curl mariadb-client \
     && docker-php-ext-install pdo_mysql
 
 COPY docker/payment-worker/worker.php /worker.php

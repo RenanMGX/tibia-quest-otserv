@@ -170,16 +170,21 @@ void SoundSource::update()
 
 void SoundSource::setEffect(const SoundEffectPtr soundEffect)
 {
+#ifndef __EMSCRIPTEN__
     m_effectId = soundEffect->m_effectId;
     alSource3i(m_sourceId, AL_AUXILIARY_SEND_FILTER, static_cast<ALint>(soundEffect->m_effectId), 0, AL_FILTER_NULL);
     const ALenum err = alGetError();
     if (err != AL_NO_ERROR) {
         g_logger.error(stdext::format("Failed to set effect on source: %s", alGetString(err)));
     }
+#else
+    (void)soundEffect;
+#endif
 }
 
 void SoundSource::removeEffect()
 {
+#ifndef __EMSCRIPTEN__
     if (m_effectId != 0) {
         m_effectId = 0;
         alSource3i(m_sourceId, AL_AUXILIARY_SEND_FILTER, AL_EFFECTSLOT_NULL, 0, AL_FILTER_NULL);
@@ -188,4 +193,7 @@ void SoundSource::removeEffect()
             g_logger.error(stdext::format("Failed to remove effect on source: %s", alGetString(err)));
         }
     }
+#else
+    m_effectId = 0;
+#endif
 }

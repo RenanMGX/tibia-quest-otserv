@@ -26,6 +26,7 @@
 
 #include <AL/al.h>
 #include <AL/alc.h>
+#ifndef __EMSCRIPTEN__
 #include <AL/efx-presets.h>
 #include <AL/efx.h>
 
@@ -418,3 +419,19 @@ void SoundEffect::setReverbReflectionsDelay(const float reflectionsDelay) const 
     }
     alAuxiliaryEffectSloti(m_effectSlot, AL_EFFECTSLOT_EFFECT, static_cast<ALint>(m_effectId));
 }
+#else
+void SoundEffect::init(ALCdevice* device) { m_device = device; }
+SoundEffect::SoundEffect(ALCdevice* device) : m_device(device) {}
+SoundEffect::~SoundEffect() = default;
+void SoundEffect::setPreset(const std::string& presetName) { (void)presetName; }
+void SoundEffect::setReverbDensity(const float) const {}
+void SoundEffect::setReverbDiffusion(const float) const {}
+void SoundEffect::setReverbGain(const float) const {}
+void SoundEffect::setReverbGainHF(const float) const {}
+void SoundEffect::setReverbGainLF(const float) const {}
+void SoundEffect::setReverbDecayTime(const float) const {}
+void SoundEffect::setReverbDecayHfRatio(const float) const {}
+void SoundEffect::setReverbDecayLfRatio(const float) const {}
+void SoundEffect::setReverbReflectionsGain(const float) const {}
+void SoundEffect::setReverbReflectionsDelay(const float) const {}
+#endif
