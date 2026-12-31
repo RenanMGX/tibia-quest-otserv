@@ -547,8 +547,10 @@ function addToOptionsModule()
 
     statsBarMenuLoaded = true
 
-    chooseStatsBarDimension:setCurrentOptionByData(g_settings.getString('statsbar_dimension'), true)
-    chooseStatsBarPlacement:setCurrentOptionByData(g_settings.getString('statsbar_placement'), true)
+    local initDimension = g_settings.getString('statsbar_dimension')
+    local initPlacement = g_settings.getString('statsbar_placement')
+    chooseStatsBarDimension:setCurrentOptionByData(initDimension ~= '' and initDimension or 'large', true)
+    chooseStatsBarPlacement:setCurrentOptionByData(initPlacement ~= '' and initPlacement or 'top', true)
 
     -- Set values
     healthCheckBox:setChecked(isHealthCircle)
@@ -581,8 +583,14 @@ function setPlayerValues()
 end
 
 function setStatsBarOption(dimension, placement)
-    chooseStatsBarDimension:setCurrentOptionByData(dimension, true)
-    chooseStatsBarPlacement:setCurrentOptionByData(placement, true)
+    local dim = dimension or g_settings.getString('statsbar_dimension')
+    local plc = placement or g_settings.getString('statsbar_placement')
+    if chooseStatsBarDimension and dim and dim ~= '' then
+        chooseStatsBarDimension:setCurrentOptionByData(dim, true)
+    end
+    if chooseStatsBarPlacement and plc and plc ~= '' then
+        chooseStatsBarPlacement:setCurrentOptionByData(plc, true)
+    end
 end
 
 function destroyOptionsModule()
