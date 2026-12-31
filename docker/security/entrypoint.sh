@@ -240,6 +240,11 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
         default     1;
     }
 
+    map \$http_x_forwarded_proto \$otsec_forwarded_proto {
+        default \$scheme;
+        ~.+     \$http_x_forwarded_proto;
+    }
+
     log_format main '\$remote_addr - [\$time_local] "\$request" '
                     '\$status \$body_bytes_sent "\$http_user_agent"';
     log_format watchdog '\$remote_addr \$status \$otsec_kind';
@@ -296,7 +301,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header Host \$http_host;
             proxy_set_header X-Real-IP \$remote_addr;
             proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-Proto \$otsec_forwarded_proto;
             proxy_connect_timeout 10s;
             proxy_read_timeout 30s;
         }
@@ -320,7 +325,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header Host \$http_host;
             proxy_set_header X-Real-IP \$remote_addr;
             proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-Proto \$otsec_forwarded_proto;
             proxy_hide_header Server;
             add_header Cache-Control "public, max-age=86400" always;
         }
@@ -336,7 +341,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header Host \$http_host;
             proxy_set_header X-Real-IP \$remote_addr;
             proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-Proto \$otsec_forwarded_proto;
             proxy_hide_header Server;
             proxy_connect_timeout 10s;
             proxy_read_timeout 600s;
@@ -351,7 +356,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header Host \$http_host;
             proxy_set_header X-Real-IP \$remote_addr;
             proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-Proto \$otsec_forwarded_proto;
             proxy_buffering off;
             proxy_request_buffering off;
             proxy_read_timeout 3600s;
@@ -368,7 +373,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header Host \$http_host;
             proxy_set_header X-Real-IP \$remote_addr;
             proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-Proto \$otsec_forwarded_proto;
             proxy_connect_timeout 10s;
             proxy_read_timeout 60s;
         }
@@ -383,7 +388,7 @@ ${REAL_IP_DIRECTIVES}    real_ip_header ${SECURITY_REAL_IP_HEADER};
             proxy_set_header Host \$http_host;
             proxy_set_header X-Real-IP \$remote_addr;
             proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
+            proxy_set_header X-Forwarded-Proto \$otsec_forwarded_proto;
             proxy_connect_timeout 10s;
             proxy_read_timeout 60s;
         }

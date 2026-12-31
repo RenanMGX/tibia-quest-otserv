@@ -1,3 +1,4 @@
+-- PERF_OPT_V1
 setDefaultTab("Main")
 local panelName = "combobot"
 local ui = setupUI([[
@@ -200,7 +201,7 @@ end
 local shouldCloseWindow = false
 local firstInvitee = true
 local isInComboTeam = false
-macro(10, function()
+macro(50, function()
   if shouldCloseWindow and config.serverEnabled and config.enabled then
     local channelsWindow = modules.game_console.channelsWindow
     if channelsWindow then
@@ -334,7 +335,7 @@ onMissle(function(missle)
   end
 end)
 
-macro(10, function()
+macro(50, function()
   if not config.enabled or not config.attackLeaderTargetEnabled then return end
   if leaderTarget and config.attack == "LEADER TARGET" then
     if not getTarget() or (getTarget() and getTarget():getName() ~= leaderTarget:getName()) then
@@ -392,7 +393,7 @@ onCreaturePositionChange(function(creature, oldPos, newPos)
 end)
 
 local timeout = now
-macro(10, function()
+macro(50, function()
   if config.enabled and startCombo then
     if config.attackItemEnabled and config.item and config.item > 100 and (g_game.getClientVersion() >= 780 or (hasItem and hasItem(config.item)) or findItem(config.item)) then
       useWith(config.item, getTarget())

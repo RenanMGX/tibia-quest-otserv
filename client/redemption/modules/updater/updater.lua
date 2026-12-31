@@ -36,6 +36,32 @@ local function extractOriginUrl(url)
   return origin
 end
 
+local function isLocalUrlHost(url)
+  if type(url) ~= "string" then return true end
+  local host = url:match("^https?://([^/:]+)")
+  if not host then return true end
+  host = host:lower()
+  return host == "127.0.0.1" or host == "localhost" or host == "::1"
+end
+
+local function upgradeHttpToHttps(url)
+  if type(url) ~= "string" then return url end
+  if url:lower():sub(1, 7) == "http://" and not isLocalUrlHost(url) then
+    return "https://" .. url:sub(8)
+  end
+  return url
+end
+
+local function applyHttpsNormalization(data, usedHttps)
+  if type(data) ~= "table" or not usedHttps then return end
+  if type(data.url) == "string" then
+    data.url = upgradeHttpToHttps(data.url)
+  end
+  if type(data.downloadUrl) == "string" then
+    data.downloadUrl = upgradeHttpToHttps(data.downloadUrl)
+  end
+end
+
 local updaterWindow
 local loadModulesFunction
 local scheduledEvent
@@ -409,19 +435,34 @@ function Updater.check(args, opts)
   end
   progressUpdater(0)
 
-  httpOperationId = HTTP.postJSON(Services.updater, {
-    engine = "redemption",
-    version = APP_VERSION,
-    build = g_app.getVersion(),
-    os = g_app.getOs(),
-    platform = g_window.getPlatformType(),
-    args = args or {}
-  }, function(data, err)
-    if err then
-      return Updater.error(err)
-    end
-    updateData = data
-  end)
+  local triedHttpsFallback = false
+  local function sendUpdaterCheck(reqUrl)
+    local usedHttps = (reqUrl:lower():sub(1, 8) == "https://")
+    httpOperationId = HTTP.postJSON(reqUrl, {
+      engine = "redemption",
+      version = APP_VERSION,
+      build = g_app.getVersion(),
+      os = g_app.getOs(),
+      platform = g_window.getPlatformType(),
+      args = args or {}
+    }, function(data, err)
+      if err then
+        if not triedHttpsFallback and not usedHttps and not isLocalUrlHost(reqUrl) then
+          triedHttpsFallback = true
+          local httpsUrl = upgradeHttpToHttps(reqUrl)
+          Services.updater = httpsUrl
+          if Services.website then Services.website = upgradeHttpToHttps(Services.website) end
+          if Services.websites then Services.websites = upgradeHttpToHttps(Services.websites) end
+          sendUpdaterCheck(httpsUrl)
+          return
+        end
+        return Updater.error(err)
+      end
+      applyHttpsNormalization(data, usedHttps)
+      updateData = data
+    end)
+  end
+  sendUpdaterCheck(Services.updater)
   return true
 end
 
@@ -441,31 +482,48 @@ function Updater.checkSilentIfNeeded(minIntervalSec)
   end
 
   lastCheckAt = os.time()
-  silentCheckOperationId = HTTP.postJSON(Services.updater, {
-    engine = "redemption",
-    version = APP_VERSION,
-    build = g_app.getVersion(),
-    os = g_app.getOs(),
-    platform = g_window.getPlatformType(),
-    args = {}
-  }, function(data, err)
-    silentCheckOperationId = 0
-    if err or type(data) ~= "table" then
-      return
-    end
-    if type(data.downloadUrl) == "string" and #data.downloadUrl > 4 then
-      lastDownloadUrl = data.downloadUrl
-    end
-    if updaterWindow or fallbackBox then return end
-    if g_game and g_game.isOnline and g_game.isOnline() then return end
-    if type(data.error) == "string" and #data.error > 0 then
-      return
-    end
-    local plan = computeUpdatePlan(data)
-    if plan and #plan.toUpdate > 0 then
-      Updater.checkUpdate()
-    end
-  end)
+  local triedSilentHttps = false
+  local function sendSilentCheck(reqUrl)
+    local usedHttps = (reqUrl:lower():sub(1, 8) == "https://")
+    silentCheckOperationId = HTTP.postJSON(reqUrl, {
+      engine = "redemption",
+      version = APP_VERSION,
+      build = g_app.getVersion(),
+      os = g_app.getOs(),
+      platform = g_window.getPlatformType(),
+      args = {}
+    }, function(data, err)
+      silentCheckOperationId = 0
+      if err then
+        if not triedSilentHttps and not usedHttps and not isLocalUrlHost(reqUrl) and not updaterWindow and not fallbackBox then
+          triedSilentHttps = true
+          local httpsUrl = upgradeHttpToHttps(reqUrl)
+          Services.updater = httpsUrl
+          if Services.website then Services.website = upgradeHttpToHttps(Services.website) end
+          if Services.websites then Services.websites = upgradeHttpToHttps(Services.websites) end
+          sendSilentCheck(httpsUrl)
+        end
+        return
+      end
+      if type(data) ~= "table" then
+        return
+      end
+      applyHttpsNormalization(data, usedHttps)
+      if type(data.downloadUrl) == "string" and #data.downloadUrl > 4 then
+        lastDownloadUrl = data.downloadUrl
+      end
+      if updaterWindow or fallbackBox then return end
+      if g_game and g_game.isOnline and g_game.isOnline() then return end
+      if type(data.error) == "string" and #data.error > 0 then
+        return
+      end
+      local plan = computeUpdatePlan(data)
+      if plan and #plan.toUpdate > 0 then
+        Updater.checkUpdate()
+      end
+    end)
+  end
+  sendSilentCheck(Services.updater)
   return true
 end
 

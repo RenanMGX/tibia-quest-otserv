@@ -194,12 +194,27 @@ end
 
 -- schedule(timeout, callback)
 context.schedule = function(timeout, callback)
-  local extecute_time = g_clock.millis() + timeout
-  table.insert(context._scheduler, {
-    execution = extecute_time,
+  local execute_time = g_clock.millis() + timeout
+  local sched = context._scheduler
+  local item = {
+    execution = execute_time,
     callback = callback
-  })
-  table.sort(context._scheduler, function(a, b) return a.execution < b.execution end)
+  }
+  local n = #sched
+  if n == 0 or sched[n].execution <= execute_time then
+    sched[n + 1] = item
+    return
+  end
+  local lo, hi = 1, n
+  while lo <= hi do
+    local mid = math.floor((lo + hi) / 2)
+    if sched[mid].execution <= execute_time then
+      lo = mid + 1
+    else
+      hi = mid - 1
+    end
+  end
+  table.insert(sched, lo, item)
 end
 
 -- delay(duration) -- block execution of current macro/hotkey/callback for x milliseconds

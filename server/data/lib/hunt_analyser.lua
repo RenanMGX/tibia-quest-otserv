@@ -10,6 +10,7 @@ HuntAnalyser.config = {
 	scanDelayMs = 25, -- Runs before AutoLoot (100ms) so all dropped items are still in the corpse
 	chunkSize = 3500,
 	expPushIntervalSec = 1,
+	flushIntervalMs = 250,
 	coins = {
 		[2148] = 1,     -- gold coin
 		[2152] = 100,   -- platinum coin
@@ -135,6 +136,15 @@ function HuntAnalyser.getBuyPrice(itemId)
 	return 0
 end
 
+local function clearPendingDeltas(session)
+	session.gen = (session.gen or 1) + 1
+	session.dirty = false
+	session.flushScheduled = false
+	session.pendingMonsters = {}
+	session.pendingLootIds = {}
+	session.pendingSupplyIds = {}
+end
+
 local function newSession()
 	return {
 		running = false,
@@ -147,7 +157,13 @@ local function newSession()
 		lootItems = {},
 		supplyCost = 0,
 		supplyItems = {},
-		lastPushSec = 0
+		lastPushSec = 0,
+		gen = 1,
+		dirty = false,
+		flushScheduled = false,
+		pendingMonsters = {},
+		pendingLootIds = {},
+		pendingSupplyIds = {}
 	}
 end
 
@@ -266,14 +282,88 @@ function HuntAnalyser.sendFullState(player)
 	if not player or not HuntAnalyser.clientUsers[player:getId()] then
 		return false
 	end
+	local session = HuntAnalyser.sessions[player:getId()]
+	if session then
+		clearPendingDeltas(session)
+		session.lastPushSec = os.time()
+	end
 	local payload = jsonEncode(HuntAnalyser.buildFullState(player))
 	return sendChunkedOpcode(player, payload)
 end
 
-local function sendQuickUpdate(player, session, extra)
-	if not player or not HuntAnalyser.clientUsers[player:getId()] then
+local function flushPendingUpdate(playerId, expectedGen)
+	local player = Player(playerId)
+	if not player or not HuntAnalyser.clientUsers[playerId] then
 		return
 	end
+	local session = HuntAnalyser.sessions[playerId]
+	if not session or session.gen ~= expectedGen then
+		return
+	end
+	session.flushScheduled = false
+	if not session.dirty then
+		return
+	end
+	session.dirty = false
+
+	local monstersDelta = {}
+	if session.pendingMonsters then
+		for mName, _ in pairs(session.pendingMonsters) do
+			monstersDelta[#monstersDelta + 1] = { name = mName, count = session.monsters[mName] or 0 }
+		end
+		session.pendingMonsters = {}
+	end
+
+	local lootDelta = {}
+	if session.pendingLootIds then
+		for itemId, _ in pairs(session.pendingLootIds) do
+			local e = session.lootItems[itemId]
+			if e then
+				lootDelta[#lootDelta + 1] = {
+					id = e.id,
+					clientId = e.clientId,
+					name = e.name,
+					count = e.count,
+					unitPrice = e.unitPrice,
+					totalValue = e.totalValue
+				}
+			end
+		end
+		session.pendingLootIds = {}
+	end
+
+	local supplyDelta = {}
+	if session.pendingSupplyIds then
+		for itemId, _ in pairs(session.pendingSupplyIds) do
+			local e = session.supplyItems[itemId]
+			if e then
+				supplyDelta[#supplyDelta + 1] = {
+					id = e.id,
+					clientId = e.clientId,
+					name = e.name,
+					count = e.count,
+					unitCost = e.unitCost,
+					totalCost = e.totalCost
+				}
+			end
+		end
+		session.pendingSupplyIds = {}
+	end
+
+	local extra = {}
+	if #monstersDelta > 0 then
+		extra.monstersDelta = monstersDelta
+		if #monstersDelta == 1 then
+			extra.monster = monstersDelta[1]
+		end
+	end
+	if #lootDelta > 0 then
+		extra.lootDelta = lootDelta
+	end
+	if #supplyDelta > 0 then
+		extra.supplyDelta = supplyDelta
+	end
+
 	local msg = {
 		action = "update",
 		running = session.running,
@@ -283,13 +373,26 @@ local function sendQuickUpdate(player, session, extra)
 		lootValue = session.lootValue,
 		supplyCost = session.supplyCost
 	}
-	if extra then
-		for k, v in pairs(extra) do
-			msg[k] = v
-		end
+	for k, v in pairs(extra) do
+		msg[k] = v
 	end
 	session.lastPushSec = os.time()
 	sendChunkedOpcode(player, jsonEncode(msg))
+end
+
+local function scheduleSessionFlush(player, session)
+	if not player or not session then
+		return
+	end
+	local pid = player:getId()
+	if not HuntAnalyser.clientUsers[pid] then
+		return
+	end
+	session.dirty = true
+	if not session.flushScheduled then
+		session.flushScheduled = true
+		addEvent(flushPendingUpdate, HuntAnalyser.config.flushIntervalMs or 250, pid, session.gen or 1)
+	end
 end
 
 local function collectContainerItems(container, outItems)
@@ -363,8 +466,9 @@ function HuntAnalyser.scanCorpse(playerId, pos, expectedCorpseId, monsterName)
 	local dropped = {}
 	collectContainerItems(corpse, dropped)
 
-	local deltaLoot = {}
+	local anyLoot = false
 	for itemId, info in pairs(dropped) do
+		anyLoot = true
 		local unitPrice = HuntAnalyser.getSellPrice(itemId)
 		local addedValue = unitPrice * info.count
 		session.lootValue = session.lootValue + addedValue
@@ -384,20 +488,17 @@ function HuntAnalyser.scanCorpse(playerId, pos, expectedCorpseId, monsterName)
 		entry.count = entry.count + info.count
 		entry.totalValue = entry.totalValue + addedValue
 
-		deltaLoot[#deltaLoot + 1] = {
-			id = itemId,
-			clientId = info.clientId,
-			name = info.name,
-			count = entry.count,
-			unitPrice = unitPrice,
-			totalValue = entry.totalValue
-		}
+		session.pendingLootIds = session.pendingLootIds or {}
+		session.pendingLootIds[itemId] = true
 	end
 
-	sendQuickUpdate(player, session, {
-		lootDelta = deltaLoot,
-		monster = monsterName and { name = monsterName, count = session.monsters[monsterName] or 0 } or nil
-	})
+	if anyLoot then
+		if monsterName then
+			session.pendingMonsters = session.pendingMonsters or {}
+			session.pendingMonsters[monsterName] = true
+		end
+		scheduleSessionFlush(player, session)
+	end
 end
 
 function HuntAnalyser.onKill(player, target)
@@ -420,10 +521,9 @@ function HuntAnalyser.onKill(player, target)
 	local corpseId = monsterType and monsterType:getCorpseId() or 0
 	addEvent(HuntAnalyser.scanCorpse, HuntAnalyser.config.scanDelayMs, player:getId(), target:getPosition(), corpseId, monsterName)
 
-	-- Send immediate kill update in case corpse has no loot or scan finds nothing
-	sendQuickUpdate(player, session, {
-		monster = { name = monsterName, count = session.monsters[monsterName] }
-	})
+	session.pendingMonsters = session.pendingMonsters or {}
+	session.pendingMonsters[monsterName] = true
+	scheduleSessionFlush(player, session)
 end
 
 function HuntAnalyser.recordExp(player, exp)
@@ -442,7 +542,7 @@ function HuntAnalyser.recordExp(player, exp)
 
 	local now = os.time()
 	if now - (session.lastPushSec or 0) >= HuntAnalyser.config.expPushIntervalSec then
-		sendQuickUpdate(player, session)
+		scheduleSessionFlush(player, session)
 	end
 end
 
@@ -478,18 +578,9 @@ function HuntAnalyser.recordSupply(player, itemId, count)
 	entry.count = entry.count + count
 	entry.totalCost = entry.totalCost + addedCost
 
-	sendQuickUpdate(player, session, {
-		supplyDelta = {
-			{
-				id = itemId,
-				clientId = clientId,
-				name = name,
-				count = entry.count,
-				unitCost = unitCost,
-				totalCost = entry.totalCost
-			}
-		}
-	})
+	session.pendingSupplyIds = session.pendingSupplyIds or {}
+	session.pendingSupplyIds[itemId] = true
+	scheduleSessionFlush(player, session)
 end
 
 function HuntAnalyser.onLogout(player)

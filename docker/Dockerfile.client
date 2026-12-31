@@ -73,6 +73,8 @@ ARG GAME_LOGIN_PORT=7171
 ARG GAME_SERVER_NAME=OTServer
 ARG GAME_CLIENT_VERSION_STR=15.32
 ARG GAME_URL=
+ARG TRAEFIK_MODE=disabled
+ARG TRAEFIK_TLS_ENABLED=true
 
 WORKDIR /build
 COPY client/redemption/otclient.exe ./source/otclient.exe
@@ -92,7 +94,9 @@ RUN python ./patch_client.py \
     --port "${GAME_LOGIN_PORT}" \
     --server-name "${GAME_SERVER_NAME}" \
     --client-version "${GAME_CLIENT_VERSION_STR}" \
-    --website-url "${GAME_URL}"
+    --website-url "${GAME_URL}" \
+    --traefik-mode "${TRAEFIK_MODE}" \
+    --traefik-tls "${TRAEFIK_TLS_ENABLED}"
 
 FROM nginx:1.27-alpine
 

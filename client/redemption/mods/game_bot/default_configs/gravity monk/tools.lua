@@ -996,15 +996,16 @@ local function runMonkRotation(isKite)
   end
 end
 
+-- PERF_OPT_V1
 local staticMacro, kiteMacro
-staticMacro = macro(75, "Monk Rot: Static", function()
+staticMacro = macro(100, "Monk Rot: Static", function()
   if kiteMacro and kiteMacro.isOn() then
     kiteMacro.setOff()
   end
   runMonkRotation(false)
 end)
 
-kiteMacro = macro(75, "Monk Rot: Kite", function()
+kiteMacro = macro(100, "Monk Rot: Kite", function()
   if staticMacro and staticMacro.isOn() then
     staticMacro.setOff()
   end

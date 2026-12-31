@@ -109,11 +109,15 @@ private:
     std::string m_request;
     asio::streambuf m_response;
     bool m_isChunked = false;
+    bool m_redirected = false;
     int m_httpStatus = 0;
+    std::string m_redirectLocation;
     int sum_bytes_response = 0;
     int sum_bytes_speed_response = 0;
     ticks_t m_last_progress_update = stdext::millis();
 
+    bool useTls() const;
+    std::string resolveRedirectUrl(const std::string& location) const;
     bool processResponseHeaders(size_t headerSize);
     void on_resolve(const std::error_code& ec, asio::ip::tcp::resolver::iterator iterator);
     void on_connect(const std::error_code& ec);

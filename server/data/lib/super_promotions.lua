@@ -2081,7 +2081,9 @@ function SuperPromotions.sendAffinityHudReset(player)
 	if not player or not player:isPlayer() then
 		return false
 	end
-	SuperPromotions.hudSentCatalogVoc[player:getId()] = nil
+	local pid = player:getId()
+	SuperPromotions.hudSentCatalogVoc[pid] = nil
+	clearPendingHudQueue(SuperPromotions.combatState[pid])
 	if not player:isUsingOtClient() then
 		return false
 	end
@@ -2092,7 +2094,113 @@ function SuperPromotions.sendAffinityHudClear(player)
 	if not player or not SuperPromotions.isSuperPromoted(player) then
 		return false
 	end
+	clearPendingHudQueue(SuperPromotions.combatState[player:getId()])
 	return sendHudOpcode(player, { t = "clear" })
+end
+
+local HUD_FLUSH_INTERVAL_MS = 160
+
+local function clearPendingHudQueue(st)
+	if not st then
+		return
+	end
+	st.hudPending = {}
+	st.hudPendingOrder = {}
+	st.hudFlushScheduled = false
+	st.hudFlushToken = (st.hudFlushToken or 0) + 1
+	st.lastHudEmit = {}
+end
+
+local function flushAffinityHudPending(playerId, expectedToken)
+	local player = Player(playerId)
+	local st = SuperPromotions.combatState[playerId]
+	if not player or player:isRemoved() or not st or st.hudFlushToken ~= expectedToken then
+		return
+	end
+	st.hudFlushScheduled = false
+	if not SuperPromotions.isSuperPromoted(player) or not player:isUsingOtClient() then
+		st.hudPending = {}
+		st.hudPendingOrder = {}
+		return
+	end
+	local order = st.hudPendingOrder
+	local pending = st.hudPending
+	st.hudPending = {}
+	st.hudPendingOrder = {}
+	if not order or #order == 0 then
+		return
+	end
+	local evts = {}
+	for i = 1, #order do
+		local evt = pending[order[i]]
+		if evt then
+			evts[#evts + 1] = evt
+		end
+	end
+	if #evts == 0 then
+		return
+	end
+	if #evts == 1 then
+		sendHudOpcode(player, evts[1])
+		return
+	end
+	if st.hudBatchCapable then
+		sendHudOpcode(player, { t = "batch", evts = evts })
+		return
+	end
+	for i = 1, #evts do
+		sendHudOpcode(player, evts[i])
+	end
+end
+
+local function queueAffinityHudEvent(player, payload)
+	if not player or not SuperPromotions.isSuperPromoted(player) or not player:isUsingOtClient() then
+		return false
+	end
+	local key = payload.k and tostring(payload.k) or ""
+	if key == "" then
+		return sendHudOpcode(player, payload)
+	end
+	local pid = player:getId()
+	local st = SuperPromotions.combatState[pid]
+	if not st then
+		return sendHudOpcode(player, payload)
+	end
+	local nowMs = os.mtime()
+	local sig
+	if payload.t == "u" then
+		sig = "u|" .. tostring(payload.val or "") .. "|" .. tostring(payload.info or "") .. "|" .. tostring(math.floor((tonumber(payload.rem) or 0) / 500))
+	else
+		local isClear = (tonumber(payload.dur) or 0) <= 0 and (payload.rem == nil or (tonumber(payload.rem) or 0) <= 0)
+		sig = isClear and "clear" or ("b|" .. tostring(payload.info or "") .. "|" .. tostring(payload.stacks or 0) .. "|" .. tostring(payload.val or "") .. "|" .. tostring(payload.dur or 0))
+	end
+	local prevEmit = st.lastHudEmit and st.lastHudEmit[key]
+	if prevEmit and prevEmit.sig == sig and sig ~= "clear" and (nowMs - prevEmit.atMs) < 250 then
+		return true
+	end
+	st.lastHudEmit = st.lastHudEmit or {}
+	st.lastHudEmit[key] = { sig = sig, atMs = nowMs }
+
+	st.hudPending = st.hudPending or {}
+	st.hudPendingOrder = st.hudPendingOrder or {}
+	local existing = st.hudPending[key]
+	if not existing then
+		st.hudPendingOrder[#st.hudPendingOrder + 1] = key
+		st.hudPending[key] = payload
+	elseif existing.t == "b" and payload.t == "u" then
+		if payload.val ~= nil then existing.val = payload.val end
+		if payload.info ~= nil then existing.info = payload.info end
+		if payload.rem ~= nil then existing.rem = payload.rem end
+	else
+		st.hudPending[key] = payload
+	end
+
+	if not st.hudFlushScheduled then
+		st.hudFlushScheduled = true
+		st.hudFlushToken = (st.hudFlushToken or 0) + 1
+		addEvent(flushAffinityHudPending, HUD_FLUSH_INTERVAL_MS, pid, st.hudFlushToken)
+	end
+	return true
 end
 
 local function sendAffinityHudBuff(player, evt)
@@ -2112,7 +2220,7 @@ local function sendAffinityHudBuff(player, evt)
 	if evt.stacks and evt.stacks > 0 then payload.stacks = evt.stacks end
 	if evt.maxStacks and evt.maxStacks > 0 then payload.maxStacks = evt.maxStacks end
 	if evt.val ~= nil then payload.val = math.max(0, math.floor(tonumber(evt.val) or 0)) end
-	return sendHudOpcode(player, payload)
+	return queueAffinityHudEvent(player, payload)
 end
 
 local function sendAffinityHudUpdate(player, evt)
@@ -2126,7 +2234,7 @@ local function sendAffinityHudUpdate(player, evt)
 		info = evt.info,
 		rem = evt.rem
 	}
-	return sendHudOpcode(player, payload)
+	return queueAffinityHudEvent(player, payload)
 end
 
 local function parseOpcodeBuffer(buffer)
@@ -13881,7 +13989,16 @@ local function getCombatState(pid)
 			capDodgeBonus = 0,
 			lastActiveCombatMs = 0,
 			lastSoulTickAt = 0,
-			lastSigCheckMs = 0
+			lastSigCheckMs = 0,
+			hudPending = {},
+			hudPendingOrder = {},
+			hudFlushScheduled = false,
+			hudFlushToken = 0,
+			hudBatchCapable = false,
+			lastHudEmit = {},
+			combatWearCache = nil,
+			hasCombatWear = nil,
+			lastInfiniteWearMs = 0
 		}
 		SuperPromotions.combatState[pid] = st
 	end
@@ -13894,18 +14011,98 @@ local function getCombatState(pid)
 	if not st.wearSnapshots then
 		st.wearSnapshots = {}
 	end
+	if not st.hudPending then
+		st.hudPending = {}
+	end
+	if not st.hudPendingOrder then
+		st.hudPendingOrder = {}
+	end
+	if not st.lastHudEmit then
+		st.lastHudEmit = {}
+	end
 	return st
+end
+
+local function applyWearSnapshotOnSlot(item, snap, spec, phase, nowMs, st)
+	if spec.mode == "infinite" then
+		if phase ~= "combat" and spec.durMs and snap.dur then
+			local curDur = tonumber(item:getAttribute(ITEM_ATTRIBUTE_DURATION)) or 0
+			if curDur < snap.dur then
+				item:setAttribute(ITEM_ATTRIBUTE_DURATION, snap.dur)
+			end
+		end
+		if spec.charges and snap.charges then
+			local curChg = tonumber(item:getAttribute(ITEM_ATTRIBUTE_CHARGES)) or 0
+			if curChg < snap.charges then
+				item:setAttribute(ITEM_ATTRIBUTE_CHARGES, snap.charges)
+			end
+			st.lastInfiniteWearMs = nowMs
+		end
+	elseif spec.mode == "slow_dur" and phase == "tick" and spec.durMs then
+		local curDur = tonumber(item:getAttribute(ITEM_ATTRIBUTE_DURATION)) or 0
+		if curDur > 0 and snap.dur and curDur < snap.dur then
+			snap.tick = (snap.tick or 0) + 1
+			local keepNum = spec.keepNum or 1
+			local keepDen = spec.keepDen or 2
+			if ((snap.tick - 1) % keepDen) < keepNum then
+				item:setAttribute(ITEM_ATTRIBUTE_DURATION, snap.dur)
+			else
+				snap.dur = curDur
+			end
+		elseif curDur > (snap.dur or 0) then
+			snap.dur = curDur
+		end
+	elseif spec.mode == "slow_charge" and spec.charges then
+		local curChg = tonumber(item:getAttribute(ITEM_ATTRIBUTE_CHARGES)) or 0
+		if curChg > 0 and snap.charges and curChg < snap.charges then
+			if math.random(1, 100) <= (spec.savePct or 0) then
+				local restored = math.min(spec.charges, curChg + 1)
+				item:setAttribute(ITEM_ATTRIBUTE_CHARGES, restored)
+				snap.charges = restored
+			else
+				snap.charges = curChg
+			end
+		elseif curChg > (snap.charges or 0) then
+			snap.charges = curChg
+		end
+	end
 end
 
 local function preserveAwakenedItemWear(player, st, phase)
 	if not player or not st then
 		return
 	end
-	local vocId = player:getVocation():getId()
-	if not getEffectiveClassInfo(player, vocId) then
+	if phase == "combat" and st.hasCombatWear ~= nil then
+		if not st.hasCombatWear or not st.combatWearCache then
+			return
+		end
+		local nowMs = os.mtime()
+		local snaps = st.wearSnapshots
+		for i = 1, #st.combatWearCache do
+			local cached = st.combatWearCache[i]
+			local spec = cached.spec
+			if spec.mode ~= "infinite" or (nowMs - (st.lastInfiniteWearMs or 0)) >= 250 or (spec.charges and spec.charges <= 2) then
+				local item = player:getSlotItem(cached.slot)
+				if item and item:getId() == cached.id then
+					local snap = snaps[cached.slot]
+					if snap and snap.id == cached.id then
+						applyWearSnapshotOnSlot(item, snap, spec, phase, nowMs, st)
+					end
+				end
+			end
+		end
 		return
 	end
+
+	local vocId = player:getVocation():getId()
+	if not getEffectiveClassInfo(player, vocId) then
+		st.hasCombatWear = false
+		st.combatWearCache = nil
+		return
+	end
+	local nowMs = os.mtime()
 	local snaps = st.wearSnapshots
+	local combatCache = {}
 	for slot = CONST_SLOT_HEAD, CONST_SLOT_AMMO do
 		local item = player:getSlotItem(slot)
 		if not item then
@@ -13913,81 +14110,50 @@ local function preserveAwakenedItemWear(player, st, phase)
 		else
 			local iid = item:getId()
 			local spec = SuperPromotions.TEMPORARY_WEAR_ITEMS[iid]
-			local canonicalId = SuperPromotions.resolveAffinityId(iid)
-			local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
-			local activeTier, affList = SuperPromotions.getEffectiveTierForPlayer(canonicalId, player, vocId, entry)
-			local awakened = (activeTier ~= nil) and (#affList > 0)
-			if not spec or spec.hintOnly or not awakened then
+			if not spec or spec.hintOnly then
 				snaps[slot] = nil
 			else
-				local snap = snaps[slot]
-				if not snap or snap.id ~= iid then
-					snap = { id = iid, tick = 0 }
-					if spec.durMs then
-						local curDur = tonumber(item:getAttribute(ITEM_ATTRIBUTE_DURATION)) or 0
-						if curDur <= 0 then
-							curDur = spec.durMs
+				local canonicalId = SuperPromotions.resolveAffinityId(iid)
+				local entry = SuperPromotions.AFFINITY_ITEMS[canonicalId]
+				local activeTier, affList = SuperPromotions.getEffectiveTierForPlayer(canonicalId, player, vocId, entry)
+				local awakened = (activeTier ~= nil) and (#affList > 0)
+				if not awakened then
+					snaps[slot] = nil
+				else
+					local snap = snaps[slot]
+					if not snap or snap.id ~= iid then
+						snap = { id = iid, tick = 0 }
+						if spec.durMs then
+							local curDur = tonumber(item:getAttribute(ITEM_ATTRIBUTE_DURATION)) or 0
+							if curDur <= 0 then
+								curDur = spec.durMs
+							end
+							snap.dur = (spec.mode == "infinite") and math.max(curDur, 15000) or curDur
 						end
-						snap.dur = (spec.mode == "infinite") and math.max(curDur, 15000) or curDur
+						if spec.charges then
+							local curChg = tonumber(item:getAttribute(ITEM_ATTRIBUTE_CHARGES)) or 0
+							if curChg <= 0 then
+								curChg = spec.charges
+							end
+							if spec.mode == "infinite" then
+								snap.charges = math.min(spec.charges, math.max(curChg, 5))
+							else
+								snap.charges = curChg
+							end
+						end
+						snaps[slot] = snap
 					end
-					if spec.charges then
-						local curChg = tonumber(item:getAttribute(ITEM_ATTRIBUTE_CHARGES)) or 0
-						if curChg <= 0 then
-							curChg = spec.charges
-						end
-						if spec.mode == "infinite" then
-							snap.charges = math.min(spec.charges, math.max(curChg, 5))
-						else
-							snap.charges = curChg
-						end
-					end
-					snaps[slot] = snap
-				end
 
-				if spec.mode == "infinite" then
-					if phase ~= "combat" and spec.durMs and snap.dur then
-						local curDur = tonumber(item:getAttribute(ITEM_ATTRIBUTE_DURATION)) or 0
-						if curDur < snap.dur then
-							item:setAttribute(ITEM_ATTRIBUTE_DURATION, snap.dur)
-						end
+					if (spec.mode == "infinite" and spec.charges) or (spec.mode == "slow_charge" and spec.charges) then
+						combatCache[#combatCache + 1] = { slot = slot, id = iid, spec = spec }
 					end
-					if spec.charges and snap.charges then
-						local curChg = tonumber(item:getAttribute(ITEM_ATTRIBUTE_CHARGES)) or 0
-						if curChg < snap.charges then
-							item:setAttribute(ITEM_ATTRIBUTE_CHARGES, snap.charges)
-						end
-					end
-				elseif spec.mode == "slow_dur" and phase == "tick" and spec.durMs then
-					local curDur = tonumber(item:getAttribute(ITEM_ATTRIBUTE_DURATION)) or 0
-					if curDur > 0 and snap.dur and curDur < snap.dur then
-						snap.tick = (snap.tick or 0) + 1
-						local keepNum = spec.keepNum or 1
-						local keepDen = spec.keepDen or 2
-						if ((snap.tick - 1) % keepDen) < keepNum then
-							item:setAttribute(ITEM_ATTRIBUTE_DURATION, snap.dur)
-						else
-							snap.dur = curDur
-						end
-					elseif curDur > (snap.dur or 0) then
-						snap.dur = curDur
-					end
-				elseif spec.mode == "slow_charge" and spec.charges then
-					local curChg = tonumber(item:getAttribute(ITEM_ATTRIBUTE_CHARGES)) or 0
-					if curChg > 0 and snap.charges and curChg < snap.charges then
-						if math.random(1, 100) <= (spec.savePct or 0) then
-							local restored = math.min(spec.charges, curChg + 1)
-							item:setAttribute(ITEM_ATTRIBUTE_CHARGES, restored)
-							snap.charges = restored
-						else
-							snap.charges = curChg
-						end
-					elseif curChg > (snap.charges or 0) then
-						snap.charges = curChg
-					end
+					applyWearSnapshotOnSlot(item, snap, spec, phase, nowMs, st)
 				end
 			end
 		end
 	end
+	st.combatWearCache = combatCache
+	st.hasCombatWear = (#combatCache > 0)
 end
 
 local function clearAffinityConditions(player)
@@ -15036,6 +15202,7 @@ function SuperPromotions.sendAffinityHudSnapshot(player, forceCatalog)
 	if includeCatalog then
 		payload.tierMap = getVocTierClientMap(vocId, isTheOthers)
 	end
+	clearPendingHudQueue(st)
 	local sent = sendHudOpcode(player, payload)
 	if sent and includeCatalog then
 		SuperPromotions.hudSentCatalogVoc[pid] = effectiveVocKey
@@ -15048,6 +15215,9 @@ function SuperPromotions.onHudExtendedOpcode(player, opcode, buffer)
 		return true
 	end
 	local req = parseOpcodeBuffer(buffer)
+	if req.batch == true then
+		getCombatState(player:getId()).hudBatchCapable = true
+	end
 	if not SuperPromotions.isSuperPromoted(player) then
 		if req.action == "hello" or req.action == "sync" then
 			SuperPromotions.sendAffinityHudReset(player)
@@ -15285,7 +15455,7 @@ local function ensureSynced(player, nowMs)
 	local pid = player:getId()
 	local st = getCombatState(pid)
 	local stats = SuperPromotions.playerStats[pid]
-	if not stats or (nowMs - (st.lastSigCheckMs or 0)) >= 250 then
+	if not stats or (nowMs - (st.lastSigCheckMs or 0)) >= 1500 then
 		st.lastSigCheckMs = nowMs
 		SuperPromotions.syncAffinity(player)
 		stats = SuperPromotions.playerStats[pid]
@@ -15368,6 +15538,7 @@ function SuperPromotions.onDeath(player)
 		cState.classRes = {}
 		cState.totemExpiresMs = 0
 		cState.potionFuryUntilMs = 0
+		clearPendingHudQueue(cState)
 	end
 	if SuperPromotions.onTier2Death then
 		SuperPromotions.onTier2Death(player)
@@ -15811,6 +15982,7 @@ function SuperPromotions.handleAffinityKill(player, target)
 	if not isMonsterTarget(target) then
 		return
 	end
+	SuperPromotions.activeMarks[target:getId()] = nil
 	local tName = target:getName():lower()
 	if SuperPromotions.TRIAL_BOSS_NAMES[tName] then
 		return

@@ -6,6 +6,8 @@ local topMenuButton = nil
 local tickEvent = nil
 local feedbackEvent = nil
 local currentTab = 'summary'
+local renderDirty = false
+local renderDebounceEvent = nil
 local chunkBuffers = {}
 local pendingAutoLoot = {}
 local pendingAutoLootFeedback = false
@@ -352,43 +354,44 @@ local function openDropContextMenu(entry, mousePos)
   menu:display(mousePos)
 end
 
-local function renderDropsTab()
-  if not contentsPanel then return end
-  local panelDrops = contentsPanel:getChildById('tabContent'):getChildById('panelDrops')
-  local scroll = panelDrops:getChildById('dropsScroll')
-  local scrollBar = panelDrops:getChildById('dropsScrollBar')
-  preserveScrollDuring(scroll, scrollBar, function()
-    scroll:destroyChildren()
-
-  if #state.lootItems == 0 then
-    local empty = g_ui.createWidget('Label', scroll)
-    empty:setText(tr('Nenhum drop registrado.'))
-    empty:setColor('#9aa4b2')
-    empty:setFont('verdana-11px-rounded')
-    return
+local function configureDropRow(row, entry, al)
+  local cid = entry.clientId or entry.id
+  if row._cid ~= cid then
+    row._cid = cid
+    row:getChildById('itemIcon'):setItemId(cid)
+  end
+  local nameText = string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id)))
+  if row._nameText ~= nameText then
+    row._nameText = nameText
+    row:getChildById('itemName'):setText(nameText)
   end
 
-  local al = modules.game_autoloot
-  for _, entry in ipairs(state.lootItems) do
-    local row = g_ui.createWidget('HuntDropRow', scroll)
-    row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
-    row:getChildById('itemName'):setText(string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id))))
-
-    local unit = tonumber(entry.unitPrice) or 0
-    local total = tonumber(entry.totalValue) or 0
+  local unit = tonumber(entry.unitPrice) or 0
+  local total = tonumber(entry.totalValue) or 0
+  local subText, subColor
+  if unit > 0 then
+    subText = string.format('%s gp/un | %s gp', formatNumber(unit), formatCompact(total))
+    subColor = '#facc15'
+  else
+    subText = 'Sem preco NPC'
+    subColor = '#6b7280'
+  end
+  if row._subText ~= subText then
+    row._subText = subText
     local sub = row:getChildById('itemSub')
-    if unit > 0 then
-      sub:setText(string.format('%s gp/un | %s gp', formatNumber(unit), formatCompact(total)))
-      sub:setColor('#facc15')
-    else
-      sub:setText('Sem preco NPC')
-      sub:setColor('#6b7280')
-    end
+    sub:setText(subText)
+    sub:setColor(subColor)
+  end
 
-    local inAutoLoot = al and al.hasItem and al.hasItem(entry.id) or false
-    local isCoin = al and al.isCoinItem and al.isCoinItem(entry.id) or false
-    local isPending = pendingAutoLoot[entry.id] == true
+  local inAutoLoot = al and al.hasItem and al.hasItem(entry.id) or false
+  local isCoin = al and al.isCoinItem and al.isCoinItem(entry.id) or false
+  local isPending = pendingAutoLoot[entry.id] == true
+  row._entry = entry
+  row._inAutoLoot = inAutoLoot
 
+  local stateTag = (inAutoLoot and '1' or '0') .. (isCoin and '1' or '0') .. (isPending and '1' or '0')
+  if row._stateTag ~= stateTag then
+    row._stateTag = stateTag
     if inAutoLoot then
       row:setBackgroundColor('#14261c')
       row:setBorderColor('#22c55e')
@@ -417,27 +420,69 @@ local function renderDropsTab()
         btn:setEnabled(true)
         btn:setTooltip(isCoin and tr('Ativar coleta de moedas no AutoLoot') or tr('Adicionar ao AutoLoot'))
       end
+    end
+  end
 
+  if not row._hooksAttached then
+    row._hooksAttached = true
+    local btn = row:getChildById('autolootBtn')
+    if btn then
       btn.onClick = function()
-        triggerAutoLootAction(entry, inAutoLoot and 'remove' or 'add')
+        if row._entry then
+          triggerAutoLootAction(row._entry, row._inAutoLoot and 'remove' or 'add')
+        end
       end
       btn.onMouseRelease = function(self, mousePos, mouseButton)
-        if mouseButton == MouseRightButton and self:containsPoint(mousePos) then
-          openDropContextMenu(entry, mousePos)
+        if mouseButton == MouseRightButton and row._entry and self:containsPoint(mousePos) then
+          openDropContextMenu(row._entry, mousePos)
           return true
         end
         return false
       end
     end
-
     row.onMouseRelease = function(self, mousePos, mouseButton)
-      if mouseButton == MouseRightButton and self:containsPoint(mousePos) then
-        openDropContextMenu(entry, mousePos)
+      if mouseButton == MouseRightButton and row._entry and self:containsPoint(mousePos) then
+        openDropContextMenu(row._entry, mousePos)
         return true
       end
       return false
     end
   end
+end
+
+local function renderDropsTab()
+  if not contentsPanel then return end
+  local panelDrops = contentsPanel:getChildById('tabContent'):getChildById('panelDrops')
+  local scroll = panelDrops:getChildById('dropsScroll')
+  local scrollBar = panelDrops:getChildById('dropsScrollBar')
+  local al = modules.game_autoloot
+  local n = #state.lootItems
+
+  if n > 0 and scroll._isListMode and scroll:getChildCount() == n then
+    for i = 1, n do
+      local row = scroll:getChildByIndex(i)
+      if row and not row:isDestroyed() then
+        configureDropRow(row, state.lootItems[i], al)
+      end
+    end
+    return
+  end
+
+  preserveScrollDuring(scroll, scrollBar, function()
+    scroll:destroyChildren()
+    if n == 0 then
+      scroll._isListMode = false
+      local empty = g_ui.createWidget('Label', scroll)
+      empty:setText(tr('Nenhum drop registrado.'))
+      empty:setColor('#9aa4b2')
+      empty:setFont('verdana-11px-rounded')
+      return
+    end
+    scroll._isListMode = true
+    for i = 1, n do
+      local row = g_ui.createWidget('HuntDropRow', scroll)
+      configureDropRow(row, state.lootItems[i], al)
+    end
   end)
 end
 
@@ -446,21 +491,46 @@ local function renderMobsTab()
   local panelMobs = contentsPanel:getChildById('tabContent'):getChildById('panelMobs')
   local scroll = panelMobs:getChildById('mobsScroll')
   local scrollBar = panelMobs:getChildById('mobsScrollBar')
+  local n = #state.monsters
+
+  if n > 0 and scroll._isListMode and scroll:getChildCount() == n then
+    for i = 1, n do
+      local entry = state.monsters[i]
+      local row = scroll:getChildByIndex(i)
+      if row and not row:isDestroyed() then
+        local mName = entry.name or 'Monster'
+        local mCnt = formatNumber(entry.count or 0) .. 'x'
+        if row._mName ~= mName then
+          row._mName = mName
+          row:getChildById('mobName'):setText(mName)
+        end
+        if row._mCnt ~= mCnt then
+          row._mCnt = mCnt
+          row:getChildById('mobCount'):setText(mCnt)
+        end
+      end
+    end
+    return
+  end
+
   preserveScrollDuring(scroll, scrollBar, function()
     scroll:destroyChildren()
-
-    if #state.monsters == 0 then
+    if n == 0 then
+      scroll._isListMode = false
       local empty = g_ui.createWidget('Label', scroll)
       empty:setText(tr('Nenhum monstro abatido.'))
       empty:setColor('#9aa4b2')
       empty:setFont('verdana-11px-rounded')
       return
     end
-
-    for _, entry in ipairs(state.monsters) do
+    scroll._isListMode = true
+    for i = 1, n do
+      local entry = state.monsters[i]
       local row = g_ui.createWidget('HuntMonsterRow', scroll)
-      row:getChildById('mobName'):setText(entry.name or 'Monster')
-      row:getChildById('mobCount'):setText(formatNumber(entry.count or 0) .. 'x')
+      row._mName = entry.name or 'Monster'
+      row._mCnt = formatNumber(entry.count or 0) .. 'x'
+      row:getChildById('mobName'):setText(row._mName)
+      row:getChildById('mobCount'):setText(row._mCnt)
     end
   end)
 end
@@ -470,25 +540,60 @@ local function renderSuppliesTab()
   local panelSupplies = contentsPanel:getChildById('tabContent'):getChildById('panelSupplies')
   local scroll = panelSupplies:getChildById('suppliesScroll')
   local scrollBar = panelSupplies:getChildById('suppliesScrollBar')
+  local n = #state.supplyItems
+
+  if n > 0 and scroll._isListMode and scroll:getChildCount() == n then
+    for i = 1, n do
+      local entry = state.supplyItems[i]
+      local row = scroll:getChildByIndex(i)
+      if row and not row:isDestroyed() then
+        local cid = entry.clientId or entry.id
+        if row._cid ~= cid then
+          row._cid = cid
+          row:getChildById('itemIcon'):setItemId(cid)
+        end
+        local nameText = string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id)))
+        if row._nameText ~= nameText then
+          row._nameText = nameText
+          row:getChildById('itemName'):setText(nameText)
+        end
+        local unit = tonumber(entry.unitCost) or 0
+        local total = tonumber(entry.totalCost) or 0
+        local subText = string.format('%s gp/un | -%s gp', formatNumber(unit), formatCompact(total))
+        if row._subText ~= subText then
+          row._subText = subText
+          local sub = row:getChildById('itemSub')
+          sub:setText(subText)
+          sub:setColor('#f87171')
+        end
+      end
+    end
+    return
+  end
+
   preserveScrollDuring(scroll, scrollBar, function()
     scroll:destroyChildren()
-
-    if #state.supplyItems == 0 then
+    if n == 0 then
+      scroll._isListMode = false
       local empty = g_ui.createWidget('Label', scroll)
       empty:setText(tr('Nenhum gasto registrado.'))
       empty:setColor('#9aa4b2')
       empty:setFont('verdana-11px-rounded')
       return
     end
-
-    for _, entry in ipairs(state.supplyItems) do
+    scroll._isListMode = true
+    for i = 1, n do
+      local entry = state.supplyItems[i]
       local row = g_ui.createWidget('HuntItemRow', scroll)
-      row:getChildById('itemIcon'):setItemId(entry.clientId or entry.id)
-      row:getChildById('itemName'):setText(string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id))))
+      row._cid = entry.clientId or entry.id
+      row._nameText = string.format('%dx %s', entry.count or 0, entry.name or ('ID ' .. tostring(entry.id)))
       local unit = tonumber(entry.unitCost) or 0
       local total = tonumber(entry.totalCost) or 0
+      row._subText = string.format('%s gp/un | -%s gp', formatNumber(unit), formatCompact(total))
+      row:getChildById('itemIcon'):setItemId(row._cid)
+      row:getChildById('itemName'):setText(row._nameText)
       local sub = row:getChildById('itemSub')
-      sub:setText(string.format('%s gp/un | -%s gp', formatNumber(unit), formatCompact(total)))
+      sub:setText(row._subText)
       sub:setColor('#f87171')
     end
   end)
@@ -572,8 +677,13 @@ local function handleDecodedMessage(data)
       state.supplyById[sup.id] = sup
     end
 
-    rebuildSortedLists()
-    renderAll()
+    if huntWindow and huntWindow:isVisible() then
+      renderDirty = false
+      rebuildSortedLists()
+      renderAll()
+    else
+      renderDirty = true
+    end
   elseif data.action == 'update' then
     state.running = data.running == true
     state.elapsed = tonumber(data.elapsed) or state.elapsed
@@ -583,7 +693,13 @@ local function handleDecodedMessage(data)
     state.lootValue = tonumber(data.lootValue) or state.lootValue
     state.supplyCost = tonumber(data.supplyCost) or state.supplyCost
 
-    if data.monster and data.monster.name then
+    if data.monstersDelta then
+      for _, mob in ipairs(data.monstersDelta) do
+        if mob and mob.name then
+          state.monstersByName[mob.name] = mob
+        end
+      end
+    elseif data.monster and data.monster.name then
       state.monstersByName[data.monster.name] = data.monster
     end
     if data.lootDelta then
@@ -597,8 +713,21 @@ local function handleDecodedMessage(data)
       end
     end
 
-    rebuildSortedLists()
-    renderAll()
+    if not huntWindow or not huntWindow:isVisible() then
+      renderDirty = true
+      return
+    end
+    if not renderDebounceEvent then
+      renderDebounceEvent = scheduleEvent(function()
+        renderDebounceEvent = nil
+        if huntWindow and not huntWindow:isDestroyed() and huntWindow:isVisible() then
+          rebuildSortedLists()
+          renderAll()
+        else
+          renderDirty = true
+        end
+      end, 180)
+    end
   end
 end
 
@@ -747,6 +876,10 @@ function init()
 end
 
 function terminate()
+  if renderDebounceEvent then
+    removeEvent(renderDebounceEvent)
+    renderDebounceEvent = nil
+  end
   if tickEvent then
     removeEvent(tickEvent)
     tickEvent = nil
@@ -794,6 +927,10 @@ function toggle()
     if modules.game_autoloot and modules.game_autoloot.isStateLoaded and not modules.game_autoloot.isStateLoaded() then
       modules.game_autoloot.syncState()
     end
+    if renderDirty then
+      renderDirty = false
+      rebuildSortedLists()
+    end
     renderAll()
   end
 end
@@ -802,6 +939,10 @@ function selectTab(tabName)
   currentTab = tabName or 'summary'
   if currentTab == 'drops' and modules.game_autoloot and modules.game_autoloot.isStateLoaded and not modules.game_autoloot.isStateLoaded() then
     modules.game_autoloot.syncState()
+  end
+  if renderDirty then
+    renderDirty = false
+    rebuildSortedLists()
   end
   renderAll()
 end

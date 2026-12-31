@@ -84,12 +84,31 @@ def parse_app_version_code(version: str) -> int:
     return code if code > 0 else 10000
 
 
-def resolve_website_url(website_url: str, host: str) -> str:
+def is_local_host(host: str) -> bool:
+    clean = host.strip().lower().strip("[]")
+    return clean in {"127.0.0.1", "localhost", "::1"}
+
+
+def resolve_website_url(
+    website_url: str,
+    host: str,
+    traefik_mode: str = "disabled",
+    traefik_tls: str = "true",
+) -> str:
+    prefer_https = (
+        (traefik_mode or "").strip().lower() in {"bundled", "external"}
+        and (traefik_tls or "true").strip().lower() not in {"0", "false", "no", "off"}
+        and not is_local_host(host)
+    )
+    default_scheme = "https" if prefer_https else "http"
+
     url = (website_url or "").strip().rstrip("/")
     if not url or "example.com" in url.lower():
-        return f"http://{host}"
+        return f"{default_scheme}://{host}"
     if not re.match(r"^https?://", url, flags=re.IGNORECASE):
-        url = f"http://{url}"
+        url = f"{default_scheme}://{url}"
+    elif prefer_https and url.lower().startswith("http://") and host.lower() in url.lower():
+        url = "https://" + url[7:]
     return url
 
 
@@ -250,6 +269,8 @@ def main() -> None:
     parser.add_argument("--client-version", default="14.12")
     parser.add_argument("--client-app-version", default="")
     parser.add_argument("--website-url", default="")
+    parser.add_argument("--traefik-mode", default="disabled")
+    parser.add_argument("--traefik-tls", default="true")
     args = parser.parse_args()
 
     host = validate_host(args.host)
@@ -264,7 +285,12 @@ def main() -> None:
             raw_app_version = "1.0.0"
     app_version = validate_version_str(raw_app_version, "GAME_CLIENT_APP_VERSION")
     app_version_code = parse_app_version_code(app_version)
-    website_url = resolve_website_url(args.website_url, host)
+    website_url = resolve_website_url(
+        args.website_url,
+        host,
+        traefik_mode=args.traefik_mode,
+        traefik_tls=args.traefik_tls,
+    )
 
     for rel in REQUIRED_FILES:
         if not (args.source / rel).is_file():

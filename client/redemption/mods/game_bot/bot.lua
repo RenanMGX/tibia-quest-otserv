@@ -430,6 +430,16 @@ local BUILTIN_ANTI_FAMILIAR_SYNC_FILES = {
   "hp.lua"
 }
 
+local BUILTIN_PERF_SYNC_FILES = {
+  "targetbot/target.lua",
+  "targetbot/creature_attack.lua",
+  "vBot/AttackBot.lua",
+  "vBot/vlib.lua",
+  "vBot/combo.lua",
+  "vBot/Containers.lua",
+  "tools.lua"
+}
+
 local function syncBuiltinAntiFamiliarScripts(config_name)
   for _, rel in ipairs(BUILTIN_ANTI_FAMILIAR_SYNC_FILES) do
     local src = "default_configs/" .. config_name .. "/" .. rel
@@ -447,6 +457,19 @@ local function syncBuiltinAntiFamiliarScripts(config_name)
       if needsSync then
         local updated = g_resources.readFileContents(src) or ""
         if updated:len() > 0 then
+          g_resources.writeFileContents(dst, updated)
+        end
+      end
+    end
+  end
+  for _, rel in ipairs(BUILTIN_PERF_SYNC_FILES) do
+    local src = "default_configs/" .. config_name .. "/" .. rel
+    local dst = "/bot/" .. config_name .. "/" .. rel
+    if g_resources.fileExists(src) and g_resources.fileExists(dst) then
+      local updated = g_resources.readFileContents(src) or ""
+      if updated:find("PERF_OPT_V1", 1, true) then
+        local existing = g_resources.readFileContents(dst) or ""
+        if not existing:find("PERF_OPT_V1", 1, true) then
           g_resources.writeFileContents(dst, updated)
         end
       end
@@ -619,7 +642,7 @@ function check()
     return
   end
 
-  checkEvent = scheduleEvent(check, 10)
+  checkEvent = scheduleEvent(check, 20)
   
   local status, result = pcall(function() 
     return botExecutor.script() 

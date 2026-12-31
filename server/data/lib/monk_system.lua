@@ -42,6 +42,7 @@ MonkSystem.VIRTUE_NAMES = {
 
 MonkSystem.sustainIcdByCid = MonkSystem.sustainIcdByCid or {}
 MonkSystem.harmonyHoldBonus = MonkSystem.harmonyHoldBonus or {}
+MonkSystem.lastHudCache = MonkSystem.lastHudCache or {}
 
 local justiceCritCond = Condition(CONDITION_ATTRIBUTES)
 justiceCritCond:setParameter(CONDITION_PARAM_SUBID, MonkSystem.SUBIDS.JUSTICE_CRIT)
@@ -290,46 +291,99 @@ function MonkSystem.activateAvatar(player, durationSec)
 	return true
 end
 
-function MonkSystem.syncHud(player)
+function MonkSystem.syncHud(player, force)
 	if not player or not OpcodeJson or not player:isUsingOtClient() then
 		return
 	end
 	if not MonkSystem.isMonk(player) then
 		return
 	end
+	local cid = player:getId()
 	local st = MonkSystem.STORAGES
 	local now = os.time()
+	local nowMs = os.mtime()
 	local h = MonkSystem.getHarmony(player)
-	local hRemMs = (h > 0) and math.max(1000, (player:getStorageValue(st.HarmonyUntil) - now) * 1000) or 0
-	local ser = MonkSystem.isSerene(player) and math.max(0, player:getStorageValue(st.SerenityUntil) - now) or 0
+	local hEnd = (h > 0) and player:getStorageValue(st.HarmonyUntil) or 0
+	local hRemMs = (h > 0) and math.max(1000, (hEnd - now) * 1000) or 0
+	local serEnd = player:getStorageValue(st.SerenityUntil)
+	local ser = (serEnd > now) and (serEnd - now) or 0
 	local vir = MonkSystem.getVirtue(player)
-	local ava = MonkSystem.isAvatar(player) and math.max(0, player:getStorageValue(st.AvatarUntil) - now) or 0
-	local brawl = math.max(0, player:getStorageValue(st.BrawlUntil) - now)
-	if h > 0 then
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = h, max = 5, remainingMs = hRemMs })
-	else
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = 0, max = 5, remainingMs = 0 })
+	local avaEnd = player:getStorageValue(st.AvatarUntil)
+	local ava = (avaEnd > now) and (avaEnd - now) or 0
+	local brawlEnd = player:getStorageValue(st.BrawlUntil)
+	local brawl = (brawlEnd > now) and (brawlEnd - now) or 0
+
+	local prev = MonkSystem.lastHudCache[cid]
+	if not prev then
+		prev = {}
+		MonkSystem.lastHudCache[cid] = prev
+		force = true
 	end
-	if ser > 0 then
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_serenity", category = "buff", name = "Serenidade", stacks = 1, max = 1, remainingMs = ser * 1000 })
-	else
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_serenity", category = "buff", name = "Serenidade", stacks = 0, max = 1, remainingMs = 0 })
+
+	if force or prev.h ~= h or (h > 0 and (nowMs - (prev.hSentMs or 0)) >= 4000) then
+		prev.h = h
+		prev.hSentMs = nowMs
+		if h > 0 then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = h, max = 5, remainingMs = hRemMs })
+		else
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_harmony", category = "stack", name = "Harmonia", stacks = 0, max = 5, remainingMs = 0 })
+		end
 	end
-	if vir > 0 then
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_virtue", category = "stance", name = MonkSystem.VIRTUE_NAMES[vir], stacks = vir, max = 3, remainingMs = 600000 })
-	else
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_virtue", category = "stance", name = "Virtude", stacks = 0, max = 3, remainingMs = 0 })
+
+	local serActive = (ser > 0)
+	if force or prev.serActive ~= serActive or (serActive and serEnd > (prev.serEnd or 0)) then
+		prev.serActive = serActive
+		prev.serEnd = serActive and serEnd or 0
+		if serActive then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_serenity", category = "buff", name = "Serenidade", stacks = 1, max = 1, remainingMs = ser * 1000 })
+		else
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_serenity", category = "buff", name = "Serenidade", stacks = 0, max = 1, remainingMs = 0 })
+		end
 	end
-	if ava > 0 then
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_avatar", category = "ult", name = "Avatar do Equilíbrio", stacks = 1, max = 1, remainingMs = ava * 1000 })
+
+	if force or prev.vir ~= vir then
+		prev.vir = vir
+		if vir > 0 then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_virtue", category = "stance", name = MonkSystem.VIRTUE_NAMES[vir], stacks = vir, max = 3, remainingMs = 600000 })
+		else
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_virtue", category = "stance", name = "Virtude", stacks = 0, max = 3, remainingMs = 0 })
+		end
 	end
-	if brawl > 0 then
-		OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_brawl", category = "def", name = "Briga Equilibrada", info = "+4% Mitig.", stacks = 1, max = 1, remainingMs = brawl * 1000 })
+
+	local avaActive = (ava > 0)
+	if (force and avaActive) or prev.avaActive ~= avaActive or (avaActive and avaEnd > (prev.avaEnd or 0)) then
+		prev.avaActive = avaActive
+		prev.avaEnd = avaActive and avaEnd or 0
+		if avaActive then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_avatar", category = "ult", name = "Avatar do Equilíbrio", stacks = 1, max = 1, remainingMs = ava * 1000 })
+		elseif not force then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_avatar", category = "ult", name = "Avatar do Equilíbrio", stacks = 0, max = 1, remainingMs = 0 })
+		end
 	end
+
+	local brawlActive = (brawl > 0)
+	if (force and brawlActive) or prev.brawlActive ~= brawlActive or (brawlActive and brawlEnd > (prev.brawlEnd or 0)) then
+		prev.brawlActive = brawlActive
+		prev.brawlEnd = brawlActive and brawlEnd or 0
+		if brawlActive then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_brawl", category = "def", name = "Briga Equilibrada", info = "+4% Mitig.", stacks = 1, max = 1, remainingMs = brawl * 1000 })
+		elseif not force then
+			OpcodeJson.send(player, 54, { action = "classBuff", id = "monk_brawl", category = "def", name = "Briga Equilibrada", info = "+4% Mitig.", stacks = 0, max = 1, remainingMs = 0 })
+		end
+	end
+end
+
+function MonkSystem.onLogout(player)
+	if not player then return end
+	local cid = player:getId()
+	MonkSystem.lastHudCache[cid] = nil
+	MonkSystem.sustainIcdByCid[cid] = nil
+	MonkSystem.harmonyHoldBonus[cid] = nil
 end
 
 function MonkSystem.onLogin(player)
 	if not player then return end
+	MonkSystem.lastHudCache[player:getId()] = nil
 	if not MonkSystem.isMonk(player) then
 		MonkSystem.syncVirtueConditions(player)
 		return
@@ -340,6 +394,6 @@ function MonkSystem.onLogin(player)
 	MonkSystem.syncVirtueConditions(player)
 	addEvent(function(cid)
 		local p = Player(cid)
-		if p then MonkSystem.syncHud(p) end
+		if p then MonkSystem.syncHud(p, true) end
 	end, 500, player:getId())
 end

@@ -619,8 +619,9 @@ local function properTable(t)
     return r
 end
 
+-- PERF_OPT_V1
 local mainLoop = macro(150, function(macro)
-    if not config.sort and not config.purse then return end
+    if not config.sort and not config.purse and not config.forceOpen then macro:setOff() return end
 
     local storageVal = config.list
     for _, entry in pairs(storageVal) do

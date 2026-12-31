@@ -18,6 +18,7 @@ local lastBattleButtonSwitched, lastCreatureSelected
 local hideButtons = {}
 
 local eventOnCheckCreature = nil
+local distanceSortEvent = nil
 
 local function connecting()
     -- TODO: Just connect when you will be using
@@ -61,6 +62,11 @@ local function disconnecting(gameEvent)
         onAppear = onCreatureAppear,
         onDisappear = onCreatureDisappear
     })
+
+    if distanceSortEvent then
+        removeEvent(distanceSortEvent)
+        distanceSortEvent = nil
+    end
 
     disconnect(UIMap, {
         onZoomChange = onZoomChange
@@ -842,15 +848,17 @@ function onCreaturePositionChange(creature, newPos, oldPos) -- Update battleButt
             end)
         elseif oldPos and newPos and (newPos.x ~= oldPos.x or newPos.y ~= oldPos.y) then
             -- Distance will change when moving, recalculate and move to correct index
-            if #binaryTree > 0 and sortType == 'distance' then
-                -- TODO: If the amount of creatures is higher than a given number, instead of using this approach we simply recalculate each 200ms.
+            local function applyDistanceSort(refPos)
+                if #binaryTree == 0 or getSortType() ~= 'distance' or not refPos then
+                    return
+                end
                 for i, v in ipairs(binaryTree) do
                     local oldDistance = v.distance
                     local battleButton = battleButtons[v.id]
                     local mob = battleButton and (battleButton.creature or g_map.getCreatureById(v.id))
                     local mobPos = mob and mob:getPosition()
                     if mobPos then
-                        local newDistance = getDistanceBetween(newPos, mobPos)
+                        local newDistance = getDistanceBetween(refPos, mobPos)
                         if oldDistance ~= newDistance then
                             v.distance = newDistance
                             battleButton.data.distance = newDistance
@@ -861,6 +869,20 @@ function onCreaturePositionChange(creature, newPos, oldPos) -- Update battleButt
                     return BSComparatorSortType(a, b, 'distance', true) == 1
                 end)
                 correctBattleButtons()
+            end
+
+            if #binaryTree > 0 and sortType == 'distance' then
+                if #binaryTree <= 8 then
+                    applyDistanceSort(newPos)
+                elseif not distanceSortEvent then
+                    distanceSortEvent = scheduleEvent(function()
+                        distanceSortEvent = nil
+                        local lp = g_game.getLocalPlayer()
+                        if lp and g_game.isOnline() then
+                            applyDistanceSort(lp:getPosition())
+                        end
+                    end, 150)
+                end
             end
 
             for i, v in pairs(battleButtons) do

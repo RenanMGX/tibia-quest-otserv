@@ -177,6 +177,8 @@ services:
         GAME_SERVER_NAME: ${GAME_SERVER_NAME:-OTServer}
         GAME_CLIENT_VERSION_STR: ${GAME_CLIENT_VERSION_STR:-11.71}
         GAME_URL: ${GAME_URL:-}
+        TRAEFIK_MODE: ${TRAEFIK_MODE:-disabled}
+        TRAEFIK_TLS_ENABLED: ${TRAEFIK_TLS_ENABLED:-true}
     container_name: otserver-1171-client
     environment:
       GAME_TCP_HOST: otserver-game

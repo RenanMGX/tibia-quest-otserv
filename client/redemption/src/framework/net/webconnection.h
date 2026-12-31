@@ -28,7 +28,11 @@
 #include <framework/luaengine/luaobject.h>
 #include "declarations.h"
 #include <emscripten/websocket.h>
-#include <queue>
+#include <atomic>
+#include <cstdint>
+#include <list>
+#include <mutex>
+#include <vector>
 
 
 class WebConnection : public LuaObject
@@ -60,9 +64,9 @@ public:
     void setErrorCallback(const ErrorCallback& errorCallback) { m_errorCallback = errorCallback; }
 
     int getIp();
-    bool isConnecting() const { return m_connecting; }
-    bool isConnected() const { return m_connected; }
-    ticks_t getElapsedTicksSinceLastRead() const { return m_connected ? m_activityTimer.elapsed_millis() : -1; }
+    bool isConnecting() const { return m_connecting.load(); }
+    bool isConnected() const { return m_connected.load(); }
+    ticks_t getElapsedTicksSinceLastRead() const { return m_connected.load() ? m_activityTimer.elapsed_millis() : -1; }
 
     WebConnectionPtr asWebConnection() { return static_self_cast<WebConnection>(); }
 
@@ -70,28 +74,33 @@ protected:
     bool sendPacket(uint8_t* buffer, uint16_t size);
 
     void internal_write();
-    void onWrite(const std::shared_ptr<asio::streambuf>&
-                 outputStream);
-    void onRecv(const uint16_t recvSize);
+    void pollInstance();
+    void onWrite(const std::shared_ptr<asio::streambuf>& outputStream);
     void onTimeout();
-
-    static void runOnConnectCallback(std::function<void ()> callback);
-    static void runOnErrorCallback(ErrorCallback callback);
 
     std::function<void()> m_connectCallback;
     ErrorCallback m_errorCallback;
     RecvCallback m_recvCallback;
 
     EMSCRIPTEN_WEBSOCKET_T m_websocket = 0;
-    bool m_gameWorld;
-    pthread_t m_pthread;
+    uintptr_t m_connId = 0;
+    bool m_gameWorld = false;
 
     static std::list<std::shared_ptr<asio::streambuf>> m_outputStreams;
+    static std::mutex m_outputMutex;
     std::shared_ptr<asio::streambuf> m_outputStream;
-    bool m_connected{ false };
-    bool m_connecting{ false };
-    stdext::timer m_activityTimer;
 
-    asio::streambuf m_inputStream;
+    std::atomic<bool> m_connected{ false };
+    std::atomic<bool> m_connecting{ false };
+    std::atomic<bool> m_closed{ false };
+
+    bool m_waitingRead{ false };
+    uint16_t m_pendingReadSize{ 0 };
+    stdext::timer m_activityTimer;
+    stdext::timer m_readTimer;
+
+    std::mutex m_inputMutex;
+    std::vector<uint8_t> m_rxBuffer;
+    size_t m_rxReadPos{ 0 };
 };
 #endif
