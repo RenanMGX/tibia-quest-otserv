@@ -109,6 +109,12 @@ function clear()
   if G and G._closedBagsCleanup then
     pcall(G._closedBagsCleanup)
   end
+  if modules and modules.game_bot then
+    modules.game_bot._autoClassPosOverride = nil
+  end
+  if G then
+    G._autoClassPosOverride = nil
+  end
   botExecutor = nil
   removeEvent(checkEvent)
 
@@ -426,6 +432,7 @@ local BUILTIN_ANTI_FAMILIAR_SYNC_FILES = {
   "cavebot/stand_lure.lua",
   "vBot/hold_target.lua",
   "vBot/combo.lua",
+  "auto_combat.lua",
   "tools.lua",
   "hp.lua"
 }
@@ -451,6 +458,12 @@ local function syncBuiltinAntiFamiliarScripts(config_name)
         if rel == "tools.lua" and existing:find("Gravity Monk - Rotacao & Kite", 1, true) and not existing:find("GRAVITY_MONK_ROT_V2", 1, true) then
           needsSync = true
         elseif rel == "hp.lua" and existing:find("Gravity Monk - Cura & Potions", 1, true) and not existing:find("GRAVITY_MONK_HP_V2", 1, true) then
+          needsSync = true
+        end
+      elseif not needsSync and config_name == "Auto_Class" then
+        if rel == "auto_combat.lua" and not existing:find("AUTO_CLASS_ROT_V2", 1, true) then
+          needsSync = true
+        elseif rel == "targetbot/creature_attack.lua" and not existing:find("AUTO_CLASS_TB_V2", 1, true) then
           needsSync = true
         end
       end

@@ -56,11 +56,11 @@
       loginPort: 7171,
       clientVersion: 1100,
       gameVersion: "15.32",
-      clientAppVersion: "1.4.21",
-      clientAppVersionCode: 10421
+      clientAppVersion: "1.4.22",
+      clientAppVersionCode: 10422
     };
     var gameVerSuffix = cfg.gameVersion ? (" " + cfg.gameVersion) : "";
-    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.21") + ")";
+    document.title = cfg.serverName + gameVerSuffix + " - Web Client (v" + (cfg.clientAppVersion || "1.4.22") + ")";
 
     var WebTelemetry = (function() {
       var sid = Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36).slice(-4);
@@ -100,7 +100,7 @@
         var batch = queue.splice(0, 25);
         var body = JSON.stringify({
           sid: sid,
-          ver: String(cfg.clientAppVersion || "1.4.21"),
+          ver: String(cfg.clientAppVersion || "1.4.22"),
           events: batch
         });
         try {
@@ -225,7 +225,7 @@
     })();
 
     var canvas = document.getElementById("canvas");
-    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.21");
+    var WEB_ASSET_VER = String((cfg && cfg.clientAppVersion) || "1.4.22");
     var gameStarted = false;
     var _idbfsSyncing = false;
     var _idbfsPending = false;
@@ -432,7 +432,7 @@
           FS.syncfs(true, function(err) {
             if (err) Module.printErr(err);
             try {
-              var curVer = String(cfg.clientAppVersion || "1.4.21");
+              var curVer = String(cfg.clientAppVersion || "1.4.22");
               var storedVer = "";
               if (FS.analyzePath("/user/.minimap_ver").exists) {
                 storedVer = FS.readFile("/user/.minimap_ver", { encoding: "utf8" }).trim();
