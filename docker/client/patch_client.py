@@ -271,6 +271,7 @@ def main() -> None:
     parser.add_argument("--website-url", default="")
     parser.add_argument("--traefik-mode", default="disabled")
     parser.add_argument("--traefik-tls", default="true")
+    parser.add_argument("--skip-named-zip", action="store_true")
     args = parser.parse_args()
 
     host = validate_host(args.host)
@@ -387,8 +388,9 @@ def main() -> None:
 
     client_zip = args.output.parent / "client.zip"
     create_zip(args.output, client_zip)
-    named_zip = args.output.parent / f"{server_name}.zip"
-    shutil.copy2(client_zip, named_zip)
+    if not args.skip_named_zip:
+        named_zip = args.output.parent / f"{server_name}.zip"
+        shutil.copy2(client_zip, named_zip)
     print(
         f"OTClient Redemption package created for {exe_name} "
         f"(v{app_version} / code {app_version_code}, {host}:{args.port}, protocol 1100, updater={website_url}/updater/api, exe_bundled={has_exe})"
