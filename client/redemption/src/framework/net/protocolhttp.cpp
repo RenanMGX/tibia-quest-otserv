@@ -83,6 +83,22 @@ int parseHttpStatusCode(const std::string& headers)
     return static_cast<int>(std::strtol(statusLine.c_str() + codeStart, nullptr, 10));
 }
 
+bool startsWithCI(const std::string& value, const std::string& prefix)
+{
+    if (value.size() < prefix.size())
+        return false;
+    for (size_t i = 0; i < prefix.size(); ++i) {
+        if (std::tolower(static_cast<unsigned char>(value[i])) != std::tolower(static_cast<unsigned char>(prefix[i])))
+            return false;
+    }
+    return true;
+}
+
+bool isRedirectStatusCode(const int status)
+{
+    return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
+}
+
 std::string findHeaderValueCI(const std::string& headers, const std::string& lowerHeaderName)
 {
     size_t pos = 0;
@@ -423,7 +439,7 @@ void HttpSession::on_resolve(const std::error_code& ec, asio::ip::tcp::resolver:
     }
 
     std::error_code _ec;
-    if (instance_uri.port == "443") {
+    if (useTls()) {
         while (iterator != asio::ip::tcp::resolver::iterator()) {
             m_ssl.lowest_layer().close();
             m_ssl.lowest_layer().connect(*iterator++, _ec);
@@ -462,7 +478,7 @@ void HttpSession::on_connect(const std::error_code& ec)
         return;
     }
 
-    if (instance_uri.port == "443") {
+    if (useTls()) {
         m_ssl.set_verify_mode(asio::ssl::verify_peer);
         m_ssl.set_verify_callback([](bool, const asio::ssl::verify_context&) { return true; });
         if (!SSL_set_tlsext_host_name(m_ssl.native_handle(), instance_uri.domain.c_str())) {
@@ -490,7 +506,7 @@ void HttpSession::on_connect(const std::error_code& ec)
 
 void HttpSession::on_write()
 {
-    if (instance_uri.port == "443") {
+    if (useTls()) {
         async_write(m_ssl, asio::buffer(m_request), [sft = shared_from_this()]
         (const std::error_code& ec, const size_t bytes) { sft->on_request_sent(ec, bytes); });
     } else {
@@ -503,6 +519,48 @@ void HttpSession::on_write()
     m_timer.async_wait([sft = shared_from_this()](const std::error_code& ec) {sft->onTimeout(ec); });
 }
 
+bool HttpSession::useTls() const
+{
+    return toLowerAscii(instance_uri.protocol) == "https" || instance_uri.port == "443";
+}
+
+std::string HttpSession::resolveRedirectUrl(const std::string& location) const
+{
+    std::string loc = trimAscii(location);
+    if (loc.empty())
+        return "";
+
+    std::string resolved;
+    const std::string curProto = toLowerAscii(instance_uri.protocol.empty() ? "http" : instance_uri.protocol);
+    const bool curDefaultPort = (curProto == "http" && instance_uri.port == "80")
+        || (curProto == "https" && instance_uri.port == "443")
+        || instance_uri.port.empty();
+    const std::string curOrigin = curProto + "://" + instance_uri.domain
+        + (curDefaultPort ? "" : (":" + instance_uri.port));
+
+    if (startsWithCI(loc, "http://")) {
+        resolved = "http://" + loc.substr(7);
+    } else if (startsWithCI(loc, "https://")) {
+        resolved = "https://" + loc.substr(8);
+    } else if (loc.size() >= 2 && loc[0] == '/' && loc[1] == '/') {
+        resolved = curProto + ":" + loc;
+    } else if (loc[0] == '/') {
+        resolved = curOrigin + loc;
+    } else {
+        const size_t qPos = instance_uri.query.find('?');
+        const std::string curPath = (qPos == std::string::npos) ? instance_uri.query : instance_uri.query.substr(0, qPos);
+        const size_t slashPos = curPath.rfind('/');
+        const std::string baseDir = (slashPos == std::string::npos) ? "/" : curPath.substr(0, slashPos + 1);
+        resolved = curOrigin + baseDir + loc;
+    }
+
+    const size_t schemeEnd = resolved.find("://");
+    if (schemeEnd != std::string::npos && resolved.find('/', schemeEnd + 3) == std::string::npos) {
+        resolved.push_back('/');
+    }
+    return resolved;
+}
+
 bool HttpSession::processResponseHeaders(const size_t headerSize)
 {
     const std::string header(
@@ -513,6 +571,43 @@ bool HttpSession::processResponseHeaders(const size_t headerSize)
     m_httpStatus = parseHttpStatusCode(header);
     m_result->status = m_httpStatus;
 
+    if (isRedirectStatusCode(m_httpStatus)) {
+        m_redirectLocation = findHeaderValueCI(header, "location");
+        if (!m_redirectLocation.empty() && m_result->redirects < 5 && !m_result->canceled) {
+            const std::string targetUrl = resolveRedirectUrl(m_redirectLocation);
+            const ParsedURI targetParsed = parseURI(targetUrl);
+            if (!targetParsed.domain.empty()) {
+                ++m_result->redirects;
+                m_result->url = targetUrl;
+                if (m_httpStatus == 301 || m_httpStatus == 302 || m_httpStatus == 303) {
+                    m_result->postData.clear();
+                }
+                m_result->status = 0;
+                m_result->size = 0;
+                m_result->progress = 0;
+                m_result->speed = 0;
+                m_result->response.clear();
+                m_redirected = true;
+
+                m_timer.cancel();
+                std::error_code closeEc;
+                if (useTls()) {
+                    m_ssl.lowest_layer().close(closeEc);
+                } else {
+                    m_socket.close(closeEc);
+                }
+
+                const auto nextSession = std::make_shared<HttpSession>(
+                    m_service, targetUrl, m_agent, m_enable_time_out_on_read_write,
+                    m_custom_header, m_timeout, m_isJson, m_checkContentLength,
+                    m_result, m_callback);
+                m_result->session = nextSession;
+                asio::post(m_service, [nextSession] { nextSession->start(); });
+                return false;
+            }
+        }
+    }
+
     const std::string transferEncoding = toLowerAscii(findHeaderValueCI(header, "transfer-encoding"));
     m_isChunked = (transferEncoding.find("chunked") != std::string::npos);
 
@@ -521,7 +616,7 @@ bool HttpSession::processResponseHeaders(const size_t headerSize)
         const size_t len = std::strtoul(contentLengthStr.c_str(), nullptr, 10);
         const size_t buffered = m_response.size();
         m_result->size = (len > buffered) ? static_cast<int>(len - buffered) : 0;
-    } else if (!m_isChunked && instance_uri.port != "443" && m_checkContentLength && m_httpStatus != 204 && m_httpStatus != 304) {
+    } else if (!m_isChunked && !useTls() && m_checkContentLength && m_httpStatus != 204 && m_httpStatus != 304 && !isRedirectStatusCode(m_httpStatus)) {
         onError("HttpSession error receiving header " + m_url + ": Content-Length not found");
         return false;
     }
@@ -536,7 +631,7 @@ void HttpSession::on_request_sent(const std::error_code& ec, size_t /*bytes_tran
         return;
     }
 
-    if (instance_uri.port == "443") {
+    if (useTls()) {
         async_read_until(
             m_ssl, m_response, "\r\n\r\n",
             [sft = shared_from_this()](const std::error_code& ec, const size_t size) {
@@ -596,8 +691,19 @@ void HttpSession::on_read(const std::error_code& ec, const size_t bytes_transfer
             m_result->response.append(raw);
         }
 
-        if (m_result->error.empty() && !m_isJson && m_checkContentLength && m_httpStatus >= 400) {
-            m_result->error = "HttpSession HTTP " + std::to_string(m_httpStatus) + " for " + m_url;
+        if (m_result->error.empty()) {
+            if (isRedirectStatusCode(m_httpStatus)) {
+                m_result->error = "HttpSession HTTP " + std::to_string(m_httpStatus) + " redirect failed for " + m_url;
+            } else if (m_httpStatus >= 400) {
+                if (!m_isJson && m_checkContentLength) {
+                    m_result->error = "HttpSession HTTP " + std::to_string(m_httpStatus) + " for " + m_url;
+                } else if (m_isJson) {
+                    const std::string trimmed = trimAscii(m_result->response);
+                    if (trimmed.empty() || (trimmed.front() != '{' && trimmed.front() != '[')) {
+                        m_result->error = "HttpSession HTTP " + std::to_string(m_httpStatus) + " for " + m_url;
+                    }
+                }
+            }
         }
 
         m_result->finished = true;
@@ -635,7 +741,7 @@ void HttpSession::on_read(const std::error_code& ec, const size_t bytes_transfer
         m_timer.cancel();
     }
 
-    if (instance_uri.port == "443") {
+    if (useTls()) {
         async_read(m_ssl, m_response,
                          asio::transfer_at_least(1),
                          [sft = shared_from_this(), on_done_read](
@@ -664,7 +770,7 @@ void HttpSession::close()
 {
     m_result->canceled = true;
     g_logger.error(stdext::format("HttpSession close"));
-    if (instance_uri.port == "443") {
+    if (useTls()) {
         m_ssl.async_shutdown(
             [sft = shared_from_this()](
             std::error_code ec) {
@@ -689,13 +795,15 @@ void HttpSession::close()
 
 void HttpSession::onTimeout(const std::error_code& ec)
 {
-    if (!ec) {
+    if (!ec && !m_redirected && !m_result->finished) {
         onError(stdext::format("HttpSession ontimeout %s", ec.message()));
     }
 }
 
 void HttpSession::onError(const std::string& ec, const std::string& /*details*/) const
 {
+    if (m_redirected || m_result->finished)
+        return;
     g_logger.error(stdext::format("%s", ec));
     m_result->error = stdext::format("%s", ec);
     m_result->finished = true;

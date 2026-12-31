@@ -1100,17 +1100,23 @@ end
 
 -- for area runes only
 -- should return valid targets number (int) and position
+-- PERF_OPT_V1
 function getBestTileByPattern(pattern, minHp, maxHp, safePattern, monsterNamesTable)
-  local tiles = g_map.getTiles(posz())
+  local pPos = pos()
   local targetTile = {amount=0,pos=false}
 
-  for i, tile in pairs(tiles) do
-    local tPos = tile:getPosition()
-    local distance = distanceFromPlayer(tPos)
-    if tile:canShoot() and tile:isWalkable() and distance < 4 then
-      local amount = getMonstersInArea(2, tPos, pattern, minHp, maxHp, safePattern, monsterNamesTable)
-      if amount > targetTile.amount then
-        targetTile = {amount=amount,pos=tPos}
+  for dx = -3, 3 do
+    for dy = -3, 3 do
+      local tPos = {x = pPos.x + dx, y = pPos.y + dy, z = pPos.z}
+      local tile = g_map.getTile(tPos)
+      if tile and tile:canShoot() and tile:isWalkable() then
+        local distance = distanceFromPlayer(tPos)
+        if distance < 4 then
+          local amount = getMonstersInArea(2, tPos, pattern, minHp, maxHp, safePattern, monsterNamesTable)
+          if amount > targetTile.amount then
+            targetTile = {amount=amount,pos=tPos}
+          end
+        end
       end
     end
   end
@@ -1138,34 +1144,37 @@ macro(100, function()
     delay(400)
   end
 
-  local monstersN = 0
-  local monstersE = 0
-  local monstersS = 0
-  local monstersW = 0
-  monstersN = getCreaturesInArea(pos(), posN, 2)
-  monstersE = getCreaturesInArea(pos(), posE, 2)
-  monstersS = getCreaturesInArea(pos(), posS, 2)
-  monstersW = getCreaturesInArea(pos(), posW, 2)
-  local posTable = {monstersE, monstersN, monstersS, monstersW}
   local bestSide = 0
-  local bestDir
-  -- pulling out the biggest number
-  for i, v in pairs(posTable) do
-    if v > bestSide then
-        bestSide = v
+  local bestDir = nil
+  local needDirScan = currentSettings.Rotate
+  if not needDirScan then
+    for _, child in ipairs(panel.entryList:getChildren()) do
+      local entry = child.params
+      if entry and entry.enabled and entry.category == 5 and (entry.pattern == 8 or entry.patternCategory == 8) then
+        needDirScan = true
+        break
+      end
     end
   end
-  -- associate biggest number with turn direction
-  if monstersN == bestSide then bestDir = 0
-    elseif monstersE == bestSide then bestDir = 1
-    elseif monstersS == bestSide then bestDir = 2
-    elseif monstersW == bestSide then bestDir = 3
-  end
 
-  if currentSettings.Rotate then
-    if player:getDirection() ~= bestDir and bestSide > 0 then
-      turn(bestDir)
-      return
+  if needDirScan then
+    local pPos = pos()
+    local monstersN = getCreaturesInArea(pPos, posN, 2)
+    local monstersE = getCreaturesInArea(pPos, posE, 2)
+    local monstersS = getCreaturesInArea(pPos, posS, 2)
+    local monstersW = getCreaturesInArea(pPos, posW, 2)
+    bestSide = math.max(monstersN, monstersE, monstersS, monstersW)
+    if monstersN == bestSide then bestDir = 0
+      elseif monstersE == bestSide then bestDir = 1
+      elseif monstersS == bestSide then bestDir = 2
+      elseif monstersW == bestSide then bestDir = 3
+    end
+
+    if currentSettings.Rotate then
+      if bestDir ~= nil and player:getDirection() ~= bestDir and bestSide > 0 then
+        turn(bestDir)
+        return
+      end
     end
   end
 

@@ -33,7 +33,46 @@ ui.editor.debug.onClick = function()
   end
 end
 
+-- PERF_OPT_V1
 local oldTibia = g_game.getClientVersion() < 960
+local TARGETBOT_PATH_PARAMS = {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true, ignoreCreatures=true}
+local IGNORE_CREATURE_PARAMS_10 = {ignoreCreatures=true, ignoreNonPathable=true, ignoreCost=true}
+local PATH_LEN_STUBS = { [0] = {} }
+for d = 1, 16 do
+  local t = {}
+  for k = 1, d do t[k] = 0 end
+  PATH_LEN_STUBS[d] = t
+end
+local function getPathStub(dist)
+  local stub = PATH_LEN_STUBS[dist]
+  if not stub then
+    stub = {}
+    for k = 1, dist do stub[k] = 0 end
+    PATH_LEN_STUBS[dist] = stub
+  end
+  return stub
+end
+
+local cachedPaths7 = nil
+local cachedPaths7Key = nil
+local cachedPaths7At = 0
+local cachedPaths10 = nil
+local cachedPaths10Key = nil
+local cachedPaths10At = 0
+
+TargetBot.getIgnoreCreaturesPath = function(p1, p2)
+  if not p1 or not p2 or p1.z ~= p2.z then return nil end
+  local posKey = p1.x .. "," .. p1.y .. "," .. p1.z
+  local tNow = now or g_clock.millis()
+  if not cachedPaths10 or cachedPaths10Key ~= posKey or (tNow - cachedPaths10At) >= 250 then
+    cachedPaths10 = findAllPaths(p1, 10, IGNORE_CREATURE_PARAMS_10)
+    cachedPaths10Key = posKey
+    cachedPaths10At = tNow
+  end
+  local node = cachedPaths10 and cachedPaths10[p2.x .. "," .. p2.y .. "," .. p2.z]
+  if not node then return nil end
+  return getPathStub(node[2])
+end
 
 -- main loop, controlled by config
 targetbotMacro = macro(100, function()
@@ -43,36 +82,61 @@ targetbotMacro = macro(100, function()
   end
   local pos = player:getPosition()
   local specs = g_map.getSpectatorsInRange(pos, false, 6, 6) -- 12x12 area
-  local creatures = 0
+  local monsters = {}
   for i, spec in ipairs(specs) do
-    if spec:isMonster() and not isProtectedSummon(spec) then
-      creatures = creatures + 1
+    if spec:isMonster() and (oldTibia or spec:getType() < 3) and not isProtectedSummon(spec) then
+      local hppc = spec:getHealthPercent()
+      if hppc and hppc > 0 then
+        monsters[#monsters + 1] = spec
+      end
     end
   end
-  if creatures > 10 then -- if there are too many monsters around, limit area
-    creatures = g_map.getSpectatorsInRange(pos, false, 3, 3) -- 6x6 area
-  else
-    creatures = specs
+  if #monsters > 10 then -- if there are too many monsters around, limit area
+    local nearSpecs = g_map.getSpectatorsInRange(pos, false, 3, 3) -- 6x6 area
+    monsters = {}
+    for i, spec in ipairs(nearSpecs) do
+      if spec:isMonster() and (oldTibia or spec:getType() < 3) and not isProtectedSummon(spec) then
+        local hppc = spec:getHealthPercent()
+        if hppc and hppc > 0 then
+          monsters[#monsters + 1] = spec
+        end
+      end
+    end
   end
+
   local highestPriority = 0
   local dangerLevel = 0
   local targets = 0
   local highestPriorityParams = nil
-  for i, creature in ipairs(creatures) do
-    local hppc = creature:getHealthPercent()
-    if hppc and hppc > 0 then
-      local path = findPath(player:getPosition(), creature:getPosition(), 7, {ignoreLastCreature=true, ignoreNonPathable=true, ignoreCost=true, ignoreCreatures=true})
-      if creature:isMonster() and (oldTibia or creature:getType() < 3) and not isProtectedSummon(creature) and path then
-        local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
-        dangerLevel = dangerLevel + params.danger
-        if params.priority > 0 then
-          targets = targets + 1
-          if params.priority > highestPriority then
-            highestPriority = params.priority
-            highestPriorityParams = params
-          end
-          if ui.editor.debug:isOn() then
-            creature:setText(params.config.name .. "\n" .. params.priority)
+
+  if #monsters > 0 then
+    local posKey = pos.x .. "," .. pos.y .. "," .. pos.z
+    local tNow = now or g_clock.millis()
+    if not cachedPaths7 or cachedPaths7Key ~= posKey or (tNow - cachedPaths7At) >= 250 then
+      cachedPaths7 = findAllPaths(pos, 7, TARGETBOT_PATH_PARAMS)
+      cachedPaths7Key = posKey
+      cachedPaths7At = tNow
+    end
+
+    local debugOn = ui.editor.debug:isOn()
+    for i = 1, #monsters do
+      local creature = monsters[i]
+      local cpos = creature:getPosition()
+      if cpos and cpos.z == pos.z and math.max(math.abs(cpos.x - pos.x), math.abs(cpos.y - pos.y)) <= 7 then
+        local node = cachedPaths7 and cachedPaths7[cpos.x .. "," .. cpos.y .. "," .. cpos.z]
+        if node then
+          local path = getPathStub(node[2])
+          local params = TargetBot.Creature.calculateParams(creature, path) -- return {craeture, config, danger, priority}
+          dangerLevel = dangerLevel + params.danger
+          if params.priority > 0 then
+            targets = targets + 1
+            if params.priority > highestPriority then
+              highestPriority = params.priority
+              highestPriorityParams = params
+            end
+            if debugOn then
+              creature:setText(params.config.name .. "\n" .. params.priority)
+            end
           end
         end
       end

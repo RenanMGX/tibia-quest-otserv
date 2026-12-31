@@ -1,6 +1,6 @@
 local OPCODE_HIDDEN_POWERS = 55
 local TICK_INTERVAL_MS = 100
-local PULSE_INTERVAL_MS = 90
+local PULSE_INTERVAL_MS = 120
 local PULSE_PERIOD_MS = 2600
 local LORE_TOOLTIP = 'Poderes Ocultos (3 Tiers):\n- Tier 1 (< Nv. 300): Despertar Inicial automático na Super Classe.\n- Tier 2 (Lv. 300-400): Requer Super Classe + Nível 550+ + Despertar Primordial ({primordial}).\n- Tier 3 (Lv. 401+: Crypt, Sanguine & Moonsilver): Requer Tier 2 + Nível 700+ + Despertar Astral ({astral}) com Archon Aurelius em Thais.'
 
@@ -11,6 +11,9 @@ local tickEvent = nil
 local currentTab = 'all'
 local currentTierFilter = 'all'
 local chunkBuffers = {}
+local activeListDirty = false
+local lastActiveOrderSig = nil
+local lastActiveOrderedCount = -1
 
 local isSuperPromoted = false
 local state = {
@@ -163,6 +166,9 @@ local function sendPayload(tbl)
   end
   local pg = g_game.getProtocolGame()
   if pg and pg.sendExtendedOpcode then
+    if type(tbl) == 'table' and (tbl.action == 'hello' or tbl.action == 'sync') and tbl.batch == nil then
+      tbl.batch = true
+    end
     pg:sendExtendedOpcode(OPCODE_HIDDEN_POWERS, json.encode(tbl))
   end
 end
@@ -514,20 +520,6 @@ end
 
 local function rebuildActiveList(resetScroll)
   if not contentsPanel then return end
-  local tabContent = contentsPanel:getChildById('tabContent')
-  local activePanel = tabContent:getChildById('activePanel')
-  local statsPanel = tabContent:getChildById('statsPanel')
-  local activeScroll = activePanel:getChildById('activeScroll')
-  local activeSB = activePanel:getChildById('activeScrollBar')
-  local statsScroll = statsPanel:getChildById('statsScroll')
-  local statsSB = statsPanel:getChildById('statsScrollBar')
-  local savedActive = resetScroll and 0 or (activeSB and tonumber(activeSB:getValue()) or 0)
-  local savedStats = resetScroll and 0 or (statsSB and tonumber(statsSB:getValue()) or 0)
-
-  activeScroll:destroyChildren()
-  buffWidgets = {}
-  condWidgets = {}
-
   local nowMs = nowMillis()
   local ordered = {}
   for k, buff in pairs(state.activeBuffs) do
@@ -545,6 +537,62 @@ local function rebuildActiveList(resetScroll)
     end
     return tostring(a.k) < tostring(b.k)
   end)
+
+  local conds = getConditionalSnapshots()
+  if not hudWindow or not hudWindow:isVisible() then
+    activeListDirty = true
+    lastActiveOrderSig = nil
+    return
+  end
+  activeListDirty = false
+
+  local sigParts = {}
+  for i = 1, #ordered do
+    sigParts[i] = tostring(ordered[i].k)
+  end
+  local orderSig = table.concat(sigParts, '|') .. '#' .. tostring(#conds)
+
+  local tabContent = contentsPanel:getChildById('tabContent')
+  local activePanel = tabContent:getChildById('activePanel')
+  local activeScroll = activePanel:getChildById('activeScroll')
+
+  if not resetScroll and orderSig == lastActiveOrderSig and #ordered == lastActiveOrderedCount then
+    local canInPlace = true
+    for i = 1, #ordered do
+      if not buffWidgets[ordered[i].k] then
+        canInPlace = false
+        break
+      end
+    end
+    if canInPlace then
+      local firstChild = activeScroll:getChildByIndex(1)
+      if firstChild and not firstChild:isDestroyed() and firstChild.setText then
+        firstChild:setText('PROCS & BUFFS (' .. #ordered .. ')')
+      end
+      for i = 1, #ordered do
+        local b = ordered[i]
+        updateBuffCardVisual(buffWidgets[b.k], b, nowMs)
+      end
+      updateConditionalsOnly()
+      updateTabButtons()
+      updateLayoutGeometry()
+      return
+    end
+  end
+
+  lastActiveOrderSig = orderSig
+  lastActiveOrderedCount = #ordered
+
+  local statsPanel = tabContent:getChildById('statsPanel')
+  local activeSB = activePanel:getChildById('activeScrollBar')
+  local statsScroll = statsPanel:getChildById('statsScroll')
+  local statsSB = statsPanel:getChildById('statsScrollBar')
+  local savedActive = resetScroll and 0 or (activeSB and tonumber(activeSB:getValue()) or 0)
+  local savedStats = resetScroll and 0 or (statsSB and tonumber(statsSB:getValue()) or 0)
+
+  activeScroll:destroyChildren()
+  buffWidgets = {}
+  condWidgets = {}
 
   local title = g_ui.createWidget('HiddenPowerSectionTitle', activeScroll)
   title:setText('PROCS & BUFFS (' .. #ordered .. ')')
@@ -571,7 +619,6 @@ local function rebuildActiveList(resetScroll)
     end
   end
 
-  local conds = getConditionalSnapshots()
   if #conds > 0 then
     local cTitle = g_ui.createWidget('HiddenPowerSectionTitle', activeScroll)
     cTitle:setText('CONDIÇÕES PASSIVAS')
@@ -1022,8 +1069,14 @@ local function onPulseTick()
           end
           local c = colors[liveTier]
           if c then
-            frame:setBorderColor(c.border)
-            frame:setBackgroundColor(c.bg)
+            if info.lastBorder ~= c.border then
+              info.lastBorder = c.border
+              frame:setBorderColor(c.border)
+            end
+            if info.lastBg ~= c.bg then
+              info.lastBg = c.bg
+              frame:setBackgroundColor(c.bg)
+            end
           end
         end
       end
@@ -1262,23 +1315,18 @@ local function refreshContainerWidgetFrames(cont)
 end
 
 local function scheduleContainerRefresh(container)
-  if container and isSuperPromoted then
+  if not isSuperPromoted then
+    return
+  end
+  if container then
     refreshContainerWidgetFrames(container)
   end
   if not containerRefreshEvent then
     containerRefreshEvent = scheduleEvent(function()
       containerRefreshEvent = nil
       refreshAllItemFrames()
-    end, 1)
+    end, 90)
   end
-  if containerDelayedSweepEvent then
-    removeEvent(containerDelayedSweepEvent)
-    containerDelayedSweepEvent = nil
-  end
-  containerDelayedSweepEvent = scheduleEvent(function()
-    containerDelayedSweepEvent = nil
-    refreshAllItemFrames()
-  end, 45)
 end
 
 local function onAnyContainerOpen(container)
@@ -1543,8 +1591,57 @@ local function handleDecodedMessage(data)
       if data.val ~= nil then
         existing.val = tonumber(data.val)
       end
-      if buffWidgets[k] then
+      if hudWindow and hudWindow:isVisible() and buffWidgets[k] then
         updateBuffCardVisual(buffWidgets[k], existing, nowMillis())
+      end
+    end
+  elseif data.t == 'batch' then
+    if not isSuperPromoted or type(data.evts) ~= 'table' then
+      return
+    end
+    local needRebuild = false
+    for i = 1, #data.evts do
+      local evt = data.evts[i]
+      if type(evt) == 'table' then
+        if evt.t == 'b' then
+          local had = (evt.k ~= nil) and (state.activeBuffs[tostring(evt.k)] ~= nil)
+          upsertBuff(evt, true)
+          if not had or not buffWidgets[tostring(evt.k or '')] then
+            needRebuild = true
+          end
+        elseif evt.t == 'u' and evt.k then
+          local k = tostring(evt.k)
+          local existing = state.activeBuffs[k]
+          if existing then
+            local rem = tonumber(evt.rem)
+            if rem ~= nil then
+              if rem <= 0 then
+                state.activeBuffs[k] = nil
+                needRebuild = true
+              else
+                existing.expiresAt = nowMillis() + rem
+              end
+            end
+            if evt.info ~= nil then
+              existing.info = utf8ToLatin1(tostring(evt.info))
+            end
+            if evt.val ~= nil then
+              existing.val = tonumber(evt.val)
+            end
+          end
+        end
+      end
+    end
+    if needRebuild or activeListDirty then
+      rebuildActiveList()
+    elseif hudWindow and hudWindow:isVisible() then
+      local nowMs = nowMillis()
+      for i = 1, #data.evts do
+        local evt = data.evts[i]
+        local k = evt and evt.k and tostring(evt.k)
+        if k and state.activeBuffs[k] and buffWidgets[k] then
+          updateBuffCardVisual(buffWidgets[k], state.activeBuffs[k], nowMs)
+        end
       end
     end
   elseif data.t == 'c' then
@@ -1633,12 +1730,16 @@ local function onLocalConditionCheck()
 end
 
 local function onGameStart()
+  stopContainerRefreshEvents()
   chunkBuffers = {}
   tierCatalog = {}
   clearAllItemFrames()
   state.activeBuffs = {}
   state.items = {}
   state.stats = {}
+  activeListDirty = false
+  lastActiveOrderSig = nil
+  lastActiveOrderedCount = -1
   applySuperVisibility(false)
   local sp = Spells or (modules.gamelib and modules.gamelib.Spells)
   local vocId = 0
@@ -1836,6 +1937,7 @@ function toggle()
     end
     topMenuButton:setOn(hudWindow:isVisible())
     sendPayload({ action = 'sync' })
+    lastActiveOrderSig = nil
     rebuildActiveList()
     rebuildStatsList()
   end

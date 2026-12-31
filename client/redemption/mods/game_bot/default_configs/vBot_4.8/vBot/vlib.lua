@@ -56,16 +56,17 @@ onTextMessage(function(mode, text)
             if now - v.t > 3000 then table.remove(dmgTable, k) end
         end
     end
+    -- PERF_OPT_V1
     lastDmgMessage = now
     table.insert(dmgTable, {d = dmg, t = now})
-    schedule(3050, function()
-        if now - lastDmgMessage > 3000 then dmgTable = {} end
-    end)
 end)
 
 -- based on data collected by callback calculates per second damage
 -- returns number
 function burstDamageValue()
+    if lastDmgMessage and (now - lastDmgMessage > 3000) and #dmgTable > 0 then
+        dmgTable = {}
+    end
     local d = 0
     local time = 0
     if #dmgTable > 1 then

@@ -119,11 +119,18 @@ local function updateSlotItemCount(slot)
     lbl:show()
 end
 
+local actionBarCountsDirty = false
+
 local function refreshAllSlotCounts()
     countRefreshEvent = nil
     if not g_game.isOnline() or not actionBarPanel or actionBarPanel:isDestroyed() then
         return
     end
+    if actionBar and not actionBar:isVisible() then
+        actionBarCountsDirty = true
+        return
+    end
+    actionBarCountsDirty = false
     for _, sl in ipairs(actionBarPanel:getChildren()) do
         updateSlotItemCount(sl)
     end
@@ -136,7 +143,7 @@ local function scheduleItemCountRefresh()
     if countRefreshEvent then
         removeEvent(countRefreshEvent)
     end
-    countRefreshEvent = scheduleEvent(refreshAllSlotCounts, 80)
+    countRefreshEvent = scheduleEvent(refreshAllSlotCounts, 180)
 end
 
 function refreshItemCounts()
@@ -1369,6 +1376,10 @@ function setActionBarVisible(visible)
     if visible then
         actionBar:setHeight(38)
         actionBar:show()
+        if actionBarCountsDirty then
+            actionBarCountsDirty = false
+            scheduleItemCountRefresh()
+        end
     else
         actionBar:setHeight(0)
         actionBar:hide()

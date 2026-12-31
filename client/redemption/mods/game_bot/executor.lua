@@ -203,6 +203,11 @@ function executeBot(config, storage, tabs, msgCallback, saveConfigCallback, relo
   context.HTTP = HTTP
   context.OutputMessage = OutputMessage
   context.modules = modules
+  context.Spells = Spells
+  context.Skill = Skill
+  context.CreatureTypeSummonOwn = CreatureTypeSummonOwn
+  context.CreatureTypeSummonOther = CreatureTypeSummonOther
+  context.G = G
 
   -- log functions
   context.info = function(text) return msgCallback("info", tostring(text)) end

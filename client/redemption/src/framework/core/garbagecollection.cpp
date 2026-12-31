@@ -29,9 +29,15 @@
 #include <framework/graphics/texturemanager.h>
 #include <framework/luaengine/luainterface.h>
 
+#ifdef __EMSCRIPTEN__
+constexpr uint32_t LUA_TIME = 60 * 1000; // 1min for WASM Lua 5.1 heap control
+constexpr uint32_t TEXTURE_TIME = 5 * 60 * 1000; // 5min
+constexpr uint32_t DRAWPOOL_TIME = 5 * 60 * 1000; // 5min
+#else
 constexpr uint32_t LUA_TIME = 15 * 60 * 1000; // 15min
 constexpr uint32_t TEXTURE_TIME = 30 * 60 * 1000; // 30min
 constexpr uint32_t DRAWPOOL_TIME = 30 * 60 * 1000; // 30min
+#endif
 constexpr uint32_t THINGTYPE_TIME = 2 * 1000; // 2seg
 
 Timer lua_timer, texture_timer, drawpool_timer, thingtype_timer;

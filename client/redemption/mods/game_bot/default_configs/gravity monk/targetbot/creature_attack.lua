@@ -98,7 +98,9 @@ TargetBot.Creature.walk = function(creature, config, targets)
     end
   end
 
-  local currentDistance = findPath(pos, cpos, 10, {ignoreCreatures=true, ignoreNonPathable=true, ignoreCost=true})
+  -- PERF_OPT_V1
+  local currentDistance = (TargetBot.getIgnoreCreaturesPath and TargetBot.getIgnoreCreaturesPath(pos, cpos)) or findPath(pos, cpos, 10, {ignoreCreatures=true, ignoreNonPathable=true, ignoreCost=true})
+  if not currentDistance then return end
   if config.chase and (creature:getHealthPercent() < 30 or not config.keepDistance) then
     if #currentDistance > 1 then
       return TargetBot.walkTo(cpos, 10, {ignoreNonPathable=true, precision=1})

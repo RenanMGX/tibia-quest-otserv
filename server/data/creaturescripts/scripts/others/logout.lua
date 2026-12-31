@@ -14,6 +14,10 @@ function onLogout(player)
         TrainingWeapons.onLogout(player)
     end
 
+    if MonkSystem and MonkSystem.onLogout then
+        MonkSystem.onLogout(player)
+    end
+
     player:saveSpecialStorage()
 	
  	local stats = player:inBossFight()

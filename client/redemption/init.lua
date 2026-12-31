@@ -2,8 +2,8 @@
 -- we have to load the first modules form here
 
 APP_NAME = "otserver"
-APP_VERSION = 10419
-APP_VERSION_STR = "1.4.19"
+APP_VERSION = 10423
+APP_VERSION_STR = "1.4.23"
 GAME_VERSION_STR = "15.32"
 
 -- updater

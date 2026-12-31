@@ -109,6 +109,12 @@ function clear()
   if G and G._closedBagsCleanup then
     pcall(G._closedBagsCleanup)
   end
+  if modules and modules.game_bot then
+    modules.game_bot._autoClassPosOverride = nil
+  end
+  if G then
+    G._autoClassPosOverride = nil
+  end
   botExecutor = nil
   removeEvent(checkEvent)
 
@@ -426,8 +432,19 @@ local BUILTIN_ANTI_FAMILIAR_SYNC_FILES = {
   "cavebot/stand_lure.lua",
   "vBot/hold_target.lua",
   "vBot/combo.lua",
+  "auto_combat.lua",
   "tools.lua",
   "hp.lua"
+}
+
+local BUILTIN_PERF_SYNC_FILES = {
+  "targetbot/target.lua",
+  "targetbot/creature_attack.lua",
+  "vBot/AttackBot.lua",
+  "vBot/vlib.lua",
+  "vBot/combo.lua",
+  "vBot/Containers.lua",
+  "tools.lua"
 }
 
 local function syncBuiltinAntiFamiliarScripts(config_name)
@@ -443,10 +460,29 @@ local function syncBuiltinAntiFamiliarScripts(config_name)
         elseif rel == "hp.lua" and existing:find("Gravity Monk - Cura & Potions", 1, true) and not existing:find("GRAVITY_MONK_HP_V2", 1, true) then
           needsSync = true
         end
+      elseif not needsSync and config_name == "Auto_Class" then
+        if rel == "auto_combat.lua" and not existing:find("AUTO_CLASS_ROT_V2", 1, true) then
+          needsSync = true
+        elseif rel == "targetbot/creature_attack.lua" and not existing:find("AUTO_CLASS_TB_V2", 1, true) then
+          needsSync = true
+        end
       end
       if needsSync then
         local updated = g_resources.readFileContents(src) or ""
         if updated:len() > 0 then
+          g_resources.writeFileContents(dst, updated)
+        end
+      end
+    end
+  end
+  for _, rel in ipairs(BUILTIN_PERF_SYNC_FILES) do
+    local src = "default_configs/" .. config_name .. "/" .. rel
+    local dst = "/bot/" .. config_name .. "/" .. rel
+    if g_resources.fileExists(src) and g_resources.fileExists(dst) then
+      local updated = g_resources.readFileContents(src) or ""
+      if updated:find("PERF_OPT_V1", 1, true) then
+        local existing = g_resources.readFileContents(dst) or ""
+        if not existing:find("PERF_OPT_V1", 1, true) then
           g_resources.writeFileContents(dst, updated)
         end
       end
@@ -619,7 +655,7 @@ function check()
     return
   end
 
-  checkEvent = scheduleEvent(check, 10)
+  checkEvent = scheduleEvent(check, 20)
   
   local status, result = pcall(function() 
     return botExecutor.script() 

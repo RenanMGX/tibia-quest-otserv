@@ -84,6 +84,24 @@ function getConfigurations()
     return configs
 end
 
+local function applySkillTupleValue(widget, skillTuple, player)
+    if skillTuple.key == 'experience' then
+        local lvl = player:getLevel()
+        local pct = player:getLevelPercent()
+        widget.level:setText(lvl)
+        widget.bar:setValue(pct, 100)
+        if widget.bar.setTooltip then
+            widget.bar:setTooltip(string.format('%s %d (%d%%)', tr('Level'), lvl, pct))
+        end
+    elseif skillTuple.key == 'magic' then
+        widget.level:setText(player:getMagicLevel())
+        widget.bar:setValue(player:getMagicLevelPercent(), 100)
+    else
+        widget.level:setText(player:getSkillLevel(skillTuple.skill))
+        widget.bar:setValue(player:getSkillLevelPercent(skillTuple.skill), 100)
+    end
+end
+
 local function reloadSkillsTab(skills, parent)
     -- This method might need some refactoring if you want to add side stats bars.
     local player = g_game.getLocalPlayer()
@@ -154,20 +172,14 @@ local function reloadSkillsTab(skills, parent)
             lastPlacement = 'left'
         end
 
-        if skillTuple.key == 'experience' then
-            widget.level:setText(player:getLevel())
-            widget.bar:setValue(player:getLevelPercent(), 100)
-        elseif skillTuple.key == 'magic' then
-            widget.level:setText(player:getMagicLevel())
-            widget.bar:setValue(player:getMagicLevelPercent(), 100)
-        else
-            widget.level:setText(player:getSkillLevel(skillTuple.skill))
-            widget.bar:setValue(player:getSkillLevelPercent(skillTuple.skill), 100)
-        end
-
+        applySkillTupleValue(widget, skillTuple, player)
     end
 
-    skills:setHeight((lines * skillsLineHeight) + 5)
+    if lines > 0 then
+        skills:setHeight((lines * skillsLineHeight) + 5)
+    else
+        skills:setHeight(0)
+    end
     parent:setHeight(40 + skills:getHeight())
     statsBar:setHeight(statsBar:getHeight() + skills:getHeight())
 end
@@ -348,16 +360,7 @@ function StatsBar.reloadCurrentStatsBarDeepInfo()
     for _, skillTuple in ipairs(skillsTuples) do
         local widget = bar:recursiveGetChildById('statsbar_skill_' .. skillTuple.key)
         if widget then
-            if skillTuple.key == 'experience' then
-                widget.level:setText(player:getLevel())
-                widget.bar:setValue(player:getLevelPercent(), 100)
-            elseif skillTuple.key == 'magic' then
-                widget.level:setText(player:getMagicLevel())
-                widget.bar:setValue(player:getMagicLevelPercent(), 100)
-            else
-                widget.level:setText(player:getSkillLevel(skillTuple.skill))
-                widget.bar:setValue(player:getSkillLevelPercent(skillTuple.skill), 100)
-            end
+            applySkillTupleValue(widget, skillTuple, player)
         end
     end
 end
@@ -381,7 +384,7 @@ function constructStatsBar(dimension, placement)
     reloadSkillsTab(statsBar[dimensionOnPlacement].skills, statsBar[dimensionOnPlacement])
     StatsBar.reloadCurrentStatsBarQuickInfo()
 
-    modules.game_healthcircle.setStatsBarOption()
+    modules.game_healthcircle.setStatsBarOption(currentStats.dimension, currentStats.placement)
     else 
         print("No stats bar found for:", dimensionOnPlacement .. " on constructStatsBar()")
     end
@@ -432,7 +435,9 @@ local function openDropMenu(mousePos)
     menu:addSeparator()
     menu:addOption(tr('Hide Customisable Status Bars'), function()
         StatsBar.hideAll()
-        modules.game_healthcircle.setStatsBarOption("hide")
+        StatsBar.updateCurrentStats("hide", currentStats.placement)
+        StatsBar.saveSettings()
+        modules.game_healthcircle.setStatsBarOption("hide", currentStats.placement)
     end)
 
     menu:display(mousePos)
@@ -518,11 +523,27 @@ local function setSetting(setting, value)
   g_settings.set(setting, value)
 end
 
+local function ensureDefaultSettings()
+    g_settings.setDefault('statsbar_dimension', 'large')
+    g_settings.setDefault('statsbar_placement', 'top')
+    g_settings.setDefault('top_statsbar_experience', true)
+
+    if not g_settings.getBoolean('statsbarDefaultLargeV1', false) then
+        setSetting('statsbar_dimension', 'large')
+        setSetting('statsbar_placement', 'top')
+        g_settings.set('top_statsbar_experience', true)
+        g_settings.set('statsbarDefaultLargeV1', true)
+        g_settings.save()
+    end
+end
+
 function StatsBar.loadSettings()
+    ensureDefaultSettings()
     currentStats = {
-        dimension = getSettingOrDefault('statsbar_dimension', "compact"),
+        dimension = getSettingOrDefault('statsbar_dimension', "large"),
         placement = getSettingOrDefault('statsbar_placement', "top")
     }
+    firstCall = false
 end
 
 function StatsBar.saveSettings()
@@ -531,8 +552,9 @@ function StatsBar.saveSettings()
 end
 
 function StatsBar.firstLoadSettings()
+    ensureDefaultSettings()
     if firstCall then
-        currentStats.dimension = getSettingOrDefault("statsbar_dimension", "compact")
+        currentStats.dimension = getSettingOrDefault("statsbar_dimension", "large")
         currentStats.placement = getSettingOrDefault("statsbar_placement", "top")
 
         firstCall = false
@@ -557,7 +579,7 @@ function StatsBar.OnGameStart()
 
     createBlankIcon()
     StatsBar.reloadCurrentTab()
-    modules.game_healthcircle.setStatsBarOption()
+    modules.game_healthcircle.setStatsBarOption(currentStats.dimension, currentStats.placement)
 end
 
 function createStatsBarWidgets(statsBar)
@@ -574,6 +596,7 @@ function createStatsBarWidgets(statsBar)
 end
 
 function StatsBar.init()
+    ensureDefaultSettings()
     statsBarTop = modules.game_interface.getGameTopStatsBar()
     statsBarBottom = modules.game_interface.getGameBottomStatsBar()
 

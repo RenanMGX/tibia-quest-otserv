@@ -1,0 +1,78 @@
+{
+  "foodItems": [
+    {
+      "id": 3582,
+      "count": 1
+    },
+    {
+      "id": 3577,
+      "count": 1
+    }
+  ],
+  "autoEquip": [
+    {
+      "item1": 3052,
+      "title": "Auto Equip",
+      "item2": 3089,
+      "on": false,
+      "slot": 9
+    },
+    {
+      "item1": 0,
+      "title": "Auto Equip",
+      "item2": 0,
+      "on": false,
+      "slot": 0
+    },
+    {
+      "item1": 0,
+      "title": "Auto Equip",
+      "item2": 0,
+      "on": false,
+      "slot": 0
+    },
+    {
+      "item1": 0,
+      "title": "Auto Equip",
+      "item2": 0,
+      "on": false,
+      "slot": 0
+    }
+  ],
+  "ingame_hotkeys": "",
+  "ingame_macros": "",
+  "_configs": {
+    "cavebot_configs": {
+      "selected": "config_name",
+      "enabled": false
+    },
+    "targetbot_configs": {
+      "enabled": false,
+      "selected": "config_name"
+    }
+  },
+  "dropItems": [
+    {
+      "id": 283,
+      "count": 1
+    },
+    {
+      "id": 284,
+      "count": 1
+    },
+    {
+      "id": 285,
+      "count": 1
+    }
+  ],
+  "_macros": {
+    "": false,
+    "Auto: Classe & Rotacao": true
+  },
+  "acAutoPos": true,
+  "acUseUE": true,
+  "acAutoBuffs": true,
+  "acAutoAvatar": true,
+  "_autoClassInitV1": true,
+  "autoTradeMessage": "I'm using OTClient Redemption!"
+}
