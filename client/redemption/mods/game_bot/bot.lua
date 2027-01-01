@@ -442,6 +442,7 @@ local BUILTIN_PERF_SYNC_FILES = {
   "targetbot/creature_attack.lua",
   "vBot/AttackBot.lua",
   "vBot/vlib.lua",
+  "vBot/analyzer.lua",
   "vBot/combo.lua",
   "vBot/Containers.lua",
   "tools.lua"
@@ -480,7 +481,12 @@ local function syncBuiltinAntiFamiliarScripts(config_name)
     local dst = "/bot/" .. config_name .. "/" .. rel
     if g_resources.fileExists(src) and g_resources.fileExists(dst) then
       local updated = g_resources.readFileContents(src) or ""
-      if updated:find("PERF_OPT_V1", 1, true) then
+      if updated:find("PERF_OPT_V2", 1, true) then
+        local existing = g_resources.readFileContents(dst) or ""
+        if not existing:find("PERF_OPT_V2", 1, true) then
+          g_resources.writeFileContents(dst, updated)
+        end
+      elseif updated:find("PERF_OPT_V1", 1, true) then
         local existing = g_resources.readFileContents(dst) or ""
         if not existing:find("PERF_OPT_V1", 1, true) then
           g_resources.writeFileContents(dst, updated)

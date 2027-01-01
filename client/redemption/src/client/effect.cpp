@@ -40,11 +40,10 @@ void Effect::draw(const Point& dest, const bool drawThings, const LightViewPtr& 
     if (canAnimate()) {
         if (g_game.getFeature(Otc::GameEnhancedAnimations)) {
             const auto* animator = getThingType()->getIdleAnimator();
-            if (!animator)
-                return;
-
-            // This requires a separate getPhaseAt method as using getPhase would make all magic effects use the same phase regardless of their appearance time
-            animationPhase = animator->getPhaseAt(m_animationTimer);
+            if (animator) {
+                // This requires a separate getPhaseAt method as using getPhase would make all magic effects use the same phase regardless of their appearance time
+                animationPhase = animator->getPhaseAt(m_animationTimer);
+            }
         } else {
             // hack to fix some animation phases duration, currently there is no better solution
             int ticks = g_gameConfig.getEffectTicksPerFrame();
@@ -90,11 +89,8 @@ void Effect::draw(const Point& dest, const bool drawThings, const LightViewPtr& 
 
 void Effect::onAppear()
 {
-    if (g_game.getFeature(Otc::GameEnhancedAnimations)) {
-        const auto* animator = getThingType()->getIdleAnimator();
-        if (!animator)
-            return;
-
+    const auto* animator = g_game.getFeature(Otc::GameEnhancedAnimations) ? getThingType()->getIdleAnimator() : nullptr;
+    if (animator) {
         m_duration = animator->getTotalDuration();
     } else {
         m_duration = g_gameConfig.getEffectTicksPerFrame();
@@ -104,7 +100,8 @@ void Effect::onAppear()
             m_duration <<= 2;
         }
 
-        m_duration *= getAnimationPhases();
+        const auto phases = getAnimationPhases();
+        m_duration *= (phases > 1 ? phases : 1);
     }
 
     m_animationTimer.restart();

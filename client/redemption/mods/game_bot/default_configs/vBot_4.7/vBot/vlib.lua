@@ -52,11 +52,11 @@ onTextMessage(function(mode, text)
     end
     local dmg = string.match(text, "%d+")
     if #dmgTable > 0 then
-        for k, v in ipairs(dmgTable) do
-            if now - v.t > 3000 then table.remove(dmgTable, k) end
+        for k = #dmgTable, 1, -1 do
+            if now - dmgTable[k].t > 3000 then table.remove(dmgTable, k) end
         end
     end
-    -- PERF_OPT_V1
+    -- PERF_OPT_V2
     lastDmgMessage = now
     table.insert(dmgTable, {d = dmg, t = now})
 end)
