@@ -2020,8 +2020,11 @@ void UIWidget::setShader(const std::string_view name) {
         return;
     }
 
-    g_dispatcher.addEvent([this, shader = std::string(name.data())] {
-        m_shader = g_shaders.getShader(shader);
+    g_dispatcher.addEvent([self = static_self_cast<UIWidget>(), shader = std::string(name)] {
+        if (!self || self->isDestroyed())
+            return;
+
+        self->m_shader = g_shaders.getShader(shader);
     });
 }
 

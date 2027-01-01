@@ -13979,6 +13979,7 @@ local function getCombatState(pid)
 	if not st then
 		st = {
 			cds = {},
+			reflectCds = {},
 			stacks = {},
 			classRes = {},
 			totemExpiresMs = 0,
@@ -14007,6 +14008,9 @@ local function getCombatState(pid)
 	end
 	if not st.classRes then
 		st.classRes = {}
+	end
+	if not st.reflectCds then
+		st.reflectCds = {}
 	end
 	if not st.wearSnapshots then
 		st.wearSnapshots = {}
@@ -15484,6 +15488,7 @@ end
 
 function SuperPromotions.onAffinityTick()
 	local now = os.time()
+	local nowMs = (os.mtime and os.mtime()) or (now * 1000)
 	for tid, mark in pairs(SuperPromotions.activeMarks) do
 		if not mark or mark.untilTs < now then
 			SuperPromotions.activeMarks[tid] = nil
@@ -15495,6 +15500,20 @@ function SuperPromotions.onAffinityTick()
 			local pid = p:getId()
 			local stats = SuperPromotions.playerStats[pid]
 			local st = getCombatState(pid)
+			if st.reflectCds and next(st.reflectCds) ~= nil then
+				for aid, untilMs in pairs(st.reflectCds) do
+					if untilMs <= nowMs then
+						st.reflectCds[aid] = nil
+					end
+				end
+			end
+			if st.cds and next(st.cds) ~= nil then
+				for cdKey, untilMs in pairs(st.cds) do
+					if untilMs <= nowMs then
+						st.cds[cdKey] = nil
+					end
+				end
+			end
 			preserveAwakenedItemWear(p, st, "tick")
 			if stats then
 				if stats.capSpeedThreshold > 0 then
@@ -15534,6 +15553,8 @@ function SuperPromotions.onDeath(player)
 	if cState then
 		cState.barrier.amount = 0
 		cState.barrier.untilMs = 0
+		cState.cds = {}
+		cState.reflectCds = {}
 		cState.stacks = {}
 		cState.classRes = {}
 		cState.totemExpiresMs = 0
@@ -16964,8 +16985,12 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 
 					if totalReflect > 0 and (damagePrimary + damageSecondary) > 0 then
 						local aidKey = attacker:getId()
-						local refCdKey = "reflect:" .. aidKey
-						if (defState.cds[refCdKey] or 0) <= nowMs then
+						local refCds = defState.reflectCds
+						if not refCds then
+							refCds = {}
+							defState.reflectCds = refCds
+						end
+						if (refCds[aidKey] or 0) <= nowMs then
 							local tPos = target:getPosition()
 							local aPos = attacker:getPosition()
 							if tPos.z == aPos.z then
@@ -16983,7 +17008,7 @@ function SuperPromotions.onDrainHealth(target, attacker, typePrimary, damagePrim
 										reflectDmg = math.min(480, math.max(1, math.floor(reflectDmg * 0.5)))
 									end
 									if reflectDmg > 0 then
-										defState.cds[refCdKey] = nowMs + 450
+										refCds[aidKey] = nowMs + 450
 										local fx = isClosePhys and CONST_ME_HOLYDAMAGE or (CONST_ME_AEGIS_RETRIBUTION or CONST_ME_HOLYAREA)
 										local dFx = (not isClosePhys and dist > 1) and CONST_ANI_SMALLHOLY or nil
 										safeReflectCombat(tid, attacker, COMBAT_HOLYDAMAGE, reflectDmg, fx, dFx)

@@ -1286,6 +1286,8 @@ end
 
 local containerRefreshEvent = nil
 local containerDelayedSweepEvent = nil
+local pendingDirtyContainers = {}
+local pendingFullFrameRefresh = false
 
 local function stopContainerRefreshEvents()
   if containerRefreshEvent then
@@ -1296,6 +1298,8 @@ local function stopContainerRefreshEvents()
     removeEvent(containerDelayedSweepEvent)
     containerDelayedSweepEvent = nil
   end
+  pendingDirtyContainers = {}
+  pendingFullFrameRefresh = false
 end
 
 local function refreshContainerWidgetFrames(cont)
@@ -1319,12 +1323,29 @@ local function scheduleContainerRefresh(container)
     return
   end
   if container then
-    refreshContainerWidgetFrames(container)
+    pendingDirtyContainers[container] = true
+  else
+    pendingFullFrameRefresh = true
   end
   if not containerRefreshEvent then
     containerRefreshEvent = scheduleEvent(function()
       containerRefreshEvent = nil
-      refreshAllItemFrames()
+      if not isSuperPromoted then
+        pendingDirtyContainers = {}
+        pendingFullFrameRefresh = false
+        return
+      end
+      if pendingFullFrameRefresh then
+        pendingDirtyContainers = {}
+        pendingFullFrameRefresh = false
+        refreshAllItemFrames()
+      else
+        local dirty = pendingDirtyContainers
+        pendingDirtyContainers = {}
+        for cont in pairs(dirty) do
+          refreshContainerWidgetFrames(cont)
+        end
+      end
     end, 90)
   end
 end
@@ -1338,6 +1359,9 @@ local function onAnyContainerChanged(container)
 end
 
 local function onAnyContainerClosed(container)
+  if container then
+    pendingDirtyContainers[container] = nil
+  end
   if container and container.itemsPanel and not container.itemsPanel:isDestroyed() and container.itemsPanel.getChildren then
     for _, child in ipairs(container.itemsPanel:getChildren() or {}) do
       framedWidgets[child] = nil

@@ -1,4 +1,6 @@
 __picif = {}
+local __picifCount = 0
+local __picifPruneAt = 256
 function Creature:onChangeOutfit(outfit)
 	if Battlefield then
 		local battlefieldInfo = Battlefield:findPlayer(self)
@@ -80,6 +82,19 @@ function Creature:onTargetCombat(target)
 		if target:isMonster() then
 			target:registerEvent("RewardSystemSlogan")
 			__picif[target.uid] = {}
+			__picifCount = __picifCount + 1
+			if __picifCount >= __picifPruneAt then
+				local alive = 0
+				for uid in pairs(__picif) do
+					if not Creature(uid) then
+						__picif[uid] = nil
+					else
+						alive = alive + 1
+					end
+				end
+				__picifCount = alive
+				__picifPruneAt = math.max(256, alive * 2)
+			end
 		end
 	end
 

@@ -10,6 +10,7 @@
   
   br, Vithrax
 ]]
+-- PERF_OPT_V2
 
 vBot.CaveBotData = vBot.CaveBotData or {
   refills = 0,
@@ -1115,18 +1116,26 @@ local valueInSeconds = function(t)
     local d = 0
     local time = 0
     if #t > 0 then
-        for i, v in ipairs(t) do
+        for i = #t, 1, -1 do
+            local v = t[i]
             if now - v.t <= 3000 then
-                if time == 0 then
+                if time == 0 or v.t < time then
                     time = v.t
                 end
                 d = d + v.d
             else
-              table.remove(t, 1)
+                table.remove(t, i)
             end
         end
     end
-    return math.ceil(d/((now-time)/1000))
+    if d == 0 or time == 0 then
+        return 0
+    end
+    local dt = now - time
+    if dt <= 0 then
+        return math.ceil(d)
+    end
+    return math.ceil(d / (dt / 1000))
 end
 
 local regex = "You lose ([0-9]*) hitpoints due to an attack by ([a-z]*) ([a-z A-z-]*)" 
@@ -1168,15 +1177,12 @@ macro(500, function()
   local labelTable = {}
   local dmgSum = 0
     table.insert(expTable, exp())
-    if #expTable > 15*60 then
-        for i,v in pairs(expTable) do
-            if i == 1 then
-              table.remove(expTable, i)
-            end
-        end
+    while #expTable > 15*60 do
+        table.remove(expTable, 1)
     end
 
-    for i,v in pairs(dmgDistribution) do
+    for i = #dmgDistribution, 1, -1 do
+      local v = dmgDistribution[i]
       if now - v.t > 60*1000*10 then
         table.remove(dmgDistribution, i)
       else

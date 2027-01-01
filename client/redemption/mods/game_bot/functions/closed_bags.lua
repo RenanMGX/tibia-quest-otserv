@@ -1740,13 +1740,22 @@ end
 
 local hooksInstalled = false
 
-local function scheduleStackLoop()
+local stackLoopStarted = false
+local function runStackLoopTick()
   safeSchedule(STACK_COOLDOWN_MS, function()
     if isOnline() and isEnabled() then
       pcall(context.autoStackClosedBags)
     end
-    scheduleStackLoop()
+    runStackLoopTick()
   end)
+end
+
+local function scheduleStackLoop()
+  if stackLoopStarted then
+    return
+  end
+  stackLoopStarted = true
+  runStackLoopTick()
 end
 
 local function installEventHooks()
@@ -1813,15 +1822,43 @@ local function installEventHooks()
     end)
   end
 
+  local dirtyOpenContainerIds = {}
+  local openMutateFlushScheduled = false
+
+  local function flushOpenContainerMutations()
+    openMutateFlushScheduled = false
+    if not isOnline() then
+      dirtyOpenContainerIds = {}
+      return
+    end
+    local live = g_game and g_game.getContainers and g_game.getContainers() or {}
+    local hadDirty = false
+    for cid in pairs(dirtyOpenContainerIds) do
+      dirtyOpenContainerIds[cid] = nil
+      local container = live[cid]
+      if container and not isExcludedContainer(container) and not G._closedBagsTempIds[cid] then
+        snapshotContainer(container)
+        hadDirty = true
+      end
+    end
+    if hadDirty then
+      refreshActionBarCounts()
+    end
+  end
+
   local function onOpenContainerMutated(container)
     if not container or isExcludedContainer(container) then
       return
     end
-    if G._closedBagsTempIds[container:getId()] then
+    local cid = container:getId()
+    if G._closedBagsTempIds[cid] then
       return
     end
-    snapshotContainer(container)
-    refreshActionBarCounts()
+    dirtyOpenContainerIds[cid] = true
+    if not openMutateFlushScheduled then
+      openMutateFlushScheduled = true
+      safeSchedule(80, flushOpenContainerMutations)
+    end
   end
 
   if type(context.onAddItem) == "function" then

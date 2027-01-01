@@ -36,6 +36,21 @@ extern Events* g_events;
 
 static constexpr int32_t MINSPAWN_INTERVAL = 1000;
 
+namespace {
+
+uint32_t getConfiguredSpawnRate()
+{
+	const int32_t rate = g_config.getNumber(ConfigManager::RATE_SPAWN);
+	return rate > 0 ? static_cast<uint32_t>(rate) : 1;
+}
+
+uint32_t scaleSpawnInterval(uint32_t baseInterval, uint32_t rateSpawn)
+{
+	return std::max<uint32_t>(static_cast<uint32_t>(MINSPAWN_INTERVAL), baseInterval / rateSpawn);
+}
+
+}
+
 bool Spawns::loadFromXml(const std::string& filename)
 {
 	if (loaded) {
@@ -168,7 +183,7 @@ bool Spawns::isInZone(const Position& centerPos, int32_t radius, const Position&
 void Spawn::startSpawnCheck()
 {
 	if (checkSpawnEvent == 0) {
-		checkSpawnEvent = g_scheduler.addEvent(createSchedulerTask(getInterval(), std::bind(&Spawn::checkSpawn, this)));
+		checkSpawnEvent = g_scheduler.addEvent(createSchedulerTask(MINSPAWN_INTERVAL, std::bind(&Spawn::checkSpawn, this)));
 	}
 }
 
@@ -239,6 +254,9 @@ void Spawn::checkSpawn()
 
 	cleanup();
 
+	const uint32_t rateSpawn = getConfiguredSpawnRate();
+	const int64_t now = OTSYS_TIME();
+	uint32_t nextCheck = scaleSpawnInterval(interval, rateSpawn);
 	uint32_t spawnCount = 0;
 
 	for (auto& it : spawnMap) {
@@ -248,26 +266,37 @@ void Spawn::checkSpawn()
 		}
 
 		spawnBlock_t& sb = it.second;
-		if (OTSYS_TIME() >= sb.lastSpawn + sb.interval) {
+		const uint32_t effectiveInterval = scaleSpawnInterval(sb.interval, rateSpawn);
+		const int64_t nextSpawnAt = sb.lastSpawn + static_cast<int64_t>(effectiveInterval);
+		if (now >= nextSpawnAt) {
 			if (sb.mType->info.isBlockable && findPlayer(sb.pos)) {
-				sb.lastSpawn = OTSYS_TIME();
+				sb.lastSpawn = now;
+				nextCheck = std::min<uint32_t>(nextCheck, effectiveInterval);
 				continue;
 			}
 
 			if (sb.mType->info.isBlockable) {
 				spawnMonster(spawnId, sb.mType, sb.pos, sb.direction);
 			} else {
+				// Prevent duplicate scheduleSpawn calls during the 3-step teleport animation when effectiveInterval < 4.2s
+				sb.lastSpawn = now + 3 * NONBLOCKABLE_SPAWN_INTERVAL;
 				scheduleSpawn(spawnId, sb, 3 * NONBLOCKABLE_SPAWN_INTERVAL);
 			}
 
-			if (++spawnCount >= static_cast<uint32_t>(g_config.getNumber(ConfigManager::RATE_SPAWN))) {
+			if (++spawnCount >= rateSpawn) {
 				break;
 			}
+		} else {
+			const uint32_t remaining = static_cast<uint32_t>(std::min<int64_t>(
+				static_cast<int64_t>(nextCheck),
+				nextSpawnAt - now
+			));
+			nextCheck = std::max<uint32_t>(static_cast<uint32_t>(MINSPAWN_INTERVAL), remaining);
 		}
 	}
 
 	if (spawnedMap.size() < spawnMap.size()) {
-		checkSpawnEvent = g_scheduler.addEvent(createSchedulerTask(getInterval(), std::bind(&Spawn::checkSpawn, this)));
+		checkSpawnEvent = g_scheduler.addEvent(createSchedulerTask(nextCheck, std::bind(&Spawn::checkSpawn, this)));
 	}
 }
 
