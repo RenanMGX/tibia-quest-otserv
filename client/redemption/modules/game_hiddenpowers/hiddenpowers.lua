@@ -1169,7 +1169,9 @@ local function updateItemWidgetFrame(widget)
   local tier = getActiveTierForClientId(cid)
 
   if not tier then
-    destroyHiddenPowerFrames(widget)
+    if framedWidgets[widget] or (widget.getChildById and widget:getChildById('hiddenPowerFrame')) then
+      destroyHiddenPowerFrames(widget)
+    end
     framedWidgets[widget] = nil
     if next(framedWidgets) == nil then
       stopPulseTick()
@@ -1178,6 +1180,11 @@ local function updateItemWidgetFrame(widget)
   end
 
   local frame = widget.getChildById and widget:getChildById('hiddenPowerFrame') or nil
+  local existing = framedWidgets[widget]
+  if existing and existing.tier == tier and frame and not frame:isDestroyed() and existing.frame == frame then
+    ensurePulseTickRunning()
+    return
+  end
   if not frame or frame:isDestroyed() then
     destroyHiddenPowerFrames(widget)
     frame = g_ui.createWidget('HiddenPowerItemFrame', widget)
@@ -1358,6 +1365,13 @@ local function onAnyContainerChanged(container)
   scheduleContainerRefresh(container)
 end
 
+local function onAnyContainerUpdated(container, slot, item, oldItem)
+  if item and oldItem and item.getId and oldItem.getId and item:getId() == oldItem:getId() then
+    return
+  end
+  scheduleContainerRefresh(container)
+end
+
 local function onAnyContainerClosed(container)
   if container then
     pendingDirtyContainers[container] = nil
@@ -1373,7 +1387,10 @@ local function onAnyContainerClosed(container)
   end
 end
 
-local function onLocalInventoryChange()
+local function onLocalInventoryChange(player, slot, item, oldItem)
+  if item and oldItem and item.getId and oldItem.getId and item:getId() == oldItem:getId() then
+    return
+  end
   scheduleContainerRefresh(nil)
 end
 
@@ -1801,7 +1818,7 @@ function init()
   if UIItem then
     origUIItemOnItemChange = UIItem.onItemChange
     UIItem.onItemChange = function(self, ...)
-      local invTrace = isInvSlotWidget(self) and dragTraceLog
+      local invTrace = g_dragTraceEnabled and isInvSlotWidget(self) and dragTraceLog
       if invTrace then dragTraceLog('hiddenpowers.onItemChange:start', dragTraceFormatWidget(self)) end
       if origUIItemOnItemChange then
         local ok, err = pcall(origUIItemOnItemChange, self, ...)
@@ -1813,7 +1830,7 @@ function init()
     end
     origUIItemOnDestroy = UIItem.onDestroy
     UIItem.onDestroy = function(self, ...)
-      local invTrace = (self and (self._isInventoryDrag or isInvSlotWidget(self))) and dragTraceLog
+      local invTrace = g_dragTraceEnabled and (self and (self._isInventoryDrag or isInvSlotWidget(self))) and dragTraceLog
       if invTrace then dragTraceLog('hiddenpowers.onDestroy:start', dragTraceFormatWidget(self)) end
       framedWidgets[self] = nil
       if next(framedWidgets) == nil then
@@ -1831,7 +1848,7 @@ function init()
       onOpen = onAnyContainerOpen,
       onClose = onAnyContainerClosed,
       onSizeChange = onAnyContainerChanged,
-      onUpdateItem = onAnyContainerChanged,
+      onUpdateItem = onAnyContainerUpdated,
       onAddItem = onAnyContainerChanged,
       onRemoveItem = onAnyContainerChanged
     })
@@ -1912,7 +1929,7 @@ function terminate()
       onOpen = onAnyContainerOpen,
       onClose = onAnyContainerClosed,
       onSizeChange = onAnyContainerChanged,
-      onUpdateItem = onAnyContainerChanged,
+      onUpdateItem = onAnyContainerUpdated,
       onAddItem = onAnyContainerChanged,
       onRemoveItem = onAnyContainerChanged
     })

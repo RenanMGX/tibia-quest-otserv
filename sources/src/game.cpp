@@ -1693,8 +1693,11 @@ Item* Game::transformItem(Item* item, uint16_t newId, int32_t newCount /*= -1*/)
 			}
 		} else {
 			uint32_t currentDuration = item->getDuration();
+			const bool sameNonStackable = (curType.id == newType.id && !curType.stackable);
 
-			cylinder->postRemoveNotification(item, cylinder, itemIndex);
+			if (!sameNonStackable) {
+				cylinder->postRemoveNotification(item, cylinder, itemIndex);
+			}
 			uint16_t itemId = item->getID();
 			int32_t count = item->getSubType();
 
@@ -1714,7 +1717,9 @@ Item* Game::transformItem(Item* item, uint16_t newId, int32_t newCount /*= -1*/)
 			if(currentDuration) {
 				item->setDuration(currentDuration);
 			}
-			cylinder->postAddNotification(item, cylinder, itemIndex);
+			if (!sameNonStackable) {
+				cylinder->postAddNotification(item, cylinder, itemIndex);
+			}
 			return item;
 		}
 	}

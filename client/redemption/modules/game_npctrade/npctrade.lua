@@ -471,7 +471,9 @@ function onFreeCapacityChange(localPlayer, freeCapacity, oldFreeCapacity)
 end
 
 function onInventoryChange(inventory, item, oldItem)
-    refreshPlayerGoods()
+    if npcWindow and npcWindow:isVisible() then
+        refreshPlayerGoods()
+    end
 end
 
 function getTradeItemData(id, type)

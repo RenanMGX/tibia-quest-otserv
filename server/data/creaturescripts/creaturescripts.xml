@@ -237,6 +237,9 @@
 	<event type="logout" name="LeverConfirmLogout" script="others/lever_confirm.lua" />
 	<event type="extendedopcode" name="CliportOpcode" script="others/cliport_opcode.lua" />
 	<event type="logout" name="ServerModalsLogout" script="others/server_modals.lua" />
+	<event type="login" name="PerfDiagLogin" script="others/perf_diag_opcode.lua" />
+	<event type="logout" name="PerfDiagLogout" script="others/perf_diag_opcode.lua" />
+	<event type="extendedopcode" name="PerfDiagOpcode" script="others/perf_diag_opcode.lua" />
 
 	<!-- Gray Island Bosses -->
 	<event type="kill" name="GrayIslandBosses" script="bosses/gray_island_bosses.lua" />

@@ -238,4 +238,6 @@
 	<talkaction words="!changesex" level="player" script="tfs_player_commands.lua" description="Atalho para trocar o sexo do personagem (!sex)." />
 	<talkaction words="!dismiss" separator=" " level="player" script="dismiss_familiar.lua" description="Dispensa imediatamente o seu familiar ativo (!dismiss ou !dismiss all para todos os summons)." />
 	<talkaction words="!familiar" separator=" " level="player" script="dismiss_familiar.lua" description="Dispensa o seu familiar ativo com segurança (!familiar)." />
+	<talkaction words="!perflog" separator=" " level="player" script="perf_diag.lua" description="Grava snapshot completo de diagnóstico (cliente e servidor) em server/data/logs/perf_diag.log." />
+	<talkaction words="!perf" separator=" " level="player" script="perf_diag.lua" description="Atalho para gravar snapshot de diagnóstico (!perflog)." />
 </talkactions>

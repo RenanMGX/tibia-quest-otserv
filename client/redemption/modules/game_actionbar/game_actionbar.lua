@@ -146,6 +146,26 @@ local function scheduleItemCountRefresh()
     countRefreshEvent = scheduleEvent(refreshAllSlotCounts, 180)
 end
 
+local function isSameNonStackableItem(item, oldItem)
+    return item and oldItem and item.getId and oldItem.getId
+        and item:getId() == oldItem:getId()
+        and item.isStackable and not item:isStackable()
+end
+
+local function onInventoryChangeCountRefresh(player, slot, item, oldItem)
+    if isSameNonStackableItem(item, oldItem) then
+        return
+    end
+    scheduleItemCountRefresh()
+end
+
+local function onContainerUpdateCountRefresh(container, slot, item, oldItem)
+    if isSameNonStackableItem(item, oldItem) then
+        return
+    end
+    scheduleItemCountRefresh()
+end
+
 function refreshItemCounts()
     scheduleItemCountRefresh()
 end
@@ -177,14 +197,14 @@ function init()
         onSpellCooldown = onSpellCooldown
     })
     connect(LocalPlayer, {
-        onInventoryChange = scheduleItemCountRefresh,
+        onInventoryChange = onInventoryChangeCountRefresh,
         onVocationChange = _otOnVocationChange,
         onLevelChange = _otOnLevelChange
     })
     connect(Container, {
         onOpen = scheduleItemCountRefresh,
         onClose = scheduleItemCountRefresh,
-        onUpdateItem = scheduleItemCountRefresh
+        onUpdateItem = onContainerUpdateCountRefresh
     })
 
 end
@@ -204,14 +224,14 @@ function terminate()
         onSpellCooldown = onSpellCooldown
     })
     disconnect(LocalPlayer, {
-        onInventoryChange = scheduleItemCountRefresh,
+        onInventoryChange = onInventoryChangeCountRefresh,
         onVocationChange = _otOnVocationChange,
         onLevelChange = _otOnLevelChange
     })
     disconnect(Container, {
         onOpen = scheduleItemCountRefresh,
         onClose = scheduleItemCountRefresh,
-        onUpdateItem = scheduleItemCountRefresh
+        onUpdateItem = onContainerUpdateCountRefresh
     })
     if spellAssignWindow then
         closeSpellAssignWindow()

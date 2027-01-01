@@ -34,6 +34,7 @@
 #include "bed.h"
 #include "monster.h"
 #include "scheduler.h"
+#include "tasks.h"
 #include "databasetasks.h"
 
 extern Chat* g_chat;
@@ -2030,6 +2031,7 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("Game", "getMonsterCount", LuaScriptInterface::luaGameGetMonsterCount);
 	registerMethod("Game", "getPlayerCount", LuaScriptInterface::luaGameGetPlayerCount);
 	registerMethod("Game", "getNpcCount", LuaScriptInterface::luaGameGetNpcCount);
+	registerMethod("Game", "getPerfStats", LuaScriptInterface::luaGameGetPerfStats);
 
 	registerMethod("Game", "getTowns", LuaScriptInterface::luaGameGetTowns);
 	registerMethod("Game", "getHouses", LuaScriptInterface::luaGameGetHouses);
@@ -4268,6 +4270,22 @@ int LuaScriptInterface::luaGameGetNpcCount(lua_State* L)
 {
 	// Game.getNpcCount()
 	lua_pushnumber(L, g_game.getNpcsOnline());
+	return 1;
+}
+
+int LuaScriptInterface::luaGameGetPerfStats(lua_State* L)
+{
+	// Game.getPerfStats([reset = true])
+	bool reset = getBoolean(L, 1, true);
+	DispatcherPerfStats stats = g_dispatcher.consumePerfStats(reset);
+	lua_createtable(L, 0, 7);
+	setField(L, "tasks", static_cast<lua_Number>(stats.tasks));
+	setField(L, "expired", static_cast<lua_Number>(stats.expired));
+	setField(L, "totalMs", static_cast<lua_Number>(stats.totalUs) / 1000.0);
+	setField(L, "maxTaskMs", static_cast<lua_Number>(stats.maxUs) / 1000.0);
+	setField(L, "queueMax", static_cast<lua_Number>(stats.maxQueue));
+	setField(L, "queueCur", static_cast<lua_Number>(stats.curQueue));
+	setField(L, "cycle", static_cast<lua_Number>(stats.cycle));
 	return 1;
 }
 

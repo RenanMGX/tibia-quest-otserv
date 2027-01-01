@@ -1,0 +1,8 @@
+Module
+  name: game_perfdiag
+  description: Telemetry and performance diagnostics for combat ping/FPS troubleshooting
+  author: OTServer
+  sandboxed: true
+  scripts: [ perfdiag ]
+  @onLoad: init()
+  @onUnload: terminate()

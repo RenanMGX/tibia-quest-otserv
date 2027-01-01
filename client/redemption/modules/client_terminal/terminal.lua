@@ -316,7 +316,7 @@ function flushLines()
     local fulltext = terminalSelectText:getText()
 
     local start = #cachedLines + 1 - MaxLogLines
-    if start < 0 then
+    if start < 1 then
         start = 1
     end
 
@@ -360,7 +360,11 @@ function addLine(text, color)
         color = color
     })
 
-    if terminalWindow:isVisible() and not flushEvent then
+    if not terminalWindow or terminalWindow:isDestroyed() or not terminalWindow:isVisible() then
+        while #cachedLines > MaxLogLines do
+            table.remove(cachedLines, 1)
+        end
+    elseif not flushEvent then
         flushEvent = scheduleEvent(flushLines, 10)
     end
 end
@@ -436,4 +440,11 @@ function clear()
     terminalSelectText:setText('')
     cachedLines = {}
     allLines = {}
+end
+
+function getPerfStats()
+    return {
+        cached = #cachedLines,
+        shown = #allLines
+    }
 end

@@ -20,6 +20,8 @@
 #ifndef FS_TASKS_H_A66AC384766041E59DCA059DAB6E1976
 #define FS_TASKS_H_A66AC384766041E59DCA059DAB6E1976
 
+#include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include "thread_holder_base.h"
 #include "enums.h"
@@ -62,6 +64,16 @@ class Task
 Task* createTask(std::function<void (void)> f);
 Task* createTask(uint32_t expiration, std::function<void (void)> f);
 
+struct DispatcherPerfStats {
+	uint64_t tasks = 0;
+	uint64_t expired = 0;
+	uint64_t totalUs = 0;
+	uint64_t maxUs = 0;
+	size_t maxQueue = 0;
+	size_t curQueue = 0;
+	uint64_t cycle = 0;
+};
+
 class Dispatcher : public ThreadHolder<Dispatcher> {
 	public:
 		void addTask(Task* task, bool push_front = false);
@@ -70,6 +82,26 @@ class Dispatcher : public ThreadHolder<Dispatcher> {
 
 		uint64_t getDispatcherCycle() const {
 			return dispatcherCycle;
+		}
+
+		DispatcherPerfStats consumePerfStats(bool reset = true) {
+			DispatcherPerfStats stats;
+			if (reset) {
+				stats.tasks = perfTasks.exchange(0, std::memory_order_relaxed);
+				stats.expired = perfExpired.exchange(0, std::memory_order_relaxed);
+				stats.totalUs = perfTotalUs.exchange(0, std::memory_order_relaxed);
+				stats.maxUs = perfMaxUs.exchange(0, std::memory_order_relaxed);
+				stats.maxQueue = perfMaxQueue.exchange(0, std::memory_order_relaxed);
+			} else {
+				stats.tasks = perfTasks.load(std::memory_order_relaxed);
+				stats.expired = perfExpired.load(std::memory_order_relaxed);
+				stats.totalUs = perfTotalUs.load(std::memory_order_relaxed);
+				stats.maxUs = perfMaxUs.load(std::memory_order_relaxed);
+				stats.maxQueue = perfMaxQueue.load(std::memory_order_relaxed);
+			}
+			stats.curQueue = perfCurQueue.load(std::memory_order_relaxed);
+			stats.cycle = dispatcherCycle;
+			return stats;
 		}
 
 		void threadMain();
@@ -81,6 +113,12 @@ class Dispatcher : public ThreadHolder<Dispatcher> {
 
 		std::list<Task*> taskList;
 		uint64_t dispatcherCycle = 0;
+		std::atomic<uint64_t> perfTasks{0};
+		std::atomic<uint64_t> perfExpired{0};
+		std::atomic<uint64_t> perfTotalUs{0};
+		std::atomic<uint64_t> perfMaxUs{0};
+		std::atomic<size_t> perfMaxQueue{0};
+		std::atomic<size_t> perfCurQueue{0};
 };
 
 extern Dispatcher g_dispatcher;
