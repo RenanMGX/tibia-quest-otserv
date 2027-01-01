@@ -49,17 +49,36 @@ void Dispatcher::threadMain()
 		}
 
 		if (!taskList.empty()) {
+			const size_t qDepth = taskList.size();
 			// take the first task
 			Task* task = taskList.front();
 			taskList.pop_front();
+			const size_t remaining = taskList.size();
 			taskLockUnique.unlock();
+
+			perfCurQueue.store(remaining, std::memory_order_relaxed);
+			if (qDepth > perfMaxQueue.load(std::memory_order_relaxed)) {
+				perfMaxQueue.store(qDepth, std::memory_order_relaxed);
+			}
 
 			if (!task->hasExpired()) {
 				++dispatcherCycle;
+				const auto t0 = std::chrono::steady_clock::now();
 				// execute it
 				(*task)();
+				const uint64_t elapsedUs = static_cast<uint64_t>(
+					std::chrono::duration_cast<std::chrono::microseconds>(
+						std::chrono::steady_clock::now() - t0).count());
+
+				perfTasks.fetch_add(1, std::memory_order_relaxed);
+				perfTotalUs.fetch_add(elapsedUs, std::memory_order_relaxed);
+				if (elapsedUs > perfMaxUs.load(std::memory_order_relaxed)) {
+					perfMaxUs.store(elapsedUs, std::memory_order_relaxed);
+				}
 
 				g_game.map.clearSpectatorCache();
+			} else {
+				perfExpired.fetch_add(1, std::memory_order_relaxed);
 			}
 			delete task;
 		} else {

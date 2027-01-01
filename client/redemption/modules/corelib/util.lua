@@ -535,6 +535,9 @@ function dragTraceFormatPos(pos)
 end
 
 function dragTraceLog(stage, detail)
+    if not g_dragTraceEnabled then
+        return
+    end
     if g_logger and g_logger.info then
         local msg = '[DragTrace] ' .. tostring(stage)
         if detail and detail ~= '' then

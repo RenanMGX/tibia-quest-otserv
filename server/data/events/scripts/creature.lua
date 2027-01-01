@@ -69,6 +69,9 @@ function Creature:onTargetCombat(target)
 	if not self then
 		return true
 	end
+	if PerfDiag then
+		PerfDiag.inc("tgtCbt")
+	end
 
 	if self:isPlayer() and target and target:isPlayer() and TrainerPortals and (TrainerPortals.isRookTrainerPos(self:getPosition()) or TrainerPortals.isRookTrainerPos(target:getPosition())) then
 		return RETURNVALUE_ACTIONNOTPERMITTEDINANOPVPZONE
@@ -194,6 +197,9 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 	if (not attacker) then
 		return typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary
 	end
+	if PerfDiag then
+		PerfDiag.inc("drainHp")
+	end
 
 	-- Imbuement Defense
 	if self:isPlayer() then
@@ -314,7 +320,11 @@ function Creature:onDrainHealth(attacker, typePrimary, damagePrimary, typeSecond
 	end
 
 	if SuperPromotions and SuperPromotions.onDrainHealth then
+		local _pdT0 = PerfDiag and os.mtime() or 0
 		typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary = SuperPromotions.onDrainHealth(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary, colorPrimary, colorSecondary)
+		if PerfDiag then
+			PerfDiag.addElapsed("spDrain", _pdT0)
+		end
 	end
 	if MonkSystem and MonkSystem.applyDefensiveMitigation then
 		damagePrimary, damageSecondary = MonkSystem.applyDefensiveMitigation(self, attacker, typePrimary, damagePrimary, typeSecondary, damageSecondary)

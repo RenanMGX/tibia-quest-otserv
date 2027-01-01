@@ -919,6 +919,9 @@ function TrainingWeapons.consumeChargesExact(player, weaponItem, cfg, amount, sl
 			TrainingWeapons.autoEquipReplacement(player, brokenId, cfg, name, slot)
 		end
 	else
+		if PerfDiag then
+			PerfDiag.inc(cfg.combatKind == "shield" and "twShieldChg" or "twHit")
+		end
 		weaponItem:transform(brokenId, nextCharges)
 		if (charges > 300 and nextCharges <= 300) or (charges > 60 and nextCharges <= 60) then
 			player:sendTextMessage(MESSAGE_STATUS_CONSOLE_ORANGE,
@@ -998,6 +1001,7 @@ end
 
 local function shieldTick(pid, tickCount)
 	TrainingWeapons.shieldEvents[pid] = nil
+	local _pdT0 = PerfDiag and os.mtime() or 0
 	local player = Player(pid)
 	if not player then
 		return
@@ -1018,6 +1022,9 @@ local function shieldTick(pid, tickCount)
 	local refreshed = Player(pid)
 	if refreshed and not TrainingWeapons.shieldEvents[pid] and isShieldTrainingActive(refreshed) then
 		TrainingWeapons.shieldEvents[pid] = addEvent(shieldTick, TrainingWeapons.SHIELD_TICK_MS, pid, tickCount + 1)
+	end
+	if PerfDiag then
+		PerfDiag.addElapsed("twShieldTick", _pdT0)
 	end
 end
 

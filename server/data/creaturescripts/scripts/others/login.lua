@@ -110,7 +110,9 @@ local events = {
   'SuperPromoDeath',
   'SuperPromoOpcode',
   'HiddenPowersOpcode',
-  'CliportOpcode'
+  'CliportOpcode',
+  'PerfDiagOpcode',
+  'PerfDiagLogout'
 }
  
 local function onMovementRemoveProtection(cid, oldPosition, time)

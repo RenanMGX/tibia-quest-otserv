@@ -62,6 +62,7 @@ Module
     - game_servermodals
     - game_worldmap
     - game_layout_saver
+    - game_perfdiag
     
   @onLoad: init()
   @onUnload: terminate()

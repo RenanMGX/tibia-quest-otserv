@@ -121,7 +121,7 @@ local function inventoryEvent(player, slot, item, oldItem)
 
     local slotPanel, toggler = getSlotInfo(ui)
 
-    if dragTraceLog then
+    if g_dragTraceEnabled and dragTraceLog then
         local oldId = oldItem and oldItem.getId and oldItem:getId() or 'nil'
         local newId = item and item.getId and item:getId() or 'nil'
         if oldId ~= 'nil' or newId ~= 'nil' then
@@ -161,7 +161,7 @@ local function inventoryEvent(player, slot, item, oldItem)
         ItemsDatabase.setCharges(slotPanel.item, item)
     end
     ItemsDatabase.setTier(slotPanel.item, item)
-    if dragTraceLog and (item ~= nil or oldItem ~= nil) then
+    if g_dragTraceEnabled and dragTraceLog and (item ~= nil or oldItem ~= nil) then
         dragTraceLog('inventoryEvent:done', 'slot=' .. tostring(slot))
     end
 end

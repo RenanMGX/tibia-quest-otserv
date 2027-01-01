@@ -2571,6 +2571,7 @@ SuperPromotions.CAPS = {
 }
 
 SuperPromotions.activeSignatures = SuperPromotions.activeSignatures or {}
+SuperPromotions.pendingSync = SuperPromotions.pendingSync or {}
 SuperPromotions.hudSentCatalogVoc = SuperPromotions.hudSentCatalogVoc or {}
 local vocTierClientMapCache = {}
 SuperPromotions.playerStats = SuperPromotions.playerStats or {}
@@ -15084,6 +15085,9 @@ function SuperPromotions.sendAffinityHudSnapshot(player, forceCatalog)
 	if not classInfo or not stats then
 		return false
 	end
+	if PerfDiag then
+		PerfDiag.inc("spHud")
+	end
 	local st = getCombatState(pid)
 	local nowMs = os.mtime()
 	local t2Status = SuperPromotions.getTier2Status(player)
@@ -15277,10 +15281,16 @@ function SuperPromotions.syncAffinity(player, forceHudSync, skipHudSend)
 	local sig = table.concat(sigParts, ":")
 	local effectiveVocKey = isStaffTheOthers(player) and 24 or vocId
 	if SuperPromotions.activeSignatures[pid] == sig then
+		if PerfDiag then
+			PerfDiag.inc("spSyncHit")
+		end
 		if not skipHudSend and (forceHudSync or SuperPromotions.hudSentCatalogVoc[pid] ~= effectiveVocKey) then
 			SuperPromotions.sendAffinityHudSnapshot(player)
 		end
 		return
+	end
+	if PerfDiag then
+		PerfDiag.inc("spSyncReb")
 	end
 	SuperPromotions.activeSignatures[pid] = sig
 
@@ -15468,6 +15478,9 @@ local function ensureSynced(player, nowMs)
 end
 
 local function delayedSync(playerId)
+	if SuperPromotions.pendingSync then
+		SuperPromotions.pendingSync[playerId] = nil
+	end
 	local player = Player(playerId)
 	if player then
 		SuperPromotions.syncAffinity(player)
@@ -15475,6 +15488,16 @@ local function delayedSync(playerId)
 end
 
 function SuperPromotions.scheduleSync(playerId)
+	if not playerId then
+		return
+	end
+	if not SuperPromotions.pendingSync then
+		SuperPromotions.pendingSync = {}
+	end
+	if SuperPromotions.pendingSync[playerId] then
+		return
+	end
+	SuperPromotions.pendingSync[playerId] = true
 	addEvent(delayedSync, 50, playerId)
 end
 
@@ -15487,6 +15510,7 @@ function SuperPromotions.syncAllOnline()
 end
 
 function SuperPromotions.onAffinityTick()
+	local _pdT0 = PerfDiag and os.mtime() or 0
 	local now = os.time()
 	local nowMs = (os.mtime and os.mtime()) or (now * 1000)
 	for tid, mark in pairs(SuperPromotions.activeMarks) do
@@ -15531,6 +15555,9 @@ function SuperPromotions.onAffinityTick()
 				end
 			end
 		end
+	end
+	if PerfDiag then
+		PerfDiag.addElapsed("spTick", _pdT0)
 	end
 end
 
@@ -15602,6 +15629,9 @@ function SuperPromotions.onLogout(player)
 	end
 	local pid = player:getId()
 	SuperPromotions.activeSignatures[pid] = nil
+	if SuperPromotions.pendingSync then
+		SuperPromotions.pendingSync[pid] = nil
+	end
 	SuperPromotions.hudSentCatalogVoc[pid] = nil
 	SuperPromotions.playerStats[pid] = nil
 	SuperPromotions.combatState[pid] = nil
@@ -17265,6 +17295,9 @@ function SuperPromotions.adminResetPlayer(targetName, requestedBy)
 		clearAffinityConditions(target)
 		local pid = target:getId()
 		SuperPromotions.activeSignatures[pid] = nil
+		if SuperPromotions.pendingSync then
+			SuperPromotions.pendingSync[pid] = nil
+		end
 		SuperPromotions.playerStats[pid] = nil
 		SuperPromotions.combatState[pid] = nil
 		SuperPromotions.lastStandCds[guid] = nil

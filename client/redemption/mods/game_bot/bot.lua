@@ -266,6 +266,15 @@ function refresh()
   check()
 end
 
+function getPerfStats()
+  local opt = configList and not configList:isDestroyed() and configList:getCurrentOption() or nil
+  return {
+    active = (botExecutor ~= nil),
+    config = opt and opt.text or '',
+    closedBags = closedBagsEnabled == true
+  }
+end
+
 function save()
   if not botExecutor or not botStorageFile then
     return
